@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback.ffmpeg
 
 import com.metrolist.shared.playback.SeekableMediaSource
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.instantSilenceSeekTarget
 import java.io.InputStream
 import java.util.concurrent.LinkedBlockingQueue
@@ -693,6 +694,13 @@ class AudioPlayer(
         }
         signalStateChanged()
         return requestVersion
+    }
+
+    /** Splices an Automix transition into this track; false when the decoded format does not match it. */
+    fun armAutomix(transition: AutomixTransition): Boolean = synchronized(preparationLock) { renderer?.armAutomix(transition) ?: false }
+
+    fun disarmAutomix() {
+        synchronized(preparationLock) { renderer?.disarmAutomix() }
     }
 
     fun setNormalizationGain(gain: Float) {

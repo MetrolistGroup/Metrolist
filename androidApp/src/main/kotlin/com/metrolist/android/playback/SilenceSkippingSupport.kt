@@ -51,6 +51,7 @@ private const val MUSIC_SILENCE_THRESHOLD_DB = -50.0
 
 internal class SilenceSkippingSupport(
     context: Context,
+    leadingProcessors: Array<AudioProcessor> = emptyArray(),
     vararg extraProcessors: AudioProcessor,
     onAudioOutputEvent: ((String, Map<String, String>) -> Unit)? = null,
     onOutputSignal: (AudioOutputSignal) -> Unit = {},
@@ -81,10 +82,11 @@ internal class SilenceSkippingSupport(
                 enableAudioOutputPlaybackParams: Boolean,
             ): AudioSink {
                 val equalizer = EqualizerAudioProcessor().also { this@SilenceSkippingSupport.equalizer = it }
-                return pitchSafeAudioSink(
+                val sink =
+                    pitchSafeAudioSink(
                     context,
                     enableAudioOutputPlaybackParams,
-                    playoutTracker.wrap(musicAudioProcessorChain(equalizer, *extraProcessors, detector)),
+                    playoutTracker.wrap(musicAudioProcessorChain(*leadingProcessors, equalizer, *extraProcessors, detector)),
                     outputProvider = {
                         playoutTracker.wrap(
                             audioPositionDiagnostics.wrap(
@@ -100,7 +102,9 @@ internal class SilenceSkippingSupport(
                             ),
                         )
                     },
-                )
+                    )
+                val splice = leadingProcessors.filterIsInstance<AutomixSpliceAudioProcessor>().firstOrNull()
+                return if (splice != null) AutomixTimestampAudioSink(sink, splice) else sink
             }
 
             override fun buildAudioRenderers(

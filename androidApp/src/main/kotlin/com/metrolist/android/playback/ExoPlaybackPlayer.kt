@@ -78,6 +78,7 @@ import com.metrolist.shared.playback.SeekableMediaSource
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.YouTubePlaybackReporter
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
@@ -85,7 +86,6 @@ import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.playbackCrossfadeGains
 import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
-import com.metrolist.shared.playback.playbackNormalizationGain
 import com.metrolist.shared.playback.playbackOutputGain
 import com.metrolist.shared.playback.songsShareAlbum
 import com.metrolist.shared.settings.Settings
@@ -408,6 +408,7 @@ class ExoPlaybackPlayer(
     private val pendingVolumeLogs = mutableMapOf<Player, Job>()
     private val systemAudioEffects = SystemAudioEffects(this.context)
     private var sharedAudioSessionId = Util.generateAudioSessionId(this.context)
+    private val spliceProcessors = WeakHashMap<ExoPlayer, AutomixSpliceAudioProcessor>()
     private var exo = createPlayer()
     private val _playbackState = MutableStateFlow(exo.playbackState)
     private val tempoPitchLock = Any()
@@ -433,11 +434,14 @@ class ExoPlaybackPlayer(
         audioSessionId: Int = sharedAudioSessionId,
     ): ExoPlayer {
         val normalization = NormalizationAudioProcessor { it.normalizationGain().coerceAtLeast(1f) }
+        // Automix replaces the outgoing PCM first, so EQ and normalization still apply to the mix.
+        val splice = AutomixSpliceAudioProcessor()
         lateinit var createdPlayer: ExoPlayer
         var routeObserved = false
         val silence =
             SilenceSkippingSupport(
                 context,
+                arrayOf(splice),
                 normalization,
                 onAudioOutputEvent = { event, details ->
                     scope.launch {
@@ -484,6 +488,7 @@ class ExoPlaybackPlayer(
                         Player.REPEAT_MODE_OFF
                     }
                 normalizationProcessors[this] = normalization
+                spliceProcessors[this] = splice
                 silenceSupport[this] = silence
                 silence.attach(this)
                 val player = this
@@ -2268,6 +2273,22 @@ class ExoPlaybackPlayer(
         fadeOutEndPositionMs: Long?,
     ): Boolean = swapToPreloaded(token, resource, song, transitionGain, fadeOutEndPositionMs)
 
+    override fun armAutomixSplice(
+        expectedCurrentPlaybackInstanceId: Long,
+        transition: AutomixTransition,
+    ): Boolean {
+        if (currentInstance != expectedCurrentPlaybackInstanceId) return false
+        val splice = spliceProcessors[exo] ?: return false
+        val format = splice.configuredFormat ?: return false
+        if (format.channelCount != 2 || format.sampleRate != transition.sampleRate) return false
+        splice.arm(transition)
+        return true
+    }
+
+    override fun disarmAutomixSplice() {
+        spliceProcessors.values.forEach(AutomixSpliceAudioProcessor::disarm)
+    }
+
     override fun cancelNext() {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             cancelNextInternal()
@@ -2415,14 +2436,6 @@ class ExoPlaybackPlayer(
             )
         if (player === exo || (player === nextPlayer && nextStarted)) tracker.waitingForStart = false
     }
-
-    private fun PlaybackResource?.normalizationGain(): Float =
-        playbackNormalizationGain(
-            loudnessDb = this?.loudnessDb,
-            enabled = Settings.shared.audioNormalization,
-            level = Settings.shared.loudnessLevel,
-            perceptualLoudnessDb = this?.perceptualLoudnessDb,
-        )
 
     override fun startNextPlayback(): Boolean {
         if (playbackTransitions.recovering) return false

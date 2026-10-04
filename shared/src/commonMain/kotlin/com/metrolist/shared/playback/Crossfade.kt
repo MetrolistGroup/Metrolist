@@ -4,6 +4,8 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.LoudnessLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.nextDown
@@ -164,3 +166,12 @@ fun playbackOutputGain(
     (requestedVolume.coerceIn(0f, 1f) * normalizationGain.coerceAtLeast(0f)).coerceAtMost(1f) *
         sleepTimerGain.coerceIn(0f, 1f) *
         transitionGain.coerceIn(0f, 1f)
+
+/** The resource's loudness gain under the current normalization settings. */
+fun PlaybackResource?.normalizationGain(): Float =
+    playbackNormalizationGain(
+        loudnessDb = this?.loudnessDb,
+        enabled = Settings.shared.audioNormalization,
+        level = Settings.shared.loudnessLevel,
+        perceptualLoudnessDb = this?.perceptualLoudnessDb,
+    )

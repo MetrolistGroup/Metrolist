@@ -1,0 +1,197 @@
+package com.metrolist.shared.playback.automix
+
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.os.Build
+import android.os.Process
+import androidx.media3.common.C
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.SonicAudioProcessor
+import com.metrolist.shared.youtube.playback.AndroidContextProvider
+import org.metrolist.beatweave.MixCancelledException
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+internal actual fun automixPlatform(): AutomixPlatform? {
+    val abi = (if (Process.is64Bit()) Build.SUPPORTED_64_BIT_ABIS else Build.SUPPORTED_32_BIT_ABIS).firstOrNull()
+    // BeatWeave's Rubber Band AAR ships these ABIs only.
+    if (abi !in setOf("arm64-v8a", "armeabi-v7a", "x86_64")) return null
+    val context = AndroidContextProvider.applicationContext
+    return AutomixPlatform(
+        storageDirectory = File(context.noBackupFilesDir, "automix"),
+        workDirectory = File(context.cacheDir, "automix"),
+        runtimeArtifact =
+            AutomixArtifact(
+                url = "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.22.0/onnxruntime-android-1.22.0.aar",
+                sha256 = "04a4617a9c797cf49225595e45b5546081cb34c86ac817581141577d3b7dbfe2",
+                maxBytes = 40L * 1024 * 1024,
+                format = AutomixArtifactFormat.ZIP,
+                fileName = "libonnxruntime.so",
+                entryPath = "jni/$abi/libonnxruntime.so",
+            ),
+        // The APK keeps ONNX Runtime's JNI glue only. Its later System.loadLibrary("onnxruntime")
+        // resolves to this already-loaded library by soname.
+        loadRuntime = { System.load(it.absolutePath) },
+    )
+}
+
+private const val CODEC_TIMEOUT_US = 10_000L
+
+internal actual fun decodeAutomixTrack(
+    source: File,
+    sampleRate: Int?,
+    stereoOut: File,
+    withAnalysisAudio: Boolean,
+    window: AutomixWindow,
+    isCancelled: () -> Boolean,
+): DecodedAutomixTrack {
+    val extractor = MediaExtractor()
+    var codec: MediaCodec? = null
+    val writer = AutomixPcmWriter(stereoOut)
+    val mono = if (withAnalysisAudio) MonoPcmBuffer() else null
+    var stereoResampler: PcmResampler? = null
+    var monoResampler: PcmResampler? = null
+    var outputRate = 0
+    var windowStartSeconds = 0.0
+    try {
+        extractor.setDataSource(source.absolutePath)
+        val track =
+            (0 until extractor.trackCount).first {
+                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
+            }
+        extractor.selectTrack(track)
+        val format = extractor.getTrackFormat(track)
+        val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
+        check(!window.fromEnd || durationUs > 0) { "Unknown duration" }
+        val windowUs = (window.seconds * 1_000_000).toLong()
+        val startUs = if (window.fromEnd) (durationUs - windowUs).coerceAtLeast(0L) else 0L
+        val endUs = if (window.fromEnd) Long.MAX_VALUE else windowUs
+        if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+        windowStartSeconds = startUs / 1_000_000.0
+        codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
+        codec.configure(format, null, null, 0)
+        codec.start()
+        var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+        var inputDone = false
+        var windowDone = false
+        val info = MediaCodec.BufferInfo()
+        while (true) {
+            if (isCancelled()) throw MixCancelledException()
+            if (!inputDone) {
+                val index = codec.dequeueInputBuffer(CODEC_TIMEOUT_US)
+                if (index >= 0) {
+                    val size = extractor.readSampleData(codec.getInputBuffer(index)!!, 0)
+                    if (size < 0) {
+                        codec.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                        inputDone = true
+                    } else {
+                        codec.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
+                        extractor.advance()
+                    }
+                }
+            }
+            val index = codec.dequeueOutputBuffer(info, CODEC_TIMEOUT_US)
+            if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                channels = codec.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                continue
+            }
+            if (index < 0) continue
+            if (info.size > 0) {
+                if (stereoResampler == null) {
+                    val inputRate = codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                    outputRate = sampleRate ?: inputRate
+                    stereoResampler = PcmResampler(inputRate, 2, outputRate) { writer.writeStereo(it.toFloats()) }
+                    if (mono != null) {
+                        monoResampler =
+                            PcmResampler(inputRate, 1, AUTOMIX_ANALYSIS_SAMPLE_RATE) { bytes -> bytes.toFloats().forEach(mono::add) }
+                    }
+                }
+                val pcm =
+                    codec
+                        .getOutputBuffer(index)!!
+                        .apply {
+                            position(info.offset)
+                            limit(info.offset + info.size)
+                        }.order(ByteOrder.LITTLE_ENDIAN)
+                        .asShortBuffer()
+                val allFrames = pcm.remaining() / channels
+                val inputRate = codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                // Seeking lands on an earlier sync point; trim to the exact window.
+                val first = ((startUs - info.presentationTimeUs) * inputRate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
+                val last =
+                    if (endUs == Long.MAX_VALUE) {
+                        allFrames
+                    } else {
+                        ((endUs - info.presentationTimeUs) * inputRate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
+                    }
+                if (last < allFrames || last <= first) windowDone = true
+                val frames = (last - first).coerceAtLeast(0)
+                val stereo = ByteBuffer.allocate(frames * 4).order(ByteOrder.LITTLE_ENDIAN)
+                val downmix = ByteBuffer.allocate(frames * 2).order(ByteOrder.LITTLE_ENDIAN)
+                for (frame in first until first + frames) {
+                    val left = pcm.get(frame * channels)
+                    val right = if (channels > 1) pcm.get(frame * channels + 1) else left
+                    stereo.putShort(left).putShort(right)
+                    downmix.putShort(((left + right) / 2).toShort())
+                }
+                stereoResampler.queue(stereo.flip() as ByteBuffer)
+                monoResampler?.queue(downmix.flip() as ByteBuffer)
+            }
+            codec.releaseOutputBuffer(index, false)
+            if (windowDone || info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
+        }
+        stereoResampler?.end()
+        monoResampler?.end()
+    } finally {
+        writer.close()
+        runCatching { codec?.stop() }
+        runCatching { codec?.release() }
+        extractor.release()
+    }
+    check(outputRate > 0) { "No decoded audio" }
+    return DecodedAutomixTrack(FileStereoPcm(stereoOut, outputRate), mono?.toAnalysisArray(writer.frames, outputRate), windowStartSeconds)
+}
+
+// ponytail: Sonic interpolates rather than band-limits; fine for beat analysis and same-rate YouTube
+// streams, swap in a windowed-sinc resampler if mixed-rate transitions sound dull.
+private class PcmResampler(
+    inputRate: Int,
+    channels: Int,
+    outputRate: Int,
+    private val sink: (ByteBuffer) -> Unit,
+) {
+    private val sonic =
+        SonicAudioProcessor().apply {
+            setOutputSampleRateHz(outputRate)
+            configure(AudioProcessor.AudioFormat(inputRate, channels, C.ENCODING_PCM_16BIT))
+            flush(AudioProcessor.StreamMetadata.DEFAULT)
+        }
+    private val passthrough = !sonic.isActive
+
+    fun queue(input: ByteBuffer) {
+        if (passthrough) return sink(input)
+        sonic.queueInput(input)
+        drain()
+    }
+
+    fun end() {
+        if (passthrough) return
+        sonic.queueEndOfStream()
+        drain()
+    }
+
+    private fun drain() {
+        while (true) {
+            val output = sonic.output
+            if (!output.hasRemaining()) return
+            sink(output.order(ByteOrder.LITTLE_ENDIAN))
+        }
+    }
+}
+
+private fun ByteBuffer.toFloats(): FloatArray {
+    val shorts = asShortBuffer()
+    return FloatArray(shorts.remaining()) { shorts.get(it) / 32768f }.also { position(limit()) }
+}

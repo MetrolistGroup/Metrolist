@@ -27,6 +27,8 @@ room = "3.0.3"
 sentry = "8.67.0"
 ktor = "3.6.2"
 ksp = "2.3.15"
+beatweave = "0.10.0"
+onnxruntime = "1.22.0"
 coil = "3.6.3"
 coroutinesGuava = "1.11.0"
 activity = "1.14.0-alpha03"
@@ -157,6 +159,11 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 kaml = { module = "com.charleskorn.kaml:kaml", version.ref = "kaml" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
+beatweave-analysis = { module = "io.github.adrielggmotion.beatweave:analysis", version.ref = "beatweave" }
+beatweave-learned-beats = { module = "io.github.adrielggmotion.beatweave:learned-beats", version.ref = "beatweave" }
+beatweave-rubberband = { module = "io.github.adrielggmotion.beatweave:rubberband", version.ref = "beatweave" }
+onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime", version.ref = "onnxruntime" }
+onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }

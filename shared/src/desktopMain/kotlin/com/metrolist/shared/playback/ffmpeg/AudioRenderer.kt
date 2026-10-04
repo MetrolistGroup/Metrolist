@@ -7,6 +7,8 @@ import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.equalizer.MAX_AUDIO_BOOST_DB
 import com.metrolist.shared.equalizer.MIN_AUDIO_PREAMP_DB
 import com.metrolist.shared.equalizer.ParametricEqualizer
+import com.metrolist.shared.playback.automix.AutomixSplicer
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.normalizationBoostPcm16
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -133,6 +135,12 @@ class AudioRenderer internal constructor(
     private var underrunCount = 0L
 
     @Volatile
+    private var automixSplicer: AutomixSplicer? = null
+
+    // Media frame of the next input chunk, kept so an Automix mix lands on the track's own timeline.
+    private var sourceFrame = 0L
+
+    @Volatile
     private var outputGeneration = 0L
 
     @Volatile
@@ -176,7 +184,8 @@ class AudioRenderer internal constructor(
                 val current = configuration()
                 equalizer.update(current.profile)
                 val boostDb = current.preampDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB)
-                val equalized = equalize(data, boostDb)
+                val spliced = splice(data)
+                val equalized = equalize(spliced, boostDb)
                 val (enabled, instant) = silenceSettings()
                 val input = silenceSkipper.process(equalized, enabled, instant, positionClock::skipSilence)
                 val chunks =
@@ -214,6 +223,27 @@ class AudioRenderer internal constructor(
         for (chunk in output) {
             if (!writeOutput(chunk.data, generation, chunk.playbackSpeed, isCurrent)) return
         }
+    }
+
+    private fun splice(data: ByteArray): ByteArray {
+        val splicer = automixSplicer
+        val frame = sourceFrame
+        sourceFrame += data.size / (2 * channelCount)
+        if (splicer == null || channelCount != 2 || sampleRate != splicer.transition.sampleRate) return data
+        return data.copyOf().also { splicer.apply(frame, it) }
+    }
+
+    fun armAutomix(transition: AutomixTransition): Boolean {
+        if (channelCount != 2 || sampleRate != transition.sampleRate) return false
+        disarmAutomix()
+        automixSplicer = AutomixSplicer(transition)
+        return true
+    }
+
+    fun disarmAutomix() {
+        val previous = automixSplicer
+        automixSplicer = null
+        previous?.close()
     }
 
     private fun writeOutput(
@@ -849,6 +879,7 @@ class AudioRenderer internal constructor(
             positionSpeed = playbackSpeed
             positionClock.reset(mediaMs, lineFrame, playbackSpeed)
             silenceSkipper.reset()
+            sourceFrame = mediaMs * sampleRate / 1000
             hasWrittenAudio = false
             publishClockSnapshotLocked(mediaMs.coerceAtLeast(0L))
         }
@@ -1170,6 +1201,7 @@ class AudioRenderer internal constructor(
                 hasWrittenAudio = false
                 tempoProcessor?.close()
                 tempoProcessor = null
+                disarmAutomix()
                 publishClockSnapshotLocked(clockSnapshot.positionMs)
                 line
             }

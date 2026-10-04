@@ -10,6 +10,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.AudioPlayer
 import com.metrolist.shared.playback.ffmpeg.AudioPlayerFailureSource
 import com.metrolist.shared.playback.ffmpeg.AudioRenderer
@@ -1462,14 +1463,6 @@ class MusicPlayer(
             resource.normalizationGain().coerceAtMost(1f),
         )
 
-    private fun PlaybackResource?.normalizationGain(): Float =
-        playbackNormalizationGain(
-            this?.loudnessDb,
-            Settings.shared.audioNormalization,
-            Settings.shared.loudnessLevel,
-            this?.perceptualLoudnessDb,
-        )
-
     private fun applyPlaybackGains() {
         audioPlayer.setNormalizationGain(_currentPlaybackResource.value.normalizationGain())
         nextPlayer?.setNormalizationGain(nextPlaybackResource.normalizationGain())
@@ -1680,6 +1673,7 @@ class MusicPlayer(
         startPaused: Boolean = false,
         shouldCommit: () -> Boolean = { true },
         song: SongItem? = null,
+        startPositionMs: Long = 0L,
     ): PlaybackPreloadToken? {
         val preloadPlayer =
             createAudioPlayer().also {
@@ -1729,6 +1723,10 @@ class MusicPlayer(
                 discardPreparedNext(preloadPlayer, generation)
                 return null
             }
+            if (startPositionMs > 0L && !preloadPlayer.seekToAwait(startPositionMs, PRELOAD_SEEK_TIMEOUT_MS)) {
+                discardPreparedNext(preloadPlayer, generation)
+                return null
+            }
             if (!preloadPlayer.prebuffer()) {
                 discardPreparedNext(preloadPlayer, generation)
                 return null
@@ -1765,6 +1763,16 @@ class MusicPlayer(
             null
         }
     }
+
+    fun armAutomixSplice(
+        expectedCurrentPlaybackInstanceId: Long,
+        transition: AutomixTransition,
+    ): Boolean =
+        synchronized(playerLock) {
+            currentPlaybackInstanceId == expectedCurrentPlaybackInstanceId && audioPlayer.armAutomix(transition)
+        }
+
+    fun disarmAutomixSplice() = audioPlayer.disarmAutomix()
 
     private fun discardPreparedNext(
         player: AudioPlayer,
@@ -2775,6 +2783,7 @@ class MusicPlayer(
         private const val HTTP_AUDIO_READ_AHEAD_CHUNK_BYTES = 524_288L
         private const val RELEASE_STATS_TIMEOUT_MS = 1_000L
         private const val RECOVERY_SEEK_TIMEOUT_MS = 15_000L
+        private const val PRELOAD_SEEK_TIMEOUT_MS = 15_000L
     }
 }
 

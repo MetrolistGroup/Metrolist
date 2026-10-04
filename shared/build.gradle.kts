@@ -442,6 +442,9 @@ kotlin {
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
                     implementation(libs.okhttp)
+                    implementation(libs.beatweave.analysis)
+                    implementation(libs.beatweave.learned.beats)
+                    implementation(libs.beatweave.rubberband)
                 }
             }
         getByName("androidMain") {

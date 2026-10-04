@@ -5,9 +5,14 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
+import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.automix.AutomixComponentsState
+import com.metrolist.shared.playback.automix.AutomixSources
+import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.playbackCrossfadeGains
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,8 +22,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** An armed splice must be in place this long before the mix starts. */
+private const val AUTOMIX_ARM_LEAD_MS = 1_000L
 
 internal class DesktopQueueTransitions(
     private val scope: CoroutineScope,
@@ -73,6 +82,7 @@ internal class DesktopQueueTransitions(
         preloadResource = null
         preloadInstanceId = 0L
         player.cancelNext()
+        player.disarmAutomixSplice()
         resetCrossfade()
         pendingEof = false
     }
@@ -200,6 +210,7 @@ internal class DesktopQueueTransitions(
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) return@launch
                 if (next.isPodcast && episodeResumePosition(next, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) return@launch
                 val context = currentCoroutineContext()
+                val startPositionMs = if (!gapless && !next.isPodcast) armAutomix(resource, instanceId) else 0L
                 val token =
                     withContext(Dispatchers.IO) {
                         player.prepareNextTrack(
@@ -209,9 +220,14 @@ internal class DesktopQueueTransitions(
                             startPaused = true,
                             shouldCommit = { context.isActive },
                             song = next,
+                            startPositionMs = startPositionMs,
                         )
-                    } ?: return@launch
+                    } ?: run {
+                        player.disarmAutomixSplice()
+                        return@launch
+                    }
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) {
+                    player.disarmAutomixSplice()
                     player.cancelNext()
                     return@launch
                 }
@@ -364,6 +380,52 @@ internal class DesktopQueueTransitions(
         originalSong = null
         originalInstanceId = 0L
         pendingEof = false
+    }
+
+    /**
+     * Renders an Automix transition into the current track's outro and returns where the next track
+     * resumes after it; 0 keeps the normal gapless change (Automix off or not installed, no local
+     * audio, a pair BeatWeave declines, or a render that finished too late).
+     */
+    private suspend fun armAutomix(
+        nextResource: PlaybackResource,
+        instanceId: Long,
+    ): Long {
+        if (!Settings.shared.automixEnabled || !Automix.isSupported) return 0L
+        if (Automix.componentsState.value != AutomixComponentsState.READY) {
+            Automix.installComponents()
+            return 0L
+        }
+        val current = player.currentPlaybackResource.value ?: return 0L
+        val outgoingFile = AutomixSources.file(current) ?: return 0L
+        val incomingFile = AutomixSources.file(nextResource) ?: return 0L
+        val transition =
+            try {
+                withContext(Dispatchers.Default) {
+                    val job = coroutineContext.job
+                    Automix.prepareTransition(
+                        outgoingId = current.videoId,
+                        outgoingFile = outgoingFile,
+                        incomingId = nextResource.videoId,
+                        incomingFile = incomingFile,
+                        incomingGain = nextResource.normalizationGain() / current.normalizationGain(),
+                        isCancelled = { !job.isActive },
+                    )
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                null
+            }
+        // While this song plays, prepare its own outro so its transition only waits for the next song's intro.
+        scope.launch(Dispatchers.Default) {
+            val job = coroutineContext.job
+            Automix.prepareTail(nextResource.videoId, incomingFile, isCancelled = { !job.isActive })
+        }
+        if (transition == null) return 0L
+        // Splicing after the mix has started would jump into the middle of it.
+        if (player.currentPosition.value >= transition.fadeStartMs - AUTOMIX_ARM_LEAD_MS) return 0L
+        return if (player.armAutomixSplice(instanceId, transition)) transition.nextStartMs else 0L
     }
 
     private fun resetCrossfade() {

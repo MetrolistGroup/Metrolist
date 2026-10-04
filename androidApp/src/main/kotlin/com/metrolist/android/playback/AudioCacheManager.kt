@@ -81,6 +81,7 @@ import java.io.RandomAccessFile
 import java.net.ProtocolException
 import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
+import java.net.URI
 import java.util.concurrent.atomic.AtomicLong
 import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLPeerUnverifiedException
@@ -945,6 +946,68 @@ class AudioCacheManager(
                 }
                 failure?.let { throw it }
             }
+        }
+
+    /**
+     * A complete local copy for Automix analysis: the cached or downloaded file when it is a plain
+     * file, otherwise a full download kept in a small private directory (independent of the song
+     * cache settings). Null for content URIs and resources that cannot be downloaded.
+     */
+    suspend fun automixSourceFile(
+        songId: String,
+        resource: PlaybackResource,
+    ): File? =
+        withContext(Dispatchers.IO) {
+            database
+                .dao()
+                .cachedAudio(songId)
+                ?.filePath
+                ?.takeIf { !isContentUri(it) && audioSize(it) >= MIN_AUDIO_BYTES }
+                ?.let { return@withContext File(it) }
+            if (resource.url.startsWith("file:")) return@withContext File(URI(resource.url)).takeIf { it.length() >= MIN_AUDIO_BYTES }
+            if (!resource.isSabr && (!resource.isDirectFile || !resource.url.startsWith("https://", ignoreCase = true))) {
+                return@withContext null
+            }
+            val directory = File(context.cacheDir, "automix-sources").apply { mkdirs() }
+            val safeId = songId.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val target = File(directory, safeId)
+            if (target.length() >= MIN_AUDIO_BYTES) return@withContext target
+            val tempFile = File(directory, "$safeId.tmp")
+            val startedAt = System.nanoTime()
+            try {
+                if (resource.isSabr) {
+                    downloadSabrAudio(resource, tempFile, awaitReady = {}, onProgress = { _, _ -> })
+                } else {
+                    downloadWithRangeFallback(
+                        control = null,
+                        // Plain streams are throttled to about playback speed; chunked ranges are not.
+                        range = { downloadWithRanges(resource, tempFile, null) { _, _ -> } },
+                        single = { downloadSingleStream(resource, tempFile, null) { _, _ -> } },
+                    )
+                }
+                if (tempFile.length() < MIN_AUDIO_BYTES || !tempFile.renameTo(target)) return@withContext null
+                Timber.tag(TAG).d(
+                    "automix source downloaded songId=%s bytes=%d in %d ms",
+                    songId,
+                    target.length(),
+                    (System.nanoTime() - startedAt) / 1_000_000,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.tag(TAG).w(e, "automix source download failed songId=%s", songId)
+                return@withContext null
+            } finally {
+                tempFile.delete()
+            }
+            // Only the current and next songs are needed; keep the directory bounded.
+            directory
+                .listFiles()
+                .orEmpty()
+                .sortedByDescending(File::lastModified)
+                .drop(AUTOMIX_SOURCE_FILES)
+                .forEach(File::delete)
+            target
         }
 
     fun cacheDirectory(): File = audioDirectory(KIND_CACHE)
@@ -1865,6 +1928,7 @@ class AudioCacheManager(
         private const val MAX_RANGE_ATTEMPTS = 3
         private const val PROGRESS_STEP_BYTES = 256 * 1024L
         private const val MIN_AUDIO_BYTES = 1024L
+        private const val AUTOMIX_SOURCE_FILES = 3
         private const val MAX_AUDIO_BYTES = 512L * 1024 * 1024
         private const val MIN_FREE_SPACE_BYTES = 16L * 1024 * 1024
         private const val LEGACY_DOWNLOAD_DIRECTORY = "download"
