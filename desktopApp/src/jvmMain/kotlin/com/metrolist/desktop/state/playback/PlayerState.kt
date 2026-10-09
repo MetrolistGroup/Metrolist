@@ -908,8 +908,10 @@ object PlayerState {
             onUnconsumedEof = { skipNext(fromEOF = true) },
             episodeResumePosition = { song, duration -> podcastResumePosition(song, duration) ?: 0L },
             allowed = { !sleepTimerStopAfterCurrentSong && repeatMode != RepeatMode.ONE && !deviceConnect.isActive },
+            artworkAllowed = { !castManager.state.value.isConnected && !deviceConnect.isActive },
         )
     }
+    val automixArtwork get() = transitions.automixArtwork
 
     val isExpanded: Boolean get() = UiState.playerPresentation.isExpanded
     var isFullscreen: Boolean
@@ -2091,6 +2093,7 @@ object PlayerState {
                     if (disconnected) history.onPlayingChanged(player.isPlaying.value)
                 }
                 if (castState.isConnected) {
+                    transitions.clearAutomixArtwork()
                     isPlaying = castState.isPlaying
                     history.onPlayingChanged(castState.isActivelyPlaying)
                     playbackPosition.value = castState.positionMs

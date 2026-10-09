@@ -84,24 +84,24 @@ internal class SilenceSkippingSupport(
                 val equalizer = EqualizerAudioProcessor().also { this@SilenceSkippingSupport.equalizer = it }
                 val sink =
                     pitchSafeAudioSink(
-                    context,
-                    enableAudioOutputPlaybackParams,
-                    playoutTracker.wrap(musicAudioProcessorChain(*leadingProcessors, equalizer, *extraProcessors, detector)),
-                    outputProvider = {
-                        playoutTracker.wrap(
-                            audioPositionDiagnostics.wrap(
-                                AudioTrackAudioOutputProvider.Builder(context).build(),
-                                onOutputSignal = onOutputSignal,
-                                onOutputEvent =
-                                    onAudioOutputEvent?.let { callback ->
-                                        { event, details ->
-                                            audioOutputDetails = details
-                                            if (event != "sample") callback(event, details)
-                                        }
-                                    },
-                            ),
-                        )
-                    },
+                        context,
+                        enableAudioOutputPlaybackParams,
+                        playoutTracker.wrap(musicAudioProcessorChain(*leadingProcessors, equalizer, *extraProcessors, detector)),
+                        outputProvider = {
+                            playoutTracker.wrap(
+                                audioPositionDiagnostics.wrap(
+                                    AudioTrackAudioOutputProvider.Builder(context).build(),
+                                    onOutputSignal = onOutputSignal,
+                                    onOutputEvent =
+                                        onAudioOutputEvent?.let { callback ->
+                                            { event, details ->
+                                                audioOutputDetails = details
+                                                if (event != "sample") callback(event, details)
+                                            }
+                                        },
+                                ),
+                            )
+                        },
                     )
                 val splice = leadingProcessors.filterIsInstance<AutomixSpliceAudioProcessor>().firstOrNull()
                 return if (splice != null) AutomixTimestampAudioSink(sink, splice) else sink

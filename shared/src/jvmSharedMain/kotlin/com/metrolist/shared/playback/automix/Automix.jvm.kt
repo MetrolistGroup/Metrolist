@@ -19,13 +19,15 @@ private const val KEPT_WINDOWS = 6
 
 // BeatWeave's evaluation finds fewer wrong bars with final0 than small0, which decide where a blend lands.
 private val modelVariant = BeatThisModelVariant.FINAL0
-private val modelArtifact =
+internal val modelArtifact =
     AutomixArtifact(
-        url = "https://github.com/adrielGGmotion/BeatWeave/releases/download/v0.10.0/${modelVariant.assetFileName}",
-        sha256 = modelVariant.sha256,
+        // This release publishes final0 inside the model distribution, not as a standalone asset.
+        url = "https://github.com/adrielGGmotion/BeatWeave/releases/download/v0.10.0/BeatWeave-models-0.10.0.zip",
+        sha256 = "7222c2f0421f559b8a2f12e9fb3a74918c74097c3a00fc1c32a244ff4d2b7a5b",
         maxBytes = 100L * 1024 * 1024,
-        format = AutomixArtifactFormat.FILE,
+        format = AutomixArtifactFormat.ZIP,
         fileName = modelVariant.assetFileName,
+        entryPath = "learned-beats/models/${modelVariant.assetFileName}",
     )
 
 /** Platform storage, the ONNX Runtime native for this process, and how to load it before first use. */

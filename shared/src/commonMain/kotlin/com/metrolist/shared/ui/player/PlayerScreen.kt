@@ -1544,6 +1544,7 @@ fun PlayerScreen(
             val artworkCrossfade = if (contentActive) platform.artworkCrossfade(currentSong?.id) else PlayerArtworkCrossfade()
             val crossfadeNextArtworkUrl = artworkCrossfade.nextArtworkUrl
             val artworkCrossfadeProgress = artworkCrossfade.progressProvider
+            val automixArtwork = platform.automixArtwork()
 
             val canvasVisible = artworkAllowedOnNetwork && contentActive && !showVideoSurface && !uiState.isLyricsVisible
             DisposableEffect(viewModel, canvasVisible) {
@@ -1939,6 +1940,7 @@ fun PlayerScreen(
                                     replacementArtworkReady = replacementArtworkReady,
                                     crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
                                     artworkCrossfadeProgress = artworkCrossfadeProgress,
+                                    automixArtwork = automixArtwork,
                                     isPlaying = isPlaying,
                                     duration = duration,
                                     isLiked = isLiked,
@@ -1990,6 +1992,7 @@ fun PlayerScreen(
                                     replacementArtworkReady = replacementArtworkReady,
                                     crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
                                     artworkCrossfadeProgress = artworkCrossfadeProgress,
+                                    automixArtwork = automixArtwork,
                                     isPlaying = isPlaying,
                                     duration = duration,
                                     isLiked = isLiked,
@@ -2639,7 +2642,15 @@ fun PlayerScreen(
                                                         )
                                                     ) {
                                                         with(sharedTransitionScope) {
-                                                            Box(
+                                                            AutomixArtwork(
+                                                                currentSongId = currentSong.id,
+                                                                currentUrl = currentSong.displayThumbnail,
+                                                                transition = automixArtwork,
+                                                                nextUrl = null,
+                                                                crossfadeProgress = 0f,
+                                                                contentDescription = stringResource(Res.string.album_art),
+                                                                cornerRadius = PlayerArtworkCornerRadius,
+                                                                isPlaying = isPlaying,
                                                                 modifier =
                                                                     Modifier
                                                                         .sharedElement(
@@ -2650,20 +2661,22 @@ fun PlayerScreen(
                                                                             animatedVisibilityScope = this@AnimatedContent,
                                                                             boundsTransform = albumArtBoundsTransform,
                                                                             clipInOverlayDuringTransition = OverlayClip(albumArtShape),
-                                                                        ).aspectRatio(1f)
-                                                                        .clip(albumArtShape),
-                                                            ) {
-                                                                CrossfadeArtwork(
-                                                                    animate = LocalPlayerContentActive.current,
-                                                                    currentUrl = currentSong.displayThumbnail,
-                                                                    nextUrl = crossfadeNextArtworkUrl,
-                                                                    progress = artworkCrossfadeProgress,
-                                                                    contentDescription = stringResource(Res.string.album_art),
-                                                                    modifier = Modifier.fillMaxSize(),
-                                                                    contentScale = ContentScale.Crop,
-                                                                )
-                                                                if (!uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
-                                                            }
+                                                                        ).aspectRatio(1f),
+                                                                normalArtwork = {
+                                                                    Box(Modifier.fillMaxSize().clip(albumArtShape)) {
+                                                                        CrossfadeArtwork(
+                                                                            animate = LocalPlayerContentActive.current,
+                                                                            currentUrl = currentSong.displayThumbnail,
+                                                                            nextUrl = crossfadeNextArtworkUrl,
+                                                                            progress = artworkCrossfadeProgress,
+                                                                            contentDescription = stringResource(Res.string.album_art),
+                                                                            modifier = Modifier.fillMaxSize(),
+                                                                            contentScale = ContentScale.Crop,
+                                                                        )
+                                                                        if (!uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
+                                                                    }
+                                                                },
+                                                            )
                                                         }
                                                     }
                                                     if (showVideoSurface || prepareVideoSurface) {

@@ -2,10 +2,12 @@ package com.metrolist.desktop.state.playback
 
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
 import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.AutomixComponentsState
 import com.metrolist.shared.playback.automix.AutomixSources
 import com.metrolist.shared.playback.normalizationGain
@@ -39,6 +41,7 @@ internal class DesktopQueueTransitions(
     private val onUnconsumedEof: () -> Unit,
     private val episodeResumePosition: suspend (SongItem, Long) -> Long,
     private val allowed: () -> Boolean = { true },
+    private val artworkAllowed: () -> Boolean,
 ) {
     private var crossfadeJob: Job? = null
     var isCrossfading = false
@@ -70,7 +73,39 @@ internal class DesktopQueueTransitions(
         pendingEof = false
     }
 
+    private val artwork = DesktopAutomixArtwork()
+    private var artworkSequence = 0L
+    val automixArtwork = artwork.state
+
+    init {
+        scope.launch {
+            combine(
+                player.currentPosition,
+                player.isPlaying,
+                player.currentSong,
+                queue.state,
+                player.playbackSpeed,
+            ) { _, _, _, _, _ ->
+                if (artworkAllowed()) {
+                    artwork.update(
+                        playbackInstanceId = player.currentPlaybackInstanceId,
+                        currentSongId = player.currentSong.value?.id,
+                        queue = queue.state.value,
+                        positionMs = player.currentPlaybackPositionMs(),
+                        isPlaying = player.isPlaying.value,
+                        playbackSpeed = player.playbackSpeed.value,
+                    )
+                } else {
+                    artwork.clear()
+                }
+            }.collect {}
+        }
+    }
+
+    fun clearAutomixArtwork() = artwork.clear()
+
     fun cancel() {
+        artwork.clear()
         crossfadeJob?.cancel()
         attemptedPreload = null
         targetKey = null
@@ -165,10 +200,18 @@ internal class DesktopQueueTransitions(
                 targetKey = null
                 targetSongId = null
                 onSongChanged(song, resource, previousSongId)
+                artwork.complete(
+                    playbackInstanceId = player.currentPlaybackInstanceId,
+                    queue = queue.state.value,
+                    positionMs = player.currentPlaybackPositionMs(),
+                    isPlaying = player.isPlaying.value,
+                    playbackSpeed = player.playbackSpeed(),
+                )
                 return true
             }
             player.cancelNext()
         }
+        artwork.clear()
         return false
     }
 
@@ -210,7 +253,7 @@ internal class DesktopQueueTransitions(
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) return@launch
                 if (next.isPodcast && episodeResumePosition(next, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) return@launch
                 val context = currentCoroutineContext()
-                val startPositionMs = if (!gapless && !next.isPodcast) armAutomix(resource, instanceId) else 0L
+                val startPositionMs = if (!gapless && !next.isPodcast) armAutomix(next, resource, instanceId) else 0L
                 val token =
                     withContext(Dispatchers.IO) {
                         player.prepareNextTrack(
@@ -223,10 +266,12 @@ internal class DesktopQueueTransitions(
                             startPositionMs = startPositionMs,
                         )
                     } ?: run {
+                        artwork.clear()
                         player.disarmAutomixSplice()
                         return@launch
                     }
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) {
+                    artwork.clear()
                     player.disarmAutomixSplice()
                     player.cancelNext()
                     return@launch
@@ -246,6 +291,7 @@ internal class DesktopQueueTransitions(
         token: MusicPlayer.PlaybackPreloadToken,
         fadeDurationMs: Long,
     ) {
+        artwork.clear()
         player.setCrossfadeSampling(fadeDurationMs)
         // A new fade waits for the previous outgoing tail so it is not cut off.
         combine(
@@ -388,6 +434,7 @@ internal class DesktopQueueTransitions(
      * audio, a pair BeatWeave declines, or a render that finished too late).
      */
     private suspend fun armAutomix(
+        next: SongItem,
         nextResource: PlaybackResource,
         instanceId: Long,
     ): Long {
@@ -397,6 +444,7 @@ internal class DesktopQueueTransitions(
             return 0L
         }
         val current = player.currentPlaybackResource.value ?: return 0L
+        val outgoing = player.currentSong.value
         val outgoingFile = AutomixSources.file(current) ?: return 0L
         val incomingFile = AutomixSources.file(nextResource) ?: return 0L
         val transition =
@@ -425,7 +473,31 @@ internal class DesktopQueueTransitions(
         if (transition == null) return 0L
         // Splicing after the mix has started would jump into the middle of it.
         if (player.currentPosition.value >= transition.fadeStartMs - AUTOMIX_ARM_LEAD_MS) return 0L
-        return if (player.armAutomixSplice(instanceId, transition)) transition.nextStartMs else 0L
+        if (!player.armAutomixSplice(instanceId, transition)) return 0L
+        withContext(Dispatchers.Main) {
+            if (artworkAllowed() && preloadInstanceId == instanceId && player.currentPlaybackInstanceId == instanceId &&
+                outgoing != null && player.currentSong.value?.id == outgoing.id
+            ) {
+                artwork.arm(
+                    artwork =
+                        AutomixArtworkState(
+                            transitionId = "$instanceId:${++artworkSequence}",
+                            outgoingSongId = outgoing.id,
+                            incomingSongId = next.id,
+                            outgoingArtworkUrl = outgoing.previewThumbnailUrl,
+                            incomingArtworkUrl = next.previewThumbnailUrl,
+                            positionMs = player.currentPlaybackPositionMs(),
+                            startMs = transition.fadeStartMs,
+                            endMs = transition.fadeEndMs,
+                            isPlaying = player.isPlaying.value,
+                            playbackSpeed = player.playbackSpeed(),
+                        ),
+                    playbackInstanceId = instanceId,
+                    queue = queue.state.value,
+                )
+            }
+        }
+        return transition.nextStartMs
     }
 
     private fun resetCrossfade() {
