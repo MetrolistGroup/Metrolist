@@ -2435,4 +2435,13 @@
     <string name="charts"></string>
     <string name="seek_seconds_addup"></string>
     <string name="view_artists">Ver artistas</string>
+    <string name="lyrics_line_spacing"></string>
+    <string name="password"></string>
+    <string name="lyrics_romanize_title"></string>
+    <string name="no_profiles"></string>
+    <string name="lyrics_text_size"></string>
+    <string name="none"></string>
+    <string name="wavy"></string>
+    <string name="eq_disabled"></string>
+    <string name="cache_size_warning_title"></string>
 </resources>
