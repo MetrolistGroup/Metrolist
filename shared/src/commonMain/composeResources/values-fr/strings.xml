@@ -773,7 +773,7 @@
     <string name="remove_recent_search_item_action">Effacer des recherches récentes</string>
     <string name="cancel">Annuler</string>
     <string name="spotify_import_canceled">Importation Spotify annulée après %1$d sur %2$d playlists.</string>
-    <string name="import_cancel">Annuler l\u0027importation</string>
+    <string name="import_cancel">Annuler l'importation</string>
     <string name="listen_together_android_user">Utilisateur Android</string>
     <string name="username">Nom d'utilisateur</string>
     <string name="username_to_block">Nom d\u0027utilisateur à bloquer</string>
@@ -1361,7 +1361,7 @@
     <string name="loudness_level_aggressive">Agressif (-7 dB)</string>
     <string name="loudness_level">Niveau de normalisation</string>
     <string name="clear_artist_alias">Réinitialiser le nom de l\u0027artiste</string>
-    <string name="artist_name">Nom de l\u0027artiste</string>
+    <string name="artist_name">Nom de l'artiste</string>
     <string name="edit_artist">Renommer l'artiste</string>
     <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
     <string name="lyrics_share_save_image">Sauvegarder le PNG</string>
