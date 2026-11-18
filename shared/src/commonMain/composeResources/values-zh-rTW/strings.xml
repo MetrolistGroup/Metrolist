@@ -2622,4 +2622,13 @@
     <string name="switch_youtube_channel"></string>
     <string name="choose_something_below"></string>
     <string name="hide_video_songs"></string>
+    <string name="skip_silence_instant"></string>
+    <string name="no_profiles"></string>
+    <string name="show_more"></string>
+    <string name="clear_song_cache_dialog"></string>
+    <string name="pause_music_when_media_is_muted"></string>
+    <string name="persistent_shuffle_title"></string>
+    <string name="persistent_shuffle_desc"></string>
+    <string name="eq_disabled"></string>
+    <string name="show_less"></string>
 </resources>
