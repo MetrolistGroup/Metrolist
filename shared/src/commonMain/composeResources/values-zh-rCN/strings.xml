@@ -1948,4 +1948,5 @@
     <string name="video_stats_render_latency">渲染延迟</string>
     <string name="video_stats_av_sync">音视频同步（漂移）</string>
     <string name="video_stats_position_vol">位置 / 音量</string>
+    <string name="force_bottom_navbar"></string>
 </resources>
