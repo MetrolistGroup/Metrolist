@@ -86,7 +86,7 @@
     <string name="bitrate">Битрейт</string>
     <string name="sample_rate">Частота дискретизации</string>
     <string name="loudness">Громкость</string>
-    <string name="loudness_value">%1$s дБ</string>
+    <string name="loudness_value">%1$s дБ</string>
     <string name="volume">Громкость</string>
     <string name="file_size">Размер файла</string>
     <string name="unknown">Неизвестно</string>
@@ -2029,7 +2029,7 @@
     <string name="backup_invalid_data">Не удалось прочитать или проверить резервную копию. Возможно, она повреждена или содержит неподдерживаемые данные.</string>
     <string name="search_history_removal_failed">Не удалось очистить историю поиска в аккаунте. Повторите попытку после подключения к сети.</string>
     <string name="top_period_all_time">За всё время</string>
-    <string name="top_period_past_24_hours">За последние 24 часа</string>
+    <string name="top_period_past_24_hours">За последние 24 часа</string>
     <string name="top_period_past_week">За последнюю неделю</string>
     <string name="top_period_past_month">За последний месяц</string>
     <string name="top_period_past_year">За последний год</string>
