@@ -2336,4 +2336,10 @@
     <string name="eq_disabled"></string>
     <string name="cache_size_warning_title"></string>
     <string name="widget_description"></string>
+    <string name="skip_silence_instant"></string>
+    <string name="remember_shuffle_and_repeat"></string>
+    <string name="pause_music_when_media_is_muted"></string>
+    <string name="persistent_shuffle_title"></string>
+    <string name="wavy"></string>
+    <string name="persistent_shuffle_desc"></string>
 </resources>
