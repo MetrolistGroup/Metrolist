@@ -2323,4 +2323,17 @@
     <string name="new_episodes"></string>
     <string name="continue_action"></string>
     <string name="credits_license_desc"></string>
+    <string name="lyrics_line_spacing"></string>
+    <string name="play_pause"></string>
+    <string name="album_art"></string>
+    <string name="no_profiles"></string>
+    <string name="next"></string>
+    <string name="lyrics_text_size"></string>
+    <string name="none"></string>
+    <string name="previous"></string>
+    <string name="error_title"></string>
+    <string name="hide_video_songs"></string>
+    <string name="eq_disabled"></string>
+    <string name="cache_size_warning_title"></string>
+    <string name="widget_description"></string>
 </resources>
