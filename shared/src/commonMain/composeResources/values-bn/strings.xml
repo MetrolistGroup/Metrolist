@@ -2352,4 +2352,12 @@
     <string name="ai_deepl_formality_more"></string>
     <string name="listen_together_room_created"></string>
     <string name="update_available_title"></string>
+    <string name="playlist_unavailable"></string>
+    <string name="enable_landscape_scaling"></string>
+    <string name="audio_track_playback_params"></string>
+    <string name="audio_track_playback_params_description"></string>
+    <string name="discord_status_authorized"></string>
+    <string name="discord_status_not_initialized"></string>
+    <string name="discord_status_authorizing"></string>
+    <string name="enable_landscape_scaling_desc"></string>
 </resources>
