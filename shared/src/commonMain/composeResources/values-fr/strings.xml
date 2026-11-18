@@ -1642,7 +1642,7 @@
     <string name="queued">Dans la file d'attente</string>
     <string name="stop_downloading">Annuler</string>
     <string name="drag_to_reorder_x">Faites glisser pour réorganiser %1$s</string>
-    <string name="refresh_home">Actualiser l\u0027Accueil</string>
+    <string name="refresh_home">Actualiser l'Accueil</string>
     <string name="search_ellipsis">Recherche…</string>
     <string name="exit_expanded_mode">Quitter le mode étendu</string>
     <string name="search_for_music">Rechercher un titre…</string>
