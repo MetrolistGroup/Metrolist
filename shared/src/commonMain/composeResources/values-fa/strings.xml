@@ -2361,4 +2361,9 @@
     <string name="lyrics_animation_style"></string>
     <string name="show_interval_indicator"></string>
     <string name="enable_song_cache"></string>
+    <string name="close"></string>
+    <string name="show_more"></string>
+    <string name="wavy"></string>
+    <string name="show_less"></string>
+    <string name="seek_seconds_addup"></string>
 </resources>
