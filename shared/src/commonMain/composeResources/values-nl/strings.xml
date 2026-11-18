@@ -2332,4 +2332,10 @@
     <string name="seek_seconds_addup"></string>
     <string name="lyrics"></string>
     <string name="player_background_style"></string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="charts"></string>
+    <string name="background_color"></string>
+    <string name="share_as_text"></string>
+    <string name="secondary_text_color"></string>
 </resources>
