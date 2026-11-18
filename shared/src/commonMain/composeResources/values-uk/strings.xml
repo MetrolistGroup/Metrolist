@@ -2406,4 +2406,7 @@
     <string name="ai_base_url"></string>
     <string name="approve"></string>
     <string name="ai_deepl_formality_more"></string>
+    <string name="charts"></string>
+    <string name="cancel"></string>
+    <string name="cached_playlist"></string>
 </resources>
