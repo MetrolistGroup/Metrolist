@@ -2356,4 +2356,5 @@
     <string name="wavy"></string>
     <string name="show_less"></string>
     <string name="close"></string>
+    <string name="recognition_notification_no_match"></string>
 </resources>
