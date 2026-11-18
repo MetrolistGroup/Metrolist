@@ -1856,4 +1856,9 @@
     <string name="monochrome_player_controls_description">在深色模式下使用白色按钮，在浅色模式下使用黑色按钮，而不是主题颜色</string>
     <string name="seek_feedback_seconds">%1$d 秒</string>
     <string name="seek_duration_description">使用方向键跳过秒数</string>
+    <string name="pause_music_when_media_is_muted_desc"></string>
+    <string name="keep_screen_on_both"></string>
+    <string name="seek_duration"></string>
+    <string name="keep_screen_on"></string>
+    <string name="seek_feedback_description"></string>
 </resources>
