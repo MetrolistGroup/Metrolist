@@ -893,7 +893,7 @@
     <string name="settings_disable_wayland_fix"></string>
     <string name="lyrics_share_content_scale"></string>
     <string name="backup_failed"></string>
-    <string name="downloads_finished"></string>
+    <string name="downloads_finished">Η λήψη ολοκληρώθηκε</string>
     <string name="remove_dislike"></string>
     <string name="choose_youtube_channel_description"></string>
     <string name="clear"></string>
@@ -946,7 +946,7 @@
     <string name="menu_stop"></string>
     <string name="downloads_empty"></string>
     <string name="listenbrainz_connect_failed"></string>
-    <string name="pause"></string>
+    <string name="pause">Παύση</string>
     <string name="language_punjabi"></string>
     <string name="menu_pause"></string>
     <string name="updates_auto_check"></string>
@@ -1365,7 +1365,7 @@
     <string name="remove_all"></string>
     <string name="ai_setup_configure"></string>
     <string name="credits_desktop_developer"></string>
-    <string name="download_notification_title"></string>
+    <string name="download_notification_title">Λήψη τραγουδιών</string>
     <string name="local_file"></string>
     <string name="import_action_start"></string>
     <string name="remove_selected_count"></string>
@@ -1455,7 +1455,7 @@
     <string name="menu_close_window"></string>
     <string name="close_video_fullscreen"></string>
     <string name="menu_show_album_in_library"></string>
-    <string name="settings_reset_to_default"></string>
+    <string name="settings_reset_to_default">Επαναφορά στις προεπιλογές</string>
     <string name="apple_music_session_sign_in"></string>
     <string name="animated_gradient"></string>
     <string name="statistics_overview"></string>
@@ -1598,7 +1598,7 @@
     <string name="appearance_navigation_tabs"></string>
     <string name="thumbnail"></string>
     <string name="import_connect_amazon_music_account"></string>
-    <string name="search_library"></string>
+    <string name="search_library">Ψάξε στη βιβλιοθήκη σου</string>
     <string name="hidden_library_items"></string>
     <string name="tempo_pitch_delete_preset"></string>
     <string name="server_logs"></string>
@@ -1627,10 +1627,10 @@
     <string name="account_update_available"></string>
     <string name="spotify_import_error_import_failed"></string>
     <string name="delete_playlist_question"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">Προσθήκη στη βιβλιοθήκη</string>
     <string name="downloading_count"></string>
     <string name="widget_turntable"></string>
-    <string name="completed_downloads"></string>
+    <string name="completed_downloads">Ολοκληρωμένες λήψεις</string>
     <string name="favorites"></string>
     <string name="listen_together_server_label"></string>
     <string name="integration_off"></string>
@@ -1638,7 +1638,7 @@
     <string name="sleep_timer_end_of_song"></string>
     <string name="queue_move_hint"></string>
     <string name="cast_unsupported_stream"></string>
-    <string name="download_notification_paused"></string>
+    <string name="download_notification_paused">Παύση λήψεων</string>
     <string name="device_has_no_microphone"></string>
     <string name="history_refresh"></string>
     <string name="lyrics_share_text_size"></string>
@@ -1675,7 +1675,7 @@
     <string name="export_format_csv_description"></string>
     <string name="move_down"></string>
     <string name="settings_ai_lyrics_translation"></string>
-    <string name="most_viewed_videos"></string>
+    <string name="most_viewed_videos">Δημοφιλή Μουσικά Βίντεο</string>
     <string name="ai_setup_view_limits"></string>
     <string name="lyrics_romanization_syllable_description"></string>
     <string name="app_font_picker_desc"></string>
@@ -1685,7 +1685,7 @@
     <string name="history_deleting_title"></string>
     <string name="auto_playlist_downloaded_title"></string>
     <string name="updates_share_app"></string>
-    <string name="downloads_completed"></string>
+    <string name="downloads_completed">Λήψη ολοκληρώθηκε</string>
     <string name="ai_setup_create_account"></string>
     <string name="openrouter_sign_in_description"></string>
     <string name="genre"></string>
@@ -1706,7 +1706,7 @@
     <string name="listen_together_auto_approval_joins"></string>
     <string name="appearance_show_top_playlist"></string>
     <string name="no_other_devices_nearby"></string>
-    <string name="mix"></string>
+    <string name="mix">Μίξη</string>
     <string name="bottom_sheet_pane_title"></string>
     <string name="listenbrainz_now_playing_description"></string>
     <string name="action_not_now"></string>
@@ -2029,7 +2029,7 @@
     <string name="spotify_choose_playlists_supporting"></string>
     <string name="media_details"></string>
     <string name="theme_palette_tonal_spot"></string>
-    <string name="download_completion_summary"></string>
+    <string name="download_completion_summary">%1$d ολοκληρώθηκαν, %2$d απέτυχαν</string>
     <string name="album_save_to_account"></string>
     <string name="channel_switch_browse_hint"></string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation"></string>
