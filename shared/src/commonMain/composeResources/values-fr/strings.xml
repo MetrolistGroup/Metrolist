@@ -1446,7 +1446,7 @@
     <string name="continue_action">Continuer</string>
     <string name="view_podcast">Voir le podcast</string>
     <string name="auto_playlist">Playlist automatique</string>
-    <string name="restore_confirm_title">Restaurer la sauvegarde ?</string>
+    <string name="restore_confirm_title">Restaurer la sauvegarde ?</string>
     <string name="restore_confirm_message">Les données de l\u0027application seront restaurées à partir de la sauvegarde.</string>
     <string name="migrated">Importé</string>
     <string name="ready_to_migrate">Prêt pour l\u0027importation</string>
