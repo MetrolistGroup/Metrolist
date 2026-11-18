@@ -2444,4 +2444,8 @@
     <string name="wavy"></string>
     <string name="eq_disabled"></string>
     <string name="cache_size_warning_title"></string>
+    <string name="display_density"></string>
+    <string name="my_top"></string>
+    <string name="enable_song_cache_desc"></string>
+    <string name="enable_song_cache"></string>
 </resources>
