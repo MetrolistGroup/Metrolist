@@ -1344,4 +1344,20 @@
     <string name="clear_song_cache_dialog"></string>
     <string name="clear_image_cache_dialog"></string>
     <string name="export_failed"></string>
+    <string name="openrouter_signed_in_description"></string>
+    <string name="save_changes"></string>
+    <string name="token_login_show_token"></string>
+    <string name="legacy_shuffle"></string>
+    <string name="account_picker_title"></string>
+    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation"></string>
+    <string name="openrouter_sign_in_title"></string>
+    <string name="auto_download_saved_collections"></string>
+    <string name="account_picker_subtitle"></string>
+    <string name="token_login_error_missing_auth_cookie"></string>
+    <string name="token_login_sensitive_warning_title"></string>
+    <string name="openrouter_sign_in_description"></string>
+    <string name="statistics"></string>
+    <string name="token_login_sensitive_warning_generic"></string>
+    <string name="token_login_title"></string>
+    <string name="sync_playlist"></string>
 </resources>
