@@ -2366,4 +2366,5 @@
     <string name="secondary_text_color"></string>
     <string name="cached_playlist"></string>
     <string name="show_less"></string>
+    <string name="charts"></string>
 </resources>
