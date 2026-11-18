@@ -2090,4 +2090,6 @@
     <string name="ai_base_url"></string>
     <string name="next"></string>
     <string name="previous"></string>
+    <string name="likes"></string>
+    <string name="history_duration"></string>
 </resources>
