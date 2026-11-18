@@ -1403,7 +1403,7 @@
     <string name="stats_for_nerds">Statistici pentru pasionați</string>
     <string name="copy_debug_info">Copiază informațiile pentru depanare</string>
     <string name="copy_url_at_current_time">Copiază URL-ul la timpul curent</string>
-    <string name="offset_ms">%1$d ms</string>
+    <string name="offset_ms">%1$d ms</string>
     <string name="retry_cleanup">Reîncearcă curățarea</string>
     <string name="windows_login_helper">Asistent de conectare Windows</string>
     <string name="start_login_process">Începe procesul de autentificare</string>
@@ -1487,21 +1487,21 @@
     <string name="shortcuts_music_video">Videoclip muzical</string>
     <string name="shortcuts_navigation_interface">Navigare și interfață</string>
     <string name="shortcut_play_pause">Redare / pauză</string>
-    <string name="shortcut_seek_backward_forward">Derulează înapoi / înainte cu 5 s</string>
-    <string name="shortcut_jump_percent" formatted="false">Sari la 0\u0025 – 90\u0025</string>
+    <string name="shortcut_seek_backward_forward">Derulează înapoi / înainte cu 5 s</string>
+    <string name="shortcut_jump_percent" formatted="false">Sari la 0% – 90%</string>
     <string name="shortcut_next_track">Piesa următoare</string>
     <string name="shortcut_previous_track">Piesa anterioară</string>
     <string name="shortcut_toggle_shuffle">Comută amestecarea</string>
     <string name="shortcut_cycle_repeat">Schimbă modul de repetare</string>
-    <string name="shortcut_volume_up_down">Crește / scade volumul cu 10\u0025</string>
-    <string name="shortcut_volume_step">Creștere / scădere volum</string>
+    <string name="shortcut_volume_up_down">Crește / scade volumul cu 10%</string>
+    <string name="shortcut_volume_step">Creștere / scădere volum</string>
     <string name="shortcut_mute_unmute">Oprește / activează sunetul</string>
     <string name="shortcut_toggle_video">Comută între modul video și vizualizatorul video</string>
     <string name="shortcut_toggle_fullscreen_video">Comută modul ecran complet al videoclipului</string>
     <string name="shortcut_toggle_captions">Comută subtitrările</string>
     <string name="shortcut_open_search">Deschide căutarea</string>
-    <string name="shortcut_toggle_lyrics">Comută panoul cu versuri / sertar</string>
-    <string name="shortcut_toggle_queue">Comută panoul cozii / sertar</string>
+    <string name="shortcut_toggle_lyrics">Comută panoul cu versuri / sertar</string>
+    <string name="shortcut_toggle_queue">Comută panoul cozii / sertar</string>
     <string name="shortcut_open_settings">Deschide setările</string>
     <string name="shortcut_toggle_shortcuts">Comută foaia cu comenzi rapide</string>
     <string name="shortcut_developer_log">Vizualizatorul jurnalului pentru dezvoltatori</string>
@@ -2780,4 +2780,5 @@
     <string name="android_auto_play_queue">Coadă rezultate căutare</string>
     <string name="android_auto_play_single_song">Doar melodiile selectate</string>
     <string name="android_auto_play_radio">Mix radio cu melodiile selectate</string>
+    <string name="switch_to_video"></string>
 </resources>
