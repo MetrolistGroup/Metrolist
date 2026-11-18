@@ -2508,4 +2508,12 @@
     <string name="classic_recommendations_desc_desktop">I-play ang sarili mong YouTube Up Next nang sunod-sunod, gaya ng sa Metrolist 13</string>
     <string name="display_density"></string>
     <string name="seek_seconds_addup"></string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="charts"></string>
+    <string name="background_color"></string>
+    <string name="select"></string>
+    <string name="share_lyrics"></string>
+    <string name="share_as_text"></string>
+    <string name="secondary_text_color"></string>
 </resources>
