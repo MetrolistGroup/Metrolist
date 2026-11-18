@@ -2613,4 +2613,11 @@
     <string name="open_lyrics_settings">歌詞設定</string>
     <string name="lyrics_active_line_above_artwork">歌詞顯示於封面之上</string>
     <string name="clearing_search_history_progress">正在清除搜尋記錄… 已向 YouTube Music 提交 %1$d 筆刪除請求</string>
+    <string name="choose_youtube_channel_description"></string>
+    <string name="widget_playlists_description"></string>
+    <string name="authentication_data_extraction_failed"></string>
+    <string name="login_failed_with_error"></string>
+    <string name="choose_youtube_channel"></string>
+    <string name="update_available_title"></string>
+    <string name="switch_youtube_channel"></string>
 </resources>
