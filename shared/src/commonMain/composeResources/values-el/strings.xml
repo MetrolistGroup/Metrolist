@@ -2349,4 +2349,11 @@
     <string name="likes"></string>
     <string name="cancel"></string>
     <string name="secondary_text_color"></string>
+    <string name="my_top"></string>
+    <string name="charts"></string>
+    <string name="show_more"></string>
+    <string name="share_lyrics"></string>
+    <string name="share_as_text"></string>
+    <string name="show_less"></string>
+    <string name="cached_playlist"></string>
 </resources>
