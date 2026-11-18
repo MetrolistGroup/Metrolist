@@ -2405,4 +2405,21 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="import_from_file"></string>
+    <string name="description"></string>
+    <string name="background_color"></string>
+    <string name="wizard_no_models"></string>
+    <string name="likes"></string>
+    <string name="listen_together_description"></string>
+    <string name="history_duration"></string>
+    <string name="views"></string>
+    <string name="cancel"></string>
+    <string name="share_lyrics"></string>
+    <string name="share_as_text"></string>
+    <string name="secondary_text_color"></string>
+    <string name="eq_wizard"></string>
+    <string name="wizard_multiple_variants"></string>
+    <string name="cached_playlist"></string>
 </resources>
