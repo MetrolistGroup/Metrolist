@@ -2351,4 +2351,5 @@
     <string name="lyrics_romanize_as_main"></string>
     <string name="listen_together_disconnected"></string>
     <string name="listen_together_room_created"></string>
+    <string name="update_available_title"></string>
 </resources>
