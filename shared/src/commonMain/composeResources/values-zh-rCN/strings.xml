@@ -1120,4 +1120,7 @@
     <string name="already_in_playlist">已存在</string>
     <string name="listen_together_auto_approval_suggestions_desc"></string>
     <string name="suggest_to_host"></string>
+    <string name="invalid_room_code"></string>
+    <string name="room_code"></string>
+    <string name="listen_together_room_code"></string>
 </resources>
