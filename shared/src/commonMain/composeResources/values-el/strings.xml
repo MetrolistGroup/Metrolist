@@ -2358,4 +2358,5 @@
     <string name="cached_playlist"></string>
     <string name="subscribed"></string>
     <string name="disable"></string>
+    <string name="update_available_title"></string>
 </resources>
