@@ -2342,4 +2342,11 @@
     <string name="persistent_shuffle_title"></string>
     <string name="wavy"></string>
     <string name="persistent_shuffle_desc"></string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="slim"></string>
+    <string name="background_color"></string>
+    <string name="likes"></string>
+    <string name="cancel"></string>
+    <string name="secondary_text_color"></string>
 </resources>
