@@ -2757,4 +2757,13 @@
     <string name="car_lights_vivid_description">Mărește saturația astfel încât culorile delicate ale temei să rămână colorate pe LED-uri</string>
     <string name="car_lights_send_now">Trimite culorile acum</string>
     <string name="car_lights_send_now_description">Trimite culorile curente ale temei la lumini</string>
+    <string name="cast_stream_unreachable"></string>
+    <string name="listen_together_location_custom"></string>
+    <string name="auto_download_saved_collections"></string>
+    <string name="listen_together_custom_server_name"></string>
+    <string name="spotify_import_create_new_local_playlist"></string>
+    <string name="cast_stream_port_unavailable"></string>
+    <string name="listen_together_custom_server_maintainer"></string>
+    <string name="listen_together_location_poland"></string>
+    <string name="sync_playlist"></string>
 </resources>
