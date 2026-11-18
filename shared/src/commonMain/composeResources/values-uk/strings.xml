@@ -2392,4 +2392,18 @@
     <string name="disable"></string>
     <string name="share_as_text"></string>
     <string name="secondary_text_color"></string>
+    <string name="listen_together_not_configured"></string>
+    <string name="ai_deepl_formality_less"></string>
+    <string name="wizard_no_models"></string>
+    <string name="audio_track_playback_params"></string>
+    <string name="audio_track_playback_params_description"></string>
+    <string name="varispeed_description"></string>
+    <string name="suggest_to_host"></string>
+    <string name="eq_wizard"></string>
+    <string name="varispeed"></string>
+    <string name="reject"></string>
+    <string name="wizard_multiple_variants"></string>
+    <string name="ai_base_url"></string>
+    <string name="approve"></string>
+    <string name="ai_deepl_formality_more"></string>
 </resources>
