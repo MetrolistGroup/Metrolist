@@ -2596,4 +2596,8 @@
     <string name="support_prompt_title">アプリを楽しんでいますか？</string>
     <string name="support_prompt_message">Metrolistを支える開発者を支援して、Metrolistの発展に貢献しましょう。各開発者をタップすると、その人の支援ページが開きます。</string>
     <string name="support_prompt_never_show">二度と表示しない</string>
+    <string name="import_from_file"></string>
+    <string name="widget_playlists_description"></string>
+    <string name="loudness_level"></string>
+    <string name="choose_something_below"></string>
 </resources>
