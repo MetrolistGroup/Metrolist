@@ -1488,4 +1488,5 @@
     <string name="show_interval_indicator"></string>
     <string name="clear_search"></string>
     <string name="switch_youtube_channel"></string>
+    <string name="join_room"></string>
 </resources>
