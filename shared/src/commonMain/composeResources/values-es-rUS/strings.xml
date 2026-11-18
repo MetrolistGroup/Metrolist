@@ -2585,4 +2585,11 @@
     <string name="audio_track_playback_params_description"></string>
     <string name="listen_together_description"></string>
     <string name="play_on_app"></string>
+    <string name="re_listen"></string>
+    <string name="no_match_found"></string>
+    <string name="processing"></string>
+    <string name="together"></string>
+    <string name="recognition_error"></string>
+    <string name="try_again"></string>
+    <string name="tap_to_recognize"></string>
 </resources>
