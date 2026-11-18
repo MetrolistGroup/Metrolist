@@ -2348,4 +2348,11 @@
     <string name="force_bottom_navbar"></string>
     <string name="enable_song_cache_desc"></string>
     <string name="lyrics_animation_style"></string>
+    <string name="slim"></string>
+    <string name="player_background_style"></string>
+    <string name="gradient"></string>
+    <string name="select"></string>
+    <string name="wavy"></string>
+    <string name="prevent_duplicate_tracks_in_queue"></string>
+    <string name="seek_seconds_addup"></string>
 </resources>
