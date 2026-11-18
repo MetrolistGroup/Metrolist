@@ -2352,4 +2352,11 @@
     <string name="integrations"></string>
     <string name="lyrics"></string>
     <string name="player_background_style"></string>
+    <string name="display_density"></string>
+    <string name="my_top"></string>
+    <string name="lyrics_auto_scroll"></string>
+    <string name="show_more"></string>
+    <string name="clear_image_cache_dialog"></string>
+    <string name="auto_download_on_like"></string>
+    <string name="show_less"></string>
 </resources>
