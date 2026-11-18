@@ -2351,4 +2351,5 @@
     <string name="share_as_text"></string>
     <string name="secondary_text_color"></string>
     <string name="cached_playlist"></string>
+    <string name="close"></string>
 </resources>
