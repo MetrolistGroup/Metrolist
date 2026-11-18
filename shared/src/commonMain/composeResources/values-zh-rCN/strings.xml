@@ -1826,4 +1826,5 @@
     <string name="loudness_level_loud">响亮（-11 分贝）</string>
     <string name="loudness_level_balanced">均衡（-14 分贝）</string>
     <string name="loudness_level_quiet">轻柔（-19 分贝）</string>
+    <string name="seek_seconds_addup"></string>
 </resources>
