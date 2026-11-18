@@ -2574,4 +2574,11 @@
     <string name="classic_recommendations_desc_desktop">Reproduce tu lista personal "A continuación" de YouTube en orden, como en Metrolist 13</string>
     <string name="pause_music_when_media_is_muted"></string>
     <string name="seek_seconds_addup"></string>
+    <string name="credits_collaborators_section"></string>
+    <string name="stands_with_palestine"></string>
+    <string name="charts"></string>
+    <string name="yeah"></string>
+    <string name="varispeed_description"></string>
+    <string name="select"></string>
+    <string name="varispeed"></string>
 </resources>
