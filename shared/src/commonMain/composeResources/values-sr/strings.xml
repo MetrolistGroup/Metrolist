@@ -1138,7 +1138,7 @@
     <string name="lyrics_curated_by">(dodao/la: %1$s)</string>
     <string name="show_again">Prikaži ponovo</string>
     <string name="restore_hidden_item_title">Prikazati ponovo?</string>
-    <string name="restore_hidden_item_message">Prikazati "%1$s" ponovo?</string>
+    <string name="restore_hidden_item_message">Prikazati %1$s ponovo?</string>
     <string name="unblock_artist_title">Odblokirati izvođača?</string>
     <string name="unblock_artist_message">Ponovo dozvoliti „%1$s“ u redosledima, preporukama i statistici?</string>
     <string name="hide_from_library">Sakrij iz biblioteke</string>
