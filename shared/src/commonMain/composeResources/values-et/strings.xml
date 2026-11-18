@@ -2312,4 +2312,17 @@
     <string name="general"></string>
     <string name="secondary_text_color"></string>
     <string name="cached_playlist"></string>
+    <string name="display_density"></string>
+    <string name="my_top"></string>
+    <string name="remember_shuffle_and_repeat"></string>
+    <string name="lyrics_auto_scroll"></string>
+    <string name="lyrics_line_spacing"></string>
+    <string name="slim"></string>
+    <string name="lyrics_text_size"></string>
+    <string name="enable_song_cache_desc"></string>
+    <string name="wavy"></string>
+    <string name="persistent_shuffle_desc"></string>
+    <string name="show_interval_indicator"></string>
+    <string name="enable_song_cache"></string>
+    <string name="seek_seconds_addup"></string>
 </resources>
