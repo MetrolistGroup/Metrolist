@@ -2366,4 +2366,27 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="listen_together_not_configured"></string>
+    <string name="refetch_desc"></string>
+    <plurals name="listen_together_blocked_users_count">
+        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
+        <item quantity="one">משתמש %1$d חסום</item>
+        <item quantity="two">%1$d משתמשים חסומים</item>
+        <item quantity="few">%1$d blokirana korisnika</item>
+        <item quantity="many">تم حظر %1$d مستخدمًا</item>
+    </plurals>
+    <string name="cache_size_warning_message"></string>
+    <string name="tap_to_play"></string>
+    <plurals name="n_time">
+        <item quantity="zero">%1$d مرة</item>
+        <item quantity="one">פעם %1$d</item>
+        <item quantity="two">%1$d פעמים</item>
+        <item quantity="few">%1$d puta</item>
+        <item quantity="many">%1$d مرة</item>
+    </plurals>
+    <string name="listen_together_server_url"></string>
+    <string name="credits_license_name"></string>
+    <string name="eq_wizard"></string>
+    <string name="play_on_app"></string>
+    <string name="ai_base_url"></string>
 </resources>
