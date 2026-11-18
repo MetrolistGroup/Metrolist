@@ -2344,4 +2344,8 @@
     <string name="listen_together_disconnected"></string>
     <string name="listen_together_room_created"></string>
     <string name="update_available_title"></string>
+    <string name="lyrics_auto_scroll"></string>
+    <string name="force_bottom_navbar"></string>
+    <string name="enable_song_cache_desc"></string>
+    <string name="lyrics_animation_style"></string>
 </resources>
