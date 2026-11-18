@@ -2343,4 +2343,5 @@
     <string name="approve"></string>
     <string name="listen_together_disconnected"></string>
     <string name="listen_together_room_created"></string>
+    <string name="update_available_title"></string>
 </resources>
