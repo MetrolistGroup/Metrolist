@@ -2332,4 +2332,23 @@
     <string name="credits_license_name"></string>
     <string name="credits_license_desc"></string>
     <string name="enable_landscape_scaling_desc"></string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="lyrics"></string>
+    <string name="slim"></string>
+    <string name="information"></string>
+    <string name="charts"></string>
+    <string name="description"></string>
+    <string name="player_background_style"></string>
+    <string name="background_color"></string>
+    <string name="likes"></string>
+    <string name="gradient"></string>
+    <string name="views"></string>
+    <string name="select"></string>
+    <string name="cancel"></string>
+    <string name="share_lyrics"></string>
+    <string name="general"></string>
+    <string name="share_as_text"></string>
+    <string name="secondary_text_color"></string>
+    <string name="cached_playlist"></string>
 </resources>
