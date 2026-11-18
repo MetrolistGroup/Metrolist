@@ -2350,4 +2350,9 @@
     <string name="loudness_level"></string>
     <string name="audio_track_playback_params_description"></string>
     <string name="choose_something_below"></string>
+    <string name="skip_silence_instant"></string>
+    <string name="remember_shuffle_and_repeat"></string>
+    <string name="show_more"></string>
+    <string name="wavy"></string>
+    <string name="show_less"></string>
 </resources>
