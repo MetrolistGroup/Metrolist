@@ -1875,7 +1875,7 @@
     <string name="equalizer_invalid_profile">Este archivo no es un perfil EQ paramétrico</string>
     <string name="equalizer_autoeq_unavailable">No se pudieron cargar los perfiles de AutoEQ</string>
     <string name="skip_silence_instant">Salto instantáneo del silencio</string>
-    <string name="skip_silence_instant_desc">Después de 2 segundos de silencio, salta hasta 15 segundos. Puede omitir audio silencioso.</string>
+    <string name="skip_silence_instant_desc">Después de 2 segundos de silencio, salta hasta 15 segundos. Puede omitir audio silencioso.</string>
     <string name="share_lyrics">Compartir letras</string>
     <string name="share_as_text">Compartir como texto</string>
     <string name="customize_colors">Personalizar colores</string>
