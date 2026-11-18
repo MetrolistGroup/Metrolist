@@ -371,8 +371,8 @@
     <string name="appearance_default_open_tab">Вкладка по умолчанию</string>
     <string name="appearance_navigation_tabs">Вкладки навигации</string>
     <string name="appearance_show_home_tab">Главная вкладка</string>
-    <string name="appearance_show_search_tab">Вкладка "Поиск"</string>
-    <string name="appearance_show_library_tab">Вкладка "Библиотека"</string>
+    <string name="appearance_show_search_tab">Вкладка Поиск</string>
+    <string name="appearance_show_library_tab">Вкладка Библиотека</string>
     <string name="mysterious_fourth_tab">Загадочная четвертая вкладка</string>
     <string name="mysterious_fourth_tab_description">Остальные вкладки скрыты. Откройте меню аккаунта, перейдите в настройки и включите их снова.</string>
     <string name="appearance_slim_bottom_nav">Тонкая нижняя панель навигации</string>
@@ -2149,7 +2149,7 @@
     <string name="settings_history_playlists_desc">Создаёт еженедельные и ежемесячные плейлисты на основе вашей истории прослушивания. Они обновляются автоматически и появляются в вашей библиотеке.</string>
     <string name="history_playlist_weekly">Топ за неделю</string>
     <string name="history_playlist_monthly">Топ за месяц</string>
-    <string name="hide_recent_searches">Не показывать "Из недавних поисков"</string>
+    <string name="hide_recent_searches">Не показывать Из недавних поисков</string>
     <string name="credits_multiplatform_developer">Мультиплатформенный разработчик</string>
     <string name="credits_collaborators_section">Соавторы</string>
     <string name="credits_leads_section">Ведущие</string>
@@ -2320,8 +2320,8 @@
     <string name="keep_paused_on_song_change_description">При пропуске или выборе другого трека на этом устройстве, воспроизведение останется в режиме паузы</string>
     <string name="error_audio_output_unavailable">Аудиовыход недоступен. Проверьте системные настройки звука и повторите попытку воспроизведения.</string>
     <string name="playlist_removed_from_youtube">Этот плейлист больше недоступен на YouTube Music и был удален из вашей библиотеки. Загруженные песни по-прежнему доступны.</string>
-    <string name="mini_player_cookie_artwork">Обложка в форме "печеньки"</string>
-    <string name="mini_player_shape_motion">Вращать "печеньку" во время воспроизведения</string>
+    <string name="mini_player_cookie_artwork">Обложка в форме печеньки</string>
+    <string name="mini_player_shape_motion">Вращать печеньку во время воспроизведения</string>
     <string name="mini_player_progress_overlay">Кольцо прогресса на обложке</string>
     <string name="mini_player_artwork_playback">Коснитесь обложки, чтобы воспроизвести или поставить на паузу</string>
     <string name="mini_player_play_pause_button">Кнопка «Воспроизведение/пауза»</string>
