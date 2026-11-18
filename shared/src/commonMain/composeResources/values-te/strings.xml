@@ -2411,4 +2411,5 @@
     <string name="secondary_text_color"></string>
     <string name="seek_seconds_addup"></string>
     <string name="cached_playlist"></string>
+    <string name="listen_together_room_code"></string>
 </resources>
