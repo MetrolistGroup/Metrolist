@@ -1084,9 +1084,9 @@
     <string name="subscribe">Suscribirse</string>
     <string name="subscribed">Suscrito</string>
     <plurals name="seconds">
-        <item quantity="one">%1$d segundo</item>
-        <item quantity="many">%1$d segundos</item>
-        <item quantity="other">%1$d segundos</item>
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d segundos</item>
+        <item quantity="other">%1$d segundos</item>
     </plurals>
     <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Fundido cruzado</string>
