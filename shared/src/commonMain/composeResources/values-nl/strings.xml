@@ -2338,4 +2338,6 @@
     <string name="background_color"></string>
     <string name="share_as_text"></string>
     <string name="secondary_text_color"></string>
+    <string name="display_density"></string>
+    <string name="current_version"></string>
 </resources>
