@@ -1792,4 +1792,5 @@
     <string name="import_duplicate_playlist_title">播放列表已存在</string>
     <string name="close"></string>
     <string name="ai_provider"></string>
+    <string name="cancel"></string>
 </resources>
