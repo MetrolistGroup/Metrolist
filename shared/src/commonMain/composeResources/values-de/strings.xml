@@ -190,7 +190,7 @@
     <string name="song_cache_location_internal">Interner App-Speicher</string>
     <string name="song_cache_location_internal_desc">Im App-Speicher versteckt</string>
     <string name="song_cache_location_shared_media">Geteilter Medienordner</string>
-    <string name="song_cache_location_shared_media_desc">Sichtbar unter \u0022Android/media\u0022 in Dateimanagern und Medienscannern</string>
+    <string name="song_cache_location_shared_media_desc">Sichtbar unter "Android/media" in Dateimanagern und Medienscannern</string>
     <string name="song_cache_location_custom">Benutzerdefinierter Ordner</string>
     <string name="song_cache_location_custom_desc">Ordner über das Storage Access Framework ausgewählt</string>
     <string name="song_cache_directory">Song-Cache-Verzeichnis</string>
@@ -367,11 +367,11 @@
     <string name="appearance_enable_haptic_feedback">Haptisches Feedback</string>
     <string name="appearance_enable_haptic_feedback_description">Bei Knopfdruck und Interaktionen vibrieren</string>
     <string name="appearance_auto_playlists">Automatische Playlists</string>
-    <string name="appearance_show_liked_playlist">"Gelikte Songs"-Playlist</string>
-    <string name="appearance_show_downloaded_playlist">"Downloads"-Playlist</string>
+    <string name="appearance_show_liked_playlist">Gelikte Songs-Playlist</string>
+    <string name="appearance_show_downloaded_playlist">Downloads-Playlist</string>
     <string name="appearance_show_top_playlist">Top-Playlist</string>
-    <string name="appearance_show_uploaded_playlist">"Hochgeladen"-Playlist</string>
-    <string name="appearance_show_cached_playlist">"Im Cache"-Playlist</string>
+    <string name="appearance_show_uploaded_playlist">Hochgeladen-Playlist</string>
+    <string name="appearance_show_cached_playlist">Im Cache-Playlist</string>
     <string name="player_settings_title">Player und Audio</string>
     <string name="lyrics_settings_title">Lyrics</string>
     <string name="sources">Quellen</string>
@@ -433,7 +433,7 @@
     <string name="voice_search">Sprachsuche</string>
     <string name="voice_search_prompt">Was möchtest du hören?</string>
     <string name="voice_search_unavailable">Die Sprachsuche ist auf diesem Gerät nicht verfügbar.</string>
-    <string name="voice_search_setting_desc">Nutze die Mikrofon-Taste für die Sprachsuche. Halte den Tab \u0022Suche\u0022 gedrückt, um Musik in der Umgebung zu erkennen.</string>
+    <string name="voice_search_setting_desc">Nutze die Mikrofon-Taste für die Sprachsuche. Halte den Tab "Suche" gedrückt, um Musik in der Umgebung zu erkennen.</string>
     <string name="backup_restore_title">Sichern &amp; Importieren</string>
     <string name="spotify_sign_in">Bei Spotify anmelden</string>
     <string name="spotify_sign_in_again">Erneut anmelden</string>
@@ -471,7 +471,7 @@
     <string name="restore_in_progress">Backup wird wiederhergestellt…\nMetrolist startet automatisch neu.</string>
     <string name="scrobble_tap_to_disconnect">Tippen zum Trennen</string>
     <string name="scrobble_enable">Scrobbeln</string>
-    <string name="scrobble_now_playing">"Aktuelle Wiedergabe"-Updates</string>
+    <string name="scrobble_now_playing">Aktuelle Wiedergabe-Updates</string>
     <string name="scrobble_connecting">Verbindung wird hergestellt…</string>
     <string name="scrobble_connection_failed">Verbindung fehlgeschlagen</string>
     <string name="scrobble_delay">Scrobble-Verzögerung</string>
@@ -1169,7 +1169,7 @@
     <string name="onboarding_notifications_description">Schalte Benachrichtigungen für die Wiedergabe und Downloads ein.</string>
     <string name="onboarding_begin_setup">Einrichtung beginnen</string>
     <string name="onboarding_migrate_library">Meine Bibliothek migrieren</string>
-    <string name="onboarding_sentry_opt_in">Sentry-Berichte sind optional und werden nur aktiviert, wenn du \u0022Ja\u0022 wählst.</string>
+    <string name="onboarding_sentry_opt_in">Sentry-Berichte sind optional und werden nur aktiviert, wenn du "Ja" wählst.</string>
     <string name="onboarding_sentry_diagnostics">Meldungen helfen uns Abstürze, Appfehler und Wiedergabeprobleme zu diagnostizieren.</string>
     <string name="onboarding_sentry_private">Anmeldeinformationen, Tokens, Cookies und signierte URLs sind aus Meldungen ausgeschlossen.</string>
     <string name="onboarding_privacy_policy">Lies unsere Datenschutzerklärung</string>
@@ -1442,7 +1442,7 @@
     <string name="shortcuts_navigation_interface">Navigation &amp; Oberfläche</string>
     <string name="shortcut_play_pause">Wiedergabe / Pause</string>
     <string name="shortcut_seek_backward_forward">5s vor / zurück springen</string>
-    <string name="shortcut_jump_percent" formatted="false">Zu 0\u0025 – 90\u0025 springen</string>
+    <string name="shortcut_jump_percent" formatted="false">Zu 0% – 90% springen</string>
     <string name="shortcut_next_track">Nächster Titel</string>
     <string name="shortcut_previous_track">Vorheriger Titel</string>
     <string name="shortcut_toggle_shuffle">Shuffle umschalten</string>
@@ -1664,17 +1664,17 @@
     <string name="import_status_failed">Import fehlgeschlagen</string>
     <string name="import_notification_channel_name">Playlist-Importe</string>
     <string name="import_notification_channel_desc">Zeigt den Fortschritt und die Ergebnisse von Playlist-Importen</string>
-    <string name="import_notification_in_progress">Importiere \u0022%1$s\u0022</string>
-    <string name="import_notification_success">%1$d Songs in \u0022%2$s\u0022 importiert</string>
-    <string name="import_notification_partial">%1$d Songs in \u0022%2$s\u0022 importiert (%3$d konnten nicht gefunden werden)</string>
-    <string name="import_notification_failed">Import von \u0022%1$s\u0022 fehlgeschlagen: %2$s</string>
+    <string name="import_notification_in_progress">Importiere "%1$s"</string>
+    <string name="import_notification_success">%1$d Songs in "%2$s" importiert</string>
+    <string name="import_notification_partial">%1$d Songs in "%2$s" importiert (%3$d konnten nicht gefunden werden)</string>
+    <string name="import_notification_failed">Import von "%1$s" fehlgeschlagen: %2$s</string>
     <string name="import_error_unsupported_link">Dieser Link wird nicht erkannt oder nicht unterstützt.</string>
     <string name="import_error_empty_playlist">Diese Playlist hat keine importierbaren Songs.</string>
     <string name="import_error_load_failed">Playlist konnte nicht geladen werden: %1$s</string>
     <string name="import_error_details_title">Importdetails &amp; Fehler</string>
     <string name="import_error_details_summary">%1$d Titel konnten nicht geladen oder zugeordnet werden:</string>
     <string name="import_duplicate_playlist_title">Playlist existiert bereits</string>
-    <string name="import_duplicate_playlist_message">Eine Playlist namens \u0022%1$s\u0022 mit %2$d Songs existiert bereits. Trotzdem importieren?</string>
+    <string name="import_duplicate_playlist_message">Eine Playlist namens "%1$s" mit %2$d Songs existiert bereits. Trotzdem importieren?</string>
     <string name="import_duplicate_playlist_import_anyway">Trotzdem importieren</string>
     <string name="import_duplicate_playlist_skip">Überspringen</string>
     <string name="import_action_start">Import starten</string>
@@ -1855,8 +1855,8 @@
     <string name="density_native">Nativ (100%)</string>
     <string name="density_slightly_compact">Etwas kompakter (85%)</string>
     <string name="density_compact">Kompakt (75%)</string>
-    <string name="density_very_compact">Sehr kompakt (65\u0025)</string>
-    <string name="density_ultra_compact">Ultra kompakt (55\u0025)</string>
+    <string name="density_very_compact">Sehr kompakt (65%)</string>
+    <string name="density_ultra_compact">Ultra kompakt (55%)</string>
     <string name="loudness_level">Lautstärkepegel</string>
     <string name="loudness_level_aggressive">Aggressiv (-7dB)</string>
     <string name="loudness_level_loud">Laut (-11dB)</string>
@@ -1907,7 +1907,7 @@
     <string name="ai_test_detection_result">Erkennung: Übersetzung erforderlich = %1$s</string>
     <string name="ai_test_translation_result">Beispielübersetzung: %1$s</string>
     <string name="openrouter_signed_in_description">Angemeldet. Die App ignoriert deinen API-Schlüssel, solange du angemeldet bleibst.</string>
-    <string name="export_as_format">Als \u0022%1$s\u0022 exportieren</string>
+    <string name="export_as_format">Als "%1$s" exportieren</string>
     <string name="exporting_collection">Exportiere %1$s</string>
     <string name="device_connect_pair_hint">Um ein neues Gerät zu koppeln, öffne die Integrationen in den Einstellungen.</string>
     <string name="playlist_order_original">Playlist-Reihenfolge</string>
@@ -2122,7 +2122,7 @@
     <string name="player_canvas_desc">Spiele Spotify- und YouTube-Canvas-Videos hinter dem erweiterten Spieler, wenn verfügbar. Verwendet mehr Speicher und Datenvolumen.</string>
     <string name="disable_animated_artwork_on_mobile_data">Animierte Cover bei mobilen Daten deaktivieren</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Zeige statische Cover bei mobilen Daten, selbst dann, wenn die Animationen gecacht wurden</string>
-    <string name="hide_recent_searches">Verstecke "Aus kürzlichen Suchanfragen"</string>
+    <string name="hide_recent_searches">Verstecke Aus kürzlichen Suchanfragen</string>
     <string name="credits_multiplatform_developer">Multiplattform-Entwickler</string>
     <string name="credits_collaborators_section">Mitwirkende</string>
     <string name="credits_leads_section">Leads</string>
@@ -2450,4 +2450,20 @@
     <string name="lyrics_editor_invalid_timestamp">Ungültiger Zeitstempel bei Zeile %1$d. Verwende [mm:ss.cc]. Dein Entwurf wird gespeichert, bis du es korrigierst.</string>
     <string name="lyrics_editor_save_error">Konnte deine Lyrics nicht speichern. Versuche es erneut, bevor du den Editor verlässt.</string>
     <string name="lyrics_editor_limit_error">Diese Lyrics überschreiten die unterstützte Länge. Dein Entwurf wird gespeichert. Kürze ihn, bevor du ihn exportiertst oder synchronisierst.</string>
+    <string name="ai_setup_busy_hint"></string>
+    <string name="ai_setup_privacy_hint"></string>
+    <string name="ai_setup_credit_hint"></string>
+    <string name="ai_setup_model_hint"></string>
+    <string name="settings_library_grid_columns"></string>
+    <string name="ai_setup_privacy_settings"></string>
+    <string name="ai_setup_key_limits"></string>
+    <string name="ai_setup_daily_hint"></string>
+    <string name="ai_setup_key_hint"></string>
+    <string name="ai_setup_sign_in_again"></string>
+    <string name="ai_setup_rate_hint"></string>
+    <string name="ai_setup_limits"></string>
+    <string name="ai_setup_response_hint"></string>
+    <string name="ai_setup_minute_hint"></string>
+    <string name="ai_setup_network_hint"></string>
+    <string name="search_episodes"></string>
 </resources>
