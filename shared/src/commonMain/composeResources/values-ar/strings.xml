@@ -2396,4 +2396,12 @@
     <string name="show_less"></string>
     <string name="seek_seconds_addup"></string>
     <string name="widget_description"></string>
+    <string name="my_top"></string>
+    <string name="lyrics_auto_scroll"></string>
+    <string name="skip_silence_desc"></string>
+    <string name="enable_song_cache_desc"></string>
+    <string name="prevent_duplicate_tracks_in_queue_desc"></string>
+    <string name="lyrics_animation_style"></string>
+    <string name="show_interval_indicator"></string>
+    <string name="enable_song_cache"></string>
 </resources>
