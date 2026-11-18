@@ -1866,4 +1866,5 @@
     <string name="resume_on_bluetooth_connect_desc">当蓝牙音频设备在播放器运行时连接时，恢复暂停的播放。</string>
     <string name="beta_tag">[BETA]</string>
     <string name="lyrics_offset"></string>
+    <string name="lyrics_romanize_title"></string>
 </resources>
