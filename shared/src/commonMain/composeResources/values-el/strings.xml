@@ -2264,4 +2264,13 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="close"></string>
+    <string name="password"></string>
+    <string name="lyrics_romanize_title"></string>
+    <string name="integrations"></string>
+    <string name="edit_playlist_cover"></string>
+    <string name="choose_from_library"></string>
+    <string name="username"></string>
+    <string name="seek_seconds_addup"></string>
+    <string name="remove_custom_image"></string>
 </resources>
