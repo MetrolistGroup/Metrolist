@@ -2361,4 +2361,7 @@
     <string name="show_more"></string>
     <string name="show_less"></string>
     <string name="cached_playlist"></string>
+    <string name="close"></string>
+    <string name="lyrics"></string>
+    <string name="description"></string>
 </resources>
