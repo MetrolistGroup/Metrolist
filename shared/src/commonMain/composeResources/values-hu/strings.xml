@@ -2345,4 +2345,9 @@
     <string name="discord_status_authorizing"></string>
     <string name="discord_state"></string>
     <string name="enable_landscape_scaling_desc"></string>
+    <string name="widget_playlists_description"></string>
+    <string name="audio_track_playback_params"></string>
+    <string name="loudness_level"></string>
+    <string name="audio_track_playback_params_description"></string>
+    <string name="choose_something_below"></string>
 </resources>
