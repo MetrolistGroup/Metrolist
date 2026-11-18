@@ -1906,4 +1906,10 @@
     <string name="listen_together_insecure_server_message">能够监控或更改此网络流量的人员可以像您一样加入您的房间并更改播放内容。请仅在您信任的网络上使用此服务器。</string>
     <string name="discord_logout_message">您将退出登录 Discord，Rich Presence 将停止更新。</string>
     <string name="account_logout_message">您将在此设备上退出登录您的 YouTube Music 账号。下载的内容和本地内容将仍然可用。</string>
+    <string name="account_keyring_required"></string>
+    <string name="account_linux_keyring_required"></string>
+    <string name="account_login_with_token"></string>
+    <string name="account_retry_cleanup"></string>
+    <string name="account_login_with_token_hint"></string>
+    <string name="account_logout_webview_failed"></string>
 </resources>
