@@ -1341,4 +1341,7 @@
     <string name="updates_install_status_invalid">下载的 APK 无效或已损坏。</string>
     <string name="updates_install_status_storage">存储空间不足，无法安装更新。</string>
     <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。Metrolist 将在 Android 应用更新时短暂关闭。</string>
+    <string name="clear_song_cache_dialog"></string>
+    <string name="clear_image_cache_dialog"></string>
+    <string name="export_failed"></string>
 </resources>
