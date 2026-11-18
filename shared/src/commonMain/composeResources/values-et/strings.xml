@@ -2325,4 +2325,6 @@
     <string name="show_interval_indicator"></string>
     <string name="enable_song_cache"></string>
     <string name="seek_seconds_addup"></string>
+    <string name="show_more"></string>
+    <string name="show_less"></string>
 </resources>
