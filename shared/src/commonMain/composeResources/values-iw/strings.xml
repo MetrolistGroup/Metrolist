@@ -2356,4 +2356,9 @@
     <string name="prevent_duplicate_tracks_in_queue"></string>
     <string name="seek_seconds_addup"></string>
     <string name="background_color"></string>
+    <string name="display_density"></string>
+    <string name="charts"></string>
+    <string name="show_more"></string>
+    <string name="show_less"></string>
+    <string name="cached_playlist"></string>
 </resources>
