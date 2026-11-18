@@ -2304,4 +2304,11 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="edit_playlist_cover_note_wait"></string>
+    <string name="choose_from_library"></string>
+    <string name="youtube_session_expired_title"></string>
+    <string name="youtube_session_expired_message"></string>
+    <string name="playlist_cover_update_failed"></string>
+    <string name="view_song_info"></string>
+    <string name="remove_custom_image"></string>
 </resources>
