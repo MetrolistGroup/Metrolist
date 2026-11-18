@@ -2352,4 +2352,8 @@
     <string name="secondary_text_color"></string>
     <string name="cached_playlist"></string>
     <string name="close"></string>
+    <string name="subscribed"></string>
+    <string name="clear_song_cache_dialog"></string>
+    <string name="history_duration"></string>
+    <string name="disable"></string>
 </resources>
