@@ -2522,4 +2522,5 @@
     <string name="audio_track_playback_params_description"></string>
     <string name="eq_wizard"></string>
     <string name="wizard_multiple_variants"></string>
+    <string name="update_available_title"></string>
 </resources>
