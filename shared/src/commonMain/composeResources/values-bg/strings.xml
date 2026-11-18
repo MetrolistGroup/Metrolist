@@ -2324,4 +2324,12 @@
     <string name="listen_together_disconnected"></string>
     <string name="ai_deepl_formality_more"></string>
     <string name="listen_together_room_created"></string>
+    <string name="credits_collaborators_section"></string>
+    <string name="view_podcast"></string>
+    <string name="stands_with_palestine"></string>
+    <string name="yeah"></string>
+    <string name="enable_landscape_scaling"></string>
+    <string name="credits_license_name"></string>
+    <string name="credits_license_desc"></string>
+    <string name="enable_landscape_scaling_desc"></string>
 </resources>
