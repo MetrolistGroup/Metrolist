@@ -2635,4 +2635,5 @@
     <string name="seek_seconds_addup"></string>
     <string name="subscribed"></string>
     <string name="disable"></string>
+    <string name="charts"></string>
 </resources>
