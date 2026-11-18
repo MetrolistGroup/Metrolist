@@ -2318,4 +2318,16 @@
     <string name="matugen_colors"></string>
     <string name="enable_song_cache_desc"></string>
     <string name="enable_song_cache"></string>
+    <string name="re_listen"></string>
+    <string name="no_match_found"></string>
+    <string name="processing"></string>
+    <string name="slim"></string>
+    <string name="recognition_error"></string>
+    <string name="try_again"></string>
+    <string name="hide_video_songs"></string>
+    <string name="wavy"></string>
+    <string name="share_lyrics"></string>
+    <string name="tap_to_recognize"></string>
+    <string name="play_on_app"></string>
+    <string name="seek_seconds_addup"></string>
 </resources>
