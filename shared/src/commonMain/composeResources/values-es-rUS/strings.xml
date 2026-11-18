@@ -2595,4 +2595,5 @@
     <string name="create_room"></string>
     <string name="leave_room"></string>
     <string name="room_code"></string>
+    <string name="current_version"></string>
 </resources>
