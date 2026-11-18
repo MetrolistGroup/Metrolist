@@ -2498,4 +2498,21 @@
     <string name="listen_together_disconnected"></string>
     <string name="ai_deepl_formality_more"></string>
     <string name="listen_together_room_created"></string>
+    <string name="close"></string>
+    <string name="lyrics_line_spacing"></string>
+    <string name="password"></string>
+    <string name="subscribed"></string>
+    <string name="play_pause"></string>
+    <string name="album_art"></string>
+    <string name="no_profiles"></string>
+    <string name="lyrics"></string>
+    <string name="next"></string>
+    <string name="lyrics_text_size"></string>
+    <string name="show_more"></string>
+    <string name="username"></string>
+    <string name="likes"></string>
+    <string name="views"></string>
+    <string name="cancel"></string>
+    <string name="share_lyrics"></string>
+    <string name="show_less"></string>
 </resources>
