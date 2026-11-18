@@ -284,7 +284,7 @@
     <string name="delete_upload">Izbriši otpremanje</string>
     <string name="delete_upload_question">Izbrisati ovo otpremanje s YouTube Musica?</string>
     <string name="like_all">Lajkuj sve</string>
-    <string name="dislike_all">Ukloni sve oznake \u0022Sviđa mi se\u0022</string>
+    <string name="dislike_all">Ukloni sve oznake "Sviđa mi se"</string>
     <string name="import_error_playlist_tracks_unavailable">Nije moguće učitati pjesme plejliste sa %1$s. Izvezite plejlistu i zalijepite spisak pjesama.</string>
     <string name="import_error_album_tracks_unavailable">Nije moguće učitati pjesme albuma sa %1$s. Izvezite album i zalijepite spisak pjesama.</string>
     <string name="verified_artists">Potvrđeni umjetnici</string>
@@ -2344,4 +2344,25 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="lyrics"></string>
+    <string name="slim"></string>
+    <string name="information"></string>
+    <string name="charts"></string>
+    <string name="description"></string>
+    <string name="player_background_style"></string>
+    <string name="background_color"></string>
+    <string name="likes"></string>
+    <string name="clear_song_cache_dialog"></string>
+    <string name="gradient"></string>
+    <string name="history_duration"></string>
+    <string name="views"></string>
+    <string name="select"></string>
+    <string name="cancel"></string>
+    <string name="share_lyrics"></string>
+    <string name="general"></string>
+    <string name="share_as_text"></string>
+    <string name="secondary_text_color"></string>
+    <string name="cached_playlist"></string>
 </resources>
