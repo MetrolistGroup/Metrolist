@@ -2558,4 +2558,13 @@
     <string name="password"></string>
     <string name="lyrics_romanize_title"></string>
     <string name="username"></string>
+    <string name="discord_activity_playing"></string>
+    <string name="discord_activity_listening"></string>
+    <string name="playlist_unavailable"></string>
+    <string name="enable_landscape_scaling"></string>
+    <string name="audio_track_playback_params"></string>
+    <string name="audio_track_playback_params_description"></string>
+    <string name="restore_database_incompatible"></string>
+    <string name="discord_activity_watching"></string>
+    <string name="enable_landscape_scaling_desc"></string>
 </resources>
