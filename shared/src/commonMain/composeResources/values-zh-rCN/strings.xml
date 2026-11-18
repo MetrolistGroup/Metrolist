@@ -1984,4 +1984,9 @@
     <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
     <string name="multiline_song_titles">多行歌曲标题</string>
     <string name="multiline_song_titles_description">允许列表中的长歌曲标题换行显示最多 3 行，而不是截断</string>
+    <string name="density_compact"></string>
+    <string name="density_very_compact"></string>
+    <string name="density_slightly_compact"></string>
+    <string name="density_ultra_compact"></string>
+    <string name="lyrics_share_limit"></string>
 </resources>
