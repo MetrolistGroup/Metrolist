@@ -2572,4 +2572,6 @@
     <string name="remove_custom_image">Quitar portada personalizada</string>
     <string name="classic_recommendations_desc">Crea Selecciones rápidas según tu historial y reproduce tu cola "A continuación" de YouTube en orden, como en Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Reproduce tu lista personal "A continuación" de YouTube en orden, como en Metrolist 13</string>
+    <string name="pause_music_when_media_is_muted"></string>
+    <string name="seek_seconds_addup"></string>
 </resources>
