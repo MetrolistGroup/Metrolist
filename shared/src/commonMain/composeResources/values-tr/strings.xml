@@ -82,7 +82,7 @@
     <string name="bitrate">Bit hızı</string>
     <string name="sample_rate">Örnekleme hızı</string>
     <string name="loudness">Ses şiddeti</string>
-    <string name="loudness_value">%1$s dB</string>
+    <string name="loudness_value">%1$s dB</string>
     <string name="volume">Ses yüksekliği</string>
     <string name="file_size">Dosya boyutu</string>
     <string name="unknown">Bilinmiyor</string>
