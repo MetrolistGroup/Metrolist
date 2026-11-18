@@ -2431,4 +2431,5 @@
     <string name="skip_silence_instant"></string>
     <string name="likes"></string>
     <string name="pause_music_when_media_is_muted"></string>
+    <string name="show_interval_indicator"></string>
 </resources>
