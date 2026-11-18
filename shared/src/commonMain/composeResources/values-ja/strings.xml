@@ -2600,4 +2600,17 @@
     <string name="widget_playlists_description"></string>
     <string name="loudness_level"></string>
     <string name="choose_something_below"></string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="lyrics"></string>
+    <string name="slim"></string>
+    <string name="information"></string>
+    <string name="charts"></string>
+    <string name="description"></string>
+    <string name="select"></string>
+    <string name="cancel"></string>
+    <string name="share_lyrics"></string>
+    <string name="general"></string>
+    <string name="share_as_text"></string>
+    <string name="secondary_text_color"></string>
 </resources>
