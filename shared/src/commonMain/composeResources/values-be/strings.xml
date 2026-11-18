@@ -2370,4 +2370,7 @@
     <string name="share_lyrics"></string>
     <string name="liked"></string>
     <string name="share_as_text"></string>
+    <string name="show_more"></string>
+    <string name="select"></string>
+    <string name="show_less"></string>
 </resources>
