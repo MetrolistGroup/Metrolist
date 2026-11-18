@@ -2374,4 +2374,26 @@
     <string name="approve"></string>
     <string name="listen_together_disconnected"></string>
     <string name="listen_together_room_created"></string>
+    <string name="skip_silence_instant"></string>
+    <string name="close"></string>
+    <string name="remember_shuffle_and_repeat"></string>
+    <string name="lyrics_line_spacing"></string>
+    <string name="password"></string>
+    <string name="subscribed"></string>
+    <string name="lyrics_romanize_title"></string>
+    <string name="integrations"></string>
+    <string name="play_pause"></string>
+    <string name="album_art"></string>
+    <string name="next"></string>
+    <string name="lyrics_text_size"></string>
+    <string name="charts"></string>
+    <string name="none"></string>
+    <string name="show_more"></string>
+    <string name="username"></string>
+    <string name="previous"></string>
+    <string name="pause_music_when_media_is_muted"></string>
+    <string name="disable"></string>
+    <string name="show_less"></string>
+    <string name="seek_seconds_addup"></string>
+    <string name="widget_description"></string>
 </resources>
