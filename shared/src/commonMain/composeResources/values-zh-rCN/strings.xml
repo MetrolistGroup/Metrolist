@@ -924,4 +924,11 @@
     <string name="automatic_backup_restore">恢复自动备份</string>
     <string name="automatic_backup_restore_empty">没有可用的自动备份。</string>
     <string name="automatic_backup_restore_desc">选择一个已保存的自动备份进行恢复。</string>
+    <string name="system_equalizer"></string>
+    <string name="import_from_file"></string>
+    <string name="wizard_no_models"></string>
+    <string name="import_profile"></string>
+    <string name="eq_disabled"></string>
+    <string name="eq_wizard"></string>
+    <string name="wizard_multiple_variants"></string>
 </resources>
