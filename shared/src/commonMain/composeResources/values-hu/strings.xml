@@ -2270,4 +2270,5 @@
     <string name="integrations"></string>
     <string name="username"></string>
     <string name="remove_custom_image"></string>
+    <string name="update_available_title"></string>
 </resources>
