@@ -219,7 +219,7 @@
     <string name="pause_listen_history">Suspendre l'historique d'écoute</string>
     <string name="queue_youtube_history_when_offline">Différer l\u0027historique YouTube hors connexion</string>
     <string name="queue_youtube_history_when_offline_desc">Sauvegarde les rapports d'écoute sur l'appareil et essaye de les synchroniser à nouveau après s'être reconnecté si l'application est ouverte. L'historique mis en pause n'est pas enregistré.</string>
-    <string name="search_history">Rechercher dans l\u0027historique</string>
+    <string name="search_history">Rechercher dans l'historique</string>
     <string name="pause_search_history">Suspendre l\u0027historique de recherche</string>
     <string name="clear_search_history">Effacer l\u0027historique de recherche</string>
     <string name="settings_clear_search_history_description">Effacer l'historique des recherches de cet appareil et de YouTube</string>
@@ -678,12 +678,12 @@
     <string name="ai_translation_trigger_automatic_description">Traduit automatiquement les paroles qui ne sont pas dans la langue souhaitée</string>
     <string name="ai_translation_trigger_manual_description">Activez manuellement la traduction via le menu des paroles pour chaque titre</string>
     <string name="album">Album</string>
-    <string name="album_link">Lien de l\u0027album</string>
+    <string name="album_link">Lien de l'album</string>
     <string name="album_load_error">Impossible de charger l\u0027album</string>
     <string name="album_no_songs">Cet album ne contient aucun titre</string>
     <string name="already_in_playlist_name">Déjà dans %1$s</string>
     <string name="animated_gradient">Dégradé animé</string>
-    <string name="artist_link">Lien de l\u0027artiste</string>
+    <string name="artist_link">Lien de l'artiste</string>
     <string name="artist_refresh">Actualiser l'artiste</string>
     <string name="authentication_data_extraction_failed">Échec de l'extraction des données d'authentification. Veuillez réessayer.</string>
     <string name="automatic">Automatique</string>
@@ -1691,7 +1691,7 @@
     <string name="romanize_track">Transcription</string>
     <string name="save_podcast">Sauvegarder le podcast</string>
     <string name="show_lyrics">Afficher les paroles</string>
-    <string name="show_queue">Afficher la file d\u0027attente</string>
+    <string name="show_queue">Afficher la file d'attente</string>
     <string name="stopping_after_current_song">Mise en veille à la fin du titre</string>
     <string name="unsubscribe">Se désabonner</string>
     <string name="technical_information">Informations techniques</string>
