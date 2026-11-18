@@ -2067,4 +2067,17 @@
     <string name="widget_description"></string>
     <string name="ai_deepl_formality_more"></string>
     <string name="enable_landscape_scaling_desc"></string>
+    <string name="skip_silence_instant"></string>
+    <string name="lyrics_line_spacing"></string>
+    <string name="discord_activity_playing"></string>
+    <string name="discord_activity_listening"></string>
+    <string name="discord_activity_competing"></string>
+    <string name="lyrics_text_size"></string>
+    <string name="create_room"></string>
+    <string name="leave_room"></string>
+    <string name="listen_together_no_logs"></string>
+    <string name="pause_music_when_media_is_muted"></string>
+    <string name="discord_activity_watching"></string>
+    <string name="wavy"></string>
+    <string name="listen_together_room_created"></string>
 </resources>
