@@ -1468,7 +1468,7 @@
     <string name="shortcuts_navigation_interface">Navegació i interfície</string>
     <string name="shortcut_play_pause">Reproduir / Pausa</string>
     <string name="shortcut_seek_backward_forward">Retrocedeix o avança 5 s</string>
-    <string name="shortcut_jump_percent" formatted="false">Salta al 0\u0025 – 90\u0025</string>
+    <string name="shortcut_jump_percent" formatted="false">Salta al 0% – 90%</string>
     <string name="shortcut_next_track">Pista següent</string>
     <string name="shortcut_previous_track">Pista anterior</string>
     <string name="shortcut_toggle_shuffle">Commuta l’aleatori</string>
@@ -1701,7 +1701,7 @@
     <string name="import_error_details_title">Detalls d’importació i errors</string>
     <string name="import_error_details_summary">%1$d pistes no s’han pogut carregar o coincidir:</string>
     <string name="import_duplicate_playlist_title">La llista de reproducció ja existeix</string>
-    <string name="import_duplicate_playlist_message">Una llista de reproducció anomenada "%1$s" ja existeix amb %2$d pistes. Importar igualment?</string>
+    <string name="import_duplicate_playlist_message">Una llista de reproducció anomenada %1$s ja existeix amb %2$d pistes. Importar igualment?</string>
     <string name="import_duplicate_playlist_import_anyway">Importar igualment</string>
     <string name="import_duplicate_playlist_skip">Salta</string>
     <string name="import_action_start">Inicia la importació</string>
@@ -1891,8 +1891,8 @@
     <string name="density_native">Natiu (100%)</string>
     <string name="density_slightly_compact">Lleugerament compacte (85%)</string>
     <string name="density_compact">Compacte (75%)</string>
-    <string name="density_very_compact">Molt compacte (65\u0025)</string>
-    <string name="density_ultra_compact">Ultra compacte (55\u0025)</string>
+    <string name="density_very_compact">Molt compacte (65%)</string>
+    <string name="density_ultra_compact">Ultra compacte (55%)</string>
     <string name="loudness_level">Nivell de sonoritat</string>
     <string name="loudness_level_aggressive">Agressiu (-7 dB)</string>
     <string name="loudness_level_loud">Fort (-11 dB)</string>
@@ -1992,7 +1992,7 @@
     <string name="ai_test_detection_result">Detecció: necessita traducció = %1$s</string>
     <string name="ai_test_translation_result">Exemple de traducció: %1$s</string>
     <string name="openrouter_signed_in_description">Sessió iniciada. La teva clau API s’ignora mentre mantinguis la sessió iniciada.</string>
-    <string name="export_as_format">Exporta com a \u0022%1$s\u0022</string>
+    <string name="export_as_format">Exporta com a "%1$s"</string>
     <string name="exporting_collection">S’està exportant %1$s</string>
     <string name="recognition_network_error">No s’ha pogut connectar amb el servei de reconeixement. Comprova la connexió a Internet i torna-ho a provar.</string>
     <string name="seek_seconds_addup">Salt progressiu</string>
@@ -2578,4 +2578,38 @@
     <string name="ai_setup_sign_in_again">Torna a iniciar la sessió</string>
     <string name="ai_setup_key_limits">Revisa els límits de la clau</string>
     <string name="blocked_songs">Cançons bloquejats</string>
+    <string name="lyrics_romanization_show_romanization"></string>
+    <string name="content_undo_hint"></string>
+    <string name="lyrics_romanization_larger_text"></string>
+    <string name="density_extra_large"></string>
+    <string name="blocked_songs_desc"></string>
+    <string name="density_huge"></string>
+    <string name="learn_more"></string>
+    <string name="blocked_songs_empty"></string>
+    <string name="listen_together_location_custom"></string>
+    <string name="auto_download_saved_collections"></string>
+    <string name="lyrics_romanization_larger_text_description"></string>
+    <string name="desktop_tray_toggle_on_click_desc_mac"></string>
+    <string name="listen_together_custom_server_name"></string>
+    <string name="account_keyring_required"></string>
+    <string name="account_linux_keyring_required"></string>
+    <string name="density_massive"></string>
+    <string name="content_undo_path"></string>
+    <string name="add_to_library"></string>
+    <string name="spotify_import_create_new_local_playlist"></string>
+    <string name="playlist_lock"></string>
+    <string name="updates_nightly_builds_desc"></string>
+    <string name="lyrics_romanization_show_original"></string>
+    <string name="window_title_now_playing"></string>
+    <string name="desktop_omarchy_unsupported"></string>
+    <string name="listen_together_custom_server_maintainer"></string>
+    <string name="listen_together_location_poland"></string>
+    <string name="updates_nightly_builds"></string>
+    <string name="sync_playlist"></string>
+    <string name="search_episodes"></string>
+    <string name="duration_three_units"></string>
+    <string name="switch_to_video"></string>
+    <string name="matugen_colors_description"></string>
+    <string name="duration_two_units"></string>
+    <string name="matugen_colors"></string>
 </resources>
