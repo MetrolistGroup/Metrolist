@@ -2506,4 +2506,6 @@
     <string name="external_activity_unavailable">Walang available na app para buksan ang aksyong ito, o tinanggihan ang access.</string>
     <string name="classic_recommendations_desc">Gumawa ng mga Quick Pick batay sa iyong history ng pakikinig at i-play ang sarili mong YouTube Up Next nang sunod-sunod, gaya ng sa Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">I-play ang sarili mong YouTube Up Next nang sunod-sunod, gaya ng sa Metrolist 13</string>
+    <string name="display_density"></string>
+    <string name="seek_seconds_addup"></string>
 </resources>
