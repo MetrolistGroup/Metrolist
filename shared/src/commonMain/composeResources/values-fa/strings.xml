@@ -2368,4 +2368,6 @@
     <string name="seek_seconds_addup"></string>
     <string name="charts"></string>
     <string name="cached_playlist"></string>
+    <string name="lyrics_line_spacing"></string>
+    <string name="lyrics_text_size"></string>
 </resources>
