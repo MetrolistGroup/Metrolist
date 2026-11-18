@@ -166,9 +166,9 @@
     <string name="audio_quality_low">Faible</string>
     <string name="queue">File d'attente</string>
     <string name="persistent_queue">File d'attente persistante</string>
-    <string name="persistent_queue_desc">Restaure la file d\u0027attente au démarrage de l\u0027application</string>
+    <string name="persistent_queue_desc">Restaure la file d'attente au démarrage de l'application</string>
     <string name="auto_load_more">Ajout automatique</string>
-    <string name="auto_load_more_desc">Ajoute automatiquement des titres similaires lorsque les files d\u0027attente des radios et mix arrivent à leur fin</string>
+    <string name="auto_load_more_desc">Ajoute automatiquement des titres similaires lorsque les files d'attente des radios et mix arrivent à leur fin</string>
     <string name="skip_silence">Sauter les silences</string>
     <string name="audio_normalization">Normalisation audio</string>
     <string name="auto_skip_next_on_error">Passer le titre en cas d'erreur</string>
@@ -216,11 +216,11 @@
     <string name="enable_animated_covers">Pochettes animées</string>
     <string name="enable_animated_covers_desc">Affiche les pochettes animées de Spotify et Apple Music lorsqu'elles sont disponibles. Consomme plus d'espace de stockage et de données mobiles.</string>
     <string name="pause_listen_history">Suspendre l'historique d'écoute</string>
-    <string name="queue_youtube_history_when_offline">Différer l\u0027historique YouTube hors connexion</string>
+    <string name="queue_youtube_history_when_offline">Différer l'historique YouTube hors connexion</string>
     <string name="queue_youtube_history_when_offline_desc">Sauvegarde les rapports d'écoute sur l'appareil et essaye de les synchroniser à nouveau après s'être reconnecté si l'application est ouverte. L'historique mis en pause n'est pas enregistré.</string>
     <string name="search_history">Rechercher dans l'historique</string>
-    <string name="pause_search_history">Suspendre l\u0027historique de recherche</string>
-    <string name="clear_search_history">Effacer l\u0027historique de recherche</string>
+    <string name="pause_search_history">Suspendre l'historique de recherche</string>
+    <string name="clear_search_history">Effacer l'historique de recherche</string>
     <string name="settings_clear_search_history_description">Effacer l'historique des recherches de cet appareil et de YouTube</string>
     <string name="settings_clear_search_history_confirm_message">Toutes les recherches effectuées seront supprimées. Cette action est irréversible.</string>
     <string name="settings_show_secret">Afficher le jeton</string>
@@ -252,7 +252,7 @@
     <string name="credits_desktop_developer">Développeur desktop</string>
     <string name="credits_macos_developer">Développeur·euse macOS</string>
     <string name="credits_windows_developer">Développeur Windows</string>
-    <string name="credits_lyrics_ui_services">Interface et services d\u0027affichage des paroles</string>
+    <string name="credits_lyrics_ui_services">Interface et services d'affichage des paroles</string>
     <string name="credits_android_designer">UI designer</string>
     <string name="credits_wearos_designer">Designer WearOS</string>
     <string name="open_website">Site web</string>
@@ -327,7 +327,7 @@
     <string name="app_icon_original">Par défaut</string>
     <string name="app_icon_static">Bruit statique</string>
     <string name="app_font_choose">Choisir un fichier de police</string>
-    <string name="app_font_picker_desc">Sélectionnez un fichier TTF ou OTF. Metrolist le copiera dans l\u0027espace de stockage privé de l\u0027application.</string>
+    <string name="app_font_picker_desc">Sélectionnez un fichier TTF ou OTF. Metrolist le copiera dans l'espace de stockage privé de l'application.</string>
     <string name="app_font_system">Police par défaut</string>
     <string name="app_font_applied">Police utilisée : %1$s</string>
     <string name="app_font_invalid">Impossible d\u0027utiliser cette police. Veuillez sélectionner un fichier TTF ou OTF valide de moins de 20 Mo.</string>
@@ -386,7 +386,7 @@
     <string name="song_gestures">Gestes</string>
     <string name="appearance_enable_swipe_to_change_track">Balayer la pochette dans le lecteur pour changer de titre</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">Vidéos dans le mini-lecteur</string>
-    <string name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">Affiche les vidéos dans le mini-lecteur lorsqu\u0027il est réduit</string>
+    <string name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">Affiche les vidéos dans le mini-lecteur lorsqu'il est réduit</string>
     <string name="appearance_mini_player_swipe_sensitivity">Sensibilité du balayage</string>
     <string name="appearance_navigation_tabs">Barre de navigation</string>
     <string name="appearance_show_home_tab">Onglet Accueil</string>
@@ -398,10 +398,10 @@
     <string name="mysterious_fourth_tab_description">Tous les onglets sont masqués. Ouvrez le menu du compte, puis les paramètres pour les afficher.</string>
     <string name="appearance_slim_bottom_nav">Barre de navigation étroite</string>
     <string name="appearance_slim_bottom_nav_description">Retire les libellés de la barre de navigation inférieure</string>
-    <string name="appearance_swipe_song_gesture">Gestes d\u0027ajout à la file d\u0027attente</string>
+    <string name="appearance_swipe_song_gesture">Gestes d'ajout à la file d'attente</string>
     <string name="appearance_swipe_song_gesture_description">Balayez un titre vers la gauche pour l'ajouter à la file d'attente, vers la droite pour le lire ensuite</string>
     <string name="appearance_swipe_song_gesture_playlists">Gestes dans les playlists</string>
-    <string name="appearance_enable_haptic_feedback_description">Émet des vibrations lors d\u0027appuis et interactions avec certains éléments de l\u0027interface</string>
+    <string name="appearance_enable_haptic_feedback_description">Émet des vibrations lors d'appuis et interactions avec certains éléments de l'interface</string>
     <string name="appearance_auto_playlists">Playlists automatiques</string>
     <string name="appearance_show_liked_playlist">Playlist Favoris</string>
     <string name="appearance_show_downloaded_playlist">Playlist Téléchargés</string>
@@ -412,7 +412,7 @@
     <string name="lyrics_source_preference">Gérer les sources de paroles</string>
     <string name="blocked_artists_empty_desc">Bloquez un·e artiste pour l'empêcher d'apparaître lors de la lecture et dans les recommandations</string>
     <string name="spotify_track_limit_warning">Les importations depuis Spotify sont limitées aux 5000 premiers titres de chaque playlist.</string>
-    <string name="android_auto_pinned_playlists_desc">Sélectionnez jusqu\u0027à six playlists à afficher en premier sur l\u0027écran d\u0027accueil de votre voiture pour une lecture en un clic. L\u0027ordre de sélection est préservé.</string>
+    <string name="android_auto_pinned_playlists_desc">Sélectionnez jusqu'à six playlists à afficher en premier sur l'écran d'accueil de votre voiture pour une lecture en un clic. L'ordre de sélection est préservé.</string>
     <string name="lyrics_provider_better_lyrics_description">Paroles TTML synchronisées mot par mot avec les rôles des chanteurs, les voix de fond, et les transcriptions quand disponibles</string>
     <string name="lyrics_alignment">Alignement des paroles</string>
     <string name="lyrics_auto_scroll">Défilement automatique</string>
@@ -429,15 +429,15 @@
     <string name="lyrics_change_on_tap">Appuyer pour changer</string>
     <string name="lyrics_auto_scroll_desc">Les paroles synchronisées défilent automatiquement avec la lecture</string>
     <string name="lyrics_show_on_player_desc">Affiche les paroles une ligne à la fois dans le lecteur</string>
-    <string name="history_duration_desc">Durée de lecture minimale d\u0027un titre avant son ajout à l\u0027historique</string>
+    <string name="history_duration_desc">Durée de lecture minimale d'un titre avant son ajout à l'historique</string>
     <string name="privacy_blocklists">Liste noire</string>
     <string name="blocked_artists">Artistes bloqué·e·s</string>
     <string name="android_auto_pinned_playlists">Playlists épinglées en conduite</string>
     <string name="blocked_artists_desc">Artistes masqué·e·s des files d'attente, des recommandations et des statistiques</string>
     <string name="blocked_artists_empty">Aucun·e artiste bloqué·e</string>
     <string name="android_auto_pinned_playlist_mode">Mode de lecture des playlists</string>
-    <string name="android_auto_play_in_order">Lire dans l\u0027ordre</string>
-    <string name="voice_search_unavailable">La recherche vocale n\u0027est pas disponible sur cet appareil.</string>
+    <string name="android_auto_play_in_order">Lire dans l'ordre</string>
+    <string name="voice_search_unavailable">La recherche vocale n'est pas disponible sur cet appareil.</string>
     <plurals name="spotify_playlist_count">
         <item quantity="one">%1$d playlist</item>
         <item quantity="many">%1$d playlists</item>
@@ -505,7 +505,7 @@
     <string name="backup_restore_import_desc">Restaurer une sauvegarde Metrolist. L'application redémarrera automatiquement.</string>
     <string name="backup_restore_busy">Restauration en cours…</string>
     <string name="backup_sensitive_title">Données sensibles</string>
-    <string name="backup_sensitive_message">Cette sauvegarde contient vos clés API, vos identifiants de connexion, vos cookies d\u0027authentification, vos jetons de session et d\u0027autres informations sensibles. Toute personne qui possède ce fichier peut accéder à vos comptes. Conservez-le en lieu sûr et ne le partagez jamais.</string>
+    <string name="backup_sensitive_message">Cette sauvegarde contient vos clés API, vos identifiants de connexion, vos cookies d'authentification, vos jetons de session et d'autres informations sensibles. Toute personne qui possède ce fichier peut accéder à vos comptes. Conservez-le en lieu sûr et ne le partagez jamais.</string>
     <string name="restore_in_progress">Restauration de votre sauvegarde…\nMetrolist va redémarrer automatiquement.</string>
     <string name="scrobble_tap_to_disconnect">Appuyez pour vous déconnecter</string>
     <string name="scrobble_enable">Scrobbling</string>
@@ -533,11 +533,11 @@
     <string name="restore_stage_reading_settings">Lecture des paramètres hérités</string>
     <string name="restore_stage_validating_database">Vérification de la base de données de la sauvegarde</string>
     <string name="restore_stage_converting_database">Conversion de la base de données héritée</string>
-    <string name="restore_stage_stopping_app">Préparation de l\u0027application pour la restauration</string>
+    <string name="restore_stage_stopping_app">Préparation de l'application pour la restauration</string>
     <string name="restore_stage_installing_database">Installation de la base de données restaurée</string>
     <string name="restore_stage_verifying_database">Ouverture de la base de données restaurée</string>
     <string name="restore_stage_applying_settings">Application des paramètres restaurés</string>
-    <string name="restore_stage_restarting_app">Redémarrage de l\u0027application</string>
+    <string name="restore_stage_restarting_app">Redémarrage de l'application</string>
     <string name="widget_playlists_description">Raccourcis vers les playlists, avec commandes multimédias simplifiées</string>
     <string name="choose_something_below">Choisissez quelque chose ci-dessous</string>
     <string name="content_filters_filtering">Filtres</string>
@@ -579,7 +579,7 @@
     <string name="slim">Minimaliste</string>
     <string name="slider_track_thickness">Épaisseur de la barre de progression</string>
     <string name="playback_speed">Vitesse de lecture</string>
-    <string name="adjust_audio_equalizer">Ajustez l\u0027égaliseur audio</string>
+    <string name="adjust_audio_equalizer">Ajustez l'égaliseur audio</string>
     <string name="queue_current_playing">Titre actuel, en cours de lecture</string>
     <string name="queue_current_paused">Titre actuel, en pause</string>
     <string name="lyrics_providers_loading">Recherche de fournisseurs de paroles…</string>
@@ -678,7 +678,7 @@
     <string name="ai_translation_trigger_manual_description">Activez manuellement la traduction via le menu des paroles pour chaque titre</string>
     <string name="album">Album</string>
     <string name="album_link">Lien de l'album</string>
-    <string name="album_load_error">Impossible de charger l\u0027album</string>
+    <string name="album_load_error">Impossible de charger l'album</string>
     <string name="album_no_songs">Cet album ne contient aucun titre</string>
     <string name="already_in_playlist_name">Déjà dans %1$s</string>
     <string name="animated_gradient">Dégradé animé</string>
@@ -707,7 +707,7 @@
     <string name="could_not_add_to_playlist">Impossible d\u0027ajouter à %1$s : %2$s</string>
     <string name="could_not_finish_adding_song">Impossible d\u0027ajouter la totalité des titres à %1$s : %2$s</string>
     <string name="could_not_finish_removing_songs">Impossible de retirer la totalité des titres : %1$s</string>
-    <string name="could_not_queue_download">Impossible d\u0027ajouter le téléchargement à la file d\u0027attente</string>
+    <string name="could_not_queue_download">Impossible d'ajouter le téléchargement à la file d'attente</string>
     <string name="deepl_api_key">Clé API DeepL</string>
     <string name="delete_all_recent_from_searches_question">Effacer tous les titres recherchés récemment ?</string>
     <string name="delete_all_recent_searches_question">Ceci va effacer toutes les recherches récentes</string>
@@ -723,11 +723,11 @@
     <string name="youtube_canvas_mode_full_video">Vidéo entière</string>
     <string name="animated_cover_resolution_desc">Les clips disponibles dans une seule résolution utilisent leur résolution d’origine</string>
     <string name="apple_music_artist_images_title">Images d’artistes Apple Music</string>
-    <string name="apple_music_artist_images_description">Utilise les images d\u0027artistes haute résolution d\u0027Apple Music sur leur page</string>
+    <string name="apple_music_artist_images_description">Utilise les images d'artistes haute résolution d'Apple Music sur leur page</string>
     <string name="apple_music_artist_videos_title">Images d’artistes animées Apple Music</string>
-    <string name="apple_music_artist_videos_description">Utilise les images d\u0027artistes animées d\u0027Apple Music sur leur page si disponible</string>
-    <string name="apple_music_artist_video_quality_title">Qualité des images d\u0027artistes animées</string>
-    <string name="apple_music_artist_video_quality_description">Sélectionnez la résolution maximale des images d\u0027artistes animées</string>
+    <string name="apple_music_artist_videos_description">Utilise les images d'artistes animées d'Apple Music sur leur page si disponible</string>
+    <string name="apple_music_artist_video_quality_title">Qualité des images d'artistes animées</string>
+    <string name="apple_music_artist_video_quality_description">Sélectionnez la résolution maximale des images d'artistes animées</string>
     <string name="canvas_content_order">Ordre du contenu Canvas</string>
     <string name="canvas_content_order_desc">Modifiez l'ordre des sources à utiliser en priorité</string>
     <string name="canvas_source_youtube_music_video">Clip vidéo YouTube</string>
@@ -760,7 +760,7 @@
     <string name="export_failed">Impossible d\u0027exporter la playlist</string>
     <string name="play_next_desc">Ajoute au début de la file d\u0027attente</string>
     <string name="add_to_queue_desc">Ajoute à la fin de la file d\u0027attente</string>
-    <string name="edit_song_description">Modifiez le nom et l\u0027artiste du titre</string>
+    <string name="edit_song_description">Modifiez le nom et l'artiste du titre</string>
     <string name="download_desc">Rendre disponible hors ligne</string>
     <string name="make_available_offline">Rendre disponible hors ligne</string>
     <string name="you">Vous</string>
@@ -775,7 +775,7 @@
     <string name="import_cancel">Annuler l'importation</string>
     <string name="listen_together_android_user">Utilisateur Android</string>
     <string name="username">Nom d'utilisateur</string>
-    <string name="username_to_block">Nom d\u0027utilisateur à bloquer</string>
+    <string name="username_to_block">Nom d'utilisateur à bloquer</string>
     <string name="listen_together_blocked_users">Utilisateurs bloqués</string>
     <plurals name="listen_together_blocked_users_count">
         <item quantity="one">%1$d utilisateur bloqué</item>
@@ -845,8 +845,8 @@
     <string name="listen_together_sync_volume">Synchroniser le volume</string>
     <string name="listen_together_sync_volume_desc">Le volume des invités suit celui de l'hôte</string>
     <string name="listen_together_room_created">Salon créé : %1$s</string>
-    <string name="cast_permission_required">L\u0027accès au réseau local est requis pour trouver des appareils sur lesquels caster.</string>
-    <string name="cast_connection_failed">Impossible de se connecter à l\u0027appareil.</string>
+    <string name="cast_permission_required">L'accès au réseau local est requis pour trouver des appareils sur lesquels caster.</string>
+    <string name="cast_connection_failed">Impossible de se connecter à l'appareil.</string>
     <string name="close">Fermer</string>
     <string name="menu_close_window">Fermer la fenêtre</string>
     <string name="close_fullscreen_player">Quitter le lecteur plein écran</string>
@@ -858,11 +858,11 @@
     <string name="login_window_closed_or_failed">La fenêtre de connexion a été fermée ou la connexion a échoué.</string>
     <string name="video_stats_close">[x]</string>
     <string name="playback_error">Erreur de lecture</string>
-    <string name="music_video_not_found">Aucun clip vidéo n\u0027est disponible pour ce titre.</string>
-    <string name="playback_error_track_unavailable">Ce titre n\u0027est pas disponible.</string>
-    <string name="playback_error_age_restricted">Ce titre est soumis à une limite d\u0027âge.</string>
+    <string name="music_video_not_found">Aucun clip vidéo n'est disponible pour ce titre.</string>
+    <string name="playback_error_track_unavailable">Ce titre n'est pas disponible.</string>
+    <string name="playback_error_age_restricted">Ce titre est soumis à une limite d'âge.</string>
     <string name="playback_error_network">Échec de la récupération des données de streaming auprès de YouTube.</string>
-    <string name="playback_error_track_not_found">Le titre demandé n\u0027a pas été trouvé.</string>
+    <string name="playback_error_track_not_found">Le titre demandé n'a pas été trouvé.</string>
     <string name="playback_error_explicit_signed_in">Ce titre contient du contenu explicite et ne peut être lu avec la session YouTube actuelle.</string>
     <string name="playback_error_explicit_sign_in">Connectez-vous à YouTube Music pour lire ce titre explicite.</string>
     <string name="menu_play">Lire</string>
@@ -889,7 +889,7 @@
         <item quantity="other">Supprimer %1$d titres de cet appareil ?</item>
     </plurals>
     <string name="history_sort_listening_time">Durée d'écoute</string>
-    <string name="total_time_listening">Durée totale d\u0027écoute</string>
+    <string name="total_time_listening">Durée totale d'écoute</string>
     <string name="total_listening">Nombre total d'écoutes</string>
     <plurals name="listening_times">
         <item quantity="one">%1$s fois</item>
@@ -984,7 +984,7 @@
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Détecte le cyrillique indépendamment à chaque ligne, utile pour les titres qui mélangent plusieurs langues utilisant cet alphabet</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Améliorer la détection du cyrillique</string>
     <string name="lyrics_romanization_as_main_description">Affiche les paroles originales en-dessous. L'animation mot par mot ne s'applique qu'au texte original.</string>
-    <string name="history_duration">Durée minimale pour ajouter à l\u0027historique</string>
+    <string name="history_duration">Durée minimale pour ajouter à l'historique</string>
     <string name="information">Informations</string>
     <string name="thumbnail">Pochette</string>
     <string name="cached_songs_subtitle">%1$s Mo mis en cache pendant la diffusion</string>
@@ -999,10 +999,10 @@
     <string name="spotify_import_existing_playlists">Playlists existantes</string>
     <string name="spotify_import_loading_library">Chargement de votre bibliothèque Spotify</string>
     <string name="spotify_import_loading_playlists">Chargement des playlists Spotify</string>
-    <string name="spotify_import_error_no_playlists">Aucune playlist Spotify n\u0027a été trouvée.</string>
+    <string name="spotify_import_error_no_playlists">Aucune playlist Spotify n'a été trouvée.</string>
     <string name="spotify_import_error_sign_in_failed">Échec de la connexion à Spotify.</string>
     <string name="spotify_import_error_load_playlists">Impossible de charger les playlists Spotify sélectionnées.</string>
-    <string name="spotify_import_error_import_failed">Échec de l\u0027importation de la playlist Spotify.</string>
+    <string name="spotify_import_error_import_failed">Échec de l'importation de la playlist Spotify.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">%1$d playlist Spotify ne contenait pas de titres pouvant être importés et a été ignorée.</item>
         <item quantity="many">%1$d playlists Spotify ne contenaient pas de titres pouvant être importés et ont été ignorées.</item>
@@ -1010,7 +1010,7 @@
     </plurals>
     <string name="spotify_import_imported_all">%1$d playlists Spotify importées, soit %2$d titres.</string>
     <string name="spotify_import_imported_partial">%1$d sur %2$d playlists Spotify importées, soit %3$d titres. %4$d échouées.</string>
-    <string name="spotify_import_imported_none">Aucune des playlists Spotify sélectionnées n\u0027a pu être importée.</string>
+    <string name="spotify_import_imported_none">Aucune des playlists Spotify sélectionnées n'a pu être importée.</string>
     <string name="spotify_import_all_already_in_destination">Tous les titres se trouvent déjà dans la playlist de destination.</string>
     <string name="spotify_import_alert_title">Importation depuis Spotify</string>
     <string name="import_provider_spotify_desc">Connectez-vous à Spotify ou collez un lien</string>
@@ -1043,7 +1043,7 @@
     <string name="duplicate_song">Titre en double</string>
     <string name="duration">Durée</string>
     <string name="episode">Épisode</string>
-    <string name="episode_actions">Actions liées à l\u0027épisode</string>
+    <string name="episode_actions">Actions liées à l'épisode</string>
     <string name="error_occurred">Une erreur est survenue</string>
     <string name="expand">Étendre</string>
     <string name="collapse">Réduire</string>
@@ -1063,7 +1063,7 @@
     <string name="history_deleting_message">Suppression de l'élément de l'historique en cours…</string>
     <string name="itag">Format ID (itag)</string>
     <string name="languages">Langues</string>
-    <string name="less_than_one_minute">Moins d\u0027une minute</string>
+    <string name="less_than_one_minute">Moins d'une minute</string>
     <string name="library_cached_songs">Titres mis en cache</string>
     <string name="library_favorite_songs">Titres favoris</string>
     <string name="library_top_songs">Vos titres préférés</string>
@@ -1078,7 +1078,7 @@
     <string name="mode">Mode</string>
     <string name="more">Plus</string>
     <string name="more_actions">Plus</string>
-    <string name="history_deleting_title">Retrait de l\u0027historique</string>
+    <string name="history_deleting_title">Retrait de l'historique</string>
     <string name="history_remove_item_message">Supprimer %1$s de votre historique d'écoute.</string>
     <string name="history_remote_delete_unavailable">Impossible de supprimer un titre de votre historique YouTube tant qu'il n'a pas été synchronisé.</string>
     <string name="more_options">Plus d'options</string>
@@ -1088,7 +1088,7 @@
     <string name="no_lyrics_provider_results">Aucun fournisseur trouvé</string>
     <string name="no_matches">Aucune correspondance</string>
     <string name="no_newer_metadata">Pas de métadonnées plus récentes disponibles</string>
-    <string name="player_not_ready">Le lecteur n\u0027est pas prêt</string>
+    <string name="player_not_ready">Le lecteur n'est pas prêt</string>
     <string name="no_recognized_songs_yet">Vous n'avez identifié aucun titre pour l'instant</string>
     <string name="no_song_selected">Aucun titre sélectionné</string>
     <string name="nothing_to_show">Rien à afficher</string>
@@ -1114,7 +1114,7 @@
     <string name="recognition_history">Historique des titres identifiés</string>
     <string name="recognition_notification_no_match">Aucune correspondance</string>
     <string name="recognition_failed">Échec de l'identification</string>
-    <string name="recognition_too_many_requests">Trop de tentatives d\u0027identification</string>
+    <string name="recognition_too_many_requests">Trop de tentatives d'identification</string>
     <string name="recognize_nearby_music">Identifier les titres diffusés à proximité</string>
     <string name="recommended">Recommandé</string>
     <string name="refresh">Actualiser</string>
@@ -1122,7 +1122,7 @@
     <string name="remove">Supprimer</string>
     <string name="remove_all">Tout supprimer</string>
     <string name="removed_download">Téléchargement supprimé</string>
-    <string name="remove_from_device">Supprimer de l\u0027appareil</string>
+    <string name="remove_from_device">Supprimer de l'appareil</string>
     <string name="remove_from_favorites">Retirer des favoris</string>
     <string name="remove_from_saved_episodes">Retirer des épisodes sauvegardés</string>
     <string name="remove_recent_search_question">Effacer la recherche ?</string>
@@ -1208,14 +1208,14 @@
         <item quantity="other">%1$d titres</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="one">%1$d téléchargement ajouté à la file d\u0027attente</item>
-        <item quantity="many">%1$d téléchargements ajoutés à la file d\u0027attente</item>
-        <item quantity="other">%1$d téléchargements ajoutés à la file d\u0027attente</item>
+        <item quantity="one">%1$d téléchargement ajouté à la file d'attente</item>
+        <item quantity="many">%1$d téléchargements ajoutés à la file d'attente</item>
+        <item quantity="other">%1$d téléchargements ajoutés à la file d'attente</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="one">%1$d/%2$d titre ajouté à la file d\u0027attente</item>
-        <item quantity="many">%1$d/%2$d titres ajoutés à la file d\u0027attente</item>
-        <item quantity="other">%1$d/%2$d titres ajoutés à la file d\u0027attente</item>
+        <item quantity="one">%1$d/%2$d titre ajouté à la file d'attente</item>
+        <item quantity="many">%1$d/%2$d titres ajoutés à la file d'attente</item>
+        <item quantity="other">%1$d/%2$d titres ajoutés à la file d'attente</item>
     </plurals>
     <plurals name="removed_downloads">
         <item quantity="one">%1$d téléchargement supprimé</item>
@@ -1223,9 +1223,9 @@
         <item quantity="other">%1$d téléchargements supprimés</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="one">%1$d titre retiré de la file d\u0027attente</item>
-        <item quantity="many">%1$d titres retirés de la file d\u0027attente</item>
-        <item quantity="other">%1$d titres retirés de la file d\u0027attente</item>
+        <item quantity="one">%1$d titre retiré de la file d'attente</item>
+        <item quantity="many">%1$d titres retirés de la file d'attente</item>
+        <item quantity="other">%1$d titres retirés de la file d'attente</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
         <item quantity="one">%1$d titre supprimé de la playlist</item>
@@ -1246,11 +1246,11 @@
     <string name="song_saved_to_library_description">Sauvegardé dans votre bibliothèque</string>
     <string name="source">Source</string>
     <string name="stored_clear_collection">Effacer la collection</string>
-    <string name="stored_remove_all_message">Tous les fichiers audios stockés sur l\u0027appareil seront supprimés.</string>
+    <string name="stored_remove_all_message">Tous les fichiers audios stockés sur l'appareil seront supprimés.</string>
     <string name="suggest">Suggérer</string>
     <string name="history_refresh">Actualiser l'historique</string>
     <string name="home_load_item_failed">Impossible de charger %1$s</string>
-    <string name="suggested_to_host">Suggéré à l\u0027hôte</string>
+    <string name="suggested_to_host">Suggéré à l'hôte</string>
     <string name="suggestions">Suggestions</string>
     <string name="token_login">Se connecter à l'aide d'un jeton</string>
     <string name="top_results">Meilleurs résultats</string>
@@ -1344,26 +1344,26 @@
     <string name="enable_landscape_scaling">Mise à l'échelle paysage</string>
     <string name="enable_landscape_scaling_desc">Met à l'échelle l'interface en position paysage pour les écrans plus larges</string>
     <string name="force_bottom_navbar">Forcer la barre de navigation inférieure</string>
-    <string name="settings_artist_sources">Source des images d\u0027artistes</string>
-    <string name="settings_history_playlists_desc">Crée une playlist hebdomadaire et une playlist mensuelle à partir de votre historique d\u0027écoute. Elles s\u0027actualisent automatiquement et apparaissent dans votre bibliothèque.</string>
+    <string name="settings_artist_sources">Source des images d'artistes</string>
+    <string name="settings_history_playlists_desc">Crée une playlist hebdomadaire et une playlist mensuelle à partir de votre historique d'écoute. Elles s'actualisent automatiquement et apparaissent dans votre bibliothèque.</string>
     <string name="history_playlist_monthly">Top du mois</string>
     <string name="lyrics_share_content_scale">Échelle : %1$d%</string>
     <string name="lyrics_share_text_size">Taille du texte : %1$d%</string>
     <string name="lyrics_share_selected_count">%1$d / %2$d sélectionnées</string>
-    <string name="lyrics_share_limit">Vous pouvez sélectionner jusqu\u0027à %1$d lignes.</string>
+    <string name="lyrics_share_limit">Vous pouvez sélectionner jusqu'à %1$d lignes.</string>
     <string name="loudness_level_quiet">Silencieux (-19 dB)</string>
     <string name="loudness_level_balanced">Équilibré (-14 dB)</string>
     <string name="loudness_level_loud">Élevé (-11 dB)</string>
     <string name="loudness_level_aggressive">Agressif (-7 dB)</string>
     <string name="loudness_level">Niveau de normalisation</string>
-    <string name="clear_artist_alias">Réinitialiser le nom de l\u0027artiste</string>
+    <string name="clear_artist_alias">Réinitialiser le nom de l'artiste</string>
     <string name="artist_name">Nom de l'artiste</string>
     <string name="edit_artist">Renommer l'artiste</string>
     <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
     <string name="lyrics_share_save_image">Sauvegarder le PNG</string>
     <string name="lyrics_share_color">%1$s : #%2$s</string>
     <string name="lyrics_share_failed">Échec de la création ou de l'importation de l'image. Veuillez réessayer.</string>
-    <string name="lyrics_share_artwork_failed">La pochette n\u0027a pas pu être chargée. Vous pouvez quand même partager avec un fond uni.</string>
+    <string name="lyrics_share_artwork_failed">La pochette n'a pas pu être chargée. Vous pouvez quand même partager avec un fond uni.</string>
     <string name="secondary_text_color">Couleur du texte secondaire</string>
     <string name="text_color">Couleur du texte</string>
     <string name="background_color">Couleur de l'arrière-plan</string>
@@ -1373,13 +1373,13 @@
     <string name="seek_feedback_description">%1$s, %2$s</string>
     <string name="seek_feedback_seconds">%1$d s</string>
     <string name="keep_screen_on_both">%1$s + %2$s</string>
-    <string name="keep_screen_on">Garder l\u0027écran allumé</string>
+    <string name="keep_screen_on">Garder l'écran allumé</string>
     <string name="device_connect_unshareable_queue">La file d'attente contient des fichiers locaux et ne peut être partagée.</string>
     <string name="device_connect_sync_too_large">La file d'attente est trop longue pour être synchronisée.</string>
     <string name="device_connect_sync_stale_queue">La file d'attente a changé. Veuillez réessayer.</string>
     <string name="token_login_show_token">Afficher le jeton</string>
     <string name="onboarding_privacy_policy">Lire notre politique de confidentialité</string>
-    <string name="onboarding_welcome_description">Réglez les paramètres de confidentialité et les permissions de l\u0027application avant votre première écoute.</string>
+    <string name="onboarding_welcome_description">Réglez les paramètres de confidentialité et les permissions de l'application avant votre première écoute.</string>
     <string name="onboarding_crash_reports_title">Contribuez à améliorer Metrolist</string>
     <string name="onboarding_migration_title">Importez votre bibliothèque Metrolist v13</string>
     <string name="onboarding_migration_description">Nous avons trouvé des données issues de la version précédente de Metrolist. Importez vos playlists, vos titres favoris, votre historique et votre bibliothèque. Les données d'origine restent intactes si l'importation échoue.</string>
@@ -1390,17 +1390,17 @@
     <string name="onboarding_notifications_description">Activez les notifications de lecture et de téléchargement.</string>
     <string name="onboarding_begin_setup">Démarrer la configuration</string>
     <string name="onboarding_migrate_library">Importer ma bibliothèque</string>
-    <string name="onboarding_sentry_opt_in">L\u0027envoi des données de diagnostic est optionnel et n\u0027aura lieu que si vous choisissez "Oui".</string>
-    <string name="onboarding_sentry_diagnostics">Les rapports nous aident à diagnostiquer les plantages et les erreurs de l\u0027application ou de lecture.</string>
+    <string name="onboarding_sentry_opt_in">L'envoi des données de diagnostic est optionnel et n'aura lieu que si vous choisissez Oui.</string>
+    <string name="onboarding_sentry_diagnostics">Les rapports nous aident à diagnostiquer les plantages et les erreurs de l'application ou de lecture.</string>
     <string name="onboarding_sentry_private">Les données de connexion, jetons, cookies et URL signées sont exclus des rapports.</string>
     <string name="onboarding_notification_downloads">Progression du téléchargement</string>
     <string name="onboarding_notification_playback">Lecture en arrière-plan plus fiable</string>
     <string name="onboarding_step_of">Étape %1$d sur %2$d</string>
     <string name="onboarding_finish_title">Tout est prêt</string>
-    <string name="onboarding_finish_description">Configuration terminée. Écoutez de la musique ou connectez d\u0027abord votre compte pour accéder à vos données.</string>
+    <string name="onboarding_finish_description">Configuration terminée. Écoutez de la musique ou connectez d'abord votre compte pour accéder à vos données.</string>
     <string name="onboarding_restore_backup">Restaurer une sauvegarde</string>
     <string name="onboarding_settings_hint">Après avoir cliqué sur Terminé, ouvrez les paramètres en haut à droite pour les ajuster selon vos préférences.</string>
-    <string name="onboarding_no_saved_accounts">Aucun compte lié n\u0027a été trouvé.</string>
+    <string name="onboarding_no_saved_accounts">Aucun compte lié n'a été trouvé.</string>
     <string name="onboarding_backup_picker_title">Restaurez une sauvegarde Metrolist</string>
     <string name="onboarding_backup_restore_failed">Échec de la restauration : %1$s</string>
     <string name="token_login_error_missing_auth_cookie">Le jeton ne contient pas les cookies SAPISID/APISID. Vérifiez que vous l'avez bien copié en entier.</string>
@@ -1445,7 +1445,7 @@
     <string name="restore_confirm_title">Restaurer la sauvegarde ?</string>
     <string name="restore_confirm_message">Les données de l\u0027application seront restaurées à partir de la sauvegarde.</string>
     <string name="migrated">Importé</string>
-    <string name="ready_to_migrate">Prêt pour l\u0027importation</string>
+    <string name="ready_to_migrate">Prêt pour l'importation</string>
     <string name="new_episodes">Nouveaux épisodes</string>
     <string name="episodes_for_later">Épisodes sauvegardés</string>
     <string name="downloaded_episodes">Épisodes téléchargés</string>
@@ -1455,8 +1455,8 @@
     <string name="action_import">Importer</string>
     <string name="account_user_icon">Utilisateur</string>
     <string name="account_logout_confirm">Se déconnecter ?</string>
-    <string name="account_logout_webview_failed">Déconnexion effectuée, mais le profil d\u0027authentification WebView n\u0027a pas pu être supprimé.</string>
-    <string name="account_webview_remove_failed">Le profil d\u0027authentification WebView n\u0027a pas pu être supprimé.</string>
+    <string name="account_logout_webview_failed">Déconnexion effectuée, mais le profil d'authentification WebView n'a pas pu être supprimé.</string>
+    <string name="account_webview_remove_failed">Le profil d'authentification WebView n'a pas pu être supprimé.</string>
     <string name="account_retry_cleanup">Réessayer le nettoyage</string>
     <string name="account_login_with_token_hint">Appuyer pour voir ou modifier les jetons</string>
     <string name="account_downloading_update">Téléchargement de la version %1$s</string>
@@ -1464,7 +1464,7 @@
     <string name="spotify_login_title">Connexion à Spotify</string>
     <string name="spotify_login_unavailable">Connexion à Spotify indisponible</string>
     <string name="spotify_webview_not_writable">La connexion à Spotify n'est pas disponible parce que le profil d'authentification WebView ne peut être édité.</string>
-    <string name="spotify_session_read_failed">Impossible d\u0027accéder à la session Spotify.</string>
+    <string name="spotify_session_read_failed">Impossible d'accéder à la session Spotify.</string>
     <string name="spotify_session_sign_in">Connectez-vous à Spotify pour continuer</string>
     <string name="spotify_login_sign_in">Connexion à Spotify</string>
     <string name="spotify_login_waiting">En attente de la connexion à Spotify…</string>
@@ -1475,10 +1475,10 @@
     <string name="settings_layout_canvas">Tableau</string>
     <string name="settings_system_window_frame_description">Utilise les bordures de fenêtre par défaut du système au lieu de bordures personnalisées. Nécessite un redémarrage.</string>
     <string name="settings_system_window_frame">Cadre de fenêtre système</string>
-    <string name="settings_disable_wayland_fix">Désactiver la correction de mise à l\u0027échelle Wayland</string>
-    <string name="settings_disable_wayland_fix_description">Désactive la détection automatique de la mise à l\u0027échelle pour les sessions Wayland. Nécessite un redémarrage.</string>
-    <string name="settings_crop_album_art">Recadrer les pochettes d\u0027albums</string>
-    <string name="settings_crop_album_art_description">Recadre les pochettes d\u0027albums pour correspondre à l\u0027interface du lecteur</string>
+    <string name="settings_disable_wayland_fix">Désactiver la correction de mise à l'échelle Wayland</string>
+    <string name="settings_disable_wayland_fix_description">Désactive la détection automatique de la mise à l'échelle pour les sessions Wayland. Nécessite un redémarrage.</string>
+    <string name="settings_crop_album_art">Recadrer les pochettes d'albums</string>
+    <string name="settings_crop_album_art_description">Recadre les pochettes d'albums pour correspondre à l'interface du lecteur</string>
     <string name="settings_swap_player_controls">Inverser les boutons du lecteur et les informations du titre</string>
     <string name="settings_swap_player_controls_description">Place les commandes multimédias au centre et les informations du titre à gauche</string>
     <string name="delete_playlist_question">Supprimer la playlist ?</string>
@@ -1490,7 +1490,7 @@
     <string name="removed_dislike">Le titre n'est plus masqué</string>
     <string name="shuffle_playlist">Lire la playlist en aléatoire</string>
     <string name="song_updated">Titre mis à jour</string>
-    <string name="unable_to_update_podcast">Impossible d\u0027actualiser le podcast</string>
+    <string name="unable_to_update_podcast">Impossible d'actualiser le podcast</string>
     <string name="unavailable">Indisponible</string>
     <string name="unknown_artist">Artiste inconnu·e</string>
     <string name="unlike">Retirer des favoris</string>
@@ -1510,17 +1510,17 @@
     <string name="liked_songs_title">Favoris</string>
     <string name="liked_songs_subtitle">Vos titres favoris</string>
     <string name="liked_songs_empty">Aucun titre favori</string>
-    <string name="liked_songs_empty_hint">Les titres ajoutés aux favoris apparaitront ici.\nAppuyez sur l\u0027icône en forme de cœur pour aimer un titre et l\u0027ajouter aux favoris.</string>
+    <string name="liked_songs_empty_hint">Les titres ajoutés aux favoris apparaitront ici.\nAppuyez sur l'icône en forme de cœur pour aimer un titre et l'ajouter aux favoris.</string>
     <string name="stop_music_after_set_time">Arrête la lecture après la durée sélectionnée</string>
     <string name="upload_failed">Échec de l'importation</string>
     <string name="sign_in_youtube_music">Se connecter à YouTube Music</string>
     <string name="settings_theme_color">Couleur du thème</string>
-    <string name="settings_theme_color_description">Choisissez la couleur utilisée pour la palette de couleurs de l\u0027application</string>
+    <string name="settings_theme_color_description">Choisissez la couleur utilisée pour la palette de couleurs de l'application</string>
     <string name="settings_color_hex">Code Hex</string>
     <string name="settings_home_sections">Sections de la page d'accueil</string>
     <string name="settings_home_sections_description">Sélectionnez les sections à afficher sur la page d'accueil</string>
     <string name="settings_home_section_items">%1$d éléments</string>
-    <string name="settings_home_section_dynamic">Compartiment dynamique de l\u0027onglet Accueil</string>
+    <string name="settings_home_section_dynamic">Compartiment dynamique de l'onglet Accueil</string>
     <string name="menu_file">Fichier</string>
     <string name="menu_edit">Modifier</string>
     <string name="menu_controls">Contrôles</string>
@@ -1547,7 +1547,7 @@
     <string name="menu_repeat_one">Le titre</string>
     <string name="shortcut_cycle_repeat">Alterner entre les modes de répétition</string>
     <string name="settings_artist_source_custom">Personnalisé</string>
-    <string name="settings_artist_icon_source">Source des images d\u0027artistes</string>
+    <string name="settings_artist_icon_source">Source des images d'artistes</string>
     <string name="settings_diagnostic_logging">Journaux de diagnostic</string>
     <string name="settings_diagnostic_logging_description">Enregistre les journaux de diagnostic de l'application dans le fichier de journaux local</string>
     <string name="settings_view_application_logs">Voir les journaux</string>
@@ -1602,7 +1602,7 @@
     <string name="sign_in">Se connecter</string>
     <string name="stats_for_nerds">Stats pour les nerds</string>
     <string name="copy_debug_info">Copier les informations de débogage</string>
-    <string name="copy_url_at_current_time">Copier l\u0027URL à la durée actuelle</string>
+    <string name="copy_url_at_current_time">Copier l'URL à la durée actuelle</string>
     <string name="start_login_process">Démarrer le processus de connexion</string>
     <string name="youtube_login_webview_unwritable">La connexion à YouTube n'est pas disponible parce que le profil d'authentification WebView ne peut être édité.</string>
     <string name="discord_login_webview_unwritable">La connexion à Discord est indisponible parce que son dossier de données WebView ne peut être édité.</string>
@@ -1629,11 +1629,11 @@
     <string name="join_room">Rejoindre le salon</string>
     <string name="privacy_policy">Lire notre politique de confidentialité</string>
     <string name="log_in">Se connecter</string>
-    <string name="restore_from_backup">Restaurer à partir d\u0027une sauvegarde</string>
+    <string name="restore_from_backup">Restaurer à partir d'une sauvegarde</string>
     <string name="edit_sidebar">Modifier la barre latéral</string>
     <string name="exit_fullscreen">Quitter le mode plein écran</string>
     <string name="search_music">Rechercher un titre</string>
-    <string name="remove_from_search_history">Supprimer %1$s de l\u0027historique de recherche</string>
+    <string name="remove_from_search_history">Supprimer %1$s de l'historique de recherche</string>
     <string name="downloading_count">Téléchargement (%1$d)</string>
     <string name="queued">Dans la file d'attente</string>
     <string name="stop_downloading">Annuler</string>
@@ -1646,7 +1646,7 @@
     <string name="no_track_playing">Aucune lecture</string>
     <string name="enter_focus_mode">Activer le mode de concentration</string>
     <string name="exit_focus_mode">Quitter le mode de concentration</string>
-    <string name="more_options_for">Plus d\u0027options pour %1$s</string>
+    <string name="more_options_for">Plus d'options pour %1$s</string>
     <string name="keyboard_shortcuts_sheet">Liste des raccourcis clavier</string>
     <string name="keyboard_shortcuts">Raccourcis clavier</string>
     <string name="press_x_or_esc_to_dismiss">Appuyez sur %1$s + ` ou Échap pour quitter</string>
@@ -1715,7 +1715,7 @@
     </plurals>
     <string name="download_paused">En pause</string>
     <string name="ui_enhancements">Améliorations de l'interface</string>
-    <string name="ui_enhancements_description">Angles des pochettes plus arrondis, formes d\u0027images d\u0027artistes expressives et indicateurs de lecture améliorés</string>
+    <string name="ui_enhancements_description">Angles des pochettes plus arrondis, formes d'images d'artistes expressives et indicateurs de lecture améliorés</string>
     <string name="updates_installing_title">Installation de la mise à jour</string>
     <string name="updates_installing_description">Téléchargement et installation de la mise à jour</string>
     <string name="ai_provider_group_gateways">Passerelles</string>
@@ -1758,7 +1758,7 @@
     <string name="playlist_rename_action">Renommer</string>
     <string name="top_playlist_title">Mon top 100</string>
     <string name="top_playlist_subtitle">À partir de votre historique d'écoute</string>
-    <string name="top_playlist_empty">Aucun titre pour l\u0027instant</string>
+    <string name="top_playlist_empty">Aucun titre pour l'instant</string>
     <string name="top_playlist_empty_hint">Écoutez de la musique pour alimenter votre top 100.</string>
     <string name="downloaded_songs_title">Titres téléchargés</string>
     <string name="downloaded_songs_empty">Aucun titre téléchargé</string>
@@ -1783,7 +1783,7 @@
     <string name="import_notifier_title">Importation de la playlist</string>
     <string name="import_status_matching_tracks_short">%1$d sur %2$d titres…</string>
     <string name="import_status_completed">Importation terminée</string>
-    <string name="import_notification_success">%1$d titres importés vers la playlist \u0022%2$s\u0022</string>
+    <string name="import_notification_success">%1$d titres importés vers la playlist "%2$s"</string>
     <string name="import_apple_music_account_playlists">Choisir depuis ma bibliothèque Apple Music</string>
     <string name="import_deezer_picker_title">Choisir depuis ma bibliothèque Deezer</string>
     <string name="import_tidal_picker_title">Choisir depuis ma bibliothèque Tidal</string>
@@ -1794,18 +1794,18 @@
     <string name="spotify_login_open">Page de connexion ouverte</string>
     <string name="import_action_choose_file">Sélectionnez un fichier</string>
     <string name="onboarding_account_picture">Photo de profil de %1$s</string>
-    <string name="shortcut_jump_percent" formatted="false">Accéder au pourcentage d\u0027avancement de 0 à 90%</string>
+    <string name="shortcut_jump_percent" formatted="false">Accéder au pourcentage d'avancement de 0 à 90%</string>
     <string name="shortcut_developer_log">Ouvrir la visionneuse de journaux développeurs</string>
     <string name="update_downloading_manager">Téléchargement du gestionnaire de mises à jour</string>
     <string name="update_failed">Échec de la mise à jour</string>
     <string name="update_available">Mise à jour disponible</string>
     <string name="monthly_audience_short">auditeurs et auditrices par mois</string>
-    <string name="artist_actions">Actions liées à l\u0027artiste</string>
+    <string name="artist_actions">Actions liées à l'artiste</string>
     <string name="uploaded_songs_empty_hint">Les titres que vous importez vers YouTube Music apparaîtront ici.</string>
     <string name="upload_action">Importer</string>
     <string name="uploading_action">Importation</string>
     <string name="menu">Menu</string>
-    <string name="remove_from_device_desc">Supprimer de l\u0027appareil</string>
+    <string name="remove_from_device_desc">Supprimer de l'appareil</string>
     <string name="podcast_actions">Actions liées aux podcasts</string>
     <string name="tray_unknown">Inconnu</string>
     <string name="tray_unknown_title">Titre inconnu</string>
@@ -1820,7 +1820,7 @@
     <string name="tray_show_miniplayer">Afficher le mini-lecteur</string>
     <string name="tray_settings">Paramètres</string>
     <string name="tray_quit_metrolist">Quitter Metrolist</string>
-    <string name="webview_cleanup_failed">Le profil d\u0027authentification WebView n\u0027a pas pu être supprimé.</string>
+    <string name="webview_cleanup_failed">Le profil d'authentification WebView n'a pas pu être supprimé.</string>
     <string name="clearing_signin_session">Fermeture de la session de connexion non terminée…</string>
     <string name="signin_cleanup_failed">Échec de la fermeture de la session de connexion.</string>
     <string name="channel_switch_unavailable">Changement de chaîne indisponible</string>
@@ -1830,25 +1830,25 @@
     <string name="login_helper_not_found">Erreur : Assistant introuvable. Recherche effectuée dans les ressources et les répertoires de secours.</string>
     <string name="login_successful_syncing">Connexion réussie. Synchronisation…</string>
     <string name="login_helper_failed">Erreur de l\u0027assistant : %1$s</string>
-    <string name="default_app_storage">Stockage par défaut de l\u0027application</string>
+    <string name="default_app_storage">Stockage par défaut de l'application</string>
     <string name="select_download_directory">Sélectionnez l'emplacement des téléchargements</string>
     <string name="change_folder">Changer de dossier</string>
     <string name="cached_resolutions">Résolutions mises en cache : %1$d</string>
     <string name="pinned">Épinglé</string>
     <string name="link_copied_to_clipboard">Lien copié dans le presse-papiers</string>
     <string name="downloaded">Téléchargé</string>
-    <string name="playback_error_sabr_attestation">YouTube a rejeté l\u0027attestation de flux SABR.</string>
-    <string name="playback_error_no_playable_stream">Aucun flux audio jouable n\u0027a été trouvé.</string>
-    <string name="playback_error_no_music_video">Aucun clip vidéo correspondant n\u0027a été trouvé.</string>
+    <string name="playback_error_sabr_attestation">YouTube a rejeté l'attestation de flux SABR.</string>
+    <string name="playback_error_no_playable_stream">Aucun flux audio jouable n'a été trouvé.</string>
+    <string name="playback_error_no_music_video">Aucun clip vidéo correspondant n'a été trouvé.</string>
     <string name="playback_error_unknown_resolution">Erreur de résolution de flux inconnue.</string>
     <string name="playback_error_unknown">Erreur de lecture inconnue.</string>
     <string name="playback_error_unable_to_play_link">Échec de la lecture du lien demandé.</string>
     <string name="could_not_download_update_manager">Échec du téléchargement du gestionnaire de mises à jour</string>
-    <string name="update_not_published_stable">La mise à jour sélectionnée n\u0027est pas une version stable publiée</string>
+    <string name="update_not_published_stable">La mise à jour sélectionnée n'est pas une version stable publiée</string>
     <string name="error_with_message">Erreur : %1$s</string>
     <string name="failed_to_load_logs">Échec du chargement des journaux : %1$s</string>
     <string name="logs_exported_to">Journaux exportés vers : %1$s</string>
-    <string name="failed_to_export_logs">Échec de l\u0027exportation des journaux</string>
+    <string name="failed_to_export_logs">Échec de l'exportation des journaux</string>
     <string name="expand_sidebar">Afficher la barre latérale</string>
     <string name="apple_music_sign_in">Se connecter à Apple Music</string>
     <string name="apple_music_login_failed">Échec de la connexion à Apple Music</string>
@@ -1865,8 +1865,8 @@
     <string name="import_status_failed">Échec de l'importation</string>
     <string name="import_notification_channel_name">Importation de playlists</string>
     <string name="import_notification_channel_desc">Affiche la progression et le résultat des importations de playlists</string>
-    <string name="import_notification_partial">%1$d titres importés vers la playlist \u0022%2$s\u0022 (%3$d n\u0027ont pas été trouvés)</string>
-    <string name="import_notification_failed">Échec de l'importation de "%1$s" : %2$s</string>
+    <string name="import_notification_partial">%1$d titres importés vers la playlist "%2$s" (%3$d n'ont pas été trouvés)</string>
+    <string name="import_notification_failed">Échec de l'importation de %1$s : %2$s</string>
     <string name="import_error_unsupported_link">Lien non reconnu ou non supporté.</string>
     <string name="import_error_empty_playlist">La playlist ne contient aucun titre pouvant être importé.</string>
     <string name="import_error_load_failed">Échec du chargement de la playlist : %1$s</string>
@@ -1874,9 +1874,9 @@
     <string name="import_duplicate_playlist_title">Cette playlist existe déjà</string>
     <string name="import_tracks_found">%1$d titres trouvés</string>
     <string name="import_error_empty_input">Le champ ne peut être vide</string>
-    <string name="import_error_youtube_dedicated_flow">Les playlists YouTube doivent être importées via le processus d\u0027importation YouTube dédié</string>
+    <string name="import_error_youtube_dedicated_flow">Les playlists YouTube doivent être importées via le processus d'importation YouTube dédié</string>
     <string name="import_error_invalid_youtube_url">URL de playlist YouTube invalide</string>
-    <string name="import_error_no_tracks_recognized">Aucun titre n\u0027a pu être identifié à partir du texte ou du lien fourni</string>
+    <string name="import_error_no_tracks_recognized">Aucun titre n'a pu être identifié à partir du texte ou du lien fourni</string>
     <string name="import_default_imported_playlist_title">Playlist importée</string>
     <string name="import_source_text_file">Fichier</string>
     <string name="import_error_no_tracks_to_import">Aucun titre à importer</string>
@@ -1912,7 +1912,7 @@
     <string name="csv_column_label">Colonne %1$d</string>
     <string name="csv_named_column">Colonne %1$d : %2$s</string>
     <string name="csv_url_column">URL ou ID YouTube</string>
-    <string name="csv_mapping_hint">Choisissez une colonne pour le titre ou l\u0027URL YouTube. L\u0027artiste et l\u0027album sont facultatifs. Utilisez une colonne différente pour chaque champ.</string>
+    <string name="csv_mapping_hint">Choisissez une colonne pour le titre ou l'URL YouTube. L'artiste et l'album sont facultatifs. Utilisez une colonne différente pour chaque champ.</string>
     <string name="lyrics_share_scroll_options">Faites défiler pour personnaliser votre image.</string>
     <string name="playlist_order_original">Personnalisé</string>
     <string name="tap_to_recognize">Appuyez pour écouter</string>
@@ -1929,14 +1929,14 @@
     <string name="no_provider_results_found">Aucun fournisseur trouvé</string>
     <string name="select_to_cancel">Sélectionner pour annuler</string>
     <string name="show_interval_indicator">Indicateur d'intervalle</string>
-    <string name="mini_player_subscribe_artist">S\u0027abonner à l\u0027artiste</string>
+    <string name="mini_player_subscribe_artist">S'abonner à l'artiste</string>
     <string name="mini_player_unsubscribe_artist">Se désabonner de l'artiste</string>
     <string name="detail_add_token">Ajouter un jeton</string>
     <string name="sleep_label">Veille</string>
     <string name="settings_layout_stage">Scène</string>
     <string name="settings_floating_search">Barre de recherche flottante</string>
     <string name="settings_floating_search_description">Ouvre la barre de recherche dans une fenêtre contextuelle</string>
-    <string name="settings_artist_banner_source">Source de la bannière d\u0027artiste</string>
+    <string name="settings_artist_banner_source">Source de la bannière d'artiste</string>
     <string name="retry_cleanup">Échec de suppression</string>
     <string name="complete_sign_in">Terminer</string>
     <string name="clear_collection_confirm">Effacer %1$s ?</string>
@@ -1950,9 +1950,9 @@
     <string name="cd_playback_position">Position du lecteur</string>
     <string name="scrobble_now_playing">Activité d'écoute</string>
     <string name="ai_provider_default">Valeur par défaut du fournisseur</string>
-    <string name="spotify_import_picker_description">Sélectionnez une playlist pour l\u0027ajouter à une destination existante, ou plusieurs pour les créer séparément.</string>
+    <string name="spotify_import_picker_description">Sélectionnez une playlist pour l'ajouter à une destination existante, ou plusieurs pour les créer séparément.</string>
     <string name="cast_no_media">Sélectionnez un titre avant de pouvoir diffuser.</string>
-    <string name="cast_unsupported_stream">Ce titre n\u0027est pas compatible avec la diffusion.</string>
+    <string name="cast_unsupported_stream">Ce titre n'est pas compatible avec la diffusion.</string>
     <string name="subscribed_to_artist">Abonné à %1$s</string>
     <string name="small">Petites</string>
     <string name="big">Grandes</string>
@@ -1994,7 +1994,7 @@
     <string name="playlist_cover_update_failed">Impossible de modifier la pochette</string>
     <string name="bottom_sheet_pane_title">Panneau inférieur</string>
     <string name="import_error_playlist_tracks_unavailable">Impossible de charger les titres de la playlist depuis %1$s. Exportez la playlist et collez la liste des titres.</string>
-    <string name="import_error_album_tracks_unavailable">Impossible de charger les titres de l\u0027album depuis %1$s. Exportez l\u0027album et collez la liste des titres.</string>
+    <string name="import_error_album_tracks_unavailable">Impossible de charger les titres de l'album depuis %1$s. Exportez l'album et collez la liste des titres.</string>
     <string name="verified_artists">Artistes vérifié·e·s</string>
     <string name="onboarding_welcome_privacy_description">Définissez vos préférences de confidentialité avant votre première écoute.</string>
     <string name="import_notification_progress_channel_name">Progression de l'importation de playlists</string>
@@ -2141,7 +2141,7 @@
     <string name="lyrics_provider_lrcred_description">Base de données de paroles ligne par ligne et mot par mot avec horodatage ou synchronisation automatique</string>
     <string name="lyrics_accessibility">Accessibilité</string>
     <string name="lyrics_plus_lighter">Plus lighter</string>
-    <string name="lyrics_plus_lighter_desc">Éclaire les paroles avec l'effet plus-lighter si l'arrière-plan "Fluide" est activé</string>
+    <string name="lyrics_plus_lighter_desc">Éclaire les paroles avec l'effet plus-lighter si l'arrière-plan Fluide est activé</string>
     <string name="privacy_diagnostics">Diagnostics</string>
     <string name="foreign_import_title">Importer depuis une autre application</string>
     <string name="foreign_import_desc">Fusionnez vos titres favoris, vos playlists et votre historique d'écoute avec ceux d'ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism et d'autres applications compatibles. Importez votre historique d'écoute depuis BitChord ou des sauvegardes Replay JSON compatibles.</string>
@@ -2726,4 +2726,6 @@
     <string name="wrapped_soundtrack">Bande-son</string>
     <string name="wrapped_artist_mix">Votre mix d'artistes</string>
     <string name="login_webview2_unavailable">La fenêtre de connexion ne peut pas s'ouvrir, car Microsoft Edge WebView2 est absent ou bloqué sur cet ordinateur. Connectez-vous à l'aide d'un jeton.</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac"></string>
+    <string name="switch_to_video"></string>
 </resources>
