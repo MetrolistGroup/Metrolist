@@ -2553,4 +2553,6 @@
     <string name="update_available_title"></string>
     <string name="enable_landscape_scaling_desc"></string>
     <string name="switch_youtube_channel"></string>
+    <string name="playlist_unavailable"></string>
+    <string name="discord_status_not_initialized"></string>
 </resources>
