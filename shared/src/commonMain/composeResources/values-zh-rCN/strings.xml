@@ -1484,4 +1484,8 @@
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">播放 %1$s</string>
+    <string name="restore"></string>
+    <string name="show_interval_indicator"></string>
+    <string name="clear_search"></string>
+    <string name="switch_youtube_channel"></string>
 </resources>
