@@ -2356,4 +2356,6 @@
     <string name="share_as_text"></string>
     <string name="show_less"></string>
     <string name="cached_playlist"></string>
+    <string name="subscribed"></string>
+    <string name="disable"></string>
 </resources>
