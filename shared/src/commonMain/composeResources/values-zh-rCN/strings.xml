@@ -934,4 +934,18 @@
     <string name="no_profiles">无均衡器配置文件</string>
     <string name="player_background_style">播放器背景样式</string>
     <string name="add_to_library">添加到库</string>
+    <string name="updates_checking"></string>
+    <string name="updates_changelogs"></string>
+    <string name="updates_check"></string>
+    <string name="updates_notifications"></string>
+    <string name="updates_auto_check"></string>
+    <string name="updates_share_apk_error"></string>
+    <string name="updates_share_app"></string>
+    <string name="updates_no_updates"></string>
+    <string name="updates_title"></string>
+    <string name="updates_nightly_builds_desc"></string>
+    <string name="updates_error"></string>
+    <string name="updates_share_apk"></string>
+    <string name="updates_status_current"></string>
+    <string name="updates_nightly_builds"></string>
 </resources>
