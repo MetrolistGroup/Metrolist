@@ -2334,4 +2334,15 @@
     <string name="approve"></string>
     <string name="cached_playlist"></string>
     <string name="listen_together_disconnected"></string>
+    <string name="playlist_unavailable"></string>
+    <string name="enable_landscape_scaling"></string>
+    <string name="discord_status_authorized"></string>
+    <string name="discord_error_token_refresh_failed"></string>
+    <string name="restore_database_incompatible"></string>
+    <string name="discord_error_invalid_scope"></string>
+    <string name="discord_error_no_browser"></string>
+    <string name="discord_status_not_initialized"></string>
+    <string name="discord_status_authorizing"></string>
+    <string name="discord_state"></string>
+    <string name="enable_landscape_scaling_desc"></string>
 </resources>
