@@ -2615,4 +2615,8 @@
     <string name="secondary_text_color"></string>
     <string name="wizard_no_models"></string>
     <string name="wizard_multiple_variants"></string>
+    <string name="close"></string>
+    <string name="password"></string>
+    <string name="lyrics_romanize_title"></string>
+    <string name="username"></string>
 </resources>
