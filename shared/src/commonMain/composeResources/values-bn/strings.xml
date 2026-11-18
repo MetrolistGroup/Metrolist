@@ -2351,4 +2351,5 @@
     <string name="listen_together_disconnected"></string>
     <string name="ai_deepl_formality_more"></string>
     <string name="listen_together_room_created"></string>
+    <string name="update_available_title"></string>
 </resources>
