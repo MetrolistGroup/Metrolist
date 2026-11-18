@@ -2360,4 +2360,7 @@
     <string name="discord_status_not_initialized"></string>
     <string name="discord_status_authorizing"></string>
     <string name="enable_landscape_scaling_desc"></string>
+    <string name="cancel"></string>
+    <string name="share_lyrics"></string>
+    <string name="share_as_text"></string>
 </resources>
