@@ -291,7 +291,7 @@
     <string name="integrations">Intégrations</string>
     <string name="settings_interface">Interface</string>
     <string name="settings_playback">Lecture</string>
-    <string name="settings_player_audio_description">Audio, transitions et file d\u0027attente</string>
+    <string name="settings_player_audio_description">Audio, transitions et file d'attente</string>
     <string name="track_transition_fade_desc">Applique un fondu entre les titres</string>
     <string name="settings_content_title">Contenu</string>
     <string name="settings_content_description">Langue, flux et découvertes</string>
@@ -1934,7 +1934,7 @@
     <string name="select_to_cancel">Sélectionner pour annuler</string>
     <string name="show_interval_indicator">Indicateur d'intervalle</string>
     <string name="mini_player_subscribe_artist">S\u0027abonner à l\u0027artiste</string>
-    <string name="mini_player_unsubscribe_artist">Se désabonner de l\u0027artiste</string>
+    <string name="mini_player_unsubscribe_artist">Se désabonner de l'artiste</string>
     <string name="detail_add_token">Ajouter un jeton</string>
     <string name="sleep_label">Veille</string>
     <string name="settings_layout_stage">Scène</string>
