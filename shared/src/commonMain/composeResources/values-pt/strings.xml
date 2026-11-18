@@ -2478,4 +2478,7 @@
     <string name="share_as_text"></string>
     <string name="secondary_text_color"></string>
     <string name="cached_playlist"></string>
+    <string name="crossfade_duration"></string>
+    <string name="prevent_duplicate_tracks_in_queue"></string>
+    <string name="crossfade"></string>
 </resources>
