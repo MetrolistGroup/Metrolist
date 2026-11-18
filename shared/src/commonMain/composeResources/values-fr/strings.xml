@@ -1488,7 +1488,7 @@
     <string name="delete_playlist_question">Supprimer la playlist ?</string>
     <string name="delete_selected_count">Supprimer (%1$d)</string>
     <string name="history_empty">Aucun historique de lecture</string>
-    <string name="history_just_now">À l\u0027instant</string>
+    <string name="history_just_now">À l'instant</string>
     <string name="more_lyrics_options">Options supplémentaires de paroles</string>
     <string name="no_playable_items">Aucun élément jouable trouvé</string>
     <string name="removed_dislike">Le titre n'est plus masqué</string>
