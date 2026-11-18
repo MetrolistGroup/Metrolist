@@ -2555,4 +2555,7 @@
     <string name="clear_search"></string>
     <string name="more_options"></string>
     <string name="new_episodes"></string>
+    <string name="password"></string>
+    <string name="lyrics_romanize_title"></string>
+    <string name="username"></string>
 </resources>
