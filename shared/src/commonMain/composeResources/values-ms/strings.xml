@@ -2581,4 +2581,8 @@
     <string name="share_as_text"></string>
     <string name="secondary_text_color"></string>
     <string name="seek_seconds_addup"></string>
+    <string name="lyrics_line_spacing"></string>
+    <string name="lyrics_text_size"></string>
+    <string name="lyrics_animation_style"></string>
+    <string name="show_interval_indicator"></string>
 </resources>
