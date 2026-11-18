@@ -2409,4 +2409,7 @@
     <string name="varispeed_description"></string>
     <string name="lyrics_offset"></string>
     <string name="update_available_title"></string>
+    <string name="remember_shuffle_and_repeat_desc"></string>
+    <string name="clear_image_cache_dialog"></string>
+    <string name="auto_download_on_like"></string>
 </resources>
