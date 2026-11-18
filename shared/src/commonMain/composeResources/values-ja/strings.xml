@@ -2536,4 +2536,21 @@
     <string name="ai_deepl_formality_more"></string>
     <string name="listen_together_room_created"></string>
     <string name="classic_recommendations_desc">自分のリスニング履歴からおすすめを作成し、Metrolist 13 のように自分の YouTube を順番に再生します</string>
+    <string name="choose_youtube_channel_description"></string>
+    <string name="authentication_data_extraction_failed"></string>
+    <string name="enable_landscape_scaling"></string>
+    <string name="audio_track_playback_params"></string>
+    <string name="audio_track_playback_params_description"></string>
+    <string name="discord_status_authorized"></string>
+    <string name="discord_error_token_refresh_failed"></string>
+    <string name="restore_database_incompatible"></string>
+    <string name="login_failed_with_error"></string>
+    <string name="discord_error_invalid_scope"></string>
+    <string name="discord_error_no_browser"></string>
+    <string name="choose_youtube_channel"></string>
+    <string name="discord_status_authorizing"></string>
+    <string name="discord_state"></string>
+    <string name="update_available_title"></string>
+    <string name="enable_landscape_scaling_desc"></string>
+    <string name="switch_youtube_channel"></string>
 </resources>
