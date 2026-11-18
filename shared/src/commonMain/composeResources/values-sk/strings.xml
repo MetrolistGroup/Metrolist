@@ -2387,4 +2387,5 @@
     <string name="crossfade"></string>
     <string name="seek_seconds_addup"></string>
     <string name="lyrics_romanize_as_main"></string>
+    <string name="update_available_title"></string>
 </resources>
