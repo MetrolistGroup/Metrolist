@@ -2365,4 +2365,9 @@
     <string name="lyrics_romanize_as_main"></string>
     <string name="cached_playlist"></string>
     <string name="update_available_title"></string>
+    <string name="charts"></string>
+    <string name="cancel"></string>
+    <string name="share_lyrics"></string>
+    <string name="liked"></string>
+    <string name="share_as_text"></string>
 </resources>
