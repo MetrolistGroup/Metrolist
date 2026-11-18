@@ -2592,4 +2592,7 @@
     <string name="recognition_error"></string>
     <string name="try_again"></string>
     <string name="tap_to_recognize"></string>
+    <string name="create_room"></string>
+    <string name="leave_room"></string>
+    <string name="room_code"></string>
 </resources>
