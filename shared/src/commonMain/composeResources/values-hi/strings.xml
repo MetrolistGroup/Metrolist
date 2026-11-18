@@ -2428,4 +2428,14 @@
     <string name="choose_youtube_channel"></string>
     <string name="play_on_app"></string>
     <string name="reject"></string>
+    <string name="text_color"></string>
+    <string name="my_top"></string>
+    <string name="customize_colors"></string>
+    <string name="show_more"></string>
+    <string name="background_color"></string>
+    <string name="cancel"></string>
+    <string name="share_lyrics"></string>
+    <string name="share_as_text"></string>
+    <string name="show_less"></string>
+    <string name="secondary_text_color"></string>
 </resources>
