@@ -2265,4 +2265,9 @@
     <string name="credits_license_desc"></string>
     <string name="ai_deepl_formality_more"></string>
     <string name="listen_together_room_created"></string>
+    <string name="password"></string>
+    <string name="lyrics_romanize_title"></string>
+    <string name="integrations"></string>
+    <string name="username"></string>
+    <string name="remove_custom_image"></string>
 </resources>
