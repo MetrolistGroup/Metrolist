@@ -2564,4 +2564,21 @@
     <string name="classic_recommendations_desc">Bina pilihan pantas dari sejarah pendengaran anda sendiri dan mainkan YouTube peribadi anda pada giliran seterusnya, seperti Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Main YouTube peribadi anda dalam giliran seterusnya, seperti Metrolist 13</string>
     <string name="clearing_search_history">Membersihkan sejarah carian…</string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="lyrics"></string>
+    <string name="charts"></string>
+    <string name="background_color"></string>
+    <plurals name="n_time">
+        <item quantity="zero">%1$d مرة</item>
+        <item quantity="one">%1$d gong</item>
+        <item quantity="two">%1$d-krat</item>
+        <item quantity="few">%1$d kartai</item>
+        <item quantity="many">%1$d vezes</item>
+    </plurals>
+    <string name="select"></string>
+    <string name="share_lyrics"></string>
+    <string name="share_as_text"></string>
+    <string name="secondary_text_color"></string>
+    <string name="seek_seconds_addup"></string>
 </resources>
