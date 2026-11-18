@@ -2568,4 +2568,6 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="choose_from_library"></string>
+    <string name="remove_custom_image"></string>
 </resources>
