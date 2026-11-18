@@ -2371,4 +2371,5 @@
     <string name="sleep_timer_fade_out_enabled">Аудиото постепенно ще затихва в последната минута</string>
     <string name="external_activity_unavailable">Няма налично приложение, което може да извърши това действие, или достъпът е забранен.</string>
     <string name="skip_silence_instant_desc">След 2 секунди тишина, прескочи напред до 15 секунди. Може да пропусне тихо аудио.</string>
+    <string name="update_available_title"></string>
 </resources>
