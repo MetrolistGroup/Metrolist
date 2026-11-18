@@ -2349,4 +2349,7 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="integrations"></string>
+    <string name="lyrics"></string>
+    <string name="player_background_style"></string>
 </resources>
