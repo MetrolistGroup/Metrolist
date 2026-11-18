@@ -2088,4 +2088,6 @@
     <string name="widget_turntable"></string>
     <string name="turntable_widget_description"></string>
     <string name="ai_base_url"></string>
+    <string name="next"></string>
+    <string name="previous"></string>
 </resources>
