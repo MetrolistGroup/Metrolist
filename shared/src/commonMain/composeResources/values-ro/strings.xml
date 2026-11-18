@@ -1997,8 +1997,8 @@
     <string name="file_size_unit_terabyte">TB</string>
     <string name="partial_song_count">≥ %1$s</string>
     <string name="http_status_code">HTTP %1$d</string>
-    <string name="lyrics_offset_decrease">−%1$d ms</string>
-    <string name="lyrics_offset_increase">+%1$d ms</string>
+    <string name="lyrics_offset_decrease">−%1$d ms</string>
+    <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">S-au procesat %1$d din %2$d (de) piese</string>
     <string name="playlist_add_stopped">%1$d (de) piese au fost adăugate sau erau deja prezente; adăugarea a %2$d (de) piese rămâne neconfirmată. Piesele adăugate au fost păstrate.</string>
@@ -2006,7 +2006,7 @@
     <string name="upload_sign_in_required">Autentifică-te la YouTube Music înainte de a încărca melodii.</string>
     <string name="upload_unsupported_type">YouTube Music nu acceptă acest format de fișier. Convertește-l la MP3, M4A, WMA, FLAC sau OGG înainte de a-l încărca. Fișierele OGG Opus (.opus) sunt de asemenea acceptate.</string>
     <string name="upload_empty_file">Fișierul selectat este gol sau dimensiunea lui nu este disponibilă.</string>
-    <string name="upload_too_large">Fișierele încărcate pe YouTube Music trebuie să fie mai mici de 300 MB.</string>
+    <string name="upload_too_large">Fișierele încărcate pe YouTube Music trebuie să fie mai mici de 300 MB.</string>
     <string name="upload_http_error">Încărcarea a eșuat (%1$d).</string>
     <string name="upload_already_exists">Această melodie este deja printre încărcările tale de pe YouTube Music.</string>
     <string name="delete_upload">Șterge încărcarea</string>
