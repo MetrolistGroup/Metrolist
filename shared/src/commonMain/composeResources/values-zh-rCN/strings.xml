@@ -1874,4 +1874,9 @@
     <string name="cast_listen_together_active">投放前请先退出一起听。</string>
     <string name="cast_device_description_url">设备描述 URL</string>
     <string name="cast_device_description_url_hint">使用渲染器的 HTTP 设备描述 URL 及其私有 IPv4 地址。不支持主机名。</string>
+    <string name="cast_connection_failed"></string>
+    <string name="cast_permission_required"></string>
+    <string name="cast_no_media"></string>
+    <string name="cast_unsupported_stream"></string>
+    <string name="cast_playback_failed"></string>
 </resources>
