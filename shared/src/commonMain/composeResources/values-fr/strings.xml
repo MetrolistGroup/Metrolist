@@ -526,7 +526,7 @@
     <string name="listenbrainz_now_playing_description">Affiche le titre en cours de lecture sur ListenBrainz</string>
     <string name="listenbrainz_connect_title">Se connecter à ListenBrainz</string>
     <string name="listenbrainz_user_token">Jeton de connexion</string>
-    <string name="restore_database_incompatible">Cette sauvegarde utilise la version %1$d de la base de données, mais cette application ne supporte que jusqu\u0027à la version %2$d. Mettez Metrolist à jour et réessayez.</string>
+    <string name="restore_database_incompatible">Cette sauvegarde utilise la version %1$d de la base de données, mais cette application ne supporte que jusqu'à la version %2$d. Mettez Metrolist à jour et réessayez.</string>
     <string name="restore_error_unknown">Aucun détail disponible.</string>
     <string name="restore_failed_detail">Impossible de restaurer la sauvegarde à l\u0027étape : %1$s.\n\nCause : %2$s</string>
     <string name="restore_stage_reading_backup">Lecture du fichier de sauvegarde</string>
@@ -746,20 +746,20 @@
     <string name="crossfade">Fondu enchaîné</string>
     <string name="crossfade_duration">Durée du fondu enchaîné</string>
     <string name="persistent_shuffle_title">Lecture aléatoire persistante</string>
-    <string name="persistent_shuffle_desc">Le mode aléatoire reste activé à la lecture d\u0027un autre titre ou playlist</string>
+    <string name="persistent_shuffle_desc">Le mode aléatoire reste activé à la lecture d'un autre titre ou playlist</string>
     <string name="prevent_duplicate_tracks_in_queue">Empêcher les doublons</string>
     <string name="prevent_duplicate_tracks_in_queue_desc">Lorsqu'un titre est ajouté à la file d'attente, le supprime de sa position précédente s'il était déjà dans la file</string>
     <string name="remove_from_speed_dial">Retirer de l'Accès rapide</string>
     <string name="speed_dial">Accès rapide</string>
-    <string name="pin_to_speed_dial">Épingler à l\u0027Accès rapide</string>
+    <string name="pin_to_speed_dial">Épingler à l'Accès rapide</string>
     <string name="unpin_from_speed_dial">Retirer de l'Accès rapide</string>
     <string name="library_offline_songs">Titres hors ligne</string>
     <string name="downloaded_songs_subtitle">Disponibles hors ligne</string>
     <string name="playlist_reorder">Réorganiser</string>
     <string name="export_playlist">Exporter la playlist</string>
-    <string name="export_failed">Impossible d\u0027exporter la playlist</string>
-    <string name="play_next_desc">Ajoute au début de la file d\u0027attente</string>
-    <string name="add_to_queue_desc">Ajoute à la fin de la file d\u0027attente</string>
+    <string name="export_failed">Impossible d'exporter la playlist</string>
+    <string name="play_next_desc">Ajoute au début de la file d'attente</string>
+    <string name="add_to_queue_desc">Ajoute à la fin de la file d'attente</string>
     <string name="edit_song_description">Modifiez le nom et l'artiste du titre</string>
     <string name="download_desc">Rendre disponible hors ligne</string>
     <string name="make_available_offline">Rendre disponible hors ligne</string>
@@ -941,7 +941,7 @@
     <string name="crossfade_gapless">Désactiver dans les albums gapless</string>
     <string name="crossfade_gapless_desc">Désactive le fondu enchainé dans les albums gapless</string>
     <string name="remember_shuffle_and_repeat">Mémoriser le mode de lecture</string>
-    <string name="remember_shuffle_and_repeat_desc">Mémorise l\u0027état des modes de lecture aléatoire et en boucle au redémarrage de l\u0027application</string>
+    <string name="remember_shuffle_and_repeat_desc">Mémorise l'état des modes de lecture aléatoire et en boucle au redémarrage de l'application</string>
     <string name="language_arabic">Arabe</string>
     <string name="language_belarusian">Biélorusse</string>
     <string name="language_bulgarian">Bulgare</string>
@@ -956,7 +956,7 @@
     <string name="language_serbian">Serbe</string>
     <string name="language_thai">Thaï</string>
     <string name="language_ukrainian">Ukrainien</string>
-    <string name="lyrics_animation_style">Style de l\u0027animation mot par mot</string>
+    <string name="lyrics_animation_style">Style de l'animation mot par mot</string>
     <string name="none">Aucun</string>
     <string name="simple_style">Simple</string>
     <string name="expressive_style">Expressive</string>
@@ -1302,7 +1302,7 @@
     </plurals>
     <string name="settings_history_playlists">Playlists basées sur vos écoutes</string>
     <string name="eq_disabled">Désactivé</string>
-    <string name="no_profiles">Aucun profil d\u0027égalisation</string>
+    <string name="no_profiles">Aucun profil d'égalisation</string>
     <string name="import_profile">Importer un profil</string>
     <string name="system_equalizer">Égaliseur système</string>
     <string name="eq_wizard">Assistant AutoEQ</string>
@@ -1434,7 +1434,7 @@
     <string name="clear">Effacer</string>
     <string name="copy">Copier</string>
     <string name="not_set">Non défini</string>
-    <string name="suggest_to_host">Suggérer à l\u0027hôte</string>
+    <string name="suggest_to_host">Suggérer à l'hôte</string>
     <string name="kick_user">Exclure</string>
     <string name="unblock">Débloquer</string>
     <string name="recognize_music">Identifier un titre</string>
@@ -1449,7 +1449,7 @@
     <string name="new_episodes">Nouveaux épisodes</string>
     <string name="episodes_for_later">Épisodes sauvegardés</string>
     <string name="downloaded_episodes">Épisodes téléchargés</string>
-    <string name="no_subscribed_channels">Vous n\u0027êtes abonné à aucune chaîne</string>
+    <string name="no_subscribed_channels">Vous n'êtes abonné à aucune chaîne</string>
     <string name="no_downloaded_episodes">Aucun épisode téléchargé</string>
     <string name="search_placeholder">Rechercher des titres…</string>
     <string name="action_import">Importer</string>
