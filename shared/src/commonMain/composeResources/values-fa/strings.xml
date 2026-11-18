@@ -2355,4 +2355,10 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="display_density"></string>
+    <string name="lyrics_auto_scroll"></string>
+    <string name="prevent_duplicate_tracks_in_queue"></string>
+    <string name="lyrics_animation_style"></string>
+    <string name="show_interval_indicator"></string>
+    <string name="enable_song_cache"></string>
 </resources>
