@@ -2621,4 +2621,5 @@
     <string name="update_available_title"></string>
     <string name="switch_youtube_channel"></string>
     <string name="choose_something_below"></string>
+    <string name="hide_video_songs"></string>
 </resources>
