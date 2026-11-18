@@ -2613,4 +2613,6 @@
     <string name="general"></string>
     <string name="share_as_text"></string>
     <string name="secondary_text_color"></string>
+    <string name="wizard_no_models"></string>
+    <string name="wizard_multiple_variants"></string>
 </resources>
