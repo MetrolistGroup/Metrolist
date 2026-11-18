@@ -2330,4 +2330,6 @@
     <string name="tap_to_recognize"></string>
     <string name="play_on_app"></string>
     <string name="seek_seconds_addup"></string>
+    <string name="lyrics"></string>
+    <string name="player_background_style"></string>
 </resources>
