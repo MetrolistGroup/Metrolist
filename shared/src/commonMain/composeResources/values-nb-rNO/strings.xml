@@ -2353,4 +2353,10 @@
     <string name="share_as_text"></string>
     <string name="secondary_text_color"></string>
     <string name="cached_playlist"></string>
+    <string name="skip_silence_instant"></string>
+    <string name="close"></string>
+    <string name="show_more"></string>
+    <string name="wavy"></string>
+    <string name="show_less"></string>
+    <string name="seek_seconds_addup"></string>
 </resources>
