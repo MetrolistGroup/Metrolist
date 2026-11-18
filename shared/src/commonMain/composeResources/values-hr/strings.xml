@@ -2380,4 +2380,6 @@
     <string name="share_lyrics"></string>
     <string name="share_as_text"></string>
     <string name="cached_playlist"></string>
+    <string name="close"></string>
+    <string name="seek_seconds_addup"></string>
 </resources>
