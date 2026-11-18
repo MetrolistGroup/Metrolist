@@ -1718,9 +1718,9 @@
     <string name="amazon_music_login_failed">Autentificarea la Amazon Music a eșuat</string>
     <string name="import_notifier_title">Se importă playlistul</string>
     <string name="import_status_fetching_metadata">Se preiau metadatele playlistului…</string>
-    <string name="import_status_fetching_tracks">Se încarcă piesele: %1$d / %2$s…</string>
+    <string name="import_status_fetching_tracks">Se încarcă piesele: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Se potrivesc %1$d din %2$d…</string>
-    <string name="import_status_saving_tracks">Se salvează în bibliotecă: %1$d / %2$d…</string>
+    <string name="import_status_saving_tracks">Se salvează în bibliotecă: %1$d / %2$d…</string>
     <string name="import_status_completed">Importul s-a finalizat</string>
     <string name="import_status_failed">Importul a eșuat</string>
     <string name="import_notification_channel_name">Importuri de playlisturi</string>
@@ -1781,8 +1781,8 @@
     <string name="playlist_type">Playlist</string>
     <string name="favorites">Favorite</string>
     <string name="user">Utilizator</string>
-    <string name="bitrate_value">%1$d kbit/s</string>
-    <string name="sample_rate_value">%1$d Hz</string>
+    <string name="bitrate_value">%1$d kbit/s</string>
+    <string name="sample_rate_value">%1$d Hz</string>
     <string name="import_error_unsupported_playlist_entries">Această listă de redare conține fișiere locale sau linkuri directe pe care Android nu le poate accesa. Importă o listă cu linkuri YouTube sau alege fișierele locale pe computer.</string>
     <string name="import_error_local_files_require_local_playlist">Fișierele audio locale pot fi importate doar într-o listă de redare locală.</string>
     <string name="import_error_file_read_failed">Fișierul listei de redare nu a putut fi citit. Alege-l din nou și acordă acces la fișier.</string>
@@ -1905,7 +1905,7 @@
     <string name="lyrics_share_failed">Nu s-a putut crea sau exporta imaginea. Încearcă din nou.</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">Salvează PNG</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Editează artistul</string>
     <string name="artist_name">Numele artistului</string>
     <string name="clear_artist_alias">Elimină aliasul artistului</string>
@@ -1932,7 +1932,7 @@
     <string name="loudness_level_balanced">Echilibrat (-14 dB)</string>
     <string name="loudness_level_quiet">Silențios (-19 dB)</string>
     <string name="lyrics_share_limit">Poți selecta până la %1$d (de) linii.</string>
-    <string name="lyrics_share_selected_count">%1$d / %2$d selectate</string>
+    <string name="lyrics_share_selected_count">%1$d / %2$d selectate</string>
     <string name="lyrics_share_text_size">Dimensiunea textului: %1$d%</string>
     <string name="lyrics_share_content_scale">Scalarea conținutului: %1$d%</string>
     <string name="lyrics_share_auto_fit">Resetează la potrivirea automată</string>
