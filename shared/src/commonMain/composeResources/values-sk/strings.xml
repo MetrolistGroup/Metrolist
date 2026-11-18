@@ -2388,4 +2388,6 @@
     <string name="seek_seconds_addup"></string>
     <string name="lyrics_romanize_as_main"></string>
     <string name="update_available_title"></string>
+    <string name="turntable_widget_description"></string>
+    <string name="show_interval_indicator"></string>
 </resources>
