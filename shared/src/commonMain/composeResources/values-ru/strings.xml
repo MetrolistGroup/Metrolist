@@ -2987,4 +2987,6 @@
     <string name="refresh_rate_165">165 Гц</string>
     <string name="refresh_rate_185">185 Гц</string>
     <string name="login_webview2_unavailable">Не удалось открыть окно входа, поскольку Microsoft Edge WebView2 не установлен или заблокирован на этом компьютере. Войдите с помощью токена.</string>
+    <string name="spotify_import_create_new_local_playlist">Создать новый локальный плейлист</string>
+    <string name="switch_to_video">Переключить на видео</string>
 </resources>
