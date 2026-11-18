@@ -1793,4 +1793,10 @@
     <string name="close"></string>
     <string name="ai_provider"></string>
     <string name="cancel"></string>
+    <string name="playlist_unavailable"></string>
+    <string name="ai_target_language"></string>
+    <string name="choose_youtube_channel_description"></string>
+    <string name="login_failed_with_error"></string>
+    <string name="choose_youtube_channel"></string>
+    <string name="unblock"></string>
 </resources>
