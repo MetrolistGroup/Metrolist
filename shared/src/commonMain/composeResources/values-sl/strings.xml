@@ -2377,4 +2377,5 @@
     <string name="seek_seconds_addup"></string>
     <string name="remove_custom_image"></string>
     <string name="cached_playlist"></string>
+    <string name="update_available_title"></string>
 </resources>
