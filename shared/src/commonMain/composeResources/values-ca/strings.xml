@@ -1691,10 +1691,10 @@
     <string name="import_status_failed">Importació fallida</string>
     <string name="import_notification_channel_name">Importacions de llistes de reproducció</string>
     <string name="import_notification_channel_desc">Mostra l’avanç i els resultats de les importacions de llistes de reproducció</string>
-    <string name="import_notification_in_progress">S’està important "%1$s"</string>
-    <string name="import_notification_success">S’han importat %1$d cançons a "%2$s"</string>
-    <string name="import_notification_partial">S’han importat %1$d cançons a "%2$s" (%3$d no es van trobar)</string>
-    <string name="import_notification_failed">No s’ha pogut importar "%1$s": %2$s</string>
+    <string name="import_notification_in_progress">S’està important %1$s</string>
+    <string name="import_notification_success">S’han importat %1$d cançons a %2$s</string>
+    <string name="import_notification_partial">S’han importat %1$d cançons a %2$s (%3$d no es van trobar)</string>
+    <string name="import_notification_failed">No s’ha pogut importar %1$s: %2$s</string>
     <string name="import_error_unsupported_link">Aquest enllaç no s’ha reconegut o no és compatible.</string>
     <string name="import_error_empty_playlist">La llista de reproducció no té cap cançó importable.</string>
     <string name="import_error_load_failed">No s’ha pogut carregar la llista de reproducció: %1$s</string>
