@@ -2366,4 +2366,6 @@
     <string name="wavy"></string>
     <string name="show_less"></string>
     <string name="seek_seconds_addup"></string>
+    <string name="charts"></string>
+    <string name="cached_playlist"></string>
 </resources>
