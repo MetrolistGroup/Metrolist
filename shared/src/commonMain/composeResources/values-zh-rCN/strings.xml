@@ -2080,4 +2080,12 @@
     <string name="discord_activity_watching"></string>
     <string name="wavy"></string>
     <string name="listen_together_room_created"></string>
+    <string name="slim"></string>
+    <string name="together"></string>
+    <string name="not_playing"></string>
+    <string name="views"></string>
+    <string name="listen_together_sync_volume"></string>
+    <string name="widget_turntable"></string>
+    <string name="turntable_widget_description"></string>
+    <string name="ai_base_url"></string>
 </resources>
