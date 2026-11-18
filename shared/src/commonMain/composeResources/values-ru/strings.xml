@@ -391,10 +391,10 @@
     <string name="appearance_enable_haptic_feedback_description">Вибрирует при нажатии кнопок и взаимодействиях</string>
     <string name="appearance_auto_playlists">Автоматические плейлисты</string>
     <string name="appearance_show_liked_playlist">Плейлист Понравившиеся</string>
-    <string name="appearance_show_downloaded_playlist">Плейлист "Скачанное"</string>
-    <string name="appearance_show_top_playlist">Плейлист "Топ"</string>
-    <string name="appearance_show_uploaded_playlist">Плейлист "Загруженное"</string>
-    <string name="appearance_show_cached_playlist">Плейлист "Кэшированное"</string>
+    <string name="appearance_show_downloaded_playlist">Плейлист Скачанное</string>
+    <string name="appearance_show_top_playlist">Плейлист Топ</string>
+    <string name="appearance_show_uploaded_playlist">Плейлист Загруженное</string>
+    <string name="appearance_show_cached_playlist">Плейлист Кэшированное</string>
     <string name="player_settings_title">Плеер и аудио</string>
     <string name="lyrics_settings_title">Текст песни</string>
     <string name="sources">Источники</string>
