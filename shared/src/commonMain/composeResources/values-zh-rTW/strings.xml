@@ -2633,4 +2633,6 @@
     <string name="show_less"></string>
     <string name="close"></string>
     <string name="seek_seconds_addup"></string>
+    <string name="subscribed"></string>
+    <string name="disable"></string>
 </resources>
