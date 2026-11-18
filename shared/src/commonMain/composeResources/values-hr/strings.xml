@@ -432,8 +432,8 @@
     <string name="upload_already_exists">Ova je pjesma već među vašim prijenosima na YouTube Music.</string>
     <string name="delete_upload">Izbriši prijenos</string>
     <string name="delete_upload_question">Izbrisati ovaj prijenos s YouTube Musica?</string>
-    <string name="like_all">Označi sve sa \u0022Sviđa mi se\u0022</string>
-    <string name="dislike_all">Ukloni sve oznake \u0022Sviđa mi se\u0022</string>
+    <string name="like_all">Označi sve sa "Sviđa mi se"</string>
+    <string name="dislike_all">Ukloni sve oznake "Sviđa mi se"</string>
     <string name="import_error_playlist_tracks_unavailable">Nije moguće učitati pjesme popisa za reprodukciju s usluge %1$s. Izvezite popis za reprodukciju i zalijepite popis pjesama.</string>
     <string name="import_error_album_tracks_unavailable">Nije moguće učitati pjesme albuma s usluge %1$s. Izvezite album i zalijepite popis pjesama.</string>
     <string name="verified_artists">Potvrđeni izvođači</string>
@@ -2359,4 +2359,20 @@
     <string name="clear_image_cache_dialog"></string>
     <string name="auto_download_on_like"></string>
     <string name="show_less"></string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="subscribed"></string>
+    <string name="slim"></string>
+    <string name="information"></string>
+    <string name="description"></string>
+    <string name="background_color"></string>
+    <string name="likes"></string>
+    <string name="clear_song_cache_dialog"></string>
+    <string name="gradient"></string>
+    <string name="history_duration"></string>
+    <string name="views"></string>
+    <string name="select"></string>
+    <string name="general"></string>
+    <string name="disable"></string>
+    <string name="secondary_text_color"></string>
 </resources>
