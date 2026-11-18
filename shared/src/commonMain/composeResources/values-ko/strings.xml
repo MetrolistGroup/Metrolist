@@ -2515,4 +2515,11 @@
     <string name="cancel"></string>
     <string name="share_lyrics"></string>
     <string name="show_less"></string>
+    <string name="playlist_unavailable"></string>
+    <string name="import_from_file"></string>
+    <string name="wizard_no_models"></string>
+    <string name="audio_track_playback_params"></string>
+    <string name="audio_track_playback_params_description"></string>
+    <string name="eq_wizard"></string>
+    <string name="wizard_multiple_variants"></string>
 </resources>
