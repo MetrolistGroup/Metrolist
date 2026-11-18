@@ -2797,4 +2797,6 @@
     <string name="app_icon_pride_spectrum">Pride spectrum</string>
     <string name="app_icon_zenith_dark">Zentih întunecat</string>
     <string name="app_icon_zenith_light">Zenith luminos</string>
+    <string name="learn_more"></string>
+    <string name="desktop_omarchy_unsupported"></string>
 </resources>
