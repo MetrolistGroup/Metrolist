@@ -1827,4 +1827,9 @@
     <string name="loudness_level_balanced">均衡（-14 分贝）</string>
     <string name="loudness_level_quiet">轻柔（-19 分贝）</string>
     <string name="seek_seconds_addup"></string>
+    <string name="seek_duration_description_skip_controls"></string>
+    <string name="track"></string>
+    <string name="seek_seconds_addup_desc"></string>
+    <string name="tracks"></string>
+    <string name="seek_duration_description_android"></string>
 </resources>
