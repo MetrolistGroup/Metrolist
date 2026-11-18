@@ -2619,4 +2619,5 @@
     <string name="password"></string>
     <string name="lyrics_romanize_title"></string>
     <string name="username"></string>
+    <string name="gradient"></string>
 </resources>
