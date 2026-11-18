@@ -302,7 +302,7 @@
     <string name="settings_about_title">Metrolist hakkında</string>
     <string name="settings_search_placeholder">Ayarlarda ara</string>
     <string name="settings_search_no_results">Ayar bulunamadı</string>
-    <string name="settings_search_no_results_desc">"%1$s" için eşleşme yok</string>
+    <string name="settings_search_no_results_desc">%1$s için eşleşme yok</string>
     <string name="search_no_results">Sonuç bulunamadı</string>
     <string name="back">Geri</string>
     <string name="appearance_title">Görünüm</string>
@@ -373,9 +373,9 @@
     <string name="appearance_auto_playlists">Otomatik çalma listeleri</string>
     <string name="appearance_show_liked_playlist">Beğenilenler çalma listesi</string>
     <string name="appearance_show_downloaded_playlist">İndirilenler çalma listesi</string>
-    <string name="appearance_show_top_playlist">\u0022En çok dinlenenler\u0022 listesini göster</string>
+    <string name="appearance_show_top_playlist">"En çok dinlenenler" listesini göster</string>
     <string name="appearance_show_uploaded_playlist">Yüklenenler çalma listesi</string>
-    <string name="appearance_show_cached_playlist">\u0022Önbelleğe alınanlar\u0022 listesini göster</string>
+    <string name="appearance_show_cached_playlist">"Önbelleğe alınanlar" listesini göster</string>
     <string name="player_settings_title">Müzik çalar ve ses</string>
     <string name="lyrics_settings_title">Şarkı sözleri</string>
     <string name="sources">Kaynaklar</string>
@@ -431,7 +431,7 @@
     <string name="uploaded_playlist_name">Yüklenenler</string>
     <string name="prompt_continue_playback">Oynatmaya devam etmeden önce sor</string>
     <string name="continue_playback_title">Oynatmaya devam edilsin mi?</string>
-    <string name="continue_playback_message">\u0022%1$s\u0022 oynatılmasına devam edilsin mi?</string>
+    <string name="continue_playback_message">"%1$s" oynatılmasına devam edilsin mi?</string>
     <string name="yes">Evet</string>
     <string name="no">Hayır</string>
     <string name="voice_search">Sesli arama</string>
@@ -577,7 +577,7 @@
     <string name="updates_install">Yükle</string>
     <string name="updates_retry">Tekrar dene</string>
     <string name="updates_available_title">Metrolist %1$s mevcut</string>
-    <string name="updates_available_message">Güncellemeyi indirmek ve Android\u0027in yükleyicisine devam etmek için Güncelle\u0027ye dokunun.</string>
+    <string name="updates_available_message">Güncellemeyi indirmek ve Android'in yükleyicisine devam etmek için Güncelle'ye dokunun.</string>
     <string name="updates_changelog_preview">Yenilikler</string>
     <string name="updates_pending_parenthetical">(güncelleme bekliyor)</string>
     <string name="update_pending">Güncelleme bekliyor</string>
@@ -825,7 +825,7 @@
     <string name="remove_from_recent_question">Son çalınanlardan kaldırılsın mı?</string>
     <string name="remove_from_saved_episodes">Kayıtlı bölümlerden kaldır</string>
     <string name="remove_from_speed_dial">Hızlı Aramadan kaldır</string>
-    <string name="remove_recent_search_description">"%1$s" son aramalardan kaldırılsın mı?</string>
+    <string name="remove_recent_search_description">%1$s son aramalardan kaldırılsın mı?</string>
     <string name="remove_recent_search_item_description">%1$s son aramalardan kaldırılsın mı?</string>
     <string name="remove_recent_search_question">Son arama kaldırılsın mı?</string>
     <string name="remove_recent_search_action">Son aramayı kaldır</string>
@@ -1440,7 +1440,7 @@
     <string name="keyboard_shortcuts">Klavye kısayolları</string>
     <string name="press_x_or_esc_to_dismiss">Kapatmak için %1$s ` veya Esc tuşuna basın</string>
     <string name="search_shortcuts">Kısayollarda ara…</string>
-    <string name="no_shortcuts_matching">"%1$s" ile eşleşen kısayol bulunamadı</string>
+    <string name="no_shortcuts_matching">%1$s ile eşleşen kısayol bulunamadı</string>
     <string name="or">veya</string>
     <string name="no_lyrics_for_this_track">Bu parça için şarkı sözü yok</string>
     <string name="shortcuts_playback">Oynatma</string>
@@ -1449,7 +1449,7 @@
     <string name="shortcuts_navigation_interface">Gezinme ve arayüz</string>
     <string name="shortcut_play_pause">Oynat / Duraklat</string>
     <string name="shortcut_seek_backward_forward">5 sn geri / ileri sar</string>
-    <string name="shortcut_jump_percent">Şuraya atla: 0\u0025 – 90\u0025</string>
+    <string name="shortcut_jump_percent">Şuraya atla: 0% – 90%</string>
     <string name="shortcut_next_track">Sonraki parça</string>
     <string name="shortcut_previous_track">Önceki parça</string>
     <string name="shortcut_toggle_shuffle">Karıştırmayı aç/kapat</string>
@@ -1553,7 +1553,7 @@
     <string name="cached_songs_empty">Önbelleğe alınan şarkı yok</string>
     <string name="cached_songs_empty_hint">Dinlerken önbelleğe alınan şarkılar burada görünür.</string>
     <string name="uploaded_songs_title">Yüklenen şarkılar</string>
-    <string name="uploaded_songs_subtitle">YouTube Music\u0027e yüklediğiniz şarkılar</string>
+    <string name="uploaded_songs_subtitle">YouTube Music'e yüklediğiniz şarkılar</string>
     <string name="uploaded_songs_empty">Yüklenen şarkı yok</string>
     <string name="uploaded_songs_empty_hint">YouTube Music’e yüklediğiniz şarkılar burada görünür.</string>
     <string name="upload_action">Yükle</string>
@@ -1655,7 +1655,7 @@
     <string name="import_paste_tidal_hint" translatable="false">https://tidal.com/playlist/...</string>
     <string name="import_paste_amazon_prompt">Bir Amazon Music bağlantısını yapıştırın</string>
     <string name="import_paste_amazon_hint" translatable="false">https://music.amazon.com/playlists/...</string>
-    <string name="apple_music_sign_in">Apple Music\u0027e giriş yap</string>
+    <string name="apple_music_sign_in">Apple Music'e giriş yap</string>
     <string name="apple_music_login_failed">Apple Music'te oturum açma işlemi başarısız oldu</string>
     <string name="apple_music_session_sign_in">Devam etmek için yukarıdaki pencerede Apple Kimliğinizle oturum açın.</string>
     <string name="import_connect_deezer_account">Deezer hesabınızla giriş yapın</string>
@@ -1685,17 +1685,17 @@
     <string name="import_status_failed">İçe aktarma başarısız oldu</string>
     <string name="import_notification_channel_name">Çalma listesi içe aktarmaları</string>
     <string name="import_notification_channel_desc">Çalma listesi içe aktarma işlemlerinin ilerleme durumunu ve sonuçlarını gösterir</string>
-    <string name="import_notification_in_progress">\u0022%1$s\u0022 içe aktarılıyor</string>
-    <string name="import_notification_success">%1$d şarkı \u0022%2$s\u0022 listesine aktarıldı</string>
-    <string name="import_notification_partial">%1$d şarkı \u0022%2$s\u0022 listesine aktarıldı (%3$d bulunamadı)</string>
-    <string name="import_notification_failed">\u0022%1$s\u0022 içe aktarılamadı: %2$s</string>
+    <string name="import_notification_in_progress">"%1$s" içe aktarılıyor</string>
+    <string name="import_notification_success">%1$d şarkı "%2$s" listesine aktarıldı</string>
+    <string name="import_notification_partial">%1$d şarkı "%2$s" listesine aktarıldı (%3$d bulunamadı)</string>
+    <string name="import_notification_failed">"%1$s" içe aktarılamadı: %2$s</string>
     <string name="import_error_unsupported_link">Bu bağlantı tanınmıyor veya desteklenmiyor.</string>
     <string name="import_error_empty_playlist">Çalma listesinde içe aktarılabilir şarkı yok.</string>
     <string name="import_error_load_failed">Çalma listesi yüklenemedi: %1$s</string>
     <string name="import_error_details_title">İçe aktarma ayrıntıları ve hatalar</string>
     <string name="import_error_details_summary">%1$d parça yüklenemedi veya eşleştirilemedi:</string>
     <string name="import_duplicate_playlist_title">Çalma listesi zaten mevcut</string>
-    <string name="import_duplicate_playlist_message">\u0022%1$s\u0022 adlı çalma listesinde zaten %2$d şarkı var. Yine de içe aktarmak istiyor musunuz?</string>
+    <string name="import_duplicate_playlist_message">"%1$s" adlı çalma listesinde zaten %2$d şarkı var. Yine de içe aktarmak istiyor musunuz?</string>
     <string name="import_duplicate_playlist_import_anyway">Yine de içe aktar</string>
     <string name="import_duplicate_playlist_skip">Geç</string>
     <string name="import_action_start">İçe aktarmayı başlat</string>
@@ -1705,7 +1705,7 @@
     <string name="import_destination_favorites">Favoriler</string>
     <string name="import_error_empty_input">Giriş alanı boş bırakılamaz</string>
     <string name="import_error_youtube_dedicated_flow">YouTube çalma listelerini YouTube içe aktarma ekranından aktarın</string>
-    <string name="import_error_invalid_youtube_url">Geçersiz YouTube çalma listesi URL\u0027si</string>
+    <string name="import_error_invalid_youtube_url">Geçersiz YouTube çalma listesi URL'si</string>
     <string name="import_error_no_tracks_recognized">Verilen metin veya bağlantıda parça bulunamadı</string>
     <string name="import_default_imported_playlist_title">İçe aktarılan çalma listesi</string>
     <string name="import_source_text_file">Metin / Dosya</string>
@@ -2152,7 +2152,7 @@
     <string name="ai_test_detection_result">Algılama: çeviri gerekiyor = %1$s</string>
     <string name="ai_test_translation_result">Örnek çeviri: %1$s</string>
     <string name="openrouter_signed_in_description">Oturum açıldı. Oturum açık kaldığı sürece uygulama API anahtarınızı yok sayar.</string>
-    <string name="export_as_format">"%1$s" olarak dışa aktar</string>
+    <string name="export_as_format">%1$s olarak dışa aktar</string>
     <string name="exporting_collection">%1$s dışa aktarılıyor</string>
     <string name="move_to_bottom">En alta taşı</string>
     <string name="move_to_top">En üste taşı</string>
@@ -2606,4 +2606,9 @@
     <string name="player_actions_at_bottom">Oynatıcı kontrolleri altta</string>
     <string name="android_auto_templates">Sürücü odaklı araç ekranları</string>
     <string name="android_auto_templates_desc">Android Auto'da ana ekran bölümlerini ve tam ekran oynatma arayüzünü gösterin. Standart medya tarayıcısını kullanmak için bu özelliği kapatın. Değişikliklerin uygulanması için telefonunuzu yeniden bağlayın.</string>
+    <string name="search_episodes"></string>
+    <string name="duration_three_units"></string>
+    <string name="matugen_colors_description"></string>
+    <string name="duration_two_units"></string>
+    <string name="matugen_colors"></string>
 </resources>
