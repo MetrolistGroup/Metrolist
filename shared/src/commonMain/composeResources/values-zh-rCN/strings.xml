@@ -1118,4 +1118,6 @@
     <string name="done">完成</string>
     <string name="updates_force_install">仍要安装</string>
     <string name="already_in_playlist">已存在</string>
+    <string name="listen_together_auto_approval_suggestions_desc"></string>
+    <string name="suggest_to_host"></string>
 </resources>
