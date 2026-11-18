@@ -2092,4 +2092,20 @@
     <string name="previous"></string>
     <string name="likes"></string>
     <string name="history_duration"></string>
+    <string name="text_color"></string>
+    <string name="customize_colors"></string>
+    <string name="background_color"></string>
+    <plurals name="n_time">
+        <item quantity="zero">%1$d مرة</item>
+        <item quantity="one">%1$d раз</item>
+        <item quantity="two">%1$d פעמים</item>
+        <item quantity="few">%1$d рази</item>
+        <item quantity="many">%1$d разів</item>
+    </plurals>
+    <string name="gradient"></string>
+    <string name="select"></string>
+    <string name="share_lyrics"></string>
+    <string name="share_as_text"></string>
+    <string name="secondary_text_color"></string>
+    <string name="cached_playlist"></string>
 </resources>
