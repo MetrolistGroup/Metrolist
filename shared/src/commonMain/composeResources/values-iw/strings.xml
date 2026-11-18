@@ -2365,4 +2365,5 @@
     <string name="lyrics"></string>
     <string name="description"></string>
     <string name="next"></string>
+    <string name="show_interval_indicator"></string>
 </resources>
