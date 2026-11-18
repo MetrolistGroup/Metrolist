@@ -378,7 +378,7 @@
     <string name="uploaded_playlist_name">Diunggah</string>
     <string name="prompt_continue_playback">Tanya sebelum melanjutkan pemutaran</string>
     <string name="continue_playback_title">Lanjutkan pemutaran?</string>
-    <string name="continue_playback_message">Lanjutkan pemutaran "%1$s"?</string>
+    <string name="continue_playback_message">Lanjutkan pemutaran %1$s?</string>
     <string name="yes">Ya</string>
     <string name="no">Tidak</string>
     <string name="voice_search">Pencarian suara</string>
@@ -896,12 +896,12 @@
     <string name="import_tidal_picker_title">Pilih dari koleksi Tidal</string>
     <string name="import_tidal_picker_description">Pilih playlist yang ingin Anda impor</string>
     <string name="import_tidal_selected_count">%1$d dipilih</string>
-    <string name="import_notification_failed">Gagal mengimpor \u0022%1$s\u0022: %2$s</string>
+    <string name="import_notification_failed">Gagal mengimpor "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Tautan ini tidak dikenali atau tidak didukung.</string>
     <string name="import_error_empty_playlist">Playlist tidak memiliki lagu yang dapat diimpor.</string>
     <string name="import_error_load_failed">Gagal memuat playlist: %1$s</string>
     <string name="import_duplicate_playlist_title">Playlist sudah ada</string>
-    <string name="import_duplicate_playlist_message">Playlist bernama "%1$s" sudah ada dengan %2$d lagu. Tetap impor?</string>
+    <string name="import_duplicate_playlist_message">Playlist bernama %1$s sudah ada dengan %2$d lagu. Tetap impor?</string>
     <string name="import_duplicate_playlist_import_anyway">Tetap impor</string>
     <string name="import_duplicate_playlist_skip">Lewati</string>
     <string name="import_action_start">Mulai impor</string>
@@ -1111,7 +1111,7 @@
     <string name="import_status_fetching_tracks">Memuat lagu: %1$d / %2$s…</string>
     <string name="import_status_saving_tracks">Menyimpan ke koleksi: %1$d / %2$d…</string>
     <string name="import_status_failed">Impor gagal</string>
-    <string name="import_notification_in_progress">Mengimpor \u0022%1$s\u0022</string>
+    <string name="import_notification_in_progress">Mengimpor "%1$s"</string>
     <string name="device_connect_pair">Sambung</string>
     <string name="device_connect_paired">Tersambung</string>
     <string name="device_connect_pairing">Menyambungkan…</string>
@@ -1137,7 +1137,7 @@
     <string name="compact_rounded">Padat dan bulat</string>
     <string name="configured">Dikonfigurasi</string>
     <string name="device_connect_title">Device Connect</string>
-    <string name="import_notification_success">Berhasil mengimpor %1$d lagu ke \u0022%2$s\u0022</string>
+    <string name="import_notification_success">Berhasil mengimpor %1$d lagu ke "%2$s"</string>
     <string name="tidal_login_failed">Gagal masuk ke Tidal</string>
     <string name="import_connect_amazon_music_account">Masuk dengan akun Amazon Music</string>
     <string name="import_amazon_picker_title">Pilih dari koleksi Amazon Music</string>
@@ -1352,7 +1352,7 @@
     <string name="import_notification_channel_name">Impor playlist</string>
     <string name="import_error_no_library_matches">Tidak ada lagu yang cocok dengan koleksi musik</string>
     <string name="import_notification_channel_desc">Tampilkan progres dan hasil impor playlist</string>
-    <string name="import_notification_partial">Mengimpor %1$d lagu ke \u0022%2$s\u0022 (%3$d tidak dapat ditemukan)</string>
+    <string name="import_notification_partial">Mengimpor %1$d lagu ke "%2$s" (%3$d tidak dapat ditemukan)</string>
     <string name="import_provider_tidal_desc">Hubungkan akun Anda atau tempel tautan Tidal</string>
     <string name="import_provider_amazon_desc">Hubungkan akun Anda atau tempel tautan Amazon Music</string>
     <string name="import_provider_file">File atau teks</string>
@@ -1718,7 +1718,7 @@
     <string name="enable_landscape_scaling">Skala lanskap</string>
     <string name="enable_landscape_scaling_desc">Sesuaikan skala antarmuka untuk layar besar dalam mode lanskap</string>
     <string name="force_bottom_navbar">Paksa bar navigasi bawah</string>
-    <string name="density_large">Besar (125\u0025)</string>
+    <string name="density_large">Besar (125%)</string>
     <string name="density_slightly_large">Agak besar (115%)</string>
     <string name="density_native">Asli (100%)</string>
     <string name="density_slightly_compact">Agak padat (85%)</string>
@@ -1919,7 +1919,7 @@
     <string name="deepl_api_key">Kunci API DeepL</string>
     <string name="episode_actions">Aksi Episode</string>
     <string name="export_format_m3u_description">File playlist dengan tautan YouTube Music</string>
-    <string name="export_as_format">Ekspor sebagai "%1$s"</string>
+    <string name="export_as_format">Ekspor sebagai %1$s</string>
     <string name="exporting_collection">Mengekspor %1$s</string>
     <string name="history_also_delete_from_youtube">Hapus juga dari YouTube</string>
     <string name="history_no_search_results">Tidak ada riwayat yang cocok dengan pencarian Anda</string>
@@ -2484,4 +2484,16 @@
     <string name="desktop_minimize_to_tray_desc">Menutup jendela akan memperkecil Metrolist ke tray</string>
     <string name="desktop_tray_toggle_on_click">Sembunyikan atau tampilkan saat klik di tray</string>
     <string name="desktop_tray_toggle_on_click_desc">Klik kiri ikon tray akan membuka atau menutup jendela Metrolist</string>
+    <string name="search_episodes"></string>
+    <plurals name="days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">%1$d nap</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%1$d dana</item>
+        <item quantity="many">%1$d días</item>
+    </plurals>
+    <string name="duration_three_units"></string>
+    <string name="switch_to_video"></string>
+    <string name="duration_two_units"></string>
+    <string name="matugen_colors"></string>
 </resources>
