@@ -2327,4 +2327,5 @@
     <string name="seek_seconds_addup"></string>
     <string name="show_more"></string>
     <string name="show_less"></string>
+    <string name="update_available_title"></string>
 </resources>
