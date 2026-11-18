@@ -2413,4 +2413,19 @@
     <string name="recently_played">हाल ही में सुने गए</string>
     <string name="view_artists">कलाकार देखें</string>
     <string name="search_online_short">ऑनलाइन</string>
+    <string name="close"></string>
+    <string name="re_listen"></string>
+    <string name="widget_recognizer_tap_to_search"></string>
+    <string name="widget_recognizer_description"></string>
+    <string name="clear"></string>
+    <string name="copy"></string>
+    <string name="like_all"></string>
+    <string name="tap_to_play"></string>
+    <string name="dislike_all"></string>
+    <string name="not_playing"></string>
+    <string name="widget_recognizer_no_match"></string>
+    <string name="general"></string>
+    <string name="choose_youtube_channel"></string>
+    <string name="play_on_app"></string>
+    <string name="reject"></string>
 </resources>
