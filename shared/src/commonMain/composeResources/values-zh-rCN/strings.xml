@@ -1867,4 +1867,5 @@
     <string name="beta_tag">[BETA]</string>
     <string name="lyrics_offset"></string>
     <string name="lyrics_romanize_title"></string>
+    <string name="settings_ai_lyrics_translation"></string>
 </resources>
