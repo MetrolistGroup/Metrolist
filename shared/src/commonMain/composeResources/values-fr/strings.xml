@@ -759,7 +759,7 @@
     <string name="remove_from_speed_dial">Retirer de l'Accès rapide</string>
     <string name="speed_dial">Accès rapide</string>
     <string name="pin_to_speed_dial">Épingler à l\u0027Accès rapide</string>
-    <string name="unpin_from_speed_dial">Retirer de l\u0027Accès rapide</string>
+    <string name="unpin_from_speed_dial">Retirer de l'Accès rapide</string>
     <string name="library_offline_songs">Titres hors ligne</string>
     <string name="downloaded_songs_subtitle">Disponibles hors ligne</string>
     <string name="playlist_reorder">Réorganiser</string>
@@ -1091,7 +1091,7 @@
     <string name="history_deleting_title">Retrait de l\u0027historique</string>
     <string name="history_remove_item_message">Supprimer %1$s de votre historique d'écoute.</string>
     <string name="history_remote_delete_unavailable">Impossible de supprimer un titre de votre historique YouTube tant qu'il n'a pas été synchronisé.</string>
-    <string name="more_options">Plus d\u0027options</string>
+    <string name="more_options">Plus d'options</string>
     <string name="move_down">Déplacer vers le bas</string>
     <string name="move_up">Déplacer vers le haut</string>
     <string name="no_editable_playlists">Aucune playlist modifiable</string>
@@ -1343,7 +1343,7 @@
     <string name="discord_logged_in">Connecté</string>
     <string name="sign_in_discord">Se connecter à Discord</string>
     <string name="discord_sign_in_unavailable">Connexion à Discord indisponible</string>
-    <string name="display_density">Mise à l\u0027échelle</string>
+    <string name="display_density">Mise à l'échelle</string>
     <string name="density_large">125 % – Très élevée</string>
     <string name="density_slightly_large">115 % – Élevée</string>
     <string name="density_native">100 % – Native</string>
@@ -1428,7 +1428,7 @@
     <string name="cache_size_warning_title">Réduire la taille du cache ?</string>
     <string name="cache_size_warning_message">Vous avez sélectionné une taille maximale de cache inférieure à ce que l'application utilise actuellement (%1$s). L'application va vider une partie du %2$s pour se conformer à la nouvelle limite.</string>
     <string name="error_title">Erreur</string>
-    <string name="album_art">Pochette d\u0027album</string>
+    <string name="album_art">Pochette d'album</string>
     <string name="previous">Précédent</string>
     <string name="play_pause">Lecture/pause</string>
     <string name="next">Suivant</string>
