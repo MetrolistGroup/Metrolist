@@ -2295,4 +2295,21 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="text_color"></string>
+    <string name="close"></string>
+    <string name="password"></string>
+    <string name="customize_colors"></string>
+    <string name="subscribed"></string>
+    <string name="information"></string>
+    <string name="description"></string>
+    <string name="player_background_style"></string>
+    <string name="background_color"></string>
+    <string name="username"></string>
+    <string name="likes"></string>
+    <string name="gradient"></string>
+    <string name="history_duration"></string>
+    <string name="views"></string>
+    <string name="general"></string>
+    <string name="secondary_text_color"></string>
+    <string name="cached_playlist"></string>
 </resources>
