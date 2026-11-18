@@ -2378,4 +2378,15 @@
     <string name="remove_custom_image"></string>
     <string name="cached_playlist"></string>
     <string name="update_available_title"></string>
+    <string name="view_podcast"></string>
+    <string name="no_downloaded_episodes"></string>
+    <string name="downloaded_episodes"></string>
+    <string name="restore"></string>
+    <string name="restore_confirm_title"></string>
+    <string name="loudness_level"></string>
+    <string name="episodes_for_later"></string>
+    <string name="filter_channels"></string>
+    <string name="choose_something_below"></string>
+    <string name="more_options"></string>
+    <string name="new_episodes"></string>
 </resources>
