@@ -1790,4 +1790,6 @@
     <string name="import_notifier_title">正在导入播放列表</string>
     <string name="subtitles">字幕</string>
     <string name="import_duplicate_playlist_title">播放列表已存在</string>
+    <string name="close"></string>
+    <string name="ai_provider"></string>
 </resources>
