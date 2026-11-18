@@ -1261,4 +1261,7 @@
     <string name="no_new_playlist_suggestions">没有新的播放列表建议</string>
     <string name="share_song_to_story">分享到故事</string>
     <string name="song_share_link">歌曲链接</string>
+    <string name="content_undo_hint"></string>
+    <string name="content_undo_path"></string>
+    <string name="playlist_direction_descending"></string>
 </resources>
