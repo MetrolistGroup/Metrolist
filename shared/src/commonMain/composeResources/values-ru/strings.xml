@@ -1518,7 +1518,7 @@
     <string name="shortcuts_navigation_interface">Навигация и интерфейс</string>
     <string name="shortcut_play_pause">Играть / Пауза</string>
     <string name="shortcut_seek_backward_forward">Перемотать назад / вперед на 5с</string>
-    <string name="shortcut_jump_percent" formatted="false">Перейти к 0\u0025 – 90\u0025</string>
+    <string name="shortcut_jump_percent" formatted="false">Перейти к 0% – 90%</string>
     <string name="shortcut_next_track">Следующий трек</string>
     <string name="shortcut_previous_track">Предыдущий трек</string>
     <string name="shortcut_toggle_shuffle">Переключить перемешивание</string>
@@ -1742,17 +1742,17 @@
     <string name="import_status_failed">Импорт не удался</string>
     <string name="import_notification_channel_name">Импорты плейлиста</string>
     <string name="import_notification_channel_desc">Показывает прогресс и результат импортов плейлиста</string>
-    <string name="import_notification_in_progress">Импорт "%1$s"</string>
-    <string name="import_notification_success">Импортировано %1$d песен в "%2$s"</string>
-    <string name="import_notification_partial">Импортировано %1$d песен в "%2$s" (%3$d не найдено)</string>
-    <string name="import_notification_failed">Не удалось импортировать "%1$s": %2$s</string>
+    <string name="import_notification_in_progress">Импорт %1$s</string>
+    <string name="import_notification_success">Импортировано %1$d песен в %2$s</string>
+    <string name="import_notification_partial">Импортировано %1$d песен в %2$s (%3$d не найдено)</string>
+    <string name="import_notification_failed">Не удалось импортировать %1$s: %2$s</string>
     <string name="import_error_unsupported_link">Эта ссылка не распознана или не поддерживается.</string>
     <string name="import_error_empty_playlist">В плейлисте нет импортируемых песен.</string>
     <string name="import_error_load_failed">Не удалось загрузить плейлист: %1$s</string>
     <string name="import_error_details_title">Сведения об импорте и ошибки</string>
     <string name="import_error_details_summary">Не удалось загрузить или сопоставить %1$d треков:</string>
     <string name="import_duplicate_playlist_title">Плейлист уже существует</string>
-    <string name="import_duplicate_playlist_message">Плейлист с названием "%1$s" и %2$d песнями уже существует. Все равно импортировать?</string>
+    <string name="import_duplicate_playlist_message">Плейлист с названием %1$s и %2$d песнями уже существует. Все равно импортировать?</string>
     <string name="import_duplicate_playlist_import_anyway">Импорт в любом случае</string>
     <string name="import_duplicate_playlist_skip">Пропустить</string>
     <string name="import_action_start">Начать импорт</string>
@@ -2548,7 +2548,7 @@
     <string name="show_on_home">Показать на Главной</string>
     <string name="show_again">Показать снова</string>
     <string name="restore_hidden_item_title">Показать снова?</string>
-    <string name="restore_hidden_item_message">Показать "%1$s" снова?</string>
+    <string name="restore_hidden_item_message">Показать %1$s снова?</string>
     <string name="unblock_artist_title">Разблокировать исполнителя?</string>
     <string name="unblock_artist_message">Снова показывать «%1$s» в очередях, рекомендациях и статистике?</string>
     <string name="bottom_sheet_pane_title">Нижняя панель</string>
