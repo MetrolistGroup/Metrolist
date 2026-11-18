@@ -931,4 +931,5 @@
     <string name="eq_disabled"></string>
     <string name="eq_wizard"></string>
     <string name="wizard_multiple_variants"></string>
+    <string name="no_profiles"></string>
 </resources>
