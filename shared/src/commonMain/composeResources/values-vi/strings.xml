@@ -2503,4 +2503,15 @@
     <string name="ai_setup_privacy_settings">Mở cài đặt quyền riêng tư</string>
     <string name="ai_setup_sign_in_again">Đăng nhập lại</string>
     <string name="ai_setup_key_limits">Xem lại giới hạn khóa</string>
+    <string name="search_episodes"></string>
+    <plurals name="days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="two">%1$d ימים</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+    </plurals>
+    <string name="duration_three_units"></string>
+    <string name="matugen_colors_description"></string>
+    <string name="duration_two_units"></string>
+    <string name="matugen_colors"></string>
 </resources>
