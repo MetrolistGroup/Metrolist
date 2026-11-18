@@ -2428,4 +2428,7 @@
     <string name="ui_enhancements_description">Rondere vormgeving, expressieve artistieke vormen en aanduidingen in plaats van afspeelknoppen</string>
     <string name="theme_palette_content">Inhoud</string>
     <string name="theme_palette_dynamic">Dynamisch</string>
+    <string name="skip_silence_instant"></string>
+    <string name="likes"></string>
+    <string name="pause_music_when_media_is_muted"></string>
 </resources>
