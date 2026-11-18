@@ -1799,4 +1799,24 @@
     <string name="login_failed_with_error"></string>
     <string name="choose_youtube_channel"></string>
     <string name="unblock"></string>
+    <string name="lock_queue"></string>
+    <string name="listen_together_server"></string>
+    <string name="listen_together_users"></string>
+    <string name="server"></string>
+    <string name="listen_together_log_kicked_from_room"></string>
+    <string name="playlist_reorder"></string>
+    <string name="listen_together_log_user_joined"></string>
+    <string name="listen_together_log_user_left"></string>
+    <string name="listen_together_log_server_error"></string>
+    <string name="listen_together_log_joined_room"></string>
+    <string name="credits_wearos_designer"></string>
+    <string name="listen_together_add_custom_server"></string>
+    <string name="listen_together_servers"></string>
+    <string name="playlist_lock"></string>
+    <string name="listen_together_log_reconnected_to_room"></string>
+    <string name="listen_together_share_logs"></string>
+    <string name="listen_together_android_user"></string>
+    <string name="listen_together_log_room_created"></string>
+    <string name="listen_together_add_queue_title"></string>
+    <string name="statistics_no_data"></string>
 </resources>
