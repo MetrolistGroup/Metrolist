@@ -84,7 +84,7 @@
     <string name="bitrate">Tasa de bits</string>
     <string name="sample_rate">Frecuencia de muestreo</string>
     <string name="loudness">Sonoridad</string>
-    <string name="loudness_value">%1$s dB</string>
+    <string name="loudness_value">%1$s dB</string>
     <string name="volume">Volumen</string>
     <string name="file_size">Tamaño del archivo</string>
     <string name="unknown">Desconocido</string>
@@ -332,14 +332,14 @@
     <string name="app_font_picker_desc">Selecciona un archivo TTF u OTF. Metrolist lo copia en el almacenamiento privado de la aplicación.</string>
     <string name="app_font_system">Predeterminado del sistema</string>
     <string name="app_font_applied">Usando %1$s</string>
-    <string name="app_font_invalid">No se pudo usar esa fuente. Elige un archivo TTF o OTF válido que pese menos de 20 MB.</string>
+    <string name="app_font_invalid">No se pudo usar esa fuente. Elige un archivo TTF o OTF válido que pese menos de 20 MB.</string>
     <string name="app_font_downloads">Descarga rápida de fuentes</string>
     <string name="app_font_checking">Comprobando fuentes instaladas…</string>
     <string name="app_font_reset">Restablecer fuente</string>
     <string name="app_font_reset_description">Utiliza la fuente del sistema y elimina la fuente importada</string>
     <string name="app_font_downloading">Descargando %1$s…</string>
     <string name="app_font_active">Activo</string>
-    <string name="app_font_installed">Instalado · Toca para usar</string>
+    <string name="app_font_installed">Instalado · Toca para usar</string>
     <string name="app_font_download_and_use">Toca para descargar y usar</string>
     <string name="app_font_download_error">No se ha podido descargar %1$s. Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="app_font_import_custom">Importar un archivo TTF u OTF</string>
@@ -527,7 +527,7 @@
     <string name="hide_short_songs">Ocultar canciones cortas</string>
     <string name="hide_short_songs_desc">Oculta vistas previas, audio de Shorts y otras canciones más cortas que la duración definida</string>
     <string name="minimum_song_duration">Duración mínima de la canción</string>
-    <string name="minimum_song_duration_desc">Ocultar canciones más cortas que %1$d segundos</string>
+    <string name="minimum_song_duration_desc">Ocultar canciones más cortas que %1$d segundos</string>
     <string name="block_ai_slop_artists">Bloquear artistas identificados como generados por IA</string>
     <string name="block_ai_slop_artists_desc">Ocultar canales en Override92/AiSList. La lista CC BY-NC 4.0 se actualiza diariamente y permanece disponible sin conexión.</string>
     <string name="listen_together_entry_subtitle">Escucha música con amigos en tiempo real.</string>
@@ -890,7 +890,7 @@
     <string name="statistics_listening_habits">Hábitos de escucha</string>
     <string name="statistics_overview">Resumen</string>
     <string name="statistics_period_summary">%1$s: %2$s, %3$s de escucha.</string>
-    <string name="statistics_play_count_duration">%1$s · %2$s</string>
+    <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">Tiempo</string>
     <string name="statistics_top_albums">Álbumes más escuchados</string>
     <string name="statistics_top_artists">Artistas más escuchados</string>
@@ -967,9 +967,9 @@
         <item quantity="other">Hace %1$d min</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="one">%1$d hora</item>
-        <item quantity="many">%1$d horas</item>
-        <item quantity="other">%1$d horas</item>
+        <item quantity="one">%1$d hora</item>
+        <item quantity="many">%1$d horas</item>
+        <item quantity="other">%1$d horas</item>
     </plurals>
     <plurals name="listening_times">
         <item quantity="one">%1$s vez</item>
@@ -987,9 +987,9 @@
         <item quantity="other">Sugerir %1$d canciones al anfitrión. Solo el anfitrión puede reemplazar la cola de la sala.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="one">%1$d minuto</item>
-        <item quantity="many">%1$d minutos</item>
-        <item quantity="other">%1$d minutos</item>
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minutos</item>
+        <item quantity="other">%1$d minutos</item>
     </plurals>
     <plurals name="n_track">
         <item quantity="one">%1$d canción</item>
@@ -1201,7 +1201,7 @@
     <string name="upload_failed">La carga falló</string>
     <string name="onboarding_welcome_description">Configure la privacidad y los permisos del sistema antes de escuchar por primera vez.</string>
     <string name="onboarding_migration_title">Tu biblioteca v13 está aquí</string>
-    <string name="onboarding_migration_description">Encontramos una base de datos independiente de Metrolist. Migre las listas de reproducción, el historial, los "me gusta" y los datos de la biblioteca en su lugar. Puede recuperar la base de datos original si la migración falla.</string>
+    <string name="onboarding_migration_description">Encontramos una base de datos independiente de Metrolist. Migre las listas de reproducción, el historial, los me gusta y los datos de la biblioteca en su lugar. Puede recuperar la base de datos original si la migración falla.</string>
     <string name="onboarding_migration_complete_title">Tu cuenta fue migrada</string>
     <string name="onboarding_migration_complete_description">Tu cuenta, listas de reproducción, historial, me gusta y datos de la biblioteca están listos en esta versión de Metrolist.</string>
     <string name="onboarding_crash_reports_title">Ayuda a mejorar Metrolist</string>
@@ -1309,7 +1309,7 @@
     <string name="settings_artist_icon_source">Fuente del icono del artista</string>
     <string name="settings_artist_banner_source">Fuente del banner del artista</string>
     <string name="settings_artist_source_custom">Personalizado</string>
-    <string name="settings_seconds_value">%1$d segundos</string>
+    <string name="settings_seconds_value">%1$d segundos</string>
     <string name="settings_playback_speed_locked_listen_together">La velocidad de reproducción es fija al usar Escuchar juntos</string>
     <string name="settings_diagnostic_logging">Registro de diagnóstico</string>
     <string name="settings_diagnostic_logging_description">Guarda los diagnósticos de la aplicación en el archivo de registro local</string>
@@ -1400,7 +1400,7 @@
     <string name="stats_for_nerds">Estadísticas para nerds</string>
     <string name="copy_debug_info">Copiar información de depuración</string>
     <string name="copy_url_at_current_time">Copiar URL en el momento actual</string>
-    <string name="offset_ms">%1$d ms</string>
+    <string name="offset_ms">%1$d ms</string>
     <string name="retry_cleanup">Reintentar la limpieza</string>
     <string name="windows_login_helper">Ayudante de inicio de sesión de Windows</string>
     <string name="start_login_process">Iniciar proceso de inicio de sesión</string>
@@ -1476,7 +1476,7 @@
     <string name="keyboard_shortcuts">Atajos de teclado</string>
     <string name="press_x_or_esc_to_dismiss">Pulsa %1$s ` o Esc para cerrar</string>
     <string name="search_shortcuts">Buscar atajos…</string>
-    <string name="no_shortcuts_matching">No hay atajos que coincidan con "%1$s"</string>
+    <string name="no_shortcuts_matching">No hay atajos que coincidan con %1$s</string>
     <string name="or">o</string>
     <string name="no_lyrics_for_this_track">No hay letra para esta canción</string>
     <string name="shortcuts_playback">Reproducción</string>
@@ -1485,20 +1485,20 @@
     <string name="shortcuts_navigation_interface">Navegación e interfaz</string>
     <string name="shortcut_play_pause">Reproducir/Pausar</string>
     <string name="shortcut_seek_backward_forward">Retroceder o avanzar 5 s</string>
-    <string name="shortcut_jump_percent" formatted="false">Saltar al 0\u0025 – 90\u0025</string>
+    <string name="shortcut_jump_percent" formatted="false">Saltar al 0% – 90%</string>
     <string name="shortcut_next_track">Siguiente canción</string>
     <string name="shortcut_previous_track">Canción anterior</string>
     <string name="shortcut_toggle_shuffle">Alternar reproducción aleatoria</string>
     <string name="shortcut_cycle_repeat">Cambiar modo de repetición</string>
-    <string name="shortcut_volume_up_down">Subir/bajar volumen 10\u0025</string>
+    <string name="shortcut_volume_up_down">Subir/bajar volumen 10%</string>
     <string name="shortcut_volume_step">Subir/bajar volumen</string>
     <string name="shortcut_mute_unmute">Silenciar/Quitar silencio</string>
     <string name="shortcut_toggle_video">Alternar modo de vídeo/visor</string>
     <string name="shortcut_toggle_fullscreen_video">Alternar vídeo en pantalla completa</string>
     <string name="shortcut_toggle_captions">Activar o desactivar subtítulos</string>
     <string name="shortcut_open_search">Abrir búsqueda</string>
-    <string name="shortcut_toggle_lyrics">Alternar panel de letras / panel lateral</string>
-    <string name="shortcut_toggle_queue">Alternar panel de cola / panel lateral</string>
+    <string name="shortcut_toggle_lyrics">Alternar panel de letras / panel lateral</string>
+    <string name="shortcut_toggle_queue">Alternar panel de cola / panel lateral</string>
     <string name="shortcut_open_settings">Abrir ajustes</string>
     <string name="shortcut_toggle_shortcuts">Alternar hoja de atajos</string>
     <string name="shortcut_developer_log">Visor de registros de desarrollador</string>
@@ -1584,7 +1584,7 @@
     <string name="downloaded_songs_empty">No hay canciones descargadas</string>
     <string name="downloaded_songs_empty_hint">Haz clic en el botón de descarga de cualquier canción para guardarla y reproducirla sin conexión.</string>
     <string name="cached_songs_title">Canciones en caché</string>
-    <string name="cached_songs_subtitle">%1$s MB almacenados en caché durante el streaming</string>
+    <string name="cached_songs_subtitle">%1$s MB almacenados en caché durante el streaming</string>
     <string name="cached_songs_empty">No hay canciones en caché</string>
     <string name="cached_songs_empty_hint">Aquí aparecerán las canciones almacenadas en caché durante la reproducción.</string>
     <string name="uploaded_songs_title">Canciones subidas</string>
@@ -1701,24 +1701,24 @@
     <string name="amazon_music_login_failed">No se pudo iniciar sesión en Amazon Music</string>
     <string name="import_notifier_title">Importando lista</string>
     <string name="import_status_fetching_metadata">Cargando metadatos de la lista…</string>
-    <string name="import_status_fetching_tracks">Cargando canciones: %1$d / %2$s…</string>
+    <string name="import_status_fetching_tracks">Cargando canciones: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Buscando %1$d de %2$d…</string>
-    <string name="import_status_saving_tracks">Guardando en biblioteca: %1$d / %2$d…</string>
+    <string name="import_status_saving_tracks">Guardando en biblioteca: %1$d / %2$d…</string>
     <string name="import_status_completed">Importación completada</string>
     <string name="import_status_failed">Error en la importación</string>
     <string name="import_notification_channel_name">Importación de listas</string>
     <string name="import_notification_channel_desc">Muestra el progreso y resultado de las importaciones de listas</string>
-    <string name="import_notification_in_progress">Importando "%1$s"</string>
-    <string name="import_notification_success">Se importaron %1$d canciones en "%2$s"</string>
-    <string name="import_notification_partial">Se importaron %1$d canciones en "%2$s" (%3$d no encontradas)</string>
-    <string name="import_notification_failed">Error al importar "%1$s": %2$s</string>
+    <string name="import_notification_in_progress">Importando %1$s</string>
+    <string name="import_notification_success">Se importaron %1$d canciones en %2$s</string>
+    <string name="import_notification_partial">Se importaron %1$d canciones en %2$s (%3$d no encontradas)</string>
+    <string name="import_notification_failed">Error al importar %1$s: %2$s</string>
     <string name="import_error_unsupported_link">Enlace no reconocido o no compatible.</string>
     <string name="import_error_empty_playlist">La lista no contiene canciones importables.</string>
     <string name="import_error_load_failed">Error al cargar la lista: %1$s</string>
     <string name="import_error_details_title">Detalles y errores de importación</string>
     <string name="import_error_details_summary">%1$d canciones no se pudieron cargar o emparejar:</string>
     <string name="import_duplicate_playlist_title">La lista ya existe</string>
-    <string name="import_duplicate_playlist_message">Una lista de reproducción llamada "%1$s" ya existe con %2$d canciones. ¿Importar de todos modos?</string>
+    <string name="import_duplicate_playlist_message">Una lista de reproducción llamada %1$s ya existe con %2$d canciones. ¿Importar de todos modos?</string>
     <string name="import_duplicate_playlist_import_anyway">Importar de todos modos</string>
     <string name="import_duplicate_playlist_skip">Saltar</string>
     <string name="import_action_start">Iniciar importación</string>
@@ -1764,8 +1764,8 @@
     <string name="playlist_type">Lista de reproducción</string>
     <string name="favorites">Favoritas</string>
     <string name="user">Usuario</string>
-    <string name="bitrate_value">%1$d kbit/s</string>
-    <string name="sample_rate_value">%1$d Hz</string>
+    <string name="bitrate_value">%1$d kbit/s</string>
+    <string name="sample_rate_value">%1$d Hz</string>
     <string name="import_error_unsupported_playlist_entries">Esta lista de reproducción contiene archivos locales o enlaces directos a los que Android no puede acceder. Importa una lista con enlaces de YouTube o elige los archivos locales en el equipo de escritorio.</string>
     <string name="import_error_local_files_require_local_playlist">Los archivos de audio locales solo se pueden importar en una lista de reproducción local.</string>
     <string name="import_error_file_read_failed">No se pudo leer el archivo de la lista de reproducción. Vuelve a elegirlo y concede acceso al archivo.</string>
@@ -1786,7 +1786,7 @@
     <string name="device_connect_device_type_wear_os">Wear OS</string>
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">Dispositivo desconocido</string>
-    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
+    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">Conectar a un dispositivo</string>
     <string name="device_connect_available">Disponible</string>
     <string name="settings_disable_wayland_fix">Deshabilitar corrección de escala de Wayland</string>
@@ -1816,7 +1816,7 @@
     <string name="canvas_source_youtube_music_video">Vídeo musical de YouTube</string>
     <string name="seek_duration_description_android">Segundos a saltar al hacer doble toque en la carátula o usando los controles de salto</string>
     <string name="seek_duration_description_skip_controls">Segundos a saltar con los controles de salto</string>
-    <string name="seek_feedback_seconds">%1$d s</string>
+    <string name="seek_feedback_seconds">%1$d s</string>
     <string name="seek_feedback_description">%1$s, %2$s</string>
     <string name="keep_screen_on">Mantener la pantalla encendida</string>
     <string name="keep_screen_on_both">%1$s + %2$s</string>
@@ -1886,7 +1886,7 @@
     <string name="lyrics_share_failed">No se pudo crear o exportar la imagen. Inténtalo de nuevo.</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">Guardar PNG</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Editar artista</string>
     <string name="artist_name">Nombre del artista</string>
     <string name="clear_artist_alias">Borrar alias del artista</string>
@@ -1913,7 +1913,7 @@
     <string name="loudness_level_balanced">Equilibrado (-14 dB)</string>
     <string name="loudness_level_quiet">Bajo (-19 dB)</string>
     <string name="lyrics_share_limit">Puede seleccionar hasta %1$d líneas.</string>
-    <string name="lyrics_share_selected_count">%1$d / %2$d seleccionados</string>
+    <string name="lyrics_share_selected_count">%1$d / %2$d seleccionados</string>
     <string name="lyrics_share_text_size">Tamaño de texto: %1$d%</string>
     <string name="lyrics_share_content_scale">Escala de contenido: %1$d%</string>
     <string name="lyrics_share_auto_fit">Restablecer al ajuste automático</string>
@@ -1935,8 +1935,8 @@
     <string name="file_size_unit_terabyte">TB</string>
     <string name="partial_song_count">≥ %1$s</string>
     <string name="http_status_code">HTTP %1$d</string>
-    <string name="lyrics_offset_decrease">−%1$d ms</string>
-    <string name="lyrics_offset_increase">+%1$d ms</string>
+    <string name="lyrics_offset_decrease">−%1$d ms</string>
+    <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Se han procesado %1$d de %2$d canciones</string>
     <string name="playlist_add_stopped">Se han añadido %1$d canciones o ya estaban presentes; queda por confirmar la adición de %2$d canciones. Se han conservado las canciones añadidas.</string>
@@ -1944,7 +1944,7 @@
     <string name="upload_sign_in_required">Inicia sesión en YouTube Music antes de subir canciones.</string>
     <string name="upload_unsupported_type">YouTube Music no admite este formato de archivo. Conviértelo a MP3, M4A, WMA, FLAC u OGG antes de subirlo. También se admiten archivos Ogg Opus (.opus).</string>
     <string name="upload_empty_file">El archivo seleccionado está vacío o no se puede determinar su tamaño.</string>
-    <string name="upload_too_large">Los archivos que subas a YouTube Music deben tener un tamaño inferior a 300 MB.</string>
+    <string name="upload_too_large">Los archivos que subas a YouTube Music deben tener un tamaño inferior a 300 MB.</string>
     <string name="upload_http_error">La carga falló (%1$d).</string>
     <string name="upload_already_exists">Esta canción ya está en tus subidas de YouTube Music.</string>
     <string name="delete_upload">Eliminar subida</string>
@@ -1994,9 +1994,9 @@
     <string name="ai_model_same_as_translation">Igual al modelo de traducción</string>
     <string name="ai_model_search">Buscar modelos</string>
     <string name="ai_model_custom_id">Usar ID de modelo personalizado</string>
-    <string name="ai_model_price">%1$s entrada / %2$s salida por 1M tokens</string>
+    <string name="ai_model_price">%1$s entrada / %2$s salida por 1M tokens</string>
     <string name="ai_model_free">Gratis</string>
-    <string name="ai_model_speed">~%1$s tokens/s</string>
+    <string name="ai_model_speed">~%1$s tokens/s</string>
     <string name="ai_model_load_failed">No se pudieron cargar los modelos</string>
     <string name="ai_model_api_key_needed">Agrega una clave API para cargar la lista de modelos</string>
     <string name="ai_model_none_found">Ningún modelo coincide con tu búsqueda</string>
@@ -2011,7 +2011,7 @@
     <string name="ai_test_detection_result">Detección: necesita traducción = %1$s</string>
     <string name="ai_test_translation_result">Ejemplo de traducción: %1$s</string>
     <string name="openrouter_signed_in_description">Sesión iniciada. La aplicación ignora tu clave API mientras permanezcas conectado.</string>
-    <string name="export_as_format">Exportar como "%1$s"</string>
+    <string name="export_as_format">Exportar como %1$s</string>
     <string name="exporting_collection">Exportando %1$s</string>
     <string name="recognition_network_error">No se ha podido conectar con el servicio de reconocimiento. Comprueba tu conexión a Internet e inténtalo de nuevo.</string>
     <string name="recognition_service_temporarily_unavailable">Servicio de reconocimiento de música temporalmente no disponible</string>
@@ -2407,7 +2407,7 @@
     <string name="tempo_pitch_presets">Ajustes predefinidos guardados</string>
     <string name="tempo_pitch_save_preset">Guardar configuración predefinida</string>
     <string name="tempo_pitch_preset_name">Nombre del preajuste</string>
-    <string name="tempo_pitch_delete_preset">¿Deseas eliminar el ajuste preestablecido "%1$s"?</string>
+    <string name="tempo_pitch_delete_preset">¿Deseas eliminar el ajuste preestablecido %1$s?</string>
     <string name="back_again_to_exit">Vuelve a pulsar para salir</string>
     <string name="system_equalizer_unavailable">El ecualizador del sistema no está disponible. Inicia la reproducción local y asegúrate de que tienes instalada una aplicación de ecualizador.</string>
     <string name="download_filter_in_playlist">En la lista de reproducción</string>
