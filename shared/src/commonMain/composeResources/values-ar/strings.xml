@@ -2404,4 +2404,9 @@
     <string name="lyrics_animation_style"></string>
     <string name="show_interval_indicator"></string>
     <string name="enable_song_cache"></string>
+    <string name="playlist_unavailable"></string>
+    <string name="crossfade_gapless_desc"></string>
+    <string name="varispeed_description"></string>
+    <string name="lyrics_offset"></string>
+    <string name="update_available_title"></string>
 </resources>
