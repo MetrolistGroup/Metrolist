@@ -1881,4 +1881,7 @@
     <string name="cast_playback_failed">投放设备无法完成该播放操作。</string>
     <string name="cast_stream_port_unavailable">无法为投放打开本地流媒体端口。请检查此网络是否可用。</string>
     <string name="cast_stream_unreachable">音箱尚未请求音频流。请检查您的防火墙是否允许来自音箱的传入流连接，以及两台设备是否在同一网络上。</string>
+    <string name="subtitle_text_size"></string>
+    <string name="lyrics_color_follow_theme"></string>
+    <string name="lyrics_text_color"></string>
 </resources>
