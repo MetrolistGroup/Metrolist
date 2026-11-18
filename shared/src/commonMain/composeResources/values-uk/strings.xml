@@ -2375,4 +2375,21 @@
     <string name="classic_recommendations_desc_desktop">Відтворюйте персональну чергу «Далі» з YouTube по порядку, як у Metrolist 13</string>
     <string name="clearing_search_history">Очистити історію пошуку…</string>
     <string name="clearing_search_history_progress">Очищення історії пошуку... %1$d надіслано до YouTube Music для видалення</string>
+    <string name="text_color"></string>
+    <string name="my_top"></string>
+    <string name="customize_colors"></string>
+    <string name="subscribed"></string>
+    <string name="slim"></string>
+    <string name="information"></string>
+    <string name="description"></string>
+    <string name="background_color"></string>
+    <string name="likes"></string>
+    <string name="clear_song_cache_dialog"></string>
+    <string name="views"></string>
+    <string name="wavy"></string>
+    <string name="lyrics_animation_style"></string>
+    <string name="share_lyrics"></string>
+    <string name="disable"></string>
+    <string name="share_as_text"></string>
+    <string name="secondary_text_color"></string>
 </resources>
