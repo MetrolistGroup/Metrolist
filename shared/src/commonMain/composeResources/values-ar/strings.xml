@@ -2412,4 +2412,9 @@
     <string name="remember_shuffle_and_repeat_desc"></string>
     <string name="clear_image_cache_dialog"></string>
     <string name="auto_download_on_like"></string>
+    <string name="refetch_desc"></string>
+    <string name="play_next_desc"></string>
+    <string name="add_to_queue_desc"></string>
+    <string name="download_desc"></string>
+    <string name="varispeed"></string>
 </resources>
