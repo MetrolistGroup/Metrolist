@@ -2620,4 +2620,5 @@
     <string name="lyrics_romanize_title"></string>
     <string name="username"></string>
     <string name="gradient"></string>
+    <string name="force_bottom_navbar"></string>
 </resources>
