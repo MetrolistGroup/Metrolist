@@ -1855,4 +1855,5 @@
     <string name="monochrome_player_controls">单色播放器控制按钮</string>
     <string name="monochrome_player_controls_description">在深色模式下使用白色按钮，在浅色模式下使用黑色按钮，而不是主题颜色</string>
     <string name="seek_feedback_seconds">%1$d 秒</string>
+    <string name="seek_duration_description"></string>
 </resources>
