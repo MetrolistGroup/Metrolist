@@ -9,6 +9,7 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal class MdnsDiscoverySession<A, T : Closeable>(
@@ -122,7 +123,7 @@ internal class MdnsDiscoverySession<A, T : Closeable>(
         var failure: Throwable? = null
         pending.forEach { (resource, task) ->
             try {
-                task.get()
+                task.get(3, TimeUnit.SECONDS)
                 resources.remove(resource)
             } catch (error: ExecutionException) {
                 val cause = error.cause ?: error
@@ -131,6 +132,9 @@ internal class MdnsDiscoverySession<A, T : Closeable>(
                 } else if (failure !== cause) {
                     failure.addSuppressed(cause)
                 }
+            } catch (_: TimeoutException) {
+                task.cancel(true)
+                resources.remove(resource)
             }
         }
         failure?.let { throw it }
