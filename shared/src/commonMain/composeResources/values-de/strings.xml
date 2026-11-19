@@ -1950,8 +1950,8 @@
     <string name="upload_already_exists">Dieser Song ist bereits in deinen YouTube Music-Uploads.</string>
     <string name="delete_upload">Upload löschen</string>
     <string name="delete_upload_question">Diesen Upload aus YouTube Music löschen?</string>
-    <string name="like_all">Alle zu "Favoriten" hinzufügen</string>
-    <string name="dislike_all">Alle aus "Favoriten" entfernen</string>
+    <string name="like_all">Alle zu Favoriten hinzufügen</string>
+    <string name="dislike_all">Alle aus Favoriten entfernen</string>
     <string name="downloads_empty">Keine aktiven Downloads</string>
     <string name="downloads_empty_hint">Songs, die du zum Offline-Hören speicherst, werden hier angezeigt, während sie heruntergeladen werden.</string>
     <string name="edit_playlist_cover">Playlist-Cover bearbeiten</string>
@@ -2466,4 +2466,9 @@
     <string name="ai_setup_minute_hint"></string>
     <string name="ai_setup_network_hint"></string>
     <string name="search_episodes"></string>
+    <string name="add_to_library">Zur Bibliothek hinzufügen</string>
+    <string name="lyrics_curated_by">(eingereicht von %1$s)</string>
+    <string name="hide_from_home">Von "Startseite" ausblenden</string>
+    <string name="hidden_from_home">%1$s auf der Startseite ausgeblendet</string>
+    <string name="hidden_home_items_desc">Künstler und Podcasts anzeigen und ausblenden, die auf der Startseite ausgeblendet sind. Pins für Inhalte mit explizitem Inhalt bleiben sichtbar.</string>
 </resources>
