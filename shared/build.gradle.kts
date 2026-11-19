@@ -712,7 +712,10 @@ class RoomSchemaArgProvider(
     @get:PathSensitive(PathSensitivity.RELATIVE)
     val schemaDirectory: File,
 ) : CommandLineArgumentProvider {
-    override fun asArguments(): Iterable<String> = listOf("room.schemaLocation=${schemaDirectory.path}")
+    override fun asArguments(): Iterable<String> {
+        val path = if (schemaDirectory.path.contains(" ")) schemaDirectory.name else schemaDirectory.path
+        return listOf("room.schemaLocation=$path")
+    }
 }
 
 ksp {
