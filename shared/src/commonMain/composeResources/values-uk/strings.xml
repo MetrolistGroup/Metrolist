@@ -278,7 +278,7 @@
     <string name="max_animated_artwork_cache_size">Максимальний розмір кешу анімованих зображень</string>
     <string name="clear_animated_artwork_cache">Очистити кеш анімованих зображень</string>
     <string name="clear_animated_artwork_cache_dialog">Видалити всі анімовані обкладинки та відео Canvas із кешу? Їх потрібно буде завантажити знову після підключення до інтернету.</string>
-    <string name="now_playing">Зараз грає</string>
+    <string name="now_playing">Зараз відтворюється</string>
     <string name="file_size_unit_byte">Б</string>
     <string name="file_size_unit_kilobyte">кБ</string>
     <string name="file_size_unit_megabyte">МБ</string>
@@ -716,14 +716,14 @@
     <string name="settings_floating_search"></string>
     <string name="listen_together_server"></string>
     <string name="sort_options"></string>
-    <string name="lyrics_provided_by"></string>
+    <string name="lyrics_provided_by">Текст пісень надано %1$s</string>
     <string name="hide_explicit_desc"></string>
     <string name="import_paste_tidal_prompt"></string>
     <string name="sign_in_to_add_playlists"></string>
     <string name="statistics_custom_dates"></string>
     <string name="updates_install"></string>
     <string name="login_successful_syncing"></string>
-    <string name="sleep_timer_minute"></string>
+    <string name="sleep_timer_minute">Хвилина</string>
     <string name="settings_clear_search_history_confirm_message"></string>
     <string name="import_provider_file"></string>
     <string name="video_stats_stream_source"></string>
@@ -852,7 +852,7 @@
     <string name="content_filters_filtering"></string>
     <string name="spotify_import_error_sign_in_failed"></string>
     <string name="ai_translation_mode_literal"></string>
-    <string name="lyrics_capability_unsynced"></string>
+    <string name="lyrics_capability_unsynced">Несинхронізовані</string>
     <string name="downloaded_episodes"></string>
     <string name="appearance_enable_haptic_feedback"></string>
     <string name="ai_model_none_found"></string>
@@ -866,7 +866,7 @@
     <string name="linear"></string>
     <string name="queue_select_hint"></string>
     <string name="backup_restore_export_desc"></string>
-    <string name="sleep_timer_set_default"></string>
+    <string name="sleep_timer_set_default">Встановити за умовчанням</string>
     <string name="saved"></string>
     <string name="playlist_url"></string>
     <string name="force_bottom_navbar"></string>
@@ -1001,7 +1001,7 @@
     <string name="desktop_tray_toggle_on_click_desc"></string>
     <string name="update_downloading_manager"></string>
     <string name="liked_songs_subtitle"></string>
-    <string name="calculating"></string>
+    <string name="calculating">Обчислення…</string>
     <string name="tray_pause"></string>
     <string name="spotify_import_review"></string>
     <string name="app_icon_static"></string>
@@ -1021,7 +1021,7 @@
     <string name="lyrics_romanization_detect_cyrillic_per_line_description"></string>
     <string name="import_error_invalid_youtube_url"></string>
     <string name="listen_together_server_name"></string>
-    <string name="youtube_session_expired_title"></string>
+    <string name="youtube_session_expired_title">Можливо, ви вийшли з акаунту</string>
     <string name="lastfm_connect_account"></string>
     <string name="lyrics_plus_lighter_desc"></string>
     <string name="export_as_format"></string>
@@ -1082,7 +1082,7 @@
     <string name="appearance_slim_bottom_nav"></string>
     <string name="menu_increase_volume"></string>
     <string name="ai_translation_for_track"></string>
-    <string name="queue_loading"></string>
+    <string name="queue_loading">Завантаження черги…</string>
     <string name="shuffle_playlist"></string>
     <string name="default_app_storage"></string>
     <string name="recent_searches"></string>
@@ -1159,7 +1159,7 @@
     <string name="done_editing"></string>
     <string name="yes"></string>
     <string name="blocked_artists_desc"></string>
-    <string name="youtube_session_expired_message"></string>
+    <string name="youtube_session_expired_message">Увійдіть знову, щоб відновити функції акаунту YouTube. Ви можете надалі використовувати завантажений та кешований вміст офлайн.</string>
     <string name="menu_previous"></string>
     <string name="ai_setup_key_limits"></string>
     <string name="token_login_save_failed"></string>
@@ -1214,7 +1214,7 @@
     <string name="ai_translation_failed_invalid"></string>
     <string name="playback_error_track_unavailable"></string>
     <string name="shortcut_toggle_shortcuts"></string>
-    <string name="select_songs"></string>
+    <string name="select_songs">Оберіть пісні</string>
     <string name="youtube_playlists"></string>
     <string name="no_recognized_songs_yet"></string>
     <string name="advanced"></string>
@@ -1293,7 +1293,7 @@
     <string name="move_to_top"></string>
     <string name="recognition_too_many_requests"></string>
     <string name="press_x_or_esc_to_dismiss"></string>
-    <string name="playlist_cover_update_failed"></string>
+    <string name="playlist_cover_update_failed">Не вдалося оновити обкладинку плейлисту</string>
     <string name="search_shortcuts"></string>
     <string name="menu"></string>
     <string name="import_youtube_playlist"></string>
@@ -1433,7 +1433,7 @@
     <string name="ai_model_same_as_translation"></string>
     <string name="ui_enhancements"></string>
     <string name="metroeq_preset_flat"></string>
-    <string name="sleep_timer_remaining"></string>
+    <string name="sleep_timer_remaining">Залишилося: %1$s</string>
     <string name="listen_together_log_joined_room"></string>
     <string name="spotify_login_title"></string>
     <string name="settings_default"></string>
@@ -1460,7 +1460,7 @@
     <string name="lyrics_provider_unknown_description"></string>
     <string name="settings_hide_secret"></string>
     <string name="appearance_slim_bottom_nav_description"></string>
-    <string name="sleep_timer_cancel"></string>
+    <string name="sleep_timer_cancel">Скасувати таймер</string>
     <string name="sign_in_to_youtube_music"></string>
     <string name="technical_information"></string>
     <string name="remove_from_saved_podcasts"></string>
@@ -1575,13 +1575,13 @@
     <string name="menu_show_artist_in_library"></string>
     <string name="app_font_choose"></string>
     <string name="exit_expanded_mode"></string>
-    <string name="sleep_timer_end_current_song"></string>
+    <string name="sleep_timer_end_current_song">Кінець поточної пісні</string>
     <string name="statistics_top_albums"></string>
     <string name="less_than_one_minute"></string>
     <string name="settings_cast_title"></string>
     <string name="privacy_policy"></string>
     <string name="import_error_no_tracks_recognized"></string>
-    <string name="suggested_tracks"></string>
+    <string name="suggested_tracks">Пропозиції</string>
     <string name="statistics_top_tracks"></string>
     <string name="appearance_mini_player_swipe_sensitivity"></string>
     <string name="integration_on_account"></string>
@@ -1652,7 +1652,7 @@
     <string name="account_update_available"></string>
     <string name="spotify_import_error_import_failed"></string>
     <string name="delete_playlist_question"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">Додати до бібліотеки</string>
     <string name="downloading_count"></string>
     <string name="favorites"></string>
     <string name="listen_together_server_label"></string>
@@ -1685,14 +1685,14 @@
     <string name="credits_windows_developer"></string>
     <string name="make_available_offline"></string>
     <string name="settings_about_title"></string>
-    <string name="lyrics_curated_by"></string>
+    <string name="lyrics_curated_by">(схвалено %1$s)</string>
     <string name="queue_move"></string>
     <string name="device_connect_available"></string>
     <string name="use_search_text"></string>
     <string name="export_format_csv_description"></string>
     <string name="move_down"></string>
     <string name="settings_ai_lyrics_translation"></string>
-    <string name="most_viewed_videos"></string>
+    <string name="most_viewed_videos">Найпопулярніші музичні кліпи</string>
     <string name="ai_setup_view_limits"></string>
     <string name="lyrics_romanization_syllable_description"></string>
     <string name="app_font_picker_desc"></string>
@@ -1724,7 +1724,7 @@
     <string name="no_other_devices_nearby"></string>
     <string name="bottom_sheet_pane_title"></string>
     <string name="listenbrainz_now_playing_description"></string>
-    <string name="action_not_now"></string>
+    <string name="action_not_now">Не зараз</string>
     <string name="settings_search_no_results"></string>
     <string name="restore_from_backup"></string>
     <string name="restore_stage_installing_database"></string>
@@ -1789,7 +1789,7 @@
     <string name="settings_show_secret"></string>
     <string name="discord_status_not_initialized"></string>
     <string name="remove_from_search_history"></string>
-    <string name="lyrics_written_by"></string>
+    <string name="lyrics_written_by">Автор: %1$s</string>
     <string name="you"></string>
     <string name="settings_playback"></string>
     <string name="updates_title"></string>
@@ -1874,7 +1874,7 @@
     <string name="blocked_users"></string>
     <string name="window_title_now_playing"></string>
     <string name="grid_view"></string>
-    <string name="lyrics_capability_line_syllable_unsynced"></string>
+    <string name="lyrics_capability_line_syllable_unsynced">Рядок, склад та несинхронізовані</string>
     <string name="account_login_with_token_hint"></string>
     <string name="play_oldest_first"></string>
     <string name="mode"></string>
@@ -1903,7 +1903,7 @@
     <string name="foreign_import_failed"></string>
     <string name="device_connect_peer_details"></string>
     <string name="login"></string>
-    <string name="lyrics_youtube_captions"></string>
+    <string name="lyrics_youtube_captions">Субтитри з YouTube</string>
     <string name="podcast_actions"></string>
     <string name="device_connect_device_type_android_phone"></string>
     <string name="song_artwork_colors_description"></string>
@@ -1957,7 +1957,7 @@
     <string name="playback_error_age_restricted"></string>
     <string name="settings_home_library"></string>
     <string name="create_backup_desc"></string>
-    <string name="lyrics_capability_line"></string>
+    <string name="lyrics_capability_line">Рядки</string>
     <string name="blurred_artwork"></string>
     <string name="no_matches"></string>
     <string name="ai_models"></string>
@@ -2017,7 +2017,7 @@
     <string name="menu_add_to_queue"></string>
     <string name="share_song"></string>
     <string name="settings_privacy_security"></string>
-    <string name="lyrics_capability_line_syllable"></string>
+    <string name="lyrics_capability_line_syllable">Рядок та склад</string>
     <string name="updates_status_current"></string>
     <string name="song_liked"></string>
     <string name="suggest_track"></string>
@@ -2046,7 +2046,7 @@
     <string name="device_connect_pair_hint"></string>
     <string name="show_on_home"></string>
     <string name="lyrics_provider_kugou_description"></string>
-    <string name="sleep_timer_hour"></string>
+    <string name="sleep_timer_hour">Година</string>
     <string name="listen_together_android_user"></string>
     <string name="sign_in_on_tv"></string>
     <string name="video_stats_render_latency"></string>
@@ -2064,7 +2064,7 @@
     <string name="windows_login_helper"></string>
     <string name="appearance_show_cached_playlist"></string>
     <string name="lyrics_share_auto_fit"></string>
-    <string name="lyrics_capability_line_unsynced"></string>
+    <string name="lyrics_capability_line_unsynced">Рядки та несинхронізовані</string>
     <string name="delete_playlist_confirm"></string>
     <string name="video_stats_date"></string>
     <string name="ai_test_missing_credentials"></string>
@@ -2077,7 +2077,7 @@
     <string name="playlist_type"></string>
     <string name="channel_switch_recovery_hint"></string>
     <string name="spotify_login_sign_in"></string>
-    <string name="playback_notification_channel_name"></string>
+    <string name="playback_notification_channel_name">Відтворення</string>
     <string name="logs_exported_to"></string>
     <string name="restore_stage_converting_database"></string>
     <string name="ai_provider_compatible"></string>
@@ -2270,8 +2270,8 @@
     <string name="album_art"></string>
     <string name="no_profiles"></string>
     <string name="next"></string>
-    <string name="edit_playlist_cover"></string>
-    <string name="choose_from_library"></string>
+    <string name="edit_playlist_cover">Редагувати обкладинку плейлисту</string>
+    <string name="choose_from_library">Обрати з галереї</string>
     <string name="lyrics_text_size"></string>
     <string name="none"></string>
     <string name="show_more"></string>
@@ -2286,7 +2286,7 @@
     <string name="cache_size_warning_title"></string>
     <string name="show_less"></string>
     <string name="seek_seconds_addup"></string>
-    <string name="remove_custom_image"></string>
+    <string name="remove_custom_image">Вилучити власне зображення</string>
     <string name="widget_description"></string>
     <string name="recognize_music"></string>
     <string name="connect"></string>
@@ -2295,7 +2295,7 @@
     <string name="listen_together_logs"></string>
     <string name="no_match_found"></string>
     <string name="ai_provider"></string>
-    <string name="edit_playlist_cover_note_wait"></string>
+    <string name="edit_playlist_cover_note_wait">Після вибору зображення, почекайте кілька хвилин, поки нова обкладинка з'явиться у вашому плейлисті</string>
     <string name="listen_together_auto_approval_suggestions_desc"></string>
     <string name="processing"></string>
     <string name="listen_together"></string>
