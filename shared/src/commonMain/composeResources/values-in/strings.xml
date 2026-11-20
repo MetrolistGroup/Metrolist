@@ -2495,5 +2495,21 @@
     <string name="duration_three_units"></string>
     <string name="switch_to_video"></string>
     <string name="duration_two_units"></string>
-    <string name="matugen_colors"></string>
+    <string name="matugen_colors">Warna Matugen</string>
+    <string name="content_undo_hint">Kamu bisa membatalkan ini di%1$s.</string>
+    <string name="density_extra_large"></string>
+    <string name="density_huge"></string>
+    <string name="auto_download_saved_collections"></string>
+    <string name="desktop_tray_toggle_on_click_desc_mac"></string>
+    <string name="ai_setup_verify_description"></string>
+    <string name="density_massive"></string>
+    <string name="content_undo_path"></string>
+    <string name="spotify_import_create_new_local_playlist"></string>
+    <string name="updates_nightly_builds_desc"></string>
+    <string name="window_title_now_playing"></string>
+    <string name="desktop_omarchy_unsupported"></string>
+    <string name="add_to_library">Tambahkan ke koleksi</string>
+    <string name="support_prompt_message">Dukung perkembangan Metrolist dengan memberikan dukungan kepada para pengembang di baliknya. Ketuk nama seseorang untuk membuka halaman dukungan mereka.</string>
+    <string name="support_prompt_never_show">Jangan tampilkan lagi</string>
+    <string name="blocked_songs_empty">Tidak ada lagu yang diblokir</string>
 </resources>
