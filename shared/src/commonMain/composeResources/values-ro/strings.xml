@@ -2780,5 +2780,5 @@
     <string name="android_auto_play_queue">Coadă rezultate căutare</string>
     <string name="android_auto_play_single_song">Doar melodiile selectate</string>
     <string name="android_auto_play_radio">Mix radio cu melodiile selectate</string>
-    <string name="switch_to_video"></string>
+    <string name="switch_to_video">Schimbă la video</string>
 </resources>
