@@ -2786,4 +2786,5 @@
     <string name="lastfm_session_expired_title">Autentificarea la Last.fm a expirat</string>
     <string name="lastfm_session_expired">Autentifică-te la Last.fm din nou</string>
     <string name="lastfm_session_expired_description">Autentificarea ta la Last.fm nu mai este validă. Redările sunt salvate și trimise după ce te autentifici din nou.</string>
+    <string name="tray_hide_miniplayer">Ascunde miniplayerul</string>
 </resources>
