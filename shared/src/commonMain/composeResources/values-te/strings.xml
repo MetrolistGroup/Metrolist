@@ -1841,7 +1841,7 @@
     <string name="wavy"></string>
     <string name="spotify_import_error_import_failed"></string>
     <string name="delete_playlist_question"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">పాట్లాణంలో చేర్చు</string>
     <string name="downloading_count"></string>
     <string name="widget_turntable"></string>
     <string name="favorites"></string>
@@ -2385,4 +2385,9 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="classic_recommendations">నాటి మేలాటలు</string>
+    <string name="classic_recommendations_desc">నీ తారి వినుపు జరిమి నుండి తొందఱ ఏరులను కట్టు, మఱియు Metrolist ౧౩ వలె నీ వేదార YouTube పైకి వచ్చే వాటిని వరుసగా వాయించు</string>
+    <string name="classic_recommendations_desc_desktop">Metrolist ౧౩ వలె నీ వేదార YouTube పైవచ్చే వాటిని వరుసగా వాయించు</string>
+    <string name="support_prompt_title">App నచ్చిందా?</string>
+    <string name="support_prompt_message">దీని వెనుకున్న రోకరులకు ఊతమై, Metrolist రోకరణను వెనుదన్నండి. వారి ఊతపుటం తెరుచుటకు ఎవరినైనా నొక్కండి.</string>
 </resources>
