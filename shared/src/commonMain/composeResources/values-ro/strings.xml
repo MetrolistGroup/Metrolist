@@ -2782,4 +2782,6 @@
     <string name="lastfm_session_expired_description">Autentificarea ta la Last.fm nu mai este validă. Redările sunt salvate și trimise după ce te autentifici din nou.</string>
     <string name="tray_hide_miniplayer">Ascunde miniplayerul</string>
     <string name="lyrics_share_story_style">Personalizează imaginea</string>
+    <string name="application_failure_log_raw_description">Evenimentele de redare și erorile aplicației sunt înregistrate aici. Evenimentele interfeței de utilizator sunt excluse.</string>
+    <string name="application_failure_log_raw_empty">Nu există încă evenimente înregistrate.</string>
 </resources>
