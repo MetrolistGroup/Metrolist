@@ -1,1 +1,1 @@
-Un client Material 3 de Youtube Music pentru Android
+Client YouTube Music cu design Material 3 pentru Android
