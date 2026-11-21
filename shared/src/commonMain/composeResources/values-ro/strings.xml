@@ -2843,4 +2843,6 @@
     <string name="wrapped_listening_age_eyebrow">Vârsta ta de ascultare</string>
     <string name="wrapped_listening_age_headline">Asculți ca și cum ai avea %1$d (de) ani</string>
     <string name="wrapped_listening_age_detail">Fluxurile tale au o medie de %1$d, cu o energide de %2$ds în frunte.</string>
+    <string name="lyrics_share_square_image">Imagine pătrată</string>
+    <string name="lyrics_share_story_image">Imagine pentru poveste</string>
 </resources>
