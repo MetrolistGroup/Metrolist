@@ -1855,7 +1855,7 @@
     <string name="no_device_connected">Niciun dispozitiv conectat</string>
     <string name="no_device_found">Niciun dispozitiv găsit</string>
     <string name="no_compatible_devices">Nu a fost găsit niciun dispozitiv compatibil cu Google Cast, FCast, DLNA sau Metrolist.</string>
-    <string name="show_player_cast_button">Button de difuzare</string>
+    <string name="show_player_cast_button">Buton de difuzare</string>
     <string name="show_player_video_button">Selector audio/video</string>
     <string name="onboarding_language_lyrics_description">Alege limba aplicației și cum sunt afișate versurile.</string>
     <string name="onboarding_playback_description">Alege dacă vrei să redai muzică pe televizoare și difuzoare.</string>
