@@ -1730,7 +1730,7 @@
     <string name="account_update_available"></string>
     <string name="spotify_import_error_import_failed"></string>
     <string name="delete_playlist_question"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">ライブラリに追加</string>
     <string name="downloading_count"></string>
     <string name="favorites"></string>
     <string name="listen_together_server_label"></string>
@@ -2535,4 +2535,5 @@
     <string name="listen_together_disconnected"></string>
     <string name="ai_deepl_formality_more"></string>
     <string name="listen_together_room_created"></string>
+    <string name="classic_recommendations_desc">自分のリスニング履歴からおすすめを作成し、Metrolist 13 のように自分の YouTube を順番に再生します</string>
 </resources>
