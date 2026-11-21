@@ -313,9 +313,9 @@
     <string name="theme_palette_style">Palettenstil</string>
     <string name="theme_palette_tonal_spot">Tonal Spot</string>
     <string name="theme_palette_vibrant">Vibrant</string>
-    <string name="theme_palette_rainbow">Rainbow</string>
+    <string name="theme_palette_rainbow">Regenbogen</string>
     <string name="theme_palette_fruit_salad">Fruit Salad</string>
-    <string name="theme_palette_monochrome">Monochrome</string>
+    <string name="theme_palette_monochrome">Einfarbig</string>
     <string name="theme_palette_neutral">Neutral</string>
     <string name="app_icon_original">Original</string>
     <string name="app_icon_static">Static</string>
@@ -373,7 +373,7 @@
     <string name="appearance_show_uploaded_playlist">Hochgeladen-Playlist</string>
     <string name="appearance_show_cached_playlist">Im Cache-Playlist</string>
     <string name="player_settings_title">Player und Audio</string>
-    <string name="lyrics_settings_title">Lyrics</string>
+    <string name="lyrics_settings_title">Liedtext</string>
     <string name="sources">Quellen</string>
     <string name="lyrics_provider_better_lyrics_description">Wortsynchronisiertes TTML mit Sänger-Rollen, Backing Vocals und Transliterationen, sofern verfügbar</string>
     <string name="lyrics_provider_unison_description">Community-Quelle mit Abgleich über YouTube-ID oder Metadaten. Kann wortsynchrone, zeilensynchrone oder einfache Lyrics liefern.</string>
@@ -680,7 +680,7 @@
     <string name="duplicate_song">Song duplizieren</string>
     <string name="duration">Dauer</string>
     <string name="edit_song_description">Songtitel und Künstler bearbeiten</string>
-    <string name="episode">Episode</string>
+    <string name="episode">Folge</string>
     <string name="episode_actions">Episodenaktionen</string>
     <string name="error_occurred">Ein Fehler ist aufgetreten</string>
     <string name="expand">Ausklappen</string>
@@ -1049,7 +1049,7 @@
         <item quantity="other">%1$d Sekunden</item>
     </plurals>
     <string name="beta_tag">[BETA]</string>
-    <string name="crossfade">Crossfade</string>
+    <string name="crossfade">Song-Überblendung (Crossfade)</string>
     <string name="crossfade_duration">Crossfade-Dauer</string>
     <string name="crossfade_gapless">Für lückenlose Alben deaktivieren</string>
     <string name="crossfade_gapless_desc">Crossfade nicht verwenden, wenn das Album lückenlose Wiedergabe unterstützt</string>
@@ -2125,7 +2125,7 @@
     <string name="hide_recent_searches">Verstecke Aus kürzlichen Suchanfragen</string>
     <string name="credits_multiplatform_developer">Multiplattform-Entwickler</string>
     <string name="credits_collaborators_section">Mitwirkende</string>
-    <string name="credits_leads_section">Leads</string>
+    <string name="credits_leads_section">Projectleitung</string>
     <string name="credits_creator_section">Schöpfer</string>
     <string name="advanced">Fortgeschritten</string>
     <string name="integration_on">An</string>
@@ -2471,4 +2471,38 @@
     <string name="hide_from_home">Von "Startseite" ausblenden</string>
     <string name="hidden_from_home">%1$s auf der Startseite ausgeblendet</string>
     <string name="hidden_home_items_desc">Künstler und Podcasts anzeigen und ausblenden, die auf der Startseite ausgeblendet sind. Pins für Inhalte mit explizitem Inhalt bleiben sichtbar.</string>
+    <string name="ai_setup_model_description"></string>
+    <string name="play_oldest_first"></string>
+    <string name="restore_hidden_item_message">„%1$s“ wieder anzeigen?</string>
+    <string name="unblock_artist_title">Künstler entsperren?</string>
+    <string name="unblock_artist_message">„%1$s“ wieder in Warteschlangen, Empfehlungen und Statistiken zulassen?</string>
+    <string name="devtools_render_backend">Render-backend</string>
+    <string name="devtools_render_backend_description">Änderungen werden nach einem Neustart wirksam. Umgebungs- und JVM-Render-API-Überschreibungen haben Priorität. Skiko kann zurückgreifen, wenn das ausgewählte Backend nicht initialisiert werden kann.</string>
+    <string name="devtools_render_backend_auto">Automatisch</string>
+    <string name="devtools_render_backend_direct3d">Direct3D</string>
+    <string name="devtools_render_backend_opengl">OpenGL</string>
+    <string name="devtools_render_backend_software">Software</string>
+    <string name="devtools_render_backend_metal">Metal</string>
+    <string name="matugen_colors">Matugen farben</string>
+    <string name="matugen_colors_description">Verwende die von Matugen erstellte Hintergrund-Palette in ~/.config/metrolist/matugen.properties</string>
+    <string name="theme_palette_content">Inhalt</string>
+    <string name="appearance_floating_top_bar">Schwebende obere Leiste</string>
+    <string name="appearance_floating_top_bar_description">Zeige die obere Leiste als separate, schwebende, abgerundete Schaltflächen anstelle einer am oberen Bildschirmrand angebrachten Leiste an.</string>
+    <string name="active_lyrics_alignment">Aktive Ausrichtung der Textzeilen</string>
+    <string name="blocked_songs">Blockierte Songs</string>
+    <string name="blocked_songs_desc">Stellen Sie Songs wieder her, die Ihnen nicht gefallen oder die Sie blockiert haben</string>
+    <string name="blocked_songs_empty">Keine blockierten Songs</string>
+    <string name="content_undo_hint">Sie können dies in %1$s rückgängig machen.</string>
+    <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
+    <string name="listen_together_host_action">Host</string>
+    <string name="lyrics_romanization_larger_text">Größerer Text: Romanisierung oder Liedtext</string>
+    <string name="lyrics_romanization_larger_text_description">Wählen Sie, ob Liedtext oder Umschrift größer angezeigt werden sollen, wenn beide angezeigt werden.</string>
+    <string name="lyrics_romanization_show_original">Original anzeigen</string>
+    <string name="lyrics_romanization_show_romanization">Romanisierung anzeigen</string>
+    <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
+    <string name="playlist_lock">Sperren</string>
+    <string name="duration_two_units">%1$s, %2$s</string>
+    <string name="duration_three_units">%1$s, %2$s, %3$s</string>
+    <string name="sync_playlist">Playliste synchronisieren</string>
+    <string name="auto_download_saved_collections">Gespeicherte Alben und Playlisten automatisch herunterladen</string>
 </resources>
