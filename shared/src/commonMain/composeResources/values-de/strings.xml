@@ -283,7 +283,7 @@
     <string name="settings_interface">Oberfläche</string>
     <string name="settings_playback">Wiedergabe</string>
     <string name="settings_player_audio_description">Audio, Übergänge, Warteschlange</string>
-    <string name="track_transition_fade_desc">Sanft zwischen dem aktuellen und dem nächsten Titel überblenden</string>
+    <string name="track_transition_fade_desc">Sanft zwischen dem aktuellen und dem nächsten Song überblenden</string>
     <string name="settings_content_title">Inhalt</string>
     <string name="settings_content_description">Sprache, Feed, Entdecken</string>
     <string name="settings_lyrics_description">Abrufen und Übersetzen von Lyrics</string>
@@ -346,7 +346,7 @@
     <string name="immersive_player">Immersiver Player</string>
     <string name="immersive_player_description">Systemleisten ausblenden, während der erweiterte Player geöffnet ist</string>
     <string name="song_gestures">Song-Gesten</string>
-    <string name="appearance_enable_swipe_to_change_track">Cover wischen um Titel zu wechseln</string>
+    <string name="appearance_enable_swipe_to_change_track">Cover wischen um Songs zu wechseln</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">Videos im Mini-Player abspielen</string>
     <string name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">Musikvideos anzeigen, während der Mini-Player minimiert ist</string>
     <string name="appearance_mini_player_swipe_sensitivity">Wischempfindlichkeit</string>
@@ -401,7 +401,7 @@
     <string name="lyrics_display">Anzeige</string>
     <string name="privacy_settings_title">Privatsphäre</string>
     <string name="sentry_reporting">Absturz- und Leistungsberichte</string>
-    <string name="sentry_reporting_desc">Sende Abstürze, Fehler, Leistungsdaten und Wiedergabedetails wie Titelinformationen an Sentry. Zugangsdaten werden entfernt.</string>
+    <string name="sentry_reporting_desc">Sende Abstürze, Fehler, Leistungsdaten und Wiedergabedetails wie Songinformationen an Sentry. Zugangsdaten werden entfernt.</string>
     <string name="history_duration_desc">Mindestwiedergabezeit vor dem Speichern im Verlauf</string>
     <string name="privacy_blocklists">Blockierlisten</string>
     <string name="blocked_artists">Blockierte Künstler</string>
@@ -447,10 +447,10 @@
         <item quantity="one">%1$d Playlist</item>
         <item quantity="other">%1$d Playlists</item>
     </plurals>
-    <string name="spotify_track_limit_warning">Spotify-Importe sind auf die ersten 5.000 Titel pro Playlist beschränkt.</string>
+    <string name="spotify_track_limit_warning">Spotify-Importe sind auf die ersten 5.000 Songs pro Playlist beschränkt.</string>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="one">%1$d Titel</item>
-        <item quantity="other">%1$d Titel</item>
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
     </plurals>
     <string name="spotify_login_page_failed">Spotify-Anmeldung konnte nicht geladen werden: %1$s</string>
     <string name="import_playlist">Playlist importieren</string>
@@ -460,8 +460,8 @@
     <string name="local_playlist">Lokal</string>
     <string name="or_choose_existing_playlist">Oder wähle eine bestehende Playlist aus</string>
     <plurals name="playlist_import_success">
-        <item quantity="one">%1$d Titel importiert</item>
-        <item quantity="other">%1$d Titel importiert</item>
+        <item quantity="one">%1$d Song importiert</item>
+        <item quantity="other">%1$d Songs importiert</item>
     </plurals>
     <string name="backup_restore_export_desc">Einstellungen, Bibliotheksdatenbank, Playlists, Likes und Verlauf in eine ZIP-Datei exportieren</string>
     <string name="backup_restore_import_desc">Stelle ein Metrolist-Backup wieder her. Die App startet nach erfolgreicher Wiederherstellung neu.</string>
@@ -476,17 +476,17 @@
     <string name="scrobble_connection_failed">Verbindung fehlgeschlagen</string>
     <string name="scrobble_delay">Scrobble-Verzögerung</string>
     <string name="scrobble_delay_description">Prozentualer Anteil der Songlänge vor dem Scrobbeln</string>
-    <string name="scrobble_min_duration_description">Mindestlänge des Titels in Sekunden zum Scrobbeln</string>
+    <string name="scrobble_min_duration_description">Mindestlänge des Songs in Sekunden zum Scrobbeln</string>
     <string name="scrobble_max_delay">Max. Verzögerung</string>
     <string name="scrobble_max_delay_description">Maximale Sekundenanzahl bis zum erzwungenen Scrobbeln</string>
     <string name="lastfm_connect_account">Last.fm-Konto verbinden</string>
-    <string name="lastfm_enable_description">Gespielte Titel an dein Last.fm-Konto scrobbeln</string>
-    <string name="lastfm_now_playing_description">Den aktuell wiedergegebenen Titel auf Last.fm anzeigen</string>
+    <string name="lastfm_enable_description">Gespielte Songs an dein Last.fm-Konto scrobbeln</string>
+    <string name="lastfm_now_playing_description">Den aktuell wiedergegebenen Song auf Last.fm anzeigen</string>
     <string name="lastfm_connect_title">Last.fm verbinden</string>
     <string name="lastfm_connect_description">Gib deine Last.fm-Anmeldedaten ein, um Scrobbeln zu aktivieren</string>
     <string name="listenbrainz_connect_token">Mit ListenBrainz-Benutzer-Token verbinden</string>
-    <string name="listenbrainz_enable_description">Gespielte Titel an ListenBrainz übermitteln</string>
-    <string name="listenbrainz_now_playing_description">Aktuell wiedergegebenen Titel auf ListenBrainz anzeigen</string>
+    <string name="listenbrainz_enable_description">Gespielte Songs an ListenBrainz übermitteln</string>
+    <string name="listenbrainz_now_playing_description">Aktuell wiedergegebenen Song auf ListenBrainz anzeigen</string>
     <string name="listenbrainz_connect_title">ListenBrainz verbinden</string>
     <string name="listenbrainz_user_token">Benutzer-Token</string>
     <string name="restore_database_incompatible">Dieses Backup nutzt Datenbankversion %1$d, die App unterstützt jedoch maximal Version %2$d. Bitte aktualisiere Metrolist und versuche es erneut.</string>
@@ -511,7 +511,7 @@
     <string name="hide_podcasts">Podcasts ausblenden</string>
     <string name="hide_podcasts_desc">Podcasts und Episoden beim Durchsuchen, Suchen und bei der Wiedergabe ausblenden</string>
     <string name="hide_short_songs">Kurze Songs ausblenden</string>
-    <string name="hide_short_songs_desc">Vorschauen, Shorts-Audio und andere Titel unterhalb der festgelegten Mindestdauer ausblenden</string>
+    <string name="hide_short_songs_desc">Vorschauen, Shorts-Audio und andere Songs unterhalb der festgelegten Mindestdauer ausblenden</string>
     <string name="minimum_song_duration">Mindestlänge des Songs</string>
     <string name="minimum_song_duration_desc">Songs ausblenden, die kürzer als %1$d Sekunden sind</string>
     <string name="block_ai_slop_artists">Bekannte KI-Künstler blockieren</string>
@@ -547,8 +547,8 @@
     <string name="playback_speed_value" translatable="false">%1$s×</string>
     <string name="equalizer">Equalizer</string>
     <string name="adjust_audio_equalizer">Audio-Equalizer anpassen</string>
-    <string name="queue_current_playing">Aktueller Titel, wird abgespielt</string>
-    <string name="queue_current_paused">Aktueller Titel, pausiert</string>
+    <string name="queue_current_playing">Aktueller Song, wird abgespielt</string>
+    <string name="queue_current_paused">Aktueller Song, pausiert</string>
     <string name="lyrics_timing_unsynced">Nicht synchronisiert</string>
     <string name="lyrics_timing_line_synced">Synchronisiert</string>
     <string name="lyrics_timing_word_synced">Silbe</string>
@@ -616,7 +616,7 @@
     <string name="ai_system_prompt_label">System-Prompt</string>
     <string name="ai_translation_enable">Lyrics übersetzen</string>
     <string name="ai_translation_enable_description">Zeigt Lyrics in deiner Sprache unter den ursprünglichen Zeilen an</string>
-    <string name="ai_translation_for_track">KI-Übersetzung für diesen Titel</string>
+    <string name="ai_translation_for_track">KI-Übersetzung für diesen Song</string>
     <string name="ai_translation_new_title">Neue KI-Lyrics-Übersetzung</string>
     <string name="ai_translation_new_desc">Erstelle eine neue Übersetzung</string>
     <string name="ai_translation_mode_literal">Übersetzung</string>
@@ -624,7 +624,7 @@
     <string name="device_language">Gerätesprache</string>
     <string name="ai_translation_trigger">Auslöser</string>
     <string name="ai_translation_trigger_automatic_description">Erkenne Sprache, übersetze dann nur bei Bedarf</string>
-    <string name="ai_translation_trigger_manual_description">Nutze den Lyrics-Menüschalter pro Titel</string>
+    <string name="ai_translation_trigger_manual_description">Nutze den Lyrics-Menüschalter pro Song</string>
     <string name="album">Album</string>
     <string name="album_link">Album-Link</string>
     <string name="album_load_error">Fehler beim Laden des Albums</string>
@@ -860,7 +860,7 @@
     <string name="song_already_in_playlist">%1$s ist bereits in dieser Playlist.</string>
     <string name="song_already_in_named_playlist">%1$s ist bereits in %2$s.</string>
     <string name="song_details">Song-Details</string>
-    <string name="music_video_not_found">Für diesen Titel ist kein Musikvideo verfügbar.</string>
+    <string name="music_video_not_found">Für diesen Songs ist kein Musikvideo verfügbar.</string>
     <string name="music_video_unavailable">Das Musikvideo konnte nicht abgespielt werden.</string>
     <string name="song_liked">Dir gefällt dieser Song</string>
     <string name="song_mix_title">%1$s Mix</string>
@@ -897,8 +897,8 @@
     <string name="top_results">Top-Ergebnisse</string>
     <string name="total_listening">Gesamtwiedergaben</string>
     <string name="total_time_listening">Gesamthörzeit</string>
-    <string name="track">Titel</string>
-    <string name="tracks">Titel</string>
+    <string name="track">Song</string>
+    <string name="tracks">Songs</string>
     <string name="theme_mode_dark">Dunkel</string>
     <string name="theme_mode_light">Hell</string>
     <string name="tv_sign_in_warning">Google-Anmeldeseiten könnten mit einer Fernbedienung schwer zu benutzen sein. Verbinde eine Tastatur oder Maus, falls die Steuerkreuz-Navigation ein Feld nicht erreichen kann.</string>
@@ -956,20 +956,20 @@
         <item quantity="other">%1$s Mal</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="one">Füge %1$d Titel zu der Raumwarteschlange hinzu oder ersetze die derzeitige.</item>
-        <item quantity="other">Füge %1$d Titel zu der Raumwarteschlange hinzu oder ersetze die derzeitige.</item>
+        <item quantity="one">Füge %1$d Song zu der Raumwarteschlange hinzu oder ersetze die derzeitige.</item>
+        <item quantity="other">Füge %1$d Songs zu der Raumwarteschlange hinzu oder ersetze die derzeitige.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="one">Schlage dem Host %1$d Titel vor. Nur der Host kann die Raumwarteschlange ersetzen.</item>
-        <item quantity="other">Schlage dem Host %1$d Titel vor. Nur der Host kann die Raumwarteschlange ersetzen.</item>
+        <item quantity="one">Schlage dem Host %1$d Song vor. Nur der Host kann die Raumwarteschlange ersetzen.</item>
+        <item quantity="other">Schlage dem Host %1$d Songs vor. Nur der Host kann die Raumwarteschlange ersetzen.</item>
     </plurals>
     <plurals name="minutes">
         <item quantity="one">%1$d Minute</item>
         <item quantity="other">%1$d Minuten</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="one">%1$d Titel</item>
-        <item quantity="other">%1$d Titel</item>
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
     </plurals>
     <plurals name="queued_downloads">
         <item quantity="one">%1$d Download eingereiht</item>
@@ -992,8 +992,8 @@
         <item quantity="other">%1$d Songs</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="one">%1$d Titel</item>
-        <item quantity="other">%1$d Titel</item>
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">%1$d Song von diesem Gerät entfernen?</item>
@@ -1014,8 +1014,8 @@
     <string name="seek_duration">Sprungintervall</string>
     <string name="seek_duration_description">Sekunden, die mit den Pfeiltasten gesprungen werden</string>
     <string name="gradient">Farbverlauf</string>
-    <string name="prevent_duplicate_tracks_in_queue">Verhindere doppelte Titel in der Warteschlange</string>
-    <string name="prevent_duplicate_tracks_in_queue_desc">Wenn du einen Titel, der bereits in der Warteschlange ist, hinzufügen möchtest, entferne seinen alten Eintrag</string>
+    <string name="prevent_duplicate_tracks_in_queue">Verhindere doppelte Songs in der Warteschlange</string>
+    <string name="prevent_duplicate_tracks_in_queue_desc">Wenn du einen Song, der bereits in der Warteschlange ist, hinzufügen möchtest, entferne seinen alten Eintrag</string>
     <string name="skip_silence_desc">Schnellvorlauf durch stille Abschnitte von Songs</string>
     <string name="token_login_title">Login-Token</string>
     <string name="token_login_show_token">Token einblenden</string>
@@ -1435,7 +1435,7 @@
     <string name="search_shortcuts">Tastenkürzel suchen…</string>
     <string name="no_shortcuts_matching">Keine Tastenkürzel für %1$s</string>
     <string name="or">oder</string>
-    <string name="no_lyrics_for_this_track">Keine Lyrics für diesen Titel</string>
+    <string name="no_lyrics_for_this_track">Keine Lyrics für diesen Song</string>
     <string name="shortcuts_playback">Wiedergabe</string>
     <string name="shortcuts_volume">Lautstärke</string>
     <string name="shortcuts_music_video">Musikvideo</string>
@@ -1443,8 +1443,8 @@
     <string name="shortcut_play_pause">Wiedergabe / Pause</string>
     <string name="shortcut_seek_backward_forward">5s vor / zurück springen</string>
     <string name="shortcut_jump_percent" formatted="false">Zu 0% – 90% springen</string>
-    <string name="shortcut_next_track">Nächster Titel</string>
-    <string name="shortcut_previous_track">Vorheriger Titel</string>
+    <string name="shortcut_next_track">Nächster Song</string>
+    <string name="shortcut_previous_track">Vorheriger Song</string>
     <string name="shortcut_toggle_shuffle">Shuffle umschalten</string>
     <string name="shortcut_cycle_repeat">Wiederholmodus durchschalten</string>
     <string name="shortcut_volume_up_down">Lautstärke um 10\u0025 erhöhen/verringern</string>
@@ -1470,13 +1470,13 @@
     <string name="hide_lyrics">Lyrics ausblenden</string>
     <string name="hide_queue">Warteschlange ausblenden</string>
     <string name="lyrics_menu">Lyrics-Menü</string>
-    <string name="manual_translate_this_track">Manuell: Diesen Titel übersetzen</string>
+    <string name="manual_translate_this_track">Manuell: Diesen Song übersetzen</string>
     <string name="make_available_offline">Für die Offline-Wiedergabe verfügbar machen</string>
     <string name="media_details">Mediendetails</string>
     <string name="no_provider_results_found">Keine Anbieterergebnisse gefunden</string>
     <string name="remove_from_playlist">Aus Playlist entfernen</string>
     <string name="remove_from_saved_podcasts">Aus gespeicherten Podcasts entfernen</string>
-    <string name="romanize_track">Titel romanisieren</string>
+    <string name="romanize_track">Song romanisieren</string>
     <string name="save_podcast">Podcast speichern</string>
     <string name="select_to_cancel">Zum Abbrechen auswählen</string>
     <string name="show_interval_indicator">Intervall-Anzeige</string>
@@ -1559,8 +1559,8 @@
     <string name="tray_tooltip_paused">Pausiert: %1$s • %2$s</string>
     <string name="tray_pause">Pausieren</string>
     <string name="tray_play">Wiedergeben</string>
-    <string name="tray_next_track">Nächster Titel</string>
-    <string name="tray_previous_track">Vorheriger Titel</string>
+    <string name="tray_next_track">Nächster Song</string>
+    <string name="tray_previous_track">Vorheriger Song</string>
     <string name="tray_hide_window">Fenster ausblenden</string>
     <string name="tray_show_window">Fenster anzeigen</string>
     <string name="tray_show_miniplayer">Mini-Player anzeigen</string>
@@ -1595,16 +1595,16 @@
     <string name="apple_music_artist_video_quality_title">Qualität der Künstlerprofilvideos</string>
     <string name="apple_music_artist_video_quality_description">Wähle die maximale Auflösung für animierte Künstlerprofilvideos</string>
     <string name="playback_error_sabr_attestation">YouTube lehnte die SABR-Stream-Attestierung ab.</string>
-    <string name="playback_error_explicit_signed_in">Dieser explizite Titel kann mit der aktuellen YouTube-Sitzung nicht wiedergegeben werden.</string>
-    <string name="playback_error_explicit_sign_in">Melde dich bei YouTube Music an, um diesen expliziten Titel wiederzugeben.</string>
+    <string name="playback_error_explicit_signed_in">Dieser explizite Song kann mit der aktuellen YouTube-Sitzung nicht wiedergegeben werden.</string>
+    <string name="playback_error_explicit_sign_in">Melde dich bei YouTube Music an, um diesen expliziten Songs wiederzugeben.</string>
     <string name="playback_error_no_playable_stream">Kein abspielbarer Audio-Stream wurde gefunden.</string>
-    <string name="playback_error_track_unavailable">Dieser Titel ist nicht verfügbar.</string>
-    <string name="playback_error_age_restricted">Dieser Titel hat eine Altersbeschränkung.</string>
+    <string name="playback_error_track_unavailable">Dieser Song ist nicht verfügbar.</string>
+    <string name="playback_error_age_restricted">Dieser Song hat eine Altersbeschränkung.</string>
     <string name="playback_error_no_music_video">Es wurde kein entsprechendes Musikvideo gefunden.</string>
     <string name="playback_error_network">YouTube konnte nicht erreicht werden, um Stream-Daten abzurufen.</string>
     <string name="playback_error_unknown_resolution">Fehler: Unbekannte Stream-Auflösung.</string>
     <string name="playback_error_unknown">Unbekannter Wiedergabefehler.</string>
-    <string name="playback_error_track_not_found">Der angeforderte Titel konnte nicht gefunden werden.</string>
+    <string name="playback_error_track_not_found">Der angeforderte Song konnte nicht gefunden werden.</string>
     <string name="playback_error_unable_to_play_link">Der angeforderte Link kann nicht wiedergegeben werden.</string>
     <string name="could_not_download_update_manager">Der Update-Manager konnte nicht heruntergeladen werden</string>
     <string name="update_not_published_stable">Das ausgewählte Update ist keine veröffentlichte stabile Version</string>
@@ -1672,7 +1672,7 @@
     <string name="import_error_empty_playlist">Diese Playlist hat keine importierbaren Songs.</string>
     <string name="import_error_load_failed">Playlist konnte nicht geladen werden: %1$s</string>
     <string name="import_error_details_title">Importdetails &amp; Fehler</string>
-    <string name="import_error_details_summary">%1$d Titel konnten nicht geladen oder zugeordnet werden:</string>
+    <string name="import_error_details_summary">%1$d Songs konnten nicht geladen oder zugeordnet werden:</string>
     <string name="import_duplicate_playlist_title">Playlist existiert bereits</string>
     <string name="import_duplicate_playlist_message">Eine Playlist namens "%1$s" mit %2$d Songs existiert bereits. Trotzdem importieren?</string>
     <string name="import_duplicate_playlist_import_anyway">Trotzdem importieren</string>
@@ -1680,16 +1680,16 @@
     <string name="import_action_start">Import starten</string>
     <string name="import_action_choose_file">Datei auswählen</string>
     <string name="import_cancel">Import abbrechen</string>
-    <string name="import_tracks_found">%1$d Titel gefunden</string>
+    <string name="import_tracks_found">%1$d Songs gefunden</string>
     <string name="import_destination_favorites">Favoriten</string>
     <string name="import_error_empty_input">Eingabe darf nicht leer sein</string>
     <string name="import_error_youtube_dedicated_flow">YouTube-Playlists müssen über den dedizierten YouTube-Importvorgang importiert werden</string>
     <string name="import_error_invalid_youtube_url">Ungültige YouTube-Playlist-URL</string>
-    <string name="import_error_no_tracks_recognized">Keine Titel konnten aus dem bereitgestellten Text oder Link erkannt werden</string>
+    <string name="import_error_no_tracks_recognized">Keine Songs konnten aus dem bereitgestellten Text oder Link erkannt werden</string>
     <string name="import_default_imported_playlist_title">Importierte Playlist</string>
     <string name="import_source_text_file">Text / Datei</string>
-    <string name="import_error_no_tracks_to_import">Keine Titel zum Importieren</string>
-    <string name="import_error_no_library_matches">Es konnten keine Titel mit der Musikbibliothek abgeglichen werden</string>
+    <string name="import_error_no_tracks_to_import">Keine Songs zum Importieren</string>
+    <string name="import_error_no_library_matches">Es konnten keine Songs mit der Musikbibliothek abgeglichen werden</string>
     <string name="import_error_generic">Import fehlgeschlagen</string>
     <string name="import_source_youtube_music">YouTube Music</string>
     <string name="startup_error_title">Fehler beim Start von Metrolist</string>
@@ -1939,8 +1939,8 @@
     <string name="lyrics_offset_decrease">−%1$d ms</string>
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
-    <string name="playlist_add_progress">%1$d von %2$d Titel verarbeitet</string>
-    <string name="playlist_add_stopped">%1$d Titel hinzugefügt oder bereits vorhanden; bei %2$d Titel ist das Hinzufügen noch unbestätigt. Erfolgreich hinzugefügte wurden beibehalten.</string>
+    <string name="playlist_add_progress">%1$d von %2$d Songs verarbeitet</string>
+    <string name="playlist_add_stopped">%1$d Songs hinzugefügt oder bereits vorhanden; bei %2$d Songs ist das Hinzufügen noch unbestätigt. Erfolgreich hinzugefügte wurden beibehalten.</string>
     <string name="playlist_add_uncertain">Die letzte Anfrage war möglicherweise erfolgreich. Prüfe die Playlist, bevor du es erneut versuchst.</string>
     <string name="upload_sign_in_required">Melde dich bei YouTube Music an, bevor du Songs hochlädst.</string>
     <string name="upload_unsupported_type">Youtube Music unterstützt diesen Dateityp nicht. Konvertiere ihn zu MP3, M4A, WMA, FLAC oder OGG vor dem Hochladen. OGG-Opus-Dateien (.opus) sind auch untetstützt.</string>
@@ -1999,8 +1999,8 @@
     <string name="recognition_history_earlier">Früher</string>
     <string name="recognition_no_match_message">Wir konnten diesen Song nicht erkennen.</string>
     <string name="bottom_sheet_pane_title">Bottom-Sheet-Dialog</string>
-    <string name="import_error_playlist_tracks_unavailable">Die Titel der Playlist konnten nicht von %1$s geladen werden. Exportiere die Playlist und füge die Titelliste ein.</string>
-    <string name="import_error_album_tracks_unavailable">Die Titel des Albums konnten nicht von %1$s geladen werden. Exportiere das Album und füge die Titelliste ein.</string>
+    <string name="import_error_playlist_tracks_unavailable">Die Songs der Playlist konnten nicht von %1$s geladen werden. Exportiere die Playlist und füge die Songliste ein.</string>
+    <string name="import_error_album_tracks_unavailable">Die Songs des Albums konnten nicht von %1$s geladen werden. Exportiere das Album und füge die Songliste ein.</string>
     <string name="verified_artists">Verifizierte Künstler</string>
     <string name="onboarding_welcome_privacy_description">Lege vor dem ersten Hören deine Datenschutzeinstellungen fest.</string>
     <string name="import_notification_progress_channel_name">Fortschritt des Playlist-Imports</string>
@@ -2020,7 +2020,7 @@
     <string name="download_error_network">Verbindung fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="download_error_generic">Der Download ist fehlgeschlagen. Versuche es erneut.</string>
     <string name="amazon_music_marketplace">Wähle deinen Amazon Music-Marktplatz</string>
-    <string name="import_cancelled_partial">Import abgebrochen. Ziel: %2$s. Gespeicherte Titel: mindestens %1$d. Importiere erneut und wähle dieses Ziel, um fortzufahren.</string>
+    <string name="import_cancelled_partial">Import abgebrochen. Ziel: %2$s. Gespeicherte Songs: mindestens %1$d. Importiere erneut und wähle dieses Ziel, um fortzufahren.</string>
     <string name="recognition_history_save_failed">Dieser Song konnte nicht im Erkennungsverlauf gespeichert werden.</string>
     <string name="device_connect_server_failed">Geräteverbindung konnte nicht gestartet werden. Prüfe dein Netzwerk und versuche es erneut.</string>
     <string name="device_connect_discovery_failed">Gerätesuche fehlgeschlagen. Prüfe den Zugriff auf das lokale Netzwerk und suche erneut.</string>
@@ -2031,7 +2031,7 @@
     <string name="app_font_reset_confirm">Importierte Schriftart entfernen und die Systemschriftart verwenden?</string>
     <string name="android_auto_playlists_load_failed">Nicht alle YouTube-Playlists konnten geladen werden.</string>
     <string name="import_choose_single_playlist">Wähle eine Playlist oder deine gelikten Songs, um sie in ein eigenes Ziel zu importieren.</string>
-    <string name="import_error_track_limit">Wähle weniger Playlists. Ein Import darf bis zu %1$d Titel enthalten.</string>
+    <string name="import_error_track_limit">Wähle weniger Playlists. Ein Import darf bis zu %1$d Songs enthalten.</string>
     <string name="updates_notification_settings">Android-Benachrichtigungseinstellungen</string>
     <string name="widget_recognizer_open_result">Erkannten Song öffnen</string>
     <string name="statistics_load_failed">Statistiken konnten nicht aktualisiert werden. Versuche es erneut.</string>
@@ -2053,7 +2053,7 @@
     <string name="download_folder_unavailable">Dieser Ordner konnte nicht verwendet werden. Wähle einen beschreibbaren Ordner, auf den Metrolist laut System- oder Sandbox-Berechtigungen zugreifen darf.</string>
     <string name="window_maximize">Maximieren</string>
     <string name="window_restore">Fenster wiederherstellen</string>
-    <string name="equalizer_stream_unavailable">Equalizer und Vorverstärker sind für diesen Stream nicht verfügbar. Änderungen werden beim Abspielen eines unterstützten Titels angewendet.</string>
+    <string name="equalizer_stream_unavailable">Equalizer und Vorverstärker sind für diesen Stream nicht verfügbar. Änderungen werden beim Abspielen eines unterstützten Songs angewendet.</string>
     <string name="sleep_timer_end_current_song_description">Schlaf-Timer: Ende des aktuellen Songs</string>
     <string name="repeat_mode_description">Wiederholen: %1$s</string>
     <string name="statistics_plays_label">Wiedergaben</string>
@@ -2075,7 +2075,7 @@
     <string name="listen_together_suggestion_approved">Dein Songvorschlag wurde angenommen</string>
     <string name="listen_together_suggestion_rejected">Dein Songvorschlag wurde abgelehnt</string>
     <string name="listen_together_queue_too_large">Die Warteschlange des Raums ist zu lang. Entferne ein paar Einträge und versuche es erneut.</string>
-    <string name="listen_together_track_load_failed">Der Raum-Titel konnte nicht geladen werden</string>
+    <string name="listen_together_track_load_failed">Der Raum-Song konnte nicht geladen werden</string>
     <string name="listen_together_became_host">Du bist jetzt der Host und steuerst die Wiedergabe im Raum</string>
     <string name="listen_together_participants">Teilnehmer</string>
     <string name="listen_together_submitting_join">Deine Beitrittsanfrage wird gesendet…</string>
@@ -2148,7 +2148,7 @@
     <string name="move_to_bottom">An das Ende verschieben</string>
     <string name="move_to_top">An den Anfang verschieben</string>
     <string name="playback_error_message">Wiedergabe-Fehler: %1$s</string>
-    <string name="playback_unable_to_play_queued_track">Konnte diesen eingereihten Titel nicht abspielen.</string>
+    <string name="playback_unable_to_play_queued_track">Konnte diesen eingereihten Song nicht abspielen.</string>
     <plurals name="queued_songs">
         <item quantity="one">%1$d/%2$d Song eingereiht</item>
         <item quantity="other">%1$d/%2$d Songs eingereiht</item>
@@ -2198,7 +2198,7 @@
     <string name="settings_storage_summary">%1$s verwendet • %2$s frei</string>
     <string name="live">LIVE</string>
     <string name="playback_event_log_raw_description">Ständige Wiedergabediagnose. Kopiere oder exportiere dieses unformatierte Protokoll, wenn die Wiedergabe nicht mehr funktioniert.</string>
-    <string name="playback_event_log_raw_empty">Noch keine Wiedergabeereignisse aufgezeichnet. Spiele einen Titel, um Diagnosedaten zu erfassen.</string>
+    <string name="playback_event_log_raw_empty">Noch keine Wiedergabeereignisse aufgezeichnet. Spiele einen Song ab, um Diagnosedaten zu erfassen.</string>
     <string name="audio_boost">Vorverstärker</string>
     <string name="equalizer_usage_warning">Das Metrolist-Team übernimmt keine Verantwortung für deine Nutzung von MetroEQ.</string>
     <string name="playlist_cover_updated">Playlist-Cover aktualisiert</string>
@@ -2237,7 +2237,7 @@
     <string name="leave">Verlassen</string>
     <string name="room_code">Raum-Code</string>
     <string name="create_room">Raum erstellen</string>
-    <string name="suggest_track">Einen Titel vorschlagen</string>
+    <string name="suggest_track">Einen Song vorschlagen</string>
     <string name="reconnect">Erneut verbinden</string>
     <string name="all">Alle</string>
     <string name="errors">Fehler</string>
@@ -2256,7 +2256,7 @@
     <string name="auto_playlist_cached_subtitle">Gecachte Songs</string>
     <string name="auto_playlist_uploaded_title">Hochgeladen</string>
     <string name="auto_playlist_uploaded_subtitle">Deine Hochgeladenen Songs</string>
-    <string name="import_status_matching_tracks">Übereinstimmung der Titels %1$d von %2$d: %3$s…</string>
+    <string name="import_status_matching_tracks">Übereinstimmung des Song %1$d von %2$d: %3$s…</string>
     <string name="canvas">Canvas</string>
     <string name="canvas_cache">Canvas-Cache</string>
     <string name="library_grid_columns">Spalten im Bibliotheksraster</string>
@@ -2292,8 +2292,8 @@
     <string name="statistics_share_failed">Konnte das Statistikbild nicht erstellen oder teilen. Bitte versuche es erneut.</string>
     <string name="queue_move">Verschieben</string>
     <string name="queue_multi_select">Mehrfachauswahl</string>
-    <string name="queue_move_hint">Verschieben: Drücke OK, um einen Titel auszuwählen oder zu platzieren. Mit Oben/Unten verschiebst du ihn. Drücke Zurück, um den Vorgang abzuschließen.</string>
-    <string name="queue_select_hint">Mehrfachauswahl: Drücke OK, um Titel auszuwählen. Drücke Rechts oder halte OK gedrückt, um die Aktionen zu öffnen.</string>
+    <string name="queue_move_hint">Verschieben: Drücke OK, um einen Songs auszuwählen oder zu platzieren. Mit Oben/Unten verschiebst du ihn. Drücke Zurück, um den Vorgang abzuschließen.</string>
+    <string name="queue_select_hint">Mehrfachauswahl: Drücke OK, um Songs auszuwählen. Drücke Rechts oder halte OK gedrückt, um die Aktionen zu öffnen.</string>
     <string name="device_connect_direct_title">Über IP-Adresse verbinden</string>
     <string name="device_connect_direct_address">IP-Adresse und Port</string>
     <string name="device_connect_direct_hint">Dieses Gerät lauscht auf Port %1$d. Gib die LAN- oder VPN-IP-Adresse und den Listening-Port des anderen Geräts im Format IPv4:Port oder [IPv6]:Port ein. Vergleiche den Kopplungscode auf beiden Geräten.</string>
