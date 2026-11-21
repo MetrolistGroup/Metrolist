@@ -195,6 +195,8 @@ import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.small_album_art
 import com.metrolist.shared.generated.resources.song
+import com.metrolist.shared.generated.resources.switch_to_audio
+import com.metrolist.shared.generated.resources.switch_to_video
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.video
@@ -1768,7 +1770,6 @@ fun PlayerScreen(
                                     playerType = playerType,
                                     playPauseFocusRequester = playPauseFocusRequester,
                                     showVideoSurface = showVideoSurface,
-                                    onOpenCast = openCastDialog,
                                     castState = castState,
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
@@ -2612,7 +2613,6 @@ fun PlayerScreen(
                                             )
                                         } else {
                                             PlayerActionRow(
-                                                contentColor = textBackgroundColor,
                                                 isLyricsVisible = lyricsVisible,
                                                 isLyricsExpanded = lyricsExpanded,
                                                 onToggleLyricsExpanded = {
@@ -3111,6 +3111,7 @@ fun PlayerScreen(
                                 showPlayerMenu = false
                                 showSongDetails = true
                             },
+                            extraActions = landscapeMenuActions,
                         )
                     }
 
