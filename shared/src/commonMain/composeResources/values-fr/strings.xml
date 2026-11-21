@@ -1443,7 +1443,7 @@
     <string name="view_podcast">Voir le podcast</string>
     <string name="auto_playlist">Playlist automatique</string>
     <string name="restore_confirm_title">Restaurer la sauvegarde ?</string>
-    <string name="restore_confirm_message">Les données de l\u0027application seront restaurées à partir de la sauvegarde.</string>
+    <string name="restore_confirm_message">Les données de l'application seront restaurées à partir de la sauvegarde.</string>
     <string name="migrated">Importé</string>
     <string name="ready_to_migrate">Prêt pour l'importation</string>
     <string name="new_episodes">Nouveaux épisodes</string>
@@ -2397,7 +2397,7 @@
     <string name="login">Se connecter</string>
     <string name="scrobble_login_failed">Échec de la connexion</string>
     <string name="together">Ensemble</string>
-    <string name="equalizer_create_custom">Nouveau profil</string>
+    <string name="equalizer_create_custom">Créer un égaliseur personnalisé</string>
     <string name="metroeq_profiles">Profils sauvegardés</string>
     <string name="metroeq_preset_treble">Boost des aigus</string>
     <string name="metroeq_preset_flat">Plat</string>
@@ -2474,7 +2474,7 @@
     <string name="artist_photo_view_author">Voir le profil Last.fm de l'auteur</string>
     <string name="artist_photo_details_unavailable">Détails de l'image indisponibles</string>
     <string name="android_auto_quick_add_playlist">Ajout rapide à la playlist</string>
-    <string name="android_auto_quick_add_playlist_not_set">Choisissez une playlist dans la section Android Auto des paramètres.</string>
+    <string name="android_auto_quick_add_playlist_not_set">Choisissez une playlist « Ajout rapide » dans les paramètres d'Android Auto.</string>
     <string name="artist_lastfm_listeners">Audience Last.fm</string>
     <string name="artist_lastfm_scrobbles">Scrobbles Last.fm</string>
     <string name="artist_lastfm_biography">Biographie Last.fm</string>
@@ -2727,5 +2727,6 @@
     <string name="wrapped_artist_mix">Votre mix d'artistes</string>
     <string name="login_webview2_unavailable">La fenêtre de connexion ne peut pas s'ouvrir, car Microsoft Edge WebView2 est absent ou bloqué sur cet ordinateur. Connectez-vous à l'aide d'un jeton.</string>
     <string name="desktop_tray_toggle_on_click_desc_mac"></string>
-    <string name="switch_to_video"></string>
+    <string name="switch_to_video">Passer à la vidéo</string>
+    <string name="classic_recommendations">Recommandations classiques</string>
 </resources>
