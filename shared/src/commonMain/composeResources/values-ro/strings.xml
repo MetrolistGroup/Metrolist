@@ -1623,7 +1623,7 @@
     <string name="signin_cleanup_failed">Curățarea sesiunii de conectare a eșuat.</string>
     <string name="channel_switch_unavailable">Comutarea canalului indisponibilă</string>
     <string name="youtube_signin_unavailable">Conectare YouTube indisponibilă</string>
-    <string name="ready_to_start_login">Gata să începeți conectarea.</string>
+    <string name="ready_to_start_login">Gata să începi conectarea.</string>
     <string name="launching_external_login">Se deschide fereastra de conectare externă…</string>
     <string name="login_helper_not_found">Eroare: Asistentul nu a fost găsit. S-a căutat în resurse și căi de rezervă.</string>
     <string name="login_successful_syncing">Te-ai autentificat. Se sincronizează…</string>
@@ -1696,7 +1696,7 @@
     <string name="import_paste_amazon_prompt">Lipește linkul Amazon Music</string>
     <string name="import_paste_amazon_hint" translatable="false">https://music.amazon.com/playlists/...</string>
     <string name="apple_music_sign_in">Autentificare Apple Music</string>
-    <string name="apple_music_login_failed">Autentificarea la Apple Music a eșuat.</string>
+    <string name="apple_music_login_failed">Autentificarea la Apple Music a eșuat</string>
     <string name="apple_music_session_sign_in">Autentifică-te cu ID-ul Apple în fereastra de mai sus pentru a continua.</string>
     <string name="import_connect_deezer_account">Autentifică-te folosind contul Deezer</string>
     <string name="import_deezer_session_sign_in">Autentifică-te folosind contul tău Deezer în fereastra de mai sus pentru a continua.</string>
@@ -2049,14 +2049,14 @@
     <string name="pause_music_when_media_is_muted_desc">Întrerupe redarea când volumul media al dispozitivului este dezactivat. Redarea va fi reliată automat atunci când volumul este restabilit.</string>
     <string name="no_episode_description">Nicio descriere disponibilă pentru acest episod.</string>
     <plurals name="episode_duration_hours">
-        <item quantity="one">O oră</item>
+        <item quantity="one">%1$d oră</item>
         <item quantity="few">%1$d ore</item>
         <item quantity="other">%1$d de ore</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="one">%1$d min</item>
-        <item quantity="few">%1$d min</item>
-        <item quantity="other">%1$d min</item>
+        <item quantity="one">%1$d minut</item>
+        <item quantity="few">%1$d minute</item>
+        <item quantity="other">%1$d de minute</item>
     </plurals>
     <string name="varispeed">Varispeed</string>
     <string name="varispeed_description">Leagă tonalitatea de viteza de redare pentru efecte de accelerare și încetinire în stilul casetelor</string>
@@ -2781,6 +2781,9 @@
     <string name="android_auto_play_single_song">Doar melodiile selectate</string>
     <string name="android_auto_play_radio">Mix radio cu melodiile selectate</string>
     <string name="switch_to_video">Schimbă la video</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac"></string>
-    <string name="window_title_now_playing"></string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Atunci când vei face clic-dreapta pe pictograma din bară, fereastra aplicației Metrolist va fi deschisă sau închisă</string>
+    <string name="window_title_now_playing">%1$s • %2$s</string>
+    <string name="lastfm_session_expired_title">Autentificarea la Last.fm a expirat</string>
+    <string name="lastfm_session_expired">Autentifică-te la Last.fm din nou</string>
+    <string name="lastfm_session_expired_description">Autentificarea ta la Last.fm nu mai este validă. Redările sunt salvate și trimise după ce te autentifici din nou.</string>
 </resources>
