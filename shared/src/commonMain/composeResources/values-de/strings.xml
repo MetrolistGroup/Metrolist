@@ -2834,4 +2834,13 @@
     <string name="theme_palette_dynamic">Dynamisch</string>
     <string name="resume_on_open_nothing">Nichts tun</string>
     <string name="updates_install_prompt_notification_title">Update zur Installation bereit</string>
+    <string name="classic_recommendations">Klassische Empfehlungen</string>
+    <string name="classic_recommendations_desc">Erstelle eine Schnellwahl aus deinem eigenen Hörverlauf und spiele dein persönliches YouTube als nächstes, wie in Metrolist 13</string>
+    <string name="classic_recommendations_desc_desktop">Spiele dein persönliches Youtube als nächstes, wie in Metrolist 13</string>
+    <string name="clearing_search_history">Lösche Suchverlauf…</string>
+    <string name="hidden_home_items">Von Startseite versteckt</string>
+    <string name="hidden_home_items_empty">Keine Elemente von der Startseite versteckt</string>
+    <string name="show_on_home">Auf der Startseite anzeigen</string>
+    <string name="show_again">Wieder anzeigen</string>
+    <string name="restore_hidden_item_title">Wieder anzeigen?</string>
 </resources>
