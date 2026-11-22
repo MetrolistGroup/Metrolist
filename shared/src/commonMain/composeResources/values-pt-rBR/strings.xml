@@ -2484,13 +2484,13 @@
     <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
     <string name="lyrics_progressive_blur_description">Desfocar gradualmente as linhas em direção às bordas, mantendo a linha ativa nítida</string>
     <string name="settings_home_library_description">Seções do Início e atalhos de playlists automáticas</string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">Adicionar à biblioteca</string>
     <string name="queue_move_hint">Mover: pressione OK para segurar ou soltar uma faixa, Cima/Baixo para movê-la e Voltar para concluir.</string>
     <string name="spotify_import_create_new_local_playlist">Criar uma nova playlist local</string>
     <string name="playlist_cover_removed">Capa personalizada removida</string>
     <string name="playlist_lock">Bloquear</string>
     <string name="ai_translation_failed_incomplete">Falha na tradução por IA: resposta incompleta</string>
-    <string name="lyrics_curated_by"></string>
+    <string name="lyrics_curated_by">(enviado por %1$s)</string>
     <string name="queue_move">Mover</string>
     <string name="ai_setup_view_limits">Verificar limites atuais</string>
     <string name="updates_share_app">Compartilhar app</string>
@@ -2822,4 +2822,7 @@
     <string name="car_lights_send_now_description">Enviar as cores do tema atual novamente</string>
     <string name="linux_audio_legacy_fallback">O Metrolist usa o PipeWire para áudio no Linux. O PipeWire está indisponível, portanto a reprodução está usando a saída de áudio legada. Usuários do PulseAudio podem continuar ouvindo ou migrar para o PipeWire.</string>
     <string name="history_sort_date_listened">Data de escuta</string>
+    <string name="classic_recommendations">Recomendações clássicas</string>
+    <string name="classic_recommendations_desc">Crie listas de reprodução rápidas com base no seu histórico de audição e reproduza suas playlists do YouTube em sequência, como a Metrolist 13</string>
+    <string name="classic_recommendations_desc_desktop">Em seguida, reproduza seu canal pessoal do YouTube na ordem indicada, como Metrolist 13</string>
 </resources>
