@@ -640,10 +640,10 @@
     <string name="updates_checking"></string>
     <string name="library_favorite_songs"></string>
     <string name="android_auto_pinned_playlists_desc"></string>
-    <string name="hidden_playlists_empty"></string>
+    <string name="hidden_playlists_empty">非表示のライブラリ項目はありません</string>
     <string name="settings_home_section_items"></string>
     <string name="album_no_songs"></string>
-    <string name="hidden_from_home"></string>
+    <string name="hidden_from_home">%1$sをホームから非表示にしました</string>
     <string name="restore_error_unknown"></string>
     <string name="system_equalizer_unavailable"></string>
     <string name="updates_installing_description"></string>
@@ -691,9 +691,9 @@
     <string name="ai_setup_account"></string>
     <string name="more_actions"></string>
     <string name="menu_minimize"></string>
-    <string name="discord_enable_rich_presence"></string>
-    <string name="credits_macos_developer"></string>
-    <string name="open_github_profile"></string>
+    <string name="discord_enable_rich_presence">Discordリッチプレゼンス</string>
+    <string name="credits_macos_developer">macOSデベロッパー</string>
+    <string name="open_github_profile">GitHubプロフィールを開く</string>
     <string name="scrobble_login_failed"></string>
     <string name="menu_reload"></string>
     <string name="playback_error"></string>
@@ -747,7 +747,7 @@
     <string name="artist_photo_position"></string>
     <string name="or_choose_existing_playlist"></string>
     <string name="appearance_swipe_song_gesture_playlists">プレイリスト内のスワイプ操作</string>
-    <string name="credits_creator_section"></string>
+    <string name="credits_creator_section">クリエイター</string>
     <string name="ai_connection"></string>
     <string name="stored_remove_all_message"></string>
     <string name="pause_music_when_media_is_muted_desc"></string>
@@ -759,13 +759,13 @@
     <string name="settings_floating_search"></string>
     <string name="listen_together_server"></string>
     <string name="sort_options"></string>
-    <string name="hide_explicit_desc"></string>
+    <string name="hide_explicit_desc">閲覧、検索、再生から、過激な表現を含む楽曲を非表示にする</string>
     <string name="import_paste_tidal_prompt"></string>
     <string name="sign_in_to_add_playlists"></string>
     <string name="statistics_custom_dates"></string>
     <string name="updates_install"></string>
     <string name="login_successful_syncing"></string>
-    <string name="settings_clear_search_history_confirm_message"></string>
+    <string name="settings_clear_search_history_confirm_message">これにより、保存されている検索クエリがすべて削除されます。この操作は取り消せません。</string>
     <string name="import_provider_file"></string>
     <string name="video_stats_stream_source"></string>
     <string name="material_you_description">生成された Material カラースキームを使用する</string>
@@ -827,7 +827,7 @@
     <string name="history_also_delete_from_youtube"></string>
     <string name="device_connect_forget_message"></string>
     <string name="suggested_to_host"></string>
-    <string name="explicit_only"></string>
+    <string name="explicit_only">過激な表現を含む楽曲のみ</string>
     <string name="lastfm_connect_title"></string>
     <string name="tray_settings"></string>
     <string name="stored_clear_collection"></string>
@@ -848,7 +848,7 @@
     <string name="refreshing"></string>
     <string name="youtube_sync_failed"></string>
     <string name="no_recognized_songs_hint"></string>
-    <string name="credits_android_developer"></string>
+    <string name="credits_android_developer">Androidデベロッパー</string>
     <string name="menu_new_playlist"></string>
     <string name="lyrics_editor_title"></string>
     <string name="tempo_pitch_preset_name"></string>
@@ -911,7 +911,7 @@
     <string name="restore_backup"></string>
     <string name="updates_digest_failed"></string>
     <string name="listen_together_guest_choice_title"></string>
-    <string name="restore_hidden_item_title"></string>
+    <string name="restore_hidden_item_title">もう一度表示しますか？</string>
     <string name="updates_notifications"></string>
     <string name="csv_first_row_header"></string>
     <string name="backup_picker_title"></string>
@@ -927,7 +927,7 @@
     <string name="unavailable"></string>
     <string name="blocked_songs_desc"></string>
     <string name="ai_translation_new_desc"></string>
-    <string name="devmode_already_active" translatable="true"></string>
+    <string name="devmode_already_active" translatable="true">開発者モードはすでに有効になっています</string>
     <string name="scrobble_now_playing"></string>
     <plurals name="removed_downloads">
         <item quantity="zero">تمت إزالة %1$d تنزيل</item>
@@ -950,9 +950,9 @@
     <string name="ai_setup_title"></string>
     <string name="android_auto_local_playlist"></string>
     <string name="spotify_import_create_new_playlist"></string>
-    <string name="block_screenshots_desc"></string>
+    <string name="block_screenshots_desc">スクリーンショットや画面録画をブロックします。また、アプリは最近使用したアプリ画面やその他の安全でない表示箇所において、コンテンツを非表示にします。</string>
     <string name="import_error_youtube_dedicated_flow"></string>
-    <string name="hidden_home_items_empty"></string>
+    <string name="hidden_home_items_empty">ホームから非表示にされている項目はありません</string>
     <string name="menu_shuffle_on"></string>
     <string name="search_recognized_songs"></string>
     <string name="menu_zoom"></string>
@@ -963,7 +963,7 @@
     <string name="appearance_swipe_song_gesture">曲のスワイプ操作</string>
     <string name="tray_show_miniplayer"></string>
     <string name="menu_show_playing_next"></string>
-    <string name="credits_leads_section"></string>
+    <string name="credits_leads_section">リード</string>
     <string name="auto_approve_suggestions"></string>
     <string name="import_duplicate_playlist_import_anyway"></string>
     <string name="lyrics_provider_lrclib_description"></string>
@@ -1049,7 +1049,7 @@
     <string name="download_filter_in_playlist"></string>
     <string name="rename"></string>
     <string name="menu_mute"></string>
-    <string name="unblock_artist_message"></string>
+    <string name="unblock_artist_message">「%1$s」を、キュー、おすすめ、統計に再び含めますか？</string>
     <string name="total_views"></string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description"></string>
     <string name="import_error_invalid_youtube_url"></string>
@@ -1267,7 +1267,7 @@
     <string name="no_lyrics_provider_results"></string>
     <string name="metroeq_profiles"></string>
     <string name="app_font_download_and_use">タップしてダウンロード・適用</string>
-    <string name="credits_android_lead"></string>
+    <string name="credits_android_lead">Androidリード開発者</string>
     <string name="remove_recent_search_action"></string>
     <string name="automatic"></string>
     <string name="artist_type"></string>
@@ -1282,7 +1282,7 @@
         <item quantity="few">prije %1$d minute</item>
         <item quantity="many">منذ %1$d دقيقة</item>
     </plurals>
-    <string name="show_again"></string>
+    <string name="show_again">もう一度表示</string>
     <string name="density_slightly_compact"></string>
     <string name="appearance_enable_haptic_feedback_description"></string>
     <string name="upload_action"></string>
@@ -1360,7 +1360,7 @@
     <string name="playback_error_sabr_attestation"></string>
     <string name="import_amazon_music_session_sign_in"></string>
     <string name="menu_play_next"></string>
-    <string name="sponsor_developer"></string>
+    <string name="sponsor_developer">スポンサーデベロッパー</string>
     <plurals name="listen_together_suggest_tracks_to_host">
         <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="one">הצע למארח רצועה %1$d. רק המארח יכול להחליף את תור החדר.</item>
@@ -1371,7 +1371,7 @@
     <string name="updates_action"></string>
     <string name="ai_api_key_label"></string>
     <string name="listen_together_log_user_left"></string>
-    <string name="credits_android_designer"></string>
+    <string name="credits_android_designer">UIデザイナー</string>
     <plurals name="history_hours_ago">
         <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">לפני %1$d שע׳</item>
@@ -1474,7 +1474,7 @@
     <string name="lyrics_editor_undo"></string>
     <string name="remove_all"></string>
     <string name="ai_setup_configure"></string>
-    <string name="credits_desktop_developer"></string>
+    <string name="credits_desktop_developer">デスクトップデベロッパー</string>
     <string name="local_file"></string>
     <string name="import_action_start"></string>
     <string name="remove_selected_count"></string>
@@ -1512,22 +1512,22 @@
     <string name="import_paste_apple_music_link"></string>
     <string name="select_all"></string>
     <string name="restore_stage_reading_backup"></string>
-    <string name="discord_listen_to_metrolist"></string>
+    <string name="discord_listen_to_metrolist">Metrolistで聴く</string>
     <string name="delete_all_recent_searches_question"></string>
     <string name="listen_together_custom_server_name"></string>
     <string name="device_connect_offline"></string>
     <string name="leave"></string>
     <string name="skip"></string>
-    <string name="credits_wearos_designer"></string>
+    <string name="credits_wearos_designer">Wear OSデザイナー</string>
     <string name="appearance_app_icon">アプリアイコン</string>
-    <string name="credits_multiplatform_developer"></string>
+    <string name="credits_multiplatform_developer">マルチプラットフォームデベロッパー</string>
     <string name="clear_recognition_history_question"></string>
     <string name="menu_paste"></string>
     <string name="stored_clear_cache_title"></string>
     <string name="move_to_bottom"></string>
     <string name="menu_switch_account"></string>
     <string name="lyrics_provider_unknown_description"></string>
-    <string name="settings_hide_secret"></string>
+    <string name="settings_hide_secret">シークレットを非表示</string>
     <string name="appearance_slim_bottom_nav_description">ナビゲーションバーからラベルを非表示にします</string>
     <string name="sign_in_to_youtube_music"></string>
     <string name="technical_information"></string>
@@ -1546,7 +1546,7 @@
     <string name="settings_swap_player_controls"></string>
     <string name="update_not_published_stable"></string>
     <string name="delete_failed"></string>
-    <string name="open_website"></string>
+    <string name="open_website">ウェブサイトを開く</string>
     <plurals name="import_playlists">
         <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">ייבוא פלייליסט</item>
@@ -1562,7 +1562,7 @@
     <string name="animated_gradient"></string>
     <string name="statistics_overview"></string>
     <string name="import_notification_success"></string>
-    <string name="hidden_playlists_empty_desc"></string>
+    <string name="hidden_playlists_empty_desc">ライブラリ画面で非表示にしたアイテムは、ここに表示されます</string>
     <string name="import_paste_amazon_prompt"></string>
     <string name="menu_unmute"></string>
     <string name="spotify_import_loading_playlists"></string>
@@ -1666,7 +1666,7 @@
     <string name="statistics_choose_dates"></string>
     <string name="updates_notification_title"></string>
     <string name="csv_mapping_title"></string>
-    <string name="block_screenshots"></string>
+    <string name="block_screenshots">スクリーンショットをブロック</string>
     <string name="reconnect"></string>
     <string name="select_download_directory"></string>
     <string name="ai_translation_failed_daily"></string>
@@ -1704,7 +1704,7 @@
     <string name="import_connect_deezer_account"></string>
     <string name="updates_installer_failed"></string>
     <string name="disliked_song"></string>
-    <string name="settings_clear_search_history_description"></string>
+    <string name="settings_clear_search_history_description">このデバイスおよび YouTube から、保存した検索を削除する</string>
     <string name="listen_together_servers"></string>
     <string name="keep_paused_on_song_change"></string>
     <string name="total_listening"></string>
@@ -1777,7 +1777,7 @@
     <string name="device_connect_this_device_label"></string>
     <string name="voice_search_prompt"></string>
     <string name="scrobble_tap_to_disconnect"></string>
-    <string name="credits_windows_developer"></string>
+    <string name="credits_windows_developer">Windowsデベロッパー</string>
     <string name="make_available_offline"></string>
     <string name="settings_about_title">Metrolistについて</string>
     <string name="queue_move"></string>
@@ -1801,7 +1801,7 @@
     <string name="copy_logs"></string>
     <string name="refresh"></string>
     <string name="close_miniplayer"></string>
-    <string name="hidden_home_items"></string>
+    <string name="hidden_home_items">ホームから非表示</string>
     <string name="youtube_signin_unavailable"></string>
     <string name="artist_similar_artists"></string>
     <string name="music_video_not_found"></string>
@@ -1813,7 +1813,7 @@
     <string name="download_error_incomplete"></string>
     <string name="appearance_show_top_playlist"></string>
     <string name="no_other_devices_nearby"></string>
-    <string name="bottom_sheet_pane_title"></string>
+    <string name="bottom_sheet_pane_title">ボトムシート</string>
     <string name="listenbrainz_now_playing_description"></string>
     <string name="settings_search_no_results">設定が見つかりませんでした</string>
     <string name="restore_from_backup"></string>
@@ -1830,8 +1830,8 @@
     <string name="lyrics_editor_earlier"></string>
     <string name="lyrics_menu"></string>
     <string name="export_saved"></string>
-    <string name="hide_from_library"></string>
-    <string name="explicit_only_desc"></string>
+    <string name="hide_from_library">ライブラリから非表示にする</string>
+    <string name="explicit_only_desc">露骨な表現のマークが付いていない曲を非表示にする</string>
     <string name="settings_application_about">アプリ情報</string>
     <string name="clear_section"></string>
     <string name="menu_set_volume_minimum"></string>
@@ -1872,7 +1872,7 @@
     <string name="device_connect_name_hint"></string>
     <string name="settings_storage_summary"></string>
     <string name="stop_downloading"></string>
-    <string name="settings_show_secret"></string>
+    <string name="settings_show_secret">シークレットを表示</string>
     <string name="remove_from_search_history"></string>
     <string name="you"></string>
     <string name="settings_playback">再生</string>
@@ -1928,7 +1928,7 @@
     <string name="updates_error"></string>
     <string name="ai_translation_trigger"></string>
     <string name="ai_setup_description"></string>
-    <string name="hidden_playlists"></string>
+    <string name="hidden_playlists">非表示のライブラリ項目</string>
     <string name="appearance_show_liked_playlist"></string>
     <string name="logout"></string>
     <string name="menu_sign_out"></string>
@@ -1954,7 +1954,7 @@
     <string name="import_status_matching_tracks_short"></string>
     <string name="remove_recent_search_item_action"></string>
     <string name="progress_bar">プログレスバー</string>
-    <string name="hidden_home_items_desc"></string>
+    <string name="hidden_home_items_desc">ホームから非表示にされているアーティストやポッドキャストを表示・再表示します。明示的にピン留めされた項目は、そのまま表示され続けます。</string>
     <string name="ai_test_connection_description"></string>
     <string name="blocked_users"></string>
     <string name="window_title_now_playing"></string>
@@ -1985,7 +1985,7 @@
     <string name="expand"></string>
     <string name="language_kyrgyz"></string>
     <string name="listen_together_guest_queue"></string>
-    <string name="hidden_playlists_desc"></string>
+    <string name="hidden_playlists_desc">ライブラリから非表示にしたアイテムを復元する</string>
     <string name="copy_debug_info"></string>
     <string name="discord_login_webview_unwritable"></string>
     <string name="foreign_import_failed"></string>
@@ -2088,7 +2088,7 @@
     <string name="lyrics_editor_invalid_timestamp"></string>
     <string name="ai_translation_failed_model"></string>
     <string name="clear_collection_confirm"></string>
-    <string name="hide_from_home"></string>
+    <string name="hide_from_home">ホームから非表示</string>
     <string name="language_korean"></string>
     <string name="side_menu_welcome"></string>
     <string name="appearance_floating_bottom_nav_description">システムナビゲーション領域の上にフローティングバーを表示します。このバーには、ホーム、ライブラリ、および独立した検索ボタンが含まれます。</string>
@@ -2137,13 +2137,13 @@
     <string name="theme_palette_tonal_spot">トーナルスポット</string>
     <string name="album_save_to_account"></string>
     <string name="channel_switch_browse_hint"></string>
-    <string name="restore_hidden_item_message"></string>
+    <string name="restore_hidden_item_message">「%1$s」を再表示しますか？</string>
     <string name="video_stats_current_fps"></string>
     <string name="drag_to_reorder_x"></string>
     <string name="ai_test_connection_running"></string>
     <string name="replace"></string>
     <string name="device_connect_pair_hint"></string>
-    <string name="show_on_home"></string>
+    <string name="show_on_home">ホームに表示</string>
     <string name="lyrics_provider_kugou_description"></string>
     <string name="listen_together_android_user"></string>
     <string name="sign_in_on_tv"></string>
@@ -2176,7 +2176,7 @@
     <string name="downloaded_songs_empty"></string>
     <string name="no_song_selected"></string>
     <string name="playlist_direction_ascending"></string>
-    <string name="unblock_artist_title"></string>
+    <string name="unblock_artist_title">アーティストのブロックを解除しますか？</string>
     <string name="listen_together_location_poland"></string>
     <string name="playlist_type"></string>
     <string name="channel_switch_recovery_hint"></string>
@@ -2280,7 +2280,7 @@
     <string name="menu_hide_playing_next"></string>
     <string name="artist_photo_content_description"></string>
     <string name="statistics_continuous_mode"></string>
-    <string name="credits_lyrics_ui_services"></string>
+    <string name="credits_lyrics_ui_services">歌詞UIとサービス</string>
     <string name="statistics_top_artists"></string>
     <string name="ai_translation_mode_transcribed"></string>
     <string name="import_action_choose_file"></string>
@@ -2317,7 +2317,7 @@
     <string name="chip_content_description"></string>
     <string name="video_id"></string>
     <string name="privacy_diagnostics"></string>
-    <string name="credits_creator"></string>
+    <string name="credits_creator">Metrolistの作成者</string>
     <string name="collection_sort_newest"></string>
     <string name="playlist_removed_from_youtube"></string>
     <string name="sync_playlist"></string>
@@ -2385,7 +2385,7 @@
         <item quantity="many">%1$d مرة</item>
     </plurals>
     <string name="listen_together_server_url"></string>
-    <string name="credits_license_name"></string>
+    <string name="credits_license_name">ライセンス</string>
     <string name="eq_wizard"></string>
     <string name="play_on_app"></string>
     <string name="ai_base_url"></string>
@@ -2400,7 +2400,7 @@
     <string name="lyrics_auto_scroll"></string>
     <string name="listen_together_logs"></string>
     <string name="lyrics_line_spacing"></string>
-    <string name="credits_collaborators_section"></string>
+    <string name="credits_collaborators_section">協力者</string>
     <string name="view_podcast"></string>
     <string name="subscribed"></string>
     <string name="discord_activity_playing"></string>
@@ -2530,7 +2530,7 @@
     <string name="widget_description"></string>
     <string name="continue_action"></string>
     <string name="approve"></string>
-    <string name="credits_license_desc"></string>
+    <string name="credits_license_desc">MetrolistはGPL-3.0ライセンスの下で提供されています</string>
     <string name="cached_playlist"></string>
     <string name="listen_together_disconnected"></string>
     <string name="ai_deepl_formality_more"></string>
@@ -2592,4 +2592,8 @@
     <string name="lyrics_search_online_query">%1$s %2$s の歌詞</string>
     <string name="car_lights_location_off">Android 11以前のバージョンでは、Bluetoothのスキャンに位置情報が必要です</string>
     <string name="clear_fetched_lyrics_description">現在のプロパイダから歌詞を再度取得します。ご自身の歌詞、選択した歌詞、歌詞のオフセットは維持されます。</string>
+    <string name="clearing_search_history">検索履歴を削除しています…</string>
+    <string name="support_prompt_title">アプリを楽しんでいますか？</string>
+    <string name="support_prompt_message">Metrolistを支える開発者を支援して、Metrolistの発展に貢献しましょう。各開発者をタップすると、その人の支援ページが開きます。</string>
+    <string name="support_prompt_never_show">二度と表示しない</string>
 </resources>
