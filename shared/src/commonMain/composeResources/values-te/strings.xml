@@ -2384,10 +2384,16 @@
     <string name="switch_to_video"></string>
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
-    <string name="matugen_colors"></string>
+    <string name="matugen_colors">Matugen రంగులు</string>
     <string name="classic_recommendations">నాటి మేలాటలు</string>
     <string name="classic_recommendations_desc">నీ తారి వినుపు జరిమి నుండి తొందఱ ఏరులను కట్టు, మఱియు Metrolist ౧౩ వలె నీ వేదార YouTube పైకి వచ్చే వాటిని వరుసగా వాయించు</string>
     <string name="classic_recommendations_desc_desktop">Metrolist ౧౩ వలె నీ వేదార YouTube పైవచ్చే వాటిని వరుసగా వాయించు</string>
     <string name="support_prompt_title">App నచ్చిందా?</string>
     <string name="support_prompt_message">దీని వెనుకున్న రోకరులకు ఊతమై, Metrolist రోకరణను వెనుదన్నండి. వారి ఊతపుటం తెరుచుటకు ఎవరినైనా నొక్కండి.</string>
+    <string name="hide_short_songs_desc"></string>
+    <string name="minimum_song_duration"></string>
+    <string name="support_prompt_never_show">మళ్ళీ ఎప్పుడు చూపించొద్దు</string>
+    <string name="clearing_search_history">మేము మీ వెతికిన చరిత్రను తొలగిస్తున్నాము…</string>
+    <string name="devtools_playback_log_title">అప్లికేషన్ ఘటనల నమోదు</string>
+    <string name="devtools_playback_log_count">%1$d ఘటన రాసుకున్నాము</string>
 </resources>
