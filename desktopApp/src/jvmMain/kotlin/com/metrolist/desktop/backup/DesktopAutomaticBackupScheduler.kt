@@ -52,6 +52,9 @@ object DesktopAutomaticBackupScheduler {
                 var destination = initialDestination
                 while (true) {
                     snapshotFlow { settings.credentialsPending }.first { !it }
+                    if (DriveAccountConnectionState.normalizeAutoBackupDestination()) {
+                        destination = AutoBackupDestination.LOCAL
+                    }
                     if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) != destination) return@launch
                     if (destination == AutoBackupDestination.GOOGLE_DRIVE && !DriveAccountConnectionState.connected.value) return@launch
                     if (pruningPending) {
