@@ -112,9 +112,9 @@
     <plurals name="n_year">
         <item quantity="other">%1$d tahun</item>
     </plurals>
-    <string name="undo">Batal</string>
+    <string name="undo">Urungkan</string>
     <string name="lyrics_not_found">Lirik tidak ditemukan</string>
-    <string name="sleep_timer">Waktu tidur</string>
+    <string name="sleep_timer">Timer tidur</string>
     <string name="sleep_timer_end_current_song">Akhir lagu saat ini</string>
     <string name="sleep_timer_fade_out_enabled">Audio akan pudar selama menit terakhir.</string>
     <string name="sleep_timer_remaining">Tersisa: %1$s</string>
@@ -149,12 +149,12 @@
     <string name="audio_quality_high">Tinggi</string>
     <string name="audio_quality_low">Rendah</string>
     <string name="queue">Antrean</string>
-    <string name="persistent_queue">Kembalikan antrean saat startup</string>
+    <string name="persistent_queue">Pulihkan antrean saat startup</string>
     <string name="persistent_queue_desc">Pulihkan antrean terakhir Anda saat aplikasi dimulai</string>
     <string name="auto_load_more">Tambahkan lagu serupa secara otomatis</string>
     <string name="skip_silence">Lewati keheningan</string>
     <string name="audio_normalization">Normalisasi audio</string>
-    <string name="auto_skip_next_on_error">Lewati lagu berikutnya jika terjadi kesalahan</string>
+    <string name="auto_skip_next_on_error">Lanjutkan ke lagu berikutnya jika terjadi kesalahan</string>
     <string name="auto_skip_next_on_error_desc">Putar lagu berikutnya jika terjadi kesalahan</string>
     <string name="stop_music_on_task_clear">Hentikan musik saat menghapus tugas</string>
     <string name="storage">Penyimpanan</string>
@@ -166,7 +166,7 @@
     <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Ubah resolusi video musik ini</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Sedang diputar</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache video musik</string>
-    <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Hapus cache musik video</string>
+    <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Hapus cache video musik</string>
     <string name="image_cache">Cache gambar</string>
     <string name="song_cache">Cache lagu</string>
     <string name="unlimited">Tanpa batas</string>
@@ -197,7 +197,7 @@
     <string name="enable_animated_covers_desc">Tampilkan sampul album animasi dari Apple Music jika tersedia. Menggunakan lebih banyak penyimpanan dan data seluler.</string>
     <string name="pause_listen_history">Jeda riwayat pemutaran</string>
     <string name="queue_youtube_history_when_offline">Antrekan riwayat YouTube saat offline</string>
-    <string name="search_history">Cari histori</string>
+    <string name="search_history">Riwayat pencarian</string>
     <string name="pause_search_history">Jeda riwayat pencarian</string>
     <string name="clear_search_history">Hapus riwayat pencarian</string>
     <string name="settings_clear_search_history_description">Hapus pencarian yang tersimpan dari perangkat ini dan YouTube</string>
@@ -923,12 +923,12 @@
     <string name="active">Aktif</string>
     <string name="video_stats_video_id_cpn">ID Video / CPN</string>
     <string name="video_stats_na">Tidak tersedia</string>
-    <string name="video_stats_mv_source">Sumber MV</string>
+    <string name="video_stats_mv_source">Sumber video musik</string>
     <string name="video_stats_video_codec">Kodek video</string>
     <string name="video_stats_resolution">Resolusi</string>
     <string name="video_stats_current_fps">FPS saat ini</string>
     <string name="video_stats_render_latency">Latensi rendering</string>
-    <string name="video_stats_stream_source">Sumber stream</string>
+    <string name="video_stats_stream_source">Sumber streaming</string>
     <string name="video_stats_date">Tanggal</string>
     <string name="album_type">Album</string>
     <string name="music_video_type">Video musik</string>
@@ -1147,7 +1147,7 @@
     <string name="show_lyrics">Tampilkan lirik</string>
     <string name="password">Sandi</string>
     <string name="episodes_for_later">Episode untuk nanti</string>
-    <string name="downloaded_episodes">Unduh episode</string>
+    <string name="downloaded_episodes">Episode yang diunduh</string>
     <string name="no_subscribed_channels">Tidak ada saluran yang diikuti</string>
     <string name="export_logs">Ekspor log</string>
     <string name="create_backup">Buat cadangan</string>
@@ -1176,7 +1176,7 @@
     <string name="top_playlist_title">100 teratas saya</string>
     <string name="thumbnail">Thumbnail</string>
     <string name="tap_to_play">Tekan untuk membuka Metrolist</string>
-    <string name="views">Penonton</string>
+    <string name="views">Penayangan</string>
     <string name="clear_collection_confirm">Hapus %1$s?</string>
     <string name="confirm_clear_collection">Semua audio yang disimpan di koleksi ini akan dihapus.</string>
     <string name="listening">Mendengarkan…</string>
@@ -1351,7 +1351,7 @@
     <string name="import_from_file">Impor dari file</string>
     <string name="import_notification_channel_name">Impor playlist</string>
     <string name="import_error_no_library_matches">Tidak ada lagu yang cocok dengan koleksi musik</string>
-    <string name="import_notification_channel_desc">Tampilkan progres dan hasil impor playlist</string>
+    <string name="import_notification_channel_desc">Menampilkan progres dan hasil impor playlist</string>
     <string name="import_notification_partial">Mengimpor %1$d lagu ke "%2$s" (%3$d tidak dapat ditemukan)</string>
     <string name="import_provider_tidal_desc">Hubungkan akun Anda atau tempel tautan Tidal</string>
     <string name="import_provider_amazon_desc">Hubungkan akun Anda atau tempel tautan Amazon Music</string>
@@ -1797,7 +1797,7 @@
     <string name="customize_colors">Sesuaikan warna</string>
     <string name="ai_translation_trigger_automatic_description">Deteksi bahasa, lalu terjemahkan hanya saat diperlukan</string>
     <string name="album_charts">Album Teratas</string>
-    <string name="settings_reset_to_default">Atur ulang</string>
+    <string name="settings_reset_to_default">Atur ulang ke default</string>
     <string name="remove_all_downloads">Hapus semua unduhan</string>
     <string name="disable_animated_artwork_on_mobile_data">Matikan animasi artwork pada data seluler</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Tampilkan artwork statis pada data seluler, bahkan saat animasi sudah di-cache</string>
@@ -2002,7 +2002,7 @@
     <string name="username">Username</string>
     <string name="play_next_desc">Tambahkan ke bagian atas antrean Anda</string>
     <string name="refetch_desc">Ambil metadata terbaru dari YouTube Music</string>
-    <string name="cache_size_warning_title">Kurang batas cache?</string>
+    <string name="cache_size_warning_title">Kurangi batas cache?</string>
     <string name="cache_size_warning_message">Limit cache yang baru lebih kecil dari yang sekarang (%1$s). App mungkin menghapus beberapa file dari %2$s untuk menerapkan limit baru. Lanjutkan?</string>
     <string name="lyrics_animation_style">Gaya animasi kata-per-kata</string>
     <string name="none">Tidak ada</string>
@@ -2056,7 +2056,7 @@
     <string name="lastfm_profile_hint">Anda bisa membantu menambahkan informasi ke profil Last.fm-nya.</string>
     <string name="lastfm_link_text">Profil Last.fm</string>
     <string name="artist_monthly_audience">Pendengar bulanan</string>
-    <string name="total_views">Total penonton</string>
+    <string name="total_views">Total penayangan</string>
     <string name="no_bio_title">Bio tidak tersedia</string>
     <string name="no_bio_hint">Artis ini belum memiliki bio, Anda dapat mengedit ke profil Last.fm-nya.</string>
     <string name="artist_photo_position">%1$d dari %2$d</string>
@@ -2182,8 +2182,8 @@
     <string name="import_error_youtube_dedicated_flow">Playlist YouTube harus diimpor melalui alur impor YouTube khusus</string>
     <string name="video_viewer">Pemutar video</string>
     <string name="video_stats_container_format">Format kontainer</string>
-    <string name="video_stats_dropped_frames">Frame terlewat</string>
-    <string name="video_stats_av_sync">A/V sync (drift)</string>
+    <string name="video_stats_dropped_frames">Frame yang hilang</string>
+    <string name="video_stats_av_sync">Sinkronisasi A/V (penyimpangan)</string>
     <string name="lyrics_song_artist">Artis lagu</string>
     <string name="lyrics_editor_limit_error">Lirik ini melebihi ukuran yang didukung. Draf telah disimpan. Persingkat lirik sebelum mengekspor atau menyinkronkannya.</string>
     <string name="lyrics_editor_save_error">Tidak dapat menyimpan lirik Anda. Coba lagi sebelum keluar dari editor.</string>
@@ -2302,7 +2302,7 @@
     <string name="appearance_floating_bottom_nav_description">Tampilkan navigasi sebagai bar mengambang di atas area navigasi sistem, dengan tombol Beranda, Koleksi, dan tombol Penelusuran terpisah.</string>
     <string name="lyrics_accessibility">Aksesibilitas</string>
     <string name="privacy_diagnostics">Diagnostik</string>
-    <string name="foreign_import_title">Impor dari app lain</string>
+    <string name="foreign_import_title">Impor dari aplikasi lain</string>
     <string name="foreign_import_desc">Impor daftar suka, playlist dan riwayat mendengarkan dari InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, atau Prism. Aplikasi akan tetap menyimpan koleksimu.</string>
     <string name="edit_in_metroeq">Edit di MetroEQ</string>
     <string name="ai_translation_trigger">Trigger</string>
@@ -2463,7 +2463,7 @@
     <string name="ai_translation_failed_empty">Terjemahan AI gagal: respon kosong</string>
     <string name="ai_translation_failed_invalid">Terjemahan AI gagal: respon tidak valid</string>
     <string name="ai_translation_failed_incomplete">Terjemahan AI gagal: respon tidak lengkap</string>
-    <string name="ai_setup_verifying">Testing terjemahan…</string>
+    <string name="ai_setup_verifying">Uji terjemahan…</string>
     <string name="ai_setup_key_hint">Masuk ke OpenRouter lagi untuk mengganti kunci yang tidak valid atau kadaluarsa, lalu coba lagi.</string>
     <string name="ai_setup_rate_hint">Tunggu dan ulangi, atau pilih model gratis lainnya. OpenRouter membatasi permintaan gratis per menit dan per hari. Mengganti model mungkin tidak dapat bypass limit akun.</string>
     <string name="ai_setup_daily_hint">Coba besok atau tambah kredit di OpenRouter untuk menaikkan batas harian gratis Anda. Mengganti model tidak akan bypass batas ini.</string>
