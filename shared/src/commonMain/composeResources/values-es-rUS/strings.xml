@@ -2197,10 +2197,10 @@
     <string name="ai_connection"></string>
     <string name="pause_music_when_media_is_muted_desc"></string>
     <string name="ai_translation_failed_minute"></string>
-    <string name="player_canvas_desc"></string>
+    <string name="player_canvas_desc">Reproduce videos de Spotify y Youtube Canvas detás del reproductor expandido. Usa más almacenamiento y datos móviles.</string>
     <string name="lyrics_editor_revert"></string>
     <string name="statistics_custom_dates"></string>
-    <string name="sleep_timer_minute"></string>
+    <string name="sleep_timer_minute">Minuto</string>
     <string name="artist_lastfm_scrobbles"></string>
     <string name="ai_setup_model_hint"></string>
     <string name="legacy_shuffle"></string>
@@ -2228,7 +2228,7 @@
     <string name="listen_together_room"></string>
     <string name="linear"></string>
     <string name="queue_select_hint"></string>
-    <string name="sleep_timer_set_default"></string>
+    <string name="sleep_timer_set_default">Establecer como predeterminado</string>
     <string name="blocked_songs"></string>
     <string name="restore_hidden_item_title"></string>
     <string name="blocked_songs_desc"></string>
@@ -2284,7 +2284,7 @@
     <string name="auto_playlist_cached_title"></string>
     <string name="lyrics_editor_redo"></string>
     <string name="lyrics_active_by_real_timing"></string>
-    <string name="disable_animated_artwork_on_mobile_data_desc"></string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">Muestra portadas estáticas al usar datos móviles, incluso si las animadas están en caché</string>
     <string name="listen_together_server_maintainer"></string>
     <string name="listen_together_edit_server"></string>
     <string name="download_filter_unavailable"></string>
@@ -2326,7 +2326,7 @@
     <string name="artist_photo_details_unavailable"></string>
     <string name="ai_translation_failed_network"></string>
     <string name="move_to_top"></string>
-    <string name="playlist_cover_update_failed"></string>
+    <string name="playlist_cover_update_failed">No se pudo actualizar la portada de la lista</string>
     <string name="import_youtube_playlist"></string>
     <string name="updates_installing_title"></string>
     <string name="selected"></string>
@@ -2367,7 +2367,7 @@
     <string name="credits_multiplatform_developer"></string>
     <string name="move_to_bottom"></string>
     <string name="ai_model_free"></string>
-    <string name="disable_animated_artwork_on_mobile_data"></string>
+    <string name="disable_animated_artwork_on_mobile_data">Desactivar portadas animadas al usar datos móviles</string>
     <string name="playback_error_message"></string>
     <string name="back_again_to_exit"></string>
     <string name="ai_translation_failed_busy"></string>
@@ -2406,7 +2406,7 @@
     <string name="content_undo_path"></string>
     <string name="lyrics_progressive_blur_description"></string>
     <string name="settings_home_library_description"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">Añadir a la biblioteca</string>
     <string name="listen_together_server_label"></string>
     <string name="integration_off"></string>
     <string name="queue_move_hint"></string>
@@ -2507,7 +2507,7 @@
     <string name="ai_test_connection_running"></string>
     <string name="device_connect_pair_hint"></string>
     <string name="show_on_home"></string>
-    <string name="sleep_timer_hour"></string>
+    <string name="sleep_timer_hour">Hora</string>
     <string name="ai_model_search"></string>
     <string name="ai_setup_step"></string>
     <string name="lyrics_share_auto_fit"></string>
@@ -2515,7 +2515,7 @@
     <string name="unblock_artist_title"></string>
     <string name="listen_together_location_poland"></string>
     <string name="channel_switch_recovery_hint"></string>
-    <string name="playback_notification_channel_name"></string>
+    <string name="playback_notification_channel_name">Reproducción</string>
     <string name="ai_setup_minute_hint"></string>
     <string name="statistics_friday_week"></string>
     <string name="devtools_render_backend_direct3d"></string>
@@ -2568,6 +2568,8 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
-    <string name="choose_from_library"></string>
-    <string name="remove_custom_image"></string>
+    <string name="choose_from_library">Elegir desde la biblioteca</string>
+    <string name="remove_custom_image">Quitar portada personalizada</string>
+    <string name="classic_recommendations_desc">Crea Selecciones rápidas según tu historial y reproduce tu cola "A continuación" de YouTube en orden, como en Metrolist 13</string>
+    <string name="classic_recommendations_desc_desktop">Reproduce tu lista personal "A continuación" de YouTube en orden, como en Metrolist 13</string>
 </resources>
