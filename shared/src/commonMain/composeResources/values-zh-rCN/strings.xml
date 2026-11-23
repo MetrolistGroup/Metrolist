@@ -1118,11 +1118,11 @@
     <string name="done">完成</string>
     <string name="updates_force_install">仍要安装</string>
     <string name="already_in_playlist">已存在</string>
-    <string name="listen_together_auto_approval_suggestions_desc"></string>
-    <string name="suggest_to_host"></string>
-    <string name="invalid_room_code"></string>
-    <string name="room_code"></string>
-    <string name="listen_together_room_code"></string>
+    <string name="listen_together_auto_approval_suggestions_desc">自动批准访客的歌曲推荐并加入待播列表</string>
+    <string name="suggest_to_host">推荐给房主</string>
+    <string name="invalid_room_code">无效的房间邀请码</string>
+    <string name="room_code">房间代码</string>
+    <string name="listen_together_room_code">房间邀请码</string>
     <string name="remove_from_speed_dial"></string>
     <string name="statistics_time"></string>
     <string name="removed_download"></string>
