@@ -1593,7 +1593,7 @@
     <string name="create_backup_dialog_title">创建 Metrolist 备份</string>
     <string name="switch_to_video">切换到视频</string>
     <string name="go_forward">前进</string>
-    <string name="update_available_title"></string>
+    <string name="update_available_title">有新更新可用</string>
     <string name="lastfm_login_session_invalid"></string>
     <string name="listenbrainz_connect_failed"></string>
     <string name="lastfm_invalid_credentials"></string>
