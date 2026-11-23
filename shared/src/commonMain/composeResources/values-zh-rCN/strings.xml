@@ -1484,11 +1484,11 @@
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">播放 %1$s</string>
-    <string name="restore"></string>
-    <string name="show_interval_indicator"></string>
-    <string name="clear_search"></string>
-    <string name="switch_youtube_channel"></string>
-    <string name="join_room"></string>
+    <string name="restore">恢复</string>
+    <string name="show_interval_indicator">显示间隔指示器</string>
+    <string name="clear_search">清除搜索</string>
+    <string name="switch_youtube_channel">切换 YouTube 频道</string>
+    <string name="join_room">加入房间</string>
     <string name="create_backup_countdown"></string>
     <string name="log_in"></string>
     <string name="tray_next_track"></string>
