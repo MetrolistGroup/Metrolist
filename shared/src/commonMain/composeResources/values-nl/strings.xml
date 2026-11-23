@@ -2432,4 +2432,5 @@
     <string name="likes"></string>
     <string name="pause_music_when_media_is_muted"></string>
     <string name="show_interval_indicator"></string>
+    <string name="wrapped_home_card_dismissed">Je kunt je %1$s tot en met 31 december vinden in Wrapped in Statistics.</string>
 </resources>
