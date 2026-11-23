@@ -924,13 +924,14 @@
     <string name="automatic_backup_restore">恢复自动备份</string>
     <string name="automatic_backup_restore_empty">没有可用的自动备份。</string>
     <string name="automatic_backup_restore_desc">选择一个已保存的自动备份进行恢复。</string>
-    <string name="system_equalizer"></string>
-    <string name="import_from_file"></string>
-    <string name="wizard_no_models"></string>
-    <string name="import_profile"></string>
-    <string name="eq_disabled"></string>
-    <string name="eq_wizard"></string>
-    <string name="wizard_multiple_variants"></string>
-    <string name="no_profiles"></string>
-    <string name="player_background_style"></string>
+    <string name="system_equalizer">系统均衡器</string>
+    <string name="import_from_file">从文件导入</string>
+    <string name="wizard_no_models">未找到型号</string>
+    <string name="import_profile">导入配置文件</string>
+    <string name="eq_disabled">已禁用</string>
+    <string name="eq_wizard">AutoEQ 向导</string>
+    <string name="wizard_multiple_variants">有多个变体版本可供选择</string>
+    <string name="no_profiles">无均衡器配置文件</string>
+    <string name="player_background_style">播放器背景样式</string>
+    <string name="add_to_library">添加到库</string>
 </resources>
