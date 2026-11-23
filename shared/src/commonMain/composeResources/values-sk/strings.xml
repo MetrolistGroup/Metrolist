@@ -3,7 +3,7 @@
     <string name="home">Domov</string>
     <string name="offline_mode">Režim offline</string>
     <string name="songs">Piesne</string>
-    <string name="artists">Umelci</string>
+    <string name="artists">Interpreti</string>
     <string name="albums">Albumy</string>
     <string name="playlists">Playlisty</string>
     <plurals name="n_selected">
@@ -769,7 +769,7 @@
     <string name="foreign_import_success">Importovaných %1$d skladieb, %2$d označení „páči sa mi“, %3$d zoznamov skladieb a %4$d prehratí</string>
     <string name="import_error_playlist_tracks_unavailable">Skladby playlistu z %1$s sa nepodarilo načítať. Exportujte playlist a prilepte zoznam skladieb.</string>
     <string name="import_error_album_tracks_unavailable">Skladby albumu z %1$s sa nepodarilo načítať. Exportujte album a prilepte zoznam skladieb.</string>
-    <string name="verified_artists">Overení umelci</string>
+    <string name="verified_artists">Overení Interpreti</string>
     <string name="onboarding_welcome_privacy_description">Pred prvým počúvaním si nastavte súkromie.</string>
     <string name="import_notification_progress_channel_name">Priebeh importu playlistov</string>
     <string name="cast_discovery_failed">Nepodarilo sa vyhľadať zariadenia Cast. Zatvorte a znova otvorte výber zariadenia a skúste to znova.</string>
