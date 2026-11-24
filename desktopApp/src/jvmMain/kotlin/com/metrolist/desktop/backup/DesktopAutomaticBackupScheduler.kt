@@ -52,7 +52,7 @@ object DesktopAutomaticBackupScheduler {
                 var destination = initialDestination
                 while (true) {
                     snapshotFlow { settings.credentialsPending }.first { !it }
-                    if (DriveAccountConnectionState.normalizeAutoBackupDestination()) {
+                    if (DriveAccountConnectionState.normalizeAutoBackupDestination(DesktopDriveSignIn.isConfigured())) {
                         destination = AutoBackupDestination.LOCAL
                     }
                     if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) != destination) return@launch
