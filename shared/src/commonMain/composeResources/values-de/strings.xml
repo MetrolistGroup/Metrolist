@@ -2645,7 +2645,7 @@
     <string name="updates_shizuku_denied">Shizuku: Zugriff verweigert</string>
     <string name="updates_auto_install">Updates automatisch installieren</string>
     <string name="updates_auto_install_desc">Laden Sie Updates herunter und installieren Sie sie, während nichts abgespielt wird. Erfordert Root-Rechte, Shizuku oder Android 12 und neuer mit der Berechtigung zum Installieren von Apps.</string>
-    <string name="song_share_link">Song links</string>
+    <string name="song_share_link">Songlinks</string>
     <string name="song_share_link_description">song.link öffnet eine Seite, auf der der Song bei anderen Musikdiensten zu finden ist. Links mit Zeitstempel und Podcast-Folgen nutzen immer YouTube Music.</string>
     <string name="resume_on_bluetooth_connect">Bei Bluetooth-Verbindung fortfahren</string>
     <string name="updates_shizuku_unavailable">Shizuku läuft nicht.</string>
@@ -2843,4 +2843,9 @@
     <string name="show_on_home">Auf der Startseite anzeigen</string>
     <string name="show_again">Wieder anzeigen</string>
     <string name="restore_hidden_item_title">Wieder anzeigen?</string>
+    <string name="cast_volume_step">Cast-Lautstärkeschritte</string>
+    <string name="metroeq_preset_commute">Pendeln</string>
+    <string name="metroeq_preset_pop">Pop</string>
+    <string name="metroeq_preset_electronic">Elektronisch</string>
+    <string name="metroeq_preset_acoustic">Akustisch</string>
 </resources>
