@@ -814,7 +814,7 @@
     <string name="ai_test_detection_result"></string>
     <string name="collection_sort_oldest"></string>
     <string name="updates_checking"></string>
-    <string name="library_favorite_songs"></string>
+    <string name="library_favorite_songs">喜歡的歌曲</string>
     <string name="android_auto_pinned_playlists_desc"></string>
     <string name="settings_home_section_items"></string>
     <string name="album_no_songs"></string>
@@ -831,7 +831,7 @@
     <string name="listen_together_log_host_changed"></string>
     <string name="device_connect_sync_conflict"></string>
     <string name="song_already_in_named_playlist"></string>
-    <string name="search_songs_artists_podcasts"></string>
+    <string name="search_songs_artists_podcasts">搜尋歌曲/藝人/電台節目</string>
     <string name="spotify_sign_in_again"></string>
     <string name="csv_url_column"></string>
     <string name="appearance_auto_playlists">自動播放清單</string>
@@ -873,9 +873,9 @@
     <string name="track"></string>
     <string name="tray_unknown_title"></string>
     <string name="token_login_show_token"></string>
-    <string name="new_playlist"></string>
+    <string name="new_playlist">新增</string>
     <string name="menu_cut"></string>
-    <string name="title"></string>
+    <string name="title">歌曲名稱</string>
     <string name="liked_songs_empty"></string>
     <string name="menu_show_in_youtube_music"></string>
     <string name="lyrics_provider_user"></string>
@@ -1002,7 +1002,7 @@
     <string name="lyrics_editor_title"></string>
     <string name="tempo_pitch_preset_name"></string>
     <string name="ready_to_start_login"></string>
-    <string name="library_top_songs"></string>
+    <string name="library_top_songs">您播放前幾名的歌曲</string>
     <string name="menu_file"></string>
     <string name="listenbrainz_enable_description"></string>
     <string name="shortcut_reload_app"></string>
@@ -1014,7 +1014,7 @@
     <string name="auto_playlist_liked_title"></string>
     <string name="shortcut_toggle_fullscreen_video"></string>
     <string name="api_key"></string>
-    <string name="recent_from_searches"></string>
+    <string name="recent_from_searches">最近搜尋的音樂</string>
     <string name="settings_home_sections"></string>
     <string name="seek_duration"></string>
     <string name="liked_songs_title"></string>
@@ -1031,7 +1031,7 @@
     <string name="spotify_login_unavailable"></string>
     <string name="menu_redo"></string>
     <string name="density_extra_large"></string>
-    <string name="lyrics"></string>
+    <string name="lyrics">歌詞</string>
     <string name="content_filters_filtering"></string>
     <string name="spotify_import_error_sign_in_failed"></string>
     <string name="ai_translation_mode_literal"></string>
@@ -1055,7 +1055,7 @@
     <string name="backup_sensitive_message"></string>
     <string name="restore_backup"></string>
     <string name="updates_digest_failed"></string>
-    <string name="listen_together_guest_choice_title"></string>
+    <string name="listen_together_guest_choice_title">一起聽</string>
     <string name="updates_notifications"></string>
     <string name="csv_first_row_header"></string>
     <string name="backup_picker_title"></string>
@@ -1116,7 +1116,7 @@
     <string name="itag"></string>
     <string name="device_connect_account_mismatch"></string>
     <string name="remove_from_device"></string>
-    <string name="listen_together_how_it_works"></string>
+    <string name="listen_together_how_it_works">如何使用</string>
     <string name="settings_disable_wayland_fix"></string>
     <string name="lyrics_share_content_scale"></string>
     <string name="backup_failed"></string>
@@ -1182,9 +1182,9 @@
     <string name="export_album"></string>
     <string name="import_amazon_picker_title">從 Amazon Music 媒體庫中點選</string>
     <string name="download_filter_in_playlist"></string>
-    <string name="rename"></string>
+    <string name="rename">重新命名</string>
     <string name="menu_mute"></string>
-    <string name="total_views"></string>
+    <string name="total_views">總觀看數</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description"></string>
     <string name="import_error_invalid_youtube_url"></string>
     <string name="listen_together_server_name"></string>
@@ -1256,7 +1256,7 @@
     <string name="ai_translation_for_track"></string>
     <string name="shuffle_playlist"></string>
     <string name="default_app_storage"></string>
-    <string name="recent_searches"></string>
+    <string name="recent_searches">最近搜尋紀錄</string>
     <string name="miniplayer"></string>
     <string name="settings_swap_player_controls_description"></string>
     <string name="playlist_reorder"></string>
@@ -1282,7 +1282,7 @@
     <string name="lyrics_editor_redo"></string>
     <string name="update_available"></string>
     <string name="player_type_vintage"></string>
-    <string name="album_type"></string>
+    <string name="album_type">專輯</string>
     <string name="import_provider_file_desc"></string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix 會搜尋 Apple Music 並取得逐字同步歌詞、背景和聲及音譯</string>
     <string name="lyrics_active_by_real_timing"></string>
@@ -1331,7 +1331,7 @@
     <string name="listen_together_now_playing"></string>
     <string name="device_connect_sync_stale_queue"></string>
     <string name="no_editable_playlists"></string>
-    <string name="total_time_listening"></string>
+    <string name="total_time_listening">總聆聽時間</string>
     <string name="export_logs"></string>
     <string name="remove_server"></string>
     <string name="global_lyrics_offset_description"></string>
@@ -1341,7 +1341,7 @@
     <string name="settings_open_log_folder"></string>
     <string name="listen_together_lobby_code"></string>
     <string name="scrobble_delay"></string>
-    <string name="share_album"></string>
+    <string name="share_album">分享專輯</string>
     <string name="episode_actions"></string>
     <string name="foreign_import_success"></string>
     <string name="spotify_import_canceled"></string>
@@ -1561,7 +1561,7 @@
     <string name="menu_set_volume_maximum"></string>
     <string name="apple_music_login_failed"></string>
     <string name="seek_seconds_addup_desc"></string>
-    <string name="artist_name"></string>
+    <string name="artist_name">藝人名稱</string>
     <string name="listen_together_copy_code"></string>
     <string name="recognize_nearby_music"></string>
     <string name="import_cancel"></string>
@@ -1605,7 +1605,7 @@
     <string name="edit_in_metroeq"></string>
     <string name="lastfm_link_text"></string>
     <string name="stop_music_after_set_time"></string>
-    <string name="listen_together_enter_code_title"></string>
+    <string name="listen_together_enter_code_title">輸入房間號</string>
     <string name="device_connect_permission_needed"></string>
     <string name="keep_screen_on"></string>
     <string name="tracks"></string>
@@ -1687,7 +1687,7 @@
     <string name="listen_together_waiting_for_approval"></string>
     <string name="video_stats_media_stream"></string>
     <string name="blocked_artists_empty_desc"></string>
-    <string name="share_playlist"></string>
+    <string name="share_playlist">分享播放清單</string>
     <string name="import_error_unsupported_link"></string>
     <string name="playback_error_explicit_sign_in"></string>
     <string name="lyrics_editor_save_error"></string>
@@ -1696,7 +1696,7 @@
     <string name="device_connect_default_device_description"></string>
     <string name="import_deezer_selected_count"></string>
     <string name="token_login_saving"></string>
-    <string name="album"></string>
+    <string name="album">專輯</string>
     <string name="downloaded"></string>
     <string name="listen_together_add_custom_server"></string>
     <string name="login_window_closed_or_failed"></string>
@@ -1807,12 +1807,12 @@
     <string name="disliked_song"></string>
     <string name="listen_together_servers"></string>
     <string name="keep_paused_on_song_change"></string>
-    <string name="total_listening"></string>
+    <string name="total_listening">總播放次數</string>
     <string name="menu_edit"></string>
     <string name="content_undo_path"></string>
     <string name="sources">來源</string>
     <string name="settings_theme_color"></string>
-    <string name="history_sort_listening_time"></string>
+    <string name="history_sort_listening_time">聆聽時間</string>
     <string name="lyrics_progressive_blur_description"></string>
     <plurals name="equalizer_profile_count">
         <item quantity="zero">%1$d ملف إعدادات</item>
@@ -1944,7 +1944,7 @@
     <string name="history_deleting_message"></string>
     <string name="lyrics_editor_shift_all_later"></string>
     <string name="adjust_audio_equalizer"></string>
-    <string name="statistics"></string>
+    <string name="statistics">統計數據</string>
     <string name="updates_no_updates"></string>
     <string name="voice_search"></string>
     <string name="allow_song_to_be_liked_again"></string>
@@ -2002,7 +2002,7 @@
     <string name="app_language_system"></string>
     <string name="statistics_calendar_year"></string>
     <string name="account_retry_cleanup"></string>
-    <string name="library_offline_songs"></string>
+    <string name="library_offline_songs">可離線聽取的音樂</string>
     <string name="error"></string>
     <string name="stopping_after_current_song"></string>
     <string name="restore_stage_reading_settings"></string>
@@ -2036,7 +2036,7 @@
     <string name="import_status_matching_tracks_short"></string>
     <string name="remove_recent_search_item_action"></string>
     <string name="ai_test_connection_description"></string>
-    <string name="blocked_users"></string>
+    <string name="blocked_users">封鎖的使用者</string>
     <string name="window_title_now_playing"></string>
     <string name="grid_view"></string>
     <string name="account_login_with_token_hint"></string>
@@ -2052,7 +2052,7 @@
         <item quantity="few">%1$d треки</item>
         <item quantity="many">%1$d треків</item>
     </plurals>
-    <string name="rename_playlist"></string>
+    <string name="rename_playlist">重新命名播放清單</string>
     <string name="refresh_home"></string>
     <string name="desktop_omarchy_unsupported"></string>
     <string name="ai_setup_rate_hint"></string>
@@ -2176,7 +2176,7 @@
     <string name="tidal_login_failed"></string>
     <string name="recognition_service_temporarily_unavailable"></string>
     <string name="menu_add_to_queue"></string>
-    <string name="share_song"></string>
+    <string name="share_song">分享歌曲</string>
     <plurals name="blocked_artists_count">
         <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">Заблоковано %1$d виконавця</item>
@@ -2270,7 +2270,7 @@
     <string name="spotify_login_waiting"></string>
     <string name="no_episode_description"></string>
     <string name="album_order_original"></string>
-    <string name="source"></string>
+    <string name="source">音樂來源</string>
     <string name="listen_together_enter_code_hint"></string>
     <string name="menu_seek_forward"></string>
     <string name="search_songs"></string>
@@ -2284,7 +2284,7 @@
     <string name="ai_test_connection_failed"></string>
     <string name="search_music">搜尋歌曲</string>
     <string name="statistics_period_summary_no_time"></string>
-    <string name="block_artist"></string>
+    <string name="block_artist">封鎖此藝人</string>
     <string name="cached_songs_title"></string>
     <string name="updates_channel_name"></string>
     <string name="lyrics_progressive_blur"></string>
@@ -2312,9 +2312,9 @@
     <string name="import_amazon_selected_count"></string>
     <string name="menu_repeat_off"></string>
     <string name="statistics_period_summary"></string>
-    <string name="share_artist"></string>
+    <string name="share_artist">分享藝人</string>
     <string name="shortcuts_music_video"></string>
-    <string name="duration"></string>
+    <string name="duration">歌曲長度</string>
     <string name="token_login_sensitive_warning_generic"></string>
     <string name="update_pending"></string>
     <string name="token_login_title"></string>
@@ -2414,20 +2414,20 @@
     <string name="text_color"></string>
     <string name="customize_colors"></string>
     <string name="import_from_file"></string>
-    <string name="description"></string>
+    <string name="description">音樂詳細資訊</string>
     <string name="background_color"></string>
     <string name="wizard_no_models"></string>
     <string name="likes"></string>
     <string name="listen_together_description"></string>
     <string name="history_duration"></string>
-    <string name="views"></string>
-    <string name="cancel"></string>
+    <string name="views">觀看數</string>
+    <string name="cancel">取消</string>
     <string name="share_lyrics"></string>
     <string name="share_as_text"></string>
     <string name="secondary_text_color"></string>
     <string name="eq_wizard"></string>
     <string name="wizard_multiple_variants"></string>
-    <string name="cached_playlist"></string>
+    <string name="cached_playlist">已快取</string>
     <string name="recognize_music"></string>
     <string name="display_density"></string>
     <string name="re_listen"></string>
@@ -2488,13 +2488,13 @@
     <string name="previous"></string>
     <string name="suggest_to_host"></string>
     <string name="listen_together_server_url"></string>
-    <string name="listen_together_blocked_users"></string>
+    <string name="listen_together_blocked_users">封鎖的使用者</string>
     <string name="clear_image_cache_dialog"></string>
-    <string name="error_title"></string>
+    <string name="error_title">錯誤</string>
     <string name="no_subscribed_channels"></string>
     <string name="discord_button_1"></string>
     <string name="prevent_duplicate_tracks_in_queue_desc"></string>
-    <string name="listen_together_sync_volume"></string>
+    <string name="listen_together_sync_volume">同步主持人音量</string>
     <string name="try_again"></string>
     <string name="wavy"></string>
     <string name="prevent_duplicate_tracks_in_queue"></string>
@@ -2502,7 +2502,7 @@
     <string name="kick_user"></string>
     <string name="tap_to_recognize"></string>
     <string name="unpin_from_speed_dial"></string>
-    <string name="listen_together_auto_approval_joins"></string>
+    <string name="listen_together_auto_approval_joins">自動允許新的使用者加入</string>
     <string name="recognition_history"></string>
     <string name="not_set"></string>
     <string name="listen_together_room_code"></string>
@@ -2515,7 +2515,7 @@
     <string name="show_interval_indicator"></string>
     <string name="join_room"></string>
     <string name="enable_song_cache"></string>
-    <string name="listen_together_no_blocked_users"></string>
+    <string name="listen_together_no_blocked_users">沒有被封鎖的使用者</string>
     <string name="export_failed"></string>
     <string name="crossfade"></string>
     <string name="discord_activity_type"></string>
@@ -2550,7 +2550,7 @@
     <string name="recognition_notification_no_match"></string>
     <string name="ai_deepl_formality"></string>
     <string name="episodes_for_later"></string>
-    <string name="listen_together_sync_volume_desc"></string>
+    <string name="listen_together_sync_volume_desc">所有來賓跟隨主持人的音量大小</string>
     <string name="widget_turntable"></string>
     <string name="import_profile"></string>
     <string name="crossfade_gapless"></string>
@@ -2563,7 +2563,7 @@
     <string name="new_episodes"></string>
     <string name="password"></string>
     <string name="lyrics_romanize_title"></string>
-    <string name="username"></string>
+    <string name="username">使用者名稱</string>
     <string name="discord_activity_playing"></string>
     <string name="discord_activity_listening"></string>
     <string name="playlist_unavailable"></string>
