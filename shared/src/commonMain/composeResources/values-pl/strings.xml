@@ -2610,7 +2610,7 @@
     <string name="ai_translation_failed_daily"></string>
     <string name="density_massive"></string>
     <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">Dodaj do biblioteki</string>
     <string name="spotify_import_create_new_local_playlist">Utwórz nową lokalną playlistę</string>
     <string name="playlist_lock">Zablokuj</string>
     <string name="ai_translation_failed_incomplete"></string>
@@ -2821,4 +2821,14 @@
     <string name="desktop_show_taskbar_progress">Pokaż postęp odtwarzania na pasku zadań</string>
     <string name="desktop_show_taskbar_progress_desc">Wyświetla postęp bieżącego utworu na ikonie na pasku zadań</string>
     <string name="tray_hide_miniplayer">Ukryj miniodtwarzacz</string>
+    <string name="clearing_search_history">Czyszczenie historii wyszukiwania…</string>
+    <string name="support_prompt_title">Podoba Ci się aplikacja?</string>
+    <string name="support_prompt_message">Wesprzyj rozwój Metrolist przez wspieranie Developerów którzy to tworzą. Naciśnij na kogoś aby otworzyć jego stronę wspierania.</string>
+    <string name="support_prompt_never_show">Nigdy nie pokazuj tego ponownie</string>
+    <string name="automatic_backup">Automatyczna kopia zapasowa</string>
+    <string name="automatic_backup_description">Zapisz automatycznie lokalną kopie zapasową i zachowaj 10 najnowszych kopi.</string>
+    <string name="automatic_backup_frequency">Częstotliwość zapisywania</string>
+    <string name="automatic_backup_daily">Codziennie</string>
+    <string name="automatic_backup_weekly">Co tydzień</string>
+    <string name="automatic_backup_monthly">Co miesiąc</string>
 </resources>
