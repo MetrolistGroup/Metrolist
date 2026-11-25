@@ -2714,4 +2714,5 @@
     <string name="updates_auto_install_desc">Télécharge et installe automatiquement les mises à jour quand aucune lecture n'est en cours. Nécessite un accès root, Shizuku, ou Android 12 et plus.</string>
     <string name="updates_install_method_desc">Les mises à jour via l'accès root ou Shizuku s'installent sans demander de confirmation</string>
     <string name="lastfm_session_expired_description">Vous avez été déconnecté de Last.fm. Vos lectures sont sauvegardées et seront envoyées quand vous serez de nouveau connecté.</string>
+    <string name="matugen_colors">Couleurs Matugen</string>
 </resources>
