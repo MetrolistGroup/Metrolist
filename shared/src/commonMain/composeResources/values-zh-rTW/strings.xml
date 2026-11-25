@@ -1034,7 +1034,7 @@
     <string name="content_filters_filtering"></string>
     <string name="spotify_import_error_sign_in_failed"></string>
     <string name="ai_translation_mode_literal"></string>
-    <string name="appearance_enable_haptic_feedback"></string>
+    <string name="appearance_enable_haptic_feedback">觸覺回饋</string>
     <string name="ai_model_none_found"></string>
     <string name="playlist_cover_updated"></string>
     <string name="listen_together_room"></string>
@@ -1407,7 +1407,7 @@
     <string name="appearance_enable_haptic_feedback_description">按下按鈕和與按鈕互動時震動</string>
     <string name="upload_action"></string>
     <string name="more_options_for"></string>
-    <string name="lyrics_settings_title"></string>
+    <string name="lyrics_settings_title">歌詞</string>
     <string name="cast_permission_required"></string>
     <string name="lyrics_provider_lrcred_description"></string>
     <string name="video_stats_na"></string>
@@ -1806,7 +1806,7 @@
     <string name="total_listening"></string>
     <string name="menu_edit"></string>
     <string name="content_undo_path"></string>
-    <string name="sources"></string>
+    <string name="sources">來源</string>
     <string name="settings_theme_color"></string>
     <string name="history_sort_listening_time"></string>
     <string name="lyrics_progressive_blur_description"></string>
@@ -2582,4 +2582,5 @@
     <string name="search_online_short">上網搜尋</string>
     <string name="lyrics_search_online_query">%1$s%2$s歌詞</string>
     <string name="go_forward">往後</string>
+    <string name="recently_played">最近播放</string>
 </resources>
