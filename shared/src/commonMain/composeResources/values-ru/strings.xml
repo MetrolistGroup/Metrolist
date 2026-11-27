@@ -645,12 +645,12 @@
     <string name="ai_provider_compatible">%1$s совместим</string>
     <string name="ai_provider_keyless">%1$s (без ключа)</string>
     <string name="ai_runtime">Среда выполнения</string>
-    <string name="ai_api_key_label">API ключ</string>
+    <string name="ai_api_key_label">API-ключ</string>
     <string name="ai_system_prompt_label">Системный промпт</string>
     <string name="ai_translation_enable">Переводить тексты песен</string>
     <string name="ai_translation_enable_description">Показывать текст песни на вашем языке под оригинальными строками</string>
     <string name="ai_translation_for_track">ИИ-перевод для этого трека</string>
-    <string name="ai_translation_new_title">Новый AI перевод текста песен</string>
+    <string name="ai_translation_new_title">Новый ИИ-перевод текста песен</string>
     <string name="ai_translation_new_desc">Создать новый перевод</string>
     <string name="ai_translation_mode_literal">Перевод</string>
     <string name="ai_translation_mode_transcribed">Транскрипция</string>
@@ -1550,7 +1550,7 @@
     <string name="add_romanization_below_lyrics">Добавить романизацию под текстом</string>
     <string name="ai_translation">AI перевод</string>
     <string name="allow_song_to_be_liked_again">Разрешить снова ставить этому треку отметку «Нравится»</string>
-    <string name="automatic_mode">Авто-режим</string>
+    <string name="automatic_mode">Авторежим</string>
     <string name="display_gaps_between_sections">Показывать отступы между разделами текста</string>
     <string name="follow_agent_positioning_hints">Учитывать расположение по ролям исполнителей</string>
     <string name="hide_lyrics">Скрыть текст песни</string>
