@@ -2181,7 +2181,7 @@
     <string name="lyrics_progressive_blur">Последовательный блюр текста</string>
     <string name="lyrics_progressive_blur_description">Постепенно размывать линии к краям, сохраняя чёткость активной линии</string>
     <string name="lyrics_plus_lighter">Plus Lighter</string>
-    <string name="lyrics_plus_lighter_desc">Сделайте текст ярче с помощью плавного перехода «plus-lighter» на liquid-фонах</string>
+    <string name="lyrics_plus_lighter_desc">Сделайте текст ярче с помощью плавного перехода «plus-lighter» на жидких фонах</string>
     <string name="privacy_diagnostics">Диагностика</string>
     <string name="foreign_import_title">Импорт из другого приложения</string>
     <string name="foreign_import_desc">Импортировать понравившиеся, плейлисты и историю прослушивания из резервной копии InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic или Prism. Приложение сохранит текущую библиотеку.</string>
