@@ -162,7 +162,7 @@
     <string name="pure_black">Чисто чёрный</string>
     <string name="lyrics_provided_by">Текст песни предоставлен %1$s</string>
     <string name="lyrics_written_by">Автор: %1$s</string>
-    <string name="lyrics_auto_scroll_btn">Авто-прокрутка</string>
+    <string name="lyrics_auto_scroll_btn">Автопрокрутка</string>
     <string name="squiggly">Извилистый</string>
     <string name="action_logout">Выйти</string>
     <string name="action_login">Войти</string>
@@ -649,7 +649,7 @@
     <string name="ai_system_prompt_label">Системный промпт</string>
     <string name="ai_translation_enable">Переводить тексты песен</string>
     <string name="ai_translation_enable_description">Показывать текст песни на вашем языке под оригинальными строками</string>
-    <string name="ai_translation_for_track">AI перевод для этого трека</string>
+    <string name="ai_translation_for_track">ИИ-перевод для этого трека</string>
     <string name="ai_translation_new_title">Новый AI перевод текста песен</string>
     <string name="ai_translation_new_desc">Создать новый перевод</string>
     <string name="ai_translation_mode_literal">Перевод</string>
@@ -800,7 +800,7 @@
     <string name="lyrics_romanization_display">Отображение</string>
     <string name="lyrics_romanization_enable">Тексты песен латиницей</string>
     <string name="lyrics_romanization_enable_description">Показывать латинскими буквами, как произносятся слова песен, например на японском, корейском или русском языке</string>
-    <string name="lyrics_romanization_languages_description">Строки, содержащие только китайские иероглифы, требуют режимa AI-романизации для точного пиньиня</string>
+    <string name="lyrics_romanization_languages_description">Строки, содержащие только китайские иероглифы, требуют режимa ИИ-романизации для точного пиньиня</string>
     <string name="manual">Вручную</string>
     <string name="metadata_refreshed">Метаданные обновлены</string>
     <string name="microphone_unavailable">Микрофон недоступен</string>
