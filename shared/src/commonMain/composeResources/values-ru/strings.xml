@@ -1602,7 +1602,7 @@
     <string name="update_available">Доступно обновление</string>
     <string name="listenbrainz_connect_failed">Ошибка подключения</string>
     <string name="monthly_audience_short">ежемесячной аудитории</string>
-    <string name="top_tracks">Топ треки</string>
+    <string name="top_tracks">Топ-треки</string>
     <string name="radio">Радио</string>
     <string name="artist_actions">Действия исполнителя</string>
     <string name="create_playlist_dialog_title">Создать плейлист</string>
@@ -1616,7 +1616,7 @@
     <string name="top_playlist_title">Мой топ-100</string>
     <string name="top_playlist_subtitle">Основано на вашей истории воспроизведения</string>
     <string name="top_playlist_empty">Нет песен</string>
-    <string name="top_playlist_empty_hint">Послушайте музыку, чтобы сформировать свой топ 100.</string>
+    <string name="top_playlist_empty_hint">Послушайте музыку, чтобы сформировать свой топ-100.</string>
     <string name="downloaded_songs_title">Скачанные песни</string>
     <string name="downloaded_songs_subtitle">Доступно офлайн</string>
     <string name="downloaded_songs_empty">Нет скачанных песен</string>
