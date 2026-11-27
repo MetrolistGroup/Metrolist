@@ -2032,7 +2032,7 @@
     <string name="app_language_system">Bawaan sistem</string>
     <string name="account_logout_webview_failed">Telah keluar, namun WebView login profile tidak dapat dihapus.</string>
     <string name="account_webview_remove_failed">WebView login-nya tidak dapat dihapus.</string>
-    <string name="account_retry_cleanup">Ulangi pembersihan.</string>
+    <string name="account_retry_cleanup">Ulangi pembersihan</string>
     <string name="cd_playback_position">Posisi pemutaran</string>
     <string name="playback_error">Pemutaran error</string>
     <string name="spotify_webview_not_writable">Login Spotify tidak dapat dimulai karena profil WebView tidak dapat ditulis.</string>
@@ -2513,7 +2513,7 @@
     <string name="support_prompt_message">Dukung perkembangan Metrolist dengan memberikan dukungan kepada para pengembang di baliknya. Ketuk nama seseorang untuk membuka halaman dukungan mereka.</string>
     <string name="support_prompt_never_show">Jangan tampilkan lagi</string>
     <string name="blocked_songs_empty">Tidak ada lagu yang diblokir</string>
-    <string name="classic_recommendations">Rekomendasi Klasik</string>
+    <string name="classic_recommendations">Rekomendasi klasik</string>
     <string name="support_prompt_title">Menikmati aplikasinya?</string>
     <string name="matugen_colors_description">Gunakan wallpaper pallette Matugen menulis ke ~ /.config/metrolist/matugen.properties</string>
     <string name="blocked_songs">Lagu yang diblokir</string>
@@ -2538,4 +2538,7 @@
     <string name="clipboard_copy_failed">Tidak dapat disalin ke papan klip</string>
     <string name="playlist_cover_local">Hanya di Metrolist</string>
     <string name="playlist_cover_local_description"></string>
+    <string name="automatic_backup">Cadangkan otomatis</string>
+    <string name="recently_played">Baru saja diputarkan</string>
+    <string name="clearing_search_history">Menghapus histori pencarian</string>
 </resources>
