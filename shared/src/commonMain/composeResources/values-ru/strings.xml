@@ -391,10 +391,10 @@
     <string name="appearance_enable_haptic_feedback_description">Вибрирует при нажатии кнопок и взаимодействиях</string>
     <string name="appearance_auto_playlists">Автоматические плейлисты</string>
     <string name="appearance_show_liked_playlist">Плейлист Понравившиеся</string>
-    <string name="appearance_show_downloaded_playlist">Плейлист Скачанное</string>
-    <string name="appearance_show_top_playlist">Плейлист Топ</string>
-    <string name="appearance_show_uploaded_playlist">Плейлист Загруженное</string>
-    <string name="appearance_show_cached_playlist">Плейлист Кэшированное</string>
+    <string name="appearance_show_downloaded_playlist">Плейлист «Скачанное»</string>
+    <string name="appearance_show_top_playlist">Плейлист «Топ»</string>
+    <string name="appearance_show_uploaded_playlist">Плейлист «Загруженное»</string>
+    <string name="appearance_show_cached_playlist">Плейлист «Кэшированное»</string>
     <string name="player_settings_title">Плеер и аудио</string>
     <string name="lyrics_settings_title">Текст песни</string>
     <string name="sources">Источники</string>
@@ -448,7 +448,7 @@
     <string name="android_auto_local_playlist">Сохраненный плейлист</string>
     <string name="android_auto_youtube_playlist">YouTube плейлист</string>
     <string name="android_auto_driving_playlists">Плейлисты для вождения</string>
-    <string name="my_top_100">Мой топ 100</string>
+    <string name="my_top_100">Мой топ-100</string>
     <string name="uploaded_playlist_name">Загружено</string>
     <string name="prompt_continue_playback">Спрашивать перед продолжением воспроизведения</string>
     <string name="continue_playback_title">Продолжить воспроизведение?</string>
@@ -591,7 +591,7 @@
     <string name="updates_title">Обновление приложения</string>
     <string name="updates_check">Проверить на наличие обновлений</string>
     <string name="updates_checking">Проверка обновлений…</string>
-    <string name="updates_no_updates">Версия Metrolist - актуальная</string>
+    <string name="updates_no_updates">Версия Metrolist — актуальная</string>
     <string name="updates_error">Не удалось проверить на наличие обновлений</string>
     <string name="updates_status_current">Обновлено до Metrolist %1$s</string>
     <string name="updates_auto_check">Автоматически проверять на наличие обновлений</string>
@@ -767,7 +767,7 @@
     <string name="library_cached_songs">Кэшированные песни</string>
     <string name="library_favorite_songs">Любимые треки</string>
     <string name="library_offline_songs">Офлайн-треки</string>
-    <string name="library_top_songs">Ваши топ песни</string>
+    <string name="library_top_songs">Ваши топ-песни</string>
     <string name="library_uploaded_songs">Ваши загруженные песни</string>
     <string name="listen_together_add_custom_server">Добавить свой сервер</string>
     <string name="listen_together_add_queue_title">Добавить %1$s?</string>
@@ -911,9 +911,9 @@
     <string name="statistics_period_summary">%1$s: %2$s, %3$s прослушивания.</string>
     <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">Время</string>
-    <string name="statistics_top_albums">Топ альбомы</string>
-    <string name="statistics_top_artists">Топ исполнители</string>
-    <string name="statistics_top_tracks">Топ треки</string>
+    <string name="statistics_top_albums">Топ-альбомы</string>
+    <string name="statistics_top_artists">Топ-исполнители</string>
+    <string name="statistics_top_tracks">Топ-треки</string>
     <string name="stored_clear_cache_title">Очистить все кэшированные песни?</string>
     <string name="stored_clear_collection">Очистить коллекцию</string>
     <string name="stored_remove_all_downloads_title">Удалить все загрузки?</string>
