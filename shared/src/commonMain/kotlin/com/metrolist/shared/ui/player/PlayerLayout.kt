@@ -1906,7 +1906,8 @@ internal fun ActiveLyricsLine(
                 .getLineEndTime(it, nextLine, LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS)
         } ?: 0L
 
-    val isVisible by remember(lyrics, currentLineIndex, currentLine, nextLine, lineEndTime, lyricsPositionState) {
+    val hasVisibleLine = currentLine != null && (!fillHeight || currentLine.text.isNotBlank())
+    val isVisible by remember(lyrics, currentLineIndex, currentLine, nextLine, lineEndTime, lyricsPositionState, hasVisibleLine) {
         derivedStateOf(structuralEqualityPolicy()) {
             val lyricsPosition = lyricsPositionState.value
             val inSignificantGap =
@@ -1919,7 +1920,7 @@ internal fun ActiveLyricsLine(
                 currentLineIndex == -1 &&
                     (lyrics.firstOrNull()?.time ?: 0L) > 5000L &&
                     lyricsPosition < (lyrics.firstOrNull()?.time ?: 0L)
-            currentLine != null && !inSignificantGap && !afterLastLine && !isBeforeFirstLine
+            hasVisibleLine && !inSignificantGap && !afterLastLine && !isBeforeFirstLine
         }
     }
     val currentOnVisibleChange by rememberUpdatedState(onVisibleChange)
@@ -1953,7 +1954,7 @@ internal fun ActiveLyricsLine(
                 if (fillHeight && maxHeight != Dp.Infinity) {
                     ((maxHeight - reservedLineHeight) / (lineHeight + ActiveLyricsLineSpacing)).toInt().coerceIn(0, 2)
                 } else {
-                    1
+                    0
                 }
             val showNext = contextLines >= 1
             val showPrevious = contextLines >= 2

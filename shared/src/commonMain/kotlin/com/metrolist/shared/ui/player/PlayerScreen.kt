@@ -1773,7 +1773,12 @@ fun PlayerScreen(
                                                     remember(uiState.lyrics) { LyricsUtils.hasPlaybackTiming(uiState.lyrics) }
                                                 // Beside the artwork card, synced lyrics take all the height the artwork leaves.
                                                 val activeLyricsFillHeight =
-                                                    showActiveLyrics && hasTimedLyrics && !usesCanvasThumbnail && !usesFullscreenThumbnail
+                                                    showActiveLyrics &&
+                                                        hasTimedLyrics &&
+                                                        !usesCanvasThumbnail &&
+                                                        !usesFullscreenThumbnail &&
+                                                        !artworkBesideTitle &&
+                                                        !showVideoSurface
                                                 val minActiveLyricsHeight = activeLyricsMinHeight()
                                                 var activeLyricsVisible by remember { mutableStateOf(false) }
                                                 var activeLyricsBlockHeight by remember { mutableIntStateOf(0) }
