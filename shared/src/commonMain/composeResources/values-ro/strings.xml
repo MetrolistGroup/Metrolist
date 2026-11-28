@@ -1894,7 +1894,7 @@
     <string name="equalizer_invalid_profile">Acest fișier nu este un profil pentru egalizator parametric</string>
     <string name="equalizer_autoeq_unavailable">Nu s-au putut încărca profilurile AutoEQ</string>
     <string name="skip_silence_instant">Omitere instantă a liniștii</string>
-    <string name="skip_silence_instant_desc">După 2 secunde de liniște, derulează înainte cu până la 15 secunde. S-ar putea să omită audio-ul mai liniștit.</string>
+    <string name="skip_silence_instant_desc">După 2 secunde de liniște, derulează înainte cu până la 15 secunde. S-ar putea să omită audio-ul mai liniștit.</string>
     <string name="share_lyrics">Distribuie versurile</string>
     <string name="share_as_text">Distribuie ca text</string>
     <string name="customize_colors">Personalizează culorile</string>
@@ -2197,10 +2197,10 @@
     <string name="credits_leads_section">Coordonatori</string>
     <string name="credits_creator_section">Creator</string>
     <string name="advanced">Avansat</string>
-    <string name="integration_on">Pornit(ă)</string>
-    <string name="integration_off">Oprit(ă)</string>
-    <string name="integration_on_account">Pornit(ă) · %1$s</string>
-    <string name="integration_on_signed_out">Pornit(ă) · Neautentificat</string>
+    <string name="integration_on">Pornită</string>
+    <string name="integration_off">Oprită</string>
+    <string name="integration_on_account">Pornită · %1$s</string>
+    <string name="integration_on_signed_out">Pornită · Neautentificat</string>
     <string name="discord_integration_description">Afișează muzica pe care o redai pe profilul tău de Discord</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
