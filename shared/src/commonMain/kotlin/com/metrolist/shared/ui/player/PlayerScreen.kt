@@ -2233,8 +2233,11 @@ fun PlayerScreen(
                                             onVideoClick =
                                                 if (showVideoButton) {
                                                     {
-                                                        hapticManager.perform(HapticEvent.PRESS)
-                                                        playerConnection?.setVideoMode(!isVideoModeActive)
+                                                        // A repeated request while the switch resolves would cancel and restart it.
+                                                        if (!isVideoModeResolving) {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            playerConnection?.setVideoMode(!isVideoModeActive)
+                                                        }
                                                     }
                                                 } else {
                                                     null
