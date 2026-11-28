@@ -64,11 +64,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,6 +88,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
@@ -1811,6 +1814,7 @@ internal fun LyricsViewWithPosition(
     textColor: Color,
     isCasting: Boolean,
     isBuffering: Boolean = false,
+    textSizeMultiplier: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectWhilePlayerActive(LocalPlayerPositionActive.current)
@@ -1844,6 +1848,7 @@ internal fun LyricsViewWithPosition(
         songId = uiState.currentSong?.id,
         isCasting = isCasting,
         isBuffering = isBuffering,
+        textSizeMultiplier = textSizeMultiplier,
         modifier = modifier,
     )
 }
@@ -1860,6 +1865,9 @@ internal fun ActiveLyricsLine(
     isCasting: Boolean,
     isBuffering: Boolean = false,
     hasBackground: Boolean = false,
+    // Replaces the single line with content that fills the given height, such as the full lyrics view.
+    fillContent: (@Composable (Modifier) -> Unit)? = null,
+    onVisibleChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (!showLyrics || !LyricsUtils.hasPlaybackTiming(lyrics)) return
@@ -1905,6 +1913,21 @@ internal fun ActiveLyricsLine(
                     lyricsPosition < (lyrics.firstOrNull()?.time ?: 0L)
             currentLine != null && !inSignificantGap && !afterLastLine && !isBeforeFirstLine
         }
+    }
+    val currentOnVisibleChange by rememberUpdatedState(onVisibleChange)
+    LaunchedEffect(isVisible) { currentOnVisibleChange(isVisible) }
+
+    if (fillContent != null) {
+        AnimatedVisibility(
+            visible = isVisible,
+            // The block keeps its size; its lines fade in once the caller has moved the artwork back.
+            enter = fadeIn(tween(300, delayMillis = 300)),
+            exit = fadeOut(tween(200)),
+            modifier = modifier,
+        ) {
+            fillContent(Modifier.padding(top = 16.dp).fillMaxSize())
+        }
+        return
     }
 
     AnimatedVisibility(
@@ -1969,6 +1992,26 @@ internal fun ActiveLyricsLine(
         }
     }
 }
+
+/** Smallest height worth giving [ActiveLyricsLine] content that fills its block. */
+@Composable
+internal fun activeLyricsMinHeight(): Dp {
+    val lineHeight = MaterialTheme.typography.titleMedium.lineHeight
+    return 16.dp + with(LocalDensity.current) { lineHeight.toDp() } * 2
+}
+
+/** Measures the content with [space] less height than offered, leaving it for later siblings. */
+internal fun Modifier.leaveVerticalSpace(space: Dp): Modifier =
+    layout { measurable, constraints ->
+        val maxHeight =
+            if (constraints.hasBoundedHeight) {
+                (constraints.maxHeight - space.roundToPx()).coerceAtLeast(constraints.minHeight)
+            } else {
+                constraints.maxHeight
+            }
+        val placeable = measurable.measure(constraints.copy(maxHeight = maxHeight))
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
 
 @Composable
 internal fun vintagePlayerControlsText() =
