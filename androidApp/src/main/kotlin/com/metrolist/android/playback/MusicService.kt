@@ -1,5 +1,6 @@
 package com.metrolist.android.playback
 
+import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.ComponentName
@@ -11,6 +12,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.Uri
+import android.net.wifi.WifiManager
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
@@ -298,6 +300,8 @@ class MusicService :
         private set
     lateinit var castManager: JvmCastManager
         private set
+    private var castWakeLock: PowerManager.WakeLock? = null
+    private var castWifiLock: WifiManager.WifiLock? = null
     var media3Player: Player? = null
         private set
     private var mediaSession: MediaLibrarySession? = null
@@ -895,6 +899,8 @@ class MusicService :
             var wasConnected = false
             var handledEndGeneration: Long? = null
             castManager.state.collect { state ->
+                val keepAwake = state.isConnected && (state.isPlaying || state.isBuffering)
+                if (keepAwake) updateCastWakeLocks(true)
                 val suppressConnectionLoss = castDisconnectSuppression.onConnectionState(state.isConnected)
                 val connectionLost = wasConnected && !state.isConnected && !suppressConnectionLoss
                 wasConnected = state.isConnected
@@ -902,11 +908,53 @@ class MusicService :
                     handledEndGeneration = null
                 }
                 if (connectionLost) restoreLocalPlaybackAfterCast(state.positionMs, state.isPlaying)
-                if (shouldHandleCastPlaybackEnd(state, handledEndGeneration)) {
-                    handledEndGeneration = state.mediaGeneration
-                    handlePlaybackCompletion()
+                try {
+                    if (shouldHandleCastPlaybackEnd(state, handledEndGeneration)) {
+                        handledEndGeneration = state.mediaGeneration
+                        handlePlaybackCompletion()
+                    }
+                } finally {
+                    if (!keepAwake) {
+                        val latest = castManager.state.value
+                        updateCastWakeLocks(latest.isConnected && (latest.isPlaying || latest.isBuffering))
+                    }
                 }
             }
+        }
+    }
+
+    @SuppressLint("WakelockTimeout")
+    private fun updateCastWakeLocks(shouldHold: Boolean) {
+        if (shouldHold) {
+            val wakeLock =
+                castWakeLock
+                    ?: getSystemService(PowerManager::class.java)
+                        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Metrolist:CastPlayback")
+                        ?.apply { setReferenceCounted(false) }
+                        ?.also { castWakeLock = it }
+            if (wakeLock != null && !wakeLock.isHeld) {
+                wakeLock.acquire()
+            }
+            val wifiLock =
+                castWifiLock
+                    ?: applicationContext
+                        .getSystemService(WifiManager::class.java)
+                        ?.createWifiLock(
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                                WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                            } else {
+                                @Suppress("DEPRECATION")
+                                WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                            },
+                            "Metrolist:CastPlayback",
+                        )?.apply { setReferenceCounted(false) }
+                        ?.also { castWifiLock = it }
+            if (wifiLock != null && !wifiLock.isHeld) {
+                wifiLock.acquire()
+            }
+        } else {
+            castWakeLock?.takeIf { it.isHeld }?.release()
+            castWifiLock?.takeIf { it.isHeld }?.release()
         }
     }
 
@@ -3272,6 +3320,7 @@ class MusicService :
         }
         syncPlayback.release()
         AndroidDeviceConnect.manager.remote.detach(syncPlayback.port)
+        updateCastWakeLocks(false)
         castManager.closeImmediately()
         serviceScope.cancel()
         contentResolver.unregisterContentObserver(volumeMuteObserver)
