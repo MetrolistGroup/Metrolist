@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -72,20 +71,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -901,7 +894,14 @@ fun PlayerScreen(
                     if (displayCutoutTopPadding > 0.dp) displayCutoutTopPadding + 4.dp else 0.dp,
                     if (isImmersive) 16.dp else 0.dp,
                 )
-            val queuePeekHeight = if (useLandscapeLayout) 0.dp else QueuePeekHeight + 16.dp + navigationBarBottomPadding
+            // Without the TV drag handle, the default bottom controls fit the plain peek height.
+            val usesCompactQueuePeek = playerType != PlayerType.CLASSIC && !isTv
+            val queuePeekHeight =
+                when {
+                    useLandscapeLayout -> 0.dp
+                    usesCompactQueuePeek -> QueuePeekHeight + navigationBarBottomPadding
+                    else -> QueuePeekHeight + 16.dp + navigationBarBottomPadding
+                }
             val queueSheetState =
                 rememberBottomSheetState(
                     dismissedBound = 0.dp,
@@ -1434,7 +1434,8 @@ fun PlayerScreen(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                         ) {
                                             AnimatedVisibility(
-                                                visible = !canvasMinimalUi,
+                                                // The default player keeps these actions in the bottom bar instead.
+                                                visible = !canvasMinimalUi && playerType == PlayerType.CLASSIC,
                                                 enter = canvasControlsEnter,
                                                 exit = canvasControlsExit,
                                             ) {
@@ -1453,10 +1454,8 @@ fun PlayerScreen(
                                                         stringResource(Res.string.video)
                                                     val isVideoActive = isVideoModeActive
                                                     val isVideoResolving = isVideoModeResolving
-                                                    val isResolvingToVideo = isVideoResolving && !isVideoActive
-                                                    val isResolvingToSong = isVideoResolving && isVideoActive
 
-                                                    if (showVideoButton && playerType == PlayerType.CLASSIC) {
+                                                    if (showVideoButton) {
                                                         VintageAudioVideoModeSwitcher(
                                                             songDescription = songText,
                                                             videoDescription = videoText,
@@ -1473,182 +1472,6 @@ fun PlayerScreen(
                                                             },
                                                             modifier = Modifier.playerControlBlend(),
                                                         )
-                                                    }
-
-                                                    if (showVideoButton && playerType != PlayerType.CLASSIC) {
-                                                        ButtonGroup(
-                                                            overflowIndicator = { menuState ->
-                                                                ButtonGroupDefaults.OverflowIndicator(menuState)
-                                                            },
-                                                            horizontalArrangement =
-                                                                Arrangement.spacedBy(
-                                                                    ButtonGroupDefaults.ConnectedSpaceBetween,
-                                                                ),
-                                                            modifier = Modifier.height(40.dp),
-                                                        ) {
-                                                            val songSelected = !isVideoActive
-                                                            customItem(
-                                                                buttonGroupContent = {
-                                                                    val interactionSource = remember { MutableInteractionSource() }
-                                                                    ToggleButton(
-                                                                        interactionSource = interactionSource,
-                                                                        checked = songSelected,
-                                                                        enabled = !isVideoResolving,
-                                                                        onCheckedChange = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(false)
-                                                                        },
-                                                                        shapes = staticConnectedLeadingButtonShapes(),
-                                                                        contentPadding = PaddingValues(0.dp),
-                                                                        colors =
-                                                                            ToggleButtonDefaults.colors(
-                                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                                                                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                                                                                disabledContainerColor =
-                                                                                    MaterialTheme.colorScheme.surfaceVariant,
-                                                                                disabledContentColor =
-                                                                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                            ),
-                                                                        modifier =
-                                                                            Modifier
-                                                                                .size(
-                                                                                    width = 46.dp,
-                                                                                    height = 40.dp,
-                                                                                ).animateWidth(interactionSource, 12.dp)
-                                                                                .playerControlBlend(),
-                                                                    ) {
-                                                                        if (isResolvingToSong && LocalPlayerContentActive.current) {
-                                                                            LoadingIndicator(
-                                                                                modifier = Modifier.size(18.dp),
-                                                                                color = MaterialTheme.colorScheme.primary,
-                                                                            )
-                                                                        } else {
-                                                                            Icon(
-                                                                                imageVector =
-                                                                                    if (songSelected) {
-                                                                                        MetrolistIcons.Filled.Headphones
-                                                                                    } else {
-                                                                                        MetrolistIcons.Outlined.Headphones
-                                                                                    },
-                                                                                contentDescription = songText,
-                                                                                modifier = Modifier.size(20.dp),
-                                                                            )
-                                                                        }
-                                                                    }
-                                                                },
-                                                                menuContent = {
-                                                                    DropdownMenuItem(
-                                                                        leadingIcon = {
-                                                                            if (isResolvingToSong && LocalPlayerContentActive.current) {
-                                                                                LoadingIndicator(
-                                                                                    modifier = Modifier.size(20.dp),
-                                                                                    color = MaterialTheme.colorScheme.primary,
-                                                                                )
-                                                                            } else {
-                                                                                Icon(
-                                                                                    imageVector =
-                                                                                        if (songSelected) {
-                                                                                            MetrolistIcons.Filled.Headphones
-                                                                                        } else {
-                                                                                            MetrolistIcons.Outlined.Headphones
-                                                                                        },
-                                                                                    contentDescription = null,
-                                                                                )
-                                                                            }
-                                                                        },
-                                                                        text = { Text(songText) },
-                                                                        enabled = !isVideoResolving,
-                                                                        onClick = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(false)
-                                                                        },
-                                                                    )
-                                                                },
-                                                            )
-
-                                                            customItem(
-                                                                buttonGroupContent = {
-                                                                    val interactionSource = remember { MutableInteractionSource() }
-                                                                    ToggleButton(
-                                                                        interactionSource = interactionSource,
-                                                                        checked = isVideoActive,
-                                                                        enabled = showVideoButton && !isVideoResolving,
-                                                                        onCheckedChange = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(true)
-                                                                        },
-                                                                        shapes = staticConnectedTrailingButtonShapes(),
-                                                                        contentPadding = PaddingValues(0.dp),
-                                                                        colors =
-                                                                            ToggleButtonDefaults.colors(
-                                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                                                                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                                                                                disabledContainerColor =
-                                                                                    MaterialTheme.colorScheme.surfaceVariant,
-                                                                                disabledContentColor =
-                                                                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                            ),
-                                                                        modifier =
-                                                                            Modifier
-                                                                                .size(
-                                                                                    width = 46.dp,
-                                                                                    height = 40.dp,
-                                                                                ).animateWidth(interactionSource, 12.dp)
-                                                                                .playerControlBlend(),
-                                                                    ) {
-                                                                        if (isResolvingToVideo && LocalPlayerContentActive.current) {
-                                                                            LoadingIndicator(
-                                                                                modifier = Modifier.size(18.dp),
-                                                                                color = MaterialTheme.colorScheme.primary,
-                                                                            )
-                                                                        } else {
-                                                                            Icon(
-                                                                                imageVector =
-                                                                                    if (isVideoActive) {
-                                                                                        MetrolistIcons.Filled.SmartDisplay
-                                                                                    } else {
-                                                                                        MetrolistIcons.Outlined.SmartDisplay
-                                                                                    },
-                                                                                contentDescription = videoText,
-                                                                                modifier = Modifier.size(20.dp),
-                                                                            )
-                                                                        }
-                                                                    }
-                                                                },
-                                                                menuContent = {
-                                                                    DropdownMenuItem(
-                                                                        leadingIcon = {
-                                                                            if (isResolvingToVideo && LocalPlayerContentActive.current) {
-                                                                                LoadingIndicator(
-                                                                                    modifier = Modifier.size(20.dp),
-                                                                                    color = MaterialTheme.colorScheme.primary,
-                                                                                )
-                                                                            } else {
-                                                                                Icon(
-                                                                                    imageVector =
-                                                                                        if (isVideoActive) {
-                                                                                            MetrolistIcons.Filled.SmartDisplay
-                                                                                        } else {
-                                                                                            MetrolistIcons.Outlined.SmartDisplay
-                                                                                        },
-                                                                                    contentDescription = null,
-                                                                                )
-                                                                            }
-                                                                        },
-                                                                        text = { Text(videoText) },
-                                                                        enabled = showVideoButton && !isVideoResolving,
-                                                                        onClick = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(true)
-                                                                        },
-                                                                    )
-                                                                },
-                                                            )
-                                                        }
                                                     }
 
                                                     if (!showVideoButton && playerType == PlayerType.CLASSIC) {
@@ -2291,7 +2114,12 @@ fun PlayerScreen(
                                     enter = canvasControlsEnter,
                                     exit = canvasControlsExit,
                                 ) {
-                                    Spacer(modifier = Modifier.height(QueuePeekHeight + 32.dp))
+                                    Spacer(
+                                        modifier =
+                                            Modifier.height(
+                                                if (usesCompactQueuePeek) QueuePeekHeight else QueuePeekHeight + 32.dp,
+                                            ),
+                                    )
                                 }
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, minimalUi) ->
@@ -2392,6 +2220,29 @@ fun PlayerScreen(
                                             onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
                                             isVideoAvailable = uiState.isVideoAvailable,
                                             isListenTogetherGuest = isListenTogetherGuest,
+                                            onCastClick =
+                                                if (!isTv && !isListenTogetherGuest && platform.supportsCasting) {
+                                                    {
+                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                        openCastDialog()
+                                                    }
+                                                } else {
+                                                    null
+                                                },
+                                            isCasting = castState.isConnected,
+                                            onVideoClick =
+                                                if (showVideoButton) {
+                                                    {
+                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                        playerConnection?.setVideoMode(!isVideoModeActive)
+                                                    }
+                                                } else {
+                                                    null
+                                                },
+                                            isVideoActive = isVideoModeActive,
+                                            onCollapse = onClose,
+                                            // The player menu keeps the sleep timer entry.
+                                            showSleepTimerButton = false,
                                         )
                                     }
                                 },
