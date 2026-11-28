@@ -772,9 +772,8 @@ internal class IosPlaybackController(
                                     if (nextQueuedSong == null) {
                                         // Queue the suggestion just before the crossfade window so it can be prepared
                                         // and faded into. Earlier promotion would persist an unplayed recommendation.
-                                        if (!Settings.shared.crossfadeEnabled) return@launch
-                                        val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
                                         combine(player.currentPosition, player.duration) { position, duration ->
+                                            val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
                                             duration > 0L && duration - position <= leadMs
                                         }.first { it }
                                         if (guestLocked || pendingPlayback.value != null || inListenTogether ||
