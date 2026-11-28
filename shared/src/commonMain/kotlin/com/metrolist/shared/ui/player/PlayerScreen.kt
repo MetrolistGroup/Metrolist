@@ -1984,13 +1984,15 @@ fun PlayerScreen(
                                     )
                                 }
 
+                                // Move part of the gap above the action bar to the title without changing the lyric budget.
+                                val gapAboveTitle = 12.dp * relaxedSpacing * lyricSpacing
                                 val artworkTitleGap =
                                     if (showLyricsOffsetEditor || compactPortraitHeight) {
                                         8.dp
                                     } else {
                                         24.dp + 8.dp * relaxedSpacing - 24.dp * lyricSpacing
                                     }
-                                Spacer(modifier = Modifier.height(artworkTitleGap))
+                                Spacer(modifier = Modifier.height(artworkTitleGap + gapAboveTitle))
 
                                 Row(
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -2394,7 +2396,7 @@ fun PlayerScreen(
                                     enter = canvasControlsEnter,
                                     exit = canvasControlsExit,
                                 ) {
-                                    Spacer(modifier = Modifier.height(QueuePeekHeight + 32.dp))
+                                    Spacer(modifier = Modifier.height(QueuePeekHeight + 32.dp - gapAboveTitle))
                                 }
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, minimalUi) ->
