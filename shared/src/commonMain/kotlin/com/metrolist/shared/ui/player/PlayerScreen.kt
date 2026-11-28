@@ -15,6 +15,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -97,6 +98,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -151,6 +153,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.artwork.CanvasContentSource
+import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.constants.QueuePeekHeight
 import com.metrolist.shared.generated.resources.Res
@@ -1765,14 +1768,35 @@ fun PlayerScreen(
                                                     Settings.shared.activeLyricsAboveArtwork &&
                                                         !usesCanvasThumbnail &&
                                                         !usesFullscreenThumbnail
-                                                val activeLyricsLine = @Composable {
+                                                val showActiveLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi
+                                                val hasTimedLyrics =
+                                                    remember(uiState.lyrics) { LyricsUtils.hasPlaybackTiming(uiState.lyrics) }
+                                                // Beside the artwork card, synced lyrics take all the height the artwork leaves.
+                                                val activeLyricsFillHeight =
+                                                    showActiveLyrics && hasTimedLyrics && !usesCanvasThumbnail && !usesFullscreenThumbnail
+                                                val minActiveLyricsHeight = activeLyricsMinHeight()
+                                                var activeLyricsVisible by remember { mutableStateOf(false) }
+                                                var activeLyricsBlockHeight by remember { mutableIntStateOf(0) }
+                                                // While no lyric line shows, the artwork slides to the middle of the lyrics block's space.
+                                                // It leaves only after the lines have faded out, and returns before they fade back in.
+                                                val activeLyricsSpace by animateFloatAsState(
+                                                    targetValue = if (activeLyricsFillHeight && activeLyricsVisible) 1f else 0f,
+                                                    animationSpec =
+                                                        tween(
+                                                            durationMillis = 450,
+                                                            delayMillis = if (activeLyricsVisible) 0 else 200,
+                                                            easing = FastOutSlowInEasing,
+                                                        ),
+                                                    label = "activeLyricsSpace",
+                                                )
+                                                val activeLyricsLine = @Composable { lineModifier: Modifier ->
                                                     ActiveLyricsLine(
                                                         viewModel = viewModel,
                                                         lyrics = uiState.lyrics,
                                                         songId = currentSong?.id,
                                                         timingOffsetMs = uiState.lyricsOffsetMs,
                                                         isPlaying = isPlaying,
-                                                        showLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi,
+                                                        showLyrics = showActiveLyrics,
                                                         textColor =
                                                             if (usesFullscreenThumbnail || canvasMinimalUi) {
                                                                 Color.White
@@ -1783,19 +1807,50 @@ fun PlayerScreen(
                                                         isBuffering = castState.isBuffering,
                                                         hasBackground = usesFullscreenThumbnail || canvasMinimalUi,
                                                         aboveArtwork = activeLyricsAboveArtwork,
-                                                        modifier = Modifier.fillMaxWidth(),
+                                                        fillHeight = activeLyricsFillHeight,
+                                                        onVisibleChange = { activeLyricsVisible = it },
+                                                        modifier = lineModifier,
                                                     )
                                                 }
+                                                val placeActiveLyrics = @Composable {
+                                                    if (activeLyricsFillHeight) {
+                                                        Box(
+                                                            modifier =
+                                                                Modifier
+                                                                    .fillMaxWidth()
+                                                                    .weight(1f)
+                                                                    .onSizeChanged { activeLyricsBlockHeight = it.height },
+                                                        ) {
+                                                            activeLyricsLine(Modifier.fillMaxSize())
+                                                        }
+                                                    } else {
+                                                        activeLyricsLine(Modifier.fillMaxWidth())
+                                                    }
+                                                }
 
-                                                if (activeLyricsAboveArtwork) activeLyricsLine()
+                                                if (activeLyricsAboveArtwork) placeActiveLyrics()
 
                                                 Box(
                                                     contentAlignment = Alignment.Center,
                                                     modifier =
                                                         Modifier
                                                             .fillMaxWidth()
-                                                            .weight(1f, fill = usesCanvasThumbnail || usesFullscreenThumbnail)
-                                                            .artworkSwipe(
+                                                            .then(
+                                                                if (activeLyricsFillHeight) {
+                                                                    Modifier.leaveVerticalSpace(minActiveLyricsHeight)
+                                                                } else {
+                                                                    Modifier.weight(
+                                                                        1f,
+                                                                        fill = usesCanvasThumbnail || usesFullscreenThumbnail,
+                                                                    )
+                                                                },
+                                                            ).graphicsLayer {
+                                                                if (activeLyricsFillHeight) {
+                                                                    val direction = if (activeLyricsAboveArtwork) -1f else 1f
+                                                                    val centeringOffset = activeLyricsBlockHeight / 2f
+                                                                    translationY = direction * (1f - activeLyricsSpace) * centeringOffset
+                                                                }
+                                                            }.artworkSwipe(
                                                                 enabled = artworkSwipeEnabled,
                                                                 sensitivity = Settings.shared.swipeSensitivity,
                                                                 onPrevious = viewModel::previous,
@@ -1882,7 +1937,7 @@ fun PlayerScreen(
                                                     )
                                                 }
 
-                                                if (!activeLyricsAboveArtwork) activeLyricsLine()
+                                                if (!activeLyricsAboveArtwork) placeActiveLyrics()
                                             }
                                         }
                                     }
