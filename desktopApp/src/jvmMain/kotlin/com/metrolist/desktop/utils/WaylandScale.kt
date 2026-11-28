@@ -332,7 +332,13 @@ object WaylandScale {
                         monitors
                     } else {
                         val xftDpiScale = parseXftDpi(runCommand("xrdb", "-query"))
-                        monitors.map { it.copy(scale = resolveGnomeXwaylandScale(it.scale, xftDpiScale)) }
+                        val xwaylandScale =
+                            monitors.maxOfOrNull { it.scale }?.let { resolveGnomeXwaylandScale(it, xftDpiScale) }
+                        if (xwaylandScale != null) {
+                            monitors.map { it.copy(scale = xwaylandScale) }
+                        } else {
+                            monitors
+                        }
                     }
                 updateMonitorCache(adjusted)
             }
