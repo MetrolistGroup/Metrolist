@@ -25,6 +25,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
+import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 object WaylandScale {
@@ -323,7 +325,17 @@ object WaylandScale {
     fun refreshMonitorCache() {
         val desktop = System.getenv("XDG_CURRENT_DESKTOP")?.lowercase() ?: ""
         if (desktop.contains("gnome")) {
-            queryGnomeState()?.let { updateMonitorCache(parseGnomeMonitors(it)) }
+            queryGnomeState()?.let { state ->
+                val monitors = parseGnomeMonitors(state)
+                val adjusted =
+                    if (nativeWaylandActive) {
+                        monitors
+                    } else {
+                        val xftDpiScale = parseXftDpi(runCommand("xrdb", "-query"))
+                        monitors.map { it.copy(scale = resolveGnomeXwaylandScale(it.scale, xftDpiScale)) }
+                    }
+                updateMonitorCache(adjusted)
+            }
             return
         }
         if (desktop.contains("kde") || desktop.contains("plasma")) {
@@ -582,7 +594,23 @@ object WaylandScale {
 
     internal fun detectScaleFromGnome(
         query: (String, List<String>) -> String? = { command, arguments -> runCommand(command, *arguments.toTypedArray()) },
-    ): Float? = queryGnomeState(query)?.let(::parseGnomeScale)
+    ): Float? {
+        val gnomeScale = queryGnomeState(query)?.let(::parseGnomeScale) ?: return null
+        val xftDpiScale = parseXftDpi(query("xrdb", listOf("-query")))
+        return resolveGnomeXwaylandScale(gnomeScale, xftDpiScale)
+    }
+
+    internal fun resolveGnomeXwaylandScale(
+        gnomeScale: Float,
+        xftDpiScale: Float?,
+    ): Float {
+        val ceilScale = ceil(gnomeScale.toDouble()).toFloat()
+        return if (ceilScale > gnomeScale && xftDpiScale != null && abs(xftDpiScale - ceilScale) < 0.01f) {
+            ceilScale
+        } else {
+            gnomeScale
+        }
+    }
 
     private fun queryGnomeState(
         query: (String, List<String>) -> String? = { command, arguments ->
