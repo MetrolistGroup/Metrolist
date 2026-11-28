@@ -899,7 +899,7 @@ class MusicService :
             var wasConnected = false
             var handledEndGeneration: Long? = null
             castManager.state.collect { state ->
-                val keepAwake = state.isConnected && (state.isPlaying || state.isBuffering)
+                val keepAwake = state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
                 if (keepAwake) updateCastWakeLocks(true)
                 val suppressConnectionLoss = castDisconnectSuppression.onConnectionState(state.isConnected)
                 val connectionLost = wasConnected && !state.isConnected && !suppressConnectionLoss
@@ -914,13 +914,15 @@ class MusicService :
                         handlePlaybackCompletion()
                     }
                 } finally {
-                    if (!keepAwake) {
-                        val latest = castManager.state.value
-                        updateCastWakeLocks(latest.isConnected && (latest.isPlaying || latest.isBuffering))
-                    }
+                    updateCastWakeLocks(shouldHoldCastWakeLocks())
                 }
             }
         }
+    }
+
+    private fun shouldHoldCastWakeLocks(): Boolean {
+        val state = castManager.state.value
+        return state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
     }
 
     @SuppressLint("WakelockTimeout")
@@ -940,7 +942,9 @@ class MusicService :
                     ?: applicationContext
                         .getSystemService(WifiManager::class.java)
                         ?.createWifiLock(
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            // WIFI_MODE_FULL_HIGH_PERF stays active screen-off on API 29-33; API 34+ maps it to
+                            // LOW_LATENCY, where PARTIAL_WAKE_LOCK + the foreground service keep polling alive.
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                                 WifiManager.WIFI_MODE_FULL_LOW_LATENCY
                             } else {
                                 @Suppress("DEPRECATION")
@@ -1282,10 +1286,12 @@ class MusicService :
 
         serviceScope.launch {
             player.queuePlaybackRequests.collectLatest { request ->
+                if (shouldHoldCastWakeLocks()) updateCastWakeLocks(true)
                 try {
                     playQueueRequest(request)
                 } finally {
                     player.finishPlaybackTransition(request.requestId)
+                    updateCastWakeLocks(shouldHoldCastWakeLocks())
                 }
             }
         }
@@ -3295,6 +3301,7 @@ class MusicService :
         try {
             releasePlaybackState()
         } finally {
+            updateCastWakeLocks(false)
             mediaSession?.release()
             MediaArtworkProvider.currentArtwork = null
             player.release()
@@ -3320,7 +3327,6 @@ class MusicService :
         }
         syncPlayback.release()
         AndroidDeviceConnect.manager.remote.detach(syncPlayback.port)
-        updateCastWakeLocks(false)
         castManager.closeImmediately()
         serviceScope.cancel()
         contentResolver.unregisterContentObserver(volumeMuteObserver)
