@@ -1780,6 +1780,7 @@ fun PlayerScreen(
                                                         !artworkBesideTitle &&
                                                         !showVideoSurface
                                                 val minActiveLyricsHeight = activeLyricsMinHeight()
+                                                var activeLyricsHeight by remember { mutableIntStateOf(0) }
                                                 var activeLyricsVisible by remember { mutableStateOf(false) }
                                                 var activeLyricsBlockHeight by remember { mutableIntStateOf(0) }
                                                 // While no lyric line shows, the artwork slides to the middle of the lyrics block's space.
@@ -1814,6 +1815,7 @@ fun PlayerScreen(
                                                         aboveArtwork = activeLyricsAboveArtwork,
                                                         fillHeight = activeLyricsFillHeight,
                                                         onVisibleChange = { activeLyricsVisible = it },
+                                                        onActiveHeightChanged = { activeLyricsHeight = it },
                                                         modifier = lineModifier,
                                                     )
                                                 }
@@ -1842,7 +1844,13 @@ fun PlayerScreen(
                                                             .fillMaxWidth()
                                                             .then(
                                                                 if (activeLyricsFillHeight) {
-                                                                    Modifier.leaveVerticalSpace(minActiveLyricsHeight)
+                                                                    val measuredHeight =
+                                                                        with(LocalDensity.current) {
+                                                                            activeLyricsHeight.toDp()
+                                                                        }
+                                                                    Modifier.leaveVerticalSpace(
+                                                                        maxOf(minActiveLyricsHeight, measuredHeight + 16.dp),
+                                                                    )
                                                                 } else {
                                                                     Modifier.weight(
                                                                         1f,
