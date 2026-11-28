@@ -1388,29 +1388,6 @@ fun PlayerScreen(
                                     portraitScroll.scrollTo(snapshotFlow { portraitScroll.maxValue }.first { it > 0 })
                                 }
                             }
-                            val redistributesLyricSpace =
-                                Settings.shared.showLyricsOnPlayer &&
-                                    !uiState.isLyricsVisible &&
-                                    !usesCanvasThumbnail &&
-                                    !usesFullscreenThumbnail &&
-                                    !artworkBesideTitle &&
-                                    !showVideoSurface
-                            val hasTimedLyrics = remember(uiState.lyrics) { LyricsUtils.hasPlaybackTiming(uiState.lyrics) }
-                            var activeLyricsVisible by remember(currentSong?.id, hasTimedLyrics, redistributesLyricSpace) {
-                                mutableStateOf(false)
-                            }
-                            val compactLyricSpacing = redistributesLyricSpace && activeLyricsVisible
-                            val relaxedSpacing = if (redistributesLyricSpace && !compactPortraitHeight) 1f else 0f
-                            val lyricSpacing by animateFloatAsState(
-                                targetValue = if (compactLyricSpacing) 1f else 0f,
-                                animationSpec =
-                                    tween(
-                                        durationMillis = 450,
-                                        delayMillis = if (compactLyricSpacing) 0 else 200,
-                                        easing = FastOutSlowInEasing,
-                                    ),
-                                label = "lyricSpacing",
-                            )
                             Column(
                                 modifier =
                                     Modifier
@@ -1469,12 +1446,7 @@ fun PlayerScreen(
                                                         Modifier
                                                             .fillMaxWidth()
                                                             .padding(
-                                                                bottom =
-                                                                    if (compactPortraitHeight) {
-                                                                        0.dp
-                                                                    } else {
-                                                                        12.dp - 8.dp * lyricSpacing
-                                                                    },
+                                                                bottom = if (compactPortraitHeight) 0.dp else 12.dp,
                                                             ).height(48.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
@@ -1797,6 +1769,8 @@ fun PlayerScreen(
                                                         !usesCanvasThumbnail &&
                                                         !usesFullscreenThumbnail
                                                 val showActiveLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi
+                                                val hasTimedLyrics =
+                                                    remember(uiState.lyrics) { LyricsUtils.hasPlaybackTiming(uiState.lyrics) }
                                                 // Beside the artwork card, synced lyrics take all the height the artwork leaves.
                                                 val activeLyricsFillHeight =
                                                     showActiveLyrics &&
@@ -1807,7 +1781,20 @@ fun PlayerScreen(
                                                         !showVideoSurface
                                                 val minActiveLyricsHeight = activeLyricsMinHeight()
                                                 var activeLyricsHeight by remember { mutableIntStateOf(0) }
+                                                var activeLyricsVisible by remember { mutableStateOf(false) }
                                                 var activeLyricsBlockHeight by remember { mutableIntStateOf(0) }
+                                                // While no lyric line shows, the artwork slides to the middle of the lyrics block's space.
+                                                // It leaves only after the lines have faded out, and returns before they fade back in.
+                                                val activeLyricsSpace by animateFloatAsState(
+                                                    targetValue = if (activeLyricsFillHeight && activeLyricsVisible) 1f else 0f,
+                                                    animationSpec =
+                                                        tween(
+                                                            durationMillis = 450,
+                                                            delayMillis = if (activeLyricsVisible) 0 else 200,
+                                                            easing = FastOutSlowInEasing,
+                                                        ),
+                                                    label = "activeLyricsSpace",
+                                                )
                                                 val activeLyricsLine = @Composable { lineModifier: Modifier ->
                                                     ActiveLyricsLine(
                                                         viewModel = viewModel,
@@ -1827,9 +1814,7 @@ fun PlayerScreen(
                                                         hasBackground = usesFullscreenThumbnail || canvasMinimalUi,
                                                         aboveArtwork = activeLyricsAboveArtwork,
                                                         fillHeight = activeLyricsFillHeight,
-                                                        onVisibleChange = { visible ->
-                                                            if (activeLyricsFillHeight) activeLyricsVisible = visible
-                                                        },
+                                                        onVisibleChange = { activeLyricsVisible = it },
                                                         onActiveHeightChanged = { activeLyricsHeight = it },
                                                         modifier = lineModifier,
                                                     )
@@ -1864,7 +1849,7 @@ fun PlayerScreen(
                                                                             activeLyricsHeight.toDp()
                                                                         }
                                                                     Modifier.leaveVerticalSpace(
-                                                                        maxOf(minActiveLyricsHeight, measuredHeight + 16.dp) * lyricSpacing,
+                                                                        maxOf(minActiveLyricsHeight, measuredHeight + 16.dp),
                                                                     )
                                                                 } else {
                                                                     Modifier.weight(
@@ -1876,7 +1861,7 @@ fun PlayerScreen(
                                                                 if (activeLyricsFillHeight) {
                                                                     val direction = if (activeLyricsAboveArtwork) -1f else 1f
                                                                     val centeringOffset = activeLyricsBlockHeight / 2f
-                                                                    translationY = direction * (1f - lyricSpacing) * centeringOffset
+                                                                    translationY = direction * (1f - activeLyricsSpace) * centeringOffset
                                                                 }
                                                             }.artworkSwipe(
                                                                 enabled = artworkSwipeEnabled,
@@ -1984,15 +1969,7 @@ fun PlayerScreen(
                                     )
                                 }
 
-                                // Move part of the gap above the action bar to the title without changing the lyric budget.
-                                val gapAboveTitle = 12.dp * relaxedSpacing * lyricSpacing
-                                val artworkTitleGap =
-                                    if (showLyricsOffsetEditor || compactPortraitHeight) {
-                                        8.dp
-                                    } else {
-                                        24.dp + 8.dp * relaxedSpacing - 24.dp * lyricSpacing
-                                    }
-                                Spacer(modifier = Modifier.height(artworkTitleGap + gapAboveTitle))
+                                Spacer(modifier = Modifier.height(if (showLyricsOffsetEditor || compactPortraitHeight) 8.dp else 24.dp))
 
                                 Row(
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -2240,7 +2217,7 @@ fun PlayerScreen(
                                     exit = canvasControlsExit,
                                 ) {
                                     Column {
-                                        Spacer(modifier = Modifier.height(12.dp + 4.dp * relaxedSpacing - 8.dp * lyricSpacing))
+                                        Spacer(modifier = Modifier.height(12.dp))
                                         PlayerProgressSlider(
                                             viewModel = viewModel,
                                             duration = duration,
@@ -2265,7 +2242,7 @@ fun PlayerScreen(
                                 ) {
                                     Column {
                                         if (!isListenTogetherGuest) {
-                                            Spacer(modifier = Modifier.height(8.dp + 4.dp * relaxedSpacing - 4.dp * lyricSpacing))
+                                            Spacer(modifier = Modifier.height(8.dp))
 
                                             when (playerType) {
                                                 PlayerType.CLASSIC -> {
@@ -2389,14 +2366,12 @@ fun PlayerScreen(
                                     }
                                 }
 
-                                Spacer(Modifier.height(16.dp * relaxedSpacing * (1f - lyricSpacing)))
-
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (_, minimalUi) -> !minimalUi },
                                     enter = canvasControlsEnter,
                                     exit = canvasControlsExit,
                                 ) {
-                                    Spacer(modifier = Modifier.height(QueuePeekHeight + 32.dp - gapAboveTitle))
+                                    Spacer(modifier = Modifier.height(QueuePeekHeight + 32.dp))
                                 }
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, minimalUi) ->
