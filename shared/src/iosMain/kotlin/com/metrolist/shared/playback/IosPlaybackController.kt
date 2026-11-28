@@ -407,6 +407,7 @@ internal class IosPlaybackController(
                 repeatMode.value != RepeatMode.ONE &&
                 !(repeatMode.value == RepeatMode.ALL && Settings.shared.disableLoadMoreWhenRepeatAll)
     private var preResolveKey: String? = null
+    private var promotedSuggestion: Pair<Int, SongItem>? = null
     private var requestGeneration = 0L
 
     private data class ListeningSession(
@@ -792,6 +793,7 @@ internal class IosPlaybackController(
                                         suggestedTracks.value = suggestedTracks.value.filterNot { it.id == nextSong.id }
                                         editQueue { addToQueue(listOf(nextSong), false) }
                                         preparedQueueIndex = expectedIndex + 1
+                                        promotedSuggestion = preparedQueueIndex to nextSong
                                         preResolveKey = "$playbackInstanceId:$preparedQueueIndex:${nextSong.id}"
                                     }
                                     val wrapsQueue = preparedQueueIndex == 0 && expectedIndex == player.songQueue.value.lastIndex
@@ -814,6 +816,14 @@ internal class IosPlaybackController(
                     }
                 }
             }
+        }
+        scope.launch {
+            combine(
+                snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
+                repeatMode,
+            ) { _, mode -> mode != RepeatMode.OFF || (isFiniteQueue && !canAutoLoadMore) }
+                .distinctUntilChanged()
+                .collect { disallowed -> if (disallowed) revokePromotedSuggestion() }
         }
         scope.launch {
             repeatMode.collect { mode ->
@@ -1424,6 +1434,19 @@ internal class IosPlaybackController(
         player.cancelQueueTransition()
         player.pause()
         savePlaybackState()
+    }
+
+    private fun revokePromotedSuggestion() {
+        val (index, song) = promotedSuggestion ?: return
+        promotedSuggestion = null
+        if (guestLocked || player.currentMediaItemIndex.value >= index || player.songQueue.value
+                .getOrNull(index)
+                ?.id != song.id
+        ) {
+            return
+        }
+        editQueue { removeAt(setOf(index)) }
+        suggestedTracks.value = listOf(song) + suggestedTracks.value.filterNot { it.id == song.id }
     }
 
     override fun playQueueIndex(index: Int) {
