@@ -327,7 +327,7 @@ object WaylandScale {
             queryGnomeState()?.let { state ->
                 val monitors = parseGnomeMonitors(state)
                 val adjusted =
-                    if (nativeWaylandActive) {
+                    if (nativeWaylandActive || !isGnomeLogicalLayout(state)) {
                         monitors
                     } else {
                         val xwaylandScale =
@@ -599,9 +599,16 @@ object WaylandScale {
     internal fun detectScaleFromGnome(
         query: (String, List<String>) -> String? = { command, arguments -> runCommand(command, *arguments.toTypedArray()) },
     ): Float? {
-        val gnomeScale = queryGnomeState(query)?.let(::parseGnomeScale) ?: return null
-        return resolveGnomeXwaylandScale(gnomeScale, query)
+        val state = queryGnomeState(query) ?: return null
+        val gnomeScale = parseGnomeScale(state) ?: return null
+        return if (isGnomeLogicalLayout(state)) {
+            resolveGnomeXwaylandScale(gnomeScale, query)
+        } else {
+            gnomeScale
+        }
     }
+
+    private fun isGnomeLogicalLayout(output: String): Boolean = Regex("""'layout-mode':\s*<(?:uint32\s+)?1>""").containsMatchIn(output)
 
     internal fun resolveGnomeXwaylandScale(
         gnomeScale: Float,
@@ -613,7 +620,7 @@ object WaylandScale {
                 ?.toFloatOrNull()
         if (xwaylandFactor != null) {
             return if (xwaylandFactor > 0f) {
-                xwaylandFactor.coerceIn(0.1f, 10f)
+                xwaylandFactor.roundToInt().coerceIn(1, 10).toFloat()
             } else {
                 ceil(gnomeScale.toDouble()).toFloat()
             }
