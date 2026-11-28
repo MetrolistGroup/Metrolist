@@ -25,7 +25,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -331,9 +330,8 @@ object WaylandScale {
                     if (nativeWaylandActive) {
                         monitors
                     } else {
-                        val xftDpiScale = parseXftDpi(runCommand("xrdb", "-query"))
                         val xwaylandScale =
-                            monitors.maxOfOrNull { it.scale }?.let { resolveGnomeXwaylandScale(it, xftDpiScale) }
+                            monitors.maxOfOrNull { it.scale }?.let { resolveGnomeXwaylandScale(it) }
                         if (xwaylandScale != null) {
                             monitors.map { it.copy(scale = xwaylandScale) }
                         } else {
@@ -602,17 +600,28 @@ object WaylandScale {
         query: (String, List<String>) -> String? = { command, arguments -> runCommand(command, *arguments.toTypedArray()) },
     ): Float? {
         val gnomeScale = queryGnomeState(query)?.let(::parseGnomeScale) ?: return null
-        val xftDpiScale = parseXftDpi(query("xrdb", listOf("-query")))
-        return resolveGnomeXwaylandScale(gnomeScale, xftDpiScale)
+        return resolveGnomeXwaylandScale(gnomeScale, query)
     }
 
     internal fun resolveGnomeXwaylandScale(
         gnomeScale: Float,
-        xftDpiScale: Float?,
+        query: (String, List<String>) -> String? = { command, arguments -> runCommand(command, *arguments.toTypedArray()) },
     ): Float {
-        val ceilScale = ceil(gnomeScale.toDouble()).toFloat()
-        return if (ceilScale > gnomeScale && xftDpiScale != null && abs(xftDpiScale - ceilScale) < 0.01f) {
-            ceilScale
+        val xwaylandFactor =
+            query("gsettings", listOf("get", "org.gnome.mutter.wayland", "xwayland-scaling-factor"))
+                ?.trim()
+                ?.toFloatOrNull()
+        if (xwaylandFactor != null) {
+            return if (xwaylandFactor > 0f) {
+                xwaylandFactor.coerceIn(0.1f, 10f)
+            } else {
+                ceil(gnomeScale.toDouble()).toFloat()
+            }
+        }
+        val experimentalFeatures =
+            query("gsettings", listOf("get", "org.gnome.mutter", "experimental-features"))
+        return if (experimentalFeatures?.contains("xwayland-native-scaling") == true) {
+            ceil(gnomeScale.toDouble()).toFloat()
         } else {
             gnomeScale
         }
