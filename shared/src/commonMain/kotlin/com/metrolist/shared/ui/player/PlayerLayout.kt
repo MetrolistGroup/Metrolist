@@ -1929,7 +1929,7 @@ internal fun ActiveLyricsLine(
         }
     }
     val currentOnVisibleChange by rememberUpdatedState(onVisibleChange)
-    LaunchedEffect(isVisible) { currentOnVisibleChange(isVisible) }
+    LaunchedEffect(songId, isVisible) { currentOnVisibleChange(isVisible) }
 
     AnimatedVisibility(
         visible = isVisible,
