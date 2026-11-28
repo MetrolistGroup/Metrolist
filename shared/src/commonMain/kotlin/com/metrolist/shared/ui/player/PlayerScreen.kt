@@ -2409,7 +2409,12 @@ fun PlayerScreen(
                                             isVideoAvailable = uiState.isVideoAvailable,
                                             isListenTogetherGuest = isListenTogetherGuest,
                                             onCastClick =
-                                                if (playerActionsAtBottom && !isTv && !isListenTogetherGuest && platform.supportsCasting) {
+                                                if (playerActionsAtBottom &&
+                                                    !isTv &&
+                                                    !isListenTogetherGuest &&
+                                                    platform.supportsCasting &&
+                                                    Settings.shared.isPlayerCastButtonVisible
+                                                ) {
                                                     {
                                                         hapticManager.perform(HapticEvent.PRESS)
                                                         openCastDialog()

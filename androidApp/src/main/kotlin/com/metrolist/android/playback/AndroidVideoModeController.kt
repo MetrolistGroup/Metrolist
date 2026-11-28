@@ -252,7 +252,7 @@ internal class AndroidVideoModeController(
         if (!wantVideo && _isVideoModeResolving.value && !_isVideoModeActive.value) {
             clearVideoMode(resetViewerPreference = true)
         } else if (wantVideo && !_isVideoModeActive.value) {
-            requestVideoMode(wantVideo = true)
+            if (!_isVideoModeResolving.value) requestVideoMode(wantVideo = true)
         } else if (!wantVideo && _isVideoModeActive.value) {
             requestVideoMode(wantVideo = false)
         } else {
