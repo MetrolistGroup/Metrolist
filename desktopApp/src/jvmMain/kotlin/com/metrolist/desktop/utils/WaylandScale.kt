@@ -601,11 +601,9 @@ object WaylandScale {
     ): Float? {
         val state = queryGnomeState(query) ?: return null
         val gnomeScale = parseGnomeScale(state) ?: return null
-        return if (isGnomeLogicalLayout(state)) {
-            resolveGnomeXwaylandScale(gnomeScale, query)
-        } else {
-            gnomeScale
-        }
+        if (!isGnomeLogicalLayout(state)) return gnomeScale
+        val maxMonitorScale = parseGnomeMonitors(state).maxOfOrNull { it.scale } ?: gnomeScale
+        return resolveGnomeXwaylandScale(maxMonitorScale, query) ?: gnomeScale
     }
 
     private fun isGnomeLogicalLayout(output: String): Boolean = Regex("""'layout-mode':\s*<(?:uint32\s+)?1>""").containsMatchIn(output)
@@ -613,7 +611,7 @@ object WaylandScale {
     internal fun resolveGnomeXwaylandScale(
         gnomeScale: Float,
         query: (String, List<String>) -> String? = { command, arguments -> runCommand(command, *arguments.toTypedArray()) },
-    ): Float {
+    ): Float? {
         val xwaylandFactor =
             query("gsettings", listOf("get", "org.gnome.mutter.wayland", "xwayland-scaling-factor"))
                 ?.trim()
@@ -627,10 +625,11 @@ object WaylandScale {
         }
         val experimentalFeatures =
             query("gsettings", listOf("get", "org.gnome.mutter", "experimental-features"))
-        return if (experimentalFeatures?.contains("xwayland-native-scaling") == true) {
-            ceil(gnomeScale.toDouble()).toFloat()
+                ?: return null
+        return if (experimentalFeatures.contains("xwayland-native-scaling")) {
+            null
         } else {
-            gnomeScale
+            ceil(gnomeScale.toDouble()).toFloat()
         }
     }
 
