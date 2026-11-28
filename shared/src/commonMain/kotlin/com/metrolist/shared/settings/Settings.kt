@@ -253,6 +253,7 @@ import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.WrappedCardV141ResetKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
+import com.metrolist.shared.mcp.DEFAULT_MCP_SERVER_PORT
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.PlaylistPickerSort
@@ -799,6 +800,11 @@ class Settings(
     var deviceConnectPairedDevices by preference("")
     var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
     var deviceConnectServerPort by preference(DeviceConnectServerPortKey, 0)
+
+    var mcpServerEnabled by preference(false)
+    var mcpServerAllowNetwork by preference(false)
+    var mcpServerPort by preference(DEFAULT_MCP_SERVER_PORT)
+    var mcpServerToken by preference("")
 
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)
@@ -1494,6 +1500,7 @@ class Settings(
                 setOf(
                     "listenTogetherPairedRoomCode",
                     "deviceConnectPairedDevices",
+                    "mcpServerToken",
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
                     DiscordPendingAuthSessionKey,
@@ -1525,6 +1532,8 @@ class Settings(
                     IosCustomFontRevisionKey,
                     "deviceConnectEnabled",
                     DeviceConnectExperimentalEnabledKey,
+                    "mcpServerEnabled",
+                    "mcpServerAllowNetwork",
                     "deviceConnectDeviceId",
                     "deviceConnectLastUsedDeviceId",
                     "listenTogetherAutoJoinPairedRoom",

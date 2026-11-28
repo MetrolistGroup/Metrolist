@@ -62,6 +62,7 @@ enum class SettingsPageId {
     DISCORD,
     SCROBBLING,
     DEVICE_CONNECT,
+    MCP_SERVER,
     LISTEN_TOGETHER,
     EQUALIZER,
 }
