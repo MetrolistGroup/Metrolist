@@ -1235,6 +1235,10 @@
     <string name="lyrics_show_on_player">Active lyric line</string>
     <!-- Translators: Supporting text beneath the show on player option in the lyrics. -->
     <string name="lyrics_show_on_player_desc">Show the current lyric line in the player</string>
+    <!-- Translators: Switch label in the lyrics settings that places the active lyric line above the album art in the player. -->
+    <string name="lyrics_active_line_above_artwork">Lyrics above artwork</string>
+    <!-- Translators: Supporting text beneath the lyrics above artwork option in the lyrics settings. -->
+    <string name="lyrics_active_line_above_artwork_desc">Show the active lyric line above the album art instead of below it</string>
     <!-- Translators: Heading for general lyric-display options. -->
     <string name="lyrics_display">Display</string>
     <!-- Translators: Heading for lyric accessibility options. -->

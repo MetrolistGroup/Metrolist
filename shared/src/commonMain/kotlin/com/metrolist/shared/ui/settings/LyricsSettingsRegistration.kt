@@ -133,6 +133,13 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                 checked = settings.showLyricsOnPlayer,
             ) { settings.showLyricsOnPlayer = it }
             switch(
+                id = "activeLyricsAboveArtwork",
+                title = stringResource(Res.string.lyrics_active_line_above_artwork),
+                description = stringResource(Res.string.lyrics_active_line_above_artwork_desc),
+                checked = settings.activeLyricsAboveArtwork,
+                enabled = settings.showLyricsOnPlayer,
+            ) { settings.activeLyricsAboveArtwork = it }
+            switch(
                 id = "hideStatusBar",
                 title = stringResource(Res.string.lyrics_hide_status_bar_fullscreen),
                 description = stringResource(Res.string.lyrics_hide_status_bar_fullscreen_desc),

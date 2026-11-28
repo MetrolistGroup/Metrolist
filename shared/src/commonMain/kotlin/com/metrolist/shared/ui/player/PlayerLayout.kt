@@ -1860,6 +1860,7 @@ internal fun ActiveLyricsLine(
     isCasting: Boolean,
     isBuffering: Boolean = false,
     hasBackground: Boolean = false,
+    aboveArtwork: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     if (!showLyrics || !LyricsUtils.hasPlaybackTiming(lyrics)) return
@@ -1914,7 +1915,10 @@ internal fun ActiveLyricsLine(
         modifier = modifier,
     ) {
         Box(
-            modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
+            modifier =
+                Modifier
+                    .padding(top = if (aboveArtwork) 0.dp else 16.dp, bottom = if (aboveArtwork) 16.dp else 0.dp)
+                    .fillMaxWidth(),
             contentAlignment = Alignment.Center,
         ) {
             val style =

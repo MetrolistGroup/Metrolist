@@ -1760,6 +1760,35 @@ fun PlayerScreen(
                                                         Arrangement.Center
                                                     },
                                             ) {
+                                                // Only the artwork card has an above; canvas and fullscreen artwork fill this area.
+                                                val activeLyricsAboveArtwork =
+                                                    Settings.shared.activeLyricsAboveArtwork &&
+                                                        !usesCanvasThumbnail &&
+                                                        !usesFullscreenThumbnail
+                                                val activeLyricsLine = @Composable {
+                                                    ActiveLyricsLine(
+                                                        viewModel = viewModel,
+                                                        lyrics = uiState.lyrics,
+                                                        songId = currentSong?.id,
+                                                        timingOffsetMs = uiState.lyricsOffsetMs,
+                                                        isPlaying = isPlaying,
+                                                        showLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi,
+                                                        textColor =
+                                                            if (usesFullscreenThumbnail || canvasMinimalUi) {
+                                                                Color.White
+                                                            } else {
+                                                                textBackgroundColor
+                                                            },
+                                                        isCasting = castState.isConnected,
+                                                        isBuffering = castState.isBuffering,
+                                                        hasBackground = usesFullscreenThumbnail || canvasMinimalUi,
+                                                        aboveArtwork = activeLyricsAboveArtwork,
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                    )
+                                                }
+
+                                                if (activeLyricsAboveArtwork) activeLyricsLine()
+
                                                 Box(
                                                     contentAlignment = Alignment.Center,
                                                     modifier =
@@ -1853,24 +1882,7 @@ fun PlayerScreen(
                                                     )
                                                 }
 
-                                                ActiveLyricsLine(
-                                                    viewModel = viewModel,
-                                                    lyrics = uiState.lyrics,
-                                                    songId = currentSong?.id,
-                                                    timingOffsetMs = uiState.lyricsOffsetMs,
-                                                    isPlaying = isPlaying,
-                                                    showLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi,
-                                                    textColor =
-                                                        if (usesFullscreenThumbnail || canvasMinimalUi) {
-                                                            Color.White
-                                                        } else {
-                                                            textBackgroundColor
-                                                        },
-                                                    isCasting = castState.isConnected,
-                                                    isBuffering = castState.isBuffering,
-                                                    hasBackground = usesFullscreenThumbnail || canvasMinimalUi,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                )
+                                                if (!activeLyricsAboveArtwork) activeLyricsLine()
                                             }
                                         }
                                     }
