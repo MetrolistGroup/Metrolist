@@ -33,6 +33,7 @@ internal val secureSettingsKeys =
         "listenTogetherCustomServers",
         "listenTogetherServerMetadata",
         "deviceConnectPairedDevices",
+        "mcpServerToken",
         "listenTogetherPairedRoomCode",
         "spotifySession",
     )

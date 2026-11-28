@@ -69,6 +69,7 @@ import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.discord.setDiscordSettingsVisible
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.listentogether.ListenTogetherManager
+import com.metrolist.shared.mcp.mcpServerSupported
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.scrobble.ScrobbleProvider
 import com.metrolist.shared.scrobble.ScrobbleSessions
@@ -714,6 +715,7 @@ private fun buildIntegrationsRegistry(
     }
 
     host.deviceConnect?.let { builder.deviceConnectPage(it) }
+    if (mcpServerSupported) builder.mcpServerPage(host.onCopyText)
     if (host.listenTogetherManager != null || host.onOpenListenTogether != null) {
         builder.customPage(
             SettingsPageId.LISTEN_TOGETHER,
@@ -765,6 +767,7 @@ private fun buildIntegrationsRegistry(
             SettingsPageId.LAST_FM,
             SettingsPageId.LISTEN_BRAINZ,
             SettingsPageId.DEVICE_CONNECT.takeIf { host.deviceConnect != null },
+            SettingsPageId.MCP_SERVER.takeIf { mcpServerSupported },
             SettingsPageId.LISTEN_TOGETHER.takeIf { host.listenTogetherManager != null || host.onOpenListenTogether != null },
             SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsSettings != null },
         ).toTypedArray(),
