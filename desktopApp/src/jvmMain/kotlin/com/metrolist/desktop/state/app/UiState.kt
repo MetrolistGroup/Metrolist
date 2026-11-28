@@ -16,6 +16,7 @@ import com.metrolist.desktop.utils.resolveDesktopSeedColor
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
+import java.io.File
 
 object UiState {
     internal var artworkSeedColor by mutableStateOf<Color?>(null)
@@ -47,6 +48,7 @@ object UiState {
     var selectedSettingsPage by mutableStateOf<SettingsPageId?>(null)
     var openDevtoolsSettingsRequested by mutableStateOf(false)
     var openPlaylistImportRequested by mutableStateOf(false)
+    var pendingPlaylistImportFile by mutableStateOf<File?>(null)
     var showSignIn by mutableStateOf(false)
     var showSwitchChannel by mutableStateOf(false)
     var isCheckingForUpdates by mutableStateOf(false)
