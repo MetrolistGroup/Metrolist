@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -1965,7 +1966,8 @@ internal fun ActiveLyricsLine(
                     modifier =
                         Modifier
                             .sizeIn(minHeight = reservedLineHeight)
-                            .then(if (fillHeight) Modifier.onSizeChanged { onActiveHeightChanged(it.height) } else Modifier),
+                            .then(if (fillHeight) Modifier.onSizeChanged { onActiveHeightChanged(it.height) } else Modifier)
+                            .wrapContentHeight(Alignment.CenterVertically),
                 ) { (line, displayedLineEndTime) ->
                     if (line != null) {
                         val isActive by remember(line, displayedLineEndTime, lyricsPositionState) {
