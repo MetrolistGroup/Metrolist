@@ -101,20 +101,20 @@ actual fun PlayerConnectedButtonGroup(
                     text = sleepTimerDisplay,
                 )
             },
-            onLyricsClick?.let {
-                PlayerControlAction(
-                    icon = MetrolistIcons.Default.Lyrics,
-                    contentDescription = stringResource(Res.string.lyrics),
-                    onClick = it,
-                    checked = isLyricsActive,
-                )
-            },
             onShuffleClick?.let {
                 PlayerControlAction(
                     icon = MetrolistIcons.Rounded.Shuffle,
                     contentDescription = stringResource(Res.string.shuffle),
                     onClick = it,
                     checked = isShuffled,
+                )
+            },
+            onLyricsClick?.let {
+                PlayerControlAction(
+                    icon = MetrolistIcons.Default.Lyrics,
+                    contentDescription = stringResource(Res.string.lyrics),
+                    onClick = it,
+                    checked = isLyricsActive,
                 )
             },
             onRepeatClick?.let {

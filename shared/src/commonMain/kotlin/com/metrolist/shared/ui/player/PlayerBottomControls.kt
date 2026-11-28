@@ -118,6 +118,8 @@ internal fun PlayerBottomControls(
     isVideoActive: Boolean = false,
     onCollapse: (() -> Unit)? = null,
     showSleepTimerButton: Boolean = true,
+    // Drops the space kept for a drag handle that only TV draws.
+    compactHandleSpace: Boolean = false,
     modifier: Modifier = Modifier,
     isListenTogetherGuest: Boolean = false,
     controlHeight: Dp = QueuePeekHeight,
@@ -162,7 +164,7 @@ internal fun PlayerBottomControls(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             } else {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(if (compactHandleSpace) 8.dp else 16.dp))
             }
         }
         Row(
@@ -172,7 +174,7 @@ internal fun PlayerBottomControls(
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = if (onCollapse != null) Arrangement.spacedBy(8.dp) else Arrangement.SpaceBetween,
         ) {
             if (onCollapse != null) {
                 FilledTonalIconButton(
