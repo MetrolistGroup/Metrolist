@@ -103,7 +103,14 @@ open class DesktopLyricsState internal constructor(
         snapshotFlow { Settings.shared.lyricsNeverTranslateLanguages }
             .drop(1)
             .onEach {
-                if (!manualAiTranslationEnabled) refreshLyricsTranslation(force = false)
+                val songId = currentTrack()?.id ?: return@onEach
+                while (currentTrack()?.id == songId) {
+                    val pendingLookup = lyricsFetchJob?.takeIf { !it.isCompleted } ?: break
+                    pendingLookup.join()
+                }
+                if (currentTrack()?.id == songId && !manualAiTranslationEnabled) {
+                    refreshLyricsTranslation(force = false)
+                }
             }.launchIn(scope)
     }
 

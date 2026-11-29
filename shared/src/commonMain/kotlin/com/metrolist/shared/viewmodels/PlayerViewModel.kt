@@ -578,7 +578,15 @@ class PlayerViewModel(
         snapshotFlow { Settings.shared.lyricsNeverTranslateLanguages }
             .drop(1)
             .onEach {
-                if (!_uiState.value.manualAiTranslationEnabled) refreshLyricsTranslation(force = false)
+                val songId = _uiState.value.currentSong?.id ?: return@onEach
+                while (_uiState.value.currentSong?.id == songId) {
+                    val pendingLookup = lyricsFetchJob?.takeIf { !it.isCompleted } ?: break
+                    pendingLookup.join()
+                }
+                val state = _uiState.value
+                if (state.currentSong?.id == songId && !state.manualAiTranslationEnabled) {
+                    refreshLyricsTranslation(force = false)
+                }
             }.launchIn(viewModelScope)
 
         combine(
