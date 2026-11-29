@@ -44,6 +44,7 @@ internal object TaskbarProgressManager {
     private var lastRefreshSeq = 0L
     private var windowsHwnd = 0L
     private var initialized = false
+    private val supportsPausedState = OsUtil.isWindows || OsUtil.isMac
 
     fun initialize(window: Window?) {
         if (observerJob != null) return
@@ -91,13 +92,7 @@ internal object TaskbarProgressManager {
                         }
                     }.collect { (update, refreshSeq) ->
                         val forced = refreshSeq != lastRefreshSeq
-                        if (
-                            !forced &&
-                            (
-                                update == lastApplied ||
-                                    (!OsUtil.isLinux && lastApplied == null && update.state == State.NO_PROGRESS)
-                            )
-                        ) {
+                        if (!forced && update == lastApplied) {
                             return@collect
                         }
                         val stateChanged = forced || lastApplied?.state != update.state
@@ -175,7 +170,7 @@ internal object TaskbarProgressManager {
         runCatching {
             when (update.state) {
                 State.NORMAL -> {
-                    (!OsUtil.isWindows || !stateChanged || TaskbarProgress.setStateForHwnd(hwnd, update.state)) &&
+                    (!stateChanged || !supportsPausedState || TaskbarProgress.setStateForHwnd(hwnd, update.state)) &&
                         TaskbarProgress.setProgressForHwnd(hwnd, update.percent / 100.0)
                 }
 
