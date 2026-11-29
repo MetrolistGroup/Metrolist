@@ -227,8 +227,7 @@ class PlayHistoryRepository(
                     queryLong(
                         "SELECT COALESCE(SUM(CASE WHEN e.playTimeKnown = 1 THEN e.playTime ELSE 0 END), 0) FROM event e WHERE 1 = 1 ${filter.sql}",
                         filter.args.toTypedArray(),
-                    )
-                        ?: 0L,
+                    ),
             )
         }
 
@@ -340,7 +339,10 @@ class PlayHistoryRepository(
 
     private suspend fun queryInt(sql: String): Int = query(sql, emptyArray<Any?>()) { c -> if (c.step()) c.getInt(0) else 0 }
 
-    private suspend fun queryLong(sql: String): Long = query(sql, emptyArray<Any?>()) { c -> if (c.step()) c.getLong(0) else 0L }
+    private suspend fun queryLong(
+        sql: String,
+        args: Array<out Any?>,
+    ): Long = query(sql, args) { c -> if (c.step()) c.getLong(0) else 0L }
 
     private fun parseRemoteDate(
         playedText: String,
