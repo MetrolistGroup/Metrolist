@@ -66,7 +66,7 @@ class PlaylistWidgetReceiver :
                 playlistWidgetManager.updateObservation()
                 widgetManager.refreshProgressDemand()
             },
-            updateIdle = playlistWidgetManager::updateIdleWidgets,
+            updateIdle = { playlistWidgetManager.updateIdleWidgets() },
         )
 
     companion object {

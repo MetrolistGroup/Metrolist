@@ -52,7 +52,7 @@ class MusicWidgetReceiver :
     private fun requestWidgetRefresh(
         context: Context,
         appWidgetIds: IntArray,
-    ) = refreshPlayerWidgets(context, "music", widgetManager::refreshProgressDemand) {
+    ) = refreshPlayerWidgets(context, "music", { widgetManager.refreshProgressDemand() }) {
         widgetManager.updateIdleMusicWidgets(appWidgetIds)
     }
 
