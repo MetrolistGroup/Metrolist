@@ -39,6 +39,14 @@ object AuthState {
         get() = AuthManager().isLoggedIn
     var profilePicUrl by mutableStateOf<String?>(null)
 
+    init {
+        scope.launch {
+            GlobalYouTube.innerTube.sessionFlow.collect { session ->
+                if (session.delegatedSessionId != null && isSignedIn) PlayerState.refreshHistory()
+            }
+        }
+    }
+
     fun updateAuth(
         cookie: String,
         visitorData: String,
@@ -124,9 +132,8 @@ object AuthState {
                         Settings.shared.accountChannelHandle = info.channelHandle.orEmpty()
                         Settings.shared.accountThumbnail = info.thumbnailUrl ?: ""
                     }
-                    // History and library loaded before the brand page was installed were cancelled or used the unscoped session.
+                    // The library may have loaded before this account refresh installed the brand page.
                     if (generation == accountInfoGeneration && isSignedIn && AuthManager().resolveDelegatedSession()) {
-                        PlayerState.refreshHistory()
                         LibraryContentState.fetchLibraryData(force = true)
                     }
                 } catch (error: CancellationException) {

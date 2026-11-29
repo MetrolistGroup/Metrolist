@@ -3,7 +3,9 @@ package com.metrolist.shared.settings
 import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.auth.invalidateYouTubeSession
+import com.metrolist.shared.auth.isDelegatedSessionLookupPending
 import com.metrolist.shared.auth.isDelegationInstallationOf
+import com.metrolist.shared.auth.resolveDelegatedSessionSafely
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.state.GlobalInnerTube
@@ -510,11 +512,14 @@ class LinuxCredentialRecoveryTest {
                 AuthManager().restorePersistedSession()
                 assertNull(GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
 
-                AuthManager().resolveDelegatedSession { emptyList() }
+                assertFalse(resolveDelegatedSessionSafely { emptyList() })
                 assertNull(GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
+                assertTrue(isDelegatedSessionLookupPending())
+                assertFalse(resolveDelegatedSessionSafely { listOf(personal) })
+                assertTrue(isDelegatedSessionLookupPending())
 
                 val unresolved = GlobalInnerTube.instance.sessionSnapshot()
-                AuthManager().resolveDelegatedSession {
+                resolveDelegatedSessionSafely {
                     GlobalInnerTube.instance.visitorData = "bootstrapped-visitor"
                     listOf(personal, brand)
                 }
@@ -524,6 +529,7 @@ class LinuxCredentialRecoveryTest {
                 assertEquals("brand-page", session.delegatedSessionId)
                 assertEquals("SAPISID=stored", session.cookie)
                 assertEquals("1", session.authUser)
+                assertFalse(isDelegatedSessionLookupPending())
 
                 AuthManager().restorePersistedSession()
                 assertEquals("brand-page", GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
@@ -531,9 +537,10 @@ class LinuxCredentialRecoveryTest {
                 Settings.shared.dataSyncId = "personal-user"
                 AuthManager().restorePersistedSession()
                 assertNull(GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
-                AuthManager().resolveDelegatedSession { listOf(personal, brand) }
+                resolveDelegatedSessionSafely { listOf(personal, brand) }
                 AuthManager().restorePersistedSession()
                 assertNull(GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
+                assertFalse(isDelegatedSessionLookupPending())
 
                 invalidateYouTubeSession(GlobalInnerTube.instance)
                 assertEquals("", Settings.shared.delegatedSessionId)

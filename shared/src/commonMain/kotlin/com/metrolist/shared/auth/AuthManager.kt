@@ -53,21 +53,9 @@ private val delegatedSessionMutex = Mutex()
 // Readers take this with the resolver's write so one account's page id is never paired with another account's dataSyncId.
 private val delegatedSessionLock = ReentrantLock()
 private var lastDelegatedSessionAttempt: Pair<String, TimeMark>? = null
-private var settledDelegatedSessionLookup: DelegatedLookupKey? = null
-
-// The whole credential set, so a lookup for an earlier cookie or account index never releases a new sign-in.
-private data class DelegatedLookupKey(
-    val dataSyncId: String,
-    val authUser: String,
-    val cookie: String,
-)
-
-private fun currentDelegatedLookupKey() =
-    DelegatedLookupKey(Settings.shared.dataSyncId, Settings.shared.innerTubeAuthUser, Settings.shared.innerTubeCookie)
 
 internal fun resetDelegatedSessionLookup() {
     delegatedSessionLock.withLock {
-        settledDelegatedSessionLookup = null
         lastDelegatedSessionAttempt = null
     }
 }
@@ -123,32 +111,27 @@ private fun launchDelegatedSessionResolution(waitIfRunning: Boolean) {
 }
 
 // The lookup is optional, so a failed request or secure-settings write must not fail login, startup or an account refresh.
-private suspend fun resolveDelegatedSessionSafely(): Boolean {
-    val lookupKey = currentDelegatedLookupKey()
-    var listedAccounts = false
-    val installed =
-        try {
-            AuthManager().resolveDelegatedSession { fetchDelegatedSessionAccounts().also { listedAccounts = it.isNotEmpty() } }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (error: Exception) {
-            YtLogger.e("YouTubeAuth", "Delegated session lookup failed type=${error::class.simpleName}")
-            return false
-        }
-    // Failed account-list requests come back empty, so only a non-empty list proves the account has no brand page to wait for.
-    if (listedAccounts) delegatedSessionLock.withLock { settledDelegatedSessionLookup = lookupKey }
-    return installed
-}
+internal suspend fun resolveDelegatedSessionSafely(
+    fetchAccounts: suspend () -> List<AccountsListResponse.Account> = ::fetchDelegatedSessionAccounts,
+): Boolean =
+    try {
+        AuthManager().resolveDelegatedSession(fetchAccounts)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (error: Exception) {
+        YtLogger.e("YouTubeAuth", "Delegated session lookup failed type=${error::class.simpleName}")
+        false
+    }
 
 /**
- * True until the signed-in account's brand page is known or a successful account list has been read for it, so plays
+ * True until the signed-in account's personal or brand-page decision has been saved, so plays
  * are not reported to the personal account while a brand page may still be found.
  */
 internal fun isDelegatedSessionLookupPending(): Boolean {
     val dataSyncId = Settings.shared.dataSyncId
     if (dataSyncId.isBlank() || !hasSupportedYouTubeAuthCookie(Settings.shared.innerTubeCookie)) return false
     return delegatedSessionLock.withLock {
-        Settings.shared.delegatedSessionDataSyncId != dataSyncId && settledDelegatedSessionLookup != currentDelegatedLookupKey()
+        Settings.shared.delegatedSessionDataSyncId != dataSyncId
     }
 }
 
