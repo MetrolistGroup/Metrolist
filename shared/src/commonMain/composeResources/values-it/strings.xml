@@ -2801,4 +2801,11 @@
     <string name="car_lights_send_now_description">Invia i colori del tema alle luci</string>
     <string name="lyrics_always_show_background_lines">Mostra sempre le voci di sottofondo</string>
     <string name="lyrics_always_show_background_lines_description">Mantieni le voci di sottofondo visibili quando la linea principale non è attiva</string>
+    <string name="lyrics_active_line_above_artwork">Testo sopra la copertina</string>
+    <string name="lyrics_active_line_above_artwork_desc">Mostra il verso attuale sopra la copertina dell'album anziché sotto</string>
+    <string name="android_auto_song_playback_mode">Riproduzioni brani dalla ricerca</string>
+    <string name="android_auto_song_playback_mode_desc">Scegli cosa riprodurre quando tocchi un brano nei risultati di ricerca</string>
+    <string name="android_auto_play_queue">Coda risultati di ricerca</string>
+    <string name="android_auto_play_single_song">Solo brano selezionato</string>
+    <string name="android_auto_play_radio">Radio del brano selezionato</string>
 </resources>
