@@ -103,6 +103,7 @@ private const val RELATED_SONGS_LIMIT = 20
 private const val SUGGESTION_PREPARE_LEAD_MS = 10_000L
 
 private class PromotedSuggestion(
+    val playbackInstanceId: Long,
     val queueIdentity: Any?,
     val entryKey: Long,
     val song: SongItem,
@@ -803,7 +804,7 @@ internal class IosPlaybackController(
                                         val promotedQueue = player.queueSnapshot()
                                         promotedSuggestion =
                                             promotedQueue.displayedEntryKeys?.getOrNull(preparedQueueIndex)?.let { key ->
-                                                PromotedSuggestion(promotedQueue.undoIdentity, key, nextSong)
+                                                PromotedSuggestion(playbackInstanceId, promotedQueue.undoIdentity, key, nextSong)
                                             }
                                         preResolveKey = "$playbackInstanceId:$preparedQueueIndex:${nextSong.id}"
                                     }
@@ -842,6 +843,24 @@ internal class IosPlaybackController(
                         preResolveKey = null
                     }
                 }
+        }
+        scope.launch {
+            combine(player.playbackInstance, player.currentPosition, player.duration) { instance, position, duration ->
+                Triple(instance?.first, position, duration)
+            }.collect { (instance, position, duration) ->
+                val promoted = promotedSuggestion ?: return@collect
+                val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
+                // A backward seek moves the promoting song out of the fade window; the extra lead keeps
+                // small duration updates from demoting it. Pre-resolution promotes it again when it returns.
+                if (instance == promoted.playbackInstanceId && duration > 0L &&
+                    duration - position > leadMs + SUGGESTION_PREPARE_LEAD_MS &&
+                    pendingPlayback.value == null && !player.isCrossfadeReportingActive.value
+                ) {
+                    revokePromotedSuggestion()
+                    preResolveJob?.cancel()
+                    preResolveKey = null
+                }
+            }
         }
         scope.launch {
             combine(player.currentMediaItemIndex, pendingPlayback) { _, pending -> pending?.queueSnapshot ?: player.queueSnapshot() }
