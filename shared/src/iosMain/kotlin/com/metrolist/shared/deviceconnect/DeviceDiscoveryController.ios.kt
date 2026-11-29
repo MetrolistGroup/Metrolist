@@ -62,7 +62,7 @@ actual class DeviceDiscoveryController actual constructor(
     private val devices = mutableMapOf<String, DiscoveredDevice>()
     private val resolvers = mutableMapOf<String, Resolver>()
 
-    // Registration stays off until iOS Device Connect crypto exists; onError here would mark discovery failed.
+    // Bonjour service registration is not implemented yet; onError here would mark discovery failed.
     actual fun registerService(
         deviceId: String,
         deviceName: String,
