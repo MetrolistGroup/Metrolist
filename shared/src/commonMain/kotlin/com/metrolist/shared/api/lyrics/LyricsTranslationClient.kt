@@ -123,6 +123,26 @@ class LyricsTranslationClient(
             "${it.take(8)}-${it.substring(8, 12)}-${it.substring(12, 16)}-${it.substring(16, 20)}-${it.drop(20)}"
         }
 
+    private val openCodeSessionId =
+        "metrolist-" + Random.nextBytes(16).joinToString("") { it.toUByte().toString(16).padStart(2, '0') }
+
+    private fun isOpenCodeGoRequest(
+        provider: String,
+        url: String,
+    ): Boolean =
+        provider.equals("OpenCodeGo", ignoreCase = true) ||
+            url.contains("opencode.ai/zen/go", ignoreCase = true) ||
+            url.contains("opencode.ai/inference/go", ignoreCase = true)
+
+    private fun HttpRequestBuilder.applyOpenCodeGoHeaders(
+        provider: String,
+        url: String,
+    ) {
+        if (!isOpenCodeGoRequest(provider, url)) return
+        header("x-opencode-session", openCodeSessionId)
+        header("User-Agent", "Metrolist")
+    }
+
     suspend fun translateLyricsLines(
         lines: List<String>,
         provider: String,
@@ -335,6 +355,7 @@ class LyricsTranslationClient(
         return when (AiProviderPresets.protocolFor(provider, baseUrl, model)) {
             AiProtocol.ANTHROPIC -> {
                 requestAnthropicCompatible(
+                    provider,
                     apiKey,
                     AiProviderPresets.requestUrl(provider, baseUrl, model),
                     model,
@@ -549,8 +570,9 @@ class LyricsTranslationClient(
                 ?.takeIf { it.keyless }
                 ?.endpoint
                 ?: "https://openrouter.ai/api/v1/chat/completions"
+        val url = baseUrl.ifBlank { fallbackUrl }
         return requestWithStructuredFallback(
-            url = baseUrl.ifBlank { fallbackUrl },
+            url = url,
             bodies =
                 listOf(
                     body(openAiResponseFormat(schemaName, schema)),
@@ -563,11 +585,13 @@ class LyricsTranslationClient(
                 if (apiKey.isNotBlank()) header("Authorization", "Bearer ${apiKey.trim()}")
                 header("HTTP-Referer", "https://github.com/MetrolistGroup/Metrolist")
                 header("X-Title", "Metrolist")
+                applyOpenCodeGoHeaders(provider, url)
             },
         )
     }
 
     private suspend fun requestAnthropicCompatible(
+        provider: String,
         apiKey: String,
         baseUrl: String,
         model: String,
@@ -589,12 +613,14 @@ class LyricsTranslationClient(
                 maxTokens = maxTokens,
                 temperature = temperature,
             )
+        val url = baseUrl.ifBlank { "https://api.anthropic.com/v1/messages" }
         val response =
-            httpClient.post(baseUrl.ifBlank { "https://api.anthropic.com/v1/messages" }) {
+            httpClient.post(url) {
                 contentType(ContentType.Application.Json)
                 aiTimeout()
                 header("x-api-key", apiKey.trim())
                 header("anthropic-version", "2023-06-01")
+                applyOpenCodeGoHeaders(provider, url)
                 setBody(body.toString())
             }
         val text = response.bodyAsText()
