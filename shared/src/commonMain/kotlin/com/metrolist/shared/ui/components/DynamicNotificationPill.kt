@@ -53,6 +53,7 @@ fun DynamicNotificationPill(
         ) {
             Text(
                 text = snackbarData.visuals.message,
+                modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.labelLarge,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
