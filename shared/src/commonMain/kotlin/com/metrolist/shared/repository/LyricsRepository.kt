@@ -13,6 +13,7 @@ import com.metrolist.shared.api.lyrics.YouTubeLyricsApi
 import com.metrolist.shared.api.lyrics.YouTubeLyricsProvider
 import com.metrolist.shared.api.lyrics.YouTubeSubtitleLyricsProvider
 import com.metrolist.shared.api.lyrics.YouTubeTranscriptCue
+import com.metrolist.shared.api.lyrics.lyricsLanguageIsExcluded
 import com.metrolist.shared.api.lyrics.lyricsTimingKind
 import com.metrolist.shared.api.lyrics.lyricsTranslationFailure
 import com.metrolist.shared.api.lyrics.lyricsTranslationLanguageMatches
@@ -894,24 +895,30 @@ class LyricsRepository(
         entries: List<LyricsEntry>,
         forceAiTranslation: Boolean = false,
         allowRemoteTranslation: Boolean = true,
-        onDictionaryPreparation: suspend () -> Unit = {},
+        onDictionaryPreparation: suspend (List<LyricsEntry>) -> Unit = {},
         onTranslationProgress: suspend (LyricsTranslationProgress) -> Unit = {},
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit = {},
     ): List<LyricsEntry> {
         if (entries.isEmpty()) return entries
+        val excludedLanguages = Settings.shared.lyricsNeverTranslateLanguages
+        val skipAutomaticTranslation =
+            !forceAiTranslation && excludedLanguages.isNotEmpty() &&
+                lyricsLanguageIsExcluded(
+                    entries.flatMap { entry -> listOf(translationSourceLine(entry), backgroundTranslationSourceLine(entry)) },
+                    excludedLanguages,
+                )
         val targetLanguage = lyricsTranslationTargetLanguage()
         val translationStyle = Settings.shared.lyricsAiTranslationMode
         val preserveUserTranslations =
-            entries.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() } &&
+            !skipAutomaticTranslation &&
+                entries.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() } &&
                 getUserLyrics(videoId) != null
         var enriched =
             entries.map { entry ->
-                if (preserveUserTranslations ||
-                    (
-                        entry.translationMode == translationStyle &&
-                            lyricsTranslationLanguageMatches(entry.translationLanguage.orEmpty(), targetLanguage)
-                    )
-                ) {
+                val matchesTranslationSettings =
+                    entry.translationMode == translationStyle &&
+                        lyricsTranslationLanguageMatches(entry.translationLanguage.orEmpty(), targetLanguage)
+                if (!skipAutomaticTranslation && (preserveUserTranslations || matchesTranslationSettings)) {
                     entry
                 } else {
                     entry.copy(translatedText = null, backgroundTranslatedText = null)
@@ -939,7 +946,7 @@ class LyricsRepository(
                     pieces.getOrNull(0)?.takeIf { pieces.getOrNull(1)?.toBooleanStrictOrNull() ?: false }
                 }.toSet()
         val prepareDictionary: suspend () -> Boolean = {
-            onDictionaryPreparation()
+            onDictionaryPreparation(enriched)
             prepareDictionaries(dictionaryDetectionText, enabledLanguages)
         }
         val romanizationEnabled = Settings.shared.isLyricsRomanizationActive
@@ -962,7 +969,7 @@ class LyricsRepository(
         val sourceHash = translationLines.joinToString("\n").hashCode().toString()
         val skipLanguageDetection = forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Automatic"
         val remoteTranslationAllowed = allowRemoteTranslation && (isOnline() || isLoopbackAiEndpoint())
-        val aiTranslationEnabled = Settings.shared.lyricsAiTranslationEnabled
+        val aiTranslationEnabled = !skipAutomaticTranslation && Settings.shared.lyricsAiTranslationEnabled
         val aiTranslationAvailable = aiTranslationEnabled && (hasAiTranslationCredentials() || forceAiTranslation)
         if (aiTranslationAvailable && remoteTranslationAllowed && targetLanguage.isNotBlank() &&
             (forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Manual")
@@ -971,7 +978,7 @@ class LyricsRepository(
         }
         val configKey = buildTranslationConfigKey() + if (translationStyle != "Romanized") "|glyphmind-v1|$skipLanguageDetection" else ""
 
-        if (Settings.shared.lyricsAiTranslationEnabled && targetLanguage.isNotBlank()) {
+        if (aiTranslationEnabled && targetLanguage.isNotBlank()) {
             val activationMode = Settings.shared.lyricsAiActivationMode
             val cachedTranslation =
                 loadCachedTranslation(

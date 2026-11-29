@@ -142,6 +142,7 @@ import com.metrolist.shared.constants.LoudnessLevelKey
 import com.metrolist.shared.constants.LyricsActiveByRealTimingKey
 import com.metrolist.shared.constants.LyricsAlwaysShowBackgroundLinesKey
 import com.metrolist.shared.constants.LyricsNeutralColorKey
+import com.metrolist.shared.constants.LyricsNeverTranslateLanguagesKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.metrolist.shared.constants.LyricsPlusLighterKey
@@ -581,6 +582,12 @@ class Settings(
     var lyricsAiModel by preference(AiProviderPresets.DEFAULT_LYRICS_AI_MODEL)
 
     var lyricsAiTargetLanguage by preference("device")
+    private var lyricsNeverTranslateLanguagesCsv by preference(LyricsNeverTranslateLanguagesKey, "")
+    var lyricsNeverTranslateLanguages: Set<String>
+        get() = lyricsNeverTranslateLanguagesCsv.split(',').filter(String::isNotBlank).toSet()
+        set(value) {
+            lyricsNeverTranslateLanguagesCsv = value.sorted().joinToString(",")
+        }
     var lyricsAiTranslationMode by preference("Literal")
     var lyricsAiActivationMode by preference("Automatic")
     var lyricsAiSystemPrompt by preference("")

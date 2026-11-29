@@ -8,6 +8,7 @@ package com.metrolist.desktop.state.playback
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.shared.api.isLiveLyricsVideo
@@ -36,6 +37,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,9 +94,18 @@ open class DesktopLyricsState internal constructor(
     private var lyricsRequestId = 0L
     private var lyricsRequestKey: List<Any?>? = null
     private var lyricsRequestCacheOnly = false
+    private var retimedLyricsSource: List<LyricsEntry> = emptyList()
     private var lyricsMissExpiresAt: Long? = null
 
     private val defaultLyricsOrder = LyricsProvider.userConfigurable
+
+    init {
+        snapshotFlow { Settings.shared.lyricsNeverTranslateLanguages }
+            .drop(1)
+            .onEach {
+                if (!manualAiTranslationEnabled) refreshLyricsTranslation(force = false)
+            }.launchIn(scope)
+    }
 
     val lyricsProviderOrder: List<LyricsProvider>
         get() =
@@ -138,6 +151,7 @@ open class DesktopLyricsState internal constructor(
         lyricsFetchJob?.cancel()
         providerSearch?.cancel()
         lyricsRetimingJob?.cancel()
+        retimedLyricsSource = emptyList()
         currentLyrics = null
         currentLyricsAgents = emptyMap()
         currentLyricsSongwriters = emptyList()
@@ -305,9 +319,9 @@ open class DesktopLyricsState internal constructor(
                                 parsed,
                                 requestId,
                                 allowRemoteTranslation = false,
-                                onDictionaryPreparation = {
+                                onDictionaryPreparation = { entries ->
                                     withContext(publicationContext) {
-                                        if (!published && currentLyricsEntries.isEmpty()) publishEntries(parsed)
+                                        if (!published && currentLyricsEntries.isEmpty()) publishEntries(entries)
                                     }
                                 },
                             )
@@ -411,6 +425,7 @@ open class DesktopLyricsState internal constructor(
                             val enrichedRetimed =
                                 enrichLyrics(song.id, retimedDoc.lines, requestId)
                             if (!isCurrentLyricsTiming(song, requestId, timingGeneration, videoMode = true)) return@launch
+                            retimedLyricsSource = retimedDoc.lines
                             currentLyricsEntries = enrichedRetimed
                             currentLyricsAgents = retimedDoc.agents
                             currentLyricsSongwriters = retimedDoc.song.songwriters
@@ -574,17 +589,24 @@ open class DesktopLyricsState internal constructor(
             }
     }
 
-    fun setManualLyricsTranslation(enabled: Boolean) {
+    fun setManualLyricsTranslation(enabled: Boolean) = refreshLyricsTranslation(force = enabled, manualAction = true)
+
+    private fun refreshLyricsTranslation(
+        force: Boolean,
+        manualAction: Boolean = false,
+    ) {
         val songId = currentTrack()?.id ?: return
         if (currentLyricsSongId != songId || currentLyricsEntries.isEmpty()) return
-        val entries = currentLyricsEntries
+        val entries = retimedLyricsSource.takeIf { mvLyricsRetimed && it.isNotEmpty() } ?: currentLyricsEntries
+        val rawEntries = currentLyrics.takeUnless { mvLyricsRetimed }
         val requestId = ++lyricsRequestId
         val previousFetchJob = lyricsFetchJob
         val previousRetimeJob = lyricsRetimingJob
         previousFetchJob?.cancel()
         previousRetimeJob?.cancel()
-        lyricsRequestCacheOnly = false
-        manualAiTranslationEnabled = enabled
+        if (manualAction) lyricsRequestCacheOnly = false
+        val allowRemoteTranslation = !lyricsRequestCacheOnly
+        manualAiTranslationEnabled = force
         translationProgress = LyricsTranslationProgress()
         lyricsFetchJob =
             scope.launch {
@@ -592,7 +614,8 @@ open class DesktopLyricsState internal constructor(
                 previousRetimeJob?.join()
                 if (currentTrack()?.id != songId || requestId != lyricsRequestId) return@launch
                 try {
-                    val enriched = enrichLyrics(songId, entries, requestId)
+                    val source = withContext(Dispatchers.Default) { rawEntries?.let(LyricsUtils::parseLyrics) } ?: entries
+                    val enriched = enrichLyrics(songId, source, requestId, allowRemoteTranslation)
                     if (currentTrack()?.id == songId && requestId == lyricsRequestId) currentLyricsEntries = enriched
                 } finally {
                     if (currentTrack()?.id == songId && requestId == lyricsRequestId) isLyricsLoading = false
@@ -605,7 +628,7 @@ open class DesktopLyricsState internal constructor(
         entries: List<LyricsEntry>,
         requestId: Long,
         allowRemoteTranslation: Boolean = true,
-        onDictionaryPreparation: suspend () -> Unit = {},
+        onDictionaryPreparation: suspend (List<LyricsEntry>) -> Unit = {},
     ): List<LyricsEntry> {
         try {
             return withContext(Dispatchers.IO) {
@@ -688,6 +711,7 @@ open class DesktopLyricsState internal constructor(
                 if (retimedDoc != null && isCurrentLyricsTiming(song, requestId, timingGeneration, videoMode = true)) {
                     val enriched = enrichLyrics(songId, retimedDoc.lines, requestId)
                     if (isCurrentLyricsTiming(song, requestId, timingGeneration, videoMode = true)) {
+                        retimedLyricsSource = retimedDoc.lines
                         currentLyricsEntries = enriched
                         currentLyricsAgents = retimedDoc.agents
                         currentLyricsSongwriters = retimedDoc.song.songwriters.takeIf { it.isNotEmpty() } ?: currentLyricsSongwriters

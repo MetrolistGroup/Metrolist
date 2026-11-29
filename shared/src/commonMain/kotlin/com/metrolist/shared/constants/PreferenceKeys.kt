@@ -38,6 +38,7 @@ val BlockedUsersUndoHintShownKey = "blockedUsersUndoHintShown"
 val ArtistNameAliasesJsonKey = "artistNameAliasesJson"
 val PreferWordSyncedLyricsKey = "preferWordSyncedLyrics"
 val LyricsYoutubeCaptionsEnabledKey = "lyricsYoutubeCaptionsEnabled"
+val LyricsNeverTranslateLanguagesKey = "lyricsNeverTranslateLanguages"
 
 val EnableHapticFeedbackKey = "enableHapticFeedback"
 val AppIconKey = "appIcon"

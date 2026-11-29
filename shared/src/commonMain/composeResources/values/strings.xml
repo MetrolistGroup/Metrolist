@@ -3097,6 +3097,7 @@
     <!-- Settings home items -->
     <!-- Translators: Option or section label for lyrics translation in the settings. -->
     <string name="settings_ai_lyrics_translation">AI lyrics translation</string>
+    <string name="lyrics_never_translate">Never translate</string>
 
     <!-- Updater -->
     <!-- Translators: Heading for available in the app updates. -->
