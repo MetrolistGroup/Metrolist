@@ -282,7 +282,9 @@ fun DesktopWindowScope.CustomTitleBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End,
             ) {
-                PlaylistImportProgressIndicator()
+                if (!UiState.showSettings) {
+                    PlaylistImportProgressIndicator()
+                }
                 ExpressiveDownloadIndicatorPill(colorScheme)
             }
         }
@@ -725,7 +727,9 @@ fun DesktopWindowScope.TopBarWithPlayer(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PlaylistImportProgressIndicator()
+                if (!UiState.showSettings) {
+                    PlaylistImportProgressIndicator()
+                }
                 ExpressiveDownloadIndicatorPill(colorScheme)
             }
         }
