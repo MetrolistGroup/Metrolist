@@ -2853,4 +2853,13 @@
     <string name="car_lights_vivid_description">Повышать насыщенность, чтобы приглушённые цвета темы оставались яркими на светодиодах</string>
     <string name="car_lights_send_now">Отправить цвета сейчас</string>
     <string name="car_lights_send_now_description">Передать текущие цвета темы на подсветку</string>
+    <string name="lyrics_active_line_above_artwork">Текст песни над обложкой</string>
+    <string name="lyrics_active_line_above_artwork_desc">Показывать активную строку текста над обложкой альбома, а не под ней</string>
+    <string name="android_auto_song_playback_mode">Воспроизведение треков из поиска</string>
+    <string name="android_auto_song_playback_mode_desc">Выберите, что воспроизводить при нажатии на трек в результатах поиска</string>
+    <string name="android_auto_play_queue">Очередь из результатов поиска</string>
+    <string name="android_auto_play_single_song">Только выбранный трек</string>
+    <string name="android_auto_play_radio">Радиомикс на основе выбранного трека</string>
+    <string name="lyrics_always_show_background_lines">Всегда показывать бэк-вокал</string>
+    <string name="lyrics_always_show_background_lines_description">Оставлять бэк-вокал видимым, когда основная строка неактивна</string>
 </resources>
