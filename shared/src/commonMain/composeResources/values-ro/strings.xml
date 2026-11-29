@@ -1089,11 +1089,11 @@
     <string name="views">Vizualizări</string>
     <string name="likes">Aprecieri</string>
     <string name="subscribe">Abonează-te</string>
-    <string name="subscribed">Abonat</string>
+    <string name="subscribed">Abonat(ă)</string>
     <plurals name="seconds">
-        <item quantity="one">%1$d secundă</item>
-        <item quantity="few">%1$d secunde</item>
-        <item quantity="other">%1$d de secunde</item>
+        <item quantity="one">%1$d secundă</item>
+        <item quantity="few">%1$d secunde</item>
+        <item quantity="other">%1$d de secunde</item>
     </plurals>
     <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Tranziție</string>
@@ -1138,7 +1138,7 @@
     <string name="not_playing">Nicio melodie redată</string>
     <string name="tap_to_play">Apasă pentru a deschide Metrolist</string>
     <string name="widget_description">Widget player muzical cu comenzi pentru redare</string>
-    <string name="turntable_widget_description">Widget circular cu imagine și comenzi de redare</string>
+    <string name="turntable_widget_description">Widget circular cu coperta albumului și comenzi de redare</string>
     <string name="widget_music_player">Player de muzică</string>
     <string name="widget_turntable">Platan</string>
     <string name="listen_together">Ascultați împreună</string>
@@ -1166,7 +1166,7 @@
     <string name="clear">Elimină</string>
     <string name="copy">Copiază</string>
     <string name="not_set">Nu este setat</string>
-    <string name="suggest_to_host">Sugerează host-ului</string>
+    <string name="suggest_to_host">Sugerează gazdei</string>
     <string name="kick_user">Dă afară</string>
     <string name="listen_together_blocked_users">Utilizatori blocați</string>
     <plurals name="listen_together_blocked_users_count">
@@ -1209,9 +1209,9 @@
     <string name="upload_failed">Încărcarea a eșuat</string>
     <string name="onboarding_welcome_description">Configurează permisiunile de confidențialitate și de sistem înainte de prima ascultare.</string>
     <string name="onboarding_migration_title">Biblioteca ta v13 este aici</string>
-    <string name="onboarding_migration_description">Am găsit o bază de date Metrolist independentă. Migrează playlist-urile, istoricul, aprecierile și datele bibliotecii în același loc. Poți să recuperezi baza de date originală dacă mirata eșuează.</string>
+    <string name="onboarding_migration_description">Am găsit o bază de date Metrolist independentă. Migrează playlisturile, istoricul, aprecierile și datele bibliotecii în același loc. Poți să recuperezi baza de date originală dacă mirata eșuează.</string>
     <string name="onboarding_migration_complete_title">Contul tău a fost migrat</string>
-    <string name="onboarding_migration_complete_description">Contul, playlist-urile, istoricul, aprecierile și datele bibliotecii tale sunt gata în această versiune a Metrolist.</string>
+    <string name="onboarding_migration_complete_description">Contul, playlisturile, istoricul, aprecierile și datele bibliotecii tale sunt gata în această versiune a Metrolist.</string>
     <string name="onboarding_crash_reports_title">Ajută la îmbunătățirea Metrolist</string>
     <string name="onboarding_crash_reports_description">Partajează diagnostice opționale prin Sentry pentru a ne ajuta să găsim și să remediem problemele. Poți modifica acest lucru oricând în Setări.</string>
     <string name="onboarding_notifications_title">Permite notificări</string>
@@ -1219,7 +1219,7 @@
     <string name="onboarding_begin_setup">Începe configurarea</string>
     <string name="onboarding_migrate_library">Migrează-mi biblioteca</string>
     <string name="onboarding_sentry_opt_in">Raportarea folosind Sentry este opțională și va fi pornită doar dacă alegi Da.</string>
-    <string name="onboarding_sentry_diagnostics">Rapoartele ne ajută să diagnosticăm crash-uri, erori ale aplicației și probleme privind redarea.</string>
+    <string name="onboarding_sentry_diagnostics">Rapoartele ne ajută să diagnosticăm blocările, erori ale aplicației și probleme privind redarea.</string>
     <string name="onboarding_sentry_private">Credențialele, tokenurile, cookie-urile și URL-urile semnate sunt excluse din rapoarte.</string>
     <string name="onboarding_privacy_policy">Citește-ne politica de confidențialitate</string>
     <string name="onboarding_notification_downloads">Progres descărcare</string>
@@ -1249,7 +1249,7 @@
     <string name="account_user_icon">Utilizator</string>
     <string name="account_logout_confirm">Te deconectezi?</string>
     <string name="account_sign_in">Autentifică-te</string>
-    <string name="account_logout_webview_failed">Neautentificat, dar profilul de autentificare WebView nu a putut fi eliminat.</string>
+    <string name="account_logout_webview_failed">Deconectat, dar profilul de autentificare WebView nu a putut fi eliminat.</string>
     <string name="account_webview_remove_failed">Profilul de autentificare WebView nu a putut fi eliminat.</string>
     <string name="account_retry_cleanup">Reîncearcă curățarea</string>
     <string name="account_login_with_token">Autentifică-te cu token</string>
@@ -1261,14 +1261,14 @@
     <string name="playback_error">Eroare de redare</string>
     <string name="spotify_login_title">Autentifică-te la Spotify</string>
     <string name="spotify_login_unavailable">Autentificarea la Spotify nu este disponibilă</string>
-    <string name="spotify_webview_not_writable">Autentificarea la Spotify nu poate porni deoarece profilul WebView nu permite scrierea.</string>
+    <string name="spotify_webview_not_writable">Autentificarea la Spotify nu poate porni, deoarece profilul WebView nu permite scrierea.</string>
     <string name="spotify_session_read_failed">Nu s-a putut citi sesiunea Spotify.</string>
     <string name="spotify_session_sign_in">Autentifică-te la Spotify pentru a continua</string>
     <string name="spotify_login_sign_in">Autentificare Spotify</string>
-    <string name="spotify_login_ready">Gata pentru deschiderea autentificării Spotify.</string>
-    <string name="spotify_login_waiting">Se așteaptă autentificarea Spotify…</string>
+    <string name="spotify_login_ready">Gata pentru deschiderea autentificării la Spotify.</string>
+    <string name="spotify_login_waiting">Se așteaptă autentificarea la Spotify…</string>
     <string name="spotify_login_open">Autentificare deschisă</string>
-    <string name="spotify_login_button">Deschide autentificarea Spotify</string>
+    <string name="spotify_login_button">Deschide autentificarea la Spotify</string>
     <string name="spotify_import_picker_title">Alege playlisturile Spotify</string>
     <string name="spotify_import_picker_description">Selectează un playlist pentru a-l adăuga într-o destinație existentă sau selectează mai multe pentru a le crea separat.</string>
     <string name="spotify_import_selected_count">%1$d selectate</string>
@@ -1281,10 +1281,10 @@
     <string name="spotify_import_existing_playlists">Playlisturi existente</string>
     <string name="spotify_import_loading_library">Se încarcă biblioteca ta Spotify</string>
     <string name="spotify_import_loading_playlists">Se încarcă playlisturile Spotify</string>
-    <string name="spotify_import_error_no_playlists">Nu s-au găsit playlist-uri Spotify.</string>
-    <string name="spotify_import_error_sign_in_failed">Autentificarea Spotify a eșuat.</string>
+    <string name="spotify_import_error_no_playlists">Niciun playlist Spotify găsit.</string>
+    <string name="spotify_import_error_sign_in_failed">Autentificarea la Spotify a eșuat.</string>
     <string name="spotify_import_error_load_playlists">Nu s-au putut încărca playlisturile Spotify selectate.</string>
-    <string name="spotify_import_error_no_matched_songs">Nici o melodie din acest playlist nu a putut fi potrivită.</string>
+    <string name="spotify_import_error_no_matched_songs">Nicio melodie din acest playlist nu a putut fi potrivită.</string>
     <string name="spotify_import_error_import_failed">Importul playlistului Spotify a eșuat.</string>
     <string name="spotify_import_imported_all">S-au importat %1$d (de) playlisturi Spotify cu %2$d (de) melodii.</string>
     <string name="spotify_import_imported_partial">S-au importat %1$d din %2$d (de) playlisturi cu %3$d (de) melodii. %4$d au eșuat.</string>
@@ -2769,10 +2769,15 @@
     <string name="account_downloading_nightly_update">Se descarcă actualizarea nightly</string>
     <string name="account_nightly_update_available">Nightly nou disponibil</string>
     <string name="upload_date">Data încărcării</string>
-    <string name="dislikes">Neaprecieri (estimate de Return YouTube Dislike)</string>
+    <string name="dislikes">Aprecieri negative (estimate de Return YouTube Dislike)</string>
     <string name="resume_on_bluetooth_connect">Reia la conectarea Bluetooth</string>
     <string name="resume_on_bluetooth_connect_desc">Reia redarea întreruptă când se conectează un dispozitiv audio Bluetooth în timp ce serviciul de redare rulează.</string>
     <string name="webview_runtime_unavailable">Browserul integrat nu a putut porni. Instalează sau repară Microsoft Edge WebView2 Runtime, apoi repornește Metrolist.</string>
     <string name="lyrics_active_line_above_artwork">Versuri deasupra copertei</string>
     <string name="lyrics_active_line_above_artwork_desc">Afișează rândul versului activ deasupra copertei albumului, în loc de sub ea</string>
+    <string name="android_auto_song_playback_mode">Redarea melodiilor din căutări</string>
+    <string name="android_auto_song_playback_mode_desc">Alege ce se redă atunci când apeși pe o melodie din rezultatele unei căutări</string>
+    <string name="android_auto_play_queue">Coadă rezultate căutare</string>
+    <string name="android_auto_play_single_song">Doar melodiile selectate</string>
+    <string name="android_auto_play_radio">Mix radio cu melodiile selectate</string>
 </resources>
