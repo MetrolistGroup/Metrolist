@@ -3,7 +3,6 @@
 package com.metrolist.android.ui.screens.settings
 
 import android.Manifest
-import android.app.Activity
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -59,6 +58,7 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.metrolist.android.LocalMiniPlayerBottomInset
+import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.update.GitHubRelease
@@ -468,7 +468,7 @@ fun UpdateDetailsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     LifecycleResumeEffect(context) {
-        val activity = context as? Activity
+        val activity = context.findActivity()
         AppUpdateManager.setForegroundActivity(activity, active = true)
         onPauseOrDispose { AppUpdateManager.setForegroundActivity(activity, active = false) }
     }

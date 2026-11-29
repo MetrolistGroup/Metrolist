@@ -1781,8 +1781,6 @@
     <string name="updates_install_failed_title">Couldn\u0027t install the update</string>
     <string name="updates_install_failed_notification_title">Metrolist update failed</string>
     <string name="updates_install_failed_notification_text">Tap to view update details and try again</string>
-    <string name="updates_installed_notification_title">Metrolist updated to %1$s</string>
-    <string name="updates_installed_notification_text">Tap to open Metrolist</string>
     <string name="updates_install_status_blocked">Installation was blocked by the system or device security settings.</string>
     <string name="updates_install_status_conflict">The downloaded package conflicts with the currently installed app.</string>
     <string name="updates_install_status_incompatible">This APK is not compatible with your device.</string>

@@ -11,8 +11,6 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
@@ -51,7 +49,6 @@ import java.lang.ref.WeakReference
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicLong
 
 @Serializable
 data class GitHubRelease(
@@ -161,25 +158,13 @@ object AppUpdateManager {
 
     @Volatile private var foregroundActivityRef: WeakReference<Activity>? = null
 
-    @Volatile private var activeSessionCallback: PackageInstaller.SessionCallback? = null
-
     @Volatile private var activeSessionId: Int = -1
 
     @Volatile private var ignoredSessionIds: Set<Int> = emptySet()
 
-    @Volatile private var pendingConfirmationIntent: Intent? = null
-
-    @Volatile private var pendingConfirmationSessionId: Int = -1
-
-    private val processToken = UUID.randomUUID().toString()
-    private val attemptCounter = AtomicLong(0L)
-    private val installErrorVersion = AtomicLong(0L)
-
     @Volatile private var currentAttemptToken: String? = null
 
-    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
-
-    private fun nextAttemptToken(): String = "$processToken:${attemptCounter.incrementAndGet()}".also { currentAttemptToken = it }
+    private fun nextAttemptToken(): String = UUID.randomUUID().toString().also { currentAttemptToken = it }
 
     fun ensureNotificationChannel(context: Context) {
         NotificationManagerCompat.from(context).createNotificationChannel(
@@ -201,7 +186,6 @@ object AppUpdateManager {
         if (current is AppUpdateState.Downloading || current is AppUpdateState.Downloaded) return
         val activeToken = currentAttemptToken
         if (attemptToken != null && activeToken != null && attemptToken != activeToken) return
-        installErrorVersion.incrementAndGet()
         val release =
             when (current) {
                 is AppUpdateState.Available -> current.release
@@ -217,25 +201,6 @@ object AppUpdateManager {
     ) {
         if (active && activity != null && !activity.isFinishing && !activity.isDestroyed) {
             foregroundActivityRef = WeakReference(activity)
-            val pending = pendingConfirmationIntent
-            val pendingSession = pendingConfirmationSessionId
-            val currentSession = activeSessionId
-            if (pending != null && (currentSession < 0 || pendingSession < 0 || pendingSession == currentSession)) {
-                if (runCatching { activity.startActivity(Intent(pending)) }.isSuccess) {
-                    pendingConfirmationIntent = null
-                    pendingConfirmationSessionId = -1
-                    cancelInstallPromptNotification(activity)
-                } else if (!canPostNotifications(activity)) {
-                    val targetSession = pendingSession.takeIf { it >= 0 } ?: currentSession
-                    onInstallFinished(
-                        context = activity,
-                        success = false,
-                        sessionId = targetSession,
-                        crashRecovery = activity is CrashActivity,
-                    )
-                    abandonPendingSession(activity, targetSession)
-                }
-            }
         } else if (!active && foregroundActivityRef?.get() === activity) {
             foregroundActivityRef = null
         }
@@ -319,8 +284,6 @@ object AppUpdateManager {
                     else -> {
                     }
                 }
-                if (!preserveInstallError) installErrorVersion.incrementAndGet()
-                val errorVersionAtStart = installErrorVersion.get()
                 mutableState.value = AppUpdateState.Checking
                 if (!crashRecovery) Settings.shared.lastUpdateCheckAttemptTimestamp = System.currentTimeMillis()
                 runCatching {
@@ -355,14 +318,22 @@ object AppUpdateManager {
                                 isNewNightly(nightly, confirm = !crashRecovery)
                         }
                     if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = update?.let { json.encodeToString(it) }.orEmpty()
-                    if (preserveInstallError && installErrorVersion.get() != errorVersionAtStart) return@withLock update
-                    mutableState.value = if (update == null) AppUpdateState.UpToDate(now) else AppUpdateState.Available(update)
+                    val nextState = if (update == null) AppUpdateState.UpToDate(now) else AppUpdateState.Available(update)
+                    if (preserveInstallError) {
+                        if (!mutableState.compareAndSet(AppUpdateState.Checking, nextState)) return@withLock update
+                    } else {
+                        mutableState.value = nextState
+                    }
                     if (update != null && notify && !crashRecovery) notifyAvailable(context, update)
                     update
                 }.getOrElse {
                     val cached = if (crashRecovery) null else cachedAvailableRelease()
-                    if (preserveInstallError && installErrorVersion.get() != errorVersionAtStart) return@withLock cached
-                    mutableState.value = cached?.let(AppUpdateState::Available) ?: AppUpdateState.Error(UpdateFailure.CHECK)
+                    val nextState = cached?.let(AppUpdateState::Available) ?: AppUpdateState.Error(UpdateFailure.CHECK)
+                    if (preserveInstallError) {
+                        if (!mutableState.compareAndSet(AppUpdateState.Checking, nextState)) return@withLock cached
+                    } else {
+                        mutableState.value = nextState
+                    }
                     cached
                 }
             }
@@ -615,8 +586,6 @@ object AppUpdateManager {
                 val staleIds = installer.mySessions.mapTo(mutableSetOf()) { it.sessionId }
                 ignoredSessionIds = staleIds
                 activeSessionId = -1
-                pendingConfirmationIntent = null
-                pendingConfirmationSessionId = -1
                 staleIds.forEach { staleId ->
                     runCatching { installer.abandonSession(staleId) }
                 }
@@ -630,7 +599,6 @@ object AppUpdateManager {
                     }
                 sessionId = installer.createSession(params)
                 activeSessionId = sessionId
-                registerSessionCallback(installer, sessionId)
                 installer.openSession(sessionId).use { session ->
                     downloaded.file.inputStream().use { input ->
                         session.openWrite("base.apk", 0, downloaded.file.length()).use { output ->
@@ -651,9 +619,6 @@ object AppUpdateManager {
                 }
             }.onFailure { error ->
                 activeSessionId = -1
-                pendingConfirmationIntent = null
-                pendingConfirmationSessionId = -1
-                unregisterSessionCallback(installer)
                 if (sessionId >= 0) {
                     runCatching { installer.abandonSession(sessionId) }
                 }
@@ -675,8 +640,6 @@ object AppUpdateManager {
         if (isStaleSession(sessionId)) return true
         val foreground = foregroundActivityRef?.get()?.takeIf { !it.isFinishing && !it.isDestroyed }
         if (foreground != null && runCatching { foreground.startActivity(confirm) }.isSuccess) {
-            pendingConfirmationIntent = null
-            pendingConfirmationSessionId = -1
             return true
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
@@ -684,22 +647,9 @@ object AppUpdateManager {
                 runCatching {
                     context.startActivity(Intent(confirm).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }.isSuccess
-            if (started) {
-                pendingConfirmationIntent = null
-                pendingConfirmationSessionId = -1
-                return true
-            }
+            if (started) return true
         }
-        val notified = notifyInstallPrompt(context, confirm, sessionId, crashRecovery)
-        if (notified) {
-            // Replay the confirmation automatically if the user returns to the update screen instead of tapping the notification.
-            pendingConfirmationIntent = Intent(confirm)
-            pendingConfirmationSessionId = sessionId
-        } else {
-            pendingConfirmationIntent = null
-            pendingConfirmationSessionId = -1
-        }
-        return notified
+        return notifyInstallPrompt(context, confirm, sessionId, crashRecovery)
     }
 
     internal fun abandonPendingSession(
@@ -721,12 +671,7 @@ object AppUpdateManager {
     ) {
         if (isStaleSession(sessionId)) return
         activeSessionId = -1
-        pendingConfirmationIntent = null
-        pendingConfirmationSessionId = -1
-        context?.let {
-            cancelInstallPromptNotification(it)
-            unregisterSessionCallback(it.packageManager.packageInstaller)
-        }
+        context?.let(::cancelInstallPromptNotification)
         val resolvedMessage = if (success) null else resolveInstallErrorMessage(context, status, message, crashRecovery)
         val current = mutableState.value as? AppUpdateState.Downloaded
         if (current != null) {
@@ -756,13 +701,9 @@ object AppUpdateManager {
     ) {
         if (isStaleSession(sessionId)) return
         activeSessionId = -1
-        pendingConfirmationIntent = null
-        pendingConfirmationSessionId = -1
         context?.let {
             cancelInstallPromptNotification(it)
-            val installer = it.packageManager.packageInstaller
-            unregisterSessionCallback(installer)
-            if (sessionId >= 0) runCatching { installer.abandonSession(sessionId) }
+            if (sessionId >= 0) runCatching { it.packageManager.packageInstaller.abandonSession(sessionId) }
         }
         val current = mutableState.value as? AppUpdateState.Downloaded ?: return
         stopAutoInstallAfterFailure(current.release)
@@ -775,74 +716,8 @@ object AppUpdateManager {
         return activeSessionId >= 0 && sessionId != activeSessionId
     }
 
-    internal fun notifyPackageReplaced(context: Context) {
-        pendingConfirmationIntent = null
-        pendingConfirmationSessionId = -1
+    internal fun onPackageReplaced(context: Context) {
         cancelInstallPromptNotification(context)
-        if (!BuildConfig.UPDATER_ENABLED || !Settings.shared.updateNotifications || !canPostNotifications(context)) return
-        val intent =
-            Intent(context, MainActivity::class.java).apply {
-                action = MainActivity.ACTION_UPDATES
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            }
-        val pendingIntent =
-            PendingIntent.getActivity(
-                context,
-                INSTALL_RESULT_NOTIFICATION_ID,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        val notification =
-            NotificationCompat
-                .Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(context.getString(R.string.updates_installed_notification_title, BuildConfig.VERSION_NAME))
-                .setContentText(context.getString(R.string.updates_installed_notification_text))
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true)
-                .build()
-        context.getSystemService(NotificationManager::class.java).notify(INSTALL_RESULT_NOTIFICATION_ID, notification)
-    }
-
-    private fun registerSessionCallback(
-        installer: PackageInstaller,
-        targetSessionId: Int,
-    ) {
-        unregisterSessionCallback(installer)
-        val callback =
-            object : PackageInstaller.SessionCallback() {
-                override fun onCreated(sessionId: Int) = Unit
-
-                override fun onBadgingChanged(sessionId: Int) = Unit
-
-                override fun onActiveChanged(
-                    sessionId: Int,
-                    active: Boolean,
-                ) = Unit
-
-                override fun onProgressChanged(
-                    sessionId: Int,
-                    progress: Float,
-                ) = Unit
-
-                override fun onFinished(
-                    sessionId: Int,
-                    success: Boolean,
-                ) {
-                    if (sessionId == targetSessionId) {
-                        unregisterSessionCallback(installer)
-                    }
-                }
-            }
-        activeSessionCallback = callback
-        installer.registerSessionCallback(callback, mainHandler)
-    }
-
-    private fun unregisterSessionCallback(installer: PackageInstaller) {
-        activeSessionCallback?.let { callback ->
-            runCatching { installer.unregisterSessionCallback(callback) }
-            activeSessionCallback = null
-        }
     }
 
     private fun resolveInstallErrorMessage(

@@ -11,6 +11,10 @@ open class UpdateInstallReceiver : BroadcastReceiver() {
         context: Context,
         intent: Intent,
     ) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            AppUpdateManager.onPackageReplaced(context)
+            return
+        }
         val crashRecovery = this is CrashUpdateInstallReceiver
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
@@ -31,17 +35,6 @@ open class UpdateInstallReceiver : BroadcastReceiver() {
                 }
             }
 
-            PackageInstaller.STATUS_SUCCESS -> {
-                AppUpdateManager.onInstallFinished(
-                    context = context,
-                    success = true,
-                    status = status,
-                    message = message,
-                    sessionId = sessionId,
-                    crashRecovery = crashRecovery,
-                )
-            }
-
             PackageInstaller.STATUS_FAILURE_ABORTED -> {
                 AppUpdateManager.onInstallAborted(context, sessionId)
             }
@@ -49,7 +42,7 @@ open class UpdateInstallReceiver : BroadcastReceiver() {
             else -> {
                 AppUpdateManager.onInstallFinished(
                     context = context,
-                    success = false,
+                    success = status == PackageInstaller.STATUS_SUCCESS,
                     status = status,
                     message = message,
                     sessionId = sessionId,
@@ -61,14 +54,3 @@ open class UpdateInstallReceiver : BroadcastReceiver() {
 }
 
 class CrashUpdateInstallReceiver : UpdateInstallReceiver()
-
-class PackageReplacedReceiver : BroadcastReceiver() {
-    override fun onReceive(
-        context: Context,
-        intent: Intent,
-    ) {
-        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            AppUpdateManager.notifyPackageReplaced(context)
-        }
-    }
-}
