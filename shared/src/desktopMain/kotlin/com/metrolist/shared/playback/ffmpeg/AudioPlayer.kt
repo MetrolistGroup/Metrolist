@@ -818,7 +818,6 @@ class AudioPlayer(
 }
 
 private const val DEFAULT_PREBUFFER_FRAMES = 3
-private const val PCM_BYTES_PER_SAMPLE = 2
 
 internal fun awaitAudioDrain(
     timeoutMs: Long,

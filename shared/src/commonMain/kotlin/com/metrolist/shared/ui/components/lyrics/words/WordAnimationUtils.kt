@@ -8,7 +8,6 @@ package com.metrolist.shared.ui.components.lyrics.words
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -1991,12 +1990,6 @@ fun isRtlText(text: String): Boolean {
     }
     return false
 }
-
-internal fun Char.isDash(): Boolean =
-    when (this) {
-        '-', '—', '–', '−', '―', '‐', '‑', '~', '〜', '〰', '\uFF0D' -> true
-        else -> false
-    }
 
 internal class ClusterStatics(
     val baseX: FloatArray,

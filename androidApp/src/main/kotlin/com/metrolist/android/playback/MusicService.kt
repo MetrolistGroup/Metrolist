@@ -60,7 +60,6 @@ import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PlaybackPersistenceWriter
 import com.metrolist.android.models.decodePersistPlayerState
-import com.metrolist.android.models.playbackPersistenceJson
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.MetrolistWidgetManager
@@ -71,7 +70,6 @@ import com.metrolist.android.widget.sampleWidgetProgress
 import com.metrolist.android.widget.shouldSampleWidgetProgress
 import com.metrolist.android.widget.widgetScreenInteractive
 import com.metrolist.innertubex.extraction.TokenProvider
-import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
@@ -125,6 +123,7 @@ import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.enqueueOrStartQueue
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
+import com.metrolist.shared.playback.isMediaTransportFailure
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
@@ -182,7 +181,6 @@ import org.jetbrains.compose.resources.getString
 import org.koin.android.ext.android.inject
 import org.koin.core.component.KoinComponent
 import timber.log.Timber
-import java.io.IOException
 import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeoutException
@@ -2438,17 +2436,6 @@ class MusicService :
                         videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
                     )
             )
-
-    private fun Throwable.isMediaTransportFailure(): Boolean {
-        if (findSabrProtocolException() != null) return true
-        val visited = mutableSetOf<Throwable>()
-        var current: Throwable? = this
-        while (current != null && visited.add(current)) {
-            if (current is IOException) return true
-            current = current.cause
-        }
-        return false
-    }
 
     private fun createLikeButton(): CommandButton {
         val song = player.currentSong.value

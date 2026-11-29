@@ -30,7 +30,6 @@ import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.milliseconds
 
 const val FRIENDS_REFRESH_INTERVAL_MS = 60_000L
-const val FRIENDS_BACKGROUND_REFRESH_INTERVAL_MS = 5 * 60_000L
 const val FRIENDS_ACTIVITY_WINDOW_DAYS = 30
 private const val MAX_FRIENDS_CHECKED = 30
 private const val MAX_FRIENDS_DISPLAYED = 20

@@ -608,15 +608,15 @@ class HttpRangeInputStream(
                 if (continuation.isActive) continuation.resumeWithException(error)
             }
         }
+}
 
-    private fun checkBounds(
-        buffer: ByteArray,
-        offset: Int,
-        length: Int,
-    ) {
-        if (offset < 0 || length < 0 || length > buffer.size - offset) {
-            throw IndexOutOfBoundsException("offset=$offset length=$length size=${buffer.size}")
-        }
+internal fun checkBounds(
+    buffer: ByteArray,
+    offset: Int,
+    length: Int,
+) {
+    if (offset < 0 || length < 0 || length > buffer.size - offset) {
+        throw IndexOutOfBoundsException("offset=$offset length=$length size=${buffer.size}")
     }
 }
 

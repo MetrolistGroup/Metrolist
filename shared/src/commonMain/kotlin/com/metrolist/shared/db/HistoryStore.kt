@@ -10,7 +10,6 @@ import com.metrolist.shared.db.entities.HistorySnapshot
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -523,17 +522,6 @@ internal fun HistoryRow.toStoredHistoryRow(): StoredHistoryRow {
             },
         albumId = if (hasSnapshot) row.snapshotAlbumId else row.catalogAlbumId,
     )
-}
-
-fun List<StoredHistoryRow>.visibleHistory(): List<StoredHistoryRow> {
-    val blockedSongIds = BlockedContent.songIds()
-    val names = BlockedContent.artists().map { it.name.trim() }.filter(String::isNotBlank)
-    return filter { row ->
-        row.songId !in blockedSongIds &&
-            names.none { name ->
-                (row.artistNames ?: listOf(row.artists)).any { it.trim().equals(name, ignoreCase = true) }
-            }
-    }
 }
 
 data class HistoryCursor(

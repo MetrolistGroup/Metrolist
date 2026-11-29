@@ -29,8 +29,6 @@ fun Modifier.nativeBlurCompat(
         this
     }
 
-fun Modifier.offscreenCompat(): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-
 internal const val PROGRESSIVE_BLUR_H_SKSL = """
 uniform shader content;
 uniform float blurRadius;

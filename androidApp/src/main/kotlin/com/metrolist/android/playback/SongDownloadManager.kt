@@ -651,8 +651,6 @@ internal suspend fun <T : Any> downloadWithResourceRefresh(
     throw checkNotNull(lastFailure)
 }
 
-internal fun trackablePlaylistId(playlistId: String): String? = trackedDownloadPlaylistId(playlistId)
-
 private const val DOWNLOAD_RESOURCE_ATTEMPTS = 2
 
 internal fun pendingPlaylistDownloads(
