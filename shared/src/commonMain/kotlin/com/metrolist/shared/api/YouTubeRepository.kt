@@ -465,6 +465,12 @@ class YouTubeRepository(
         return innerTube.sessionSnapshot().isDelegationInstallationOf(requestSession)
     }
 
+    private fun currentPageSession(previous: InnerTube.SessionSnapshot): InnerTube.SessionSnapshot {
+        val current = innerTube.sessionSnapshot()
+        if (current != previous && !current.isDelegationInstallationOf(previous)) throw CancellationException("YouTube session changed")
+        return current
+    }
+
     private fun invalidateExpiredSession(
         expectedSession: InnerTube.SessionSnapshot? = null,
         publishExpiredSessionNotice: Boolean = true,
@@ -1126,12 +1132,20 @@ class YouTubeRepository(
         page: PlaylistPage,
         applyContentFilters: Boolean,
     ): PlaylistPage {
-        val delta =
-            page.continuation.mutex.withLock {
-                requireCurrentSession(page.session)
-                page.continuation.delta ?: loadUnfilteredPlaylistPage(page).also { page.continuation.delta = it }
-            }
-        return if (applyContentFilters) delta.copy(sections = BlockedContent.filterItemSections(delta.sections)) else delta
+        val session = currentPageSession(page.session)
+        val requestPage = if (session == page.session) page else page.copy(session = session, membershipSnapshot = null)
+        return try {
+            val delta =
+                page.continuation.mutex.withLock {
+                    requireCurrentSession(session)
+                    page.continuation.delta?.takeIf { it.session == session }
+                        ?: loadUnfilteredPlaylistPage(requestPage).also { page.continuation.delta = it }
+                }
+            if (applyContentFilters) delta.copy(sections = BlockedContent.filterItemSections(delta.sections)) else delta
+        } catch (error: CancellationException) {
+            if (!delegationInstalledSince(session)) throw error
+            loadPlaylistPage(page, applyContentFilters)
+        }
     }
 
     private suspend fun loadUnfilteredPlaylistPage(page: PlaylistPage): PlaylistPage {
@@ -1243,16 +1257,10 @@ class YouTubeRepository(
         var session = innerTube.sessionSnapshot()
         return { initial ->
             flow {
-                if (initial != null || !innerTube.sessionSnapshot().isDelegationInstallationOf(session)) requireCurrentSession(session)
-                var firstPage = initial == null
+                session = currentPageSession(session)
                 getPodcastPages(podcastId, initialPage = initial).collect { page ->
                     currentCoroutineContext().ensureActive()
-                    if (firstPage) {
-                        val current = innerTube.sessionSnapshot()
-                        if (current.isDelegationInstallationOf(session)) session = current
-                    }
-                    requireCurrentSession(session)
-                    firstPage = false
+                    session = currentPageSession(session)
                     emit(page)
                 }
             }
@@ -1265,8 +1273,24 @@ class YouTubeRepository(
         initialPage: PodcastPage? = null,
     ): Flow<PodcastPage> =
         flow {
-            val session = innerTube.sessionSnapshot()
+            var session = innerTube.sessionSnapshot()
             var emitted = false
+
+            suspend fun continuation(token: String): BrowseResponse {
+                session = currentPageSession(session)
+                val requestSession = session
+                return try {
+                    val next = innerTube.browse(YouTubeClient.WEB_REMIX, continuation = token, setLogin = true)
+                    check(next.status.isSuccess()) { "Podcast continuation failed with HTTP ${next.status.value}" }
+                    withContext(responseDecodeDispatcher) {
+                        next.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
+                    }.also { session = currentPageSession(session) }
+                } catch (error: CancellationException) {
+                    if (!delegationInstalledSince(requestSession)) throw error
+                    continuation(token)
+                }
+            }
+
             try {
                 require(initialPage == null || initialPage.podcast.id == podcastId)
                 val key = session to podcastId
@@ -1288,9 +1312,9 @@ class YouTubeRepository(
                                     emptyList(),
                                 )
                             }
-                        requireCurrentSession(session)
+                        session = currentPageSession(session)
                         synchronized(podcastCacheLock) {
-                            podcastFirstPages[key] = now to parsed
+                            podcastFirstPages[session to podcastId] = now to parsed
                             while (podcastFirstPages.size > 8) podcastFirstPages.remove(podcastFirstPages.keys.first())
                         }
                         parsed
@@ -1304,22 +1328,18 @@ class YouTubeRepository(
                                     ?: episode
                             },
                     )
-                requireCurrentSession(session)
+                session = currentPageSession(session)
                 YouTubePodcastParser
-                    .pages(decorated, savedEpisodes) { token ->
-                        requireCurrentSession(session)
-                        val next = innerTube.browse(YouTubeClient.WEB_REMIX, continuation = token, setLogin = true)
-                        check(next.status.isSuccess()) { "Podcast continuation failed with HTTP ${next.status.value}" }
-                        withContext(responseDecodeDispatcher) {
-                            next.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
-                        }.also { requireCurrentSession(session) }
-                    }.collect { page ->
+                    .pages(decorated, savedEpisodes, ::continuation)
+                    .collect { page ->
+                        currentCoroutineContext().ensureActive()
+                        session = currentPageSession(session)
                         emitted = true
                         emit(page)
                     }
             } catch (error: CancellationException) {
-                if (initialPage != null || emitted || !delegationInstalledSince(session)) throw error
-                emitAll(getPodcastPages(podcastId, savedEpisodes))
+                if (emitted || !delegationInstalledSince(session)) throw error
+                emitAll(getPodcastPages(podcastId, savedEpisodes, initialPage))
             }
         }
 
