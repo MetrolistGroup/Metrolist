@@ -3,9 +3,8 @@
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
-package com.metrolist.shared.mcp
+package com.metrolist.shared.remoteapi
 
-import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -16,26 +15,14 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
-/** A tool the MCP server exposes. Failures are reported to the client as tool errors. */
-class McpTool(
-    val name: String,
-    val description: String,
-    val inputSchema: JsonObject,
-    val handler: suspend (arguments: JsonObject) -> JsonElement,
-)
-
-/** Thrown by tool handlers for invalid input or unavailable state; the message is shown to the client. */
-class McpToolException(
-    message: String,
-) : Exception(message)
-
-/** JSON-RPC 2.0 handler for the MCP lifecycle, ping and tool methods. */
-class McpProtocol(
-    tools: List<McpTool>,
+/**
+ * The optional MCP adapter: JSON-RPC 2.0 for the MCP lifecycle, ping and tool methods. Every tool is a
+ * [ApiOperations] operation, so the adapter adds no operation logic and no authorization of its own.
+ */
+class McpAdapter(
+    private val api: ApiOperations,
     private val serverVersion: String,
 ) {
-    private val toolsByName = tools.associateBy { it.name }
-
     /** Returns the JSON response body, or null when the message is a notification or response that needs no reply. */
     suspend fun handle(body: String): String? {
         val message =
@@ -48,11 +35,12 @@ class McpProtocol(
         val id = request["id"]
         val method = (request["method"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         if (method == null) {
-            // Responses to server requests are never expected because this server sends none.
-            return if (id == null || "result" in request || "error" in request) {
+            // Responses to server requests are never expected because this server sends none. Anything else
+            // without a method, such as {}, is not a notification either.
+            return if (id != null && ("result" in request || "error" in request)) {
                 null
             } else {
-                errorResponse(id, INVALID_REQUEST, "Invalid request").toString()
+                errorResponse(id ?: JsonNull, INVALID_REQUEST, "Invalid request").toString()
             }
         }
         if (id == null) return null
@@ -88,7 +76,7 @@ class McpProtocol(
             put(
                 "tools",
                 buildJsonArray {
-                    toolsByName.values.forEach { tool ->
+                    api.list.forEach { tool ->
                         add(
                             buildJsonObject {
                                 put("name", tool.name)
@@ -106,17 +94,26 @@ class McpProtocol(
         params: JsonObject,
     ): JsonObject {
         val name = (params["name"] as? JsonPrimitive)?.contentOrNull
-        val tool = name?.let(toolsByName::get) ?: return errorResponse(id, INVALID_PARAMS, "Unknown tool: $name")
         val arguments = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
+        val outcome = name?.let { api.call(it, arguments) } ?: ApiCallResult.UnknownOperation
         val result =
-            try {
-                toolResult(json.encodeToString(JsonElement.serializer(), tool.handler(arguments)), isError = false)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: McpToolException) {
-                toolResult(error.message.orEmpty(), isError = true)
-            } catch (error: Exception) {
-                toolResult(error.message ?: error::class.simpleName.orEmpty(), isError = true)
+            when (outcome) {
+                is ApiCallResult.Success -> {
+                    toolResult(json.encodeToString(JsonElement.serializer(), outcome.value), isError = false)
+                }
+
+                is ApiCallResult.Rejected -> {
+                    val text = outcome.details?.let { errorJson(outcome.message, it).toString() } ?: outcome.message
+                    toolResult(text, isError = true)
+                }
+
+                ApiCallResult.UnknownOperation -> {
+                    return errorResponse(id, INVALID_PARAMS, "Unknown tool: $name")
+                }
+
+                ApiCallResult.Failed -> {
+                    toolResult(API_INTERNAL_ERROR_MESSAGE, isError = true)
+                }
             }
         return resultResponse(id, result)
     }

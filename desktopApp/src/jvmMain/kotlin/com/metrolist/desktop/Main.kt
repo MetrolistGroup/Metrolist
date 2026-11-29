@@ -209,7 +209,7 @@ import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
 import com.metrolist.shared.network.WindowsTrustStore
 import com.metrolist.shared.playlist.PendingPlaylistAdds
-import com.metrolist.shared.mcp.McpServerHost
+import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.LibraryFilterType
@@ -321,7 +321,7 @@ fun DesktopWindowScope.App(
         onDispose { AppState.unbindClipboard(clipboard) }
     }
     val playbackController = remember { DesktopPlaybackController(AppState.scope) }
-    McpServerHost(remember { GlobalContext.get().get<MusicDatabase>() }, playbackController)
+    RemoteApiHost(remember { GlobalContext.get().get<MusicDatabase>() }, playbackController)
     val downloadStates = LibraryState.downloadStates
     val downloadedSongIds = remember(downloadStates) { downloadStates.filterValues { it == DownloadState.DOWNLOADED }.keys }
     NavigationContentProvider(

@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
-package com.metrolist.shared.mcp
+package com.metrolist.shared.remoteapi
 
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
@@ -16,6 +16,8 @@ import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackUiState
+import com.metrolist.shared.utils.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -34,106 +36,179 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
+/** One operation of the remote API. Both the JSON endpoints and the MCP adapter run these handlers. */
+class ApiOperation(
+    val name: String,
+    val description: String,
+    val inputSchema: JsonObject,
+    val handler: suspend (arguments: JsonObject) -> JsonElement,
+)
+
+/** Thrown by operations for invalid input or unavailable state; the message and details are shown to the client. */
+class ApiException(
+    message: String,
+    val details: JsonObject? = null,
+) : Exception(message)
+
+/** Fixed text for unexpected failures; the cause is logged locally and never sent to the client. */
+internal const val API_INTERNAL_ERROR_MESSAGE = "The operation failed."
+
+internal fun errorJson(
+    message: String,
+    details: JsonObject?,
+): JsonObject =
+    buildJsonObject {
+        put("error", message)
+        details?.forEach { (key, value) -> put(key, value) }
+    }
+
+/** The operations a transport can run, looked up by name. */
+class ApiOperations(
+    val list: List<ApiOperation>,
+) {
+    private val byName = list.associateBy { it.name }
+
+    suspend fun call(
+        name: String,
+        arguments: JsonObject,
+    ): ApiCallResult {
+        val operation = byName[name] ?: return ApiCallResult.UnknownOperation
+        return try {
+            ApiCallResult.Success(operation.handler(arguments))
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: ApiException) {
+            ApiCallResult.Rejected(error.message.orEmpty(), error.details)
+        } catch (error: Exception) {
+            Logger.e(LOG_TAG, "Operation $name failed", error)
+            ApiCallResult.Failed
+        }
+    }
+}
+
+private const val LOG_TAG = "RemoteApi"
+
+/** The outcome of running an operation, shared by every transport. */
+sealed interface ApiCallResult {
+    data class Success(
+        val value: JsonElement,
+    ) : ApiCallResult
+
+    /** An error the operation reported on purpose, safe to show to the client. */
+    data class Rejected(
+        val message: String,
+        val details: JsonObject?,
+    ) : ApiCallResult
+
+    data object UnknownOperation : ApiCallResult
+
+    /** An unexpected failure; the client only learns that it happened. */
+    data object Failed : ApiCallResult
+}
+
 /**
- * Library and playback tools for MCP clients. Tool descriptions and errors are protocol text read by the
- * client's model, not app UI, so they are not localized.
+ * Library and playback operations for remote clients. Descriptions and errors are protocol text read by the
+ * client or its model, not app UI, so they are not localized. Authorization happens before an operation runs, in
+ * [RemoteApiService].
  */
-class McpTools(
+class RemoteApi(
     private val database: MusicDatabase,
     private val repository: YouTubeRepository,
     private val playback: PlaybackController,
 ) {
     private val importManager = PlaylistImportManager(database, repository)
 
-    val tools: List<McpTool> =
-        listOf(
-            McpTool(
-                name = "search_songs",
-                description = "Search YouTube Music for songs. Returns video IDs that other tools accept.",
-                inputSchema =
-                    objectSchema(required = listOf("query")) {
-                        stringProperty("query", "Search text, for example an artist and song title.")
-                        integerProperty("limit", "Maximum number of results, 1 to $MAX_SEARCH_RESULTS. Defaults to 10.")
-                    },
-                handler = ::searchSongs,
-            ),
-            McpTool(
-                name = "list_playlists",
-                description = "List the playlists in the Metrolist library with their IDs and song counts.",
-                inputSchema = objectSchema {},
-                handler = { listPlaylists() },
-            ),
-            McpTool(
-                name = "get_playlist",
-                description = "Get the songs saved in a library playlist.",
-                inputSchema =
-                    objectSchema(required = listOf("playlist_id")) {
-                        stringProperty("playlist_id", "Playlist ID from list_playlists or create_playlist.")
-                    },
-                handler = ::getPlaylist,
-            ),
-            McpTool(
-                name = "create_playlist",
-                description =
-                    "Create a library playlist. Songs without a video ID are matched on YouTube Music by title and artist. " +
-                        "Pass tracks, text in any format the playlist importer reads " +
-                        "(one \"Artist - Title\" per line, CSV, M3U or JSON), or both. " +
-                        "Returns the new playlist ID and the songs that could not be matched.",
-                inputSchema =
-                    objectSchema(required = listOf("name")) {
-                        stringProperty("name", "Playlist name.")
-                        tracksProperty()
-                        stringProperty("text", "Playlist text, for example one \"Artist - Title\" per line.")
-                        booleanProperty(
-                            "sync_to_youtube",
-                            "Also create the playlist on the signed-in YouTube Music account. Defaults to false.",
-                        )
-                    },
-                handler = ::createPlaylist,
-            ),
-            McpTool(
-                name = "add_to_playlist",
-                description = "Add songs to an existing editable library playlist. Accepts the same tracks and text as create_playlist.",
-                inputSchema =
-                    objectSchema(required = listOf("playlist_id")) {
-                        stringProperty("playlist_id", "Playlist ID from list_playlists or create_playlist.")
-                        tracksProperty()
-                        stringProperty("text", "Playlist text, for example one \"Artist - Title\" per line.")
-                    },
-                handler = ::addToPlaylist,
-            ),
-            McpTool(
-                name = "play",
-                description = "Replace the queue and start playback, either with a library playlist or with a list of video IDs.",
-                inputSchema =
-                    objectSchema {
-                        stringProperty("playlist_id", "Library playlist to play.")
-                        objectProperty("video_ids") {
-                            put("type", "array")
-                            put("description", "Video IDs to play in order, used when playlist_id is absent.")
-                            putJsonObject("items") { put("type", "string") }
-                        }
-                        booleanProperty("shuffle", "Shuffle the songs. Defaults to false.")
-                    },
-                handler = ::play,
-            ),
-            McpTool(
-                name = "playback_control",
-                description = "Control the current playback.",
-                inputSchema =
-                    objectSchema(required = listOf("action")) {
-                        objectProperty("action") {
-                            put("type", "string")
-                            putJsonArray("enum") { PlaybackAction.entries.forEach { add(JsonPrimitive(it.id)) } }
-                        }
-                    },
-                handler = ::playbackControl,
-            ),
-            McpTool(
-                name = "now_playing",
-                description = "Get the current song, playback state and queue length.",
-                inputSchema = objectSchema {},
-                handler = { nowPlaying() },
+    val operations: ApiOperations =
+        ApiOperations(
+            listOf(
+                ApiOperation(
+                    name = "search_songs",
+                    description = "Search YouTube Music for songs. Returns video IDs that other tools accept.",
+                    inputSchema =
+                        objectSchema(required = listOf("query")) {
+                            stringProperty("query", "Search text, for example an artist and song title.")
+                            integerProperty("limit", "Maximum number of results, 1 to $MAX_SEARCH_RESULTS. Defaults to 10.")
+                        },
+                    handler = ::searchSongs,
+                ),
+                ApiOperation(
+                    name = "list_playlists",
+                    description = "List the playlists in the Metrolist library with their IDs and song counts.",
+                    inputSchema = objectSchema {},
+                    handler = { listPlaylists() },
+                ),
+                ApiOperation(
+                    name = "get_playlist",
+                    description = "Get the songs saved in a library playlist.",
+                    inputSchema =
+                        objectSchema(required = listOf("playlist_id")) {
+                            stringProperty("playlist_id", "Playlist ID from list_playlists or create_playlist.")
+                        },
+                    handler = ::getPlaylist,
+                ),
+                ApiOperation(
+                    name = "create_playlist",
+                    description =
+                        "Create a library playlist. Songs without a video ID are matched on YouTube Music by title and artist. " +
+                            "Pass tracks, text in any format the playlist importer reads " +
+                            "(one \"Artist - Title\" per line, CSV, M3U or JSON), or both. " +
+                            "Returns the new playlist ID and the songs that could not be matched.",
+                    inputSchema =
+                        objectSchema(required = listOf("name")) {
+                            stringProperty("name", "Playlist name.")
+                            tracksProperty()
+                            stringProperty("text", "Playlist text, for example one \"Artist - Title\" per line.")
+                            booleanProperty(
+                                "sync_to_youtube",
+                                "Also create the playlist on the signed-in YouTube Music account. Defaults to false.",
+                            )
+                        },
+                    handler = ::createPlaylist,
+                ),
+                ApiOperation(
+                    name = "add_to_playlist",
+                    description = "Add songs to an editable library playlist. Accepts the same tracks and text as create_playlist.",
+                    inputSchema =
+                        objectSchema(required = listOf("playlist_id")) {
+                            stringProperty("playlist_id", "Playlist ID from list_playlists or create_playlist.")
+                            tracksProperty()
+                            stringProperty("text", "Playlist text, for example one \"Artist - Title\" per line.")
+                        },
+                    handler = ::addToPlaylist,
+                ),
+                ApiOperation(
+                    name = "play",
+                    description = "Replace the queue and start playback, either with a library playlist or with a list of video IDs.",
+                    inputSchema =
+                        objectSchema {
+                            stringProperty("playlist_id", "Library playlist to play.")
+                            objectProperty("video_ids") {
+                                put("type", "array")
+                                put("description", "Video IDs to play in order, used when playlist_id is absent.")
+                                putJsonObject("items") { put("type", "string") }
+                            }
+                            booleanProperty("shuffle", "Shuffle the songs. Defaults to false.")
+                        },
+                    handler = ::play,
+                ),
+                ApiOperation(
+                    name = "playback_control",
+                    description = "Control the current playback.",
+                    inputSchema =
+                        objectSchema(required = listOf("action")) {
+                            objectProperty("action") {
+                                put("type", "string")
+                                putJsonArray("enum") { PlaybackAction.entries.forEach { add(JsonPrimitive(it.id)) } }
+                            }
+                        },
+                    handler = ::playbackControl,
+                ),
+                ApiOperation(
+                    name = "now_playing",
+                    description = "Get the current song, playback state and queue length.",
+                    inputSchema = objectSchema {},
+                    handler = { nowPlaying() },
+                ),
             ),
         )
 
@@ -142,7 +217,7 @@ class McpTools(
         val limit = (arguments.int("limit") ?: DEFAULT_SEARCH_RESULTS).coerceIn(1, MAX_SEARCH_RESULTS)
         val page = repository.searchFiltered(query, SearchFilter.SONG)
         val songs = page.items.filterIsInstance<SongItem>().take(limit)
-        if (songs.isEmpty() && page.onlineSearchFailed) throw McpToolException("YouTube Music search failed.")
+        if (songs.isEmpty() && page.onlineSearchFailed) throw ApiException("YouTube Music search failed.")
         return buildJsonArray { songs.forEach { add(it.toJson()) } }
     }
 
@@ -183,7 +258,7 @@ class McpTools(
 
     private suspend fun addToPlaylist(arguments: JsonObject): JsonElement {
         val playlist = requirePlaylist(arguments.requireString("playlist_id"))
-        if (!playlist.isEditable) throw McpToolException("Playlist ${playlist.id} is not editable.")
+        if (!playlist.isEditable) throw ApiException("Playlist ${playlist.id} is not editable.")
         return importTracks(playlist.name, arguments.tracks(), PlaylistImportManager.Destination.EXISTING(playlist))
     }
 
@@ -192,13 +267,26 @@ class McpTools(
         tracks: List<PlaylistImportManager.CsvTrack>,
         destination: PlaylistImportManager.Destination,
     ): JsonElement {
-        if (tracks.isEmpty()) throw McpToolException("No tracks given. Pass tracks or text.")
+        if (tracks.isEmpty()) throw ApiException("No tracks given. Pass tracks or text.")
         if (tracks.size > PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-            throw McpToolException("Too many tracks; the limit is ${PlaylistImportManager.MAX_PLAYLIST_TRACKS}.")
+            throw ApiException("Too many tracks; the limit is ${PlaylistImportManager.MAX_PLAYLIST_TRACKS}.")
         }
         val matches = importManager.resolveImportTracks(tracks, destination, provider = null)
-        if (matches.isEmpty()) throw McpToolException("None of the tracks matched a song on YouTube Music.")
-        val result = importManager.importResolvedTracks(name, matches, destination, provider = null).getOrThrow()
+        if (matches.isEmpty()) throw ApiException("None of the tracks matched a song on YouTube Music.")
+        val result =
+            importManager.importResolvedTracks(name, matches, destination, provider = null).getOrElse { error ->
+                if (error is CancellationException) throw error
+                val partial = error as? PlaylistImportManager.IncompleteImportException ?: throw error
+                // The playlist exists, so the client needs its ID to finish the import instead of creating a second one.
+                throw ApiException(
+                    "The playlist was created but only some songs were added. Use add_to_playlist with this playlist_id for the rest.",
+                    buildJsonObject {
+                        put("playlist", partial.playlist.toJson(songCount = null))
+                        put("added_songs", partial.importedSongCount)
+                        put("failed_songs", partial.failedSongCount)
+                    },
+                )
+            }
         val unresolved = UnifiedPlaylistImporter.unresolvedTracks(tracks, matches)
         return buildJsonObject {
             put("playlist", result.playlist.toJson(songCount = null))
@@ -218,6 +306,8 @@ class McpTools(
     }
 
     private suspend fun play(arguments: JsonObject): JsonElement {
+        // Reserve before the lookups so a newer local or remote play request wins over this one.
+        val generation = withContext(Dispatchers.Main) { playback.reserveExplicitPlaybackGeneration() }
         val playlistId = arguments.string("playlist_id")
         val songs =
             if (playlistId != null) {
@@ -227,13 +317,20 @@ class McpTools(
                     (arguments["video_ids"] as? JsonArray)
                         ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }
                         .orEmpty()
-                if (videoIds.isEmpty()) throw McpToolException("Pass playlist_id or video_ids.")
+                if (videoIds.isEmpty()) throw ApiException("Pass playlist_id or video_ids.")
                 songsForVideoIds(videoIds)
             }
-        if (songs.isEmpty()) throw McpToolException("There are no songs to play.")
+        if (songs.isEmpty()) throw ApiException("There are no songs to play.")
         val shuffle = arguments.boolean("shuffle") == true
         withContext(Dispatchers.Main) {
-            if (shuffle) playback.shuffleQueue(songs) else playback.playQueue(songs)
+            if (playback.explicitPlaybackGeneration != generation) {
+                throw ApiException("Playback was changed before this request finished, so it was not applied.")
+            }
+            if (shuffle) {
+                playback.shuffleQueueAtGeneration(generation, songs)
+            } else {
+                playback.playQueueAtGeneration(generation, songs)
+            }
         }
         return buildJsonObject { put("queued_songs", songs.size) }
     }
@@ -242,12 +339,12 @@ class McpTools(
         val id = arguments.requireString("action")
         val action =
             PlaybackAction.entries.firstOrNull { it.id == id }
-                ?: throw McpToolException("Unknown action: $id")
-        val playing = currentPlaybackState().isPlaying
+                ?: throw ApiException("Unknown action: $id")
+        // Pause and resume read the playback intent on Main right before acting, so a stale snapshot cannot flip them.
         withContext(Dispatchers.Main) {
             when (action) {
-                PlaybackAction.PAUSE -> if (playing) playback.togglePlayPause()
-                PlaybackAction.RESUME -> if (!playing) playback.togglePlayPause()
+                PlaybackAction.PAUSE -> playback.pausePlayback()
+                PlaybackAction.RESUME -> playback.resumePlayback()
                 PlaybackAction.TOGGLE -> playback.togglePlayPause()
                 PlaybackAction.NEXT -> playback.skipToNext()
                 PlaybackAction.PREVIOUS -> playback.skipToPrevious()
@@ -281,7 +378,7 @@ class McpTools(
             .playlist(id)
             .first()
             ?.playlist
-            ?: throw McpToolException("No playlist with ID $id. Use list_playlists to find one.")
+            ?: throw ApiException("No playlist with ID $id. Use list_playlists to find one.")
 
     private suspend fun playlistSongs(playlistId: String): List<SongItem> =
         database
@@ -355,7 +452,7 @@ private fun PlaylistEntity.toJson(songCount: Int?): JsonObject =
 
 private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty)
 
-private fun JsonObject.requireString(key: String): String = string(key) ?: throw McpToolException("Missing required argument: $key")
+private fun JsonObject.requireString(key: String): String = string(key) ?: throw ApiException("Missing required argument: $key")
 
 private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
 
