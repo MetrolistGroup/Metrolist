@@ -390,11 +390,11 @@
     <string name="appearance_enable_haptic_feedback">Тактильная обратная связь</string>
     <string name="appearance_enable_haptic_feedback_description">Вибрирует при нажатии кнопок и взаимодействиях</string>
     <string name="appearance_auto_playlists">Автоматические плейлисты</string>
-    <string name="appearance_show_liked_playlist">Плейлист Понравившиеся</string>
-    <string name="appearance_show_downloaded_playlist">Плейлист «Скачанное»</string>
+    <string name="appearance_show_liked_playlist">Плейлист «Понравившиеся»</string>
+    <string name="appearance_show_downloaded_playlist">Плейлист «Скачанные»</string>
     <string name="appearance_show_top_playlist">Плейлист «Топ»</string>
-    <string name="appearance_show_uploaded_playlist">Плейлист «Загруженное»</string>
-    <string name="appearance_show_cached_playlist">Плейлист «Кэшированное»</string>
+    <string name="appearance_show_uploaded_playlist">Плейлист «Загружено»</string>
+    <string name="appearance_show_cached_playlist">Плейлист «Кэшированно»</string>
     <string name="player_settings_title">Плеер и аудио</string>
     <string name="lyrics_settings_title">Текст песни</string>
     <string name="sources">Источники</string>
@@ -767,7 +767,7 @@
     <string name="library_cached_songs">Кэшированные песни</string>
     <string name="library_favorite_songs">Любимые треки</string>
     <string name="library_offline_songs">Офлайн-треки</string>
-    <string name="library_top_songs">Ваши топ-песни</string>
+    <string name="library_top_songs">Ваши топ-треки</string>
     <string name="library_uploaded_songs">Ваши загруженные песни</string>
     <string name="listen_together_add_custom_server">Добавить свой сервер</string>
     <string name="listen_together_add_queue_title">Добавить %1$s?</string>
@@ -1077,7 +1077,7 @@
     <string name="fonts">Шрифты</string>
     <string name="liked">Понравившиеся</string>
     <string name="my_top">Мой топ</string>
-    <string name="cached_playlist">Кэшированное</string>
+    <string name="cached_playlist">Кэшированно</string>
     <string name="cancel">Отмена</string>
     <string name="show_more">Показать ещё</string>
     <string name="show_less">Показать меньше</string>
@@ -2683,7 +2683,7 @@
     <string name="account_nightly_update_available">Доступна новая ночная сборка</string>
     <string name="tray_hide_miniplayer">Скрыть мини-плеер</string>
     <string name="updates_nightly_builds_desc">После каждого изменения будет создаваться новая сборка. Ночные сборки могут быть нестабильными.</string>
-    <string name="playlist_lock">Блокировка</string>
+    <string name="playlist_lock">Заблокировать</string>
     <string name="search_episodes">Поиск выпусков</string>
     <string name="updates_nightly_builds">Ночные сборки</string>
     <string name="add_to_library">Добавить в библиотеку</string>
@@ -2740,7 +2740,7 @@
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_cover_heading">Вы включили музыку.</string>
     <string name="wrapped_time_heading">Время, проведённое с музыкой</string>
-    <string name="wrapped_history_scope">Сохранённая история Metrolist и YouTube, а также Last.fm (если подключён и загружен). В недавней ленте YouTube более старые прослушивания могут отсутствовать.</string>
+    <string name="wrapped_history_scope">Учитывается сохранённая история Metrolist и YouTube, а также Last.fm (если подключён и загружен). В ленте недавней активности YouTube более ранние прослушивания могут отсутствовать.</string>
     <string name="wrapped_year">Ваш Wrapped %1$s</string>
     <string name="wrapped_chapter">%1$s из %2$s</string>
     <string name="wrapped_summary">Ваш год в музыке</string>
@@ -2756,7 +2756,7 @@
     <string name="wrapped_share_lastfm_loading">История Last.fm ещё загружается.</string>
     <string name="wrapped_share_lastfm_failed">Не удалось обновить Last.fm; могут использоваться сохранённые данные.</string>
     <string name="wrapped_share_lastfm_included">Данные Last.fm учтены; неоднозначные совпадения пропущены.</string>
-    <string name="wrapped_lastfm_failed">Не удалось обновить данные Last.fm. В этих итогах используется последний полный результат за этот сеанс, если он доступен.</string>
+    <string name="wrapped_lastfm_failed">Не удалось обновить Last.fm. Если за этот сеанс уже была полная загрузка, Wrapped использует её результаты.</string>
     <string name="wrapped_lastfm_coverage">Учтено скробблов Last.fm: %1$s; пропущено неоднозначных: %2$s. Из-за различий в метаданных часть совпадений может не распознаться.</string>
     <string name="wrapped_sync_failed">Не удалось обновить историю YouTube. Wrapped построен по данным, которые уже сохранены на этом устройстве.</string>
     <string name="wrapped_top_song">Ваш главный трек</string>
