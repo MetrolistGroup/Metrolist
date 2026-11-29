@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -42,6 +43,7 @@ internal object TaskbarProgressManager {
     private var lastApplied: ProgressUpdate? = null
     private var lastRefreshSeq = 0L
     private var windowsHwnd = 0L
+    private var initialized = false
 
     fun initialize(window: Window?) {
         if (observerJob != null) return
@@ -59,6 +61,7 @@ internal object TaskbarProgressManager {
         }
         if (!runCatching { TaskbarProgress.isAvailable() }.getOrDefault(false)) return
 
+        initialized = true
         lastApplied = null
         lastRefreshSeq = refreshTrigger.value
         observerJob =
@@ -88,17 +91,17 @@ internal object TaskbarProgressManager {
                         }
                     }.collect { (update, refreshSeq) ->
                         val forced = refreshSeq != lastRefreshSeq
-                        if (!forced && (update == lastApplied || (lastApplied == null && update.state == State.NO_PROGRESS))) {
+                        if (
+                            !forced &&
+                            (
+                                update == lastApplied ||
+                                    (!OsUtil.isLinux && lastApplied == null && update.state == State.NO_PROGRESS)
+                            )
+                        ) {
                             return@collect
                         }
                         val stateChanged = forced || lastApplied?.state != update.state
-                        val applied =
-                            if (OsUtil.isWindows) {
-                                applyOnWindowsExecutor(windowsHwnd, update, stateChanged)
-                            } else {
-                                withContext(Dispatchers.IO) { applyNative(0L, update, stateChanged) }
-                            }
-                        if (applied) {
+                        if (applyUpdate(windowsHwnd, update, stateChanged)) {
                             lastApplied = update
                             lastRefreshSeq = refreshSeq
                         }
@@ -110,22 +113,29 @@ internal object TaskbarProgressManager {
         refreshTrigger.value += 1L
     }
 
-    fun shutdown() {
-        val hadProgress = observerJob != null && lastApplied != null && lastApplied?.state != State.NO_PROGRESS
-        observerJob?.cancel()
+    suspend fun shutdown() {
+        observerJob?.cancelAndJoin()
         observerJob = null
-        lastApplied = null
         val hwnd = windowsHwnd
         windowsHwnd = 0L
-        if (!hadProgress) return
+        val wasInitialized = initialized
+        initialized = false
+        lastApplied = null
+        if (!wasInitialized) return
 
-        val clear = ProgressUpdate(State.NO_PROGRESS)
-        if (OsUtil.isWindows && hwnd != 0L) {
-            windowsTaskbarExecutor.execute { applyNative(hwnd, clear, stateChanged = true) }
-        } else {
-            applyNative(0L, clear, stateChanged = true)
-        }
+        applyUpdate(hwnd, ProgressUpdate(State.NO_PROGRESS), stateChanged = true)
     }
+
+    private suspend fun applyUpdate(
+        hwnd: Long,
+        update: ProgressUpdate,
+        stateChanged: Boolean,
+    ): Boolean =
+        if (OsUtil.isWindows) {
+            applyOnWindowsExecutor(hwnd, update, stateChanged)
+        } else {
+            withContext(Dispatchers.IO) { applyNative(0L, update, stateChanged) }
+        }
 
     private suspend fun applyOnWindowsExecutor(
         hwnd: Long,
@@ -196,7 +206,7 @@ internal object TaskbarProgressManager {
         val percent = ((positionMs.coerceIn(0L, durationMs) * 100L) / durationMs).toInt().coerceIn(0, 100)
         return when {
             isPlaying -> ProgressUpdate(State.NORMAL, percent)
-            OsUtil.isWindows -> ProgressUpdate(State.PAUSED, percent)
+            OsUtil.isWindows || OsUtil.isMac -> ProgressUpdate(State.PAUSED, percent)
             else -> ProgressUpdate(State.NO_PROGRESS)
         }
     }
