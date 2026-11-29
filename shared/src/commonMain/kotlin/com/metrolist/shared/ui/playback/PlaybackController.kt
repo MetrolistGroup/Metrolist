@@ -136,6 +136,19 @@ interface PlaybackController {
 
     fun togglePlayPause()
 
+    /** Whether playback should be running, which stays true while a track loads, unlike [PlaybackUiState.isPlaying]. */
+    val wantsPlayback: Boolean get() = state.value.isPlaying
+
+    /** Pauses only when playback is wanted. Call it on the main thread so the check and the toggle see the same intent. */
+    fun pausePlayback() {
+        if (wantsPlayback) togglePlayPause()
+    }
+
+    /** Starts playback only when it is not wanted. Call it on the main thread so the check and the toggle see the same intent. */
+    fun resumePlayback() {
+        if (!wantsPlayback) togglePlayPause()
+    }
+
     fun seekTo(positionMs: Long)
 
     fun seekTo(

@@ -185,6 +185,11 @@ import com.metrolist.shared.constants.PreferWordSyncedLyricsKey
 import com.metrolist.shared.constants.PromptContinuePlaybackKey
 import com.metrolist.shared.constants.QueuedYouTubeHistoryJsonKey
 import com.metrolist.shared.constants.RecentPlayedSearchSongsJsonKey
+import com.metrolist.shared.constants.RemoteApiAllowNetworkKey
+import com.metrolist.shared.constants.RemoteApiClientsKey
+import com.metrolist.shared.constants.RemoteApiEnabledKey
+import com.metrolist.shared.constants.RemoteApiMcpEnabledKey
+import com.metrolist.shared.constants.RemoteApiPortKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
@@ -232,13 +237,13 @@ import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.WrappedCardV141ResetKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
-import com.metrolist.shared.mcp.DEFAULT_MCP_SERVER_PORT
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.playback.SleepTimerDefaults
+import com.metrolist.shared.remoteapi.DEFAULT_REMOTE_API_PORT
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -765,10 +770,11 @@ class Settings(
     var deviceConnectPairedDevices by preference("")
     var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
 
-    var mcpServerEnabled by preference(false)
-    var mcpServerAllowNetwork by preference(false)
-    var mcpServerPort by preference(DEFAULT_MCP_SERVER_PORT)
-    var mcpServerToken by preference("")
+    var remoteApiEnabled by preference(RemoteApiEnabledKey, false)
+    var remoteApiMcpEnabled by preference(RemoteApiMcpEnabledKey, false)
+    var remoteApiAllowNetwork by preference(RemoteApiAllowNetworkKey, false)
+    var remoteApiPort by preference(RemoteApiPortKey, DEFAULT_REMOTE_API_PORT)
+    var remoteApiClients by preference(RemoteApiClientsKey, "")
 
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)
@@ -1459,7 +1465,7 @@ class Settings(
                 setOf(
                     "listenTogetherPairedRoomCode",
                     "deviceConnectPairedDevices",
-                    "mcpServerToken",
+                    RemoteApiClientsKey,
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
                     DiscordPendingAuthSessionKey,
@@ -1488,8 +1494,9 @@ class Settings(
                     IosCustomFontRevisionKey,
                     "deviceConnectEnabled",
                     DeviceConnectExperimentalEnabledKey,
-                    "mcpServerEnabled",
-                    "mcpServerAllowNetwork",
+                    RemoteApiEnabledKey,
+                    RemoteApiMcpEnabledKey,
+                    RemoteApiAllowNetworkKey,
                     "deviceConnectDeviceId",
                     "deviceConnectLastUsedDeviceId",
                     "listenTogetherAutoJoinPairedRoom",

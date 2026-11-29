@@ -183,6 +183,8 @@ class DesktopPlaybackController(
 
     override fun togglePlayPause() = PlayerState.togglePlay()
 
+    override val wantsPlayback: Boolean get() = PlayerState.wantsPlayback
+
     override fun seekTo(positionMs: Long) = PlayerState.seekToPosition(positionMs)
 
     override fun skipToNext() {

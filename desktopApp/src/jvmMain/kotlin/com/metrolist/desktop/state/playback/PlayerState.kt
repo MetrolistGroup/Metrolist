@@ -4436,6 +4436,15 @@ object PlayerState {
         }
     }
 
+    /** The playback intent that [togglePlay] flips. */
+    val wantsPlayback: Boolean
+        get() =
+            when {
+                deviceConnect.isActive -> syncSession.desiredPlaying
+                castManager.state.value.isConnected -> castManager.state.value.isPlaying
+                else -> player.wantsPlayback
+            }
+
     fun play() = setPlaybackPlaying(true)
 
     fun pause() = setPlaybackPlaying(false)

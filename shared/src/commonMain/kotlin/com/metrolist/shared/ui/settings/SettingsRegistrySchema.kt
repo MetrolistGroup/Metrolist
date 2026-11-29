@@ -63,7 +63,7 @@ enum class SettingsPageId {
     LAST_FM,
     LISTEN_BRAINZ,
     DEVICE_CONNECT,
-    MCP_SERVER,
+    REMOTE_API,
     LISTEN_TOGETHER,
     EQUALIZER,
 }

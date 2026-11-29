@@ -1170,15 +1170,17 @@ class PlayerConnection(
         }
     }
 
+    /** The playback intent that [togglePlayPause] flips: the cast state while casting, else the player's. */
+    val wantsPlayback: Boolean
+        get() = _castState.value.takeIf { it.isConnected }?.isPlaying ?: (musicService?.player?.wantsPlayback == true)
+
     override fun togglePlayPause() {
         pendingDismissContinuePlayback = false
         Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { togglePlayPause() }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val action =
-            if (_castState.value.takeIf { it.isConnected }?.isPlaying
-                ?: (musicService?.player?.wantsPlayback == true)
-            ) {
+            if (wantsPlayback) {
                 DcPlaybackAction.PAUSE
             } else {
                 DcPlaybackAction.PLAY

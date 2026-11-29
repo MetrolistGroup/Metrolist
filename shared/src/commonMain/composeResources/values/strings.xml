@@ -5850,22 +5850,36 @@
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
-    <!-- MCP server (Model Context Protocol endpoint for AI assistants and scripts) -->
-    <!-- Translators: Settings page title. MCP is a protocol name; keep it untranslated. -->
-    <string name="mcp_server_title">MCP server</string>
-    <string name="settings_mcp_server_overview">Let AI assistants and scripts manage playlists and playback</string>
-    <string name="mcp_server_enable">Enable MCP server</string>
-    <string name="mcp_server_summary">Lets AI assistants and scripts search songs, create and edit playlists and control playback through the Model Context Protocol. Clients need the access token.</string>
-    <string name="mcp_server_footer">The server runs while Metrolist is open.</string>
-    <string name="mcp_server_failed">The MCP server could not start</string>
-    <string name="mcp_server_allow_network">Allow other devices</string>
-    <string name="mcp_server_allow_network_summary">Accept connections from your local network or VPN. When off, only apps on this device can connect.</string>
-    <string name="mcp_server_port">Port</string>
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
+    <string name="remote_api_title">Remote API</string>
+    <string name="settings_remote_api_overview">Let scripts and AI assistants manage playlists and playback</string>
+    <string name="remote_api_enable">Enable remote API</string>
+    <string name="remote_api_summary">Lets scripts and AI assistants search songs, create and edit playlists and control playback over HTTP. Every client needs its own access token.</string>
+    <string name="remote_api_footer">The API runs while Metrolist is open. Connections from other devices are not encrypted, so only use a trusted network or a VPN.</string>
+    <string name="remote_api_failed">The remote API could not start</string>
+    <!-- Translators: MCP is the Model Context Protocol; keep the abbreviation untranslated. -->
+    <string name="remote_api_mcp">MCP adapter</string>
+    <string name="remote_api_mcp_summary">Also serve the Model Context Protocol for AI assistants. It uses the same clients and permissions as the API.</string>
+    <string name="remote_api_allow_network">Allow other devices</string>
+    <string name="remote_api_allow_network_summary">Accept connections from your local network or VPN. When off, only apps on this device can connect.</string>
+    <string name="remote_api_port">Port</string>
     <!-- Translators: %1$d and %2$d are the lowest and highest allowed port numbers. -->
-    <string name="mcp_server_port_hint">%1$d to %2$d</string>
-    <string name="mcp_server_address">Server address</string>
-    <string name="mcp_server_token">Access token</string>
-    <string name="mcp_server_token_summary">Clients send it in the Authorization header as a bearer token.</string>
-    <string name="mcp_server_new_token">Generate new token</string>
-    <string name="mcp_server_new_token_message">Clients using the current token will stop working until you give them the new one.</string>
+    <string name="remote_api_port_hint">%1$d to %2$d</string>
+    <string name="remote_api_address">API address</string>
+    <string name="remote_api_mcp_address">MCP address</string>
+    <string name="remote_api_token">Access token</string>
+    <string name="remote_api_clients">Clients</string>
+    <string name="remote_api_add_client">Add client</string>
+    <string name="remote_api_add_client_summary">Create an access token for a script or assistant</string>
+    <string name="remote_api_client_name_hint">Client name</string>
+    <!-- Translators: %1$s is the name of the client that was just added. -->
+    <string name="remote_api_new_token">Token for %1$s</string>
+    <string name="remote_api_new_token_summary">Copy it now. It is not shown again.</string>
+    <string name="remote_api_new_token_done">Done</string>
+    <!-- Translators: %1$s is the date and time a client last used the API. -->
+    <string name="remote_api_client_last_used">Last used %1$s</string>
+    <string name="remote_api_client_never_used">Never used</string>
+    <string name="remote_api_revoke">Revoke</string>
+    <!-- Translators: %1$s is the name of a client. -->
+    <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
 </resources>

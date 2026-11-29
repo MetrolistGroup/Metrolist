@@ -1202,6 +1202,8 @@ internal class IosPlaybackController(
         if (playable.size > 1) activeSong?.let { bootstrapRecommendations(it.id) }
     }
 
+    override val wantsPlayback: Boolean get() = pendingPlayback.value?.startPlaying ?: player.wantsPlayback
+
     override fun togglePlayPause() {
         if (guestLocked) return
         if (pendingPlayback.value?.isLoading == true) return

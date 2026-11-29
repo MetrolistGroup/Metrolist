@@ -91,6 +91,8 @@ class AndroidPlaybackController(
 
     override fun togglePlayPause() = connection.togglePlayPause()
 
+    override val wantsPlayback: Boolean get() = connection.wantsPlayback
+
     override fun seekTo(positionMs: Long) = connection.seekTo(positionMs)
 
     override fun seekTo(

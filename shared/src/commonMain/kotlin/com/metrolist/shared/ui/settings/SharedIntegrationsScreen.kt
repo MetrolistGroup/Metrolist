@@ -69,8 +69,8 @@ import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.discord.setDiscordSettingsVisible
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.listentogether.ListenTogetherManager
-import com.metrolist.shared.mcp.mcpServerSupported
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.remoteapi.remoteApiSupported
 import com.metrolist.shared.scrobble.ScrobbleProvider
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.Settings
@@ -105,6 +105,8 @@ data class SharedIntegrationsHost(
     val onOpenListenTogether: (() -> Unit)? = null,
     val onOpenUrl: (String) -> Unit = {},
     val onCopyText: (String, String) -> Unit = { _, _ -> },
+    /** Copies a secret. Hosts that can mark clipboard content as sensitive do so; others copy it as normal text. */
+    val onCopySensitiveText: (String, String) -> Unit = onCopyText,
     val onShareText: ((String) -> Unit)? = null,
     val onMessage: (String) -> Unit = {},
     val carLightsSettings: List<SettingsGroupRegistration>? = null,
@@ -715,7 +717,7 @@ private fun buildIntegrationsRegistry(
     }
 
     host.deviceConnect?.let { builder.deviceConnectPage(it) }
-    if (mcpServerSupported) builder.mcpServerPage(host.onCopyText)
+    if (remoteApiSupported) builder.remoteApiPage(host.onCopyText, host.onCopySensitiveText)
     if (host.listenTogetherManager != null || host.onOpenListenTogether != null) {
         builder.customPage(
             SettingsPageId.LISTEN_TOGETHER,
@@ -767,7 +769,7 @@ private fun buildIntegrationsRegistry(
             SettingsPageId.LAST_FM,
             SettingsPageId.LISTEN_BRAINZ,
             SettingsPageId.DEVICE_CONNECT.takeIf { host.deviceConnect != null },
-            SettingsPageId.MCP_SERVER.takeIf { mcpServerSupported },
+            SettingsPageId.REMOTE_API.takeIf { remoteApiSupported },
             SettingsPageId.LISTEN_TOGETHER.takeIf { host.listenTogetherManager != null || host.onOpenListenTogether != null },
             SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsSettings != null },
         ).toTypedArray(),
