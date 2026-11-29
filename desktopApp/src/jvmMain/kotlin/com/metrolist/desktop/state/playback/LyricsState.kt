@@ -91,6 +91,7 @@ open class DesktopLyricsState internal constructor(
             withContext(Dispatchers.IO) { lyricsRepository.setLyricsOffset(videoId, offset) }
         }
     private var lyricsTimingGeneration = 0L
+    private var publishedLyricsTimingGeneration = 0L
     private var lyricsRequestId = 0L
     private var lyricsRequestKey: List<Any?>? = null
     private var lyricsRequestCacheOnly = false
@@ -435,6 +436,7 @@ open class DesktopLyricsState internal constructor(
                             val enrichedRetimed =
                                 enrichLyrics(song.id, retimedDoc.lines, requestId)
                             if (!isCurrentLyricsTiming(song, requestId, timingGeneration, videoMode = true)) return@launch
+                            publishedLyricsTimingGeneration++
                             retimedLyricsSource = retimedDoc.lines
                             currentLyricsEntries = enrichedRetimed
                             currentLyricsAgents = retimedDoc.agents
@@ -607,7 +609,7 @@ open class DesktopLyricsState internal constructor(
     ) {
         val songId = currentTrack()?.id ?: return
         if (currentLyricsSongId != songId || currentLyricsEntries.isEmpty()) return
-        val timingGeneration = lyricsTimingGeneration
+        val timingGeneration = publishedLyricsTimingGeneration
         val wasRetimed = mvLyricsRetimed
         val entries = retimedLyricsSource.takeIf { wasRetimed && it.isNotEmpty() } ?: currentLyricsEntries
         val rawEntries = currentLyrics.takeUnless { wasRetimed }
@@ -628,7 +630,10 @@ open class DesktopLyricsState internal constructor(
                 try {
                     val source = withContext(Dispatchers.Default) { rawEntries?.let(LyricsUtils::parseLyrics) } ?: entries
                     val enriched = enrichLyrics(songId, source, requestId, allowRemoteTranslation)
-                    if (currentTrack()?.id == songId && requestId == lyricsRequestId && lyricsTimingGeneration == timingGeneration) {
+                    if (currentTrack()?.id == songId &&
+                        requestId == lyricsRequestId &&
+                        publishedLyricsTimingGeneration == timingGeneration
+                    ) {
                         currentLyricsEntries = enriched
                     }
                 } finally {
@@ -725,6 +730,7 @@ open class DesktopLyricsState internal constructor(
                 if (retimedDoc != null && isCurrentLyricsTiming(song, requestId, timingGeneration, videoMode = true)) {
                     val enriched = enrichLyrics(songId, retimedDoc.lines, requestId)
                     if (isCurrentLyricsTiming(song, requestId, timingGeneration, videoMode = true)) {
+                        publishedLyricsTimingGeneration++
                         retimedLyricsSource = retimedDoc.lines
                         currentLyricsEntries = enriched
                         currentLyricsAgents = retimedDoc.agents
@@ -750,6 +756,7 @@ open class DesktopLyricsState internal constructor(
                 val document = withContext(Dispatchers.Default) { LyricsUtils.parseMlxDocument(rawLyricsText) } ?: return@launch
                 val enriched = enrichLyrics(songId, document.lines, requestId)
                 if (isCurrentLyricsTiming(song, requestId, timingGeneration, videoMode = false)) {
+                    publishedLyricsTimingGeneration++
                     currentLyricsEntries = enriched
                     currentLyricsAgents = document.agents
                     currentLyricsSongwriters = document.song.songwriters.takeIf { it.isNotEmpty() } ?: currentLyricsSongwriters

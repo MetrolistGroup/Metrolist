@@ -1650,7 +1650,6 @@ class PlayerViewModel(
         val rawLyrics = _uiState.value.rawLyrics ?: return
         val isVideoContext = (_uiState.value.isVideoModeActive && playerConnection.retimeLyricsOnVideoMode) || currentSong.isVideoSong
         val isUserSelected = _uiState.value.lyricsUserSelected
-        lyricsTimingGeneration++
         retimeLyricsJob?.cancel()
         if (isUserSelected && currentSong.isVideoSong) return
 
@@ -1678,6 +1677,7 @@ class PlayerViewModel(
                             enrichLyrics(songId, parsedLyrics, requestId, forceAiTranslation)
                         currentCoroutineContext().ensureActive()
                         if (isCurrentLyricsRequest(songId, requestId)) {
+                            lyricsTimingGeneration++
                             _uiState.value =
                                 _uiState.value.copy(
                                     lyrics = enrichedLyrics,
@@ -1755,6 +1755,7 @@ class PlayerViewModel(
                     val enrichedVideoLyrics = enrichLyrics(songId, videoLyricsDoc.lines, requestId, forceAiTranslation)
                     currentCoroutineContext().ensureActive()
                     if (isCurrentLyricsRequest(songId, requestId)) {
+                        lyricsTimingGeneration++
                         retimedLyricsSource = videoLyricsDoc.lines
                         _uiState.value =
                             _uiState.value.copy(
@@ -1829,6 +1830,7 @@ class PlayerViewModel(
         val enrichedRetimed = enrichLyrics(songId, retimedDoc.lines, requestId, forceAiTranslation)
         currentCoroutineContext().ensureActive()
         if (isCurrentLyricsRequest(songId, requestId)) {
+            lyricsTimingGeneration++
             retimedLyricsSource = retimedDoc.lines
             _uiState.value =
                 _uiState.value.copy(
