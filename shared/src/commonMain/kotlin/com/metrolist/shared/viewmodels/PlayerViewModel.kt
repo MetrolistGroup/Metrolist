@@ -214,6 +214,7 @@ class PlayerViewModel(
     private var lyricsRequestId = 0L
     private var lyricsRequestKey: String? = null
     private var lyricsRequestCacheOnly = false
+    private var lyricsTimingGeneration = 0L
     private var retimedLyricsSource: List<LyricsEntry> = emptyList()
 
     private val canvasPlaybackRecovery = CanvasPlaybackRecovery()
@@ -1601,6 +1602,7 @@ class PlayerViewModel(
         val state = _uiState.value
         val songId = state.currentSong?.id ?: return
         if (state.lyrics.isEmpty()) return
+        val timingGeneration = lyricsTimingGeneration
         val retimedSource = retimedLyricsSource.takeIf { state.mvLyricsRetimed && it.isNotEmpty() }
         if (manualAction) lyricsRequestCacheOnly = false
         val allowRemoteTranslation = !lyricsRequestCacheOnly
@@ -1623,7 +1625,7 @@ class PlayerViewModel(
                             withContext(Dispatchers.Default) { LyricsUtils.parseLyrics(state.rawLyrics) }
                         }
                     val enriched = enrichLyrics(songId, entries, requestId, force, allowRemoteTranslation)
-                    if (isCurrentLyricsRequest(songId, requestId) && _uiState.value.mvLyricsRetimed == state.mvLyricsRetimed) {
+                    if (isCurrentLyricsRequest(songId, requestId) && lyricsTimingGeneration == timingGeneration) {
                         _uiState.value = _uiState.value.copy(lyrics = enriched)
                     }
                 } finally {
@@ -1648,6 +1650,7 @@ class PlayerViewModel(
         val rawLyrics = _uiState.value.rawLyrics ?: return
         val isVideoContext = (_uiState.value.isVideoModeActive && playerConnection.retimeLyricsOnVideoMode) || currentSong.isVideoSong
         val isUserSelected = _uiState.value.lyricsUserSelected
+        lyricsTimingGeneration++
         retimeLyricsJob?.cancel()
         if (isUserSelected && currentSong.isVideoSong) return
 

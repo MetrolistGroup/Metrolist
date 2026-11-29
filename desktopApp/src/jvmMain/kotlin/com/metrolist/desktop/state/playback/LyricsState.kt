@@ -607,6 +607,7 @@ open class DesktopLyricsState internal constructor(
     ) {
         val songId = currentTrack()?.id ?: return
         if (currentLyricsSongId != songId || currentLyricsEntries.isEmpty()) return
+        val timingGeneration = lyricsTimingGeneration
         val wasRetimed = mvLyricsRetimed
         val entries = retimedLyricsSource.takeIf { wasRetimed && it.isNotEmpty() } ?: currentLyricsEntries
         val rawEntries = currentLyrics.takeUnless { wasRetimed }
@@ -627,7 +628,7 @@ open class DesktopLyricsState internal constructor(
                 try {
                     val source = withContext(Dispatchers.Default) { rawEntries?.let(LyricsUtils::parseLyrics) } ?: entries
                     val enriched = enrichLyrics(songId, source, requestId, allowRemoteTranslation)
-                    if (currentTrack()?.id == songId && requestId == lyricsRequestId && mvLyricsRetimed == wasRetimed) {
+                    if (currentTrack()?.id == songId && requestId == lyricsRequestId && lyricsTimingGeneration == timingGeneration) {
                         currentLyricsEntries = enriched
                     }
                 } finally {
