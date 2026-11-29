@@ -2856,4 +2856,11 @@
     <string name="car_lights_send_now_description">Odešle aktuální barvy motivu do osvětlení</string>
     <string name="lyrics_always_show_background_lines">Vždy zobrazovat doprovodné vokály</string>
     <string name="lyrics_always_show_background_lines_description">Ponechá doprovodné vokály viditelné i u neaktivních řádků</string>
+    <string name="lyrics_active_line_above_artwork">Text skladby nad obalem alba</string>
+    <string name="lyrics_active_line_above_artwork_desc">Zobrazit aktuální řádek textu nad obalem alba místo pod ním</string>
+    <string name="android_auto_song_playback_mode">Přehrávání skladeb z vyhledávání</string>
+    <string name="android_auto_song_playback_mode_desc">Zvolte, co se přehraje po klepnutí na skladbu ve výsledcích vyhledávání</string>
+    <string name="android_auto_play_queue">Fronta z výsledků vyhledávání</string>
+    <string name="android_auto_play_single_song">Pouze vybraná skladba</string>
+    <string name="android_auto_play_radio">Rádio mix vybrané skladby</string>
 </resources>
