@@ -141,6 +141,13 @@ class YouTubePlaybackReporter internal constructor(
                 if (delegationChanged) unscopedTrackingInstanceId = playbackInstanceId
                 // Only the same account gets a replacement report; another account's queued report stays for replay.
                 if (delegationChanged && current.accountKey == repository.playbackReportingAccountKey()) {
+                    // Keep the saved listen until playback can start its replacement.
+                    if (!isRendering || resource == null ||
+                        (resource.playbackTracking == null && !resource.allowPlaybackTrackingFallback)
+                    ) {
+                        interruptLocked(current, positionMs)
+                        return
+                    }
                     current.discarded = true
                     // Drop it now so the pending drain cannot replay it under the brand session.
                     current.pendingId()?.let(PendingYouTubePlaybackReportStore::remove)
@@ -640,7 +647,7 @@ class YouTubePlaybackReporter internal constructor(
             if (report.nextAttemptAtMs > epochTimeMs()) continue
             val playbackSession = repository.playbackTrackingSession()
             if (!isReplayCurrent(accountKey, playbackSession)) return null
-            // A live session started before the brand page resolved discards its own report on its next sample.
+            // An old live session retains its report until replacement or playback ends.
             val ownedByOtherDelegation =
                 pendingDrainLock.withLock {
                     report.id in activePendingIds && activePendingIds[report.id] != playbackSession.snapshot.delegatedSessionId

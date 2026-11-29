@@ -3,6 +3,7 @@ package com.metrolist.shared.settings
 import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.auth.invalidateYouTubeSession
+import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.utils.LogBridge
@@ -509,8 +510,14 @@ class LinuxCredentialRecoveryTest {
                 AuthManager().resolveDelegatedSession { emptyList() }
                 assertNull(GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
 
-                AuthManager().resolveDelegatedSession { listOf(personal, brand) }
+                val unresolved = GlobalInnerTube.instance.sessionSnapshot()
+                AuthManager().resolveDelegatedSession {
+                    GlobalInnerTube.instance.visitorData = "bootstrapped-visitor"
+                    listOf(personal, brand)
+                }
                 val session = GlobalInnerTube.instance.sessionSnapshot()
+                assertEquals("bootstrapped-visitor", session.visitorData)
+                assertTrue(session.isDelegationInstallationOf(unresolved))
                 assertEquals("brand-page", session.delegatedSessionId)
                 assertEquals("SAPISID=stored", session.cookie)
                 assertEquals("1", session.authUser)

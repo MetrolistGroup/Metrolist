@@ -41,6 +41,7 @@ import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.auth.invalidateYouTubeSession
 import com.metrolist.shared.auth.invalidateYouTubeSessionIfCurrent
+import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
@@ -459,6 +460,11 @@ class YouTubeRepository(
         if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
     }
 
+    private suspend fun delegationInstalledSince(requestSession: InnerTube.SessionSnapshot): Boolean {
+        currentCoroutineContext().ensureActive()
+        return innerTube.sessionSnapshot().isDelegationInstallationOf(requestSession)
+    }
+
     private fun invalidateExpiredSession(
         expectedSession: InnerTube.SessionSnapshot? = null,
         publishExpiredSessionNotice: Boolean = true,
@@ -824,6 +830,7 @@ class YouTubeRepository(
             ?.let(BlockedContent::filterArtistPage) ?: ArtistPageResult(emptyMap())
 
     suspend fun getArtist(channelId: String): ArtistPageResult {
+        val requestSession = innerTube.sessionSnapshot()
         if (!PlaybackNetworkStateStore.current.connected) return offlineArtist(channelId)
         var failureStage = "artist_browse"
         var httpStatus: Int? = null
@@ -831,8 +838,11 @@ class YouTubeRepository(
             val response = innerTube.browse(YouTubeClient.WEB_REMIX, browseId = channelId, setLogin = true)
             httpStatus = response.status.value
             failureStage = "artist_response"
-            YouTubeArtistParser.parseArtist(response.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT), channelId)
+            YouTubeArtistParser
+                .parseArtist(response.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT), channelId)
+                .also { requireCurrentSession(requestSession) }
         } catch (e: CancellationException) {
+            if (delegationInstalledSince(requestSession)) return getArtist(channelId)
             throw e
         } catch (error: Exception) {
             YtLogger.e(TAG, "getArtist failed type=${error::class.simpleName ?: "unknown"}")
@@ -945,6 +955,7 @@ class YouTubeRepository(
                 membershipSnapshot = membershipSnapshot,
             )
         } catch (e: CancellationException) {
+            if (delegationInstalledSince(requestSession)) return getPlaylistPageData(playlistId, applyContentFilters)
             throw e
         } catch (e: Exception) {
             requireCurrentSession(requestSession)
@@ -1232,7 +1243,7 @@ class YouTubeRepository(
         val session = innerTube.sessionSnapshot()
         return { initial ->
             flow {
-                requireCurrentSession(session)
+                if (initial != null || !innerTube.sessionSnapshot().isDelegationInstallationOf(session)) requireCurrentSession(session)
                 emitAll(getPodcastPages(podcastId, initialPage = initial))
             }
         }
@@ -1245,52 +1256,61 @@ class YouTubeRepository(
     ): Flow<PodcastPage> =
         flow {
             val session = innerTube.sessionSnapshot()
-            require(initialPage == null || initialPage.podcast.id == podcastId)
-            val key = session to podcastId
-            val now = Clock.System.now().toEpochMilliseconds()
-            val cached =
-                synchronized(podcastCacheLock) {
-                    podcastFirstPages.entries.removeAll { it.key.first != session || now - it.value.first >= 5 * 60_000L }
-                    podcastFirstPages[key]?.second
-                }
-            val first =
-                initialPage ?: cached ?: run {
-                    val response = innerTube.browse(YouTubeClient.WEB_REMIX, browseId = podcastId, setLogin = true)
-                    check(response.status.isSuccess()) { "Podcast browse failed with HTTP ${response.status.value}" }
-                    val parsed =
-                        withContext(responseDecodeDispatcher) {
-                            YouTubePodcastParser.parsePodcast(
-                                response.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT),
-                                podcastId,
-                                emptyList(),
-                            )
-                        }
-                    requireCurrentSession(session)
+            var emitted = false
+            try {
+                require(initialPage == null || initialPage.podcast.id == podcastId)
+                val key = session to podcastId
+                val now = Clock.System.now().toEpochMilliseconds()
+                val cached =
                     synchronized(podcastCacheLock) {
-                        podcastFirstPages[key] = now to parsed
-                        while (podcastFirstPages.size > 8) podcastFirstPages.remove(podcastFirstPages.keys.first())
+                        podcastFirstPages.entries.removeAll { it.key.first != session || now - it.value.first >= 5 * 60_000L }
+                        podcastFirstPages[key]?.second
                     }
-                    parsed
-                }
-            val savedById = savedEpisodes.associateBy { it.id }
-            val decorated =
-                first.copy(
-                    episodes =
-                        first.episodes.map { episode ->
-                            savedById[episode.id]?.let { episode.copy(saved = true, playlistSetVideoId = it.playlistSetVideoId) } ?: episode
-                        },
-                )
-            requireCurrentSession(session)
-            emitAll(
-                YouTubePodcastParser.pages(decorated, savedEpisodes) { token ->
-                    requireCurrentSession(session)
-                    val next = innerTube.browse(YouTubeClient.WEB_REMIX, continuation = token, setLogin = true)
-                    check(next.status.isSuccess()) { "Podcast continuation failed with HTTP ${next.status.value}" }
-                    withContext(responseDecodeDispatcher) {
-                        next.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
-                    }.also { requireCurrentSession(session) }
-                },
-            )
+                val first =
+                    initialPage ?: cached ?: run {
+                        val response = innerTube.browse(YouTubeClient.WEB_REMIX, browseId = podcastId, setLogin = true)
+                        check(response.status.isSuccess()) { "Podcast browse failed with HTTP ${response.status.value}" }
+                        val parsed =
+                            withContext(responseDecodeDispatcher) {
+                                YouTubePodcastParser.parsePodcast(
+                                    response.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT),
+                                    podcastId,
+                                    emptyList(),
+                                )
+                            }
+                        requireCurrentSession(session)
+                        synchronized(podcastCacheLock) {
+                            podcastFirstPages[key] = now to parsed
+                            while (podcastFirstPages.size > 8) podcastFirstPages.remove(podcastFirstPages.keys.first())
+                        }
+                        parsed
+                    }
+                val savedById = savedEpisodes.associateBy { it.id }
+                val decorated =
+                    first.copy(
+                        episodes =
+                            first.episodes.map { episode ->
+                                savedById[episode.id]?.let { episode.copy(saved = true, playlistSetVideoId = it.playlistSetVideoId) }
+                                    ?: episode
+                            },
+                    )
+                requireCurrentSession(session)
+                YouTubePodcastParser
+                    .pages(decorated, savedEpisodes) { token ->
+                        requireCurrentSession(session)
+                        val next = innerTube.browse(YouTubeClient.WEB_REMIX, continuation = token, setLogin = true)
+                        check(next.status.isSuccess()) { "Podcast continuation failed with HTTP ${next.status.value}" }
+                        withContext(responseDecodeDispatcher) {
+                            next.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
+                        }.also { requireCurrentSession(session) }
+                    }.collect { page ->
+                        emitted = true
+                        emit(page)
+                    }
+            } catch (error: CancellationException) {
+                if (initialPage != null || emitted || !delegationInstalledSince(session)) throw error
+                emitAll(getPodcastPages(podcastId, savedEpisodes))
+            }
         }
 
     suspend fun getLatestPodcastEpisode(podcastId: String): EpisodeItem? =
@@ -1302,9 +1322,9 @@ class YouTubeRepository(
     suspend fun getPodcast(
         podcastId: String,
         initialPage: PodcastPage? = null,
-    ): PodcastPage? =
-        try {
-            val session = innerTube.sessionSnapshot()
+    ): PodcastPage? {
+        val session = innerTube.sessionSnapshot()
+        return try {
             val savedEpisodes = getSavedEpisodes(limit = null)
             requireCurrentSession(session)
             val episodes = mutableListOf<EpisodeItem>()
@@ -1321,11 +1341,13 @@ class YouTubeRepository(
             }
             last?.copy(episodes = episodes.toList())
         } catch (e: CancellationException) {
+            if (initialPage == null && delegationInstalledSince(session)) return getPodcast(podcastId)
             throw e
         } catch (e: Exception) {
             YtLogger.e(TAG, "getPodcast failed type=${e::class.simpleName ?: "unknown"}")
             null
         }
+    }
 
     suspend fun getLibraryPodcasts(limit: Int? = 100): List<PodcastItem> =
         try {
@@ -1496,8 +1518,8 @@ class YouTubeRepository(
         if (!PlaybackNetworkStateStore.current.connected) return loadLocal()
         loadLocal(requireComplete = true)?.let { return it }
         var stage = "browse"
+        val requestSession = innerTube.sessionSnapshot()
         return try {
-            val requestSession = innerTube.sessionSnapshot()
             val response =
                 readAccountBrowse(requestSession, albumId) {
                     innerTube.browse(YouTubeClient.WEB_REMIX, browseId = albumId, setLogin = true)
@@ -1565,9 +1587,11 @@ class YouTubeRepository(
                     artistAlbums = artistAlbums,
                     description = albumHeader.description,
                 )
+            requireCurrentSession(requestSession)
             database?.storeAlbumPage(page, hasHeaderMetadata = true)
             if (applyContentFilters) BlockedContent.filterAlbumPage(page) else page
         } catch (e: CancellationException) {
+            if (delegationInstalledSince(requestSession)) return getAlbum(albumId, loadAllPages, applyContentFilters)
             throw e
         } catch (error: Exception) {
             YtLogger.e(TAG, "Album browse id=$albumId stage=$stage failed type=${error::class.simpleName}")
@@ -1595,6 +1619,7 @@ class YouTubeRepository(
             .orEmpty()
 
     suspend fun getAlbumVideoPage(albumId: String): AlbumPage? {
+        val requestSession = innerTube.sessionSnapshot()
         return try {
             val response =
                 innerTube
@@ -1610,6 +1635,7 @@ class YouTubeRepository(
                     ?.get("contents")
                     ?.jsonArray ?: JsonArray(emptyList())
 
+            requireCurrentSession(requestSession)
             val directSongs = secondaryContents.albumShelfSongs()
             if (directSongs.isEmpty()) return null
 
@@ -1618,6 +1644,7 @@ class YouTubeRepository(
                 songs = directSongs,
             )
         } catch (e: CancellationException) {
+            if (delegationInstalledSince(requestSession)) return getAlbumVideoPage(albumId)
             throw e
         } catch (_: Exception) {
             null

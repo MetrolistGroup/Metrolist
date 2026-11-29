@@ -333,7 +333,13 @@ class AuthManager {
             )
             // Installed under the same lock so isDelegatedSessionLookupPending never clears before the brand session is live.
             if (delegatedSessionId.isNotEmpty()) {
-                syncToInnerTube(cookie, Settings.shared.visitorData, dataSyncId, authUser, useLoginForBrowse = true)
+                // Visitor bootstrap can publish while the account-list request is pending.
+                val current = GlobalInnerTube.instance.sessionSnapshot()
+                val visitorData =
+                    current.visitorData?.takeIf {
+                        current.cookie == cookie && current.dataSyncId == dataSyncId && current.authUser == authUser
+                    } ?: Settings.shared.visitorData
+                syncToInnerTube(cookie, visitorData, dataSyncId, authUser, useLoginForBrowse = true)
             }
         }
         YtLogger.w("YouTubeAuth", "Delegated session resolved brand=${delegatedSessionId.isNotEmpty()}")

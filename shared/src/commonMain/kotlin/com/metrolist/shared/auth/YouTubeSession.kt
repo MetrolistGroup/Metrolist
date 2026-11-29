@@ -34,6 +34,17 @@ internal fun isExpiredYouTubeSessionResponse(
     hasAuthenticatedSession &&
         (statusCode == 401 || (forbiddenExpiresSession && statusCode == 403))
 
+internal fun InnerTube.SessionSnapshot.isDelegationInstallationOf(previous: InnerTube.SessionSnapshot): Boolean {
+    val visitorPublished = previous.visitorData == null && visitorData != null
+    return previous.delegatedSessionId == null && delegatedSessionId != null &&
+        generation in (previous.generation + 1)..(previous.generation + if (visitorPublished) 2 else 1) &&
+        previous.copy(
+            delegatedSessionId = delegatedSessionId,
+            visitorData = if (visitorPublished) visitorData else previous.visitorData,
+            generation = generation,
+        ) == this
+}
+
 internal fun invalidateYouTubeSession(innerTube: InnerTube) {
     YouTubeSyncState.clear()
     clearStoredYouTubeSession()

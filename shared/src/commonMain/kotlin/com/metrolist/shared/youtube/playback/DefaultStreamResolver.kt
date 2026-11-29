@@ -23,6 +23,7 @@ import com.metrolist.shared.api.isLivePlayerResponse
 import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.api.musicvideo.MusicVideoResult
+import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
@@ -379,10 +380,7 @@ class DefaultStreamResolver(
                 } catch (error: CancellationException) {
                     currentCoroutineContext().ensureActive()
                     val current = innerTube.sessionSnapshot()
-                    val delegationResolved =
-                        session.delegatedSessionId == null && current.delegatedSessionId != null &&
-                            current.generation == session.generation + 1 &&
-                            session.copy(delegatedSessionId = current.delegatedSessionId, generation = current.generation) == current
+                    val delegationResolved = current.isDelegationInstallationOf(session)
                     if (error !is ResolutionInvalidatedException && !delegationResolved) throw error
                     stateMutex.withLock { if (closed) throw error }
                     if (++invalidations >= MAX_INVALIDATION_RETRIES) {
