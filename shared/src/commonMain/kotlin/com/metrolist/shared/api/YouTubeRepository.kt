@@ -1240,11 +1240,21 @@ class YouTubeRepository(
     private val podcastFirstPages = linkedMapOf<Pair<InnerTube.SessionSnapshot, String>, Pair<Long, PodcastPage>>()
 
     fun podcastPageLoader(podcastId: String): (PodcastPage?) -> Flow<PodcastPage> {
-        val session = innerTube.sessionSnapshot()
+        var session = innerTube.sessionSnapshot()
         return { initial ->
             flow {
                 if (initial != null || !innerTube.sessionSnapshot().isDelegationInstallationOf(session)) requireCurrentSession(session)
-                emitAll(getPodcastPages(podcastId, initialPage = initial))
+                var firstPage = initial == null
+                getPodcastPages(podcastId, initialPage = initial).collect { page ->
+                    currentCoroutineContext().ensureActive()
+                    if (firstPage) {
+                        val current = innerTube.sessionSnapshot()
+                        if (current.isDelegationInstallationOf(session)) session = current
+                    }
+                    requireCurrentSession(session)
+                    firstPage = false
+                    emit(page)
+                }
             }
         }
     }

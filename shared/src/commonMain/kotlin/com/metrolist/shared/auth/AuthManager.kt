@@ -325,6 +325,8 @@ class AuthManager {
                 authUser == Settings.shared.innerTubeAuthUser
         if (!credentialsUnchanged()) return false
         delegatedSessionLock.withLock {
+            // Keychain writes can fail separately, so invalidate the old association before replacing its page.
+            Settings.shared.delegatedSessionDataSyncId = ""
             Settings.shared.applyStringBatch(
                 mapOf(
                     DelegatedSessionIdKey to delegatedSessionId,
