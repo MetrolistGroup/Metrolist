@@ -71,68 +71,6 @@ actual class ThemeColorExtractor {
             }
         }
 
-    actual fun extractGradientColors(
-        image: Any,
-        fallback: Color,
-    ): List<Color> =
-        withImage(image) { skiaImage ->
-            Bitmap().use { bitmap ->
-                val imageInfo = ImageInfo(skiaImage.width, skiaImage.height, ColorType.RGBA_8888, ColorAlphaType.PREMUL)
-                bitmap.allocPixels(imageInfo)
-                Canvas(bitmap).use { it.drawImage(skiaImage, 0f, 0f) }
-
-                val pixels = bitmap.readPixels(imageInfo, bitmap.rowBytes, 0, 0) ?: return@withImage getGradientColors(fallback)
-
-                val colorCounts = mutableMapOf<Int, Int>()
-                val step = (skiaImage.width * skiaImage.height / 1000).coerceAtLeast(1)
-
-                for (i in 0 until (skiaImage.width * skiaImage.height) step step) {
-                    val offset = i * 4
-                    if (offset + 3 >= pixels.size) break
-                    val r = pixels[offset].toInt() and 0xFF
-                    val g = pixels[offset + 1].toInt() and 0xFF
-                    val b = pixels[offset + 2].toInt() and 0xFF
-                    val argb = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
-
-                    val hsv = Color(argb).toHsv()
-                    if (hsv[2] !in 0.1f..0.9f || hsv[1] < 0.05f) continue
-
-                    colorCounts[argb] = colorCounts.getOrDefault(argb, 0) + 1
-                }
-
-                val topColors =
-                    colorCounts.entries
-                        .sortedByDescending { it.value * (Color(it.key).toHsv()[1] + 0.1f) }
-                        .take(3)
-                        .map { Color(it.key) }
-
-                when (topColors.size) {
-                    0 -> {
-                        getGradientColors(fallback)
-                    }
-
-                    1 -> {
-                        getGradientColors(topColors[0])
-                    }
-
-                    2 -> {
-                        val c1 = topColors[0]
-                        val c2 = topColors[1]
-                        val hsv1 = c1.toHsv()
-                        val c3 = Color.hsv((hsv1[0] + 30f) % 360f, hsv1[1].coerceIn(0.3f, 0.5f), 0.1f)
-                        listOf(c1, c2, c3, Color.Black)
-                    }
-
-                    else -> {
-                        val c1 = topColors[0]
-                        val c2 = topColors[1]
-                        val c3 = topColors[2]
-                        listOf(c1, c2, c3, Color.Black)
-                    }
-                }
-            }
-        }
-
     actual fun isArtworkBright(image: Any): Boolean =
         withImage(image) { skiaImage ->
             Bitmap().use { bitmap ->

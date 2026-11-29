@@ -33,11 +33,6 @@ actual class ThemeColorExtractor {
         }
     }
 
-    actual fun extractGradientColors(
-        image: Any,
-        fallback: Color,
-    ): List<Color> = getGradientColors(fallback)
-
     actual fun isArtworkBright(image: Any): Boolean = false
 }
 

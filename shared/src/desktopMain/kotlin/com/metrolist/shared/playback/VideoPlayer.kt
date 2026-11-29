@@ -835,9 +835,6 @@ actual class VideoPlayer actual constructor(
         }
     }
 
-    actual fun setSurface(surface: Any?) {
-    }
-
     actual fun close() {
         closeAsync()
     }

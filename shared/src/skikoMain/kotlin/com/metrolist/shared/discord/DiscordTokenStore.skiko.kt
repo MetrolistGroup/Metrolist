@@ -22,11 +22,6 @@ actual object DiscordTokenStore {
         Logger.d(TAG, "tokenStore: stored (accessToken length=${accessToken.length})")
     }
 
-    actual fun storeAccessToken(accessToken: String) {
-        s.discordAccessToken = accessToken
-        Logger.d(TAG, "tokenStore: access token updated")
-    }
-
     actual fun retrieve(): String? = s.discordAccessToken.takeIf { it.isNotEmpty() }
 
     actual fun getRefreshToken(): String? = s.discordRefreshToken.takeIf { it.isNotEmpty() }

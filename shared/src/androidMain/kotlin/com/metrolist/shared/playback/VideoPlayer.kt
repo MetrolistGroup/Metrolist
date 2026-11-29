@@ -241,11 +241,6 @@ actual class VideoPlayer actual constructor(
         exoPlayer?.volume = volume
     }
 
-    actual fun setSurface(surface: Any?) {
-        this.surface = surface
-        exoPlayer?.let { applySurface(it, surface) }
-    }
-
     private fun applySurface(
         player: Player,
         surface: Any?,
