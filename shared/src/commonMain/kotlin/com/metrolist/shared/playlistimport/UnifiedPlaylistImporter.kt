@@ -115,12 +115,21 @@ object UnifiedPlaylistImporter {
     fun detectSource(input: String): ImportSourceType {
         val trimmed = input.trim().lowercase()
         return when {
+            // A provider link is a single line; several lines, such as a list of video links or an M3U body, are a text playlist.
+            trimmed.lineSequence().count { it.isNotBlank() } > 1 -> ImportSourceType.UNKNOWN
+
             SpotifyUrlPlaylistImporter.canHandle(trimmed) -> ImportSourceType.SPOTIFY
+
             trimmed.contains("music.apple.com") || trimmed.startsWith("pl.") -> ImportSourceType.APPLE_MUSIC
+
             DeezerPlaylistImporter.canHandle(trimmed) -> ImportSourceType.DEEZER
+
             trimmed.contains("youtube.com") || trimmed.contains("youtu.be") -> ImportSourceType.YOUTUBE
+
             trimmed.contains("tidal.com") -> ImportSourceType.TIDAL
+
             AmazonMusicPlaylistImporter.canHandle(trimmed) -> ImportSourceType.AMAZON
+
             else -> ImportSourceType.UNKNOWN
         }
     }
