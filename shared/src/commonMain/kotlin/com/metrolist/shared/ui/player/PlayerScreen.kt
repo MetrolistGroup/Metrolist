@@ -2436,6 +2436,7 @@ fun PlayerScreen(
                                                     null
                                                 },
                                             isVideoActive = isVideoModeActive,
+                                            isVideoEnabled = !isVideoModeResolving,
                                             onCollapse = onClose.takeIf { playerActionsAtBottom },
                                             // The player menu also opens the sleep timer.
                                             showSleepTimerButton = !playerActionsAtBottom,

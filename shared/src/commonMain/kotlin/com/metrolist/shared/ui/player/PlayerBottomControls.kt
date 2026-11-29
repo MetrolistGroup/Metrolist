@@ -116,6 +116,7 @@ internal fun PlayerBottomControls(
     isCasting: Boolean = false,
     onVideoClick: (() -> Unit)? = null,
     isVideoActive: Boolean = false,
+    isVideoEnabled: Boolean = true,
     onCollapse: (() -> Unit)? = null,
     showSleepTimerButton: Boolean = true,
     // Drops the space kept for a drag handle that only TV draws.
@@ -265,6 +266,7 @@ internal fun PlayerBottomControls(
                     isCasting = isCasting,
                     onVideoClick = onVideoClick,
                     isVideoActive = isVideoActive,
+                    isVideoEnabled = isVideoEnabled,
                     touchTarget = touchTarget,
                 )
             }

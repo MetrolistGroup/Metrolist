@@ -72,6 +72,7 @@ actual fun PlayerConnectedButtonGroup(
     sleepTimerContentDescription: String?,
     onVideoClick: (() -> Unit)?,
     isVideoActive: Boolean,
+    isVideoEnabled: Boolean,
     onSubtitleClick: (() -> Unit)?,
     isSubtitleActive: Boolean,
     onCastClick: (() -> Unit)?,
@@ -152,6 +153,7 @@ actual fun PlayerConnectedButtonGroup(
                     contentDescription = stringResource(Res.string.video_viewer),
                     onClick = it,
                     checked = isVideoActive,
+                    enabled = isVideoEnabled,
                 )
             },
             onSubtitleClick?.let {
@@ -296,6 +298,7 @@ actual fun PlayerConnectedButtonGroup(
                                 null
                             },
                         onClick = { action.onClick() },
+                        enabled = action.enabled,
                     )
                 },
             )
