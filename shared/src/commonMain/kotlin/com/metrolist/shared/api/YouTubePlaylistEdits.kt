@@ -6,8 +6,6 @@ import com.metrolist.innertubex.bodyAsTextLimited
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.innertubex.models.response.CreatePlaylistResponse
-import com.metrolist.shared.auth.AuthManager
-import com.metrolist.shared.auth.isDelegatedSessionLookupPending
 import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.model.isEditablePlaylistId
 import com.metrolist.shared.utils.Logger
@@ -68,14 +66,7 @@ internal class YouTubePlaylistEdits(
         reconcileNotFound: Boolean = true,
         block: suspend (InnerTube, String, InnerTube.SessionSnapshot) -> Unit,
     ) {
-        // Right after a brand login the page is installed in the background; an edit sent before it changes the personal account.
-        val original = innerTube.sessionSnapshot()
-        if (isDelegatedSessionLookupPending()) AuthManager().resolveDelegatedSession()
         val session = innerTube.sessionSnapshot()
-        // Only the brand page may change during the wait; a different account must not receive this edit.
-        if (session.cookie != original.cookie || session.dataSyncId != original.dataSyncId || session.authUser != original.authUser) {
-            throw CancellationException("InnerTube account changed")
-        }
         val requestTube = innerTube.createIsolatedSession(true)
         requestTube.replaceSession(
             session.cookie,

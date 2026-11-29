@@ -373,10 +373,17 @@ class DefaultStreamResolver(
             var invalidations = 0
             var resource: PlaybackResource? = null
             while (resource == null) {
+                val session = innerTube.sessionSnapshot()
                 try {
                     resource = resolveAttempt(videoId, requestedHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
-                } catch (error: ResolutionInvalidatedException) {
+                } catch (error: CancellationException) {
                     currentCoroutineContext().ensureActive()
+                    val current = innerTube.sessionSnapshot()
+                    val delegationResolved =
+                        session.delegatedSessionId == null && current.delegatedSessionId != null &&
+                            current.generation == session.generation + 1 &&
+                            session.copy(delegatedSessionId = current.delegatedSessionId, generation = current.generation) == current
+                    if (error !is ResolutionInvalidatedException && !delegationResolved) throw error
                     stateMutex.withLock { if (closed) throw error }
                     if (++invalidations >= MAX_INVALIDATION_RETRIES) {
                         throw StreamResolveException(

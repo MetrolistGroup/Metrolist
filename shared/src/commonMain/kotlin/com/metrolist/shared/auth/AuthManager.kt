@@ -117,7 +117,7 @@ private fun launchDelegatedSessionResolution(waitIfRunning: Boolean) {
             } finally {
                 delegatedSessionMutex.unlock()
             }
-        // Likes refreshed by login or playback before the page id existed used the personal account.
+        // Retry likes requests cancelled when the brand page was installed.
         if (installed) SongLikeState.refreshLikesFromRemoteAsync()
     }
 }
