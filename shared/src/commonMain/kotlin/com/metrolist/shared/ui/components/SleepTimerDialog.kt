@@ -145,6 +145,11 @@ fun SleepTimerDialog(
     onCancelTimer: () -> Unit,
     allowEndOfSong: Boolean = true,
 ) {
+    val popupSession = LocalPopupSession.current
+    var displayedState by remember { mutableStateOf(state) }
+    if (popupSession == null || popupSession.state.targetVisible) {
+        displayedState = state
+    }
     val defaults = remember { Settings.shared.sleepTimerDefaults }
     var hours by rememberSaveable { mutableStateOf((defaults.durationMinutes / 60).toString().padStart(2, '0')) }
     var minutes by rememberSaveable { mutableStateOf((defaults.durationMinutes % 60).toString().padStart(2, '0')) }
@@ -173,17 +178,17 @@ fun SleepTimerDialog(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    if (state.isActive) {
+                    if (displayedState.isActive) {
                         Text(
-                            if (state.stopAfterCurrentSong) {
+                            if (displayedState.stopAfterCurrentSong) {
                                 stringResource(Res.string.sleep_timer_end_current_song)
                             } else {
-                                stringResource(Res.string.sleep_timer_remaining, formatSleepTimerRemaining(state.remainingMs))
+                                stringResource(Res.string.sleep_timer_remaining, formatSleepTimerRemaining(displayedState.remainingMs))
                             },
                             style = MaterialTheme.typography.bodyLarge,
                         )
-                        if (state.finishCurrentSong) Text(stringResource(Res.string.sleep_timer_finish_current_song))
-                        if (state.fadeOut) Text(stringResource(Res.string.sleep_timer_fade_out_enabled))
+                        if (displayedState.finishCurrentSong) Text(stringResource(Res.string.sleep_timer_finish_current_song))
+                        if (displayedState.fadeOut) Text(stringResource(Res.string.sleep_timer_fade_out_enabled))
                     } else {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -307,7 +312,7 @@ fun SleepTimerDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (!state.isActive) {
+                    if (!displayedState.isActive) {
                         OutlinedButton(
                             onClick = {
                                 resetSignal++
@@ -327,11 +332,11 @@ fun SleepTimerDialog(
                         modifier = Modifier.tvFocusHighlight(CircleShape),
                         shapes = ButtonDefaults.shapes(),
                     ) {
-                        Text(stringResource(if (state.isActive) Res.string.close else Res.string.cancel))
+                        Text(stringResource(if (displayedState.isActive) Res.string.close else Res.string.cancel))
                     }
                     Button(
                         onClick = {
-                            if (state.isActive) {
+                            if (displayedState.isActive) {
                                 onCancelTimer()
                             } else {
                                 durationMs?.let {
@@ -344,10 +349,10 @@ fun SleepTimerDialog(
                             }
                             onDismiss()
                         },
-                        enabled = state.isActive || durationMs != null,
+                        enabled = displayedState.isActive || durationMs != null,
                         modifier = Modifier.tvFocusHighlight(CircleShape),
                         shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(if (state.isActive) Res.string.sleep_timer_cancel else Res.string.ok)) }
+                    ) { Text(stringResource(if (displayedState.isActive) Res.string.sleep_timer_cancel else Res.string.ok)) }
                 }
             }
         }
