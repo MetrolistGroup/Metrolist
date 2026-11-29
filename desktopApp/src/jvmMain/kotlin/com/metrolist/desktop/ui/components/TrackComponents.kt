@@ -93,6 +93,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -385,7 +386,7 @@ fun YTListItem(
                     fontWeight = FontWeight.Medium,
                     color = contentColor,
                     modifier = Modifier,
-                    maxLines = if ((item is SongItem || item is EpisodeItem) && Settings.shared.multilineSongTitles) 3 else 1,
+                    maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
                 )
 
                 if (item is SongItem) {

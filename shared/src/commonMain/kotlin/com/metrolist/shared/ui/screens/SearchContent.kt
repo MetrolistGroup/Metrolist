@@ -116,6 +116,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.displayThumbnailUrl
 import com.metrolist.shared.model.filterAvailableSearchFilters
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -1547,7 +1548,10 @@ private fun TopResultCard(
                                                 if (isWide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Bold,
                                             maxLines =
-                                                if (mainItem is SongItem && Settings.shared.multilineSongTitles) {
+                                                if (mainItem is SongItem &&
+                                                    !mainItem.isPodcast &&
+                                                    Settings.shared.multilineSongTitles
+                                                ) {
                                                     3
                                                 } else {
                                                     1
@@ -1807,7 +1811,7 @@ private fun TopResultItem(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines =
-                    if ((item is SongItem || item is EpisodeItem) && Settings.shared.multilineSongTitles) {
+                    if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) {
                         3
                     } else {
                         1

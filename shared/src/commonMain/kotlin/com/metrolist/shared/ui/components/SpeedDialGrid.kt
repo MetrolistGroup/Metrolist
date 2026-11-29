@@ -108,6 +108,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.displayThumbnailUrl
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongMetadataState
@@ -487,7 +488,7 @@ fun SpeedDialGridItem(
                 fontWeight = FontWeight.Medium,
                 color = Color.White,
                 maxLines =
-                    if ((item is SongItem || item is EpisodeItem) && Settings.shared.multilineSongTitles) {
+                    if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) {
                         3
                     } else {
                         1

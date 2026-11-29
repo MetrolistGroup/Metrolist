@@ -79,6 +79,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.CarouselItemSize
 import com.metrolist.shared.constants.CarouselItemSpacing
+import com.metrolist.shared.constants.GridCaptionSafeSpace
 import com.metrolist.shared.constants.GridScreenPadding
 import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.currentGridThumbnailHeight
@@ -96,6 +97,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
@@ -1017,19 +1019,32 @@ private fun HomeGallery(
     content: @Composable (Int, YTItem) -> Unit,
 ) {
     val pageCount = (shelf.items.size + rows - 1) / rows
-    val multilineRowHeight =
+    val standardCaptionHeight = gridCaptionHeight(isWide)
+    val artworkHeight = (rowHeight - standardCaptionHeight).coerceAtLeast(0.dp)
+    val multilineCaptionHeight =
         with(LocalDensity.current) {
-            MaterialTheme.typography.bodyMedium.lineHeight.toDp() * 3 +
-                MaterialTheme.typography.bodySmall.lineHeight.toDp() +
+            val titleStyle = if (isWide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
+            val subtitleStyle =
+                MaterialTheme.typography.labelSmall.copy(
+                    fontSize = if (isWide) 12.sp else 10.sp,
+                    lineHeight = if (isWide) 16.sp else 12.sp,
+                )
+            val episodeIndicatorHeight =
                 if (shelf.items.any { it is EpisodeItem }) {
                     MaterialTheme.typography.labelSmall.lineHeight.toDp()
                 } else {
                     0.dp
-                } +
-                16.dp
+                }
+            (titleStyle.lineHeight * 3 + subtitleStyle.lineHeight).toDp() +
+                episodeIndicatorHeight +
+                4.dp +
+                GridCaptionSafeSpace
         }
+    val multilineRowHeight = artworkHeight + multilineCaptionHeight
     val effectiveRowHeight =
-        if (Settings.shared.multilineSongTitles && shelf.items.any { it is SongItem || it is EpisodeItem }) {
+        if (Settings.shared.multilineSongTitles &&
+            shelf.items.any { it is EpisodeItem || (it is SongItem && !it.isPodcast) }
+        ) {
             rowHeight.coerceAtLeast(multilineRowHeight)
         } else {
             rowHeight
