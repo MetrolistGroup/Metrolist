@@ -148,7 +148,7 @@ internal fun SettingsUiRegistryBuilder.remoteApiPage(
                 action(
                     id = "remoteApiNewToken",
                     title = stringResource(Res.string.remote_api_new_token, new.client.name),
-                    description = stringResource(Res.string.remote_api_new_token_summary),
+                    description = stringResource(Res.string.remote_api_new_token_summary, new.token),
                     valueLabel = stringResource(Res.string.copy),
                 ) { onCopySensitiveText(tokenTitle, new.token) }
                 action(
