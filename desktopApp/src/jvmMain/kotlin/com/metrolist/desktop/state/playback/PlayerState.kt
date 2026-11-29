@@ -10,8 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
-import com.metrolist.desktop.history.HistoryEntry
-import com.metrolist.desktop.history.HistoryStat
 import com.metrolist.desktop.playback.PlaybackErrorReporter
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
@@ -48,10 +46,6 @@ import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_audio_output_unavailable
 import com.metrolist.shared.generated.resources.music_video_unavailable
-import com.metrolist.shared.generated.resources.playback_error_age_restricted
-import com.metrolist.shared.generated.resources.playback_error_explicit_sign_in
-import com.metrolist.shared.generated.resources.playback_error_explicit_signed_in
-import com.metrolist.shared.generated.resources.playback_error_network
 import com.metrolist.shared.generated.resources.playback_error_no_music_video
 import com.metrolist.shared.generated.resources.playback_error_track_not_found
 import com.metrolist.shared.generated.resources.playback_error_track_unavailable
@@ -70,7 +64,6 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.moveSelection
 import com.metrolist.shared.model.previewThumbnailUrl
-import com.metrolist.shared.model.varyRadioRecommendations
 import com.metrolist.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
@@ -273,9 +266,6 @@ internal class DesktopAttestationRecoveryTracker(
 ) {
     private val refreshTimes = mutableMapOf<AttestationRecoveryScope, Long>()
 
-    internal val trackedRefreshCount: Int
-        get() = refreshTimes.size
-
     fun action(
         category: PlaybackFailureCategory,
         scope: AttestationRecoveryScope?,
@@ -360,19 +350,6 @@ internal fun canUseDesktopVideoResource(
 ): Boolean =
     song != null && resource != null &&
         (!synchronizedPlayback || (song.isVideoSong && (resource.musicVideoId ?: resource.videoId) == song.id))
-
-internal fun directPlaybackQueue(
-    target: SongItem,
-    radioSongs: List<SongItem>,
-    isBlocked: (SongItem) -> Boolean,
-): List<SongItem> =
-    listOf(target) +
-        varyRadioRecommendations(
-            radioSongs
-                .filterNot { it.id == target.id || isBlocked(it) }
-                .distinctBy(SongItem::id),
-            classic = Settings.shared.classicRecommendations,
-        )
 
 internal fun retainedAnimatedCoverUrl(
     previousSongId: String?,

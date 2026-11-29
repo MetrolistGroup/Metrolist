@@ -13,9 +13,7 @@ data class PlaybackCrossfadeState<T>(
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val outgoingSong: T? = null,
-) {
-    fun nextSongFor(currentSong: T?): T? = nextSong.takeIf { currentSong == outgoingSong }
-}
+)
 
 class PlaybackCrossfadeController<T> {
     private val mutableState = MutableStateFlow<PlaybackCrossfadeState<T>?>(null)

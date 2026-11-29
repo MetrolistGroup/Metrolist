@@ -1,6 +1,5 @@
 package com.metrolist.android.playback
 
-import android.content.Context
 import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
 import androidx.media3.common.Player
@@ -55,7 +54,6 @@ import kotlin.math.abs
 import kotlin.time.Clock
 
 internal class AndroidVideoModeController(
-    private val context: Context,
     private val player: AndroidPlaybackPlayer,
     private val scope: CoroutineScope,
     private val musicVideoResolver: MusicVideoResolver,

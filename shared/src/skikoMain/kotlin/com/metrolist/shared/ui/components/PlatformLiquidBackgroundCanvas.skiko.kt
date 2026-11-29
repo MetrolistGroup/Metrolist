@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import coil3.toBitmap
 import com.metrolist.shared.ui.utils.softwareRendering
+import com.metrolist.shared.utils.isDesktop
 import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Image
@@ -36,6 +37,7 @@ import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.Surface
+import org.jetbrains.skia.impl.use
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.max
@@ -50,7 +52,7 @@ import org.jetbrains.skia.ColorMatrix as SkiaColorMatrix
 private const val SCRIM_COLOR_1 = 0x80000000.toInt()
 private const val SCRIM_COLOR_2 = 0x0DFFFFFF
 
-private class DesktopArtImageSlot : AutoCloseable {
+private class ArtImageSlot : AutoCloseable {
     private var art: LayerArt? = null
     private var image: Image? = null
 
@@ -95,7 +97,7 @@ private class DesktopArtImageSlot : AutoCloseable {
     }
 }
 
-private class DesktopLiquidBlurCache(
+private class LiquidBlurCache(
     val width: Int,
     val height: Int,
     val blurRadius: Float,
@@ -231,10 +233,10 @@ private class DesktopLiquidBlurCache(
     }
 }
 
-private class DesktopLiquidRenderer : RememberObserver {
-    private var cache: DesktopLiquidBlurCache? = null
-    private val activeSlot = DesktopArtImageSlot()
-    private val previousSlot = DesktopArtImageSlot()
+private class LiquidRenderer : RememberObserver {
+    private var cache: LiquidBlurCache? = null
+    private val activeSlot = ArtImageSlot()
+    private val previousSlot = ArtImageSlot()
     private val shader = ArtworkShaderRenderer()
 
     fun draw(
@@ -277,7 +279,7 @@ private class DesktopLiquidRenderer : RememberObserver {
         var current = cache
         if (current == null || current.width != scaledW || current.height != scaledH || current.blurRadius != blurRadius) {
             current?.close()
-            current = DesktopLiquidBlurCache(scaledW, scaledH, blurRadius)
+            current = LiquidBlurCache(scaledW, scaledH, blurRadius)
             cache = current
         }
 
@@ -331,7 +333,7 @@ internal actual fun PlatformLiquidBackgroundCanvas(
     rotationTimeMs: () -> Long,
     isLightTheme: Boolean,
 ) {
-    val renderer = remember { DesktopLiquidRenderer() }
+    val renderer = remember { LiquidRenderer() }
     Canvas(
         modifier =
             modifier.fillMaxSize().drawWithContent {
@@ -461,6 +463,11 @@ private class ArtworkShaderRenderer : RememberObserver {
         if (builder == null || !available || scope.size.width <= 0f || scope.size.height <= 0f) return false
         val w = scope.size.width
         val h = scope.size.height
+        if (!isDesktop) {
+            return drawShader(w, h, active, previous, alpha, time, style) { shaderPaint ->
+                scope.drawIntoCanvas { it.skiaCanvas.drawRect(Rect.makeWH(w, h), shaderPaint) }
+            }
+        }
         // Window repaints such as seek bar ticks replay the last snapshot; the shader reruns only when this key changes.
         val key = listOf(w, h, style, alpha, time, softwareRendering)
         if (snapshotSource !== active || snapshotPrevious !== previous || snapshotKey != key) {

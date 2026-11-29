@@ -425,8 +425,14 @@ kotlin {
                 implementation(libs.media3.datasource)
             }
         }
+        // Desktop and iOS both render through Skia.
+        val skikoMain =
+            create("skikoMain") {
+                dependsOn(getByName("commonMain"))
+            }
         getByName("desktopMain") {
             dependsOn(jvmSharedMain)
+            dependsOn(skikoMain)
             dependencies {
                 implementation(libs.compose.desktop)
                 implementation(files(desktopIcu4j))
@@ -451,6 +457,7 @@ kotlin {
             }
         }
         getByName("iosMain") {
+            dependsOn(skikoMain)
             dependencies {
                 implementation("io.coil-kt.coil3:coil-network-ktor3:${libs.versions.coil.get()}") {
                     exclude(group = "org.jetbrains.skiko", module = "skiko")

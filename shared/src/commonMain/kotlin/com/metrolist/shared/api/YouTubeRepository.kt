@@ -564,23 +564,6 @@ class YouTubeRepository(
         setLogin: Boolean = innerTube.useLoginForBrowse,
     ): YouTubeDataPage<YTItem> = browseOperations.getBrowseShelfContinuation(token, setLogin)
 
-    suspend fun getLibrary(): YouTubeDataPage<YTItem> =
-        try {
-            val response =
-                innerTube
-                    .browse(
-                        YouTubeClient.WEB_REMIX,
-                        browseId = "FEmusic_library_landing",
-                        setLogin = true,
-                    ).bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
-            val parsed = parseBrowseResponse(response)
-            YouTubeDataPage(parsed.sections.values.flatten(), parsed.continuation)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            YouTubeDataPage(emptyList())
-        }
-
     suspend fun getCompleteLibraryItemsResult(force: Boolean = true): LibraryItemsResult {
         val requestSession = innerTube.sessionSnapshot()
         if (!innerTube.hasSapCookieAuth(requestSession)) return LibraryItemsResult(emptyList(), complete = true)

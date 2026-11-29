@@ -652,8 +652,6 @@ object SongCacheManager {
         if (jobs.putIfAbsent(targetSong.id, job) == null) job.start() else job.cancel()
     }
 
-    fun removeSongFromCache(songId: String) = removeSongsFromCache(setOf(songId))
-
     fun removeSongsFromCache(songIds: Set<String>) {
         if (songIds.isEmpty()) return
         synchronized(indexLock) {

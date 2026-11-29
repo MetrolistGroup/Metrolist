@@ -218,22 +218,6 @@ private suspend fun <T> MusicDatabase.withHistoryStatExclusions(
         block()
     }
 
-suspend fun MusicDatabase.historyStatisticsTotals(
-    sinceMs: Long,
-    untilMs: Long,
-    catalogArtistIds: Boolean = false,
-): HistoryTotals =
-    withHistoryStatExclusions(sinceMs, untilMs) {
-        dao().historyStatsTotals(
-            historyStatsQuery(
-                "SELECT COUNT(*) AS playCount, COALESCE(SUM(CASE WHEN e.playTimeKnown THEN e.playTime ELSE 0 END), 0) AS playTimeMs",
-                sinceMs,
-                untilMs,
-                catalogArtistIds,
-            ),
-        )
-    }
-
 private suspend fun MusicDatabase.statGroups(
     sinceMs: Long,
     untilMs: Long,
@@ -352,16 +336,6 @@ private fun artistStatistics(
         }.sortedByDescending { it.playCount }
 }
 
-suspend fun MusicDatabase.historyAlbumStatistics(
-    sinceMs: Long,
-    untilMs: Long,
-    catalogArtistIds: Boolean = false,
-): List<HistoryAlbumStatistic> =
-    withHistoryStatExclusions(sinceMs, untilMs) {
-        val groups = statGroups(sinceMs, untilMs, catalogArtistIds)
-        albumStatistics(groups, statCredits(groups, catalogArtistIds), catalogArtistIds)
-    }
-
 private fun albumStatistics(
     groups: List<HistoryStatGroup>,
     credits: Map<String, List<String>>,
@@ -395,14 +369,6 @@ private fun albumStatistics(
             )
         }.sortedByDescending { it.playCount }
 }
-
-suspend fun MusicDatabase.historyTimeBuckets(
-    sinceMs: Long,
-    untilMs: Long,
-    hourly: Boolean,
-    localTime: Boolean,
-    catalogArtistIds: Boolean = false,
-): List<HistoryBucket> = withHistoryStatExclusions(sinceMs, untilMs) { timeBuckets(sinceMs, untilMs, hourly, localTime, catalogArtistIds) }
 
 private suspend fun MusicDatabase.timeBuckets(
     sinceMs: Long,

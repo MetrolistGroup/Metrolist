@@ -431,10 +431,6 @@ class SabrInputStream(
         fun closeAsync(): Job = CoroutineScope(Dispatchers.IO).launch { close() }
     }
 
-    internal fun cacheFileForTest(): File = synchronized(cacheLock) { backing.file }
-
-    internal fun cacheChannelForTest(): FileChannel = synchronized(cacheLock) { cacheFile.channel }
-
     private data class CacheSnapshot(
         val backing: CacheBacking,
         val ranges: List<LongRange>,
@@ -451,23 +447,6 @@ class SabrInputStream(
         val cachedRanges = mutableListOf<LongRange>()
         val data: RandomAccessFile get() = open().second
         val file: File get() = open().first
-
-        fun addCachedRange(range: LongRange) {
-            if (range.isEmpty()) return
-            cachedRanges += range
-            cachedRanges.sortBy(LongRange::first)
-            val merged = mutableListOf<LongRange>()
-            cachedRanges.forEach { current ->
-                val previous = merged.lastOrNull()
-                if (previous != null && current.first <= previous.last + 1L) {
-                    merged[merged.lastIndex] = previous.first..maxOf(previous.last, current.last)
-                } else {
-                    merged += current
-                }
-            }
-            cachedRanges.clear()
-            cachedRanges += merged
-        }
 
         private fun open(): Pair<File, RandomAccessFile> {
             cache?.let { return it }
@@ -531,13 +510,13 @@ class SabrInputStream(
                 }
                 cache.data.seek(chunk.startRange)
                 cache.data.write(chunk.data)
-                cache.addCachedRange(chunk.startRange until endRangeExclusive)
+                cache.cachedRanges.addMergedRange(chunk.startRange until endRangeExclusive)
             }
         }
         synchronized(stateLock) {
             if (closed || producerGeneration != generation) return
             receivedMedia = true
-            addCachedRange(chunk.startRange until endRangeExclusive)
+            cachedRanges.addMergedRange(chunk.startRange until endRangeExclusive)
             val startMs = chunk.startMs
             val durationMs = chunk.durationMs
             if (!chunk.isInitialization && startMs != null && durationMs != null &&
@@ -560,23 +539,6 @@ class SabrInputStream(
 
     private fun cachedEndAt(position: Long): Long? = cachedRanges.firstOrNull { position in it }?.let { it.last + 1L }
 
-    private fun addCachedRange(range: LongRange) {
-        if (range.isEmpty()) return
-        cachedRanges += range
-        cachedRanges.sortBy(LongRange::first)
-        val merged = mutableListOf<LongRange>()
-        cachedRanges.forEach { current ->
-            val previous = merged.lastOrNull()
-            if (previous != null && current.first <= previous.last + 1L) {
-                merged[merged.lastIndex] = previous.first..maxOf(previous.last, current.last)
-            } else {
-                merged += current
-            }
-        }
-        cachedRanges.clear()
-        cachedRanges += merged
-    }
-
     private fun recordFailure(
         generation: Long,
         error: Throwable,
@@ -586,16 +548,6 @@ class SabrInputStream(
             failure = error
             completed = true
             stateLock.notifyAll()
-        }
-    }
-
-    private fun checkBounds(
-        buffer: ByteArray,
-        offset: Int,
-        length: Int,
-    ) {
-        if (offset < 0 || length < 0 || length > buffer.size - offset) {
-            throw IndexOutOfBoundsException("offset=$offset length=$length size=${buffer.size}")
         }
     }
 
@@ -623,4 +575,22 @@ class SabrInputStream(
             }
         }
     }
+}
+
+/** Inserts [range] and merges it with overlapping or adjacent ranges, keeping the list sorted. */
+internal fun MutableList<LongRange>.addMergedRange(range: LongRange) {
+    if (range.isEmpty()) return
+    this += range
+    sortBy(LongRange::first)
+    val merged = mutableListOf<LongRange>()
+    forEach { current ->
+        val previous = merged.lastOrNull()
+        if (previous != null && current.first <= previous.last + 1L) {
+            merged[merged.lastIndex] = previous.first..maxOf(previous.last, current.last)
+        } else {
+            merged += current
+        }
+    }
+    clear()
+    this += merged
 }

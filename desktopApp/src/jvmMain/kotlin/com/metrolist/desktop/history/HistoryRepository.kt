@@ -7,13 +7,10 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.StoredHistoryPlay
 import com.metrolist.shared.db.StoredHistoryRow
 import com.metrolist.shared.db.deleteHistoryEntries
-import com.metrolist.shared.db.historyAlbumStatistics
 import com.metrolist.shared.db.historyArtistStatistics
 import com.metrolist.shared.db.historyHasRemoteTokens
 import com.metrolist.shared.db.historySongStatistics
 import com.metrolist.shared.db.historyStatisticsSnapshot
-import com.metrolist.shared.db.historyStatisticsTotals
-import com.metrolist.shared.db.historyTimeBuckets
 import com.metrolist.shared.db.importHistorySources
 import com.metrolist.shared.db.parseHistoryDate
 import com.metrolist.shared.db.recentVisibleHistory
@@ -195,13 +192,6 @@ data class ArtistStat(
     val playCount: Int,
 )
 
-data class AlbumStat(
-    val name: String,
-    val artists: String,
-    val thumbnailUrl: String?,
-    val playCount: Int,
-)
-
 object HistoryRepository {
     private val oldFile get() = File(System.getProperty("user.home"), ".metrolist/history.db")
     private val xdgFile get() = File(XdgUtils.getXdgDataHome(), "metrolist/history.db")
@@ -263,15 +253,6 @@ object HistoryRepository {
         return database.historyHasRemoteTokens(ids)
     }
 
-    suspend fun getRecentHistorySince(
-        sinceMs: Long,
-        untilMs: Long = Long.MAX_VALUE,
-        limit: Int = 2000,
-    ): List<HistoryEntry> {
-        initialize()
-        return database.recentVisibleHistory(limit, sinceMs, untilMs).map(StoredHistoryRow::toHistoryEntry)
-    }
-
     suspend fun getStatisticsSongs(groups: List<HistoryStatGroup>): List<SongItem> = database.statisticsSongs(groups)
 
     suspend fun getStatisticsSnapshot(
@@ -281,14 +262,6 @@ object HistoryRepository {
     ) = run {
         initialize()
         database.historyStatisticsSnapshot(sinceMs, untilMs, lastFm = lastFm)
-    }
-
-    suspend fun getHistoryTotals(
-        sinceMs: Long,
-        untilMs: Long = Long.MAX_VALUE,
-    ) = run {
-        initialize()
-        database.historyStatisticsTotals(sinceMs, untilMs)
     }
 
     suspend fun getMostPlayed(
@@ -313,39 +286,6 @@ object HistoryRepository {
             database.historyArtistStatistics(sinceMs, untilMs).take(limit).map { ArtistStat(it.name, it.playCount) }
         }
 
-    suspend fun getAlbumStats(
-        limit: Int = 20,
-        sinceMs: Long = 0,
-        untilMs: Long = Long.MAX_VALUE,
-    ): List<AlbumStat> =
-        run {
-            initialize()
-            database
-                .historyAlbumStatistics(
-                    sinceMs,
-                    untilMs,
-                ).take(limit)
-                .map { AlbumStat(it.name, it.artists, it.thumbnailUrl, it.playCount) }
-        }
-
-    suspend fun getScrobblesPerDay(
-        sinceMs: Long,
-        untilMs: Long = Long.MAX_VALUE,
-    ): Map<String, Int> =
-        run {
-            initialize()
-            database.historyTimeBuckets(sinceMs, untilMs, hourly = false, localTime = true).associate { it.bucket to it.playCount }
-        }
-
-    suspend fun getScrobblesPerHour(
-        sinceMs: Long,
-        untilMs: Long = Long.MAX_VALUE,
-    ): Map<Int, Int> =
-        run {
-            initialize()
-            database.historyTimeBuckets(sinceMs, untilMs, hourly = true, localTime = true).associate { it.bucket.toInt() to it.playCount }
-        }
-
     suspend fun updateHistoryEntry(
         id: Long,
         title: String,
@@ -355,11 +295,6 @@ object HistoryRepository {
         initialize()
         database.updateHistoryEntry(id, title, artists, album)
     }
-
-    suspend fun deleteHistoryEntry(
-        id: Long,
-        deleteRemote: Boolean,
-    ) = deleteHistoryEntries(setOf(id), deleteRemote)
 
     suspend fun deleteHistoryEntries(
         ids: Set<Long>,

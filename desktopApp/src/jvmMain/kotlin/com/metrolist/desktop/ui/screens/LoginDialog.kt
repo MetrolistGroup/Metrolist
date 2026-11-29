@@ -1011,7 +1011,7 @@ private suspend fun readAuthData(
     )
 }
 
-private fun buildBrowserUserAgent(): String {
+internal fun buildBrowserUserAgent(): String {
     val platformToken =
         when {
             OsUtil.isWindows -> "Windows NT 10.0; Win64; x64"

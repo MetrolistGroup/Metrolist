@@ -69,8 +69,6 @@ import com.metrolist.shared.db.JdbcSQLiteDriver
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.action_backup
-import com.metrolist.shared.generated.resources.action_restore
 import com.metrolist.shared.generated.resources.app_data
 import com.metrolist.shared.generated.resources.automatic_backup
 import com.metrolist.shared.generated.resources.automatic_backup_daily
@@ -82,15 +80,11 @@ import com.metrolist.shared.generated.resources.automatic_backup_restore
 import com.metrolist.shared.generated.resources.automatic_backup_restore_desc
 import com.metrolist.shared.generated.resources.automatic_backup_restore_empty
 import com.metrolist.shared.generated.resources.automatic_backup_weekly
-import com.metrolist.shared.generated.resources.backup_create_failed
-import com.metrolist.shared.generated.resources.backup_create_success
 import com.metrolist.shared.generated.resources.backup_created
 import com.metrolist.shared.generated.resources.backup_failed
 import com.metrolist.shared.generated.resources.backup_filename_prefix
 import com.metrolist.shared.generated.resources.backup_picker_title
 import com.metrolist.shared.generated.resources.backup_restore_busy
-import com.metrolist.shared.generated.resources.backup_restore_export_desc
-import com.metrolist.shared.generated.resources.backup_restore_import_desc
 import com.metrolist.shared.generated.resources.backup_sensitive_message
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.close
@@ -103,7 +97,6 @@ import com.metrolist.shared.generated.resources.foreign_import_desc
 import com.metrolist.shared.generated.resources.foreign_import_title
 import com.metrolist.shared.generated.resources.import_action_choose_file
 import com.metrolist.shared.generated.resources.import_action_start
-import com.metrolist.shared.generated.resources.import_cancel
 import com.metrolist.shared.generated.resources.import_connect_amazon_music_account
 import com.metrolist.shared.generated.resources.import_connect_apple_music_account
 import com.metrolist.shared.generated.resources.import_connect_deezer_account
@@ -116,21 +109,9 @@ import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_title
 import com.metrolist.shared.generated.resources.import_error_details_summary
 import com.metrolist.shared.generated.resources.import_error_details_title
-import com.metrolist.shared.generated.resources.import_error_empty_input
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
 import com.metrolist.shared.generated.resources.import_error_file_read_failed
-import com.metrolist.shared.generated.resources.import_error_generic
-import com.metrolist.shared.generated.resources.import_error_incomplete_source
 import com.metrolist.shared.generated.resources.import_error_load_failed
-import com.metrolist.shared.generated.resources.import_error_local_files_require_local_playlist
-import com.metrolist.shared.generated.resources.import_error_no_library_matches
-import com.metrolist.shared.generated.resources.import_error_no_tracks_recognized
-import com.metrolist.shared.generated.resources.import_error_no_tracks_to_import
-import com.metrolist.shared.generated.resources.import_error_resolution_failed
-import com.metrolist.shared.generated.resources.import_error_track_limit
-import com.metrolist.shared.generated.resources.import_error_unsupported_link
-import com.metrolist.shared.generated.resources.import_error_unsupported_playlist_entries
-import com.metrolist.shared.generated.resources.import_error_youtube_dedicated_flow
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -143,7 +124,6 @@ import com.metrolist.shared.generated.resources.import_paste_tidal_hint
 import com.metrolist.shared.generated.resources.import_paste_tidal_prompt
 import com.metrolist.shared.generated.resources.import_paste_youtube_hint
 import com.metrolist.shared.generated.resources.import_paste_youtube_link
-import com.metrolist.shared.generated.resources.import_playlist
 import com.metrolist.shared.generated.resources.import_playlists
 import com.metrolist.shared.generated.resources.import_playlists_notice
 import com.metrolist.shared.generated.resources.import_provider_amazon
@@ -160,9 +140,6 @@ import com.metrolist.shared.generated.resources.import_provider_tidal
 import com.metrolist.shared.generated.resources.import_provider_tidal_desc
 import com.metrolist.shared.generated.resources.import_provider_youtube
 import com.metrolist.shared.generated.resources.import_provider_youtube_desc
-import com.metrolist.shared.generated.resources.import_status_fetching_metadata
-import com.metrolist.shared.generated.resources.import_status_fetching_tracks
-import com.metrolist.shared.generated.resources.import_status_saving_tracks
 import com.metrolist.shared.generated.resources.import_tracks_found
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.menu_paste
@@ -190,6 +167,7 @@ import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
+import com.metrolist.shared.playlistimport.importErrorMessage
 import com.metrolist.shared.playlistimport.readPlaylistText
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -224,26 +202,6 @@ private enum class DesktopDestinationType {
     LOCAL,
     FAVORITES,
     SYNCED,
-}
-
-private suspend fun resolveImportError(throwable: Throwable?): String {
-    val key = (throwable as? ImportException)?.errorKey ?: (throwable?.cause as? ImportException)?.errorKey
-    return when (key) {
-        ImportErrorKey.EmptyInput -> getString(Res.string.import_error_empty_input)
-        ImportErrorKey.YouTubeDedicatedFlow -> getString(Res.string.import_error_youtube_dedicated_flow)
-        ImportErrorKey.InvalidYouTubeUrl -> getString(Res.string.import_error_empty_playlist)
-        ImportErrorKey.NoTracksRecognized -> getString(Res.string.import_error_no_tracks_recognized)
-        ImportErrorKey.NoTracksToImport -> getString(Res.string.import_error_no_tracks_to_import)
-        ImportErrorKey.ResolutionFailed -> getString(Res.string.import_error_resolution_failed)
-        ImportErrorKey.IncompleteSource -> getString(Res.string.import_error_incomplete_source)
-        ImportErrorKey.NoLibraryMatches -> getString(Res.string.import_error_no_library_matches)
-        ImportErrorKey.UnsupportedPlaylistEntries -> getString(Res.string.import_error_unsupported_playlist_entries)
-        ImportErrorKey.LocalFilesRequireLocalPlaylist -> getString(Res.string.import_error_local_files_require_local_playlist)
-        ImportErrorKey.FileReadFailed -> getString(Res.string.import_error_file_read_failed)
-        ImportErrorKey.TooManyTracks -> getString(Res.string.import_error_track_limit, PlaylistImportManager.MAX_PLAYLIST_TRACKS)
-        ImportErrorKey.Generic -> getString(Res.string.import_error_generic)
-        null -> throwable?.message ?: getString(Res.string.import_error_unsupported_link)
-    }
 }
 
 @Composable
@@ -491,13 +449,13 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 errorDetails = summary to completed.unresolvedTracks
                             }
                         }.onFailure { err ->
-                            val failMsg = resolveImportError(err)
+                            val failMsg = importErrorMessage(err)
                             PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, err))
                             errorDetails = failMsg to emptyList()
                         }
                 } catch (e: Exception) {
                     if (e !is CancellationException) {
-                        val failMsg = resolveImportError(e)
+                        val failMsg = importErrorMessage(e)
                         PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, e))
                         errorDetails = failMsg to emptyList()
                     }
@@ -587,7 +545,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             showDestinationPicker = true
                             PlaylistImportStatusManager.clear(statusId)
                         }.onFailure { err ->
-                            val msg = resolveImportError(err)
+                            val msg = importErrorMessage(err)
                             PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(msg, err))
                             errorDetails = msg to emptyList()
                         }
@@ -596,7 +554,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 PlaylistImportStatusManager.finishCancellation(statusId, e)
                 throw e
             } catch (e: Exception) {
-                val msg = resolveImportError(e)
+                val msg = importErrorMessage(e)
                 PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(msg, e))
                 errorDetails = msg to emptyList()
             } finally {
@@ -1199,7 +1157,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         result.onSuccess { pendingImportData = it }.onFailure { error ->
                             pendingImportData = null
                             showDestinationPicker = false
-                            errorDetails = resolveImportError(error) to emptyList()
+                            errorDetails = importErrorMessage(error) to emptyList()
                         }
                     }
                 },
