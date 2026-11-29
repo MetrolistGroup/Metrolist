@@ -28,7 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.metrolist.android.LocalMiniPlayerBottomInset
@@ -77,7 +78,11 @@ fun HomeSectionScreen(
 ) {
     val homeState by homeViewModel.shared.uiState.collectAsState()
     val text = homeContentText()
-    val width = LocalConfiguration.current.screenWidthDp.dp
+    val width =
+        with(LocalDensity.current) {
+            LocalWindowInfo.current.containerSize.width
+                .toDp()
+        }
     val initialSection =
         section ?: HomeShelfBuilder
             .build(homeState, text, width, includeHidden = true)

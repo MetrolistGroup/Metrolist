@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -205,7 +207,7 @@ internal fun AiModelPicker(
     if (!open) return
     val catalog = remember { KoinPlatform.getKoin().get<AiModelCatalog>() }
     var reload by remember { mutableIntStateOf(0) }
-    var query by remember { mutableStateOf("") }
+    val query = remember { TextFieldState() }
     val state by produceState<ModelsState>(ModelsState.Loading, preset.id, apiKey, baseUrl, reload) {
         value = ModelsState.Loading
         value = catalog.models(preset, apiKey, baseUrl, refresh = reload > 0).fold({ ModelsState.Loaded(it) }, { ModelsState.Failed })
@@ -221,19 +223,18 @@ internal fun AiModelPicker(
                 TextButton({ reload++ }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.refresh)) }
             }
             OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
+                state = query,
                 label = { Text(stringResource(Res.string.ai_model_search)) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
             )
             DragScrollableColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                if (allowBlank && query.isBlank()) {
+                if (allowBlank && query.text.isBlank()) {
                     item(key = "blank") {
                         AiChoiceRow(model.isBlank(), { pick("") }) { Text(blankLabel, style = MaterialTheme.typography.bodyLarge) }
                     }
                 }
-                val typed = query.trim()
+                val typed = query.text.toString().trim()
                 val models = (state as? ModelsState.Loaded)?.models.orEmpty()
                 if (!freeOnly && typed.isNotEmpty() && models.none { it.id == typed }) {
                     item(key = "custom") {

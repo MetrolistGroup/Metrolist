@@ -19,6 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -368,10 +372,12 @@ fun TokenLoginScreen(
 ) {
     val authManager = remember { AuthManager() }
     var saved by remember { mutableStateOf(authManager.tokenLoginCredentials()) }
-    var tokenText by remember { mutableStateOf(saved.toTokenText()) }
+    val tokenText = remember { TextFieldState(saved.toTokenText()) }
     var isSaving by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<String?>(null) }
     var resultIsError by remember { mutableStateOf(false) }
+    // Keep validation feedback when saved credentials replace the field's text.
+    var resultInput by remember { mutableStateOf<String?>(null) }
     var showToken by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
@@ -380,14 +386,34 @@ fun TokenLoginScreen(
     val savedMessage = stringResource(Res.string.token_login_saved)
     val failedMessage = stringResource(Res.string.token_login_save_failed)
 
+    fun showResult(
+        message: String,
+        isError: Boolean,
+    ) {
+        resultInput = tokenText.text.toString()
+        resultIsError = isError
+        result = message
+    }
+
+    LaunchedEffect(tokenText) {
+        snapshotFlow { tokenText.text.toString() }.collect {
+            if (it != resultInput) {
+                result = null
+                resultIsError = false
+                resultInput = null
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         if (saved.visitorData.isBlank()) {
             val initial = saved
             try {
                 val visitorData = GlobalInnerTube.instance.fetchFreshVisitorData()
-                if (!visitorData.isNullOrBlank() && tokenText == initial.toTokenText() && saved == initial && !isSaving) {
+                if (!visitorData.isNullOrBlank() && tokenText.text.toString() == initial.toTokenText() && saved == initial && !isSaving) {
                     saved = initial.copy(visitorData = visitorData)
-                    tokenText = saved.toTokenText()
+                    tokenText.setTextAndPlaceCursorAtEnd(saved.toTokenText())
+                    resultInput = tokenText.text.toString()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -503,12 +529,7 @@ fun TokenLoginScreen(
                         Surface(shape = RoundedCornerShape(4.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TokenLoginTextField(
-                                    value = tokenText,
-                                    onValueChange = {
-                                        tokenText = it
-                                        result = null
-                                        resultIsError = false
-                                    },
+                                    state = tokenText,
                                     enabled = !isSaving,
                                     isError = resultIsError,
                                 )
@@ -525,10 +546,9 @@ fun TokenLoginScreen(
                         Button(
                             onClick = {
                                 focusManager.clearFocus()
-                                val parsed = parseToken(tokenText)
+                                val parsed = parseToken(tokenText.text.toString())
                                 if (!hasAuthCookie(parsed.cookie)) {
-                                    resultIsError = true
-                                    result = invalidToken
+                                    showResult(invalidToken, true)
                                 } else {
                                     val credentials =
                                         parsed.resolveCredentials(
@@ -554,16 +574,14 @@ fun TokenLoginScreen(
                                                 } == true
                                             if (validated) {
                                                 saved = authManager.tokenLoginCredentials()
-                                                tokenText = saved.toTokenText()
+                                                tokenText.setTextAndPlaceCursorAtEnd(saved.toTokenText())
                                                 onCredentialsSaved(saved)
                                             }
-                                            resultIsError = !validated
-                                            result = if (validated) savedMessage else failedMessage
+                                            showResult(if (validated) savedMessage else failedMessage, !validated)
                                         } catch (cancelled: CancellationException) {
                                             throw cancelled
                                         } catch (_: Exception) {
-                                            resultIsError = true
-                                            result = failedMessage
+                                            showResult(failedMessage, true)
                                         } finally {
                                             isSaving = false
                                         }
@@ -599,8 +617,7 @@ fun TokenLoginScreen(
 
 @Composable
 private fun TokenLoginTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     enabled: Boolean,
     isError: Boolean,
 ) {
@@ -611,8 +628,7 @@ private fun TokenLoginTextField(
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
         enabled = enabled,
         isError = isError,
         keyboardOptions =
@@ -621,7 +637,7 @@ private fun TokenLoginTextField(
                 autoCorrectEnabled = false,
                 showKeyboardOnFocus = !isTv || keyboardRequested,
             ),
-        minLines = 12,
+        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 12),
         textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
         shape = RoundedCornerShape(8.dp),
         modifier =

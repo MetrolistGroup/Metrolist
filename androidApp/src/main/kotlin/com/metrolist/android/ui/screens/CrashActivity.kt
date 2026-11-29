@@ -501,9 +501,7 @@ private fun CrashUploadStatus(
                 }
             }
 
-            is CrashUploadState.Uploaded -> {
-                Unit
-            }
+            is CrashUploadState.Uploaded -> {}
         }
     }
 }

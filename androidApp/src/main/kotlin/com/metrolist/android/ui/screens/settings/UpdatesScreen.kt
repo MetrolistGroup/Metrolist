@@ -479,7 +479,7 @@ fun UpdateDetailsScreen(
 
     fun install(downloaded: AppUpdateState.Downloaded) {
         installerError = false
-        if (AppUpdateManager.canInstallPackages(context, crashRecovery)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || AppUpdateManager.canInstallPackages(context, crashRecovery)) {
             scope.launch { installerError = !AppUpdateManager.install(context, downloaded, crashRecovery) }
         } else {
             installAfterPermission = downloaded

@@ -30,6 +30,10 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuGroup
@@ -264,11 +268,11 @@ fun LibraryScreen(
     val hiddenItemVersion by HiddenLibraryItems.version.collectAsStateWithLifecycle()
     var menuItem by remember { mutableStateOf<Pair<HiddenLibraryItem, YTItem?>?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
-    var createName by remember { mutableStateOf("") }
+    val createName = remember { TextFieldState() }
     var remoteCreationAvailable by remember { mutableStateOf(false) }
     var createLocally by remember { mutableStateOf(true) }
     var playlistToRename by remember { mutableStateOf<PlaylistItem?>(null) }
-    var renameName by remember { mutableStateOf("") }
+    val renameName = remember { TextFieldState() }
     val deleteConfirmation = remember { PlaylistDeleteConfirmation(scope) }
     var exportItem by remember { mutableStateOf<YTItem?>(null) }
     var autoPlaylistToExport by remember { mutableStateOf<LibraryAutoPlaylist?>(null) }
@@ -694,7 +698,7 @@ fun LibraryScreen(
                     onRename =
                         item.takeIf { it.isEditable }?.let { playlist ->
                             {
-                                renameName = playlist.title
+                                renameName.setTextAndPlaceCursorAtEnd(playlist.title)
                                 playlistToRename = playlist
                             }
                         },
@@ -841,8 +845,7 @@ fun LibraryScreen(
         PlaylistNameDialog(
             title = stringResource(Res.string.create_playlist),
             confirmLabel = stringResource(Res.string.create_playlist),
-            value = createName,
-            onValueChange = { createName = it },
+            state = createName,
             onDismiss = { showCreateDialog = false },
             destination = {
                 if (remoteCreationAvailable) {
@@ -868,10 +871,10 @@ fun LibraryScreen(
                 }
             },
         ) {
-            val name = createName
+            val name = createName.text.toString()
             val local = createLocally
             showCreateDialog = false
-            createName = ""
+            createName.clearText()
             viewModel.createPlaylist(name, local) { result ->
                 result
                     .onSuccess { id ->
@@ -888,11 +891,10 @@ fun LibraryScreen(
         PlaylistNameDialog(
             title = stringResource(Res.string.rename_playlist),
             confirmLabel = stringResource(Res.string.rename),
-            value = renameName,
-            onValueChange = { renameName = it },
+            state = renameName,
             onDismiss = { playlistToRename = null },
         ) {
-            viewModel.renamePlaylist(playlist, renameName) {}
+            viewModel.renamePlaylist(playlist, renameName.text.toString()) {}
             playlistToRename = null
         }
     }
@@ -940,8 +942,7 @@ fun LibraryScreen(
 private fun PlaylistNameDialog(
     title: String,
     confirmLabel: String,
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     onDismiss: () -> Unit,
     destination: @Composable () -> Unit = {},
     onConfirm: () -> Unit,
@@ -956,10 +957,9 @@ private fun PlaylistNameDialog(
             var tvKeyboardRequested by remember { mutableStateOf(false) }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    value,
-                    onValueChange,
+                    state = state,
                     label = { Text(stringResource(Res.string.playlist_name)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(showKeyboardOnFocus = !isTv || tvKeyboardRequested),
                     modifier =
                         Modifier.onFocusChanged { if (!it.isFocused) tvKeyboardRequested = false }.onPreviewKeyEvent { event ->
@@ -1000,7 +1000,7 @@ private fun PlaylistNameDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = value.isNotBlank(),
+                enabled = state.text.isNotBlank(),
                 onClick = onConfirm,
                 modifier = Modifier.tvFocusHighlight(CircleShape),
                 shapes = ButtonDefaults.shapes(),

@@ -837,4 +837,4 @@ internal fun canRestoreAlbum(
     id: String,
     loadedSession: InnerTube.SessionSnapshot?,
     currentSession: InnerTube.SessionSnapshot,
-): Boolean = page?.album?.id == id && page?.playlistPage?.hasMore != true && loadedSession == currentSession
+): Boolean = page?.album?.id == id && page.playlistPage?.hasMore != true && loadedSession == currentSession

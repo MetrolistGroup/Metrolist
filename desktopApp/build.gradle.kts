@@ -677,7 +677,7 @@ compose.desktop {
             optimize.set(false)
             configurationFiles.from(project.file("proguard-rules.pro"))
 
-            // Temurin can link from lib/modules; Compose 1.11 only discovers JMOD libraries.
+            // Temurin can link from lib/modules; the Compose packaging plugin only discovers JMOD libraries.
             val jdkHome =
                 desktopJavaLauncher
                     .get()

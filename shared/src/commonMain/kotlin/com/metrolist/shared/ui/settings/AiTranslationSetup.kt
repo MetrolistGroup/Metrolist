@@ -208,9 +208,7 @@ internal fun AiTranslationSetup(
                                     ) { Text(stringResource(Res.string.ai_setup_key_limits)) }
                                 }
 
-                                else -> {
-                                    Unit
-                                }
+                                else -> {}
                             }
                         }
                     }

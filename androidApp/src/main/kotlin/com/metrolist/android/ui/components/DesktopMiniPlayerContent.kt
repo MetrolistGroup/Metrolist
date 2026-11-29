@@ -27,6 +27,7 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -86,12 +87,12 @@ internal fun DesktopMiniPlayerContent(
     isMuted: Boolean,
     active: Boolean,
     onTogglePlayPause: () -> Unit,
+    modifier: Modifier = Modifier,
     marqueeModifier: Modifier,
     contentColor: Color,
     secondaryContentColor: Color,
     artwork: @Composable () -> Unit,
     actions: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val player = LocalPlayerConnection.current ?: return
     val canSkipPrevious by player.canSkipPrevious.collectAsState()
@@ -201,7 +202,7 @@ private fun DesktopMiniPlayerProgress(
     val currentSong by player.currentSong.collectAsState()
     val playbackResource by player.currentPlaybackResource.collectAsState()
     val isLive = currentSong?.isLive == true || playbackResource?.isLive == true
-    val position = if (active) player.currentPosition.collectAsState() else remember { mutableStateOf(player.currentPosition.value) }
+    val position = if (active) player.currentPosition.collectAsState() else remember { mutableLongStateOf(player.currentPosition.value) }
     val duration by player.duration.collectAsState()
     val buffered by player.bufferedProgress.collectAsState()
     var draggedFraction by remember(songId) { mutableStateOf<Float?>(null) }

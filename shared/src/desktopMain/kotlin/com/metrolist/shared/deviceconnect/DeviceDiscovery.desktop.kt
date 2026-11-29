@@ -93,7 +93,6 @@ actual class DeviceDiscoveryController actual constructor(
                 instances.map { jmDns ->
                     {
                         session?.withResource(jmDns) { if (jmDns in instances) jmDns.unregisterAllServices() }
-                        Unit
                     }
                 },
             )

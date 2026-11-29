@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.ButtonDefaults
@@ -966,10 +967,10 @@ private fun ScrobbleLoginDialog(
     onConnected: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    var username by remember(provider) { mutableStateOf("") }
+    val username = remember(provider) { TextFieldState() }
     val credentialState = remember(provider) { TextFieldState("") }
     val credential = credentialState.text.toString()
-    var serverUrl by remember(provider) { mutableStateOf(Settings.shared.listenBrainzApiUrl) }
+    val serverUrl = remember(provider) { TextFieldState(Settings.shared.listenBrainzApiUrl) }
     var connecting by remember(provider) { mutableStateOf(false) }
     var error by remember(provider) { mutableStateOf<String?>(null) }
     val isLastFm = provider == ScrobbleLoginProvider.LAST_FM
@@ -993,12 +994,11 @@ private fun ScrobbleLoginDialog(
             Column(modifier = Modifier.width(IntrinsicSize.Min), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (isLastFm) {
                     OutlinedTextField(
-                        value = username,
+                        state = username,
                         modifier = Modifier.semantics { contentType = ContentType.Username },
                         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
-                        onValueChange = { username = it },
                         label = { Text(stringResource(Res.string.username)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         enabled = !connecting,
                     )
                 }
@@ -1018,13 +1018,12 @@ private fun ScrobbleLoginDialog(
                 )
                 if (!isLastFm) {
                     OutlinedTextField(
-                        value = serverUrl,
-                        onValueChange = { serverUrl = it },
+                        state = serverUrl,
                         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
                         label = { Text(stringResource(Res.string.listenbrainz_server_url)) },
                         placeholder = { Text(ListenBrainz.DEFAULT_API_ROOT) },
                         supportingText = { Text(stringResource(Res.string.listenbrainz_server_url_description)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         enabled = !connecting,
                     )
                     TextButton(onClick = { onOpenUrl("https://listenbrainz.org/settings/") }, shapes = ButtonDefaults.shapes()) {
@@ -1054,14 +1053,14 @@ private fun ScrobbleLoginDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !connecting && credential.isNotBlank() && (!isLastFm || username.isNotBlank()),
+                enabled = !connecting && credential.isNotBlank() && (!isLastFm || username.text.isNotBlank()),
                 onClick = {
                     connecting = true
                     error = null
                     scope.launch {
                         if (isLastFm) {
                             LastFM
-                                .getMobileSession(GlobalYouTube.client, username.trim(), credential)
+                                .getMobileSession(GlobalYouTube.client, username.text.toString().trim(), credential)
                                 .onSuccess { response ->
                                     val session = response.session
                                     if (session == null) {
@@ -1079,7 +1078,7 @@ private fun ScrobbleLoginDialog(
                                         }
                                 }
                         } else {
-                            val apiRoot = ListenBrainz.normalizeApiRoot(serverUrl)
+                            val apiRoot = ListenBrainz.normalizeApiRoot(serverUrl.text.toString())
                             if (apiRoot == null) {
                                 error = invalidServerUrl
                             } else {

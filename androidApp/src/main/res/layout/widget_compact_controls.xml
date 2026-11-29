@@ -8,12 +8,14 @@
     tools:ignore="UseAppTint"
     tools:targetApi="s">
 
+    <!-- The root receives responsive padding; this layer keeps the clipped background inset. -->
     <FrameLayout
         android:id="@+id/widget_pill_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/widget_pill_background"
-        android:clipToOutline="true">
+        android:clipToOutline="true"
+        tools:ignore="UselessParent">
 
         <ImageView
             android:id="@+id/widget_surface_background"
@@ -26,6 +28,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:baselineAligned="false"
             android:gravity="center"
             android:layoutDirection="ltr"
             android:orientation="horizontal"

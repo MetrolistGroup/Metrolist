@@ -182,6 +182,7 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.XdgUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -394,6 +395,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         }
     }
 
+    @OptIn(DelicateCoroutinesApi::class)
     fun startUnifiedImport(
         data: ImportedPlaylistData,
         destination: PlaylistImportManager.Destination,
@@ -403,6 +405,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         isBusy = true
         val targetTitle = customPlaylistTitle.ifBlank { data.title }
         val statusId = PlaylistImportStatusManager.startImport(targetTitle, data.source)
+        // Start even after cancellation so finally resets the local import state.
         val job =
             AppState.scope.launch(Dispatchers.Default, start = CoroutineStart.ATOMIC) {
                 try {

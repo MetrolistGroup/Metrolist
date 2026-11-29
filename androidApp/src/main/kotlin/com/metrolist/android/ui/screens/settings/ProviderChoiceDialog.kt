@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,8 +49,7 @@ internal fun ProviderChoiceDialog(
     descriptionRes: StringResource,
     linkPromptRes: StringResource,
     linkHintRes: StringResource,
-    input: String,
-    onInputChange: (String) -> Unit,
+    input: TextFieldState,
     onConnect: () -> Unit,
     onImportLink: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -106,8 +108,7 @@ internal fun ProviderChoiceDialog(
                 HorizontalDivider(modifier = Modifier.weight(1f))
             }
             OutlinedTextField(
-                value = input,
-                onValueChange = onInputChange,
+                state = input,
                 label = { Text(stringResource(linkPromptRes)) },
                 placeholder = { Text(stringResource(linkHintRes)) },
                 trailingIcon = {
@@ -119,21 +120,21 @@ internal fun ProviderChoiceDialog(
                                     ?.getItemAt(0)
                                     ?.coerceToText(context)
                                     ?.toString()
-                            if (!text.isNullOrBlank()) onInputChange(text)
+                            if (!text.isNullOrBlank()) input.setTextAndPlaceCursorAtEnd(text)
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(Res.string.menu_paste))
                     }
                 },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxWidth(),
             )
             FilledTonalButton(
-                enabled = input.isNotBlank(),
+                enabled = input.text.isNotBlank(),
                 onClick = {
-                    val link = input
+                    val link = input.text.toString()
                     onDismiss()
                     onImportLink(link)
                 },

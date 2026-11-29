@@ -29,7 +29,7 @@ if ($LASTEXITCODE -ne 0) { throw "Extracting WebView sources failed" }
 
 $env:CARGO_TARGET_DIR = Join-Path $work "target"
 $jobs = if ($env:CARGO_BUILD_JOBS) { $env:CARGO_BUILD_JOBS } else { "2" }
-cargo +1.99.1 build --manifest-path "$source/wrywebview/Cargo.toml" --locked --release --lib --target $target --jobs $jobs
+cargo +1.100.1 build --manifest-path "$source/wrywebview/Cargo.toml" --locked --release --lib --target $target --jobs $jobs
 if ($LASTEXITCODE -ne 0) { throw "Cargo failed with exit code $LASTEXITCODE" }
 New-Item -ItemType Directory -Force -Path "$Output/$resource" | Out-Null
 Copy-Item "$env:CARGO_TARGET_DIR/$target/release/composewebview_wry.dll" "$Output/$resource/"

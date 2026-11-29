@@ -136,7 +136,7 @@ jobs:
             Add-Content $env:GITHUB_PATH "$env:USERPROFILE\.cargo\bin"
             $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
           }
-          rustup toolchain install 1.99.1 --profile minimal --no-self-update
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
           if ($LASTEXITCODE -ne 0) { throw "Rust toolchain install failed" }
 
       - name: Build Windows login helper

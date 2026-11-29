@@ -21,6 +21,9 @@
         android:name="android.hardware.bluetooth_le"
         android:required="false" />
     <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
         android:name="android.hardware.type.automotive"
         android:required="false" />
 

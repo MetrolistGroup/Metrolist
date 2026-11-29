@@ -27,6 +27,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -268,7 +271,7 @@ private fun ProfilesPage(
     var namingProfile by remember { mutableStateOf(false) }
     var confirmingProfileDelete by remember { mutableStateOf(false) }
     var saveAs by remember { mutableStateOf(false) }
-    var profileName by remember(activeId, currentTitle) { mutableStateOf(currentTitle ?: customProfileName) }
+    val profileName = remember(activeId, currentTitle) { TextFieldState(currentTitle ?: customProfileName) }
     var pendingProfileChange by remember { mutableStateOf<(() -> Unit)?>(null) }
     val hasUnsavedChanges = EqualizerProfiles.hasUnsavedChanges
 
@@ -281,7 +284,7 @@ private fun ProfilesPage(
             EqualizerProfiles.saveCurrent(checkNotNull(activeProfile).name)
         } else {
             saveAs = asCopy
-            profileName = currentTitle ?: customProfileName
+            profileName.setTextAndPlaceCursorAtEnd(currentTitle ?: customProfileName)
             namingProfile = true
         }
     }
@@ -473,7 +476,7 @@ private fun ProfilesPage(
                                 onClick = {
                                     actionsExpanded = false
                                     saveAs = false
-                                    profileName = activeProfile.name
+                                    profileName.setTextAndPlaceCursorAtEnd(activeProfile.name)
                                     namingProfile = true
                                 },
                             )
@@ -495,19 +498,18 @@ private fun ProfilesPage(
             title = { Text(stringResource(if (saveAs) Res.string.metroeq_save_as else Res.string.save)) },
             text = {
                 OutlinedTextField(
-                    value = profileName,
-                    onValueChange = { profileName = it },
+                    state = profileName,
                     label = { Text(stringResource(Res.string.metroeq_profile_name)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
                 TextButton(
-                    enabled = profileName.isNotBlank(),
+                    enabled = profileName.text.isNotBlank(),
                     onClick = {
-                        EqualizerProfiles.saveCurrent(profileName, saveAs = saveAs)
+                        EqualizerProfiles.saveCurrent(profileName.text.toString(), saveAs = saveAs)
                         namingProfile = false
                     },
                     shapes = ButtonDefaults.shapes(),
@@ -1107,7 +1109,7 @@ private fun AutoEqPage(
     var models by remember { mutableStateOf<List<AutoEqModel>?>(null) }
     var failed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
-    var query by remember { mutableStateOf("") }
+    val query = remember { TextFieldState() }
     var model by remember { mutableStateOf<AutoEqModel?>(null) }
     var loadingEntry by remember { mutableStateOf<AutoEqEntry?>(null) }
     val scope = rememberCoroutineScope()
@@ -1122,7 +1124,8 @@ private fun AutoEqPage(
             failed = true
         }
     }
-    val results = remember(models, query) { models?.let { searchAutoEqModels(it, query) } }
+    val queryText = query.text.toString()
+    val results = remember(models, queryText) { models?.let { searchAutoEqModels(it, queryText) } }
     val goBack = { if (model != null) model = null else onBack() }
     NavigationBackHandler(onBack = goBack)
 
@@ -1159,18 +1162,17 @@ private fun AutoEqPage(
         )
         if (shownModel == null) {
             TextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
+                state = query,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = models != null,
                 placeholder = { Text(stringResource(Res.string.search)) },
                 leadingIcon = { Icon(MetrolistIcons.Outlined.Search, contentDescription = null) },
                 trailingIcon =
-                    if (query.isEmpty()) {
+                    if (query.text.isEmpty()) {
                         null
                     } else {
                         {
-                            IconButton(onClick = { query = "" }, shapes = IconButtonDefaults.shapes()) {
+                            IconButton(onClick = { query.setTextAndPlaceCursorAtEnd("") }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Outlined.Close, contentDescription = stringResource(Res.string.close))
                             }
                         }
