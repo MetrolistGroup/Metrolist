@@ -67,11 +67,11 @@ fun SwipeGestureHandler(
 
     fun commit(
         action: () -> Unit,
-        label: String,
+        label: String?,
     ) {
         action()
         haptics.perform(HapticEvent.CONFIRM)
-        currentOnFeedback(label)
+        label?.let(currentOnFeedback)
     }
 
     val startBackground = MaterialTheme.colorScheme.primaryContainer
@@ -94,7 +94,7 @@ fun SwipeGestureHandler(
     val endAction =
         remember(leftAction, removeOnSwipeLeft, endBackground, haptics) {
             SwipeAction(
-                onSwipe = { commit(currentOnSwipeLeft, leftAction) },
+                onSwipe = { commit(currentOnSwipeLeft, if (removeOnSwipeLeft) null else leftAction) },
                 icon = {
                     Icon(
                         if (removeOnSwipeLeft) MetrolistIcons.Outlined.Delete else MetrolistIcons.AutoMirrored.Filled.QueueMusic,
