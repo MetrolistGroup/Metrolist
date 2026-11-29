@@ -363,17 +363,18 @@ fun MobileApp(
     LaunchedEffect(snackbarHostState) {
         PlaybackSnackbarEvents.messages.collect { snackbarHostState.showSnackbar(it) }
     }
-    var resourceSnackbar by remember { mutableStateOf<Pair<Long, StringResource>?>(null) }
+    val resourceSnackbars = remember { mutableStateListOf<Pair<Long, StringResource>>() }
     LaunchedEffect(snackbarHostState) {
         var sequence = 0L
         PlaybackSnackbarEvents.resourceMessages.collect { resource ->
-            resourceSnackbar = ++sequence to resource
+            resourceSnackbars += ++sequence to resource
         }
     }
-    resourceSnackbar?.let { (sequence, resource) ->
+    resourceSnackbars.firstOrNull()?.let { (sequence, resource) ->
         val message = stringResource(resource)
         LaunchedEffect(snackbarHostState, sequence, message) {
             snackbarHostState.showSnackbar(message)
+            resourceSnackbars.removeAll { it.first == sequence }
         }
     }
     val onSwipeFeedback: (String) -> Unit = { message ->
