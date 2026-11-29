@@ -70,6 +70,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -96,6 +97,7 @@ import com.metrolist.shared.generated.resources.liked
 import com.metrolist.shared.generated.resources.n_album
 import com.metrolist.shared.generated.resources.n_artist
 import com.metrolist.shared.generated.resources.n_playlist
+import com.metrolist.shared.generated.resources.n_podcast
 import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.song_count
@@ -168,6 +170,7 @@ import sh.calvin.reorderable.DragGestureDetector
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ScrollMoveMode
 import sh.calvin.reorderable.rememberReorderableLazyGridState
+import kotlin.math.roundToInt
 
 enum class LibraryFilter {
     TRACKS,
@@ -866,14 +869,31 @@ private fun LibraryHeader(
                     LibraryFilter.PLAYLISTS -> Res.plurals.n_playlist
                     LibraryFilter.ARTISTS -> Res.plurals.n_artist
                     LibraryFilter.ALBUMS -> Res.plurals.n_album
-                    else -> null
+                    LibraryFilter.PODCASTS -> Res.plurals.n_podcast
+                    null -> null
                 }
             if (countPlural != null) {
+                var numberOnly by remember(countPlural, itemCount) { mutableStateOf(false) }
                 Text(
-                    text = pluralStringResource(countPlural, itemCount, itemCount),
+                    text = if (numberOnly) "$itemCount" else pluralStringResource(countPlural, itemCount, itemCount),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = { if (it.hasVisualOverflow) numberOnly = true },
+                    // Row measures this text before the weighted sort and search controls, so cap its share of the width.
+                    modifier =
+                        Modifier.layout { measurable, constraints ->
+                            val maxWidth =
+                                if (constraints.hasBoundedWidth) {
+                                    (constraints.maxWidth * 0.3f).roundToInt().coerceAtLeast(constraints.minWidth)
+                                } else {
+                                    constraints.maxWidth
+                                }
+                            val placeable = measurable.measure(constraints.copy(maxWidth = maxWidth))
+                            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                        },
                 )
             }
             if (isDesktop && isGridView) {

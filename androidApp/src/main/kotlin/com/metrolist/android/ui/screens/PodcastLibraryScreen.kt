@@ -227,7 +227,7 @@ fun PodcastLibraryScreen(
                 }
                 if (subscribedPodcasts.isNotEmpty()) {
                     item(key = "saved_shows_header") {
-                        SectionLabel(text = stringResource(Res.string.podcasts))
+                        SectionLabel(text = stringResource(Res.string.podcasts), count = subscribedPodcasts.size)
                     }
                     items(subscribedPodcasts, key = { "podcast_${it.id}" }) { podcast ->
                         PodcastShowRow(
@@ -402,13 +402,25 @@ private fun AutoPlaylistCard(
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.secondary,
+private fun SectionLabel(
+    text: String,
+    count: Int? = null,
+) {
+    Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-    )
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.weight(1f),
+        )
+        if (count != null) {
+            Text("$count", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary, maxLines = 1)
+        }
+    }
 }
 
 @Composable
