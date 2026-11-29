@@ -7,7 +7,10 @@ package com.metrolist.android.widget
 
 import kotlin.math.ceil
 
-private const val MIN_COMPACT_ROW_HEIGHT_DP = 56
+// A single launcher row is roughly 40-55dp tall once the system trims margins. Keeping this
+// floor low lets a one-row widget use the COMPACT layout (artwork + title + artist + controls)
+// instead of falling back to a controls-only strip. See issue #5309.
+private const val MIN_COMPACT_ROW_HEIGHT_DP = 40
 
 internal enum class MusicWidgetLayout(
     val showsProgress: Boolean,
@@ -32,7 +35,7 @@ internal fun musicWidgetSizePolicy(
     val scale = fontScale.coerceAtLeast(1f)
     val tallHeight = maxOf(155, ceil(115 + 40 * scale).toInt())
     val playerHeight = maxOf(155, ceil(110 + 45 * scale).toInt())
-    val metadataRowHeight = maxOf(MIN_COMPACT_ROW_HEIGHT_DP, ceil(20 + 34 * scale).toInt())
+    val metadataRowHeight = maxOf(MIN_COMPACT_ROW_HEIGHT_DP, ceil(16 + 24 * scale).toInt())
     val layout =
         when {
             width < 154 -> MusicWidgetLayout.CONTROLS
