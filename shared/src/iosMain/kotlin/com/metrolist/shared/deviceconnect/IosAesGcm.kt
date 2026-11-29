@@ -18,9 +18,16 @@ internal object IosAesGcm {
         key: ByteArray,
         plaintext: ByteArray,
         associatedData: ByteArray,
+    ): ByteArray = encrypt(key, plaintext, associatedData, DeviceCrypto.secureRandomBytes(GCM_IV_LEN))
+
+    internal fun encrypt(
+        key: ByteArray,
+        plaintext: ByteArray,
+        associatedData: ByteArray,
+        iv: ByteArray,
     ): ByteArray {
         require(key.size == 16 || key.size == 24 || key.size == 32) { "Unsupported AES key size" }
-        val iv = DeviceCrypto.secureRandomBytes(GCM_IV_LEN)
+        require(iv.size == GCM_IV_LEN) { "Invalid AES-GCM IV size" }
         val ciphertext = ByteArray(plaintext.size)
         val tag = ByteArray(GCM_TAG_LEN)
         val inputBuffer = if (plaintext.isEmpty()) byteArrayOf(0) else plaintext
