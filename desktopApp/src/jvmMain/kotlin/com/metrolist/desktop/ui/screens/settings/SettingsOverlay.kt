@@ -25,6 +25,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -123,10 +124,16 @@ import java.util.Locale
 
 @Composable
 fun SettingsOverlay(colorScheme: ColorScheme) {
+    // A playlist file opened while Settings is showing rebuilds the overlay so it lands on Backup & Restore.
+    key(UiState.playlistImportRequestId) { SettingsOverlayContent(colorScheme) }
+}
+
+@Composable
+private fun SettingsOverlayContent(colorScheme: ColorScheme) {
     val formatFileSize = rememberFileSizeFormatter()
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     val openDevtoolsOnLaunch = remember { UiState.openDevtoolsSettingsRequested }
-    val openPlaylistImportOnLaunch = remember { UiState.openPlaylistImportRequested }
+    val openPlaylistImportOnLaunch = remember { UiState.openPlaylistImportRequested || UiState.pendingPlaylistImportFile != null }
     val isInListenTogetherRoom by ListenTogetherState.listenTogetherManager.isInRoom.collectAsState()
     val customPages =
         buildSet {

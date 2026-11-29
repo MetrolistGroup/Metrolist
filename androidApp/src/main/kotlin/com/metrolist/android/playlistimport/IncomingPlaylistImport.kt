@@ -7,7 +7,6 @@ import androidx.core.content.IntentCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.getAndUpdate
 
 /** A playlist handed to Metrolist by another app or a script through an open or share intent. */
 sealed interface IncomingPlaylistImport {
@@ -30,16 +29,30 @@ object IncomingPlaylistImportQueue {
         _pending.value = request
     }
 
-    fun take(): IncomingPlaylistImport? = _pending.getAndUpdate { null }
+    /** Drops [request] once it has been handed over, leaving a newer request pending. */
+    fun acknowledge(request: IncomingPlaylistImport) {
+        _pending.compareAndSet(request, null)
+    }
 }
 
-// Other VIEW filters only accept web and app link schemes, so a content or file URI came through the playlist file filter.
+// Other VIEW filters only accept web and app link schemes, so a content URI came through the playlist file filter.
+// File paths are refused because the app cannot read them without storage access.
 fun Intent.incomingPlaylistFile(): IncomingPlaylistImport.File? {
     val uri =
         when (action) {
-            Intent.ACTION_VIEW -> data?.takeIf { it.scheme == ContentResolver.SCHEME_CONTENT || it.scheme == ContentResolver.SCHEME_FILE }
-            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java)
-            else -> null
+            Intent.ACTION_VIEW -> {
+                data?.takeIf { it.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true) }
+            }
+
+            Intent.ACTION_SEND -> {
+                IntentCompat
+                    .getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java)
+                    ?.takeIf { it.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true) }
+            }
+
+            else -> {
+                null
+            }
         }
     return uri?.let(IncomingPlaylistImport::File)
 }

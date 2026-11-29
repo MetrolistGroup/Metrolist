@@ -6,6 +6,7 @@
 package com.metrolist.desktop.state.app
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
@@ -49,6 +50,7 @@ object UiState {
     var openDevtoolsSettingsRequested by mutableStateOf(false)
     var openPlaylistImportRequested by mutableStateOf(false)
     var pendingPlaylistImportFile by mutableStateOf<File?>(null)
+    var playlistImportRequestId by mutableIntStateOf(0)
     var showSignIn by mutableStateOf(false)
     var showSwitchChannel by mutableStateOf(false)
     var isCheckingForUpdates by mutableStateOf(false)

@@ -703,8 +703,9 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     }
 
     LaunchedEffect(Unit) {
-        IncomingPlaylistImportQueue.pending.filterNotNull().collect {
-            when (val request = IncomingPlaylistImportQueue.take()) {
+        // The request stays pending until preparation has started, so a recreated activity picks it up again.
+        IncomingPlaylistImportQueue.pending.filterNotNull().collect { request ->
+            when (request) {
                 is IncomingPlaylistImport.File -> {
                     importPlaylistFile(request.uri, context.displayNameOf(request.uri))
                 }
@@ -712,9 +713,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 is IncomingPlaylistImport.Text -> {
                     handleLinkOrTextSubmitted(request.text, request.title)
                 }
-
-                null -> {}
             }
+            IncomingPlaylistImportQueue.acknowledge(request)
         }
     }
 

@@ -2423,6 +2423,10 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
                 emptyList()
             }
         }
+    // A list of videos or an M3U body is a playlist, so the whole text goes to the importer instead of its first link.
+    if (action == Intent.ACTION_SEND && urls.isPlaylistShapedText()) {
+        incomingPlaylistText()?.let { return IncomingDestination.ImportPlaylist(it) }
+    }
     urls.firstNotNullOfOrNull(::incomingUrlDestination)?.let { return it }
     incomingPlaylistText()?.let { return IncomingDestination.ImportPlaylist(it) }
 
@@ -2479,6 +2483,10 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
         }
     }
 }
+
+private fun List<String>.isPlaylistShapedText(): Boolean =
+    firstOrNull()?.startsWith("#EXTM3U", ignoreCase = true) == true ||
+        count { incomingUrlDestination(it) is IncomingDestination.PlayVideo } > 1
 
 private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
     parseYouTubePodcastId(rawUri)?.let { return IncomingDestination.Podcast(it) }

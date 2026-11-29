@@ -68,6 +68,7 @@ object DesktopPlaylistFileHandler {
         runOnDesktopUiThread {
             ComposeTrayManager.showWindow()
             UiState.pendingPlaylistImportFile = file
+            UiState.playlistImportRequestId++
             UiState.openPlaylistImportRequested = true
             UiState.showSettings = true
         }

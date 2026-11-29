@@ -372,6 +372,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
 
     var pendingImportFile by remember { mutableStateOf<File?>(null) }
     var pendingImportData by remember { mutableStateOf<ImportedPlaylistData?>(null) }
+    var csvMappingJob by remember { mutableStateOf<Job?>(null) }
     var showDestinationPicker by remember { mutableStateOf(false) }
     var destinationType by remember { mutableStateOf(DesktopDestinationType.LOCAL) }
     var selectedDestinationPlaylist by remember { mutableStateOf<PlaylistEntity?>(null) }
@@ -493,6 +494,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 if (data.csv == null && data.tracks.isEmpty()) {
                     errorDetails = getString(Res.string.import_error_empty_playlist) to emptyList()
                 } else {
+                    csvMappingJob?.cancel()
                     customPlaylistTitle = file.nameWithoutExtension
                     pendingImportFile = file
                     pendingImportData = data
@@ -1125,25 +1127,29 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 },
                 onConfirm = { mapping ->
                     val file = pendingImportFile
-                    scope.launch {
-                        val result =
-                            withContext(Dispatchers.Default) {
-                                runCatching {
-                                    val tracks =
-                                        csv.tracks(mapping) { reference ->
-                                            validatedLocalMediaUrl(reference, file?.parentFile?.toPath())
-                                        }
-                                    if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksRecognized)
-                                    data.copy(tracks = tracks, csv = null)
+                    csvMappingJob?.cancel()
+                    csvMappingJob =
+                        scope.launch {
+                            val result =
+                                withContext(Dispatchers.Default) {
+                                    runCatching {
+                                        val tracks =
+                                            csv.tracks(mapping) { reference ->
+                                                validatedLocalMediaUrl(reference, file?.parentFile?.toPath())
+                                            }
+                                        if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksRecognized)
+                                        data.copy(tracks = tracks, csv = null)
+                                    }
                                 }
+                            // A newer playlist file or a dismissed dialog replaces this request, so its result is stale.
+                            if (pendingImportData !== data) return@launch
+                            pendingImportFile = null
+                            result.onSuccess { pendingImportData = it }.onFailure { error ->
+                                pendingImportData = null
+                                showDestinationPicker = false
+                                errorDetails = importErrorMessage(error) to emptyList()
                             }
-                        pendingImportFile = null
-                        result.onSuccess { pendingImportData = it }.onFailure { error ->
-                            pendingImportData = null
-                            showDestinationPicker = false
-                            errorDetails = importErrorMessage(error) to emptyList()
                         }
-                    }
                 },
             )
         }

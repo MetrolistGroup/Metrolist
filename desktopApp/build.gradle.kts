@@ -782,6 +782,11 @@ compose.desktop {
                 else -> targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             }
             packageName = "Metrolist"
+            // Lets the system offer Metrolist for playlist files; the open-file handler then opens them in the importer.
+            fileAssociation("audio/x-mpegurl", "m3u", "M3U playlist")
+            fileAssociation("audio/x-mpegurl", "m3u8", "M3U8 playlist")
+            fileAssociation("text/csv", "csv", "CSV playlist")
+            fileAssociation("text/tab-separated-values", "tsv", "TSV playlist")
             val versionMatch =
                 Regex("""^(\d+)\.(\d+)\.(\d+)(?:-[A-Za-z0-9][A-Za-z0-9._-]*)?(?:\+[0-9A-Za-z.-]+)?$""")
                     .matchEntire(appVersion)
