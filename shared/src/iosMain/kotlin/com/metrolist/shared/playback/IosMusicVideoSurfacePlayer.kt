@@ -181,11 +181,11 @@ internal class IosMusicVideoSurfacePlayer(
     internal fun synchronizePastVideoEnd(
         playing: Boolean,
         playbackSpeed: Float,
+        shouldExpectProgress: Boolean = playing,
     ) {
         if (closed) return
-        expectingProgress = false
-        watchdog.reset()
         if (!playing) {
+            updateExpectedProgress(false)
             pauseForApplication()
             return
         }
@@ -193,6 +193,7 @@ internal class IosMusicVideoSurfacePlayer(
         if (!durationSeconds.isFinite() || durationSeconds <= 0.0) return
         val holdPositionMs = (durationSeconds * 1000.0 - OUTRO_TRANSPORT_MARGIN_MS).toLong().coerceAtLeast(0L)
         val positionMs = (CMTimeGetSeconds(player.currentTime()) * 1000.0).toLong().coerceAtLeast(0L)
+        updateExpectedProgress(shouldExpectProgress && positionMs < holdPositionMs)
         if (positionMs >= holdPositionMs && !pastEndSeekPending && (!pastEndHoldActive || didEnd)) {
             // Keep the transport just before the end. Wait until AVPlayer reaches EOF before
             // seeking back again, so each audio progress update does not rewind the video.
@@ -211,6 +212,12 @@ internal class IosMusicVideoSurfacePlayer(
             applyPendingSeek()
         }
         if (player.rate != playbackSpeed) setRateForApplication(playbackSpeed)
+    }
+
+    private fun updateExpectedProgress(shouldExpectProgress: Boolean) {
+        if (expectingProgress == shouldExpectProgress) return
+        expectingProgress = shouldExpectProgress
+        watchdog.reset()
     }
 
     fun setForeground(isForeground: Boolean) {

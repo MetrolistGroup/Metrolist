@@ -178,7 +178,11 @@ private object IosPictureInPictureBridge : NSObject(), AVPictureInPictureControl
                         if (positionMap?.isPastLastSegment(state.positionMs) == true) {
                             // The mapped video is at EOF and AVKit would only offer replay. Hold its
                             // transport just before the end so Pause still reaches the audible outro.
-                            surfacePlayer.synchronizePastVideoEnd(playing, state.playbackSpeed)
+                            surfacePlayer.synchronizePastVideoEnd(
+                                playing,
+                                state.playbackSpeed,
+                                shouldExpectProgress = playing && !state.isLoading,
+                            )
                             lastSurfacePositionMs = surfacePositionMs
                             return@collect
                         }
