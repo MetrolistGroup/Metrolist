@@ -1967,7 +1967,9 @@ fun MetrolistApp(
                                     },
                                 ).windowInsetsPadding(
                                     if (isPlayerExpandedOrExpanding) {
-                                        WindowInsets.statusBars.union(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
+                                        WindowInsets.statusBars
+                                            .union(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
+                                            .union(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
                                     } else {
                                         horizontalSystemBars.only(WindowInsetsSides.Horizontal)
                                     },

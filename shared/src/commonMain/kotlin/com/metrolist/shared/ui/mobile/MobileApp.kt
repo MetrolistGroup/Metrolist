@@ -832,7 +832,10 @@ fun MobileApp(
                         Column(Modifier.fillMaxWidth()) {
                             PlaylistImportProgressCard()
                             if (!playerSheetCoversSnackbars) {
-                                SnackbarHost(snackbarHostState) { snackbarData ->
+                                SnackbarHost(
+                                    hostState = snackbarHostState,
+                                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                                ) { snackbarData ->
                                     DynamicNotificationPill(snackbarData)
                                 }
                             }

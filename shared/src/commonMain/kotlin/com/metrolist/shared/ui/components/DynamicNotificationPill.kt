@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,7 +40,7 @@ fun DynamicNotificationPill(
                 .padding(horizontal = 16.dp)
                 .widthIn(min = 120.dp, max = 400.dp)
                 .wrapContentWidth(),
-        shape = CircleShape,
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
         tonalElevation = 6.dp,
@@ -56,14 +56,13 @@ fun DynamicNotificationPill(
                 modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.labelLarge,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
 
             snackbarData.visuals.actionLabel?.let { actionLabel ->
                 Spacer(Modifier.width(8.dp))
                 TextButton(
                     onClick = { snackbarData.performAction() },
+                    modifier = Modifier.widthIn(max = 120.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     colors =
                         ButtonDefaults.textButtonColors(
@@ -73,6 +72,8 @@ fun DynamicNotificationPill(
                     Text(
                         text = actionLabel,
                         style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
