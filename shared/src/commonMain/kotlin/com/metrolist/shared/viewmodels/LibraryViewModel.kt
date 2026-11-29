@@ -24,6 +24,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.librarySearchKey
 import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.network.isHttpTransportException
@@ -401,10 +402,12 @@ class LibraryViewModel(
             reconciliationFilter = null
             LibraryDeletionTracker.clear()
             Settings.shared.lastLibraryRefreshEpoch = 0L
-            _uiState.update { it.copy(items = emptyList(), isLoading = true) }
+            _uiState.update { it.copy(items = emptyList(), albums = emptyList(), isLoading = true) }
         }
         if (refreshInProgress) {
-            if (accountChanged) _uiState.update { it.copy(items = emptyList(), isLoading = true, isRefreshing = false) }
+            if (accountChanged) {
+                _uiState.update { it.copy(items = emptyList(), albums = emptyList(), isLoading = true, isRefreshing = false) }
+            }
             if (force || accountChanged) pendingRefresh = true
             return
         }
@@ -709,7 +712,25 @@ class LibraryViewModel(
                 }
 
                 AlbumFilter.LIBRARY -> {
-                    dao.albumsByCreateDateAsc().first().map { it.toLibraryAlbumItem() }
+                    // Built from the reconciled songs because saved songs often have no stored album row.
+                    val songsByAlbum =
+                        items
+                            .filterIsInstance<SongItem>()
+                            .filterNot { it.isPodcast }
+                            .mapNotNull { song ->
+                                song.album
+                                    ?.id
+                                    ?.takeIf(String::isNotBlank)
+                                    ?.let { it to song }
+                            }.groupBy({ it.first }, { it.second })
+                    val stored = dao.albumsByCreateDateAsc().first().associateBy { it.album.id }
+                    val savedAlbums =
+                        songsByAlbum.mapNotNull { (id, songs) -> stored[id]?.toLibraryAlbumItem() ?: songs.toSongAlbumItem(id) }
+                    val legacyAlbums =
+                        stored.values
+                            .filter { it.album.inLibrary != null && it.album.id !in songsByAlbum }
+                            .map { it.toLibraryAlbumItem() }
+                    savedAlbums + legacyAlbums
                 }
             }
         }
@@ -843,6 +864,22 @@ class LibraryViewModel(
                 )
             }
         return (playlists + songs + episodes + artists + albums + podcasts).distinctBy(::libraryItemKey)
+    }
+
+    private fun List<SongItem>.toSongAlbumItem(id: String): AlbumItem? {
+        val first = minBy { it.libraryAddedAt ?: Long.MAX_VALUE }
+        val title = first.album?.name?.takeIf(String::isNotBlank) ?: return null
+        return AlbumItem(
+            id = id,
+            isDownloaded = "album:$id" in downloadedKeys,
+            title = title,
+            thumbnail = first.thumbnail,
+            artists = first.artists,
+            year = first.year?.toString(),
+            isExplicit = any { it.isExplicit },
+            libraryAddedAt = mapNotNull { it.libraryAddedAt }.minOrNull(),
+            libraryUpdatedAt = mapNotNull { it.libraryUpdatedAt }.maxOrNull(),
+        )
     }
 
     private fun Album.toLibraryAlbumItem() =

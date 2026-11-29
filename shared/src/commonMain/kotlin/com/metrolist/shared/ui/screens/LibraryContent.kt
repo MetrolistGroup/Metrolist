@@ -283,9 +283,12 @@ fun LibraryContent(
     val contentItems = albumItems?.takeIf { effectiveFilter == LibraryFilter.ALBUMS } ?: items
     val showsLikedAlbums = effectiveFilter == LibraryFilter.ALBUMS && Settings.shared.albumFilter == AlbumFilter.LIKED
     val orderableItems =
-        remember(contentItems, effectiveSortType) {
+        remember(items, contentItems, effectiveSortType) {
             if (effectiveSortType == LibrarySortType.MANUAL) {
-                contentItems.filterNot { it is EpisodeItem || (it is SongItem && it.isPodcast) }
+                // Keep every library key available so moving an album preserves the other items' saved positions.
+                (items + contentItems)
+                    .distinctBy { HiddenLibraryItem.from(it).key }
+                    .filterNot { it is EpisodeItem || (it is SongItem && it.isPodcast) }
             } else {
                 emptyList()
             }
