@@ -1866,7 +1866,11 @@ internal class IosPlaybackController(
         preserveShuffle: Boolean = true,
         shuffle: Boolean = false,
     ): SongItem? {
-        promotedSuggestion = null
+        // Keep tracking the promoted suggestion only while the new queue still has it upcoming.
+        promotedSuggestion =
+            promotedSuggestion?.takeIf { (promotedIndex, promotedSong) ->
+                !shuffle && index < promotedIndex && queue.getOrNull(promotedIndex)?.id == promotedSong.id
+            }
         val pendingQueue =
             MusicQueue().apply {
                 restore(pendingPlayback.value?.queueSnapshot ?: player.queueSnapshot())
