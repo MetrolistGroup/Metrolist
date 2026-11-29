@@ -775,7 +775,7 @@ internal class IosPlaybackController(
                                         // and faded into. Earlier promotion would persist an unplayed recommendation.
                                         combine(player.currentPosition, player.duration) { position, duration ->
                                             val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
-                                            duration > 0L && duration - position <= leadMs
+                                            Settings.shared.crossfadeEnabled && duration > 0L && duration - position <= leadMs
                                         }.first { it }
                                         if (guestLocked || pendingPlayback.value != null || inListenTogether ||
                                             sleepTimerController.isStopAfterCurrentSong ||
@@ -1439,7 +1439,7 @@ internal class IosPlaybackController(
     private fun revokePromotedSuggestion() {
         val (index, song) = promotedSuggestion ?: return
         promotedSuggestion = null
-        if (guestLocked || player.currentMediaItemIndex.value >= index || player.songQueue.value
+        if (guestLocked || pendingPlayback.value != null || player.currentMediaItemIndex.value >= index || player.songQueue.value
                 .getOrNull(index)
                 ?.id != song.id
         ) {
@@ -1866,6 +1866,7 @@ internal class IosPlaybackController(
         preserveShuffle: Boolean = true,
         shuffle: Boolean = false,
     ): SongItem? {
+        promotedSuggestion = null
         val pendingQueue =
             MusicQueue().apply {
                 restore(pendingPlayback.value?.queueSnapshot ?: player.queueSnapshot())
