@@ -409,12 +409,12 @@
     <string name="lyrics_text_position_center">По центру</string>
     <string name="lyrics_text_position_right">Справа</string>
     <string name="lyrics_respect_agent_positioning">Выравнивать текст песни в зависимости от поющего</string>
-    <string name="lyrics_respect_agent_positioning_desc">Выравнивать текст песни в соответствии с ролью агента (например, бэк-вокалы)</string>
+    <string name="lyrics_respect_agent_positioning_desc">Использовать роли исполнителей для выравнивания строк текста, включая бэк-вокал</string>
     <string name="lyrics_alignment">Выравнивание текста песен</string>
     <string name="lyrics_behavior">Поведение текста песен</string>
-    <string name="lyrics_source_preference">Ручные источники текстов песен</string>
+    <string name="lyrics_source_preference">Источники для ручного поиска текстов</string>
     <string name="lyrics_hide_status_bar_fullscreen">Скрыть элементы управления медиа в полноэкранном режиме</string>
-    <string name="lyrics_hide_status_bar_fullscreen_desc">Скрыть контроль медиа, когда активен режим полноэкранного просмотра текста</string>
+    <string name="lyrics_hide_status_bar_fullscreen_desc">Скрывать элементы управления медиа, когда текст открыт на весь экран</string>
     <string name="lyrics_change_on_tap">Нажмите на текст, чтобы перемотать трек</string>
     <string name="lyrics_change_on_tap_desc">Если включено, нажатие на строку выполняет переход к началу этой строки. Если выключено, нажатия ничего не делают.</string>
     <string name="lyrics_auto_scroll">Авто-прокрутка текста</string>
@@ -1551,7 +1551,7 @@
     <string name="ai_translation">AI перевод</string>
     <string name="allow_song_to_be_liked_again">Разрешить снова ставить этому треку отметку «Нравится»</string>
     <string name="automatic_mode">Авто-режим</string>
-    <string name="display_gaps_between_sections">Показывать пробелы между разделами текста</string>
+    <string name="display_gaps_between_sections">Показывать отступы между разделами текста</string>
     <string name="follow_agent_positioning_hints">Следовать подсказкам по позиционированию агента</string>
     <string name="hide_lyrics">Скрыть текст песни</string>
     <string name="hide_queue">Скрыть очередь</string>
@@ -2176,12 +2176,12 @@
     <string name="appearance_floating_bottom_nav_description">Отобразить плавающую панель над областью системной навигации. На ней - кнопки «Главная», «Библиотека» и отдельная кнопка «Поиск».</string>
     <string name="lyrics_provider_lrcred_description">База текстов песен с построчными и пословными таймкодами или автоматической синхронизацией</string>
     <string name="lyrics_accessibility">Специальные возможности</string>
-    <string name="lyrics_active_by_real_timing">Подсвечивать песни по временным меткам</string>
+    <string name="lyrics_active_by_real_timing">Подсвечивать строки текста по временным меткам</string>
     <string name="lyrics_active_by_real_timing_description">Подсвечивать каждую строку только в течение её интервала времени, даже если строки перекрываются</string>
-    <string name="lyrics_progressive_blur">Последовательный блюр текста</string>
+    <string name="lyrics_progressive_blur">Постепенное размытие текста</string>
     <string name="lyrics_progressive_blur_description">Постепенно размывать линии к краям, сохраняя чёткость активной линии</string>
     <string name="lyrics_plus_lighter">Plus Lighter</string>
-    <string name="lyrics_plus_lighter_desc">Сделайте текст ярче с помощью плавного перехода «plus-lighter» на жидких фонах</string>
+    <string name="lyrics_plus_lighter_desc">Делает текст ярче с помощью режима наложения Plus Lighter на жидких фонах</string>
     <string name="privacy_diagnostics">Диагностика</string>
     <string name="foreign_import_title">Импорт из другого приложения</string>
     <string name="foreign_import_desc">Импортировать понравившиеся, плейлисты и историю прослушивания из резервной копии InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic или Prism. Приложение сохранит текущую библиотеку.</string>
@@ -2346,7 +2346,7 @@
     <string name="lyrics_editor_shift_all_earlier">Сдвинуть все строки на -0,5с</string>
     <string name="lyrics_editor_shift_all_later">Сдвинуть все строки на +0,5с</string>
     <string name="lyrics_editor_sync">Вставить метку времени на текущей позиции воспроизведения</string>
-    <string name="lyrics_editor_revert">Вернуться к тексту песни от исполнителя</string>
+    <string name="lyrics_editor_revert">Вернуться к исходному тексту от провайдера</string>
     <string name="lyrics_editor_revert_message">Удалить текст и черновик для этой песни? В этом случае будет восстановлен текст, предоставленный провайдером.</string>
     <string name="lyrics_editor_export">Экспорт/Копирование в формате MLX JSON</string>
     <string name="lyrics_editor_import">Импортировать/вставить JSON или LRC</string>
@@ -2599,7 +2599,7 @@
     <string name="ai_setup_description">Создайте аккаунт OpenRouter, войдите в него и выберите бесплатную модель.</string>
     <string name="ai_setup_step">Шаг %1$d из %2$d</string>
     <string name="ai_setup_account">Создайте аккаунт OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter соединяет Metrolist с ИИ, которые переводят тексты песен.</string>
+    <string name="ai_setup_account_description">OpenRouter подключает Metrolist к ИИ-моделям, которые переводят тексты песен.</string>
     <string name="ai_setup_limits">Бесплатные модели позволяют отправлять до %1$d запросов в минуту и %2$d в день, либо %4$d в день после покупки не менее %3$d кредитов.</string>
     <string name="ai_setup_create_account">Создайте аккаунт</string>
     <string name="ai_setup_view_limits">Проверьте текущие лимиты</string>
@@ -2625,7 +2625,7 @@
     <string name="devtools_render_backend_description">Изменения вступают в силу после перезапуска. Переопределения API среды и JVM имеют приоритет. Skiko может переключиться на резервный вариант, если выбранный бэкенд не сможет инициализироваться.</string>
     <string name="appearance_floating_top_bar_description">Отображать верхнюю панель в виде отдельных круглых плавающих кнопок вместо панели, прикрепленной к верхней части экрана.</string>
     <string name="listen_together_server_maintainer">Ответственный за поддержку</string>
-    <string name="prefer_word_synced_lyrics_description">Искать текст песен с пословной синхронизацией перед использованием текстов песен с синхронизацией по строкам или несинхронизированных текстов песен</string>
+    <string name="prefer_word_synced_lyrics_description">Сначала искать пословную синхронизацию во включённых источниках, прежде чем использовать построчную синхронизацию или обычный текст</string>
     <string name="discord_continue_in_browser">Продолжите вход в Discord в браузере. По завершении вернитесь в Metrolist.</string>
     <string name="discord_open_browser_again">Открыть снова</string>
     <string name="discord_browser_open_failed">Не удалось открыть браузер. Попробуйте открыть его ещё раз.</string>
