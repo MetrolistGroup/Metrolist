@@ -36,7 +36,6 @@ import platform.Security.SecKeyCreateWithData
 import platform.Security.SecKeyRef
 import platform.Security.SecRandomCopyBytes
 import platform.Security.errSecSuccess
-import platform.Security.kSecAttrIsPermanent
 import platform.Security.kSecAttrKeyClass
 import platform.Security.kSecAttrKeyClassPrivate
 import platform.Security.kSecAttrKeyClassPublic
@@ -49,8 +48,6 @@ import platform.posix.memcpy
 
 @OptIn(ExperimentalForeignApi::class)
 actual object DeviceCrypto {
-    private const val GCM_IV_LEN = 12
-    private const val GCM_TAG_LEN = 16
     private const val P256_PUBLIC_LEN = 65
     private const val P256_PRIVATE_LEN = 32
     private const val P256_APPLE_PRIVATE_LEN = 97
@@ -259,17 +256,9 @@ actual object DeviceCrypto {
         return bytes
     }
 
-    private fun importPublicKey(x509: ByteArray): SecKeyRef =
-        memScoped {
-            val point = decodeSpkiPublicPoint(x509)
-            createEcKey(point, kSecAttrKeyClassPublic)
-        }
+    private fun importPublicKey(x509: ByteArray): SecKeyRef = createEcKey(decodeSpkiPublicPoint(x509), kSecAttrKeyClassPublic)
 
-    private fun importPrivateKey(pkcs8: ByteArray): SecKeyRef =
-        memScoped {
-            val applePrivate = decodePkcs8Private(pkcs8)
-            createEcKey(applePrivate, kSecAttrKeyClassPrivate)
-        }
+    private fun importPrivateKey(pkcs8: ByteArray): SecKeyRef = createEcKey(decodePkcs8Private(pkcs8), kSecAttrKeyClassPrivate)
 
     private fun createEcKey(
         bytes: ByteArray,

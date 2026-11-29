@@ -97,6 +97,6 @@ internal object IosAesGcm {
                 }
             }
         check(status == kCCSuccess.toInt()) { "AES-GCM decrypt failed: $status" }
-        return plaintext.copyOf(ciphertext.size)
+        return plaintext
     }
 }
