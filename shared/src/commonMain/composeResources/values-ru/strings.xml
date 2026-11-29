@@ -2853,4 +2853,6 @@
     <string name="car_lights_vivid_description">Повышать насыщенность, чтобы приглушённые цвета темы оставались яркими на светодиодах</string>
     <string name="car_lights_send_now">Отправить цвета сейчас</string>
     <string name="car_lights_send_now_description">Передать текущие цвета темы на подсветку</string>
+    <string name="desktop_show_taskbar_progress">Отображать прогресс на панели задач</string>
+    <string name="desktop_show_taskbar_progress_desc">Показывать прогресс текущего трека на значке в панели задач</string>
 </resources>

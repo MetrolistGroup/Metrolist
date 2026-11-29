@@ -325,6 +325,7 @@ kotlin {
                 implementation(libs.composenativetray)
                 implementation(libs.sharesheet)
                 implementation(libs.windowstaskbar)
+                implementation(libs.taskbarprogress)
                 implementation(libs.mediacontrols)
                 // KMP's dependency handler takes exclusions only with string notation.
                 implementation(
