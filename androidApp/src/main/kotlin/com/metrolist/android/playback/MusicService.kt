@@ -1,5 +1,6 @@
 package com.metrolist.android.playback
 
+import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.ComponentName
@@ -11,6 +12,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.Uri
+import android.net.wifi.WifiManager
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
@@ -298,6 +300,8 @@ class MusicService :
         private set
     lateinit var castManager: JvmCastManager
         private set
+    private var castWakeLock: PowerManager.WakeLock? = null
+    private var castWifiLock: WifiManager.WifiLock? = null
     var media3Player: Player? = null
         private set
     private var mediaSession: MediaLibrarySession? = null
@@ -895,6 +899,8 @@ class MusicService :
             var wasConnected = false
             var handledEndGeneration: Long? = null
             castManager.state.collect { state ->
+                val keepAwake = state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
+                if (keepAwake) updateCastWakeLocks(true)
                 val suppressConnectionLoss = castDisconnectSuppression.onConnectionState(state.isConnected)
                 val connectionLost = wasConnected && !state.isConnected && !suppressConnectionLoss
                 wasConnected = state.isConnected
@@ -902,11 +908,57 @@ class MusicService :
                     handledEndGeneration = null
                 }
                 if (connectionLost) restoreLocalPlaybackAfterCast(state.positionMs, state.isPlaying)
-                if (shouldHandleCastPlaybackEnd(state, handledEndGeneration)) {
-                    handledEndGeneration = state.mediaGeneration
-                    handlePlaybackCompletion()
+                try {
+                    if (shouldHandleCastPlaybackEnd(state, handledEndGeneration)) {
+                        handledEndGeneration = state.mediaGeneration
+                        handlePlaybackCompletion()
+                    }
+                } finally {
+                    updateCastWakeLocks(shouldHoldCastWakeLocks())
                 }
             }
+        }
+    }
+
+    private fun shouldHoldCastWakeLocks(): Boolean {
+        val state = castManager.state.value
+        return state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
+    }
+
+    @SuppressLint("WakelockTimeout")
+    private fun updateCastWakeLocks(shouldHold: Boolean) {
+        if (shouldHold) {
+            val wakeLock =
+                castWakeLock
+                    ?: getSystemService(PowerManager::class.java)
+                        ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Metrolist:CastPlayback")
+                        ?.apply { setReferenceCounted(false) }
+                        ?.also { castWakeLock = it }
+            if (wakeLock != null && !wakeLock.isHeld) {
+                wakeLock.acquire()
+            }
+            val wifiLock =
+                castWifiLock
+                    ?: applicationContext
+                        .getSystemService(WifiManager::class.java)
+                        ?.createWifiLock(
+                            // WIFI_MODE_FULL_HIGH_PERF stays active screen-off on API 29-33; API 34+ maps it to
+                            // LOW_LATENCY, where PARTIAL_WAKE_LOCK + the foreground service keep polling alive.
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                            } else {
+                                @Suppress("DEPRECATION")
+                                WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                            },
+                            "Metrolist:CastPlayback",
+                        )?.apply { setReferenceCounted(false) }
+                        ?.also { castWifiLock = it }
+            if (wifiLock != null && !wifiLock.isHeld) {
+                wifiLock.acquire()
+            }
+        } else {
+            castWakeLock?.takeIf { it.isHeld }?.release()
+            castWifiLock?.takeIf { it.isHeld }?.release()
         }
     }
 
@@ -1234,10 +1286,12 @@ class MusicService :
 
         serviceScope.launch {
             player.queuePlaybackRequests.collectLatest { request ->
+                if (shouldHoldCastWakeLocks()) updateCastWakeLocks(true)
                 try {
                     playQueueRequest(request)
                 } finally {
                     player.finishPlaybackTransition(request.requestId)
+                    updateCastWakeLocks(shouldHoldCastWakeLocks())
                 }
             }
         }
@@ -3247,6 +3301,7 @@ class MusicService :
         try {
             releasePlaybackState()
         } finally {
+            updateCastWakeLocks(false)
             mediaSession?.release()
             MediaArtworkProvider.currentArtwork = null
             player.release()
