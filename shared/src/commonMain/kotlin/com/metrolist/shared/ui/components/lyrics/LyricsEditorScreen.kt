@@ -98,7 +98,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
@@ -124,7 +123,8 @@ fun LyricsEditorScreen(
     var exporting by remember { mutableStateOf(false) }
     var reverting by remember { mutableStateOf(false) }
     val importText = remember { TextFieldState() }
-    var importError by remember { mutableStateOf(false) }
+    var rejectedImportText by remember { mutableStateOf<String?>(null) }
+    val importError = rejectedImportText != null
     val textState = remember(songId) { LyricsEditorTextState(editor) }
     val textFieldState = textState.field
     val failed by autosave.failed.collectAsState()
@@ -133,7 +133,9 @@ fun LyricsEditorScreen(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     LaunchedEffect(importText) {
-        snapshotFlow { importText.text.toString() }.drop(1).collect { importError = false }
+        snapshotFlow { importText.text.toString() }.collect {
+            if (importText.text.toString() != rejectedImportText) rejectedImportText = null
+        }
     }
 
     fun syncInput() {
@@ -396,7 +398,9 @@ fun LyricsEditorScreen(
                 TextButton(enabled = importText.text.isNotBlank(), onClick = {
                     syncInput()
                     val before = editor.current
-                    if (editor.import(importText.text.toString())) {
+                    val submitted = importText.text.toString()
+                    if (editor.import(submitted)) {
+                        rejectedImportText = null
                         textState.resetInput()
                         revision++
                         if (before.text != editor.current.text ||
@@ -406,7 +410,7 @@ fun LyricsEditorScreen(
                         }
                         importing = false
                     } else {
-                        importError = true
+                        rejectedImportText = submitted
                     }
                 }) { Text(stringResource(Res.string.lyrics_editor_import)) }
             },

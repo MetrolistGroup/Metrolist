@@ -240,12 +240,12 @@ fun PlaylistScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     val draftName = remember(playlistId) { TextFieldState() }
     val draftDescription = remember(playlistId) { TextFieldState() }
+    var defaultName by remember(playlistId) { mutableStateOf("") }
+    var defaultDescription by remember(playlistId) { mutableStateOf("") }
+    var nameEdited by remember(playlistId) { mutableStateOf(false) }
+    var descriptionEdited by remember(playlistId) { mutableStateOf(false) }
     LaunchedEffect(playlistId, showRenameDialog) {
         if (!showRenameDialog) return@LaunchedEffect
-        var defaultName = draftName.text.toString()
-        var defaultDescription = draftDescription.text.toString()
-        var nameEdited = false
-        var descriptionEdited = false
         // Follow playlist updates until the user edits each field.
         snapshotFlow { Triple(playlistInfo, draftName.text.toString(), draftDescription.text.toString()) }
             .collect { (info, name, description) ->
@@ -451,8 +451,12 @@ fun PlaylistScreen(
     }
 
     fun openFullEdit() {
-        draftName.setTextAndPlaceCursorAtEnd(playlistInfo?.title.orEmpty())
-        draftDescription.setTextAndPlaceCursorAtEnd(playlistInfo?.description.orEmpty())
+        defaultName = playlistInfo?.title.orEmpty()
+        defaultDescription = playlistInfo?.description.orEmpty()
+        nameEdited = false
+        descriptionEdited = false
+        draftName.setTextAndPlaceCursorAtEnd(defaultName)
+        draftDescription.setTextAndPlaceCursorAtEnd(defaultDescription)
         clearStagedCover()
         showRenameDialog = true
     }
@@ -460,9 +464,14 @@ fun PlaylistScreen(
     fun saveFullEdit() {
         if (coverReadJob != null) return
         applyStagedCover()
-        val name = draftName.text.toString()
+        val nameText = draftName.text.toString()
+        val descriptionText = draftDescription.text.toString()
+        nameEdited = nameEdited || nameText != defaultName
+        descriptionEdited = descriptionEdited || descriptionText != defaultDescription
+        val name = if (nameEdited) nameText else playlistInfo?.title.orEmpty()
+        val description = if (descriptionEdited) descriptionText else playlistInfo?.description.orEmpty()
         if (isEditablePlaylist && name.isNotBlank()) {
-            viewModel.updatePlaylist(name, draftDescription.text.toString()) { result ->
+            viewModel.updatePlaylist(name, description) { result ->
                 result.onFailure {
                     Toast
                         .makeText(

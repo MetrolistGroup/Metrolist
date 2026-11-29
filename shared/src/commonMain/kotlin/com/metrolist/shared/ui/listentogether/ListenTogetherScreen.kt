@@ -273,7 +273,6 @@ import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.ShareUrls
-import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -2340,10 +2339,13 @@ private fun ListenTogetherTextDialog(
     onConfirm: (String) -> Unit,
 ) {
     val text = remember(value) { TextFieldState(value) }
-    var error by remember(value) { mutableStateOf<String?>(null) }
+    var rejectedText by remember(value) { mutableStateOf<String?>(null) }
     val requiredError = stringResource(Res.string.required)
+    val error = if (rejectedText != null) requiredError else null
     LaunchedEffect(text) {
-        snapshotFlow { text.text.toString() }.drop(1).collect { error = null }
+        snapshotFlow { text.text.toString() }.collect {
+            if (text.text.toString() != rejectedText) rejectedText = null
+        }
     }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -2379,10 +2381,11 @@ private fun ListenTogetherTextDialog(
                     TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
                     Button(
                         onClick = {
-                            if (text.text.isBlank()) {
-                                error = requiredError
+                            val submitted = text.text.toString()
+                            if (submitted.isBlank()) {
+                                rejectedText = submitted
                             } else {
-                                onConfirm(text.text.toString().trim())
+                                onConfirm(submitted.trim())
                             }
                         },
                         shapes = ButtonDefaults.shapes(),
