@@ -626,10 +626,13 @@ object WaylandScale {
         val experimentalFeatures =
             query("gsettings", listOf("get", "org.gnome.mutter", "experimental-features"))
                 ?: return null
-        return if (experimentalFeatures.contains("xwayland-native-scaling")) {
-            null
-        } else {
+        return if (
+            experimentalFeatures.contains("xwayland-native-scaling") &&
+            experimentalFeatures.contains("scale-monitor-framebuffer")
+        ) {
             ceil(gnomeScale.toDouble()).toFloat()
+        } else {
+            1f
         }
     }
 
