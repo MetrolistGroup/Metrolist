@@ -142,15 +142,6 @@ private fun MetadataRow(
 }
 
 @Composable
-private fun ItemStatusBadges(item: YTItem) {
-    when (item) {
-        is SongItem -> SongStatusBadges(item)
-        is AlbumItem -> if (item.isExplicit) ExplicitBadge()
-        else -> Unit
-    }
-}
-
-@Composable
 private fun SongStatusBadges(
     song: SongItem,
     isDownloaded: Boolean = false,

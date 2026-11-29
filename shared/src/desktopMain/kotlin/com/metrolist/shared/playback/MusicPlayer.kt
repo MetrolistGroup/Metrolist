@@ -580,11 +580,6 @@ class MusicPlayer(
             )
         }
 
-    fun playPaused(
-        song: SongItem,
-        resource: PlaybackResource,
-    ): Boolean = play(song, resource, expectedPendingTransitionId = null, startPaused = true)
-
     fun playRecovered(
         song: SongItem,
         resource: PlaybackResource,
@@ -1311,9 +1306,6 @@ class MusicPlayer(
             applyPlaybackGains()
         }
     }
-
-    val nextPlayerPosition: Long
-        get() = synchronized(playerLock) { nextPlayer?.getCurrentPosition() ?: 0L }
 
     fun isPreloadedNextActive(token: PlaybackPreloadToken): Boolean =
         synchronized(playerLock) {

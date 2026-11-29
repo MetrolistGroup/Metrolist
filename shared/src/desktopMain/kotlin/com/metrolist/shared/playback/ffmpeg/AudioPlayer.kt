@@ -144,21 +144,11 @@ class AudioPlayer(
     internal var failureSource: AudioPlayerFailureSource? = null
         private set
 
-    fun loadFile(
-        path: String,
-        headers: Map<String, String> = emptyMap(),
-    ): Boolean = prepareFile(path, headers, startPaused = false).also { prepared -> if (prepared) play() }
-
     fun prepareFile(
         path: String,
         headers: Map<String, String> = emptyMap(),
         startPaused: Boolean = true,
     ): Boolean = prepareDecoder(startPaused, null) { AudioDecoder(path, headers) }
-
-    internal fun loadStream(
-        inputStream: InputStream,
-        maximumSize: Int,
-    ): Boolean = prepareStream(inputStream, maximumSize, startPaused = false).also { prepared -> if (prepared) play() }
 
     internal fun prepareStream(
         inputStream: InputStream,
@@ -704,9 +694,6 @@ class AudioPlayer(
 
     internal val isPrepared: Boolean
         get() = decoder != null
-
-    internal val workersActive: Boolean
-        get() = decodeThread?.isAlive == true || renderThread?.isAlive == true
 
     fun close() {
         if (!beginClose()) return

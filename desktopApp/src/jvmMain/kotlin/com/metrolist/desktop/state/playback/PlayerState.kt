@@ -266,9 +266,6 @@ internal class DesktopAttestationRecoveryTracker(
 ) {
     private val refreshTimes = mutableMapOf<AttestationRecoveryScope, Long>()
 
-    internal val trackedRefreshCount: Int
-        get() = refreshTimes.size
-
     fun action(
         category: PlaybackFailureCategory,
         scope: AttestationRecoveryScope?,

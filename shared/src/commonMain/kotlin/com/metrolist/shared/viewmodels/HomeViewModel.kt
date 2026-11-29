@@ -1,6 +1,5 @@
 package com.metrolist.shared.viewmodels
 
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.auth.AuthManager
@@ -22,7 +21,6 @@ import com.metrolist.shared.model.HomePageData
 import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
-import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.UserPlaylist
 import com.metrolist.shared.model.YTItem
@@ -51,7 +49,6 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.getCurrentTimeMillis
 import com.metrolist.shared.utils.withArtworkCacheRevision
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
-import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -75,7 +72,6 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
@@ -239,7 +235,6 @@ internal suspend fun <T> homeRequestResult(
 class HomeViewModel(
     private val database: MusicDatabase,
     private val scope: CoroutineScope,
-    private val httpClient: HttpClient = GlobalYouTube.client,
     var likedSongsName: String,
 ) {
     val shelfCache = HomeShelfCache()

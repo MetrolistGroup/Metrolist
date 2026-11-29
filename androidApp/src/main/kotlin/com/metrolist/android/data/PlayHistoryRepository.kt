@@ -101,11 +101,6 @@ data class AccountOverview(
     val totalPlayTimeMs: Long,
 )
 
-data class SongListeningStats(
-    val totalListening: Int,
-    val totalTimeMs: Long,
-)
-
 class PlayHistoryRepository(
     private val database: MusicDatabase,
     private val dao: DatabaseDao,
@@ -361,18 +356,6 @@ class PlayHistoryRepository(
             Timber.tag(HISTORY_LOG_TAG).w("related songs fetch failed type=%s", e::class.simpleName)
         }
     }
-
-    suspend fun getSongListeningStats(songId: String): SongListeningStats =
-        withContext(Dispatchers.IO) {
-            SongListeningStats(
-                totalListening = queryInt("SELECT COUNT(*) FROM event WHERE songId = ?", arrayOf<Any?>(songId)),
-                totalTimeMs =
-                    queryLong(
-                        "SELECT COALESCE(SUM(CASE WHEN playTimeKnown = 1 THEN playTime ELSE 0 END), 0) FROM event WHERE songId = ?",
-                        arrayOf<Any?>(songId),
-                    ) ?: 0L,
-            )
-        }
 
     suspend fun deleteHistoryEntry(
         id: Long,

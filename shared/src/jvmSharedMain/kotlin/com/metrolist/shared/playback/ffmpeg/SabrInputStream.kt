@@ -431,10 +431,6 @@ class SabrInputStream(
         fun closeAsync(): Job = CoroutineScope(Dispatchers.IO).launch { close() }
     }
 
-    internal fun cacheFileForTest(): File = synchronized(cacheLock) { backing.file }
-
-    internal fun cacheChannelForTest(): FileChannel = synchronized(cacheLock) { cacheFile.channel }
-
     private data class CacheSnapshot(
         val backing: CacheBacking,
         val ranges: List<LongRange>,

@@ -874,7 +874,6 @@ internal fun InlineLyricsLine(
                 textColor.copy(alpha = a)
             }
         }
-    val textColorProvider: () -> Color = remember(textColor) { { textColor } }
     val focusedAlphaProvider: () -> Float = remember(lineLook) { { lineLook.focusedAlpha } }
     val translationColor =
         remember(textColor, lineLook) { ColorProducer { textColor.copy(alpha = lineLook.translationAlpha) } }

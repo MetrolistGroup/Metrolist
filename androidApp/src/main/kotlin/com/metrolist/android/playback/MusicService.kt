@@ -265,7 +265,6 @@ class MusicService :
         private const val HEALTHY_PLAYBACK_THRESHOLD_MS = 30_000L
         private const val MAX_HEALTHY_REQUEST_HISTORY = 64
         private const val MAX_CONSECUTIVE_FAILURE_SKIPS = 3
-        private const val MAX_RADIO_CONTINUATION_PAGES = 10
 
         internal val running = MutableStateFlow(false)
 
@@ -642,7 +641,6 @@ class MusicService :
         queueCoordinator.transitions = transitions
         videoMode =
             AndroidVideoModeController(
-                context = this,
                 player = player,
                 scope = serviceScope,
                 musicVideoResolver = musicVideoResolver,
@@ -681,7 +679,6 @@ class MusicService :
         listeningHistory = AndroidListeningHistory(player, serviceScope, getKoin().get<PlayHistoryRepository>()::recordLocalPlay)
         syncPlayback =
             AndroidDeviceConnectPlayback(
-                context = this,
                 player = player,
                 queue = queueCoordinator,
                 video = videoMode,

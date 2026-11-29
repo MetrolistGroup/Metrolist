@@ -85,7 +85,6 @@ class HttpRangeInputStream(
     private val activeCalls = mutableSetOf<Call>()
     private val createdAtMs = System.currentTimeMillis()
     private var chunkRequestCount = 0
-    private val streamTag = Integer.toHexString(System.identityHashCode(this))
 
     @Volatile
     private var streamExpired = false

@@ -12,7 +12,6 @@ import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadedFile
-import com.metrolist.shared.settings.LibraryViewType
 import com.metrolist.shared.settings.NavItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.desktopDefaultOpenTab
@@ -62,11 +61,6 @@ object LibraryState {
 
     var libraryViewType by mutableStateOf(Settings.shared.libraryViewType)
         private set
-
-    fun updateLibraryViewType(type: LibraryViewType) {
-        libraryViewType = type
-        Settings.shared.libraryViewType = type
-    }
 
     var sidebarNavItems by mutableStateOf(Settings.shared.desktopSidebarNavItems())
 

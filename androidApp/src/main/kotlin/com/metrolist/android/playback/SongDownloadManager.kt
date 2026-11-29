@@ -200,8 +200,6 @@ class SongDownloadManager(
             added
         }
 
-    internal fun trackedPlaylistIds(): Set<String> = synchronized(queueLock) { readTrackedPlaylistIds() }
-
     fun isTrackingPlaylist(playlistId: String): Boolean = DownloadedPlaylists.contains(playlistId)
 
     private fun readTrackedPlaylistIds(): Set<String> = DownloadedPlaylists.ids()

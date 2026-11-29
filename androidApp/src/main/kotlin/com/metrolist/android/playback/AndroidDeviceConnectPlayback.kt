@@ -1,6 +1,5 @@
 package com.metrolist.android.playback
 
-import android.content.Context
 import android.os.SystemClock
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.deviceconnect.canUseDeviceConnectTrack
@@ -44,7 +43,6 @@ internal fun shouldClearPersistedPlaybackForControllerState(
 }
 
 internal class AndroidDeviceConnectPlayback(
-    private val context: Context,
     private val player: AndroidPlaybackPlayer,
     private val queue: AndroidQueueCoordinator,
     private val video: AndroidVideoModeController,

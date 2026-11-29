@@ -58,8 +58,6 @@ object AudioSpectrumMeter {
     var gainReductionDb = 0f
         private set
 
-    val bandCount: Int get() = centers.size
-
     fun addConsumer() =
         synchronized(lock) {
             consumerCount++

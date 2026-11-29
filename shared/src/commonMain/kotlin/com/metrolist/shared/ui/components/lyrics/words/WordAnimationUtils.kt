@@ -556,6 +556,109 @@ internal fun rememberCharXMap(
         CharPositionMaps(charXMap, romanStartShift)
     }
 
+/** Text layout and per-character positions shared by the word-synced lyric renderers. */
+internal class WordLineLayout(
+    val formattedMainText: String,
+    val textLayoutResult: TextLayoutResult,
+    val metrics: WordLineMetrics,
+    val alignedSyllables: List<AlignedSyllable>,
+    val romanClusters: List<RomanizedWordCluster>,
+    val hasSyllableRomanization: Boolean,
+    val lineExtraHeight: Float,
+    val reconstructedWords: List<ReconstructedWord>,
+    val charPositionMaps: CharPositionMaps,
+)
+
+@Composable
+internal fun rememberWordLineLayout(
+    mainText: String,
+    words: List<WordTimestamp>,
+    romanizedWords: List<WordTimestamp>?,
+    romanizedText: String?,
+    showSyllableRomanization: Boolean,
+    lyricStyle: TextStyle,
+    textMeasurer: TextMeasurer,
+    widthPx: Int,
+    expressiveAccent: Color,
+    fontSizePx: Float,
+    alignment: TextAlign,
+): WordLineLayout {
+    val formattedMainText =
+        rememberFormattedMainText(
+            mainText = mainText,
+            words = words,
+            romanizedWords = romanizedWords,
+            romanizedText = romanizedText,
+            showSyllableRomanization = showSyllableRomanization,
+            lyricStyle = lyricStyle,
+            textMeasurer = textMeasurer,
+            widthPx = widthPx,
+        )
+
+    val textLayoutResult =
+        remember(formattedMainText, lyricStyle, widthPx) {
+            textMeasurer.measure(
+                text = AnnotatedString(formattedMainText),
+                style = lyricStyle,
+                softWrap = true,
+                constraints = Constraints(minWidth = widthPx, maxWidth = widthPx),
+            )
+        }
+
+    val metrics = remember(textLayoutResult) { WordLineMetrics(textLayoutResult) }
+
+    val alignedSyllables =
+        remember(words, formattedMainText) { alignSyllablesForFormatting(words, formattedMainText) }
+
+    val romanClusters =
+        rememberRomanClusters(
+            showSyllableRomanization = showSyllableRomanization,
+            alignedSyllables = alignedSyllables,
+            romanizedWords = romanizedWords,
+            romanizedText = romanizedText,
+            mainText = formattedMainText,
+            textLayoutResult = textLayoutResult,
+            textMeasurer = textMeasurer,
+            lyricStyle = lyricStyle,
+            expressiveAccent = expressiveAccent,
+        )
+
+    val hasSyllableRomanization = showSyllableRomanization && romanClusters.isNotEmpty()
+    val lineExtraHeight =
+        remember(hasSyllableRomanization, fontSizePx) {
+            if (hasSyllableRomanization) (fontSizePx * 1.05f) else 0f
+        }
+
+    val reconstructedWords =
+        remember(alignedSyllables, formattedMainText) {
+            reconstructWords(alignedSyllables, formattedMainText)
+        }
+
+    val charPositionMaps =
+        rememberCharXMap(
+            mainText = formattedMainText,
+            textLayoutResult = textLayoutResult,
+            lineCount = metrics.lineCount,
+            lineIsRtl = metrics.lineIsRtl,
+            lineStarts = metrics.lineStarts,
+            alignedSyllables = alignedSyllables,
+            romanClusters = romanClusters,
+            alignment = alignment,
+        )
+
+    return WordLineLayout(
+        formattedMainText = formattedMainText,
+        textLayoutResult = textLayoutResult,
+        metrics = metrics,
+        alignedSyllables = alignedSyllables,
+        romanClusters = romanClusters,
+        hasSyllableRomanization = hasSyllableRomanization,
+        lineExtraHeight = lineExtraHeight,
+        reconstructedWords = reconstructedWords,
+        charPositionMaps = charPositionMaps,
+    )
+}
+
 internal fun buildCharXMap(
     mainText: String,
     textLayoutResult: TextLayoutResult,

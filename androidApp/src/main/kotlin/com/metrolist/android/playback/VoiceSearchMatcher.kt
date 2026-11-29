@@ -1,6 +1,5 @@
 package com.metrolist.android.playback
 
-import com.metrolist.shared.model.SongItem
 import java.text.Normalizer
 
 internal object VoiceSearchMatcher {
@@ -9,19 +8,6 @@ internal object VoiceSearchMatcher {
     const val FUZZY_THRESHOLD = 0.85
     private const val UNORDERED_MATCH_SCORE = 0.99
     private const val MAX_FUZZY_MATCH_SCORE = 0.98
-
-    data class ScoredSong(
-        val song: SongItem,
-        val score: Double,
-    )
-
-    fun rankAll(
-        query: String,
-        candidates: List<SongItem>,
-    ): List<ScoredSong> =
-        candidates
-            .map { ScoredSong(it, score(query, it.title, it.artists.map { artist -> artist.name })) }
-            .sortedByDescending { it.score }
 
     fun score(
         query: String,
