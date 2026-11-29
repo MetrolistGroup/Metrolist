@@ -105,8 +105,11 @@ open class DesktopLyricsState internal constructor(
             .onEach {
                 val songId = currentTrack()?.id ?: return@onEach
                 while (currentTrack()?.id == songId) {
-                    val pendingLookup = lyricsFetchJob?.takeIf { !it.isCompleted } ?: break
-                    pendingLookup.join()
+                    val fetchJob = lyricsFetchJob
+                    val retimingJob = lyricsRetimingJob
+                    fetchJob?.join()
+                    retimingJob?.join()
+                    if (fetchJob === lyricsFetchJob && retimingJob === lyricsRetimingJob) break
                 }
                 if (currentTrack()?.id == songId && !manualAiTranslationEnabled) {
                     refreshLyricsTranslation(force = false)
@@ -604,8 +607,9 @@ open class DesktopLyricsState internal constructor(
     ) {
         val songId = currentTrack()?.id ?: return
         if (currentLyricsSongId != songId || currentLyricsEntries.isEmpty()) return
-        val entries = retimedLyricsSource.takeIf { mvLyricsRetimed && it.isNotEmpty() } ?: currentLyricsEntries
-        val rawEntries = currentLyrics.takeUnless { mvLyricsRetimed }
+        val wasRetimed = mvLyricsRetimed
+        val entries = retimedLyricsSource.takeIf { wasRetimed && it.isNotEmpty() } ?: currentLyricsEntries
+        val rawEntries = currentLyrics.takeUnless { wasRetimed }
         val requestId = ++lyricsRequestId
         val previousFetchJob = lyricsFetchJob
         val previousRetimeJob = lyricsRetimingJob
@@ -623,7 +627,9 @@ open class DesktopLyricsState internal constructor(
                 try {
                     val source = withContext(Dispatchers.Default) { rawEntries?.let(LyricsUtils::parseLyrics) } ?: entries
                     val enriched = enrichLyrics(songId, source, requestId, allowRemoteTranslation)
-                    if (currentTrack()?.id == songId && requestId == lyricsRequestId) currentLyricsEntries = enriched
+                    if (currentTrack()?.id == songId && requestId == lyricsRequestId && mvLyricsRetimed == wasRetimed) {
+                        currentLyricsEntries = enriched
+                    }
                 } finally {
                     if (currentTrack()?.id == songId && requestId == lyricsRequestId) isLyricsLoading = false
                 }

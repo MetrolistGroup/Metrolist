@@ -580,8 +580,11 @@ class PlayerViewModel(
             .onEach {
                 val songId = _uiState.value.currentSong?.id ?: return@onEach
                 while (_uiState.value.currentSong?.id == songId) {
-                    val pendingLookup = lyricsFetchJob?.takeIf { !it.isCompleted } ?: break
-                    pendingLookup.join()
+                    val fetchJob = lyricsFetchJob
+                    val retimingJob = retimeLyricsJob
+                    fetchJob?.join()
+                    retimingJob?.join()
+                    if (fetchJob === lyricsFetchJob && retimingJob === retimeLyricsJob) break
                 }
                 val state = _uiState.value
                 if (state.currentSong?.id == songId && !state.manualAiTranslationEnabled) {
@@ -1620,7 +1623,7 @@ class PlayerViewModel(
                             withContext(Dispatchers.Default) { LyricsUtils.parseLyrics(state.rawLyrics) }
                         }
                     val enriched = enrichLyrics(songId, entries, requestId, force, allowRemoteTranslation)
-                    if (isCurrentLyricsRequest(songId, requestId)) {
+                    if (isCurrentLyricsRequest(songId, requestId) && _uiState.value.mvLyricsRetimed == state.mvLyricsRetimed) {
                         _uiState.value = _uiState.value.copy(lyrics = enriched)
                     }
                 } finally {
