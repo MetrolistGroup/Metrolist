@@ -8,7 +8,6 @@
 package com.metrolist.desktop.ui.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -113,7 +111,6 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PlaylistOrderControls
-import com.metrolist.shared.ui.components.PlaylistOrderControlsText
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
@@ -661,16 +658,7 @@ fun PlaylistScreen(
                 songs = songs.takeUnless { PlaylistAlbumState.playlistHasMore }.orEmpty(),
                 expanded = playlistActionsMenu.expanded,
                 offset = playlistActionsMenu.offset,
-                onRename =
-                    if (isEditable) {
-                        {
-                            editName = playlist.title
-                            editDescription = playlist.description.orEmpty()
-                            showRenameDialog = true
-                        }
-                    } else {
-                        null
-                    },
+                onRename = if (isEditable) ::openDesktopEdit else null,
                 onDelete =
                     if ((isEditable && isLocal) || canRemoveFromLibrary) {
                         {

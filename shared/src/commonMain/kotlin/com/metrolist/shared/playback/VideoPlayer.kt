@@ -75,7 +75,5 @@ expect class VideoPlayer(
 
     fun setVolume(volume: Float)
 
-    fun setSurface(surface: Any?)
-
     fun close()
 }

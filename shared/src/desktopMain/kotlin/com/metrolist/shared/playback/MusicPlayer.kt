@@ -59,8 +59,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
-import java.io.File
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
@@ -581,11 +579,6 @@ class MusicPlayer(
                 preloaded = nextPlaybackResource?.let { it.isSabr && (it.videoId == videoId || it.musicVideoId == videoId) } == true,
             )
         }
-
-    fun playPaused(
-        song: SongItem,
-        resource: PlaybackResource,
-    ): Boolean = play(song, resource, expectedPendingTransitionId = null, startPaused = true)
 
     fun playRecovered(
         song: SongItem,
@@ -1314,9 +1307,6 @@ class MusicPlayer(
         }
     }
 
-    val nextPlayerPosition: Long
-        get() = synchronized(playerLock) { nextPlayer?.getCurrentPosition() ?: 0L }
-
     fun isPreloadedNextActive(token: PlaybackPreloadToken): Boolean =
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
@@ -1627,17 +1617,6 @@ class MusicPlayer(
                 shouldExcludePlaybackProfile = true,
             )
         }
-
-    private fun Throwable.isMediaTransportFailure(): Boolean {
-        if (findSabrProtocolException() != null) return true
-        val visited = mutableSetOf<Throwable>()
-        var current: Throwable? = this
-        while (current != null && visited.add(current)) {
-            if (current is IOException) return true
-            current = current.cause
-        }
-        return false
-    }
 
     private fun createAudioPlayer(): AudioPlayer =
         AudioPlayer(

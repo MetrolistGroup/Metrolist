@@ -26,7 +26,6 @@ internal class MdnsDiscoverySession<A, T : Closeable>(
     private val failureReported = AtomicBoolean(false)
     private val closeLock = Any()
     private var closing: Future<*>? = null
-    val isStopping: Boolean get() = stopping.get()
     private val resources = mutableListOf<T>()
 
     // JmDNS's cancellation tasks need its object monitor while close waits for them.

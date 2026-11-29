@@ -31,8 +31,6 @@ internal class RoomForegroundOwner {
     private var demandActive = false
     private var directPromotionHeld = false
 
-    val holdsDirectPromotion: Boolean get() = directPromotionHeld
-
     fun onDemandChanged(required: Boolean): RoomForegroundAction {
         if (required == demandActive) return RoomForegroundAction.NONE
         demandActive = required

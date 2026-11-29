@@ -78,8 +78,7 @@ class DiscordGateway(
         )
     val events: SharedFlow<GatewayEvent> = _events.asSharedFlow()
 
-    @Volatile private var _currentSeq: Int = 0
-    val currentSeq: Int get() = _currentSeq
+    @Volatile private var currentSeq: Int = 0
 
     @Volatile private var _sessionId: String? = null
     val sessionId: String? get() = _sessionId
@@ -346,7 +345,7 @@ class DiscordGateway(
         val t = json["t"]?.jsonPrimitive?.contentOrNull
         val s = json["s"]?.jsonPrimitive?.intOrNull
 
-        if (s != null && s > 0) _currentSeq = s
+        if (s != null && s > 0) currentSeq = s
 
         when (op) {
             OP_HELLO -> {
@@ -383,7 +382,7 @@ class DiscordGateway(
             }
 
             OP_HEARTBEAT -> {
-                heartbeat(_currentSeq)
+                heartbeat(currentSeq)
             }
 
             OP_RECONNECT -> {
@@ -407,7 +406,7 @@ class DiscordGateway(
 
         _events.emit(GatewayEvent.Disconnected(code))
 
-        val action = DiscordReconnectStrategy.decide(code, _sessionId != null, _currentSeq, _sessionId)
+        val action = DiscordReconnectStrategy.decide(code, _sessionId != null, currentSeq, _sessionId)
 
         when (action) {
             is ReconnectAction.SurfaceFatal -> {
@@ -460,7 +459,7 @@ class DiscordGateway(
                         close(4000, "heartbeat timeout")
                         break
                     }
-                    heartbeat(_currentSeq)
+                    heartbeat(currentSeq)
                 }
             }
     }
@@ -480,7 +479,7 @@ class DiscordGateway(
 
     fun resetForFreshIdentify() {
         _sessionId = null
-        _currentSeq = 0
+        currentSeq = 0
         reconnectBackoff.reset()
         gatewayUrl = DEFAULT_GATEWAY_URL
     }

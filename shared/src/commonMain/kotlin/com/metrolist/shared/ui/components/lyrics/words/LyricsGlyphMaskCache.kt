@@ -178,7 +178,6 @@ internal class ClusterMaskCache(
     val pastTint = TintFilterCache()
     val unlitTint = TintFilterCache()
     val inactiveTint = TintFilterCache()
-    val glowTint = TintFilterCache()
 
     private var bandLit = Color.Unspecified
     private var bandUnlit = Color.Unspecified

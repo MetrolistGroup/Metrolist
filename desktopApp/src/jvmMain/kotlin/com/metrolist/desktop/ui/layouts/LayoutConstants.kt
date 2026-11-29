@@ -9,7 +9,6 @@ import androidx.compose.ui.unit.dp
 
 object LayoutConstants {
     val MinimumPrimaryPaneWidth = 560.dp
-    val MinimumSupportingPaneWidth = 240.dp
 
     object PlaylistTypes {
         const val TOP100 = "top100"

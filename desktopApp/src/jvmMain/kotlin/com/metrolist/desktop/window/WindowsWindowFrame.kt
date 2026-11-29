@@ -85,10 +85,8 @@ import com.metrolist.shared.generated.resources.window_maximize
 import com.metrolist.shared.generated.resources.window_restore
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.User32
-import com.sun.jna.platform.win32.WinDef
 import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.platform.win32.WinUser
-import dev.nucleusframework.launcher.windows.StockIcon
 import dev.nucleusframework.launcher.windows.TaskbarIconSource
 import dev.nucleusframework.launcher.windows.ThumbnailToolbarButton
 import dev.nucleusframework.launcher.windows.WindowsThumbnailToolbar
@@ -974,10 +972,6 @@ fun FrameWindowScope.WindowsMiniPlayerWindowFrame(
     }
 
     val paddingInset = remember { MutableWindowInsets() }
-    val maxButtonRect = remember { mutableStateOf(Rect.Zero) }
-    val minButtonRect = remember { mutableStateOf(Rect.Zero) }
-    val closeButtonRect = remember { mutableStateOf(Rect.Zero) }
-    val captionBarRect = remember { mutableStateOf(Rect.Zero) }
     val layoutHitTestOwner = rememberLayoutHitTestOwner()
     val contentPaddingInset = remember { MutableWindowInsets() }
 

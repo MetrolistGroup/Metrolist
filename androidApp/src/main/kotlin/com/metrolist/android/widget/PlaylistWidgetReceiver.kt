@@ -8,18 +8,13 @@ package com.metrolist.android.widget
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import com.metrolist.android.App
-import com.metrolist.android.playback.MusicService
-import com.metrolist.android.utils.launchAsync
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import timber.log.Timber
 
 class PlaylistWidgetReceiver :
     AppWidgetProvider(),
@@ -63,34 +58,18 @@ class PlaylistWidgetReceiver :
         requestWidgetRefresh(context)
     }
 
-    private fun requestWidgetRefresh(context: Context) {
-        launchAsync {
-            try {
-                (context.applicationContext as App).startup.await()
+    private fun requestWidgetRefresh(context: Context) =
+        refreshPlayerWidgets(
+            context,
+            "playlist",
+            beforeRefresh = {
                 playlistWidgetManager.updateObservation()
                 widgetManager.refreshProgressDemand()
-                if (MusicService.isRunning) {
-                    requestServiceSnapshot(context)
-                } else {
-                    playlistWidgetManager.updateIdleWidgets()
-                    if (MusicService.isRunning) requestServiceSnapshot(context)
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Timber.tag(TAG).e(e, "Failed to refresh playlist widgets")
-            }
-        }
-    }
-
-    private fun requestServiceSnapshot(context: Context) {
-        context.startService(
-            Intent(context, MusicService::class.java).setAction(MusicWidgetReceiver.ACTION_UPDATE_WIDGET),
+            },
+            updateIdle = { playlistWidgetManager.updateIdleWidgets() },
         )
-    }
 
     companion object {
-        private const val TAG = "PlaylistWidgetReceiver"
         const val ACTION_PLAY_TARGET = "com.metrolist.music.widget.playlists.PLAY_TARGET"
         const val ACTION_UPDATE_WIDGET = "com.metrolist.music.widget.playlists.UPDATE_WIDGET"
 

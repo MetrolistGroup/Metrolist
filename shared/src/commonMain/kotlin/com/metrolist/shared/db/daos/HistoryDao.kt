@@ -53,9 +53,6 @@ interface HistoryDao {
     fun songListeningTotals(songId: String): Flow<HistoryTotals>
 
     @RawQuery
-    suspend fun historyStatsTotals(query: RoomRawQuery): HistoryTotals
-
-    @RawQuery
     suspend fun historyStatBuckets(query: RoomRawQuery): List<HistoryBucket>
 
     @Query(

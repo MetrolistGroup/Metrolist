@@ -315,8 +315,6 @@ object SongLikeState {
         }
     }
 
-    internal suspend fun awaitPersistence() = remoteSyncGate.withLock { pendingWrite }.await()
-
     private fun updateLikedSongs(
         songs: List<SongItem>,
         ids: Set<String> = songs.mapTo(hashSetOf(), SongItem::id),

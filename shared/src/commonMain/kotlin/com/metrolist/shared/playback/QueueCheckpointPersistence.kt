@@ -74,20 +74,3 @@ internal class QueueCheckpointPersistence(
         }
     }
 }
-
-internal fun decodeQueuePlaybackState(
-    raw: String,
-    position: String,
-): QueuePlaybackState {
-    val json = Json { ignoreUnknownKeys = true }
-    val state = json.decodeFromString(QueuePlaybackState.serializer(), raw)
-    val checkpoint =
-        runCatching { json.decodeFromString(QueuePositionCheckpoint.serializer(), position) }
-            .getOrNull()
-            ?.takeIf { it.revision == state.revision && it.currentIndex in state.queue.displayedItems.indices } ?: return state
-    return state.copy(
-        queue = state.queue.copy(currentIndex = checkpoint.currentIndex),
-        positionMs = checkpoint.positionMs,
-        repeatMode = checkpoint.repeatMode,
-    )
-}

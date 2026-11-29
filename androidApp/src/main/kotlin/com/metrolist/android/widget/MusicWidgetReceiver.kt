@@ -7,6 +7,7 @@ package com.metrolist.android.widget
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -51,29 +52,8 @@ class MusicWidgetReceiver :
     private fun requestWidgetRefresh(
         context: Context,
         appWidgetIds: IntArray,
-    ) {
-        launchAsync {
-            try {
-                (context.applicationContext as App).startup.await()
-                widgetManager.refreshProgressDemand()
-                if (MusicService.isRunning) {
-                    requestServiceSnapshot(context)
-                } else {
-                    widgetManager.updateIdleMusicWidgets(appWidgetIds)
-                    if (MusicService.isRunning) requestServiceSnapshot(context)
-                }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Timber.e(error, "Failed to refresh music widgets")
-            }
-        }
-    }
-
-    private fun requestServiceSnapshot(context: Context) {
-        context.startService(
-            Intent(context, MusicService::class.java).setAction(ACTION_UPDATE_WIDGET),
-        )
+    ) = refreshPlayerWidgets(context, "music", { widgetManager.refreshProgressDemand() }) {
+        widgetManager.updateIdleMusicWidgets(appWidgetIds)
     }
 
     companion object {
@@ -83,4 +63,33 @@ class MusicWidgetReceiver :
         const val ACTION_PREVIOUS = "com.metrolist.music.widget.PREVIOUS"
         const val ACTION_UPDATE_WIDGET = "com.metrolist.music.widget.UPDATE_WIDGET"
     }
+}
+
+/** Asks the running service for a fresh snapshot, or draws the idle state when playback is stopped. */
+internal fun BroadcastReceiver.refreshPlayerWidgets(
+    context: Context,
+    name: String,
+    beforeRefresh: () -> Unit = {},
+    updateIdle: suspend () -> Unit,
+) {
+    launchAsync {
+        try {
+            (context.applicationContext as App).startup.await()
+            beforeRefresh()
+            if (MusicService.isRunning) {
+                requestWidgetSnapshot(context)
+            } else {
+                updateIdle()
+                if (MusicService.isRunning) requestWidgetSnapshot(context)
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Timber.e(error, "Failed to refresh $name widgets")
+        }
+    }
+}
+
+private fun requestWidgetSnapshot(context: Context) {
+    context.startService(Intent(context, MusicService::class.java).setAction(MusicWidgetReceiver.ACTION_UPDATE_WIDGET))
 }

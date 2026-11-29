@@ -82,10 +82,6 @@ actual object DiscordTokenStore {
         settings.discordAccessToken = accessToken
     }
 
-    actual fun storeAccessToken(accessToken: String) {
-        Settings.shared.discordAccessToken = accessToken
-    }
-
     actual fun retrieve(): String? = Settings.shared.discordAccessToken.takeIf(String::isNotEmpty)
 
     actual fun getRefreshToken(): String? = Settings.shared.discordRefreshToken.takeIf(String::isNotEmpty)

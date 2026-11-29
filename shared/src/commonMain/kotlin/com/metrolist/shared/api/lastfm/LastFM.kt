@@ -7,7 +7,6 @@ import com.metrolist.shared.api.scrobbleStatusDisposition
 import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.utils.md5Hex
-import com.metrolist.shared.youtube.logging.YtLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.request.forms.submitForm
@@ -162,7 +161,6 @@ object LastFM {
     private const val TOP_TITLES_LIMIT = 50
     private const val MIN_SHARED_TITLES = 2
     private const val MAX_SCRAPED_MATCHES = 100
-    private const val TAG = "LastFM"
     private var apiKey: String = ""
     private var secret: String = ""
     var sessionKey: String? = null

@@ -1,7 +1,5 @@
 package com.metrolist.android.ui.screens.settings
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -11,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
+import com.metrolist.android.utils.copyToClipboard
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.copied
@@ -63,14 +62,7 @@ private suspend fun copyPlaybackLog(context: Context) {
         withContext(Dispatchers.IO) {
             PlaybackEventLog.exportText(maxEvents = MAX_CLIPBOARD_EVENTS, maxChars = MAX_CLIPBOARD_CHARS)
         }
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(
-        ClipData.newPlainText(
-            getString(Res.string.devtools_playback_log_title),
-            text,
-        ),
-    )
-    Toast.makeText(context, getString(Res.string.copied), Toast.LENGTH_SHORT).show()
+    context.copyToClipboard(getString(Res.string.devtools_playback_log_title), text, getString(Res.string.copied))
 }
 
 private suspend fun exportPlaybackLog(context: Context) {

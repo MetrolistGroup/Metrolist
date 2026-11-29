@@ -131,13 +131,6 @@ private fun playbackRouteAddress(destination: InetAddress): InetAddress =
         socket.localAddress
     }
 
-internal fun hasPlaybackRoute(
-    hosts: List<String>,
-    activeAddresses: Set<InetAddress>,
-    resolve: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
-    routeAddress: (InetAddress) -> InetAddress = ::playbackRouteAddress,
-): Boolean = playbackRouteAddresses(hosts, activeAddresses, resolve, routeAddress).isNotEmpty()
-
 private fun playbackRouteAddresses(
     hosts: List<String>,
     activeAddresses: Set<InetAddress>,
