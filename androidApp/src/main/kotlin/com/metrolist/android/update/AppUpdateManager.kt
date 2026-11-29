@@ -388,7 +388,6 @@ object AppUpdateManager {
                 else -> Unit
             }
             nextAttemptToken()
-            cancelInstallPromptNotification(context)
             cancelInstallResultNotification(context)
             val asset = release.apk
             if (asset == null) {
@@ -718,6 +717,7 @@ object AppUpdateManager {
 
     internal fun onPackageReplaced(context: Context) {
         cancelInstallPromptNotification(context)
+        cancelInstallResultNotification(context)
     }
 
     private fun resolveInstallErrorMessage(
