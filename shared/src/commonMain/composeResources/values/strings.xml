@@ -5874,7 +5874,8 @@
     <string name="remote_api_client_name_hint">Client name</string>
     <!-- Translators: %1$s is the name of the client that was just added. -->
     <string name="remote_api_new_token">Token for %1$s</string>
-    <string name="remote_api_new_token_summary">Copy it now. It is not shown again.</string>
+    <!-- Translators: %1$s is the access token, shown once so it can be copied or typed on another device. -->
+    <string name="remote_api_new_token_summary">%1$s\nCopy it now. It is not shown again.</string>
     <string name="remote_api_new_token_done">Done</string>
     <!-- Translators: %1$s is the date and time a client last used the API. -->
     <string name="remote_api_client_last_used">Last used %1$s</string>
