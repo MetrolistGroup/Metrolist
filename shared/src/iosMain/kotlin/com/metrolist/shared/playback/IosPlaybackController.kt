@@ -102,6 +102,12 @@ import kotlin.time.TimeSource
 private const val RELATED_SONGS_LIMIT = 20
 private const val SUGGESTION_PREPARE_LEAD_MS = 10_000L
 
+private class PromotedSuggestion(
+    val queueIdentity: Any?,
+    val entryKey: Long,
+    val song: SongItem,
+)
+
 // AVFoundation plays Opus-in-MP4 only from iOS 17; iOS 16 decodes the remuxed asset as silence.
 private val iosOpusRemuxSupported: Boolean =
     (
@@ -407,7 +413,7 @@ internal class IosPlaybackController(
                 repeatMode.value != RepeatMode.ONE &&
                 !(repeatMode.value == RepeatMode.ALL && Settings.shared.disableLoadMoreWhenRepeatAll)
     private var preResolveKey: String? = null
-    private var promotedSuggestion: Pair<Int, SongItem>? = null
+    private var promotedSuggestion: PromotedSuggestion? = null
     private var requestGeneration = 0L
 
     private data class ListeningSession(
@@ -793,7 +799,11 @@ internal class IosPlaybackController(
                                         suggestedTracks.value = suggestedTracks.value.filterNot { it.id == nextSong.id }
                                         editQueue { addToQueue(listOf(nextSong), false) }
                                         preparedQueueIndex = expectedIndex + 1
-                                        promotedSuggestion = preparedQueueIndex to nextSong
+                                        val promotedQueue = player.queueSnapshot()
+                                        promotedSuggestion =
+                                            promotedQueue.displayedEntryKeys?.getOrNull(preparedQueueIndex)?.let { key ->
+                                                PromotedSuggestion(promotedQueue.undoIdentity, key, nextSong)
+                                            }
                                         preResolveKey = "$playbackInstanceId:$preparedQueueIndex:${nextSong.id}"
                                     }
                                     val wrapsQueue = preparedQueueIndex == 0 && expectedIndex == player.songQueue.value.lastIndex
@@ -1437,16 +1447,20 @@ internal class IosPlaybackController(
     }
 
     private fun revokePromotedSuggestion() {
-        val (index, song) = promotedSuggestion ?: return
+        val promoted = promotedSuggestion ?: return
         promotedSuggestion = null
-        if (guestLocked || pendingPlayback.value != null || player.currentMediaItemIndex.value >= index || player.songQueue.value
-                .getOrNull(index)
-                ?.id != song.id
+        if (guestLocked) return
+        val queue = pendingPlayback.value?.queueSnapshot ?: player.queueSnapshot()
+        val index = queue.displayedEntryKeys?.indexOf(promoted.entryKey) ?: -1
+        // A replaced queue, a consumed entry or the selected item is no longer an upcoming promotion.
+        if (queue.undoIdentity !== promoted.queueIdentity || index <= queue.currentIndex ||
+            queue.displayedItems.getOrNull(index)?.id != promoted.song.id
         ) {
             return
         }
         editQueue { removeAt(setOf(index)) }
-        suggestedTracks.value = listOf(song) + suggestedTracks.value.filterNot { it.id == song.id }
+        player.cancelCrossfadeTransition()
+        suggestedTracks.value = listOf(promoted.song) + suggestedTracks.value.filterNot { it.id == promoted.song.id }
     }
 
     override fun playQueueIndex(index: Int) {
@@ -1550,6 +1564,9 @@ internal class IosPlaybackController(
         selectedChipId: String? = null,
     ) {
         radioJob?.cancel()
+        preResolveJob?.cancel()
+        preResolveKey = null
+        revokePromotedSuggestion()
         // Classic starts with the video id alone; explicit chip choices keep their playlist.
         val requestClassic = Settings.shared.classicRecommendations
         val explicitFeed = selectedChipId != null || params != null || (playlistId != null && playlistId != "RDAMVM$seedSongId")
@@ -1866,11 +1883,6 @@ internal class IosPlaybackController(
         preserveShuffle: Boolean = true,
         shuffle: Boolean = false,
     ): SongItem? {
-        // Keep tracking the promoted suggestion only while the new queue still has it upcoming.
-        promotedSuggestion =
-            promotedSuggestion?.takeIf { (promotedIndex, promotedSong) ->
-                !shuffle && index < promotedIndex && queue.getOrNull(promotedIndex)?.id == promotedSong.id
-            }
         val pendingQueue =
             MusicQueue().apply {
                 restore(pendingPlayback.value?.queueSnapshot ?: player.queueSnapshot())
