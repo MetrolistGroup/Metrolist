@@ -106,7 +106,7 @@ fun BackupRestorePage(
 ) {
     val settings = Settings.shared
     val autoBackupFrequency = AutoBackupFrequency.fromSetting(settings.autoBackupFrequency)
-    val driveConnected by DriveAccountConnectionState.connected.collectAsState()
+    val driveConnected = settings.driveBrokerSession.isNotBlank()
     val driveReauthorizationRequired by DriveAccountConnectionState.reauthorizationRequired.collectAsState()
     val driveSignInFailed by DriveAccountConnectionState.signInFailed.collectAsState()
     val driveSignInInProgress by DriveAccountConnectionState.signInInProgress.collectAsState()

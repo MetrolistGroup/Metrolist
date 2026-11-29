@@ -353,7 +353,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     var showAutomaticBackupPicker by remember { mutableStateOf(false) }
     var isRestoring by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
-    val driveAccountConnected by DriveAccountConnectionState.connected.collectAsState()
+    val driveAccountConnected = Settings.shared.driveBrokerSession.isNotBlank()
     val driveReauthorizationRequired by DriveAccountConnectionState.reauthorizationRequired.collectAsState()
     var driveSignInPending by remember { mutableStateOf(false) }
     var pendingDriveDestination by remember { mutableStateOf<AutoBackupDestination?>(null) }

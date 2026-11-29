@@ -5,14 +5,9 @@ import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.flow.MutableStateFlow
 
 object DriveAccountConnectionState {
-    val connected = MutableStateFlow(Settings.shared.driveBrokerSession.isNotBlank())
     val reauthorizationRequired = MutableStateFlow(false)
     val signInFailed = MutableStateFlow(false)
     val signInInProgress = MutableStateFlow(false)
-
-    fun refresh() {
-        connected.value = Settings.shared.driveBrokerSession.isNotBlank()
-    }
 
     /**
      * Drive secrets live in a separate store from the public destination setting, so a lost or
@@ -24,21 +19,11 @@ object DriveAccountConnectionState {
         val settings = Settings.shared
         if (settings.credentialsPending) return false
         if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) != AutoBackupDestination.GOOGLE_DRIVE) return false
-        if (settings.driveBrokerSession.isBlank()) connected.value = false
         if (settings.driveBrokerSession.isNotBlank() && driveBrokerConfigured) return false
         settings.autoBackupDestination = AutoBackupDestination.LOCAL.name
         runCatching { settings.flush() }
             .onFailure { error -> Logger.w("DriveBackup", "Could not persist automatic backup destination", error) }
         return true
-    }
-
-    fun update(sessionToken: String) {
-        connected.value = sessionToken.isNotBlank()
-        if (sessionToken.isNotBlank()) {
-            reauthorizationRequired.value = false
-            signInFailed.value = false
-            signInInProgress.value = false
-        }
     }
 
     fun clearSignInFailure() {
@@ -51,7 +36,7 @@ object DriveAccountConnectionState {
 
     fun clearIfCurrent(sessionToken: String?): Boolean {
         if (sessionToken != null && (sessionToken.isBlank() || Settings.shared.driveBrokerSession != sessionToken)) return false
-        clearConnectedAccount()
+        clearAccount()
         return true
     }
 
@@ -75,10 +60,9 @@ object DriveAccountConnectionState {
             .onFailure { error -> Logger.w("DriveBackup", "Could not clear cleanup warning", error) }
     }
 
-    private fun clearConnectedAccount() {
+    private fun clearAccount() {
         val settings = Settings.shared
         settings.driveBrokerSession = ""
-        connected.value = false
         signInFailed.value = false
         signInInProgress.value = false
         if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) == AutoBackupDestination.GOOGLE_DRIVE) {

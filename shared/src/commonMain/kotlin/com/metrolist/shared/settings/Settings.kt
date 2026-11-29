@@ -96,8 +96,6 @@ import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
 import com.metrolist.shared.constants.DriveBrokerSessionKey
 import com.metrolist.shared.constants.DriveCleanupPendingKey
-import com.metrolist.shared.constants.DriveOAuthStateKey
-import com.metrolist.shared.constants.DriveOAuthVerifierKey
 import com.metrolist.shared.constants.EnableHapticFeedbackKey
 import com.metrolist.shared.constants.EnableLandscapeScalingKey
 import com.metrolist.shared.constants.EqualizerActiveProfileIdKey
@@ -348,8 +346,6 @@ class Settings(
     var autoBackupDestination by preference(AutoBackupDestinationKey, AutoBackupDestination.LOCAL.name)
     var autoBackupLastSuccessEpochMillis by preference(AutoBackupLastSuccessEpochKey, 0L)
     var driveBrokerSession by preference(DriveBrokerSessionKey, "")
-    var driveOAuthState by preference(DriveOAuthStateKey, "")
-    var driveOAuthVerifier by preference(DriveOAuthVerifierKey, "")
     var driveCleanupPending by preference(DriveCleanupPendingKey, false)
 
     var artistNameAliasesJson by preference(ArtistNameAliasesJsonKey, "{}")
@@ -1479,8 +1475,6 @@ class Settings(
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
                     DiscordPendingAuthSessionKey,
-                    DriveOAuthStateKey,
-                    DriveOAuthVerifierKey,
                     DriveBrokerSessionKey,
                 )
         private val nonPortableKeys =
@@ -1527,6 +1521,7 @@ class Settings(
                     AutoBackupFrequencyKey,
                     AutoBackupDestinationKey,
                     AutoBackupLastSuccessEpochKey,
+                    DriveCleanupPendingKey,
                 )
         private val backupExcludedKeys = nonPortableKeys - backupCredentialKeys
         private const val PORTABLE_SETTINGS_VERSION = 1

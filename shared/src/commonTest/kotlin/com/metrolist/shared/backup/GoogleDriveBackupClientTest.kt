@@ -21,6 +21,7 @@ class GoogleDriveBackupClientTest {
     fun `uploads backup to app folder and prunes beyond retention limit`() =
         runTest {
             val deletedFiles = mutableListOf<String>()
+            var uploadInitializations = 0
             val backupList = (1..11).joinToString(",") { """{"id":"backup-$it"}""" }
             val client =
                 HttpClient(
@@ -50,14 +51,19 @@ class GoogleDriveBackupClientTest {
 
                             request.url.encodedPath == "/upload/drive/v3/files" && request.method.value == "POST" -> {
                                 assertEquals("resumable", request.url.parameters["uploadType"])
-                                respond(
-                                    "{}",
-                                    HttpStatusCode.OK,
-                                    headersOf(
-                                        HttpHeaders.Location,
-                                        "https://www.googleapis.com/upload/drive/v3/files?upload_id=upload-session",
-                                    ),
-                                )
+                                uploadInitializations++
+                                if (uploadInitializations == 1) {
+                                    respond("", HttpStatusCode.ServiceUnavailable)
+                                } else {
+                                    respond(
+                                        "{}",
+                                        HttpStatusCode.OK,
+                                        headersOf(
+                                            HttpHeaders.Location,
+                                            "https://www.googleapis.com/upload/drive/v3/files?upload_id=upload-session",
+                                        ),
+                                    )
+                                }
                             }
 
                             request.url.encodedPath == "/upload/drive/v3/files" && request.method.value == "PUT" -> {
@@ -88,6 +94,7 @@ class GoogleDriveBackupClientTest {
 
             assertEquals("new-backup", result.id)
             assertEquals(listOf("backup-11", "older-backup"), deletedFiles)
+            assertEquals(2, uploadInitializations)
             client.close()
         }
 

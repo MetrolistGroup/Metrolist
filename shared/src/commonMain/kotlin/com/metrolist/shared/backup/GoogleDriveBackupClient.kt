@@ -4,6 +4,7 @@ import com.metrolist.shared.api.parseRetryAfter
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.google_drive_backup_folder
 import com.metrolist.shared.network.createHttpClient
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -60,30 +61,55 @@ class GoogleDriveBackupClient(
                 parents = listOf(folderIds.first()),
                 appProperties = mapOf(APP_PROPERTY_KEY to "true"),
             )
-        val uploadUrl =
-            authenticatedRequest(tokens) { token ->
-                httpClient
-                    .post(DRIVE_UPLOAD_URL) {
-                        header(HttpHeaders.Authorization, "Bearer $token")
-                        header(UPLOAD_CONTENT_TYPE_HEADER, ContentType.Application.Zip.toString())
-                        header(UPLOAD_CONTENT_LENGTH_HEADER, archiveSize.toString())
-                        parameter("uploadType", "resumable")
-                        parameter("fields", "id,name,modifiedTime")
-                        contentType(ContentType.Application.Json)
-                        setBody(Json.encodeToString(metadata))
+        var initializationAttempt = 0
+        var uploadUrl: String? = null
+        while (uploadUrl == null) {
+            val response =
+                try {
+                    authenticatedRequest(tokens) { token ->
+                        httpClient
+                            .post(DRIVE_UPLOAD_URL) {
+                                header(HttpHeaders.Authorization, "Bearer $token")
+                                header(UPLOAD_CONTENT_TYPE_HEADER, ContentType.Application.Zip.toString())
+                                header(UPLOAD_CONTENT_LENGTH_HEADER, archiveSize.toString())
+                                parameter("uploadType", "resumable")
+                                parameter("fields", "id,name,modifiedTime")
+                                contentType(ContentType.Application.Json)
+                                setBody(Json.encodeToString(metadata))
+                            }
                     }
-            }.requireDriveApiSuccess()
-                .headers[HttpHeaders.Location]
-                ?.also(::requireSafeUploadUrl)
-                ?: error("Drive did not provide a resumable upload URL")
-        val uploaded = uploadArchive(tokens, uploadUrl, archiveSize, archiveSource)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    if (initializationAttempt++ >= MAX_UPLOAD_RETRIES) throw error
+                    delay(STATUS_PROBE_RETRY_DELAY_MILLIS * initializationAttempt)
+                    continue
+                }
+            if (!isRetryableFailure(response) || initializationAttempt++ >= MAX_UPLOAD_RETRIES) {
+                uploadUrl =
+                    response
+                        .requireDriveApiSuccess()
+                        .headers[HttpHeaders.Location]
+                        ?.also(::requireSafeUploadUrl)
+                        ?: error("Drive did not provide a resumable upload URL")
+            }
+            if (uploadUrl != null) break
+            if (response.status == HttpStatusCode.TooManyRequests || response.status == HttpStatusCode.Forbidden) {
+                waitForRetry(response)
+            } else {
+                delay(STATUS_PROBE_RETRY_DELAY_MILLIS * initializationAttempt)
+            }
+        }
+        val uploaded = uploadArchive(tokens, checkNotNull(uploadUrl), archiveSize, archiveSource)
         val cleanupError = runCatching { pruneOldBackups(tokens, folderIds) }.exceptionOrNull()
         if (cleanupError != null) {
+            DriveAccountConnectionState.recordCleanupFailure()
             if (cleanupError is CancellationException) throw cleanupError
             if (cleanupError is DriveReauthorizationRequiredException) throw cleanupError
             Logger.w("GoogleDriveBackup", "Could not prune expired Drive backups", cleanupError)
             throw DriveCleanupException(listOf(cleanupError))
         }
+        DriveAccountConnectionState.clearCleanupFailure()
         return uploaded
     }
 
@@ -92,6 +118,20 @@ class GoogleDriveBackupClient(
         val folderIds = findBackupFolders(tokens)
         if (folderIds.isEmpty()) return
         pruneOldBackups(tokens, folderIds)
+    }
+
+    suspend fun retryPendingCleanup(sessionToken: String) {
+        if (!Settings.shared.driveCleanupPending) return
+        try {
+            cleanupBackups(sessionToken)
+            DriveAccountConnectionState.clearCleanupFailure()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Logger.w("GoogleDriveBackup", "Could not retry Drive cleanup", error)
+            DriveAccountConnectionState.recordCleanupFailure()
+            throw error
+        }
     }
 
     private suspend fun uploadArchive(

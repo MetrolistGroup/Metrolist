@@ -52,6 +52,7 @@ class AutomaticBackupWorker(
             return runCatching { pruneBackups(File(applicationContext.filesDir, BACKUP_DIRECTORY)) }
                 .fold({ Result.success() }, { Result.retry() })
         }
+        if (inputData.getBoolean(CLEANUP_ONLY_KEY, false)) return cleanupDriveOnly()
         val settings = Settings.shared
         if (!settings.autoBackupEnabled) return Result.success()
         val brokerUrl = BuildConfig.DRIVE_BROKER_URL.takeIf(String::isNotBlank)
@@ -68,6 +69,7 @@ class AutomaticBackupWorker(
             }
         val destination = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
         var archiveCreated = false
+        var driveClient: GoogleDriveBackupClient? = null
         return try {
             if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) {
                 check(session.isNotBlank()) { "Google Drive account is not connected" }
@@ -81,6 +83,9 @@ class AutomaticBackupWorker(
                 } catch (error: Exception) {
                     Logger.w("AutomaticBackup", "Could not promote Drive backup to a foreground service", error)
                 }
+                val client = GoogleDriveBackupClient(checkNotNull(brokerUrl))
+                driveClient = client
+                client.retryPendingCleanup(session)
             }
             check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
             if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) clearStagedArchives(directory)
@@ -88,21 +93,21 @@ class AutomaticBackupWorker(
             BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
                 .backup(destination)
                 .getOrThrow()
+            if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) != backupDestination) return Result.retry()
             if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) {
-                if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) != AutoBackupDestination.GOOGLE_DRIVE) {
-                    return Result.success()
-                }
-                retryDriveCleanup(checkNotNull(brokerUrl), session)
                 try {
-                    uploadArchive(destination, checkNotNull(brokerUrl), session)
-                } catch (cleanup: DriveCleanupException) {
-                    DriveAccountConnectionState.recordCleanupFailure()
+                    checkNotNull(driveClient).uploadBackup(
+                        session,
+                        destination.name,
+                        destination.length(),
+                    ) { SystemFileSystem.source(Path(destination.absolutePath)) }
+                } catch (_: DriveCleanupException) {
+                    scheduleCleanupRetry()
                 }
             }
             settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
             runCatching { settings.flush() }
             pruneLocalBackups(localDirectory)
-            if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) clearStagedArchives(directory)
             Result.success()
         } catch (cancellation: CancellationException) {
             throw cancellation
@@ -112,9 +117,34 @@ class AutomaticBackupWorker(
         } catch (_: Exception) {
             Result.retry()
         } finally {
-            if (archiveCreated && backupDestination == AutoBackupDestination.GOOGLE_DRIVE) {
-                clearStagedArchives(directory)
+            try {
+                driveClient?.close()
+            } finally {
+                if (archiveCreated && backupDestination == AutoBackupDestination.GOOGLE_DRIVE) {
+                    clearStagedArchives(directory)
+                }
             }
+        }
+    }
+
+    private suspend fun cleanupDriveOnly(): Result {
+        val settings = Settings.shared
+        if (!settings.driveCleanupPending) return Result.success()
+        val brokerUrl = BuildConfig.DRIVE_BROKER_URL.takeIf(String::isNotBlank) ?: return Result.success()
+        val session = settings.driveBrokerSession.takeIf(String::isNotBlank) ?: return Result.success()
+        val driveClient = GoogleDriveBackupClient(brokerUrl)
+        return try {
+            driveClient.retryPendingCleanup(session)
+            Result.success()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (reauthorization: DriveReauthorizationRequiredException) {
+            DriveAccountConnectionState.requireReauthorization(session)
+            Result.success()
+        } catch (_: Exception) {
+            Result.retry()
+        } finally {
+            driveClient.close()
         }
     }
 
@@ -137,43 +167,6 @@ class AutomaticBackupWorker(
                 .setCategory(NotificationCompat.CATEGORY_PROGRESS)
                 .build()
         return ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-    }
-
-    private suspend fun retryDriveCleanup(
-        brokerUrl: String,
-        session: String,
-    ) {
-        if (!Settings.shared.driveCleanupPending) return
-        val driveClient = GoogleDriveBackupClient(brokerUrl)
-        try {
-            driveClient.cleanupBackups(session)
-            DriveAccountConnectionState.clearCleanupFailure()
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            Logger.w("AutomaticBackup", "Could not retry Drive cleanup", error)
-            DriveAccountConnectionState.recordCleanupFailure()
-            throw error
-        } finally {
-            driveClient.close()
-        }
-    }
-
-    private suspend fun uploadArchive(
-        destination: File,
-        brokerUrl: String,
-        session: String,
-    ) {
-        val driveClient = GoogleDriveBackupClient(brokerUrl)
-        try {
-            driveClient.uploadBackup(
-                session,
-                destination.name,
-                destination.length(),
-            ) { SystemFileSystem.source(Path(destination.absolutePath)) }
-        } finally {
-            driveClient.close()
-        }
     }
 
     private fun pruneLocalBackups(directory: File) {
@@ -201,6 +194,18 @@ class AutomaticBackupWorker(
             }
     }
 
+    private fun scheduleCleanupRetry() {
+        WorkManager
+            .getInstance(applicationContext)
+            .enqueueUniqueWork(
+                CLEANUP_WORK_NAME,
+                ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<AutomaticBackupWorker>()
+                    .setInputData(workDataOf(CLEANUP_ONLY_KEY to true))
+                    .build(),
+            )
+    }
+
     private fun pruneBackups(directory: File) {
         directory
             .listFiles { file -> file.isFile && (file.extension == "tmp" || file.name.endsWith(".tmp")) }
@@ -223,6 +228,8 @@ class AutomaticBackupWorker(
         private const val WORK_NAME = "automatic-backup"
         private const val PRUNE_WORK_NAME = "automatic-backup-prune"
         private const val PRUNE_ONLY_KEY = "pruneOnly"
+        private const val CLEANUP_WORK_NAME = "automatic-backup-drive-cleanup"
+        private const val CLEANUP_ONLY_KEY = "driveCleanupOnly"
 
         fun schedule(
             context: Context,

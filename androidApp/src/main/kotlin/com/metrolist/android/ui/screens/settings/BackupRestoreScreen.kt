@@ -297,7 +297,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     val database: MusicDatabase = koinInject()
     val applicationScope: CoroutineScope = koinInject()
     val scope = rememberCoroutineScope()
-    val driveAccountConnected by DriveAccountConnectionState.connected.collectAsState()
+    val driveAccountConnected = appSettings.driveBrokerSession.isNotBlank()
     val driveReauthorizationRequired by DriveAccountConnectionState.reauthorizationRequired.collectAsState()
     val driveSignInFailed by DriveAccountConnectionState.signInFailed.collectAsState()
     var driveSignInPending by remember { mutableStateOf(false) }
@@ -334,7 +334,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             DriveAccountConnectionState.reportSignInFailure()
                         } else {
                             appSettings.driveBrokerSession = session.sessionToken
-                            DriveAccountConnectionState.update(session.sessionToken)
+                            DriveAccountConnectionState.reauthorizationRequired.value = false
+                            DriveAccountConnectionState.clearSignInFailure()
                             appSettings.flush()
                         }
                     } finally {

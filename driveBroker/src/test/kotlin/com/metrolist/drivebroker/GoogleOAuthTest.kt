@@ -4,6 +4,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.forms.FormDataContent
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -25,11 +27,28 @@ class GoogleOAuthTest {
                 oauthClient(
                     """{"access_token":"short-lived","refresh_token":"long-lived","id_token":"identity","scope":"https://www.googleapis.com/auth/drive.file"}""",
                     """{"sub":"google-subject","email":"user@example.com","email_verified":"true","aud":"web-client-id","iss":"https://accounts.google.com","exp":"${System.currentTimeMillis() / 1000 + 3600}"}""",
-                )
+                ) { request ->
+                    if (request.url.encodedPath == "/token") {
+                        assertEquals("", (request.body as FormDataContent).formData["redirect_uri"])
+                    }
+                }
 
             val account = GoogleOAuth(client, configuration).exchange(ClientPlatform.ANDROID, "one-time-code", null, null)
 
             assertEquals(DriveAccount("google-subject", "web-client-id", "user@example.com", "long-lived"), account)
+            client.close()
+        }
+
+    @Test
+    fun `rejects an exchange that did not grant Drive file access`() =
+        runBlocking {
+            val client =
+                oauthClient(
+                    """{"refresh_token":"long-lived","id_token":"identity"}""",
+                    """{"sub":"google-subject","aud":"web-client-id","iss":"accounts.google.com","exp":${System.currentTimeMillis() / 1000 + 3600}}""",
+                )
+
+            assertNull(GoogleOAuth(client, testConfiguration()).exchange(ClientPlatform.ANDROID, "one-time-code", null, null))
             client.close()
         }
 
@@ -130,9 +149,11 @@ class GoogleOAuthTest {
     private fun oauthClient(
         tokenResponse: String,
         identityResponse: String,
+        onTokenRequest: (HttpRequestData) -> Unit = {},
     ): HttpClient =
         HttpClient(
             MockEngine { request ->
+                if (request.url.encodedPath == "/token") onTokenRequest(request)
                 val response = if (request.url.encodedPath == "/token") tokenResponse else identityResponse
                 respond(
                     response,

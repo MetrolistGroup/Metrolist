@@ -127,7 +127,9 @@ object DesktopDriveSignIn {
                         exchangeBroker.close()
                     }
                 Settings.shared.driveBrokerSession = session.sessionToken
-                DriveAccountConnectionState.update(session.sessionToken)
+                DriveAccountConnectionState.reauthorizationRequired.value = false
+                DriveAccountConnectionState.signInInProgress.value = false
+                DriveAccountConnectionState.clearSignInFailure()
                 Settings.shared.flush()
             } finally {
                 authorizationCode.completeExceptionally(IllegalStateException("Google sign-in ended before a callback arrived"))

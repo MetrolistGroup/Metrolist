@@ -56,7 +56,7 @@ object DesktopAutomaticBackupScheduler {
                         destination = AutoBackupDestination.LOCAL
                     }
                     if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) != destination) return@launch
-                    if (destination == AutoBackupDestination.GOOGLE_DRIVE && !DriveAccountConnectionState.connected.value) return@launch
+                    if (destination == AutoBackupDestination.GOOGLE_DRIVE && Settings.shared.driveBrokerSession.isBlank()) return@launch
                     if (pruningPending) {
                         val localDirectory = File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
                         val pruneResult = withContext(Dispatchers.IO) { runCatching { pruneBackups(localDirectory) } }
@@ -77,6 +77,7 @@ object DesktopAutomaticBackupScheduler {
                             }
                         val backupFile = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
                         var driveSession: String? = null
+                        var driveClient: GoogleDriveBackupClient? = null
                         val result: Result<Boolean> =
                             runCatching {
                                 val brokerUrl =
@@ -88,15 +89,17 @@ object DesktopAutomaticBackupScheduler {
                                     } else {
                                         null
                                     }
-                                if (destination == AutoBackupDestination.GOOGLE_DRIVE) {
-                                    retryDriveCleanup(checkNotNull(brokerUrl), checkNotNull(driveSession))
-                                }
                                 try {
                                     if (destination == AutoBackupDestination.GOOGLE_DRIVE) {
                                         withContext(Dispatchers.IO) { clearStagedArchives(directory) }
+                                        driveClient = GoogleDriveBackupClient(checkNotNull(brokerUrl))
+                                        checkNotNull(driveClient).retryPendingCleanup(checkNotNull(driveSession))
                                     }
                                     withContext(Dispatchers.IO + NonCancellable) {
                                         DesktopBackupRestoreManager.backup(backupFile).getOrThrow()
+                                    }
+                                    if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) != destination) {
+                                        return@runCatching false
                                     }
                                     if (destination == AutoBackupDestination.LOCAL) {
                                         withContext(Dispatchers.IO + NonCancellable) {
@@ -113,9 +116,13 @@ object DesktopAutomaticBackupScheduler {
                                             return@runCatching false
                                         }
                                         try {
-                                            uploadBackup(backupFile, checkNotNull(brokerUrl), checkNotNull(driveSession))
-                                        } catch (cleanup: DriveCleanupException) {
-                                            DriveAccountConnectionState.recordCleanupFailure()
+                                            checkNotNull(driveClient).uploadBackup(
+                                                checkNotNull(driveSession),
+                                                backupFile.name,
+                                                backupFile.length(),
+                                            ) { SystemFileSystem.source(Path(backupFile.absolutePath)) }
+                                        } catch (_: DriveCleanupException) {
+                                            // The accepted upload is complete; the common client persisted the cleanup retry.
                                         }
                                         withContext(Dispatchers.IO + NonCancellable) {
                                             settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
@@ -127,8 +134,12 @@ object DesktopAutomaticBackupScheduler {
                                         true
                                     }
                                 } finally {
-                                    if (destination == AutoBackupDestination.GOOGLE_DRIVE) {
-                                        withContext(Dispatchers.IO + NonCancellable) { clearStagedArchives(directory) }
+                                    try {
+                                        if (destination == AutoBackupDestination.GOOGLE_DRIVE) {
+                                            withContext(Dispatchers.IO + NonCancellable) { clearStagedArchives(directory) }
+                                        }
+                                    } finally {
+                                        driveClient?.close()
                                     }
                                 }
                             }
@@ -152,8 +163,6 @@ object DesktopAutomaticBackupScheduler {
                                         "Could not prune automatic backups: ${pruneResult.exceptionOrNull()?.message ?: "Unknown error"}",
                                     )
                                 }
-                            } else {
-                                withContext(Dispatchers.IO) { clearStagedArchives(directory) }
                             }
                         } else if (error != null) {
                             AppLogger.warning(
@@ -163,6 +172,31 @@ object DesktopAutomaticBackupScheduler {
                         }
                         if (!retryImmediately) delay(FAILURE_RETRY_MILLIS)
                     } else {
+                        if (destination == AutoBackupDestination.GOOGLE_DRIVE && settings.driveCleanupPending) {
+                            val brokerUrl = DesktopDriveSignIn.requireBrokerUrl()
+                            val driveClient = GoogleDriveBackupClient(brokerUrl)
+                            try {
+                                driveClient.retryPendingCleanup(checkNotNull(settings.driveBrokerSession.takeIf(String::isNotBlank)))
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                if (error is DriveReauthorizationRequiredException &&
+                                    DriveAccountConnectionState.requireReauthorization(settings.driveBrokerSession)
+                                ) {
+                                    destination = AutoBackupDestination.LOCAL
+                                    pruningPending = true
+                                    continue
+                                }
+                                AppLogger.warning(
+                                    "AutomaticBackup",
+                                    "Could not retry Drive cleanup: ${error.message ?: "Unknown error"}",
+                                )
+                                delay(FAILURE_RETRY_MILLIS)
+                                continue
+                            } finally {
+                                driveClient.close()
+                            }
+                        }
                         val nextDue = settings.autoBackupLastSuccessEpochMillis + frequency.intervalMillis
                         val untilNextBackup = (nextDue - now).coerceAtLeast(1L)
                         delay(minOf(untilNextBackup, FAILURE_RETRY_MILLIS))
@@ -189,43 +223,6 @@ object DesktopAutomaticBackupScheduler {
                 .drop(MAX_RETAINED_BACKUPS)
                 .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
         }
-
-    private suspend fun retryDriveCleanup(
-        brokerUrl: String,
-        sessionToken: String,
-    ) {
-        if (!Settings.shared.driveCleanupPending) return
-        val driveClient = GoogleDriveBackupClient(brokerUrl)
-        try {
-            driveClient.cleanupBackups(sessionToken)
-            DriveAccountConnectionState.clearCleanupFailure()
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            AppLogger.warning("AutomaticBackup", "Could not retry Drive cleanup", error)
-            DriveAccountConnectionState.recordCleanupFailure()
-            throw error
-        } finally {
-            driveClient.close()
-        }
-    }
-
-    private suspend fun uploadBackup(
-        backupFile: File,
-        brokerUrl: String,
-        sessionToken: String,
-    ) {
-        val driveClient = GoogleDriveBackupClient(brokerUrl)
-        try {
-            driveClient.uploadBackup(
-                sessionToken,
-                backupFile.name,
-                backupFile.length(),
-            ) { SystemFileSystem.source(Path(backupFile.absolutePath)) }
-        } finally {
-            driveClient.close()
-        }
-    }
 
     private fun clearStagedArchives(directory: File) {
         directory
