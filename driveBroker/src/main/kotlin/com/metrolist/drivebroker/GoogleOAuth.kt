@@ -33,6 +33,7 @@ data class GoogleTokenResponse(
     @SerialName("expires_in") val expiresIn: Long? = null,
     @SerialName("refresh_token") val refreshToken: String? = null,
     @SerialName("id_token") val idToken: String? = null,
+    @SerialName("scope") val scope: String? = null,
     @SerialName("error") val error: String? = null,
 )
 
@@ -111,10 +112,15 @@ class GoogleOAuth(
                         append("client_id", clientId)
                         if (platform == ClientPlatform.ANDROID) append("client_secret", configuration.webClientSecret)
                         append("grant_type", "authorization_code")
-                        if (redirectUri != null) append("redirect_uri", redirectUri)
+                        if (platform == ClientPlatform.ANDROID) {
+                            append("redirect_uri", redirectUri.orEmpty())
+                        } else if (redirectUri != null) {
+                            append("redirect_uri", redirectUri)
+                        }
                         if (codeVerifier != null) append("code_verifier", codeVerifier)
                     },
                 ).body<GoogleTokenResponse>()
+        if (DRIVE_FILE_SCOPE !in tokenResponse.scope.orEmpty().split(' ')) return null
         val refreshToken = tokenResponse.refreshToken ?: return null
         val idToken = tokenResponse.idToken ?: return null
         val identityResponse =
@@ -203,6 +209,7 @@ class GoogleOAuth(
 
     private companion object {
         const val INVALID_GRANT = "invalid_grant"
+        const val DRIVE_FILE_SCOPE = "https://www.googleapis.com/auth/drive.file"
     }
 
     private fun validVerifier(value: String?): Boolean =

@@ -4,8 +4,10 @@ import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.backup.DriveAccountConnectionState
 import com.metrolist.shared.backup.DriveClientPlatform
 import com.metrolist.shared.backup.DriveTokenBrokerClient
+import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.awt.Desktop
 import java.io.BufferedReader
@@ -19,8 +21,6 @@ import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-import java.security.MessageDigest
-import java.security.SecureRandom
 import java.util.Base64
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
@@ -45,7 +45,7 @@ object DesktopDriveSignIn {
             val verifier = randomUrlSafe(64)
             val challenge =
                 Base64.getUrlEncoder().withoutPadding().encodeToString(
-                    MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(StandardCharsets.US_ASCII)),
+                    DeviceCrypto.sha256(verifier.toByteArray(StandardCharsets.US_ASCII)),
                 )
             val server = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
             server.soTimeout = CALLBACK_POLL_INTERVAL_MILLIS
@@ -118,7 +118,7 @@ object DesktopDriveSignIn {
                     "A system browser is required to connect Google Drive"
                 }
                 Desktop.getDesktop().browse(URI("https://accounts.google.com/o/oauth2/v2/auth?$query"))
-                val code = authorizationCode.get(3, TimeUnit.MINUTES)
+                val code = runInterruptible { authorizationCode.get(3, TimeUnit.MINUTES) }
                 val exchangeBroker = DriveTokenBrokerClient(brokerUrl)
                 val session =
                     try {
@@ -156,7 +156,7 @@ object DesktopDriveSignIn {
     internal fun requireBrokerUrl(): String = brokerUrl() ?: error("Google Drive broker is not configured")
 
     private fun randomUrlSafe(byteCount: Int): String =
-        ByteArray(byteCount).also(SecureRandom()::nextBytes).let {
+        DeviceCrypto.secureRandomBytes(byteCount).let {
             Base64.getUrlEncoder().withoutPadding().encodeToString(it)
         }
 

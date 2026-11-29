@@ -23,7 +23,7 @@ class GoogleOAuthTest {
             val configuration = testConfiguration()
             val client =
                 oauthClient(
-                    """{"access_token":"short-lived","refresh_token":"long-lived","id_token":"identity"}""",
+                    """{"access_token":"short-lived","refresh_token":"long-lived","id_token":"identity","scope":"https://www.googleapis.com/auth/drive.file"}""",
                     """{"sub":"google-subject","email":"user@example.com","email_verified":"true","aud":"web-client-id","iss":"https://accounts.google.com","exp":"${System.currentTimeMillis() / 1000 + 3600}"}""",
                 )
 
@@ -39,7 +39,7 @@ class GoogleOAuthTest {
             val configuration = testConfiguration()
             val client =
                 oauthClient(
-                    """{"refresh_token":"long-lived","id_token":"identity"}""",
+                    """{"refresh_token":"long-lived","id_token":"identity","scope":"https://www.googleapis.com/auth/drive.file"}""",
                     """{"sub":"google-subject","aud":"other-client-id","iss":"accounts.google.com","exp":${System.currentTimeMillis() / 1000 + 3600}}""",
                 )
 
@@ -53,7 +53,7 @@ class GoogleOAuthTest {
             val configuration = testConfiguration()
             val client =
                 oauthClient(
-                    """{"refresh_token":"long-lived","id_token":"identity"}""",
+                    """{"refresh_token":"long-lived","id_token":"identity","scope":"https://www.googleapis.com/auth/drive.file"}""",
                     """{"sub":"google-subject","aud":"ios-client-id.apps.googleusercontent.com","iss":"accounts.google.com","exp":${System.currentTimeMillis() / 1000 + 3600}}""",
                 )
 
