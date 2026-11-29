@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +37,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -2164,8 +2166,11 @@ fun MobileApp(
                             modifier =
                                 Modifier
                                     .align(Alignment.TopCenter)
-                                    .windowInsetsPadding(WindowInsets.statusBars)
-                                    .padding(top = 12.dp, start = 16.dp, end = 16.dp)
+                                    .windowInsetsPadding(
+                                        WindowInsets.statusBars.union(
+                                            WindowInsets.displayCutout.only(WindowInsetsSides.Top),
+                                        ),
+                                    ).padding(top = 12.dp, start = 16.dp, end = 16.dp)
                                     .zIndex(100f),
                         ) { snackbarData ->
                             DynamicNotificationPill(snackbarData)

@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.dismiss
@@ -47,7 +46,11 @@ fun DynamicNotificationPill(
         shadowElevation = 8.dp,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier =
+                Modifier.padding(
+                    horizontal = 16.dp,
+                    vertical = if (snackbarData.visuals.withDismissAction) 4.dp else 8.dp,
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -62,7 +65,7 @@ fun DynamicNotificationPill(
                 Spacer(Modifier.width(8.dp))
                 TextButton(
                     onClick = { snackbarData.performAction() },
-                    modifier = Modifier.widthIn(max = 120.dp),
+                    modifier = Modifier.widthIn(max = 140.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     colors =
                         ButtonDefaults.textButtonColors(
@@ -72,8 +75,7 @@ fun DynamicNotificationPill(
                     Text(
                         text = actionLabel,
                         style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -82,13 +84,13 @@ fun DynamicNotificationPill(
                 Spacer(Modifier.width(4.dp))
                 IconButton(
                     onClick = { snackbarData.dismiss() },
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Default.Close,
                         contentDescription = stringResource(Res.string.dismiss),
                         tint = MaterialTheme.colorScheme.inverseOnSurface,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
