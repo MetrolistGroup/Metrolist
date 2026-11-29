@@ -159,6 +159,7 @@ internal class IosPlaybackController(
                 if (active) {
                     preResolveJob?.cancel()
                     preResolveKey = null
+                    revokePromotedSuggestion()
                     player.cancelCrossfadeTransition()
                     sleepTimerController.cancel()
                 } else if (pendingPlayback.value == null && player.loadError.value == null) {
@@ -833,7 +834,25 @@ internal class IosPlaybackController(
                 repeatMode,
             ) { _, mode -> mode != RepeatMode.OFF || (isFiniteQueue && !canAutoLoadMore) }
                 .distinctUntilChanged()
-                .collect { disallowed -> if (disallowed) revokePromotedSuggestion() }
+                .collect { disallowed ->
+                    if (disallowed) {
+                        revokePromotedSuggestion()
+                    } else {
+                        preResolveJob?.cancel()
+                        preResolveKey = null
+                    }
+                }
+        }
+        scope.launch {
+            combine(player.currentMediaItemIndex, pendingPlayback) { _, pending -> pending?.queueSnapshot ?: player.queueSnapshot() }
+                .collect { queue ->
+                    val promoted = promotedSuggestion ?: return@collect
+                    if (queue.undoIdentity === promoted.queueIdentity &&
+                        queue.displayedEntryKeys?.getOrNull(queue.currentIndex) == promoted.entryKey
+                    ) {
+                        promotedSuggestion = null
+                    }
+                }
         }
         scope.launch {
             repeatMode.collect { mode ->
@@ -1446,21 +1465,25 @@ internal class IosPlaybackController(
         savePlaybackState()
     }
 
-    private fun revokePromotedSuggestion() {
+    private fun revokePromotedSuggestion(restoreToSuggestions: Boolean = true) {
         val promoted = promotedSuggestion ?: return
         promotedSuggestion = null
         if (guestLocked) return
-        val queue = pendingPlayback.value?.queueSnapshot ?: player.queueSnapshot()
+        val pending = pendingPlayback.value
+        val queue = pending?.queueSnapshot ?: player.queueSnapshot()
         val index = queue.displayedEntryKeys?.indexOf(promoted.entryKey) ?: -1
-        // A replaced queue, a consumed entry or the selected item is no longer an upcoming promotion.
+        // A replaced queue, a consumed entry, the selected item or the entry already fading in is not an unused promotion.
         if (queue.undoIdentity !== promoted.queueIdentity || index <= queue.currentIndex ||
-            queue.displayedItems.getOrNull(index)?.id != promoted.song.id
+            queue.displayedItems.getOrNull(index)?.id != promoted.song.id ||
+            (pending == null && index == queue.currentIndex + 1 && player.isCrossfadeReportingActive.value)
         ) {
             return
         }
+        // The player discards preparation whose queue entry disappears; other entries keep theirs.
         editQueue { removeAt(setOf(index)) }
-        player.cancelCrossfadeTransition()
-        suggestedTracks.value = listOf(promoted.song) + suggestedTracks.value.filterNot { it.id == promoted.song.id }
+        if (restoreToSuggestions) {
+            suggestedTracks.value = listOf(promoted.song) + suggestedTracks.value.filterNot { it.id == promoted.song.id }
+        }
     }
 
     override fun playQueueIndex(index: Int) {
@@ -1534,6 +1557,7 @@ internal class IosPlaybackController(
         if (guestLocked) return
         preResolveJob?.cancel()
         preResolveKey = null
+        revokePromotedSuggestion()
         player.cancelCrossfadeTransition()
         sleepTimerController.stopAfterCurrentSong(fadeOut)
     }
@@ -1566,7 +1590,7 @@ internal class IosPlaybackController(
         radioJob?.cancel()
         preResolveJob?.cancel()
         preResolveKey = null
-        revokePromotedSuggestion()
+        revokePromotedSuggestion(restoreToSuggestions = false)
         // Classic starts with the video id alone; explicit chip choices keep their playlist.
         val requestClassic = Settings.shared.classicRecommendations
         val explicitFeed = selectedChipId != null || params != null || (playlistId != null && playlistId != "RDAMVM$seedSongId")
@@ -1609,6 +1633,7 @@ internal class IosPlaybackController(
                     currentRadioParams = params
                     if (selectedChipId != null) isFiniteQueue = false
                     deferredRadioBootstrap = false
+                    revokePromotedSuggestion(restoreToSuggestions = false)
                     suggestedTracks.value = page.songs
                     recommendationHistory.remember(page.songs)
                     radioContinuation = page.continuation
