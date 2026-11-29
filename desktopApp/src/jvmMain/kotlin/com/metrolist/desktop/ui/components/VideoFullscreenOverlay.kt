@@ -104,8 +104,8 @@ import com.metrolist.shared.playback.PendingSeekPosition
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
-import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -882,7 +882,7 @@ private fun FullscreenVideoControls(
                     modifier = Modifier.weight(1.15f),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    PlayerConnectedButtonGroup(
+                    DesktopPlayerConnectedButtonGroup(
                         onQueueClick = {
                             onUserInteract()
                             onQueueClick()
