@@ -147,7 +147,17 @@ fun AlbumScreen(
 
     val album = page.album
     val downloadedSongIds = LibraryState.downloadStates.filterValues { it == DownloadState.DOWNLOADED }.keys
-    val songs = remember(page.songs, downloadedSongIds) { page.songs.withDownloadsPlayable(downloadedSongIds) }
+    val (songs, occurrenceKeys) =
+        remember(page.songs, downloadedSongIds) {
+            val resolvedSongs = page.songs.withDownloadsPlayable(downloadedSongIds)
+            val keys =
+                IdentityHashMap<SongItem, String>().apply {
+                    resolvedSongs.forEachIndexed { index, song ->
+                        if (!containsKey(song)) put(song, song.playlistOccurrenceKey(index))
+                    }
+                }
+            resolvedSongs to keys
+        }
     val listState = if (loaded != null) HomeState.rememberListState("album_$albumId") else rememberLazyListState()
     val albumMenu = rememberCursorContextMenuState()
     val songMenu = rememberCursorContextMenuState()
@@ -190,16 +200,8 @@ fun AlbumScreen(
         }
     }
     val displayedSongs =
-        remember(songs, searchQuery) {
+        remember(page.songs, downloadedSongIds, searchQuery) {
             songs.filterForPlaylistSearch(searchQuery)
-        }
-    val occurrenceKeys =
-        remember(songs) {
-            IdentityHashMap<SongItem, String>().apply {
-                songs.forEachIndexed { index, song ->
-                    if (!containsKey(song)) put(song, song.playlistOccurrenceKey(index))
-                }
-            }
         }
 
     fun occurrenceKey(song: SongItem): String = occurrenceKeys[song] ?: song.id
