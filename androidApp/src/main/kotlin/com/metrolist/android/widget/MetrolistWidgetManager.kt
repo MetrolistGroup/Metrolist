@@ -388,7 +388,15 @@ class MetrolistWidgetManager(
                     }
 
                     MusicWidgetLayout.COMPACT -> {
-                        createCompactRemoteViews(title, artist, albumArt, duration, currentPosition, policy.showArtwork)
+                        createCompactRemoteViews(
+                            title,
+                            artist,
+                            albumArt,
+                            duration,
+                            currentPosition,
+                            policy.showArtwork,
+                            policy.showSkipButtons,
+                        )
                     }
 
                     MusicWidgetLayout.WIDE -> {
@@ -690,9 +698,13 @@ class MetrolistWidgetManager(
         duration: Long,
         currentPosition: Long,
         showArtwork: Boolean,
+        showSkipButtons: Boolean,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_compact)
         views.setViewVisibility(R.id.widget_wide_artwork, if (showArtwork) View.VISIBLE else View.GONE)
+        val skipVisibility = if (showSkipButtons) View.VISIBLE else View.GONE
+        views.setViewVisibility(R.id.widget_prev_container, skipVisibility)
+        views.setViewVisibility(R.id.widget_next_container, skipVisibility)
         views.setTextViewText(R.id.widget_wide_song_title, title)
         views.setTextViewText(R.id.widget_wide_artist_name, artist)
         views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie12Art(albumArt) ?: cookie12DefaultIcon)
