@@ -31,6 +31,7 @@ import com.metrolist.shared.api.YouTubeResponseParser.parseUploadedSongRenderer
 import com.metrolist.shared.api.YouTubeResponseParser.playlistSuggestionReloadToken
 import com.metrolist.shared.api.YouTubeResponseParser.primitiveText
 import com.metrolist.shared.api.YouTubeResponseParser.runText
+import com.metrolist.shared.api.YouTubeResponseParser.secondarySectionList
 import com.metrolist.shared.api.YouTubeResponseParser.sectionListRenderer
 import com.metrolist.shared.api.YouTubeResponseParser.textContent
 import com.metrolist.shared.api.YouTubeResponseParser.uploadShelfObjects
@@ -1510,12 +1511,8 @@ class YouTubeRepository(
             val albumItem = albumHeader.item
 
             val secondaryContents =
-                response.contents
-                    ?.twoColumnBrowseResultsRenderer
-                    ?.get("secondaryContents")
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
+                response
+                    .secondarySectionList()
                     ?.get("contents")
                     ?.jsonArray ?: JsonArray(emptyList())
 
@@ -1608,12 +1605,8 @@ class YouTubeRepository(
                     ).bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
 
             val secondaryContents =
-                response.contents
-                    ?.twoColumnBrowseResultsRenderer
-                    ?.get("secondaryContents")
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
+                response
+                    .secondarySectionList()
                     ?.get("contents")
                     ?.jsonArray ?: JsonArray(emptyList())
 

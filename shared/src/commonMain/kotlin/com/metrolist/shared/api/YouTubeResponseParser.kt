@@ -292,40 +292,53 @@ internal object YouTubeResponseParser {
                             ?.jsonObject
                 }
 
-    internal fun BrowseResponse.sectionListRenderer(tabIndex: Int = 0): JsonObject? {
-        fun JsonObject.tabSectionList(): JsonObject? {
-            val tabs = this["tabs"]?.jsonArray
-            return (
-                tabs
-                    ?.firstOrNull {
-                        it.jsonObject["tabRenderer"]
-                            ?.jsonObject
-                            ?.get("selected")
-                            ?.jsonPrimitive
-                            ?.booleanOrNull == true
-                    }
-                    ?: tabs?.getOrNull(tabIndex)
-            )?.jsonObject
-                ?.get("tabRenderer")
-                ?.jsonObject
-                ?.get("content")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
-        }
-
-        val contents = contents
-        return contents?.singleColumnBrowseResultsRenderer?.tabSectionList()
-            ?: contents?.twoColumnBrowseResultsRenderer?.tabSectionList()
-            ?: contents?.sectionListRenderer
-            ?: contents
-                ?.twoColumnBrowseResultsRenderer
-                ?.get("secondaryContents")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
-            ?: continuationContents?.sectionListContinuation
+    internal fun JsonObject.tabSectionList(
+        tabIndex: Int = 0,
+        preferSelected: Boolean = false,
+    ): JsonObject? {
+        val tabs = this["tabs"]?.jsonArray
+        val selected =
+            if (preferSelected) {
+                tabs?.firstOrNull {
+                    it.jsonObject["tabRenderer"]
+                        ?.jsonObject
+                        ?.get("selected")
+                        ?.jsonPrimitive
+                        ?.booleanOrNull == true
+                }
+            } else {
+                null
+            }
+        return (selected ?: tabs?.getOrNull(tabIndex))
+            ?.jsonObject
+            ?.get("tabRenderer")
+            ?.jsonObject
+            ?.get("content")
+            ?.jsonObject
+            ?.get("sectionListRenderer")
+            ?.jsonObject
     }
+
+    internal fun BrowseResponse.primarySectionList(
+        tabIndex: Int = 0,
+        preferSelected: Boolean = false,
+    ): JsonObject? =
+        contents?.singleColumnBrowseResultsRenderer?.tabSectionList(tabIndex, preferSelected)
+            ?: contents?.twoColumnBrowseResultsRenderer?.tabSectionList(tabIndex, preferSelected)
+            ?: contents?.sectionListRenderer
+
+    internal fun BrowseResponse.secondarySectionList(): JsonObject? =
+        contents
+            ?.twoColumnBrowseResultsRenderer
+            ?.get("secondaryContents")
+            ?.jsonObject
+            ?.get("sectionListRenderer")
+            ?.jsonObject
+
+    internal fun BrowseResponse.sectionListRenderer(tabIndex: Int = 0): JsonObject? =
+        primarySectionList(tabIndex, preferSelected = true)
+            ?: secondarySectionList()
+            ?: continuationContents?.sectionListContinuation
 
     internal fun BrowseResponse.pageTitle(): String? {
         val headerObj =
@@ -752,33 +765,8 @@ internal object YouTubeResponseParser {
         }
 
         val contents = response.contents
-        val primarySectionList =
-            contents
-                ?.singleColumnBrowseResultsRenderer
-                ?.let { it["tabs"]?.jsonArray?.getOrNull(0)?.jsonObject }
-                ?.get("tabRenderer")
-                ?.jsonObject
-                ?.get("content")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
-                ?: contents
-                    ?.twoColumnBrowseResultsRenderer
-                    ?.let { it["tabs"]?.jsonArray?.getOrNull(0)?.jsonObject }
-                    ?.get("tabRenderer")
-                    ?.jsonObject
-                    ?.get("content")
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
-                ?: contents?.sectionListRenderer
-        val secondarySectionList =
-            contents
-                ?.twoColumnBrowseResultsRenderer
-                ?.get("secondaryContents")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
+        val primarySectionList = response.primarySectionList()
+        val secondarySectionList = response.secondarySectionList()
 
         listOfNotNull(primarySectionList, secondarySectionList, contents?.sectionListRenderer)
             .distinct()
