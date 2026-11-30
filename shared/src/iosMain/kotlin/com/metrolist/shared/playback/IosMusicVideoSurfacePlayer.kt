@@ -193,7 +193,7 @@ internal class IosMusicVideoSurfacePlayer(
         if (!durationSeconds.isFinite() || durationSeconds <= 0.0) return
         val holdPositionMs = (durationSeconds * 1000.0 - OUTRO_TRANSPORT_MARGIN_MS).toLong().coerceAtLeast(0L)
         val positionMs = (CMTimeGetSeconds(player.currentTime()) * 1000.0).toLong().coerceAtLeast(0L)
-        updateExpectedProgress(shouldExpectProgress && positionMs < holdPositionMs)
+        updateExpectedProgress(shouldExpectProgress && !didEnd)
         if (positionMs >= holdPositionMs && !pastEndSeekPending && (!pastEndHoldActive || didEnd)) {
             // Keep the transport just before the end. Wait until AVPlayer reaches EOF before
             // seeking back again, so each audio progress update does not rewind the video.
