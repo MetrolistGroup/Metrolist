@@ -151,7 +151,6 @@ fun HomeScreen() {
             onPlayAlbum = { PlaylistAlbumState.playAlbum(it.id) },
             currentSongId = remember { derivedStateOf { PlayerState.currentTrack?.id } },
             isPlaying = remember { derivedStateOf { PlayerState.isPlaying } },
-            isLandscape = true,
             listState = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = MdSpacing.sm, bottom = 32.dp),

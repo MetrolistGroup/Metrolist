@@ -58,7 +58,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -747,16 +746,11 @@ fun MobileApp(
     }
 
     val adaptiveLayout =
-        currentAdaptiveLayout(AdaptiveFormFactor.TOUCH, forceBottomNavBar = Settings.shared.forceBottomNavBar).let { layout ->
-            if (!layout.navigationSuiteType.isNavigationBar) return@let layout
-            val navType =
-                if (Settings.shared.slimNavBar) {
-                    NavigationSuiteType.ShortNavigationBarCompact
-                } else {
-                    NavigationSuiteType.NavigationBar
-                }
-            layout.copy(navigationSuiteType = navType)
-        }
+        currentAdaptiveLayout(
+            AdaptiveFormFactor.TOUCH,
+            forceBottomNavBar = Settings.shared.forceBottomNavBar,
+            slimNavBar = Settings.shared.slimNavBar,
+        )
     val navigationItems: List<AdaptiveNavigationItem<MobileRoute>> =
         listOf(
             AdaptiveNavigationItem<MobileRoute>(

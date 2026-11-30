@@ -183,10 +183,13 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.AlbumArtworkSource
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalNavSharedTransitionScope
 import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -446,8 +449,9 @@ private fun ArtistScreenContent(
         modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.TopCenter,
     ) {
-        val isWide = maxWidth >= 960.dp
-        val isMedium = maxWidth >= 600.dp && !isWide
+        val widthBreakpoint = maxWidth.widthBreakpoint
+        val isWide = widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
+        val isMedium = widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM
         // Phones show the whole square profile picture; wider layouts keep the banner strip.
         val squareHeader = !isWide && !isMedium
         val headerImageHeight =
@@ -458,8 +462,8 @@ private fun ArtistScreenContent(
             }
         val actionSize =
             when {
-                maxWidth >= 840.dp -> ArtistActionSize.Expanded
-                maxWidth >= 600.dp -> ArtistActionSize.Medium
+                widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED -> ArtistActionSize.Expanded
+                widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM -> ArtistActionSize.Medium
                 else -> ArtistActionSize.Compact
             }
 
@@ -682,7 +686,7 @@ private fun ArtistLoadingSections(
     val horizontalPadding = if (isWide) 24.dp else 16.dp
     val imageSize = if (isSpacious) 180.dp else 135.dp
     Box(Modifier.fillMaxWidth().clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 1400.dp).fillMaxWidth().loadingShimmer()) {
+        Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().loadingShimmer()) {
             Column(Modifier.padding(top = 15.dp)) {
                 SectionTitle(
                     title = stringResource(Res.string.artist_latest_release),
@@ -776,7 +780,7 @@ private fun LazyListScope.renderArtistSections(
             val onBrowse = if (items.isVideoShelf(allowUntypedSongs = title in videoSections)) onVideoSectionClick else onSectionClick
             item(key = "section_$title", contentType = "section") {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Column(modifier = Modifier.widthIn(max = 1400.dp).fillMaxWidth().padding(top = 15.dp)) {
+                    Column(modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(top = 15.dp)) {
                         val sectionTitle =
                             when {
                                 title == "latest_release" -> stringResource(Res.string.artist_latest_release)
@@ -860,7 +864,7 @@ private fun ArtistHeader(
     ) {
         // Leaves the pinned picture behind the list visible until the content scrolls over it.
         Spacer(Modifier.fillMaxWidth().height(imageHeight))
-        Column(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+        Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
             ArtistHeaderDetails(
                 artist = artist,
                 isPlaceholder = isPlaceholder,
@@ -885,7 +889,7 @@ private fun ArtistHeader(
                 description = description,
                 modifier =
                     Modifier
-                        .widthIn(max = 1400.dp)
+                        .widthIn(max = ContentMaxWidth)
                         .fillMaxWidth()
                         .padding(horizontal = if (isWide) 32.dp else 20.dp, vertical = 8.dp),
             )
@@ -924,7 +928,7 @@ private fun ArtistHeaderImage(
             modifier =
                 Modifier
                     .align(Alignment.Center)
-                    .widthIn(max = 1400.dp)
+                    .widthIn(max = ContentMaxWidth)
                     .fillMaxHeight()
                     .then(if (square) Modifier else Modifier.bannerEdgeMask()),
         ) {
@@ -1764,7 +1768,7 @@ private fun ArtistAboutCard(
     }
     val photoUrl = displayedUrl
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Column(modifier = Modifier.widthIn(max = 1400.dp).fillMaxWidth().padding(top = 15.dp)) {
+        Column(modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(top = 15.dp)) {
             SectionTitle(
                 title = stringResource(Res.string.about),
                 modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),

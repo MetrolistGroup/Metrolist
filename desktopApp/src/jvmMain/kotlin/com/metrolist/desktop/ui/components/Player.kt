@@ -134,8 +134,10 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.SongDetailsContent
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -570,11 +572,11 @@ fun StandardBottomPlayer(
             val artists = PlayerState.currentTrack?.artists ?: emptyList()
             val isLiked = PlayerState.currentTrack?.let { PlayerState.isLiked(it.id) } == true
 
-            val isCompact = width < 600.dp
-            val isMedium = width >= 600.dp && width < 960.dp
-            val isExpanded = width >= 960.dp && width < 1280.dp
-            val isLargeOrExtraLarge = width >= 1280.dp
-            val isWide = isExpanded || isLargeOrExtraLarge
+            val widthBreakpoint = width.widthBreakpoint
+            val isCompact = widthBreakpoint == AdaptiveWidthBreakpoint.COMPACT
+            val isMedium = widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM
+            val isExpanded = widthBreakpoint == AdaptiveWidthBreakpoint.EXPANDED
+            val isWide = widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
 
             val controlsButtonHeight =
                 if (isCompact) {

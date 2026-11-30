@@ -8,7 +8,6 @@ package com.metrolist.android.ui.screens
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -72,7 +71,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -279,7 +277,6 @@ fun LibraryScreen(
     var networkAvailable by remember { mutableStateOf(context.isInternetConnected()) }
     var observedOffline by remember { mutableStateOf(!networkAvailable) }
     val hiddenItemKeys = remember(hiddenItemVersion, contentFilterVersion) { HiddenLibraryItems.keys() }
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val topPadding = tabContentTopPadding()
     val hasNewUploads by UploadNotificationState.hasNewUploads.collectAsStateWithLifecycle()
@@ -498,7 +495,6 @@ fun LibraryScreen(
                 selectedFilter = selectedFilter,
                 manualOrder = manualOrder,
                 topPadding = topPadding,
-                compactGrid = !isLandscape,
                 onFilterChange = onFilterChange,
                 onGridViewChange = {
                     Settings.shared.setLibraryGridView(gridFilter, it)

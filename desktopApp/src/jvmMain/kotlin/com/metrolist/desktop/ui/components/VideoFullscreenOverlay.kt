@@ -118,6 +118,8 @@ import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
@@ -185,7 +187,7 @@ fun VideoFullscreenOverlay(
                 (if (showQueue) drawerWidth else 0.dp) +
                     (if (showLyrics) drawerWidth else 0.dp)
             val isOverlayMode =
-                availableWidth < 760.dp || (availableWidth - totalActiveDrawerWidth) < 480.dp
+                availableWidth.widthBreakpoint < AdaptiveWidthBreakpoint.EXPANDED || (availableWidth - totalActiveDrawerWidth) < 480.dp
 
             val targetVideoEndPadding = if (isOverlayMode) 0.dp else totalActiveDrawerWidth
             val animatedVideoEndPadding by animateDpAsState(
@@ -591,7 +593,7 @@ private fun FullscreenVideoControls(
                 ).padding(top = 48.dp),
     ) {
         val controlsWidth = maxWidth
-        val isWideControls = controlsWidth >= 960.dp
+        val isWideControls = controlsWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
 
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).padding(horizontal = 16.dp, vertical = 12.dp),

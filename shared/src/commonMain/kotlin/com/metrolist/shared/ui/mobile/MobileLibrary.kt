@@ -302,7 +302,6 @@ internal fun MobileLibrary(
                 manualOrder = manualOrder,
                 topPadding = MdSpacing.xs + MdSpacing.xxs,
                 bottomPadding = bottomContentPadding,
-                compactGrid = true,
                 onFilterChange = { filter ->
                     selectedFilter = filter
                     Settings.shared.libraryFilter =

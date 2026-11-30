@@ -74,6 +74,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -139,9 +140,11 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
 import com.metrolist.shared.ui.navigation.blockInput
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -235,7 +238,6 @@ fun LibraryContent(
     selectedFilter: LibraryFilter?,
     manualOrder: String,
     topPadding: Dp,
-    compactGrid: Boolean,
     useGridItemSize: Boolean = true,
     onFilterChange: (LibraryFilter?) -> Unit,
     onGridViewChange: (Boolean) -> Unit,
@@ -411,10 +413,8 @@ fun LibraryContent(
                     GridCells.Fixed(1)
                 } else if (useGridItemSize) {
                     pinchColumns.takeIf { it > 0 }?.let { GridCells.Fixed(it) } ?: currentGridCells()
-                } else if (compactGrid) {
-                    GridCells.Fixed(gridColumns)
                 } else {
-                    GridCells.Adaptive((360f / gridColumns).dp)
+                    LibraryGridCells(gridColumns)
                 },
                 horizontalGap = if (sizedGrid) GridTileSpacing else gridGap,
                 verticalGap = if (sizedGrid) GridRowSpacing else gridGap,
@@ -1253,5 +1253,23 @@ internal fun dispatchLibraryItemClick(
     } else {
         CollectionPreviews.record(item)
         onOpenItem(item)
+    }
+}
+
+/** Fixed columns fill a compact-width grid; wider grids keep the same cell size and add columns instead. */
+private data class LibraryGridCells(
+    private val columns: Int,
+) : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(
+        availableSize: Int,
+        spacing: Int,
+    ): List<Int> {
+        val cells =
+            if (availableSize.toDp().widthBreakpoint == AdaptiveWidthBreakpoint.COMPACT) {
+                GridCells.Fixed(columns)
+            } else {
+                GridCells.Adaptive((360f / columns).dp)
+            }
+        return with(cells) { calculateCrossAxisCellSizes(availableSize, spacing) }
     }
 }
