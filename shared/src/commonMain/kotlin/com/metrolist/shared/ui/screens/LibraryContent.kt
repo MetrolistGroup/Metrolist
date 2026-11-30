@@ -93,6 +93,7 @@ import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.generated.resources.try_again
+import com.metrolist.shared.generated.resources.you
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.EpisodeItem
@@ -987,7 +988,11 @@ private fun LibraryItem(
             is PlaylistItem -> {
                 listOfNotNull(
                     parseDisplayCount(item.songCount)?.let { pluralStringResource(Res.plurals.song_count, it, it) },
-                    item.author?.let { ArtistNameAliases.resolve(null, it) }?.takeIf(String::isNotBlank),
+                    if (item.isLocal) {
+                        stringResource(Res.string.you)
+                    } else {
+                        item.author?.let { ArtistNameAliases.resolve(null, it) }?.takeIf(String::isNotBlank)
+                    },
                 ).joinToString(" • ")
             }
 

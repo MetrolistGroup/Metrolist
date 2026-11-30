@@ -720,7 +720,6 @@ class LibraryViewModel(
                     isDownloaded = "playlist:${entity.browseId ?: entity.id}" in downloadedKeys,
                     title = entity.name,
                     thumbnail = entity.customThumbnailUrl ?: entity.thumbnailUrl,
-                    author = if (entity.isLocal || entity.browseId == null) "You" else null,
                     songCount =
                         if (entity.isLocal || entity.browseId == null) {
                             stats?.songCount?.toString()
