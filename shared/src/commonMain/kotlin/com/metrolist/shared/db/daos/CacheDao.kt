@@ -371,7 +371,4 @@ interface CacheDao {
 
     @Query("DELETE FROM format WHERE id = :id")
     suspend fun deleteFormat(id: String)
-
-    @Query("DELETE FROM cached_audio WHERE kind = :kind")
-    suspend fun clearCachedAudio(kind: String)
 }
