@@ -8,6 +8,8 @@ Shared definitions live in `shared/src/commonMain/kotlin/com/metrolist/shared/ui
 
 Android queue ordering uses `QueueMediaMenuModel.kt` and `QueueMenuSheetContent.kt`. iOS uses shared mobile song menus; desktop queue hosts supply occurrence-specific callbacks. The Swift host mounts `MobileApp`, whose item and player menus live in common code; it defines no separate media menus. TV queue controls also live in common code with their remote-control interaction model. Lyrics editors, artwork-card overflow entry points and account menus are separate from these models.
 
+Android and iOS use the shared lyrics menu. Android supplies web search, a new AI translation action and copy feedback, and keeps its adaptive TV sheet host. Menu rows share haptics, TV focus and popup anchoring.
+
 ## Capabilities
 
 Unavailable episodes remain visible for management and sharing. Disable playback, queue insertion and new downloads while keeping removal of existing downloads.
