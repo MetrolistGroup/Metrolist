@@ -263,22 +263,6 @@ suspend fun MusicDatabase.historySongStatistics(
     catalogArtistIds: Boolean = false,
 ): List<HistoryStatGroup> = withHistoryStatExclusions(sinceMs, untilMs) { statGroups(sinceMs, untilMs, catalogArtistIds, songsOnly = true) }
 
-private suspend fun MusicDatabase.statCredits(
-    groups: List<HistoryStatGroup>,
-    catalogArtistIds: Boolean,
-): Map<String, List<String>> =
-    if (catalogArtistIds) {
-        groups
-            .filterNot { it.hasSnapshot }
-            .map { it.songId }
-            .distinct()
-            .chunked(500)
-            .flatMap { dao().historyArtistCredits(it) }
-            .groupBy({ it.songId }, { it.name })
-    } else {
-        emptyMap()
-    }
-
 private fun HistoryStatGroup.names(credits: Map<String, List<String>>): List<String> =
     (artistNamesJson?.let { Json.decodeFromString<List<String>>(it) } ?: credits[songId]?.takeUnless { hasSnapshot } ?: listOf(artists))
         .map(String::trim)
