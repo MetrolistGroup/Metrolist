@@ -6,7 +6,6 @@ import com.metrolist.android.data.PlayHistoryRepository
 import com.metrolist.android.playback.AndroidPlayerPlatformServices
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.viewmodels.AboutArtistViewModel
-import com.metrolist.android.viewmodels.AccountViewModel
 import com.metrolist.android.viewmodels.AlbumViewModel
 import com.metrolist.android.viewmodels.ArtistViewModel
 import com.metrolist.android.viewmodels.BrowseViewModel
@@ -64,7 +63,6 @@ val viewModelsModule =
             )
         }
 
-        viewModelOf(::AccountViewModel)
         viewModel { HistoryViewModel(get<PlayHistoryRepository>(), get<CoroutineScope>()) }
         viewModelOf(::LibraryViewModel)
         viewModel {
