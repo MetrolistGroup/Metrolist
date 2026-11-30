@@ -272,6 +272,22 @@ class MusicService :
         @Volatile
         var isRunning: Boolean = false
             private set
+
+        internal fun playbackPersistenceRevision(): Long = playbackPersistenceWriter.currentRevision()
+
+        internal fun consumePersistedPlayWhenReady(
+            expectedWriterRevision: Long,
+            expectedStateRevision: String?,
+            shouldCommit: () -> Boolean,
+        ) {
+            playbackPersistenceWriter.consumePlayWhenReady(
+                expectedWriterRevision = expectedWriterRevision,
+                expectedStateRevision = expectedStateRevision,
+                readState = { Settings.shared.persistentPlaybackState },
+                readPosition = { Settings.shared.persistentPlaybackPosition },
+                shouldCommit = { !isRunning && !running.value && shouldCommit() },
+            )
+        }
     }
 
     private val binder = MusicBinder()
@@ -792,8 +808,12 @@ class MusicService :
     }
 
     private suspend fun stopPlaybackService(stillUnneeded: () -> Boolean = { true }) {
+        playingAtStop = queueCoordinator.buildPersistPlayerState()?.playWhenReady
         saveFinalPlaybackState()?.join()
-        if (!stillUnneeded()) return
+        if (!stillUnneeded()) {
+            playingAtStop = null
+            return
+        }
         isRunning = false
         running.value = false
         pauseAllPlayersAndStopSelf()
@@ -1319,6 +1339,7 @@ class MusicService :
         serviceScope.launch {
             player.isPlaying.collectLatest { isPlaying ->
                 if (isPlaying) {
+                    playingAtStop = null
                     Settings.shared.pendingContinuePlayback = false
                     pauseOnMute.cancelResume()
                     queueCoordinator.retryPendingRadioBootstrap()
@@ -2874,8 +2895,17 @@ class MusicService :
         }
     }
 
+    @Volatile
+    private var playingAtStop: Boolean? = null
+
     private fun buildPersistPlayerState(): PersistPlayerState? =
-        if (playbackPersistenceLifecycle.restoring) null else queueCoordinator.buildPersistPlayerState()
+        if (playbackPersistenceLifecycle.restoring) {
+            null
+        } else {
+            queueCoordinator.buildPersistPlayerState()?.let { state ->
+                playingAtStop?.let { state.copy(playWhenReady = it, playbackState = if (it) 3 else 1) } ?: state
+            }
+        }
 
     private fun savePlaybackState() {
         if (!playbackPersistenceLifecycle.restoring) queueCoordinator.saveShuffleMode()
@@ -2966,7 +2996,6 @@ class MusicService :
             }
             val restored = queueCoordinator.restorePersistedQueue(state, restoredQueue, expectedQueueSessionId, restoreModes)
             if (restored) {
-                Settings.shared.pendingContinuePlayback = Settings.shared.promptContinuePlayback
                 updateWidgetsSnapshot()
             }
         } catch (e: CancellationException) {

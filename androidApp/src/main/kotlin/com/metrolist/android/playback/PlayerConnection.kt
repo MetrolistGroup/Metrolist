@@ -42,6 +42,7 @@ import com.metrolist.shared.playback.isRecommendedQueueSource
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.MusicVideoQuality
+import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.normalizePlaybackTempo
@@ -191,6 +192,7 @@ class PlayerConnection(
     private val scope: CoroutineScope,
 ) : PlayerSession {
     internal fun playFromSearch(request: VoiceSearchRequest) {
+        Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { playFromSearch(request) }) return
         cancelPlaylistRequest()
         musicService?.playFromSearch(request)
@@ -393,6 +395,8 @@ class PlayerConnection(
     private var bindingRequested = false
     private var connectionJob: Job? = null
     private var previewJob: Job? = null
+    private var previewWriterRevision: Long? = null
+    private var previewStateRevision: String? = null
     private var observationScope: CoroutineScope? = null
 
     private fun deferUntilConnected(command: () -> Unit): Boolean {
@@ -493,9 +497,20 @@ class PlayerConnection(
                 }
             }
         }
+        Settings.shared.pendingContinuePlayback = false
+        refreshPersistedPreview()
+    }
+
+    fun refreshPersistedPreview() {
+        if (bindingRequested || musicService != null || MusicService.running.value) return
+        if (!Settings.shared.persistentQueue) {
+            Settings.shared.pendingContinuePlayback = false
+            return
+        }
+        if (previewJob?.isActive == true) return
+        val writerRevision = MusicService.playbackPersistenceRevision()
         previewJob =
             scope.launch {
-                if (bindingRequested || !Settings.shared.persistentQueue) return@launch
                 val restored =
                     withContext(Dispatchers.IO) {
                         runCatching {
@@ -505,8 +520,10 @@ class PlayerConnection(
                                 .restoredPlaybackState(Settings.shared.rememberShuffleAndRepeat, BlockedContent.snapshot()::isBlocked)
                         }.onFailure { Timber.w(it, "Could not restore playback preview") }.getOrNull()
                     } ?: return@launch
-                if (bindingRequested || musicService != null) return@launch
+                if (bindingRequested || musicService != null || MusicService.running.value) return@launch
                 val (state, snapshot) = restored
+                previewWriterRevision = writerRevision
+                previewStateRevision = state.revision
                 _queueSnapshot.value = snapshot
                 _queueSongs.value = snapshot.displayedItems
                 _currentMediaItemIndex.value = snapshot.currentIndex
@@ -517,10 +534,36 @@ class PlayerConnection(
                 _shuffleModeEnabled.value = snapshot.isShuffled
                 _repeatMode.value = if (Settings.shared.rememberShuffleAndRepeat) state.repeatMode else Player.REPEAT_MODE_OFF
                 _volume.value = state.volume
-                Settings.shared.pendingContinuePlayback = Settings.shared.promptContinuePlayback && song != null
+                val resumeMode = Settings.shared.resumeOnOpenMode
+                Settings.shared.pendingContinuePlayback =
+                    resumeMode != ResumeOnOpenMode.NOTHING && state.playWhenReady && song != null
+                if (resumeMode == ResumeOnOpenMode.NOTHING && state.playWhenReady) {
+                    consumePersistedPlayWhenReady(writerRevision, state.revision)
+                }
                 updateProgress()
                 _currentSong.value = song
             }
+    }
+
+    fun clearPendingContinuePlayback(consumePersistedState: Boolean = true) {
+        Settings.shared.pendingContinuePlayback = false
+        if (consumePersistedState && musicService == null && !bindingRequested && !MusicService.running.value) {
+            val writerRevision = previewWriterRevision ?: return
+            consumePersistedPlayWhenReady(writerRevision, previewStateRevision)
+        }
+    }
+
+    private fun consumePersistedPlayWhenReady(
+        expectedWriterRevision: Long,
+        expectedStateRevision: String?,
+    ) {
+        scope.launch(Dispatchers.IO) {
+            MusicService.consumePersistedPlayWhenReady(
+                expectedWriterRevision = expectedWriterRevision,
+                expectedStateRevision = expectedStateRevision,
+                shouldCommit = { musicService == null && !bindingRequested },
+            )
+        }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -718,6 +761,7 @@ class PlayerConnection(
         startPositionMs: Long = 0L,
         startVideo: Boolean = false,
     ) {
+        Settings.shared.pendingContinuePlayback = false
         if (song.isUnavailable) return
         cancelPlaylistRequest()
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) {
@@ -939,6 +983,7 @@ class PlayerConnection(
         songsOnly: Boolean = false,
         startVideo: Boolean = false,
     ) {
+        Settings.shared.pendingContinuePlayback = false
         if (songs.any { it.isUnavailable }) {
             val queue = MusicQueue().apply { setQueue(songs, startIndex) }
             if (queue.items.value.isNotEmpty()) {
@@ -1066,6 +1111,7 @@ class PlayerConnection(
     }
 
     override fun togglePlayPause() {
+        Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { togglePlayPause() }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val action =

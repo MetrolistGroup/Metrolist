@@ -182,6 +182,7 @@ import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.MiniPlayerType
+import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.displayName
@@ -560,7 +561,7 @@ fun MobileApp(
     }
 
     val shouldOfferContinuePlayback =
-        Settings.shared.promptContinuePlayback && Settings.shared.pendingContinuePlayback
+        Settings.shared.resumeOnOpenMode == ResumeOnOpenMode.ASK && Settings.shared.pendingContinuePlayback
     var continuePlaybackPromptHandled by rememberSaveable { mutableStateOf(false) }
     var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
 
