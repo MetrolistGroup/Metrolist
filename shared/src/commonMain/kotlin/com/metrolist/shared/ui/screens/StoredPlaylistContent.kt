@@ -23,7 +23,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -67,6 +69,7 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.moveLikedSong
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionFilterBar
+import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.DownloadPlaylistFilterBar
 import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupContent
@@ -79,9 +82,11 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.listState
 import com.metrolist.shared.ui.selection.rememberSelectionState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.concurrent.Volatile
@@ -211,8 +216,9 @@ fun StoredPlaylistContent(
             if (isCachedCollection) Settings.shared.cachedSongsOrder() else emptyList()
         }
     val artistAliases = if (collectionMetadata != null && collectionSort == CollectionSort.ARTIST) ArtistNameAliases.aliases else emptyMap()
-    val orderedSongs =
+    val preparedSongs =
         remember(
+            id,
             songs,
             likedSongRecency,
             downloadFilterState,
@@ -230,35 +236,47 @@ fun StoredPlaylistContent(
             reorderMode,
             onReorderSongs != null,
         ) {
-            when {
-                collectionMetadata != null -> {
-                    (downloadFilterState?.apply(songs) ?: songs).presentCollection(
-                        "",
-                        collectionSort,
-                        collectionDirection,
-                        customOrder = if (isCachedCollection) cachedCustomOrder else emptyList(),
-                        artistAliases = artistAliases,
-                    ) { song ->
-                        collectionMetadata[song.id]?.copy(playCount = playCounts[song.id] ?: 0)
+            mutableStateOf<List<SongItem>?>(null)
+        }
+    LaunchedEffect(preparedSongs) {
+        preparedSongs.value =
+            withContext(Dispatchers.Default) {
+                when {
+                    collectionMetadata != null -> {
+                        (downloadFilterState?.apply(songs) ?: songs).presentCollection(
+                            "",
+                            collectionSort,
+                            collectionDirection,
+                            customOrder = if (isCachedCollection) cachedCustomOrder else emptyList(),
+                            artistAliases = artistAliases,
+                        ) { song ->
+                            collectionMetadata[song.id]?.copy(playCount = playCounts[song.id] ?: 0)
+                        }
+                    }
+
+                    onReorderSongs != null && !reorderMode -> {
+                        songs
+                            .sortedForLikedPlaylist(
+                                playlistSort,
+                                playlistSortDirection,
+                                likedSongRecency,
+                                listeningTimes,
+                            )
+                    }
+
+                    else -> {
+                        songs
                     }
                 }
-
-                onReorderSongs != null && !reorderMode -> {
-                    songs
-                        .sortedForLikedPlaylist(
-                            playlistSort,
-                            playlistSortDirection,
-                            likedSongRecency,
-                            listeningTimes,
-                        )
-                }
-
-                else -> {
-                    songs
-                }
             }
+    }
+    val filteredSongs by key(id) {
+        produceState<List<SongItem>?>(null, preparedSongs.value, query) {
+            val ordered = preparedSongs.value ?: return@produceState
+            value = withContext(Dispatchers.Default) { ordered.filterForPlaylistSearch(query) }
         }
-    val displayedSongs = remember(orderedSongs, query) { orderedSongs.filterForPlaylistSearch(query) }
+    }
+    val displayedSongs = filteredSongs.orEmpty()
     val displayedIds = remember(displayedSongs) { displayedSongs.mapTo(mutableSetOf()) { it.id } }
     val selectedSongs =
         remember(displayedSongs, selection.active, selection.selectedIds) {
@@ -274,7 +292,7 @@ fun StoredPlaylistContent(
     val scope = rememberCoroutineScope()
     val currentPlayCountsReady =
         rememberUpdatedState(collectionMetadata == null || collectionSort != CollectionSort.MOST_PLAYED || playCountsLoaded)
-    val currentOrderedSongs = rememberUpdatedState(orderedSongs)
+    val currentOrderedSongs = rememberUpdatedState(preparedSongs.value)
     val currentQuery = rememberUpdatedState(query)
 
     fun playCollection(
@@ -299,8 +317,8 @@ fun StoredPlaylistContent(
                             ) ?: return@launch
                     } else {
                         snapshotFlow { currentPlayCountsReady.value to currentOrderedSongs.value }
-                            .first { (ready, _) -> ready }
-                            .second
+                            .first { (ready, prepared) -> ready && prepared != null }
+                            .second ?: return@launch
                     }
                 if (playback.explicitPlaybackGeneration != expectedGeneration) {
                     return@launch
@@ -507,7 +525,9 @@ fun StoredPlaylistContent(
             }
         },
         emptyContent = {
-            if (downloadFilterState?.playlist != null) {
+            if (filteredSongs == null) {
+                CollectionSongsLoadingPlaceholder()
+            } else if (downloadFilterState?.playlist != null) {
                 if (!downloadFilterState.loading && !downloadFilterState.failed) {
                     Text(stringResource(Res.string.search_no_results), modifier = Modifier.padding(16.dp))
                 }
