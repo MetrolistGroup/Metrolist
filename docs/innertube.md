@@ -77,7 +77,11 @@ Resolved streams retain the account identity from extraction start. Playback fet
 
 Queued listens remain stored until their replacement Start is acknowledged or atomically queued. The pending drain holds replay during that handoff. Pausing reporting discards the same account's held predecessors along with its replacement.
 
+With offline queuing disabled, unresolved discovery suppresses the reporting attempt after its bounded wait. A later playback sample can start another attempt; the timeout never selects the personal account.
+
 Account discovery accepts the initial visitor-data publication while rejecting account and credential changes. Queued pings survive a same-account delegation change that cancels their tracking request.
+
+Session restoration reads and publishes the stored page under discovery's installation lock. The library forces a refresh for an already installed page when its observer starts, as well as for later page changes.
 
 Isolated playlist edits and search-history clearing retain the selected account when delegation installs. Completed edits stay successful, without retrying their writes, and membership caches use the accepted session. Duplicate checks retry their membership read once after that installation. Playlist deletion uses the isolated edit path so a successful remote deletion can complete local cleanup.
 

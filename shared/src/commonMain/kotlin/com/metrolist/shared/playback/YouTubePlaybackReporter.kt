@@ -455,8 +455,16 @@ class YouTubePlaybackReporter internal constructor(
                 (isDelegatedSessionLookupPending() && Settings.shared.queueYouTubeHistoryWhenOffline) || canDeferAfterDelegation(active)
             if (!queueForLookup) {
                 // shortcut: polls the lookup state, bounded by DELEGATION_WAIT_MS; switch to a lookup completion signal if one is added.
-                withTimeoutOrNull(DELEGATION_WAIT_MS) {
-                    while (isDelegatedSessionLookupPending()) delay(DELEGATION_POLL_MS)
+                val discoverySettled =
+                    withTimeoutOrNull(DELEGATION_WAIT_MS) {
+                        while (isDelegatedSessionLookupPending()) delay(DELEGATION_POLL_MS)
+                        true
+                    }
+                // A timeout cannot establish that the selected account is personal.
+                if (discoverySettled != true) {
+                    lock.withLock { finishLocked(active, endPositionMs = null) }
+                    Logger.i(REPORTING_TAG, "suppressed phase=delegation_timeout generation=${active.reportingGeneration}")
+                    return
                 }
             }
             val initial = active.initialTracking?.takeIf { active.clientName == YouTubeClient.WEB_REMIX.clientName && isFresh(it) }

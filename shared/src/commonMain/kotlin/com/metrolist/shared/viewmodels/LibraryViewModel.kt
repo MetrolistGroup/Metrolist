@@ -312,13 +312,6 @@ class LibraryViewModel(
 
     init {
         scope.launch {
-            GlobalYouTube.innerTube.sessionFlow
-                .map { it.delegatedSessionId }
-                .distinctUntilChanged()
-                .drop(1)
-                .collect { refresh(force = true) }
-        }
-        scope.launch {
             localActive.collectLatest { active ->
                 if (active) observeLocal()
             }
@@ -334,7 +327,14 @@ class LibraryViewModel(
                 _uiState.update { it.copy(isLoading = true, items = emptyList()) }
             }
             if (cachedAccount.isBlank()) Settings.shared.lastLibraryRefreshAccount = accountKey
-            refresh(force = accountChanged)
+            var initialSession = true
+            GlobalYouTube.innerTube.sessionFlow
+                .map { it.delegatedSessionId }
+                .distinctUntilChanged()
+                .collect { pageId ->
+                    refresh(force = !initialSession || accountChanged || pageId != null)
+                    initialSession = false
+                }
         }
     }
 

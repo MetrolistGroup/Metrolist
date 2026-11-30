@@ -62,12 +62,22 @@ internal fun resetDelegatedSessionLookup() {
 
 private val delegatedSessionRetryInterval = 5.minutes
 
-internal fun storedDelegatedSessionId(dataSyncId: String?): String? =
+internal fun InnerTube.replaceSessionWithStoredDelegation(
+    cookie: String?,
+    visitorData: String?,
+    dataSyncId: String?,
+    authUser: String,
+    useLoginForBrowse: Boolean,
+) {
     delegatedSessionLock.withLock {
-        Settings.shared.delegatedSessionId.takeIf {
-            it.isNotBlank() && !dataSyncId.isNullOrBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId
-        }
+        // Keep the stored page read and publication atomic with discovery's installation.
+        val delegatedSessionId =
+            Settings.shared.delegatedSessionId.takeIf {
+                it.isNotBlank() && !dataSyncId.isNullOrBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId
+            }
+        replaceSession(cookie, visitorData, dataSyncId, authUser, useLoginForBrowse, delegatedSessionId)
     }
+}
 
 /**
  * Retries the brand page lookup when the signed-in account has none stored, which happens after an offline start,
@@ -433,13 +443,12 @@ class AuthManager {
         useLoginForBrowse: Boolean,
     ) {
         val innerTube = GlobalInnerTube.instance
-        innerTube.replaceSession(
+        innerTube.replaceSessionWithStoredDelegation(
             cookie = cookie,
             visitorData = visitorData.takeIf { it.isNotEmpty() },
             dataSyncId = dataSyncId.takeIf { it.isNotEmpty() },
             authUser = authUser,
             useLoginForBrowse = useLoginForBrowse,
-            delegatedSessionId = storedDelegatedSessionId(dataSyncId),
         )
     }
 
