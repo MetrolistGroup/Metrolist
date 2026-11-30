@@ -24,6 +24,7 @@ import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.storage.DownloadedPlaylists
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
@@ -52,6 +53,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -288,6 +290,11 @@ object DownloadManager {
                 .filter { entry ->
                     isValidSongId(entry.songId) && availableDownloadAudio(entry) != null
                 }.associate { it.songId to DownloadState.DOWNLOADED }
+        scope.launch {
+            SongLikeState.newLikes.collect { song ->
+                if (Settings.shared.autoDownloadOnLike) download(song)
+            }
+        }
         scope.launch {
             database?.let {
                 restoreDownloadedSongs(it, loaded.filter { entry -> isDownloaded(entry.songId) })
