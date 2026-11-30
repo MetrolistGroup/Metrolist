@@ -485,8 +485,14 @@ object DownloadManager {
             if (totalBytes <= 0L || totalBytes > MAX_AUDIO_BYTES) return@coroutineScope null
             if (downloadBaseDir.usableSpace <= totalBytes + 1024 * 1024L) return@coroutineScope null
 
-            val destination = fileInDownloadDir(baseName + mimeToExtension(headHeaders["Content-Type"], false))
-            val temp = fileInDownloadDir(destination.name + ".${System.nanoTime()}.tmp")
+            val temp =
+                Files
+                    .createTempFile(
+                        downloadBaseDir.toPath(),
+                        "$baseName.",
+                        mimeToExtension(headHeaders["Content-Type"], false),
+                    ).toFile()
+            var completed = false
 
             try {
                 RandomAccessFile(temp, "rw").use { it.setLength(totalBytes) }
@@ -537,10 +543,11 @@ object DownloadManager {
                 jobs.awaitAll()
                 onProgress?.invoke(totalBytes, totalBytes)
 
-                if (!promoteTempFile(temp, destination, MIN_AUDIO_BYTES)) return@coroutineScope null
-                destination.absolutePath
+                if (!temp.isFile || temp.length() < MIN_AUDIO_BYTES) return@coroutineScope null
+                completed = true
+                temp.absolutePath
             } finally {
-                temp.delete()
+                if (!completed) temp.delete()
             }
         }
 
@@ -584,15 +591,9 @@ object DownloadManager {
                         val limit = if (isImage) MAX_THUMBNAIL_BYTES else MAX_AUDIO_BYTES
                         val totalBytes = range?.total ?: response.headers["Content-Length"]?.toLongOrNull()?.takeIf { it > 0 }
                         totalBytes?.let { if (it > limit) return@execute null }
-                        val destination =
-                            fileInDownloadDir(
-                                baseName + mimeToExtension(response.headers["Content-Type"], isImage),
-                                isImage = isImage,
-                            )
-                        val pendingFile =
-                            fileInDownloadDir(destination.name + ".${System.nanoTime()}.tmp", isImage = isImage)
-                        temp = pendingFile
                         val targetBaseDir = if (isImage) getDefaultDownloadDir() else downloadBaseDir
+                        val pendingFile = Files.createTempFile(targetBaseDir.toPath(), "$baseName.", ".tmp").toFile()
+                        temp = pendingFile
                         if (targetBaseDir.usableSpace <= (totalBytes ?: MIN_AUDIO_BYTES) + 1024 * 1024) {
                             return@execute null
                         }
@@ -616,8 +617,15 @@ object DownloadManager {
                         }
                         val minimum = if (isImage) MIN_THUMBNAIL_BYTES else MIN_AUDIO_BYTES
                         if (written < minimum || (totalBytes != null && written != totalBytes)) return@execute null
-                        if (!promoteTempFile(pendingFile, destination, minimum)) return@execute null
-                        destination.absolutePath
+                        if (isImage) {
+                            val destination =
+                                fileInDownloadDir(baseName + mimeToExtension(response.headers["Content-Type"], true), isImage = true)
+                            if (!promoteTempFile(pendingFile, destination, minimum)) return@execute null
+                            destination.absolutePath
+                        } else {
+                            temp = null
+                            pendingFile.absolutePath
+                        }
                     }
             } catch (e: CancellationException) {
                 throw e
