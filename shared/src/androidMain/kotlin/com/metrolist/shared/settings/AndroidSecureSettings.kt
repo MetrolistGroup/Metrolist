@@ -67,6 +67,7 @@ internal class AndroidSecureSettings(
                 rollback.commit()
                 error("Could not persist encrypted settings")
             }
+            unsaved.keys.removeAll(previous.keys)
         }
         delegate.applyBatch(ordinary, removedKeys + special.map { it.key })
     }
