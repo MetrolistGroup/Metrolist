@@ -24,15 +24,10 @@ internal fun storedPlaylistMembership(
             launch {
                 val containsSongs =
                     try {
-                        val cached = songIds.all { database.dao().checkInPlaylist(playlist.id, it) > 0 }
                         val remoteId = remotePlaylistId(playlist, playlist.id)
                         when {
-                            cached -> {
-                                true
-                            }
-
                             remoteId == null -> {
-                                false
+                                songIds.all { database.dao().checkInPlaylist(playlist.id, it) > 0 }
                             }
 
                             else -> {
