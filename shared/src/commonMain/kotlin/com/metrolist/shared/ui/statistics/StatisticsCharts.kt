@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -188,7 +189,11 @@ internal fun ActivityHeatmap(
                         monthLabels.forEachIndexed { index, (weekIndex, date) ->
                             val span = (monthLabels.getOrNull(index + 1)?.first ?: weeks.size) - weekIndex
                             Box(
-                                Modifier.width(with(density) { (cellSizePx * span).toDp() }).height(monthHeaderHeight).padding(start = 4.dp),
+                                Modifier
+                                    .width(
+                                        with(density) { (cellSizePx * span).toDp() },
+                                    ).height(monthHeaderHeight)
+                                    .padding(start = 4.dp),
                                 contentAlignment = Alignment.CenterStart,
                             ) {
                                 Text(formatter.month(date), style = MaterialTheme.typography.labelMedium)
@@ -201,12 +206,20 @@ internal fun ActivityHeatmap(
                         }
                         for (weekIndex in visibleWeekRange) {
                             val week = weeks[weekIndex]
-                            Column {
-                                week.forEach { day ->
-                                    if (day == null) {
-                                        Spacer(Modifier.size(cellSize))
-                                    } else {
-                                        HeatmapCell(day, cellSize, day.date == selectedDate, buckets, formatter) { selectedDate = day.date }
+                            key(week.firstNotNullOfOrNull { it?.date } ?: weekIndex) {
+                                Column {
+                                    week.forEach { day ->
+                                        if (day == null) {
+                                            Spacer(Modifier.size(cellSize))
+                                        } else {
+                                            HeatmapCell(
+                                                day,
+                                                cellSize,
+                                                day.date == selectedDate,
+                                                buckets,
+                                                formatter,
+                                            ) { selectedDate = day.date }
+                                        }
                                     }
                                 }
                             }
