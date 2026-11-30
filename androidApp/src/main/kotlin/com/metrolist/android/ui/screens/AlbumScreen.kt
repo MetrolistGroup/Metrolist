@@ -130,12 +130,12 @@ fun AlbumScreen(
     val database: MusicDatabase = koinInject()
     val requireDownloadNotifications = rememberDownloadPermissionGate()
 
-    val albumPage by viewModel.albumPage
+    val albumPage by viewModel.shared.albumPage
     val albumInfo = albumPage?.album
     val preview = remember(albumId) { CollectionPreviews.album(albumId) }
-    val isLoading by viewModel.isLoading
-    val isLoadingMore by viewModel.isLoadingMore
-    val error by viewModel.errorMessage
+    val isLoading by viewModel.shared.isLoading
+    val isLoadingMore by viewModel.shared.isLoadingMore
+    val error by viewModel.shared.errorMessage
     val isFavorite by viewModel.isFavorite.collectAsState()
     val favoriteFailed by viewModel.favoriteFailed.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -197,7 +197,7 @@ fun AlbumScreen(
     fun withAllSongs(action: (List<SongItem>) -> Unit) {
         coroutineScope.launch {
             try {
-                action(viewModel.allSongs())
+                action(viewModel.shared.allSongs())
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -217,7 +217,7 @@ fun AlbumScreen(
                 .mapNotNull { indexByKey[it.key] }
                 .maxOrNull() ?: -1
         }.distinctUntilChanged()
-            .collect { if (error == null) viewModel.loadMore(it) }
+            .collect { if (error == null) viewModel.shared.loadMore(it) }
     }
     val isTopBarCollapsed by remember {
         derivedStateOf {
@@ -314,7 +314,7 @@ fun AlbumScreen(
                         Text(text = error?.takeIf(String::isNotBlank) ?: stringResource(Res.string.album_load_error))
                         Spacer(Modifier.height(8.dp))
                         TextButton(
-                            onClick = { viewModel.refresh() },
+                            onClick = { viewModel.shared.refresh() },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.retry)) }
                     }
@@ -346,7 +346,10 @@ fun AlbumScreen(
                                         if (isLoadingMore) {
                                             ContainedLoadingIndicator()
                                         } else if (error != null) {
-                                            TextButton(onClick = { viewModel.loadMore(Int.MAX_VALUE) }, shapes = ButtonDefaults.shapes()) {
+                                            TextButton(
+                                                onClick = { viewModel.shared.loadMore(Int.MAX_VALUE) },
+                                                shapes = ButtonDefaults.shapes(),
+                                            ) {
                                                 Text(stringResource(Res.string.retry))
                                             }
                                         }
@@ -440,7 +443,7 @@ fun AlbumScreen(
                 album = album,
                 isFavorite = isFavorite,
                 onFavorite = { viewModel.toggleFavorite(album, songs) },
-                loadSongs = viewModel::allSongs,
+                loadSongs = viewModel.shared::allSongs,
                 onDismiss = { showMenu = false },
                 onPlay = {
                     playQueue(songs, 0)

@@ -209,9 +209,9 @@ fun LibraryScreen(
     val libraryGridState = rememberLazyGridState()
     val activeLibraryGridState = rememberLibrarySearchScrollState(searchQuery, libraryGridState)
     val currentLibraryGridState by rememberUpdatedState(activeLibraryGridState)
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val contentMatchedSongs by viewModel.contentMatchedSongs.collectAsStateWithLifecycle()
-    val contentSearchHasMore by viewModel.contentSearchHasMore.collectAsStateWithLifecycle()
+    val uiState by viewModel.shared.uiState.collectAsStateWithLifecycle()
+    val contentMatchedSongs by viewModel.shared.contentMatchedSongs.collectAsStateWithLifecycle()
+    val contentSearchHasMore by viewModel.shared.contentSearchHasMore.collectAsStateWithLifecycle()
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
 
     var lastScrollToTopEvent by rememberSaveable { mutableLongStateOf(-1L) }
@@ -442,7 +442,7 @@ fun LibraryScreen(
             observedOffline = true
         } else if (observedOffline) {
             observedOffline = false
-            viewModel.refresh(force = true)
+            viewModel.shared.refresh(force = true)
         }
     }
 
@@ -483,14 +483,14 @@ fun LibraryScreen(
             }
         } else {
             LibraryContent(
-                presentation = viewModel.presentation,
+                presentation = viewModel.shared.presentation,
                 text = libraryContentText(),
                 items = uiState.items,
                 autoPlaylists = autoPlaylists,
                 hiddenItemKeys = hiddenItemKeys,
                 isLoading = uiState.isLoading,
                 error = uiState.error,
-                onRetry = { viewModel.refresh() },
+                onRetry = { viewModel.shared.refresh() },
                 isGridView = isGridView,
                 selectedFilter = selectedFilter,
                 manualOrder = manualOrder,
@@ -530,13 +530,13 @@ fun LibraryScreen(
                 isSearchOpen = isSearchOpen,
                 onSearchQueryChange = {
                     searchQuery = it
-                    viewModel.setSearchQuery(it)
+                    viewModel.shared.setSearchQuery(it)
                 },
                 onSearchToggle = { isSearchOpen = !isSearchOpen },
                 contentMatchedSongs = contentMatchedSongs,
                 contentSearchHasMore = contentSearchHasMore,
-                onLoadMoreContentMatches = viewModel::loadMoreContentMatches,
-                onSearchDescendingChange = viewModel::setSearchDescending,
+                onLoadMoreContentMatches = viewModel.shared::loadMoreContentMatches,
+                onSearchDescendingChange = viewModel.shared::setSearchDescending,
                 itemContainer = { hiddenItem, item, isGridView, onClick, itemContent ->
                     val content: @Composable () -> Unit = {
                         LibraryItemContainer(
@@ -784,7 +784,7 @@ fun LibraryScreen(
                 isRefreshing = userRefreshing,
                 onRefresh = {
                     userRefreshing = true
-                    if (networkAvailable && !isLoadingNow) viewModel.refresh()
+                    if (networkAvailable && !isLoadingNow) viewModel.shared.refresh()
                 },
                 state = refreshState,
                 indicator = {
