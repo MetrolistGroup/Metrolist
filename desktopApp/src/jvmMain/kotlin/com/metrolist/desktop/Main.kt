@@ -188,7 +188,6 @@ import com.metrolist.shared.generated.resources.desktop_platform_unsupported
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.learn_more
-import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.playback_error
 import com.metrolist.shared.generated.resources.technical_information
@@ -1074,7 +1073,7 @@ private fun runDesktopApp(args: Array<String>) {
             // composition reads them for the first time, Compose rejects states newer than its snapshot and crashes.
             SongLikeState.likedSongIds
             LyricsState.currentLyricsEntries
-            HomeState.setLikedSongsName(runBlocking { getString(Res.string.liked_songs) })
+            HomeState.uiState
             ListenTogetherState.initialize()
             if (OsUtil.isWindows) {
                 listOf("previous.ico", "play.ico", "pause.ico", "next.ico").forEach { IconResources.toTempFile(it) }
