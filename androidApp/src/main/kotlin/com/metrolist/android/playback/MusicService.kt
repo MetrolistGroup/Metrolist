@@ -3364,9 +3364,7 @@ class MusicService :
         if (podcastWrite == null) podcastWriterScope.cancel() else podcastWrite.invokeOnCompletion { podcastWriterScope.cancel() }
         val historyWrite = listeningHistory.flush()
         runBlocking {
-            awaitFinalPlaybackCheckpoint(checkpoint)
-            awaitFinalPlaybackCheckpoint(historyWrite)
-            awaitFinalPlaybackCheckpoint(podcastWrite)
+            awaitFinalPlaybackCheckpoints(checkpoint, historyWrite, podcastWrite)
         }
         isRunning = false
         running.value = false

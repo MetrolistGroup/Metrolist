@@ -8,6 +8,7 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
@@ -75,6 +76,6 @@ internal class PlaybackPersistenceLifecycle {
     fun canSave(persistentQueue: Boolean): Boolean = !restoring || !persistentQueue
 }
 
-internal suspend fun awaitFinalPlaybackCheckpoint(checkpoint: Job?) {
-    withTimeoutOrNull(3_000L) { checkpoint?.join() }
+internal suspend fun awaitFinalPlaybackCheckpoints(vararg checkpoints: Job?) {
+    withTimeoutOrNull(3_000L) { checkpoints.filterNotNull().joinAll() }
 }
