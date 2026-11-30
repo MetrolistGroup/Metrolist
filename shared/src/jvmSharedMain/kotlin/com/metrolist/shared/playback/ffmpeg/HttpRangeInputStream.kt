@@ -36,6 +36,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.time.Duration.Companion.milliseconds
 
+private val mediaLengthPattern = Regex("[?&]clen=([0-9]+)")
+private val contentRangePattern = Regex("bytes ([0-9]+)-([0-9]+)/([0-9]+|\\*)")
+
 private const val STARTUP_PROBE_CHUNK_SIZE = 65_536
 private const val DEFAULT_CHUNK_SIZE = 4_194_304
 private const val DEFAULT_STARTUP_REQUEST_TIMEOUT_MS = 15_000L
@@ -113,7 +116,7 @@ class HttpRangeInputStream(
         }
         if (this.mediaSize <= 0L) {
             val clen =
-                Regex("[?&]clen=([0-9]+)")
+                mediaLengthPattern
                     .find(url)
                     ?.groupValues
                     ?.get(1)
@@ -471,7 +474,7 @@ class HttpRangeInputStream(
                                         val range =
                                             response
                                                 .header("Content-Range")
-                                                ?.let { Regex("bytes ([0-9]+)-([0-9]+)/([0-9]+|\\*)").matchEntire(it.trim()) }
+                                                ?.let { contentRangePattern.matchEntire(it.trim()) }
                                                 ?.groupValues
                                                 ?: throw HttpRangeProtocolException("Direct media response has no valid Content-Range")
                                         val first = range[1].toLongOrNull()

@@ -72,6 +72,12 @@ import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
+private val hlsBandwidthPattern = Regex("""(?:#EXT-X-STREAM-INF:|,)BANDWIDTH=(\d+)""")
+private val hlsResolutionPattern = Regex("""RESOLUTION=(\d+)x(\d+)""")
+private val hlsCodecsPattern = Regex("""CODECS="([^"]+)"""")
+private val hlsOriginPattern = Regex("^(https?://[^/]+)(/.*)?$")
+private val hlsRepeatedSlashPattern = Regex("(?<!:)//+")
+
 class DefaultStreamResolver(
     private val extractor: StreamExtractor,
     private val innerTube: InnerTube,
@@ -1391,16 +1397,16 @@ internal fun parseHlsMasterPlaylist(
                     resolveHlsVariantUrl(masterUrl, trimmed) ?: trimmed
                 }
             val bandwidth =
-                Regex("""(?:#EXT-X-STREAM-INF:|,)BANDWIDTH=(\d+)""")
+                hlsBandwidthPattern
                     .find(currentInfo)
                     ?.groupValues
                     ?.get(1)
                     ?.toLongOrNull() ?: 0L
-            val resMatch = Regex("""RESOLUTION=(\d+)x(\d+)""").find(currentInfo)
+            val resMatch = hlsResolutionPattern.find(currentInfo)
             val width = resMatch?.groupValues?.get(1)?.toIntOrNull() ?: 0
             val height = resMatch?.groupValues?.get(2)?.toIntOrNull() ?: 0
             val codecs =
-                Regex("""CODECS="([^"]+)"""")
+                hlsCodecsPattern
                     .find(currentInfo)
                     ?.groupValues
                     ?.get(1)
@@ -1418,7 +1424,7 @@ private fun resolveHlsVariantUrl(
     variant: String,
 ): String? {
     if (variant.startsWith("https://") || variant.startsWith("http://")) return variant
-    val match = Regex("^(https?://[^/]+)(/.*)?$").find(masterUrl) ?: return null
+    val match = hlsOriginPattern.find(masterUrl) ?: return null
     val origin = match.groupValues[1]
     if (variant.startsWith("/")) return origin + variant
     val path =
@@ -1426,5 +1432,5 @@ private fun resolveHlsVariantUrl(
             .getOrNull(2)
             .orEmpty()
             .substringBeforeLast('/', "")
-    return "$origin/$path/$variant".replace(Regex("(?<!:)//+"), "/")
+    return "$origin/$path/$variant".replace(hlsRepeatedSlashPattern, "/")
 }

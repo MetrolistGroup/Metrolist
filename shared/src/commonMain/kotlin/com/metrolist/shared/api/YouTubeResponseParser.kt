@@ -21,6 +21,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
+private val thumbnailDimensionsPattern = Regex("=w\\d+-h\\d+.*$")
+private val emptyParenthesesPattern = Regex("\\s*\\(\\s*\\)")
+private val repeatedWhitespacePattern = Regex("\\s{2,}")
+
 internal object YouTubeResponseParser {
     internal fun JsonObject?.bestChannelThumbnailUrl(): String? {
         fun fromThumbnails(element: JsonElement?): String? {
@@ -85,7 +89,7 @@ internal object YouTubeResponseParser {
                 "musicThumbnailRenderer",
                 "backgroundImage",
             ).firstNotNullOfOrNull { key -> fromAvatarObject(root[key]) }
-        return (direct ?: findAvatar(root))?.replace(Regex("=w\\d+-h\\d+.*$"), "=s0")
+        return (direct ?: findAvatar(root))?.replace(thumbnailDimensionsPattern, "=s0")
     }
 
     internal fun JsonObject?.runText(): String? {
@@ -123,8 +127,8 @@ internal object YouTubeResponseParser {
                 }
             }
         return raw
-            .replace(Regex("\\s*\\(\\s*\\)"), "")
-            .replace(Regex("\\s{2,}"), " ")
+            .replace(emptyParenthesesPattern, "")
+            .replace(repeatedWhitespacePattern, " ")
             .trim()
             .takeIf { it.isNotBlank() }
     }
@@ -459,7 +463,7 @@ internal object YouTubeResponseParser {
             .asObject()
             ?.get("url")
             .primitiveText()
-            ?.replace(Regex("=w\\d+-h\\d+.*$"), "=s0")
+            ?.replace(thumbnailDimensionsPattern, "=s0")
 
     private fun String.isMetadataSeparator(): Boolean = isBlank() || this == "•" || this == "&" || this == ","
 
