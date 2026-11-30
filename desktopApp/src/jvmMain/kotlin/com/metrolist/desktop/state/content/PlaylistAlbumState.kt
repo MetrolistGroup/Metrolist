@@ -56,6 +56,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
@@ -416,7 +417,13 @@ object PlaylistAlbumState {
         val session = GlobalYouTube.innerTube.sessionSnapshot()
         AppState.scope.launch {
             val album = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.resolveSongAlbum(song) }
-            if (GlobalYouTube.innerTube.sessionSnapshot() != session || PlayerState.currentTrack?.id != song.id) return@launch
+            currentCoroutineContext().ensureActive()
+            val current = GlobalYouTube.innerTube.sessionSnapshot()
+            if ((current != session && !current.isDelegationInstallationOf(session)) ||
+                PlayerState.currentTrack?.id != song.id
+            ) {
+                return@launch
+            }
             val id = album?.id
             if (id == null) {
                 AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))

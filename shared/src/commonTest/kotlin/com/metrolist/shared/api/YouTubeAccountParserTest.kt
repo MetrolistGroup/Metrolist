@@ -1,9 +1,20 @@
 package com.metrolist.shared.api
 
+import com.metrolist.innertubex.InnerTube
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -36,30 +47,59 @@ class YouTubeAccountParserTest {
     }
 
     @Test
-    fun blankOptionalTokensDoNotMergeDifferentChannels() {
-        val response =
-            """
-            {"actions":[{"updateChannelSwitcherPageAction":{"page":{"channelSwitcherPageRenderer":{"contents":[
-              {"accountItemRenderer":{
-                "accountName":{"runs":[{"text":"Personal"}]},"isSelected":true,
-                "serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[
-                  {"pageIdToken":{"pageId":""}},{"datasyncIdToken":{"datasyncIdToken":"||personal"}}
-                ]}}
-              }},
-              {"accountItemRenderer":{
-                "accountName":{"runs":[{"text":"Brand"}]},
-                "serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[
-                  {"pageIdToken":{"pageId":""}},{"datasyncIdToken":{"datasyncIdToken":"brand||personal"}}
-                ]}}
-              }}
-            ]}}}}]}
-            """.trimIndent()
+    fun blankOptionalTokensDoNotMergeDifferentChannels() =
+        runTest {
+            val response =
+                """
+                {"actions":[{"updateChannelSwitcherPageAction":{"page":{"channelSwitcherPageRenderer":{"contents":[
+                  {"accountItemRenderer":{
+                    "accountName":{"runs":[{"text":"Personal"}]},"isSelected":true,
+                    "serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[
+                      {"pageIdToken":{"pageId":""}},{"datasyncIdToken":{"datasyncIdToken":"||personal"}}
+                    ]}}
+                  }},
+                  {"accountItemRenderer":{
+                    "accountName":{"runs":[{"text":"Brand"}]},
+                    "serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[
+                      {"pageIdToken":{"pageId":""}},{"datasyncIdToken":{"datasyncIdToken":"brand||personal"}}
+                    ]}}
+                  }}
+                ]}}}}]}
+                """.trimIndent()
 
-        val accounts = parseAccountsListResponse(response)
+            val accounts = parseAccountsListResponse(response)
 
-        assertEquals(listOf("Personal", "Brand"), accounts.map { it.name })
-        assertEquals(listOf("||personal", "brand||personal"), accounts.map { it.dataSyncId })
-    }
+            assertEquals(listOf("Personal", "Brand"), accounts.map { it.name })
+            assertEquals(listOf("||personal", "brand||personal"), accounts.map { it.dataSyncId })
+
+            for (switchAccount in listOf(false, true)) {
+                lateinit var tube: InnerTube
+                val client =
+                    HttpClient(
+                        MockEngine {
+                            tube.visitorData = "published-visitor"
+                            if (switchAccount) tube.dataSyncId = "other-account"
+                            respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                        },
+                    ) { install(ContentNegotiation) { json() } }
+                tube = InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=test", null, "personal", "0", true) }
+                try {
+                    val repository = YouTubeRepository(tube)
+                    if (switchAccount) {
+                        assertFailsWith<CancellationException> {
+                            repository.getAccountsList(publishExpiredSessionNotice = false)
+                        }
+                    } else {
+                        val listed = repository.getAccountsList(publishExpiredSessionNotice = false)
+                        assertEquals(listOf("Personal", "Brand"), listed.map { it.name })
+                        assertEquals(listOf("||personal", "brand||personal"), listed.map { it.dataSyncId })
+                    }
+                } finally {
+                    tube.close()
+                    client.close()
+                }
+            }
+        }
 
     @Test
     fun nullOrMalformedOptionalFieldsDoNotDiscardTheOtherChannels() {

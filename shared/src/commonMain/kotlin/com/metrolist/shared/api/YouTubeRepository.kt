@@ -429,12 +429,12 @@ class YouTubeRepository(
 
     suspend fun getAccountsList(publishExpiredSessionNotice: Boolean = true): List<AccountsListResponse.Account> {
         var status: Int? = null
+        val requestSession = innerTube.sessionSnapshot()
         return try {
-            val requestSession = innerTube.sessionSnapshot()
             // Use the www channel switcher, as the legacy app does; the Music host left testers with only the active account.
             val httpResponse = innerTube.accountsList(YouTubeClient.WEB)
             status = httpResponse.status.value
-            requireCurrentSession(requestSession)
+            requireCurrentAccountListSession(requestSession)
             YtLogger.w(TAG, "Accounts list status=$status")
             if (!httpResponse.status.isSuccess()) {
                 httpResponse.bodyAsChannel().cancel()
@@ -445,14 +445,30 @@ class YouTubeRepository(
             }
             val raw = httpResponse.bodyAsTextLimited(SMALL_RESPONSE_LIMIT)
             val accounts = withContext(responseDecodeDispatcher) { parseAccountsListResponse(raw) }
-            requireCurrentSession(requestSession)
+            requireCurrentAccountListSession(requestSession)
             YtLogger.w(TAG, "Accounts list status=$status parsed=${accounts.size}")
             accounts
         } catch (e: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            if (innerTube.sessionSnapshot().isVisitorPublicationOf(requestSession)) return getAccountsList(publishExpiredSessionNotice)
             throw e
         } catch (error: Exception) {
             YtLogger.e(TAG, "Accounts list failed status=$status type=${error::class.simpleName}")
             emptyList()
+        }
+    }
+
+    private fun InnerTube.SessionSnapshot.isVisitorPublicationOf(previous: InnerTube.SessionSnapshot): Boolean =
+        previous.visitorData == null && visitorData != null && generation == previous.generation + 1 &&
+            previous.copy(visitorData = visitorData, generation = generation) == this
+
+    private suspend fun requireCurrentAccountListSession(requestSession: InnerTube.SessionSnapshot) {
+        currentCoroutineContext().ensureActive()
+        val current = innerTube.sessionSnapshot()
+        if (current != requestSession &&
+            !current.isVisitorPublicationOf(requestSession)
+        ) {
+            throw CancellationException("YouTube session changed")
         }
     }
 
@@ -2538,7 +2554,8 @@ class YouTubeRepository(
         return try {
             edit()
         } finally {
-            playlistMembership.invalidate(session, playlistId)
+            val current = innerTube.sessionSnapshot()
+            if (current == session || current.isDelegationInstallationOf(session)) playlistMembership.invalidate(current, playlistId)
         }
     }
 

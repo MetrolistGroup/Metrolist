@@ -6,13 +6,16 @@ import com.metrolist.innertubex.bodyAsTextLimited
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.innertubex.models.response.CreatePlaylistResponse
+import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.model.isEditablePlaylistId
 import com.metrolist.shared.utils.Logger
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.decodeFromString
@@ -39,6 +42,13 @@ internal class YouTubePlaylistEdits(
 
     private val playlistEditMutex = Mutex()
     private var lastPlaylistEditAtMs = 0L
+
+    private suspend fun currentEditSession(previous: InnerTube.SessionSnapshot): InnerTube.SessionSnapshot {
+        currentCoroutineContext().ensureActive()
+        val current = innerTube.sessionSnapshot()
+        if (current != previous && !current.isDelegationInstallationOf(previous)) throw CancellationException("InnerTube session changed")
+        return current
+    }
 
     internal suspend fun runQueuedPlaylistEdit(block: suspend () -> Unit) {
         playlistEditMutex.withLock {
@@ -81,11 +91,13 @@ internal class YouTubePlaylistEdits(
             val id = playlistId.removePrefix("VL")
             if (requireEditableId) require(id.isEditablePlaylistId())
             runQueuedPlaylistEdit {
-                if (innerTube.sessionSnapshot() != session) throw CancellationException("InnerTube session changed")
+                currentEditSession(session)
                 try {
                     block(requestTube, id, session)
+                } catch (error: CancellationException) {
+                    throw error
                 } catch (error: Exception) {
-                    if (innerTube.sessionSnapshot() != session) throw CancellationException("InnerTube session changed")
+                    currentEditSession(session)
                     if (reconcileNotFound && id.isEditablePlaylistId() &&
                         (error is PlaylistNotFoundException || (error is InnerTubeHttpException && error.status.value == 404))
                     ) {
@@ -94,7 +106,7 @@ internal class YouTubePlaylistEdits(
                     }
                     throw error
                 }
-                if (innerTube.sessionSnapshot() != session) throw CancellationException("InnerTube session changed")
+                currentEditSession(session)
             }
         } finally {
             requestTube.close()
@@ -435,17 +447,16 @@ internal class YouTubePlaylistEdits(
         try {
             runSessionPlaylistEdit(playlistId) { requestTube, id, requestSession ->
                 require(innerTube.hasSapCookieAuth(requestSession))
-                if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("InnerTube session changed")
+                currentEditSession(requestSession)
                 val alreadyPresent = !allowDuplicate && playlistContainsSong(playlistId, videoId)
-                if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("InnerTube session changed")
+                currentEditSession(requestSession)
                 if (alreadyPresent) throw PlaylistSongAlreadyPresentException()
                 val response = requestTube.addToPlaylist(YouTubeClient.WEB_REMIX, id, videoId)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
                 check(response.status.isSuccess()) { "Add song failed with HTTP ${response.status.value}" }
                 val status = response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)["status"]?.jsonPrimitive?.contentOrNull
                 check(status == "STATUS_SUCCEEDED") { "Add song failed with status ${status ?: "missing"}" }
-                if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("InnerTube session changed")
-                onSongAdded(requestSession, id, videoId)
+                onSongAdded(currentEditSession(requestSession), id, videoId)
             }
             Result.success(Unit)
         } catch (e: CancellationException) {
