@@ -26,6 +26,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.Parameters
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import io.ktor.http.parseUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -129,10 +130,16 @@ class LyricsTranslationClient(
     private fun isOpenCodeGoRequest(
         provider: String,
         url: String,
-    ): Boolean =
-        provider.equals("OpenCodeGo", ignoreCase = true) ||
-            url.contains("opencode.ai/zen/go", ignoreCase = true) ||
-            url.contains("opencode.ai/inference/go", ignoreCase = true)
+    ): Boolean {
+        if (provider.equals("OpenCodeGo", ignoreCase = true)) return true
+        val parsed = parseUrl(url) ?: return false
+        if (!parsed.host.equals("opencode.ai", ignoreCase = true)) return false
+        val path = parsed.encodedPath.lowercase()
+        return path == "/zen/go" ||
+            path.startsWith("/zen/go/") ||
+            path == "/inference/go" ||
+            path.startsWith("/inference/go/")
+    }
 
     private fun HttpRequestBuilder.applyOpenCodeGoHeaders(
         provider: String,
