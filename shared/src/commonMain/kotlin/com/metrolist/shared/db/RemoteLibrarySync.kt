@@ -163,6 +163,16 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
             dao.upsertSongEntities(songs.values.toList())
             dao.upsertArtistEntities(artists.values.toList())
             dao.upsertAlbumEntities(albums.values.toList())
+            items
+                .filterIsInstance<SongItem>()
+                .filter { song ->
+                    val credits = song.canonicalArtists ?: song.artists
+                    credits.isNotEmpty() && credits.all { !it.id.isNullOrBlank() }
+                }.map { it.id }
+                .distinct()
+                .chunked(999)
+                .forEach { dao.clearSongArtists(it) }
+            albumItems.filter { it.artists.isNotEmpty() }.forEach { dao.clearAlbumArtists(it.id) }
             dao.upsertSongArtists(songArtists)
             dao.upsertAlbumArtists(albumArtists)
         }
