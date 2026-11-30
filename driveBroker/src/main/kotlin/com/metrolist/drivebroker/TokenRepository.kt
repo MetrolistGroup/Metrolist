@@ -202,11 +202,7 @@ class TokenRepository(
         }
     }
 
-    /**
-     * The subject lock is held until Google has answered and the session is deleted, so a sign-in
-     * cannot commit a token that the revocation is about to invalidate. The revocation marker and
-     * session cleanup use this connection so persistence does not wait on rows locked by this transaction.
-     */
+    /** A committed pending marker protects exchanges while Google revocation runs without a DB lock. */
     suspend fun revokeSession(
         sessionToken: String,
         revoke: suspend (DriveAccount?) -> Unit,
@@ -215,59 +211,85 @@ class TokenRepository(
         val initialSession =
             dataSource.connection.use { connection -> findSession(connection, tokenHash, includeExpired = true) } ?: return false
         deleteExpiredSessions(initialSession.first, initialSession.second)
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                val session =
-                    findSession(connection, tokenHash) ?: run {
+
+        data class RevocationPlan(
+            val subject: String,
+            val clientId: String,
+            val account: DriveAccount?,
+        )
+        val plan =
+            dataSource.connection.use { connection ->
+                connection.autoCommit = false
+                try {
+                    val session =
+                        findSession(connection, tokenHash) ?: run {
+                            connection.rollback()
+                            return false
+                        }
+                    val subject = session.first
+                    val clientId = session.second
+                    lockSubject(connection, subject)
+                    if (findSession(connection, tokenHash) == null) {
                         connection.rollback()
                         return false
                     }
-                val subject = session.first
-                val clientId = session.second
-                lockSubject(connection, subject)
-                if (findSession(connection, tokenHash) == null) {
-                    connection.rollback()
-                    return false
-                }
-                lockAccount(connection, subject, clientId)
-                val alreadyRevoked = isSessionRemoteRevoked(connection, tokenHash)
-                if (!alreadyRevoked) beginRevocation(connection, subject)
-                val refreshToken = readRefreshToken(connection, subject, clientId)
-                // Google revocation invalidates every client in the project, not just this account's OAuth client.
-                val accountToRevoke =
-                    if (alreadyRevoked || refreshToken == null || hasSession(connection, subject, excludedTokenHash = tokenHash)) {
-                        null
-                    } else {
-                        DriveAccount(subject, clientId, null, refreshToken)
-                    }
-                try {
-                    revoke(accountToRevoke)
-                } catch (error: Exception) {
-                    if (!alreadyRevoked) {
-                        if (error is GoogleRevocationAmbiguousException || error is CancellationException) {
-                            // A lost response cannot prove the grant survived. Keep a finished marker so a
-                            // sign-in with earlier credentials is rejected, but leave sessions unmarked:
-                            // a retry must still call Google and reconcile the final state.
-                            runCatching {
-                                finishRevocation(connection, subject)
-                                connection.commit()
-                            }.exceptionOrNull()?.let(error::addSuppressed)
+                    lockAccount(connection, subject, clientId)
+                    val alreadyRevoked = isSessionRemoteRevoked(connection, tokenHash)
+                    val refreshToken = readRefreshToken(connection, subject, clientId)
+                    // Google revocation invalidates every client in the project, not just this account's OAuth client.
+                    val accountToRevoke =
+                        if (alreadyRevoked || refreshToken == null || hasSession(connection, subject, excludedTokenHash = tokenHash)) {
+                            null
+                        } else {
+                            DriveAccount(subject, clientId, null, refreshToken)
                         }
+                    if (accountToRevoke != null) beginRevocation(connection, subject)
+                    if (accountToRevoke == null) {
+                        connection.prepareStatement("DELETE FROM google_drive_sessions WHERE token_hash = ?").use { statement ->
+                            statement.setBytes(1, tokenHash)
+                            statement.executeUpdate()
+                        }
+                        if (!hasSession(connection, subject, clientId)) deleteAccount(connection, subject, clientId)
                     }
+                    connection.commit()
+                    RevocationPlan(subject, clientId, accountToRevoke)
+                } catch (error: Exception) {
+                    connection.rollback()
                     throw error
                 }
-                if (!alreadyRevoked) {
-                    finishRevocation(connection, subject)
-                    if (accountToRevoke != null) markRemoteRevocation(connection, subject)
+            }
+        if (plan.account == null) return true
+
+        try {
+            revoke(plan.account)
+        } catch (error: Exception) {
+            if (error !is GoogleRevocationAmbiguousException && error !is CancellationException) {
+                runCatching { clearPendingRevocation(plan.subject) }.exceptionOrNull()?.let(error::addSuppressed)
+            }
+            throw error
+        }
+
+        dataSource.connection.use { connection ->
+            connection.autoCommit = false
+            try {
+                lockSubject(connection, plan.subject)
+                markRemoteRevocation(connection, plan.subject)
+                finishRevocation(connection, plan.subject)
+                connection.commit()
+            } catch (error: Exception) {
+                connection.rollback()
+                throw error
+            }
+        }
+        dataSource.connection.use { connection ->
+            connection.autoCommit = false
+            try {
+                lockSubject(connection, plan.subject)
+                connection.prepareStatement("DELETE FROM google_drive_sessions WHERE token_hash = ?").use { statement ->
+                    statement.setBytes(1, tokenHash)
+                    statement.executeUpdate()
                 }
-                connection
-                    .prepareStatement("DELETE FROM google_drive_sessions WHERE token_hash = ?")
-                    .use { statement ->
-                        statement.setBytes(1, tokenHash)
-                        statement.executeUpdate()
-                    }
-                if (!hasSession(connection, subject, clientId)) deleteAccount(connection, subject, clientId)
+                if (!hasSession(connection, plan.subject, plan.clientId)) deleteAccount(connection, plan.subject, plan.clientId)
                 connection.commit()
                 return true
             } catch (error: Exception) {
@@ -449,6 +471,25 @@ class TokenRepository(
                 statement.setString(1, subject)
                 statement.executeUpdate()
             }
+    }
+
+    private fun clearPendingRevocation(subject: String) {
+        dataSource.connection.use { connection ->
+            connection.autoCommit = false
+            try {
+                lockSubject(connection, subject)
+                connection
+                    .prepareStatement("DELETE FROM google_drive_revocations WHERE google_subject = ? AND finished_at IS NULL")
+                    .use { statement ->
+                        statement.setString(1, subject)
+                        statement.executeUpdate()
+                    }
+                connection.commit()
+            } catch (error: Exception) {
+                connection.rollback()
+                throw error
+            }
+        }
     }
 
     private fun markRemoteRevocation(
