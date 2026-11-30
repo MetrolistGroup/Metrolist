@@ -708,7 +708,7 @@ class ListenTogetherManagerLifecycleTest {
                         runCurrent()
                         assertEquals(
                             expected,
-                            page!!
+                            page
                                 .groups
                                 .flatMap { it.items }
                                 .single { it.id == id }

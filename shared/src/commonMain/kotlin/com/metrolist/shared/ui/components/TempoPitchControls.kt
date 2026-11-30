@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -44,7 +46,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
@@ -102,7 +103,7 @@ fun TempoPitchControls(
     }
     val presets = Settings.shared.tempoPitchPresets
     var savingPreset by rememberSaveable { mutableStateOf(false) }
-    var presetName by rememberSaveable { mutableStateOf("") }
+    val presetName = rememberTextFieldState()
     var deletingPresetId by rememberSaveable { mutableStateOf<String?>(null) }
     PopupVisibility(visible = savingPreset) {
         AlertDialog(
@@ -110,17 +111,16 @@ fun TempoPitchControls(
             title = { Text(stringResource(Res.string.tempo_pitch_save_preset)) },
             text = {
                 OutlinedTextField(
-                    value = presetName,
-                    onValueChange = { presetName = it },
+                    state = presetName,
                     label = { Text(stringResource(Res.string.tempo_pitch_preset_name)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
             },
             confirmButton = {
                 TextButton(
-                    enabled = presetName.isNotBlank(),
+                    enabled = presetName.text.isNotBlank(),
                     onClick = {
-                        Settings.shared.saveTempoPitchPreset(presetName, speed, pitch)
+                        Settings.shared.saveTempoPitchPreset(presetName.text.toString(), speed, pitch)
                         savingPreset = false
                     },
                     shapes = ButtonDefaults.shapes(),
@@ -174,7 +174,7 @@ fun TempoPitchControls(
             )
         }
         TextButton(modifier = Modifier.navigationPopupSource(), onClick = {
-            presetName = ""
+            presetName.setTextAndPlaceCursorAtEnd("")
             savingPreset = true
         }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.tempo_pitch_save_preset)) }
         if (presets.isNotEmpty()) {
@@ -276,11 +276,9 @@ private fun TempoPitchSlider(
         }
     }
     if (editing && enabled) {
-        var input by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-            val text = formatPlaybackSpeed(value)
-            mutableStateOf(TextFieldValue(text, TextRange(0, text.length)))
-        }
-        val parsed = parseTempoPitchInput(input.text, range)
+        val initialText = remember { formatPlaybackSpeed(value) }
+        val input = rememberTextFieldState(initialText, TextRange(0, initialText.length))
+        val parsed = parseTempoPitchInput(input.text.toString(), range)
         val focusRequester = remember { FocusRequester() }
         val confirm = {
             if (parsed != null) {
@@ -293,10 +291,9 @@ private fun TempoPitchSlider(
             title = { Text(label) },
             text = {
                 OutlinedTextField(
-                    value = input,
-                    onValueChange = { input = it },
+                    state = input,
                     label = { Text(label) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     isError = parsed == null,
                     supportingText = {
                         if (parsed == null) {
@@ -315,7 +312,7 @@ private fun TempoPitchSlider(
                             keyboardType = if (range.start < 0) KeyboardType.Text else KeyboardType.Decimal,
                             imeAction = ImeAction.Done,
                         ),
-                    keyboardActions = KeyboardActions(onDone = { confirm() }),
+                    onKeyboardAction = { confirm() },
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 )
                 LaunchedEffect(Unit) { focusRequester.requestFocus() }

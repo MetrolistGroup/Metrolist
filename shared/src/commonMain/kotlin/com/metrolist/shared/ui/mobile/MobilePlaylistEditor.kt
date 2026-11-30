@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -59,8 +62,8 @@ internal class MobilePlaylistEditor(
         private set
     var deleting by mutableStateOf(false)
         private set
-    var name by mutableStateOf("")
-    var description by mutableStateOf("")
+    val name = TextFieldState()
+    val description = TextFieldState()
     var busy by mutableStateOf(false)
         private set
     var failed by mutableStateOf(false)
@@ -110,8 +113,8 @@ internal class MobilePlaylistEditor(
         if (busy || (!playlist.isLocal && (!playlist.isEditable || !canEditRemote()))) return
         this.playlist = playlist
         this.deleting = deleting
-        name = playlist.title
-        description = playlist.description.orEmpty()
+        name.setTextAndPlaceCursorAtEnd(playlist.title)
+        description.setTextAndPlaceCursorAtEnd(playlist.description.orEmpty())
         failed = false
         coverFailed = false
         coverBytes = null
@@ -132,8 +135,8 @@ internal class MobilePlaylistEditor(
             failed = true
             return
         }
-        val requestedName = name.trim()
-        val requestedDescription = description.trim()
+        val requestedName = name.text.toString().trim()
+        val requestedDescription = description.text.toString().trim()
         if (busy || (!deleting && requestedName.isEmpty())) return
         val deleteRequested = deleting
         busy = true
@@ -220,16 +223,14 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
                         }
                     }
                     OutlinedTextField(
-                        value = editor.name,
-                        onValueChange = { editor.name = it },
+                        state = editor.name,
                         label = { Text(stringResource(Res.string.playlist_name)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         enabled = !editor.busy,
                     )
                     if (!playlist.isLocal) {
                         OutlinedTextField(
-                            value = editor.description,
-                            onValueChange = { editor.description = it },
+                            state = editor.description,
                             label = { Text(stringResource(Res.string.description)) },
                             enabled = !editor.busy,
                         )
@@ -245,7 +246,7 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
         },
         confirmButton = {
             TextButton(
-                enabled = !editor.busy && (editor.deleting || editor.name.isNotBlank()),
+                enabled = !editor.busy && (editor.deleting || editor.name.text.isNotBlank()),
                 onClick = editor::confirm,
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(if (editor.deleting) Res.string.delete else Res.string.save)) }

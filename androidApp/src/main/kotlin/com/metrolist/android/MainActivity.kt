@@ -1,5 +1,6 @@
 package com.metrolist.android
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -132,6 +133,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var startupPresentation: StartupPresentation
     private var startupTraceOpen = false
 
+    // Startup tracing must work before the debug Timber tree is installed.
+    @SuppressLint("LogNotTimber")
     override fun onCreate(savedInstanceState: Bundle?) {
         val app = application as App
         val recovery = app.recovery

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -211,10 +212,9 @@ internal fun MobilePlaylistActions(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
-                        value = workflow.name,
-                        onValueChange = { workflow.name = it },
+                        state = workflow.name,
                         label = { Text(stringResource(Res.string.playlist_name)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         enabled = !workflow.busy,
                     )
                     if (workflow.remoteCreationAvailable) {
@@ -251,7 +251,7 @@ internal fun MobilePlaylistActions(
             },
             confirmButton = {
                 TextButton(
-                    enabled = workflow.name.isNotBlank() && !workflow.busy,
+                    enabled = workflow.name.text.isNotBlank() && !workflow.busy,
                     onClick = {
                         workflow.createPlaylist()
                     },

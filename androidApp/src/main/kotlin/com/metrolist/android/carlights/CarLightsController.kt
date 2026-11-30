@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattConnectionSettings
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
@@ -373,7 +374,21 @@ class CarLightsController(
         _connectedName.value = name.ifEmpty { device.address }
         _link.value = CarLightsLink.CONNECTING
         main.postDelayed(connectTimeout, CONNECT_TIMEOUT_MS)
-        gatt = device.connectGatt(appContext, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+        gatt =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+                val settings =
+                    BluetoothGattConnectionSettings
+                        .Builder()
+                        .setAutoConnectEnabled(false)
+                        .setTransport(BluetoothDevice.TRANSPORT_LE)
+                        .setAutomaticMtuEnabled(false)
+                        .build()
+                // Callbacks already post to main, so preserve the legacy inline dispatch.
+                device.connectGatt(settings, Runnable::run, gattCallback)
+            } else {
+                @Suppress("DEPRECATION")
+                device.connectGatt(appContext, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+            }
     }
 
     // Connection failed or dropped. Retries later if auto-connect is on.

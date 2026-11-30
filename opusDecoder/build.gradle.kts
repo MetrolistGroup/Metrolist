@@ -16,7 +16,7 @@ val opusAbis = listOf("arm64-v8a", "armeabi-v7a")
 android {
     namespace = "com.metrolist.opus"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {

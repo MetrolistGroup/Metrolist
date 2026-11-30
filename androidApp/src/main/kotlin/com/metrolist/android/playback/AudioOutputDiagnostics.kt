@@ -1,5 +1,6 @@
 package com.metrolist.android.playback
 
+import android.annotation.SuppressLint
 import android.media.AudioDeviceInfo
 import android.media.AudioTimestamp
 import android.os.Build
@@ -218,6 +219,8 @@ internal class DiagnosticAudioOutput(
 
 internal fun AudioDeviceInfo?.diagnosticId(): String = this?.let { "id=${it.id},type=${it.type}" } ?: "none"
 
+// Device type IDs are inlined constants; older Android versions never return newer IDs.
+@SuppressLint("InlinedApi")
 internal fun AudioDeviceInfo?.outputSignal(stalled: Boolean = false): AudioOutputSignal =
     AudioOutputSignal(
         routeId = this?.id,

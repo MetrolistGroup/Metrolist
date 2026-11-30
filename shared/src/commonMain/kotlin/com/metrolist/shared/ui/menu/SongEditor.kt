@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.menu
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,8 +19,8 @@ internal class SongEditor(
 ) {
     private val initialTitle = title.trim()
     private val initialArtist = artist.trim()
-    var title by mutableStateOf(title)
-    var artist by mutableStateOf(artist)
+    val title = TextFieldState(title)
+    val artist = TextFieldState(artist)
     var busy by mutableStateOf(false)
         private set
     var failed by mutableStateOf(false)
@@ -30,8 +31,8 @@ internal class SongEditor(
     }
 
     fun confirm() {
-        val requestedTitle = title.trim()
-        val requestedArtist = artist.trim()
+        val requestedTitle = title.text.toString().trim()
+        val requestedArtist = artist.text.toString().trim()
         if (busy || requestedTitle.isEmpty() || requestedArtist.isEmpty()) return
         val changedTitle = requestedTitle.takeUnless { it == initialTitle }
         val changedArtist = requestedArtist.takeUnless { it == initialArtist }

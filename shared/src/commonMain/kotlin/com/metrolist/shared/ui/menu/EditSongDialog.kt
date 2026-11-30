@@ -5,6 +5,7 @@ package com.metrolist.shared.ui.menu
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -62,18 +63,16 @@ fun EditSongDialog(
         text = {
             Column {
                 OutlinedTextField(
-                    value = editor.title,
-                    onValueChange = { editor.title = it },
+                    state = editor.title,
                     label = { Text(stringResource(Res.string.title)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !editor.busy,
                 )
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
-                    value = editor.artist,
-                    onValueChange = { editor.artist = it },
+                    state = editor.artist,
                     label = { Text(stringResource(Res.string.artist)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !editor.busy,
                 )
                 if (editor.failed) {
@@ -88,7 +87,7 @@ fun EditSongDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !editor.busy && editor.title.isNotBlank() && editor.artist.isNotBlank(),
+                enabled = !editor.busy && editor.title.text.isNotBlank() && editor.artist.text.isNotBlank(),
                 onClick = editor::confirm,
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(Res.string.save)) }

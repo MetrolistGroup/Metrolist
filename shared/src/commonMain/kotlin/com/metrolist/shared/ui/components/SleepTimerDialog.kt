@@ -42,8 +42,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndSelectAll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
@@ -62,14 +66,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -94,7 +96,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -146,13 +147,13 @@ fun SleepTimerDialog(
     allowEndOfSong: Boolean = true,
 ) {
     val defaults = remember { Settings.shared.sleepTimerDefaults }
-    var hours by rememberSaveable { mutableStateOf((defaults.durationMinutes / 60).toString().padStart(2, '0')) }
-    var minutes by rememberSaveable { mutableStateOf((defaults.durationMinutes % 60).toString().padStart(2, '0')) }
+    val hours = rememberTextFieldState((defaults.durationMinutes / 60).toString().padStart(2, '0'))
+    val minutes = rememberTextFieldState((defaults.durationMinutes % 60).toString().padStart(2, '0'))
     var finishCurrentSong by rememberSaveable { mutableStateOf(defaults.finishCurrentSong) }
     var fadeOut by rememberSaveable { mutableStateOf(defaults.fadeOut) }
     var expanded by rememberSaveable { mutableStateOf(true) }
     var resetSignal by remember { mutableIntStateOf(0) }
-    val durationMs = sleepTimerDurationMs(hours, minutes)
+    val durationMs = sleepTimerDurationMs(hours.text.toString(), minutes.text.toString())
 
     SleepTimerDialogWindow(onDismiss) {
         Surface(
@@ -192,7 +193,6 @@ fun SleepTimerDialog(
                         ) {
                             DurationField(
                                 hours,
-                                { hours = it },
                                 stringResource(Res.string.sleep_timer_hour),
                                 23,
                                 Modifier.weight(1f),
@@ -205,7 +205,6 @@ fun SleepTimerDialog(
                             )
                             DurationField(
                                 minutes,
-                                { minutes = it },
                                 stringResource(Res.string.sleep_timer_minute),
                                 59,
                                 Modifier.weight(1f),
@@ -312,8 +311,10 @@ fun SleepTimerDialog(
                             onClick = {
                                 resetSignal++
                                 val saved = Settings.shared.sleepTimerDefaults
-                                hours = (saved.durationMinutes / 60).toString().padStart(2, '0')
-                                minutes = (saved.durationMinutes % 60).toString().padStart(2, '0')
+                                val savedHours = (saved.durationMinutes / 60).toString().padStart(2, '0')
+                                val savedMinutes = (saved.durationMinutes % 60).toString().padStart(2, '0')
+                                if (hours.text.toString() != savedHours) hours.setTextAndSelectAll(savedHours)
+                                if (minutes.text.toString() != savedMinutes) minutes.setTextAndSelectAll(savedMinutes)
                                 finishCurrentSong = saved.finishCurrentSong
                                 fadeOut = saved.fadeOut
                             },
@@ -392,8 +393,7 @@ private fun SleepTimerDialogWindow(
 
 @Composable
 private fun DurationField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    input: TextFieldState,
     label: String,
     maximum: Int,
     modifier: Modifier,
@@ -404,10 +404,8 @@ private fun DurationField(
     val hapticFeedback = LocalHapticFeedback.current
     val coroutineScope = rememberCoroutineScope()
     val currentResetSignal = resetSignal()
-    var latestValue by remember { mutableStateOf(value) }
     var lastResetSignal by remember { mutableIntStateOf(currentResetSignal) }
-    val currentOnValueChange by rememberUpdatedState(onValueChange)
-    var input by remember { mutableStateOf(TextFieldValue(value)) }
+    val value = input.text.toString()
     var isFocused by remember { mutableStateOf(false) }
     var lastDirection by remember { mutableIntStateOf(1) }
     var flingJob by remember { mutableStateOf<Job?>(null) }
@@ -418,20 +416,15 @@ private fun DurationField(
             flingJob?.cancel()
             flingJob = null
         }
-        latestValue = value
-    }
-
-    LaunchedEffect(value) {
-        if (input.text != value) input = TextFieldValue(value, TextRange(0, value.length))
     }
 
     fun stepValue(steps: Int) {
         if (steps == 0) return
         lastDirection = if (steps > 0) 1 else -1
-        val updated = stepDurationFieldValue(latestValue, steps, maximum)
-        if (updated != latestValue) {
-            latestValue = updated
-            currentOnValueChange(updated)
+        val current = input.text.toString()
+        val updated = stepDurationFieldValue(current, steps, maximum)
+        if (updated != current) {
+            input.setTextAndSelectAll(updated)
             hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
     }
@@ -533,13 +526,11 @@ private fun DurationField(
             contentAlignment = Alignment.Center,
         ) {
             OutlinedTextField(
-                value = input,
-                onValueChange = {
-                    if (sleepTimerFieldValue(it.text) != null) {
-                        input = it
-                        onValueChange(it.text)
-                    }
-                },
+                state = input,
+                inputTransformation =
+                    InputTransformation {
+                        if (sleepTimerFieldValue(asCharSequence().toString()) == null) revertAllChanges()
+                    },
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -548,11 +539,11 @@ private fun DurationField(
                             isFocused = it.isFocused
                             if (it.isFocused) {
                                 flingJob?.cancel()
-                                input = input.copy(selection = TextRange(0, input.text.length))
+                                input.edit { selection = TextRange(0, length) }
                             }
                         }.semantics { contentDescription = label },
                 textStyle = MaterialTheme.typography.displayMedium.copy(textAlign = TextAlign.Center),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 isError = isError,
                 shape = MaterialTheme.shapes.small,
                 colors =
@@ -570,11 +561,9 @@ private fun DurationField(
                         keyboardType = KeyboardType.Number,
                         imeAction = if (last) ImeAction.Done else ImeAction.Next,
                     ),
-                keyboardActions =
-                    KeyboardActions(
-                        onNext = { focusManager.moveFocus(FocusDirection.Next) },
-                        onDone = { focusManager.clearFocus() },
-                    ),
+                onKeyboardAction = {
+                    if (last) focusManager.clearFocus() else focusManager.moveFocus(FocusDirection.Next)
+                },
             )
             if (!isFocused) {
                 AnimatedContent(

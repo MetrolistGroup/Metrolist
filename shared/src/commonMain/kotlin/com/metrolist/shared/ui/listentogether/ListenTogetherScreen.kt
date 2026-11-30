@@ -46,6 +46,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.byValue
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -685,32 +686,33 @@ fun ListenTogetherServerScreen(
         )
     }
     editingServer?.let { server ->
-        var name by remember(server.url) { mutableStateOf(server.name.orEmpty()) }
-        var operator by remember(server.url) { mutableStateOf(server.operator.orEmpty()) }
+        val name = remember(server.url) { TextFieldState(server.name.orEmpty()) }
+        val operator = remember(server.url) { TextFieldState(server.operator.orEmpty()) }
         AlertDialog(
             onDismissRequest = { editingServer = null },
             title = { Text(stringResource(Res.string.listen_together_edit_server)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
+                        state = name,
                         label = { Text(stringResource(Res.string.listen_together_server_name)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                     )
                     OutlinedTextField(
-                        value = operator,
-                        onValueChange = { operator = it },
+                        state = operator,
                         label = { Text(stringResource(Res.string.listen_together_server_maintainer)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                     )
                 }
             },
             confirmButton = {
                 TextButton(
-                    enabled = name.isNotBlank() && operator.isNotBlank(),
+                    enabled = name.text.isNotBlank() && operator.text.isNotBlank(),
                     onClick = {
-                        if (manager.updateCustomServerMetadata(server.url, name, operator)) editingServer = null
+                        if (manager.updateCustomServerMetadata(server.url, name.text.toString(), operator.text.toString())) {
+                            editingServer =
+                                null
+                        }
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.save)) }
@@ -2336,9 +2338,15 @@ private fun ListenTogetherTextDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(value) }
-    var error by remember(value) { mutableStateOf<String?>(null) }
+    val text = remember(value) { TextFieldState(value) }
+    var rejectedText by remember(value) { mutableStateOf<String?>(null) }
     val requiredError = stringResource(Res.string.required)
+    val error = if (rejectedText != null) requiredError else null
+    LaunchedEffect(text) {
+        snapshotFlow { text.text.toString() }.collect {
+            if (text.text.toString() != rejectedText) rejectedText = null
+        }
+    }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -2351,11 +2359,7 @@ private fun ListenTogetherTextDialog(
             ) {
                 Text(title, style = MaterialTheme.typography.headlineSmall)
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = {
-                        text = it
-                        error = null
-                    },
+                    state = text,
                     label = { Text(label) },
                     isError = error != null,
                     supportingText =
@@ -2368,7 +2372,7 @@ private fun ListenTogetherTextDialog(
                             }
                         },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -2377,10 +2381,11 @@ private fun ListenTogetherTextDialog(
                     TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
                     Button(
                         onClick = {
-                            if (text.isBlank()) {
-                                error = requiredError
+                            val submitted = text.text.toString()
+                            if (submitted.isBlank()) {
+                                rejectedText = submitted
                             } else {
-                                onConfirm(text.trim())
+                                onConfirm(submitted.trim())
                             }
                         },
                         shapes = ButtonDefaults.shapes(),

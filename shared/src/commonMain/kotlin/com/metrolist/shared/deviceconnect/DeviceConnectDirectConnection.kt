@@ -3,6 +3,8 @@ package com.metrolist.shared.deviceconnect
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -32,8 +34,8 @@ fun DeviceConnectDirectConnection(
 ) {
     if (!state.serverRunning) return
     var expanded by remember { mutableStateOf(false) }
-    var address by remember { mutableStateOf("") }
-    val endpoint = parseDeviceConnectEndpoint(address)
+    val address = remember { TextFieldState() }
+    val endpoint = parseDeviceConnectEndpoint(address.text.toString())
     val connecting =
         state.peers.any {
             it.state == DeviceConnectManager.PeerState.CONNECTING || it.state == DeviceConnectManager.PeerState.HANDSHAKING
@@ -48,15 +50,14 @@ fun DeviceConnectDirectConnection(
                 style = MaterialTheme.typography.bodySmall,
             )
             OutlinedTextField(
-                value = address,
-                onValueChange = { address = it },
+                state = address,
                 label = { Text(stringResource(Res.string.device_connect_direct_address)) },
-                singleLine = true,
-                isError = address.isNotBlank() && endpoint == null,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                isError = address.text.isNotBlank() && endpoint == null,
                 modifier = Modifier.fillMaxWidth(),
             )
             TextButton(
-                onClick = { onConnect(address) },
+                onClick = { onConnect(address.text.toString()) },
                 enabled = endpoint != null && !connecting && state.pairingRequests.isEmpty(),
                 shapes = ButtonDefaults.shapes(),
             ) {
