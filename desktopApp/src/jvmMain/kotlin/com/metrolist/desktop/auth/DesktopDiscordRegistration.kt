@@ -3,6 +3,7 @@ package com.metrolist.desktop.auth
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.registerWindowsUriHandler
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.WindowsPortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.sun.jna.platform.win32.Advapi32Util
 import com.sun.jna.platform.win32.WinReg
@@ -23,6 +24,7 @@ internal fun registerDesktopDiscordCallback(displayName: String): Boolean =
                 .orElse(null)
         when {
             OsUtil.isWindows -> {
+                if (WindowsPortableMode.isActive()) return@runCatching false
                 registerWindowsUriHandler(launcher?.let(::File), displayName, "metrolist-auth") { key, name, value ->
                     Advapi32Util.registryCreateKey(WinReg.HKEY_CURRENT_USER, key)
                     Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, key, name, value)

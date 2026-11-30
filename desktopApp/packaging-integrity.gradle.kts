@@ -437,8 +437,14 @@ val verifyReleaseDistributableJars =
     }
 
 tasks
-    .matching { it.name in setOf("assembleWindowsRelease", "packageReleaseDmg", "packageReleaseAppImage") }
-    .configureEach {
+    .matching {
+        it.name in setOf(
+            "assembleWindowsRelease",
+            "assembleWindowsPortableRelease",
+            "packageReleaseDmg",
+            "packageReleaseAppImage",
+        )
+    }.configureEach {
         if (providers.gradleProperty("metrolist.verifyPackaging").map(String::toBooleanStrict).getOrElse(true)) {
             dependsOn(verifyReleaseDistributableJars)
         }

@@ -44,6 +44,7 @@ import com.metrolist.desktop.ui.components.WebViewAvailabilityLoading
 import com.metrolist.desktop.ui.components.WebViewUnavailableContent
 import com.metrolist.desktop.ui.components.rememberLinuxWebKitAvailable
 import com.metrolist.desktop.utils.prepareDesktopWebViewDataDirectory
+import com.metrolist.desktop.utils.windowsLoginHelperUserDataArgs
 import com.metrolist.desktop.web.DesktopBrowser
 import com.metrolist.desktop.web.rememberDesktopBrowser
 import com.metrolist.desktop.window.ClearWindowContentOnDispose
@@ -519,6 +520,7 @@ private fun WindowsHelperContent(
                     buildList {
                         add(helperExe.absolutePath)
                         if (loginUrl != null) addAll(listOf("--login-url", loginUrl))
+                        addAll(windowsLoginHelperUserDataArgs())
                     }
                 val content = readWindowsLoginHelperOutput(ProcessBuilder(command))
 

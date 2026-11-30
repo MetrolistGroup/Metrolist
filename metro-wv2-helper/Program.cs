@@ -16,6 +16,7 @@ namespace MetroWv2Helper
         private static string? _outputPath;
         private static string _provider = "youtube";
         private static string? _loginUrl;
+        private static string? _userDataRoot;
 
         [STAThread]
         static void Main(string[] args)
@@ -38,11 +39,15 @@ namespace MetroWv2Helper
                 {
                     _provider = args[i + 1].ToLowerInvariant();
                 }
+                else if (args[i] == "--user-data-root" && i + 1 < args.Length)
+                {
+                    _userDataRoot = args[i + 1];
+                }
             }
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new LoginForm(_outputPath, _provider, _loginUrl));
+            Application.Run(new LoginForm(_outputPath, _provider, _loginUrl, _userDataRoot));
         }
     }
 
@@ -52,16 +57,18 @@ namespace MetroWv2Helper
         private readonly string? _outputPath;
         private string _provider;
         private readonly string? _loginUrl;
+        private readonly string? _userDataRoot;
         private readonly LoginCompletion _completion = new();
         private readonly Timer _extractionTimer = new() { Interval = 500 };
         private bool _extracting;
         private string? _userDataFolder;
 
-        public LoginForm(string? outputPath, string provider, string? loginUrl)
+        public LoginForm(string? outputPath, string provider, string? loginUrl, string? userDataRoot = null)
         {
             _outputPath = outputPath;
             _provider = provider;
             _loginUrl = loginUrl;
+            _userDataRoot = userDataRoot;
             Text = provider == "spotify" ? "Metrolist login for Spotify" : "Metrolist login for YouTube Music";
             Size = new System.Drawing.Size(800, 800);
             StartPosition = FormStartPosition.CenterScreen;
@@ -76,10 +83,18 @@ namespace MetroWv2Helper
         {
             try
             {
-                string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                TryDeleteDirectory(Path.Combine(localAppData, "Metrolist", "spotify-login-helper"));
-                TryDeleteDirectory(Path.Combine(localAppData, "Metrolist", "login-helper"));
-                _userDataFolder = Path.Combine(Path.GetTempPath(), "Metrolist-login-" + Guid.NewGuid().ToString("N"));
+                if (!string.IsNullOrWhiteSpace(_userDataRoot))
+                {
+                    Directory.CreateDirectory(_userDataRoot);
+                    _userDataFolder = Path.Combine(_userDataRoot, "login-helper-" + Guid.NewGuid().ToString("N"));
+                }
+                else
+                {
+                    string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                    TryDeleteDirectory(Path.Combine(localAppData, "Metrolist", "spotify-login-helper"));
+                    TryDeleteDirectory(Path.Combine(localAppData, "Metrolist", "login-helper"));
+                    _userDataFolder = Path.Combine(Path.GetTempPath(), "Metrolist-login-" + Guid.NewGuid().ToString("N"));
+                }
 
                 var env = await CoreWebView2Environment.CreateAsync(null, _userDataFolder);
                 var controllerOptions = env.CreateCoreWebView2ControllerOptions();

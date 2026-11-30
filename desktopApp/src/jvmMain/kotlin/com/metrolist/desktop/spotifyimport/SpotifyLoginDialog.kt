@@ -33,6 +33,7 @@ import com.metrolist.desktop.ui.components.WebViewAvailabilityLoading
 import com.metrolist.desktop.ui.components.WebViewUnavailableContent
 import com.metrolist.desktop.ui.components.rememberLinuxWebKitAvailable
 import com.metrolist.desktop.utils.prepareSpotifyWebViewDataDirectory
+import com.metrolist.desktop.utils.windowsLoginHelperUserDataArgs
 import com.metrolist.desktop.web.rememberDesktopBrowser
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
@@ -228,7 +229,8 @@ private suspend fun runSpotifyWindowsHelper(): Result<String> =
         val helper = resolveWindowsLoginHelper()
         try {
             check(helper.exists()) { "The Windows login helper was not found. Rebuild metro-wv2-helper." }
-            val content = readWindowsLoginHelperOutput(ProcessBuilder(helper.absolutePath, "--provider", "spotify"))
+            val command = listOf(helper.absolutePath, "--provider", "spotify") + windowsLoginHelperUserDataArgs()
+            val content = readWindowsLoginHelperOutput(ProcessBuilder(command))
             check(content.isNotEmpty()) { "The Spotify login window closed before sign-in completed." }
             val cookie =
                 Json

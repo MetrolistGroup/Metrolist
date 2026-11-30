@@ -1,6 +1,7 @@
 package com.metrolist.desktop.utils
 
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.WindowsPortableMode
 import com.sun.jna.WString
 import com.sun.jna.platform.win32.Advapi32Util
 import com.sun.jna.platform.win32.COM.COMUtils
@@ -20,7 +21,7 @@ internal object WindowsAppIdentity {
     }
 
     fun register(displayName: String) {
-        if (!OsUtil.isWindows) return
+        if (!OsUtil.isWindows || WindowsPortableMode.isActive()) return
         runCatching {
             val resources = System.getProperty("compose.application.resources.dir")?.let(::File) ?: return@runCatching
             val icon = resolveWindowsIdentityIcon(resources) ?: error("Packaged Windows identity icon is missing")

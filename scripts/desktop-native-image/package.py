@@ -24,16 +24,31 @@ MACOS_JDK_DYLIBS = (
 )
 
 
-def archive(directory, destination):
+PORTABLE_MARKER_TEXT = (
+    'Metrolist Windows portable mode marker. Keep this file next to Metrolist.exe to store '
+    'configuration, data, caches, and logs inside the data folder.\n'
+)
+
+
+def archive(directory, destination, extra_files=None):
     destination.parent.mkdir(parents=True, exist_ok=True)
+    extra_files = extra_files or {}
     with zipfile.ZipFile(destination, 'w', compression=zipfile.ZIP_DEFLATED) as output:
         for path in sorted(directory.rglob('*')):
             if path.is_file():
-                info = zipfile.ZipInfo(path.relative_to(directory).as_posix())
+                rel = path.relative_to(directory).as_posix()
+                if rel in extra_files:
+                    continue
+                info = zipfile.ZipInfo(rel)
                 info.external_attr = path.stat().st_mode << 16
                 info.compress_type = zipfile.ZIP_DEFLATED
                 with path.open('rb') as source, output.open(info, 'w') as target:
                     shutil.copyfileobj(source, target)
+        for rel, content in sorted(extra_files.items()):
+            info = zipfile.ZipInfo(rel)
+            info.external_attr = 0o100644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            output.writestr(info, content)
 
 
 def validate_windows(image):
@@ -124,8 +139,11 @@ def macos_rpath(launcher):
     subprocess.run(['install_name_tool', '-add_rpath', '@executable_path/.', str(launcher)], check=True)
 
 
-def package(image, target, destination, version, graal=None):
-    name = f'metrolist-desktop-native-{target}-{version}'
+def package(image, target, destination, version, graal=None, portable=False):
+    if portable and target != 'windows-x64':
+        raise ValueError('--portable is only supported for windows-x64')
+    suffix = '-portable' if portable else ''
+    name = f'metrolist-desktop-native-{target}{suffix}-{version}'
     destination.mkdir(parents=True, exist_ok=True)
     if target.startswith('linux-'):
         if target not in ('linux-x64', 'linux-arm64'):
@@ -159,7 +177,8 @@ def package(image, target, destination, version, graal=None):
             raise ValueError('Windows login helper checksum mismatch')
         (image / 'install-manifest.json').write_text(json.dumps({'schema':1,'appId':'com.metrolist.desktop','version':version,'platform':'windows','architecture':'x86_64','launcher':'Metrolist.exe'},indent=2)+'\n')
         output = destination / (name + '.zip')
-        archive(image, output)
+        extra_files = {'portable.txt': PORTABLE_MARKER_TEXT.encode('utf-8')} if portable else None
+        archive(image, output, extra_files=extra_files)
     elif target == 'macos-arm64':
         if graal is None:
             raise ValueError('macOS packaging requires --graalvm or GRAALVM_HOME')
@@ -211,12 +230,13 @@ def main():
     parser.add_argument('--platform', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--graalvm', type=Path, default=Path(os.environ['GRAALVM_HOME']) if os.environ.get('GRAALVM_HOME') else None)
+    parser.add_argument('--portable', action='store_true')
     args = parser.parse_args()
     if args.graalvm and args.platform == 'macos-arm64':
         require_patched(args.graalvm.resolve())
     # Same precedence as Gradle: an ORG_GRADLE_PROJECT_ override beats gradle.properties.
     version = os.environ.get('ORG_GRADLE_PROJECT_appVersion') or next(line.split('=',1)[1] for line in (ROOT/'gradle.properties').read_text().splitlines() if line.startswith('appVersion='))
-    output = package(args.image.resolve(), args.platform, args.output.resolve(), version, args.graalvm.resolve() if args.graalvm else None)
+    output = package(args.image.resolve(), args.platform, args.output.resolve(), version, args.graalvm.resolve() if args.graalvm else None, portable=args.portable)
     print(output)
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a') as stream:

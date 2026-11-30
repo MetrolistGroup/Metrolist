@@ -133,6 +133,7 @@ jobs:
     with:
       platform: windows-x64
       artifact-name: release-desktop-windows
+      portable-artifact-name: release-desktop-windows-portable
       verify-launch: true
       upload-sentry: true
     secrets:
@@ -150,6 +151,7 @@ jobs:
       contents: read
     with:
       architectures: '["arm64"]'
+      build-portable: true
       run-verification: false
       upload-artifact: true
       artifact-prefix: release-
@@ -188,6 +190,7 @@ jobs:
       contents: read
     with:
       architectures: '["arm64"]'
+      build-portable: true
       run-verification: false
       upload-artifact: true
       artifact-prefix: release-
@@ -297,11 +300,17 @@ jobs:
             "release-assets/metrolist-desktop-native-windows-x64-${APP_VERSION}.zip" \
             release-assets/Metrolist-Desktop-windows.zip
           mv \
+            "release-assets/metrolist-desktop-native-windows-x64-portable-${APP_VERSION}.zip" \
+            "release-assets/metrolist-desktop-windows-x64-portable-${APP_VERSION}.zip"
+          mv \
             "release-assets/metrolist-desktop-native-linux-x64-${APP_VERSION}.AppImage" \
             "release-assets/metrolist-desktop-linux-x64-${APP_VERSION}.AppImage"
           mv \
             release-assets/Metrolist-Desktop-Windows-arm64.zip \
             "release-assets/metrolist-desktop-windows-arm64-${APP_VERSION}.zip"
+          mv \
+            release-assets/Metrolist-Desktop-Windows-Portable-arm64.zip \
+            "release-assets/metrolist-desktop-windows-arm64-portable-${APP_VERSION}.zip"
           # Legacy v13 GMS builds only update from this asset name; the app has one variant.
           cp release-assets/Metrolist.apk release-assets/Metrolist-with-Google-Cast.apk
           if [[ -f release-assets/Metrolist.ipa ]]; then
@@ -316,8 +325,10 @@ jobs:
             "release-assets/Metrolist.ipa"
             "release-assets/metrolist-altstore.json"
             "release-assets/Metrolist-Desktop-windows.zip"
+            "release-assets/metrolist-desktop-windows-x64-portable-${APP_VERSION}.zip"
             "release-assets/metrolist-installer-windows-x64-${APP_VERSION}.exe"
             "release-assets/metrolist-desktop-windows-arm64-${APP_VERSION}.zip"
+            "release-assets/metrolist-desktop-windows-arm64-portable-${APP_VERSION}.zip"
             "release-assets/metrolist-desktop-linux-x64-${APP_VERSION}.AppImage"
             "release-assets/metrolist-desktop-linux-arm64-${APP_VERSION}.AppImage"
             "release-assets/metrolist-desktop-macos-arm64-${APP_VERSION}.dmg"

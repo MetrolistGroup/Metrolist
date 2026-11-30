@@ -2,16 +2,16 @@
 
 ## Requirements and download
 
-Use Windows 10 or later on x64. Choose the stable installer when available, or the portable ZIP, through [the download channels](README.md#get-the-package). The x64 package is a native executable that needs no Java; the ARM64 package includes Java. Login requires Microsoft Edge WebView2 Runtime.
+Use Windows 10 or later on x64. Choose the stable installer, the standard archive (`Metrolist-Desktop-windows.zip`), or the self-contained portable archive (`metrolist-desktop-windows-x64-portable-VERSION.zip`) through [the download channels](README.md#get-the-package). The x64 package is a native executable that needs no Java; the ARM64 packages include Java. Login requires Microsoft Edge WebView2 Runtime.
 
 ## Install and verify
 
 1. [Verify the checksum](README.md#verify-a-download).
-2. Run the installer, or extract the complete portable ZIP to a writable directory.
+2. Run the installer, or extract a ZIP archive to a writable directory.
 3. Launch Metrolist and check playback and login.
 4. Restart and confirm that saved credentials return.
 
-Keep the extracted runtime and helper files with the executable. A portable ZIP does not register an installed application or Start Menu entry.
+Keep the extracted runtime and helper files with the executable. Neither ZIP package registers an installed application or Start Menu entry. The self-contained portable ZIP ships with `portable.txt` beside `Metrolist.exe`, stores settings, credentials, databases, downloads, caches, logs, and WebView2 profiles inside `data\` in the extracted directory, and skips Windows registry writes.
 
 ## Scoop
 
@@ -28,7 +28,7 @@ Scoop adds a Start Menu shortcut. Update with `scoop update metrolist` and remov
 
 Back up first. Registered installations can use the stable installer update in settings. Portable installations replace their extracted directory after quitting. See [desktop updates](../desktop.md#updates-and-restore).
 
-Uninstall a registered copy through Windows Settings, Apps. For portable copies, delete the extracted directory and shortcuts. Profile data and music outside it can remain. Sign out first if removing saved credentials.
+Uninstall a registered copy through Windows Settings, Apps. For standard ZIP or Scoop copies, deleting the extracted directory leaves profile data and music in your user directories unless removed separately. For self-contained portable copies (`portable.txt`), all profile data and music live in `data\` inside the extracted directory and are removed with it. Sign out first if removing saved credentials from a non-portable copy.
 
 ## Common problems
 

@@ -89,7 +89,9 @@ class ReleaseWorkflowsTest(unittest.TestCase):
             'Metrolist-izzy.apk',
             'Metrolist-KMP-mapping.txt',
             'metrolist-desktop-native-windows-x64-14.0.0.zip',
+            'metrolist-desktop-native-windows-x64-portable-14.0.0.zip',
             'Metrolist-Desktop-Windows-arm64.zip',
+            'Metrolist-Desktop-Windows-Portable-arm64.zip',
             'metrolist-installer-windows-x64-14.0.0.exe',
             'metrolist-desktop-native-linux-x64-14.0.0.AppImage',
             'metrolist-desktop-linux-arm64-14.0.0.AppImage',
@@ -116,6 +118,43 @@ class ReleaseWorkflowsTest(unittest.TestCase):
                     self.assertIn('metrolist-altstore.json', sums)
                 else:
                     self.assertIn('Missing release asset: release-assets/Metrolist.ipa', result.stderr)
+
+    def test_windows_native_portable_packaging_includes_marker_without_mutating_image(self):
+        import hashlib
+        import sys
+        import zipfile
+
+        sys.path.insert(0, str(ROOT / 'scripts/desktop-native-image'))
+        import package as native_package
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image = root / 'image'
+            helper = image / 'resources/windows/metro-wv2-helper.exe'
+            helper.parent.mkdir(parents=True)
+            # Minimal valid PE x64 header (MZ + PE\0\0 + 0x8664).
+            pe_stub = bytearray(128)
+            pe_stub[0:2] = b'MZ'
+            pe_stub[60:64] = (64).to_bytes(4, 'little')
+            pe_stub[64:68] = b'PE\0\0'
+            pe_stub[68:70] = (0x8664).to_bytes(2, 'little')
+            (image / 'Metrolist.exe').write_bytes(pe_stub)
+            helper.write_bytes(pe_stub)
+            helper.with_suffix('.exe.sha256').write_text(hashlib.sha256(pe_stub).hexdigest() + '\n')
+
+            out = root / 'packages'
+            standard = native_package.package(image, 'windows-x64', out, '14.0.1', portable=False)
+            portable = native_package.package(image, 'windows-x64', out, '14.0.1', portable=True)
+            self.assertEqual(standard.name, 'metrolist-desktop-native-windows-x64-14.0.1.zip')
+            self.assertEqual(portable.name, 'metrolist-desktop-native-windows-x64-portable-14.0.1.zip')
+            self.assertFalse((image / 'portable.txt').exists())
+            with zipfile.ZipFile(standard) as zf:
+                self.assertNotIn('portable.txt', zf.namelist())
+            with zipfile.ZipFile(portable) as zf:
+                self.assertIn('portable.txt', zf.namelist())
+                self.assertIn('Metrolist.exe', zf.namelist())
+                self.assertIn('install-manifest.json', zf.namelist())
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,5 +1,6 @@
 package com.metrolist.desktop.utils
 
+import com.metrolist.shared.utils.WindowsPortableMode
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -10,8 +11,9 @@ import java.nio.file.attribute.PosixFilePermissions
 internal fun windowsWebViewDataDirectory(
     localAppData: String?,
     userHome: String,
+    portableLocalRoot: File? = null,
 ): File {
-    val baseDirectory = localAppData?.takeIf(String::isNotBlank)?.let(::File) ?: File(userHome, "AppData/Local")
+    val baseDirectory = portableLocalRoot ?: localAppData?.takeIf(String::isNotBlank)?.let(::File) ?: File(userHome, "AppData/Local")
     return File(baseDirectory, "Metrolist/WebView2")
 }
 
@@ -20,10 +22,11 @@ internal fun desktopWebViewDataDirectory(
     localAppData: String?,
     userHome: String,
     xdgDataHome: String? = null,
+    portableLocalRoot: File? = null,
 ): File =
     when {
         osName.contains("win", ignoreCase = true) -> {
-            windowsWebViewDataDirectory(localAppData, userHome)
+            windowsWebViewDataDirectory(localAppData, userHome, portableLocalRoot)
         }
 
         osName.contains("mac", ignoreCase = true) -> {
@@ -41,10 +44,11 @@ private fun webViewDataRoot(
     localAppData: String?,
     userHome: String,
     xdgDataHome: String?,
+    portableLocalRoot: File? = null,
 ): File =
     when {
         osName.contains("win", ignoreCase = true) -> {
-            localAppData?.takeIf(String::isNotBlank)?.let(::File) ?: File(userHome, "AppData/Local")
+            portableLocalRoot ?: localAppData?.takeIf(String::isNotBlank)?.let(::File) ?: File(userHome, "AppData/Local")
         }
 
         osName.contains("mac", ignoreCase = true) -> {
@@ -88,19 +92,27 @@ internal fun prepareAppOwnedDirectory(
     }
 }
 
+internal fun windowsLoginHelperUserDataArgs(): List<String> =
+    WindowsPortableMode.current()?.let { portable ->
+        val root = File(portable.localAppData, "Metrolist").apply { mkdirs() }
+        listOf("--user-data-root", root.absolutePath)
+    }.orEmpty()
+
 internal fun prepareDesktopWebViewDataDirectory(): File {
     val osName = System.getProperty("os.name")
     val localAppData = System.getenv("LOCALAPPDATA")
     val userHome = System.getProperty("user.home")
     val xdgDataHome = System.getenv("XDG_DATA_HOME")
+    val portableLocalRoot = WindowsPortableMode.current()?.localAppData
     val directory =
         desktopWebViewDataDirectory(
             osName = osName,
             localAppData = localAppData,
             userHome = userHome,
             xdgDataHome = xdgDataHome,
+            portableLocalRoot = portableLocalRoot,
         )
-    prepareAppOwnedDirectory(directory, webViewDataRoot(osName, localAppData, userHome, xdgDataHome))
+    prepareAppOwnedDirectory(directory, webViewDataRoot(osName, localAppData, userHome, xdgDataHome, portableLocalRoot))
     return directory
 }
 
@@ -109,9 +121,10 @@ internal fun prepareSpotifyWebViewDataDirectory(): File {
     val localAppData = System.getenv("LOCALAPPDATA")
     val userHome = System.getProperty("user.home")
     val xdgDataHome = System.getenv("XDG_DATA_HOME")
-    val sharedDirectory = desktopWebViewDataDirectory(osName, localAppData, userHome, xdgDataHome)
+    val portableLocalRoot = WindowsPortableMode.current()?.localAppData
+    val sharedDirectory = desktopWebViewDataDirectory(osName, localAppData, userHome, xdgDataHome, portableLocalRoot)
     val directory = spotifyWebViewDataDirectory(sharedDirectory)
-    prepareAppOwnedDirectory(directory, webViewDataRoot(osName, localAppData, userHome, xdgDataHome))
+    prepareAppOwnedDirectory(directory, webViewDataRoot(osName, localAppData, userHome, xdgDataHome, portableLocalRoot))
     return directory
 }
 

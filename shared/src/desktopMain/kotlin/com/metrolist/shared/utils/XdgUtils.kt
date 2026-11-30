@@ -13,7 +13,7 @@ object XdgUtils {
         return if (env != null && File(env).isAbsolute) {
             File(env)
         } else {
-            File(System.getProperty("user.home"), ".local/share")
+            WindowsPortableMode.current()?.dataHome ?: File(System.getProperty("user.home"), ".local/share")
         }
     }
 
@@ -22,7 +22,7 @@ object XdgUtils {
         return if (env != null && File(env).isAbsolute) {
             File(env)
         } else {
-            File(System.getProperty("user.home"), ".cache")
+            WindowsPortableMode.current()?.cacheHome ?: File(System.getProperty("user.home"), ".cache")
         }
     }
 
@@ -31,7 +31,7 @@ object XdgUtils {
         return if (env != null && File(env).isAbsolute) {
             File(env)
         } else {
-            File(System.getProperty("user.home"), ".local/state")
+            WindowsPortableMode.current()?.stateHome ?: File(System.getProperty("user.home"), ".local/state")
         }
     }
 
@@ -40,7 +40,7 @@ object XdgUtils {
         return if (env != null && File(env).isAbsolute) {
             File(env)
         } else {
-            File(System.getProperty("user.home"), ".config")
+            WindowsPortableMode.current()?.configHome ?: File(System.getProperty("user.home"), ".config")
         }
     }
 }

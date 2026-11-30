@@ -16,6 +16,11 @@ on:
         required: false
         default: ''
         type: string
+      portable-artifact-name:
+        description: Optional workflow artifact name for the portable Windows x64 package
+        required: false
+        default: ''
+        type: string
       verify-launch:
         description: Run the strict packaged launch smoke, which dispatches always run
         required: false
@@ -169,6 +174,14 @@ jobs:
           python scripts/desktop-native-image/package.py --platform "$NATIVE_PLATFORM" \
             --image "$NATIVE_WORK/image" --output "$NATIVE_WORK/packages"
 
+      - name: Package portable Windows native archive
+        id: package-portable
+        if: inputs.platform == 'windows-x64' && inputs.portable-artifact-name != ''
+        shell: bash
+        run: |
+          python scripts/desktop-native-image/package.py --platform "$NATIVE_PLATFORM" \
+            --image "$NATIVE_WORK/image" --output "$NATIVE_WORK/packages" --portable
+
       - name: Upload desktop Sentry source context
         if: inputs.upload-sentry
         uses: ./.github/actions/upload-desktop-sentry
@@ -203,6 +216,15 @@ jobs:
         with:
           name: ${{ inputs.artifact-name || format('desktop-native-{0}', inputs.platform) }}
           path: ${{ steps.package.outputs.path }}
+          if-no-files-found: error
+          retention-days: 4
+
+      - name: Upload portable Windows native package
+        if: inputs.platform == 'windows-x64' && inputs.portable-artifact-name != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.portable-artifact-name }}
+          path: ${{ steps.package-portable.outputs.path }}
           if-no-files-found: error
           retention-days: 4
 

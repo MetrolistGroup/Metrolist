@@ -275,8 +275,11 @@ fun registerWindowsPortableArchive(
     distributableTask: String,
     appDirectory: String,
     archiveName: String,
+    portableData: Boolean = false,
 ) {
     val manifestFile = layout.buildDirectory.file("windows-portable/$buildType/install-manifest.json")
+    val portableMarkerFile = layout.buildDirectory.file("windows-portable/$buildType/portable.txt")
+    val portableCfgFile = layout.buildDirectory.file("windows-portable/$buildType/app/Metrolist.cfg")
     val manifestVersion = appVersion
     val generateManifest =
         tasks.register("generate${buildType}WindowsInstallManifest") {
@@ -298,11 +301,64 @@ fun registerWindowsPortableArchive(
             }
         }
     val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Metrolist")
+    val preparePortableFiles =
+        if (portableData) {
+            tasks.register("prepare${buildType}WindowsPortableFiles") {
+                if (org.gradle.internal.os.OperatingSystem
+                        .current()
+                        .isWindows
+                ) {
+                    dependsOn(distributableTask)
+                }
+                val sourceCfg = appDir.map { it.file("app/Metrolist.cfg") }
+                inputs.file(sourceCfg)
+                outputs.files(portableMarkerFile, portableCfgFile)
+                doLast {
+                    val marker = portableMarkerFile.get().asFile
+                    marker.parentFile.mkdirs()
+                    marker.writeText(
+                        "Metrolist Windows portable mode marker. Keep this file next to Metrolist.exe to store configuration, data, caches, and logs inside the data folder.\n",
+                    )
+                    val cfgInput = sourceCfg.get().asFile
+                    if (!cfgInput.isFile) {
+                        throw GradleException("Windows application config is missing at ${cfgInput.absolutePath}")
+                    }
+                    val portableLines =
+                        cfgInput
+                            .readLines()
+                            .map { line ->
+                                line.replace("\$LOCALAPPDATA/Metrolist/cache", "\$ROOTDIR/data/cache/cds")
+                            }.toMutableList()
+                    val portableOptions =
+                        listOf(
+                            "java-options=-Dmetrolist.portable=true",
+                            "java-options=-Dorg.bytedeco.javacpp.cachedir=\$ROOTDIR/data/cache/javacpp",
+                            "java-options=-XX:ErrorFile=\$ROOTDIR/data/state/metrolist/logs/hs_err_pid%p.log",
+                        )
+                    portableOptions.forEach { option ->
+                        if (option !in portableLines) portableLines.add(option)
+                    }
+                    val cfgOutput = portableCfgFile.get().asFile
+                    cfgOutput.parentFile.mkdirs()
+                    cfgOutput.writeText(portableLines.joinToString("\n") + "\n")
+                }
+            }
+        } else {
+            null
+        }
     tasks.register<Zip>(taskName) {
         group = "distribution"
-        description = "Assembles the $buildType portable Windows ZIP."
+        description =
+            if (portableData) {
+                "Assembles the $buildType self-contained portable Windows ZIP."
+            } else {
+                "Assembles the $buildType portable Windows ZIP."
+            }
         notCompatibleWithConfigurationCache("This task validates the native Windows distribution at execution time.")
         dependsOn(generateManifest)
+        if (preparePortableFiles != null) {
+            dependsOn(preparePortableFiles)
+        }
         if (org.gradle.internal.os.OperatingSystem
                 .current()
                 .isWindows
@@ -315,8 +371,17 @@ fun registerWindowsPortableArchive(
         isPreserveFileTimestamps = false
         from(appDir) {
             exclude("install-manifest.json")
+            if (portableData) {
+                exclude("app/Metrolist.cfg")
+            }
         }
         from(manifestFile)
+        if (portableData) {
+            from(portableMarkerFile)
+            from(portableCfgFile) {
+                into("app")
+            }
+        }
 
         doFirst {
             if (!org.gradle.internal.os.OperatingSystem
@@ -359,9 +424,27 @@ registerWindowsPortableArchive(
 )
 
 registerWindowsPortableArchive(
+    taskName = "assembleWindowsPortableRelease",
+    buildType = "PortableRelease",
+    distributableTask = "createReleaseDistributable",
+    appDirectory = "main-release",
+    archiveName = "Metrolist-Desktop-Windows-Portable.zip",
+    portableData = true,
+)
+
+registerWindowsPortableArchive(
     taskName = "assembleWindowsDebug",
     buildType = "Debug",
     distributableTask = "createDistributable",
     appDirectory = "main",
     archiveName = "Metrolist-Desktop-Windows-Debug.zip",
+)
+
+registerWindowsPortableArchive(
+    taskName = "assembleWindowsPortableDebug",
+    buildType = "PortableDebug",
+    distributableTask = "createDistributable",
+    appDirectory = "main",
+    archiveName = "Metrolist-Desktop-Windows-Portable-Debug.zip",
+    portableData = true,
 )

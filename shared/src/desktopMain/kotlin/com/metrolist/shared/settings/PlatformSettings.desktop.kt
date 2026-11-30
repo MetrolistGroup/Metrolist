@@ -11,6 +11,7 @@ import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.WindowsPortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
@@ -542,6 +543,7 @@ private fun migrateLegacyPreferences(
     secretStore: SecretStore,
     settingsFile: File,
 ) {
+    if (WindowsPortableMode.isActive()) return
     val root = Preferences.userRoot()
     val legacyNodes =
         listOf(

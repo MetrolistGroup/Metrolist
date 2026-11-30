@@ -13,8 +13,10 @@ actual suspend fun clearWebCookies() {
     val (profileDirectories, allowedRoot) =
         when {
             osName.contains("win", ignoreCase = true) -> {
-                val localAppData = System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)
-                val baseDirectory = localAppData?.let(::File) ?: File(userHome, "AppData/Local")
+                val baseDirectory =
+                    WindowsPortableMode.current()?.localAppData
+                        ?: System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let(::File)
+                        ?: File(userHome, "AppData/Local")
                 val appDirectory = File(baseDirectory, "Metrolist")
                 listOf(
                     File(appDirectory, "WebView2"),

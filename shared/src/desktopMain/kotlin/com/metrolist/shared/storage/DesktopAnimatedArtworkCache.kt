@@ -2,6 +2,7 @@ package com.metrolist.shared.storage
 
 import coil3.disk.DiskCache
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.WindowsPortableMode
 import com.metrolist.shared.utils.XdgUtils
 import okio.Path.Companion.toPath
 import java.io.File
@@ -64,7 +65,9 @@ class DesktopAnimatedArtworkCache internal constructor(
                 when {
                     System.getProperty("os.name").startsWith("Windows", ignoreCase = true) -> {
                         File(
-                            System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let(::File) ?: File(home, "AppData/Local"),
+                            WindowsPortableMode.current()?.localAppData
+                                ?: System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let(::File)
+                                ?: File(home, "AppData/Local"),
                             "Metrolist",
                         )
                     }

@@ -1,6 +1,7 @@
 package com.metrolist.shared.settings
 
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.WindowsPortableMode
 import org.junit.Assume.assumeTrue
 import java.io.File
 import java.nio.file.Files
@@ -346,6 +347,68 @@ class CredentialPersistenceTest {
             }
         } finally {
             directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun windowsPortableModeResolvesAllDirectoriesInsideMarkedAppFolder() {
+        val appDir = createTempDirectory("metrolist-portable-app").toFile()
+        try {
+            val exe = File(appDir, "Metrolist.exe").apply { writeText("") }
+            assertNull(
+                WindowsPortableMode.resolve(
+                    osName = "Windows 11",
+                    portableProperty = null,
+                    portableDirProperty = null,
+                    jpackageAppPath = exe.absolutePath,
+                    processCommand = null,
+                    workingDirectory = null,
+                ),
+            )
+
+            File(appDir, WindowsPortableMode.PORTABLE_MARKER_FILE).writeText("portable\n")
+            val paths =
+                assertNotNull(
+                    WindowsPortableMode.resolve(
+                        osName = "Windows 11",
+                        portableProperty = null,
+                        portableDirProperty = null,
+                        jpackageAppPath = null,
+                        processCommand = exe.absolutePath,
+                        workingDirectory = null,
+                    ),
+                )
+            assertEquals(appDir.toPath().toAbsolutePath().normalize().toFile(), paths.appDirectory)
+            assertTrue(paths.configHome.toPath().startsWith(paths.dataRoot.toPath()))
+            assertTrue(paths.dataHome.toPath().startsWith(paths.dataRoot.toPath()))
+            assertTrue(paths.stateHome.toPath().startsWith(paths.dataRoot.toPath()))
+            assertTrue(paths.cacheHome.toPath().startsWith(paths.dataRoot.toPath()))
+            assertTrue(paths.localAppData.toPath().startsWith(paths.dataRoot.toPath()))
+            assertTrue(paths.javacppCacheDir.toPath().startsWith(paths.cacheHome.toPath()))
+            assertTrue(paths.cdsCacheDir.toPath().startsWith(paths.cacheHome.toPath()))
+
+            assertNull(
+                WindowsPortableMode.resolve(
+                    osName = "Linux",
+                    portableProperty = "true",
+                    portableDirProperty = appDir.absolutePath,
+                    jpackageAppPath = exe.absolutePath,
+                    processCommand = exe.absolutePath,
+                    workingDirectory = appDir,
+                ),
+            )
+            assertNull(
+                WindowsPortableMode.resolve(
+                    osName = "Windows 11",
+                    portableProperty = "false",
+                    portableDirProperty = null,
+                    jpackageAppPath = exe.absolutePath,
+                    processCommand = exe.absolutePath,
+                    workingDirectory = appDir,
+                ),
+            )
+        } finally {
+            appDir.deleteRecursively()
         }
     }
 }

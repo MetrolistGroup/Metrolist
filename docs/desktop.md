@@ -210,9 +210,9 @@ JVM packages include `jdk.accessibility` so Windows can load Java Access Bridge 
 | --- | --- |
 | Linux | `$XDG_CACHE_HOME/metrolist`, default `~/.cache/metrolist` |
 | macOS | `~/Library/Caches/com.metrolist.desktop` |
-| Windows | `%LOCALAPPDATA%/Metrolist/cache` |
+| Windows | `%LOCALAPPDATA%/Metrolist/cache` (`data/cache/cds` when portable) |
 
-Archives stay outside read-only app mounts and installation directories. On Windows, both portable ZIP and installer launchers use `%LOCALAPPDATA%`, which [JDK 25's launcher expands](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/jdk.jpackage/share/native/applauncher/CfgFile.cpp). Close the app before removing a corrupt archive. An unwritable cache can cause a nonzero exit when HotSpot saves it at shutdown. Use `-Xlog:cds=info` to check archive mapping.
+Archives stay outside read-only app mounts and installation directories. On Windows, standard ZIP and installer launchers use `%LOCALAPPDATA%`, which [JDK 25's launcher expands](https://github.com/openjdk/jdk/blob/jdk-25-ga/src/jdk.jpackage/share/native/applauncher/CfgFile.cpp). The self-contained portable Windows build (`assembleWindowsPortableRelease` for JVM, `package.py --portable` for native) ships `portable.txt` next to `Metrolist.exe`, sets `-Dmetrolist.portable=true` and `$ROOTDIR`-relative CDS, JavaCPP, and HotSpot crash-log paths in `app/Metrolist.cfg` for JVM builds, keeps config, databases, DPAPI-encrypted secrets, downloads, caches, logs, and WebView2 profiles under `data\` beside `Metrolist.exe` (unless explicit `XDG_*` environment variables override them), skips `HKCU\Software\Classes` and legacy `java.util.prefs` registry access, and falls back to embedded Discord sign-in. Close the app before removing a corrupt archive. An unwritable cache can cause a nonzero exit when HotSpot saves it at shutdown. Use `-Xlog:cds=info` to check archive mapping.
 
 AppImage packaging uses `createReleaseRuntimeImage`. A second jpackage runtime link would omit the base CDS archive and `jdk.localedata`, so the launcher finalizer compares the packaged module image and archive with the configured runtime before compression.
 

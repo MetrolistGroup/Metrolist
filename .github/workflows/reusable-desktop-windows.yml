@@ -38,6 +38,11 @@ on:
         required: false
         default: '["x64", "arm64"]'
         type: string
+      build-portable:
+        description: Also assemble and upload the self-contained Windows portable ZIP
+        required: false
+        default: false
+        type: boolean
     secrets:
       GRADLE_ENCRYPTION_KEY:
         required: false
@@ -65,6 +70,7 @@ jobs:
         arch: ${{ fromJSON(inputs.architectures) }}
     env:
       PACKAGE_ZIP: dist/${{ matrix.arch == 'arm64' && 'Metrolist-Desktop-Windows-arm64.zip' || 'Metrolist-Desktop-Windows.zip' }}
+      PORTABLE_ZIP: dist/${{ matrix.arch == 'arm64' && 'Metrolist-Desktop-Windows-Portable-arm64.zip' || 'Metrolist-Desktop-Windows-Portable.zip' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -170,8 +176,12 @@ jobs:
           if [[ '${{ inputs.run-verification }}' == 'true' ]]; then
             verification+=(:desktopApp:jvmTest)
           fi
+          package_tasks=(:desktopApp:assembleWindowsRelease)
+          if [[ '${{ inputs.build-portable }}' == 'true' ]]; then
+            package_tasks+=(:desktopApp:assembleWindowsPortableRelease)
+          fi
           ./gradlew "${verification[@]}" \
-            :desktopApp:assembleWindowsRelease \
+            "${package_tasks[@]}" \
             -Pmetrolist.debug=false \
             -Pmetrolist.verifyPackaging=${{ inputs.run-verification }} \
             -Pmetrolist.desktop.arch=${{ matrix.arch == 'arm64' && 'aarch64' || 'x86_64' }} \
@@ -179,6 +189,9 @@ jobs:
             --no-configuration-cache
           if [[ "dist/Metrolist-Desktop-Windows.zip" != "$PACKAGE_ZIP" ]]; then
             mv dist/Metrolist-Desktop-Windows.zip "$PACKAGE_ZIP"
+          fi
+          if [[ '${{ inputs.build-portable }}' == 'true' && "dist/Metrolist-Desktop-Windows-Portable.zip" != "$PORTABLE_ZIP" ]]; then
+            mv dist/Metrolist-Desktop-Windows-Portable.zip "$PORTABLE_ZIP"
           fi
 
       # The artifact quota can be full, so failed test details go to the log.
@@ -237,6 +250,33 @@ jobs:
             $zip.Dispose()
           }
 
+      - name: Verify self-contained Windows portable package
+        if: inputs.build-portable
+        shell: pwsh
+        run: |
+          $archive = $env:PORTABLE_ZIP
+          if (-not (Test-Path $archive)) { throw "Missing $archive" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $archive))
+          try {
+            $marker = $zip.Entries | Where-Object FullName -eq "portable.txt"
+            $launcher = $zip.Entries | Where-Object FullName -eq "Metrolist.exe"
+            $cfg = $zip.Entries | Where-Object FullName -eq "app/Metrolist.cfg"
+            if ($null -eq $marker) { throw "Self-contained portable ZIP is missing portable.txt" }
+            if ($null -eq $launcher) { throw "Self-contained portable ZIP is missing Metrolist.exe" }
+            if ($null -eq $cfg) { throw "Self-contained portable ZIP is missing app/Metrolist.cfg" }
+            $reader = New-Object System.IO.StreamReader($cfg.Open())
+            try {
+              $cfgText = $reader.ReadToEnd()
+            } finally {
+              $reader.Dispose()
+            }
+            if ($cfgText -notmatch '-Dmetrolist\.portable=true') { throw "Portable Metrolist.cfg is missing -Dmetrolist.portable=true" }
+            if ($cfgText -match '\$LOCALAPPDATA') { throw "Portable Metrolist.cfg still references \$LOCALAPPDATA" }
+          } finally {
+            $zip.Dispose()
+          }
+
       - name: Smoke test Windows portable package
         if: inputs.run-verification
         id: smoke
@@ -261,6 +301,15 @@ jobs:
         with:
           name: ${{ inputs.artifact-prefix }}desktop-windows${{ matrix.arch == 'arm64' && '-arm64' || '' }}
           path: ${{ env.PACKAGE_ZIP }}
+          if-no-files-found: error
+          retention-days: 4
+
+      - name: Upload Windows portable artifact
+        if: inputs.upload-artifact && inputs.build-portable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.artifact-prefix }}desktop-windows-portable${{ matrix.arch == 'arm64' && '-arm64' || '' }}
+          path: ${{ env.PORTABLE_ZIP }}
           if-no-files-found: error
           retention-days: 4
 

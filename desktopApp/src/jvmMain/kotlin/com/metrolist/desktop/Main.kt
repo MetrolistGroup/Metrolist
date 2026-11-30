@@ -238,6 +238,7 @@ import com.metrolist.shared.ui.utils.desktopMouseScrollFactors
 import com.metrolist.shared.ui.utils.softwareRendering
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.WindowsPortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.youtube.di.sharedModule
@@ -837,6 +838,10 @@ fun main() {
 }
 
 fun main(args: Array<String>) {
+    WindowsPortableMode.current()?.let { portable ->
+        System.getProperties().putIfAbsent("org.bytedeco.javacpp.cachedir", portable.javacppCacheDir.absolutePath)
+        portable.javacppCacheDir.mkdirs()
+    }
     // Xlib must enter thread-safe mode before AWT can initialize it on Linux/X11.
     if (OsUtil.isLinux && !WaylandScale.shouldUseNativeWayland()) initializeLinuxX11Threading()
     // The JDK reads this once when its default proxy selector initializes.
