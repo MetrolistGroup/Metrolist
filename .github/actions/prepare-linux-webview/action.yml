@@ -24,7 +24,7 @@ runs:
         sudo apt-get update
         sudo apt-get install -y build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libxdo-dev
         if ! command -v rustup >/dev/null; then sudo apt-get install -y rustup; fi
-        rustup toolchain install 1.99.1 --profile minimal --no-self-update
+        rustup toolchain install 1.100.1 --profile minimal --no-self-update
         libraries=$(dpkg-query -W -f='${Package}=${Version}\n' gcc libc6-dev libgtk-3-dev libwebkit2gtk-4.1-dev libxdo-dev | sha256sum | cut -d ' ' -f 1)
         echo "libraries=$libraries" >> "$GITHUB_OUTPUT"
         echo "os=$(. /etc/os-release; echo "$ID-$VERSION_ID")" >> "$GITHUB_OUTPUT"

@@ -1,5 +1,5 @@
 [versions]
-androidGradlePlugin = "9.5.1"
+androidGradlePlugin = "9.5.3"
 androidNdk = "30.0.16248370"
 androidxCore = "1.19.1"
 androidxTest = "1.8.0-alpha04"
@@ -9,22 +9,23 @@ composenativetray = "2.1.7"
 nucleusframework = "3.0.0-dev-202611222143"
 kotlin = "2.4.21"
 compose = "1.13.0-rc01"
+composeAndroidBom = "2026.11.01"
 composeMaterial3 = "1.13.0-rc01"
 composeMaterial3Adaptive = "1.4.0-alpha01"
-nav3Core = "1.3.0-alpha04"
+nav3Core = "1.3.0-alpha05"
 navigationEvent = "1.2.0"
 shizuku = "13.1.5"
-media3 = "1.12.0-beta01"
+media3 = "1.12.0-rc01"
 protobufJava = "4.37.0-RC3"
 protobufPlugin = "0.10.1"
 room = "3.0.3"
-sentry = "8.65.0"
-ktor = "3.6.1"
+sentry = "8.66.0"
+ktor = "3.6.2"
 ksp = "2.3.14"
 coil = "3.6.3"
 coroutinesGuava = "1.11.0"
 activity = "1.14.0-alpha03"
-lifecycleProcess = "2.12.0-alpha05"
+lifecycleProcess = "2.12.0-alpha06"
 datastore = "1.3.0"
 composeReorderable = "3.1.0"
 swipe = "1.3.0"
@@ -36,7 +37,7 @@ desugaring = "2.1.5"
 slf4jSimple = "2.1.0-alpha1"
 sqliteJdbc = "3.54.1.0"
 timber = "5.0.1"
-materialKolor = "6.0.0"
+materialKolor = "6.1.0"
 kotlinxSerialization = "1.13.0"
 kaml = "0.104.0"
 kotlinxCoroutines = "1.11.0"
@@ -56,12 +57,13 @@ ktlintGradle = "14.2.0"
 
 [libraries]
 kotlin-annotations-jvm = { module = "org.jetbrains.kotlin:kotlin-annotations-jvm", version.ref = "kotlin" }
-robolectric = { module = "org.robolectric:robolectric", version = "4.18" }
+robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 swipe = { module = "me.saket.swipe:swipe", version.ref = "swipe" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
+androidx-compose-bom = { module = "androidx.compose:compose-bom-alpha", version.ref = "composeAndroidBom" }
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "nav3Core" }
 androidx-navigationevent-compose = { module = "androidx.navigationevent:navigationevent-compose", version.ref = "navigationEvent" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTest" }
@@ -111,6 +113,7 @@ media3-inspector = { module = "androidx.media3:media3-inspector", version.ref = 
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 media3-decoder = { module = "androidx.media3:media3-decoder", version.ref = "media3" }
 androidx-annotation = { module = "androidx.annotation:annotation", version = "1.11.0" }
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version = "1.4.2" }
 media3-exoplayer-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "media3" }
 media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }
 media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
@@ -120,7 +123,7 @@ room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
 sentry = { module = "io.sentry:sentry", version.ref = "sentry" }
 sentry-android-ndk = { module = "io.sentry:sentry-android-ndk", version.ref = "sentry" }
-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version = "2.8.0-alpha03" }
+sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version = "2.8.0-alpha04" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
@@ -165,5 +168,5 @@ android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.
 kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
-sentry-android = { id = "io.sentry.android.gradle", version = "6.27.0" }
-sentry-jvm = { id = "io.sentry.jvm.gradle", version = "6.27.0" }
+sentry-android = { id = "io.sentry.android.gradle", version = "6.28.0" }
+sentry-jvm = { id = "io.sentry.jvm.gradle", version = "6.28.0" }

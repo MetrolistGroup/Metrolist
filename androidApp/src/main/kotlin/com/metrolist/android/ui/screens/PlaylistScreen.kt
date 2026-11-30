@@ -28,6 +28,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -235,12 +238,27 @@ fun PlaylistScreen(
     var showAddSongSheet by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var draftName by remember(playlistId) { mutableStateOf<String?>(null) }
-    var draftDescription by remember(playlistId) { mutableStateOf<String?>(null) }
-
-    fun editName() = draftName ?: playlistInfo?.title.orEmpty()
-
-    fun editDescription() = draftDescription ?: playlistInfo?.description.orEmpty()
+    val draftName = remember(playlistId) { TextFieldState() }
+    val draftDescription = remember(playlistId) { TextFieldState() }
+    var defaultName by remember(playlistId) { mutableStateOf("") }
+    var defaultDescription by remember(playlistId) { mutableStateOf("") }
+    var nameEdited by remember(playlistId) { mutableStateOf(false) }
+    var descriptionEdited by remember(playlistId) { mutableStateOf(false) }
+    LaunchedEffect(playlistId, showRenameDialog) {
+        if (!showRenameDialog) return@LaunchedEffect
+        // Follow playlist updates until the user edits each field.
+        snapshotFlow { Triple(playlistInfo, draftName.text.toString(), draftDescription.text.toString()) }
+            .collect { (info, name, description) ->
+                nameEdited = nameEdited || name != defaultName
+                descriptionEdited = descriptionEdited || description != defaultDescription
+                val nextName = info?.title.orEmpty()
+                val nextDescription = info?.description.orEmpty()
+                if (!nameEdited && name != nextName) draftName.setTextAndPlaceCursorAtEnd(nextName)
+                if (!descriptionEdited && description != nextDescription) draftDescription.setTextAndPlaceCursorAtEnd(nextDescription)
+                defaultName = nextName
+                defaultDescription = nextDescription
+            }
+    }
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val sorting =
         Settings.shared.playlistSongSorting(
@@ -433,8 +451,12 @@ fun PlaylistScreen(
     }
 
     fun openFullEdit() {
-        draftName = null
-        draftDescription = null
+        defaultName = playlistInfo?.title.orEmpty()
+        defaultDescription = playlistInfo?.description.orEmpty()
+        nameEdited = false
+        descriptionEdited = false
+        draftName.setTextAndPlaceCursorAtEnd(defaultName)
+        draftDescription.setTextAndPlaceCursorAtEnd(defaultDescription)
         clearStagedCover()
         showRenameDialog = true
     }
@@ -442,9 +464,14 @@ fun PlaylistScreen(
     fun saveFullEdit() {
         if (coverReadJob != null) return
         applyStagedCover()
-        val name = editName()
+        val nameText = draftName.text.toString()
+        val descriptionText = draftDescription.text.toString()
+        nameEdited = nameEdited || nameText != defaultName
+        descriptionEdited = descriptionEdited || descriptionText != defaultDescription
+        val name = if (nameEdited) nameText else playlistInfo?.title.orEmpty()
+        val description = if (descriptionEdited) descriptionText else playlistInfo?.description.orEmpty()
         if (isEditablePlaylist && name.isNotBlank()) {
-            viewModel.updatePlaylist(name, editDescription()) { result ->
+            viewModel.updatePlaylist(name, description) { result ->
                 result.onFailure {
                     Toast
                         .makeText(
@@ -1114,17 +1141,14 @@ fun PlaylistScreen(
                         }
                         if (isEditablePlaylist) {
                             OutlinedTextField(
-                                value = editName(),
-                                onValueChange = { draftName = it },
+                                state = draftName,
                                 label = { Text(stringResource(Res.string.playlist_name)) },
-                                singleLine = true,
+                                lineLimits = TextFieldLineLimits.SingleLine,
                             )
                             OutlinedTextField(
-                                value = editDescription(),
-                                onValueChange = { draftDescription = it },
+                                state = draftDescription,
                                 label = { Text(stringResource(Res.string.description)) },
-                                minLines = 3,
-                                maxLines = 6,
+                                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6),
                             )
                         }
                     }
@@ -1132,7 +1156,7 @@ fun PlaylistScreen(
                 confirmButton = {
                     if (isEditablePlaylist) {
                         TextButton(
-                            enabled = editName().isNotBlank() && coverReadJob == null,
+                            enabled = draftName.text.isNotBlank() && coverReadJob == null,
                             onClick = { saveFullEdit() },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.save)) }

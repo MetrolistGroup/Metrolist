@@ -23,7 +23,7 @@ git submodule update --init --recursive
 
 `metroproto` supplies the shared protocol definitions; coordinate schema changes in its upstream repository. `opusDecoder` needs its `libopus` submodule for native builds.
 
-Install the Android SDK required by `androidApp/build.gradle.kts`, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Temurin 25 and an Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. With SDK command-line tools available, `buildOpusJni` installs its pinned NDK and CMake when missing.
+Install Android SDK Platform 37.2, as required by the Android modules and Navigation3, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Temurin 25 and the Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. With SDK command-line tools available, `buildOpusJni` installs its pinned NDK and CMake when missing.
 
 ## Build and run
 
@@ -109,7 +109,7 @@ The `taskbar` command refreshes Windows' four 75 px ICO glyphs under `desktopApp
 
 Android's standard and retained-root navigation hosts scope Playlist, Album, Artist, Browse and About Artist ViewModels, and the built-in history playlist's HistoryViewModel, to their entries. Back keeps their stores and saved UI state for Forward. New navigation discards forward history and clears abandoned stores after outgoing content leaves composition. Root and player ViewModels use the activity scope. Forward history saves each route's source tab across recreation. Discarding a detail entry cancels loading and collectors. Playlist and history edits, artist subscriptions and automatic download preparation run in the application scope; their result callbacks stop when the ViewModel clears. Clearing a playlist entry commits its pending drag reorder. Queued downloads belong to the download manager.
 
-The Android build rewrites navigation3-ui's `NavDisplay` so a scene without a recorded z-index animates as z-index 0. In 1.3.0-alpha04, `NavDisplay` drops the z-indices of settled scenes that `AnimatedContent` can still build transitions for, and the lookup crashed with `There is no key AnimatedSceneKey`. Remove `NavDisplayZIndexFallback` from `androidApp/build.gradle.kts` once a navigation3 release fixes this.
+The Android build rewrites navigation3-ui's `NavDisplay` so a scene without a recorded z-index animates as z-index 0. In 1.3.0-alpha05, `NavDisplay` still drops the z-indices of settled scenes that `AnimatedContent` can still build transitions for, and the lookup crashed with `There is no key AnimatedSceneKey`. Remove `NavDisplayZIndexFallback` from `androidApp/build.gradle.kts` once a navigation3 release fixes this.
 
 Desktop uses the same navigator with a separate page host. Neither desktop nor iOS calls `toEntries`. iOS artist, album and browse loaders belong to live back-stack entries, so Back reuses loaded pages; popping an entry cancels its work, and session or content-locale changes replace retained detail state. Desktop reuses a retained album only when its ID and session match; explicit refresh reloads it.
 

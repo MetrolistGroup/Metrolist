@@ -121,8 +121,8 @@ internal fun mergeBackgroundLyricsEntries(lyrics: List<LyricsEntry>): List<Lyric
                         backgroundText = null,
                         backgroundTranslatedText = null,
                     )
-                nextMainIndex?.let { targetIndex ->
-                    nextMain?.let { main ->
+                nextMainIndex.let { targetIndex ->
+                    nextMain.let { main ->
                         val romanizedBackgroundWords = background.romanizedWords.orEmpty().map(WordTimestamp::asBackground)
                         val romanizedBackgroundText =
                             textBackgroundWord(background.romanizedText, background)?.takeUnless { word ->

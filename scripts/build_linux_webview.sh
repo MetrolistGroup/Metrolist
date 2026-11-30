@@ -20,7 +20,7 @@ printf '%s  %s\n' "$sha256" "$work/source.tar.gz" | sha256sum --check --status
 rm -rf "$work/source"
 mkdir -p "$work/source"
 tar -xzf "$work/source.tar.gz" -C "$work/source" --strip-components=1
-CARGO_TARGET_DIR="$work/target" cargo +1.99.1 build \
+CARGO_TARGET_DIR="$work/target" cargo +1.100.1 build \
     --manifest-path "$work/source/wrywebview/Cargo.toml" \
     --locked --release --lib --target "$target" --jobs "${CARGO_BUILD_JOBS:-2}"
 mkdir -p "$output_dir/$resource"

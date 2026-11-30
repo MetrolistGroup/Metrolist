@@ -1255,7 +1255,7 @@ class LyricsRepository(
         val configMatches =
             entity.translationConfigKey == configKey ||
                 (
-                    !entity.translationNotNeeded && entity.translationConfigKey?.let { storedKey ->
+                    !entity.translationNotNeeded && entity.translationConfigKey.let { storedKey ->
                         completedTranslationConfigKeys(configKey).any { key ->
                             storedKey.split('|').filterIndexed { index, _ -> index != 4 } ==
                                 key.split('|').filterIndexed { index, _ -> index != 4 }

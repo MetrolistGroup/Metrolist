@@ -209,6 +209,7 @@ object CarLights {
                         trySend(Unit)
                     }
 
+                    @Deprecated("Required by ComponentCallbacks on Android versions before API 34")
                     override fun onLowMemory() = Unit
                 }
             appContext.registerComponentCallbacks(callbacks)

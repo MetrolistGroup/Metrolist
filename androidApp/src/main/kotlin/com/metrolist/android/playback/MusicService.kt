@@ -27,6 +27,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.media3.common.C
@@ -977,7 +978,8 @@ class MusicService :
         return state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
     }
 
-    @SuppressLint("WakelockTimeout")
+    // Cast locks span callbacks; playback state changes and onDestroy release them.
+    @SuppressLint("Wakelock", "WakelockTimeout")
     private fun updateCastWakeLocks(shouldHold: Boolean) {
         if (shouldHold) {
             val wakeLock =
@@ -1235,7 +1237,7 @@ class MusicService :
                             .setCustomIconResId(R.drawable.ic_notification_queue_add)
                             .setDisplayName(getString(R.string.add_to_queue))
                             .setSessionCommand(MediaSessionConstants.CommandAddToQueue)
-                            .setIconUri(Uri.parse("android.resource://$packageName/${R.drawable.ic_notification_queue_add}"))
+                            .setIconUri("android.resource://$packageName/${R.drawable.ic_notification_queue_add}".toUri())
                             .build(),
                     ),
                 ).setSessionActivity(sessionActivityPendingIntent)
