@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.separatingVerticalHingeBounds
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,11 +47,32 @@ fun hasRoomForTwoPanes(
     width.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED ||
         (width.widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM && height.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT)
 
-/** Whether a separating vertical hinge, as on a half-open book-posture fold, leaves room for a pane on each side. */
+/** Tracks where a container sits in the window, so [splitsPanes] can check a separating vertical hinge against it. */
+@Stable
+class HingeSplitState internal constructor() {
+    internal var bounds by mutableStateOf(Rect.Zero)
+
+    val modifier: Modifier = Modifier.onGloballyPositioned { bounds = it.boundsInWindow() }
+
+    /** Whether a separating vertical hinge, as on a half-open book-posture fold, leaves room for a pane on each side. */
+    val splitsPanes: Boolean
+        @Composable get() = separatingHinge(bounds, AdaptivePaneDefaults.MinimumPaneWidth) != null
+}
+
 @Composable
-fun isSplitByHinge(width: Dp): Boolean =
-    width >= AdaptivePaneDefaults.MinimumPaneWidth * 2 &&
-        currentWindowAdaptiveInfoV2().windowPosture.separatingVerticalHingeBounds.isNotEmpty()
+fun rememberHingeSplitState(): HingeSplitState = remember { HingeSplitState() }
+
+@Composable
+private fun separatingHinge(
+    bounds: Rect,
+    minimumPaneWidth: Dp,
+): Rect? {
+    val minimumPanePx = with(LocalDensity.current) { minimumPaneWidth.toPx() }
+    return currentWindowAdaptiveInfoV2().windowPosture.separatingVerticalHingeBounds.firstOrNull { hinge ->
+        hinge.top < bounds.bottom && hinge.bottom > bounds.top &&
+            hinge.left - bounds.left >= minimumPanePx && bounds.right - hinge.right >= minimumPanePx
+    }
+}
 
 /**
  * Two co-planar panes. A null [firstPaneWidth] splits the space evenly; otherwise the first pane is fixed and the second
@@ -64,26 +86,22 @@ fun AdaptivePanes(
     firstPaneWidth: Dp? = AdaptivePaneDefaults.FixedPaneWidth,
     spacing: Dp = AdaptivePaneDefaults.PaneSpacing,
 ) {
-    val hinges = currentWindowAdaptiveInfoV2().windowPosture.separatingVerticalHingeBounds
     val density = LocalDensity.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var bounds by remember { mutableStateOf(Rect.Zero) }
-    val minimumPanePx = with(density) { AdaptivePaneDefaults.MinimumPaneWidth.toPx() }
-    val hinge =
-        hinges.firstOrNull { hinge ->
-            hinge.left - bounds.left >= minimumPanePx && bounds.right - hinge.right >= minimumPanePx
-        }
+    // Callers check their container with HingeSplitState; padding between it and this row may trim the sides a little.
+    val hinge = separatingHinge(bounds, AdaptivePaneDefaults.MinimumPaneWidth / 2)
 
     Row(modifier.onGloballyPositioned { bounds = it.boundsInWindow() }) {
-        val leadingPaneWidth: Dp?
-        val gap: Dp
-        if (hinge != null) {
-            leadingPaneWidth = with(density) { (if (isRtl) bounds.right - hinge.right else hinge.left - bounds.left).toDp() }
-            gap = with(density) { hinge.width.toDp() }
-        } else {
-            leadingPaneWidth = firstPaneWidth
-            gap = spacing
-        }
+        val hingeWidth = hinge?.let { with(density) { it.width.toDp() } }
+        // A flexible display reports its fold as a zero-width line, so keep the usual spacing centered on it.
+        val gap = if (hingeWidth != null) maxOf(hingeWidth, spacing) else spacing
+        val leadingPaneWidth =
+            if (hinge != null && hingeWidth != null) {
+                with(density) { (if (isRtl) bounds.right - hinge.right else hinge.left - bounds.left).toDp() } - (gap - hingeWidth) / 2
+            } else {
+                firstPaneWidth
+            }
         Box(
             if (leadingPaneWidth != null) {
                 Modifier.width(leadingPaneWidth).fillMaxHeight()

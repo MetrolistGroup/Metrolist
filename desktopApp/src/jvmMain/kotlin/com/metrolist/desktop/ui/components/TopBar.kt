@@ -189,6 +189,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -215,7 +216,7 @@ fun DesktopWindowScope.CustomTitleBar(
     var showAccountPanel by remember { mutableStateOf(false) }
 
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
-    val isWindowTight = adaptiveInfo.windowSizeClass.minWidthDp < 960
+    val isWindowTight = AdaptiveWidthBreakpoint.of(adaptiveInfo.windowSizeClass.minWidthDp.dp) < AdaptiveWidthBreakpoint.LARGE
     val searchWidth =
         when {
             isWindowTight -> 280.dp
@@ -338,7 +339,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
     val adaptiveInfo =
         currentWindowAdaptiveInfoV2()
-    val isWindowTight = adaptiveInfo.windowSizeClass.minWidthDp < 960
+    val isWindowTight = AdaptiveWidthBreakpoint.of(adaptiveInfo.windowSizeClass.minWidthDp.dp) < AdaptiveWidthBreakpoint.LARGE
 
     val shuffleStateDescription =
         stringResource(if (PlayerState.shuffleEnabled) Res.string.menu_shuffle_on else Res.string.menu_shuffle_off)

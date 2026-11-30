@@ -156,14 +156,11 @@ fun VideoFullscreenOverlay(
             contentAlignment = Alignment.Center,
         ) {
             val availableWidth = maxWidth
-            val widthClass = currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp
             val preferredWidth =
-                if (widthClass < 600) {
-                    320.dp
-                } else if (widthClass < 840) {
-                    360.dp
-                } else {
-                    420.dp
+                when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
+                    AdaptiveWidthBreakpoint.COMPACT -> 320.dp
+                    AdaptiveWidthBreakpoint.MEDIUM -> 360.dp
+                    else -> 420.dp
                 }
 
             val drawerWidth = minOf(preferredWidth, (availableWidth - 260.dp).coerceAtLeast(260.dp))
@@ -593,7 +590,8 @@ private fun FullscreenVideoControls(
                 ).padding(top = 48.dp),
     ) {
         val controlsWidth = maxWidth
-        val isWideControls = controlsWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
+        // Component fit: the vintage and classic wide controls need 960 dp of bar.
+        val isWideControls = controlsWidth >= 960.dp
 
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).padding(horizontal = 16.dp, vertical = 12.dp),

@@ -215,7 +215,7 @@ fun HomeContent(
     onShowSurpriseSecondaryMenu: (() -> Unit)? = null,
     onLoadMore: (() -> Unit)? = null,
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
-    header: (LazyListScope.() -> Unit)? = null,
+    header: (LazyListScope.(horizontalShelves: Boolean) -> Unit)? = null,
     shelfCache: HomeShelfCache? = null,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
@@ -237,7 +237,7 @@ fun HomeContent(
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
         ) {
-            header?.invoke(this)
+            header?.invoke(this, horizontalShelves)
 
             renderHomeShelves(
                 shelves = effectiveShelves,

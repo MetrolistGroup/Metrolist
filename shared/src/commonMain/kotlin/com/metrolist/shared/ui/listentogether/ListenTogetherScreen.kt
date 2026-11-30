@@ -260,8 +260,8 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.hasRoomForTwoPanes
-import com.metrolist.shared.ui.navigation.isSplitByHinge
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.settings.SettingsChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPageRegistration
@@ -921,14 +921,16 @@ private fun ListenTogetherCreateJoinScreen(
         onNavigateBack = onNavigateBack,
         title = "",
     ) { paddingValues ->
+        val hingeSplit = rememberHingeSplitState()
         BoxWithConstraints(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .then(hingeSplit.modifier),
         ) {
-            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || isSplitByHinge(maxWidth)
+            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || hingeSplit.splitsPanes
             val paneWidth = if (twoPane) maxWidth / 2 else maxWidth
             val compact = paneWidth < CompactWidth
             val listPadding =
@@ -1566,14 +1568,16 @@ private fun ListenTogetherRoomScreen(
             }
         },
     ) { paddingValues ->
+        val hingeSplit = rememberHingeSplitState()
         BoxWithConstraints(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .then(hingeSplit.modifier),
         ) {
-            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || isSplitByHinge(maxWidth)
+            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || hingeSplit.splitsPanes
             val listPadding =
                 PaddingValues(
                     start = ListenTogetherScreenPadding,

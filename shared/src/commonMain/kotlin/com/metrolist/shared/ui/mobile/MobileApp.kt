@@ -971,7 +971,10 @@ fun MobileApp(
                                 Modifier
                                     .fillMaxWidth()
                                     .then(
-                                        if (isModernMiniPlayer && routeStack.isNotEmpty()) {
+                                        // Without a bar below it, the mini player keeps clear of the home indicator itself.
+                                        if (isModernMiniPlayer &&
+                                            (routeStack.isNotEmpty() || !adaptiveLayout.navigationSuiteType.isNavigationBar)
+                                        ) {
                                             Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                                         } else {
                                             Modifier
@@ -1103,7 +1106,7 @@ fun MobileApp(
                                                 listState = homeListState,
                                                 onLoadMore = homeViewModel::loadMoreSections,
                                                 modifier = Modifier.fillMaxSize(),
-                                                header = {
+                                                header = { _ ->
                                                     if (homeState.error != null) {
                                                         item(key = "home_error") {
                                                             Column(

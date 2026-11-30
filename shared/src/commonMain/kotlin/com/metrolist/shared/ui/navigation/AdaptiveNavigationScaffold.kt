@@ -261,6 +261,11 @@ internal fun calculateAdaptiveLayout(
                 NavigationSuiteType.WideNavigationRailCollapsed
             }
 
+            // Car screens are often short and wide, and an expanded rail would clip its items there.
+            formFactor == AdaptiveFormFactor.AUTOMOTIVE && heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT -> {
+                NavigationSuiteType.ShortNavigationBarMedium
+            }
+
             formFactor == AdaptiveFormFactor.AUTOMOTIVE && !automaticNavigationType.isNavigationBar -> {
                 NavigationSuiteType.WideNavigationRailExpanded
             }

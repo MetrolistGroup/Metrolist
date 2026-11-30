@@ -288,7 +288,7 @@ fun HomeScreen(
                         startupPresentation?.homeLaidOut = true
                     }.focusGroup()
                     .focusRestorer(),
-            header = {
+            header = { horizontalShelves ->
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
@@ -311,7 +311,7 @@ fun HomeScreen(
                 when {
                     uiState.showLoadingPlaceholder -> {
                         item(key = "home_loading") {
-                            HomeLoadingPlaceholder()
+                            HomeLoadingPlaceholder(horizontalShelves = horizontalShelves)
                         }
                     }
 

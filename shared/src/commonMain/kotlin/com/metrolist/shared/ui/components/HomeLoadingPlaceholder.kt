@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +53,10 @@ import org.jetbrains.compose.resources.stringResource
 private val ChipWidths = listOf(72.dp, 96.dp, 64.dp, 88.dp, 76.dp, 104.dp, 68.dp)
 
 @Composable
-fun HomeLoadingPlaceholder(modifier: Modifier = Modifier) {
+fun HomeLoadingPlaceholder(
+    modifier: Modifier = Modifier,
+    horizontalShelves: Boolean? = null,
+) {
     val label = stringResource(Res.string.loading)
     BoxWithConstraints(
         modifier =
@@ -65,9 +67,8 @@ fun HomeLoadingPlaceholder(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.TopCenter,
     ) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
-        // Android hosts this in a lazy-list item with unbounded height, so measure the window as Home does.
-        val viewportHeight = if (constraints.hasBoundedHeight) maxHeight else currentWindowAdaptiveInfoV2().windowSizeClass.minHeightDp.dp
-        val isLandscape = prefersHorizontalShelves(maxWidth, viewportHeight)
+        // Inside Home's list the height is unbounded, so Home passes its own choice.
+        val isLandscape = horizontalShelves ?: prefersHorizontalShelves(maxWidth, maxHeight)
         val horizontalPadding = if (isWide) 24.dp else 16.dp
         val tile = currentGridThumbnailHeight()
         val tileShape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))

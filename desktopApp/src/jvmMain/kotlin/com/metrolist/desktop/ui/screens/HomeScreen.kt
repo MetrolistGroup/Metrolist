@@ -154,7 +154,7 @@ fun HomeScreen() {
             listState = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = MdSpacing.sm, bottom = 32.dp),
-            header = {
+            header = { horizontalShelves ->
                 if (uiState.chips.isNotEmpty()) {
                     item(key = "chips") {
                         val scrollState = rememberScrollState()
@@ -171,7 +171,7 @@ fun HomeScreen() {
                 }
                 if (uiState.isContentLoading) {
                     item(key = "home_loading") {
-                        HomeLoadingPlaceholder(Modifier.fillMaxWidth().height(600.dp))
+                        HomeLoadingPlaceholder(Modifier.fillMaxWidth().height(600.dp), horizontalShelves)
                     }
                 } else if (!uiState.error.isNullOrBlank() && uiState.hasNoHomeContent()) {
                     item(key = "home_error") {
