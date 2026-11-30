@@ -118,8 +118,8 @@ internal fun ActivityHeatmap(
         }
     val days = remember(weeks) { weeks.flatten().filterNotNull() }
     val buckets = remember(days) { listeningCountBuckets(days.maxOf { it.count }) }
-    var selectedDate by remember(today, dailyStats, firstDate) { mutableStateOf(today) }
-    val selectedDay = days.first { it.date == selectedDate }
+    var selectedDate by remember(today, dailyStats, firstDate, period, dateRange) { mutableStateOf(today) }
+    val selectedDay = days.firstOrNull { it.date == selectedDate } ?: days.last()
     val scroll = rememberScrollState()
     val labelHeight =
         with(LocalDensity.current) {
@@ -150,22 +150,25 @@ internal fun ActivityHeatmap(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChartDetail(formatter.date(selectedDate), selectedDay.count, formatter)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // Round down once so individually rounded cells never overflow a fitted grid.
-            val fittedCellSize = with(LocalDensity.current) { ((maxWidth - weekdayWidth - 8.dp).toPx() / weeks.size).toInt().toDp() }
-            val cellSize = fittedCellSize.coerceIn(minimumCellSize, minimumCellSize.coerceAtLeast(32.dp))
             val density = LocalDensity.current
-            val cellSizePx = with(density) { cellSize.toPx() }.coerceAtLeast(1f)
+            val fittedCellSize = with(density) { ((maxWidth - weekdayWidth - 8.dp).toPx() / weeks.size).toInt().toDp() }
+            val cellSizePx =
+                with(density) {
+                    fittedCellSize.coerceIn(minimumCellSize, minimumCellSize.coerceAtLeast(32.dp)).roundToPx()
+                }.coerceAtLeast(1)
+            val cellSize = with(density) { cellSizePx.toDp() }
+            val totalGridWidth = with(density) { (cellSizePx * weeks.size).toDp() }
             val viewportWidthPx = with(density) { (maxWidth - weekdayWidth - 8.dp).coerceAtLeast(0.dp).toPx() }
             val visibleWeekRange by remember(weeks.size, cellSizePx, viewportWidthPx) {
                 derivedStateOf {
                     val buffer = 2
-                    val first = ((scroll.value / cellSizePx).toInt() - buffer).coerceIn(0, weeks.size)
-                    val last = (((scroll.value + viewportWidthPx) / cellSizePx).toInt() + buffer + 1).coerceIn(first, weeks.size)
+                    val first = ((scroll.value / cellSizePx.toFloat()).toInt() - buffer).coerceIn(0, weeks.size)
+                    val last = (((scroll.value + viewportWidthPx) / cellSizePx.toFloat()).toInt() + buffer + 1).coerceIn(first, weeks.size)
                     first until last
                 }
             }
             Row(
-                Modifier.width((cellSize * weeks.size + weekdayWidth + 8.dp).coerceAtMost(maxWidth)).align(Alignment.Center),
+                Modifier.width((totalGridWidth + weekdayWidth + 8.dp).coerceAtMost(maxWidth)).align(Alignment.Center),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column {
@@ -185,16 +188,16 @@ internal fun ActivityHeatmap(
                         monthLabels.forEachIndexed { index, (weekIndex, date) ->
                             val span = (monthLabels.getOrNull(index + 1)?.first ?: weeks.size) - weekIndex
                             Box(
-                                Modifier.width(cellSize * span).height(monthHeaderHeight).padding(start = 4.dp),
+                                Modifier.width(with(density) { (cellSizePx * span).toDp() }).height(monthHeaderHeight).padding(start = 4.dp),
                                 contentAlignment = Alignment.CenterStart,
                             ) {
                                 Text(formatter.month(date), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
-                    Row {
+                    Row(Modifier.width(totalGridWidth)) {
                         if (visibleWeekRange.first > 0) {
-                            Spacer(Modifier.width(cellSize * visibleWeekRange.first))
+                            Spacer(Modifier.width(with(density) { (cellSizePx * visibleWeekRange.first).toDp() }))
                         }
                         for (weekIndex in visibleWeekRange) {
                             val week = weeks[weekIndex]
@@ -210,7 +213,7 @@ internal fun ActivityHeatmap(
                         }
                         val trailingWeeks = weeks.size - visibleWeekRange.last - 1
                         if (trailingWeeks > 0) {
-                            Spacer(Modifier.width(cellSize * trailingWeeks))
+                            Spacer(Modifier.width(with(density) { (cellSizePx * trailingWeeks).toDp() }))
                         }
                     }
                 }
