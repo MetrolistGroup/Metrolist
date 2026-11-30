@@ -2729,4 +2729,8 @@
     <string name="desktop_tray_toggle_on_click_desc_mac"></string>
     <string name="switch_to_video">Passer à la vidéo</string>
     <string name="classic_recommendations">Recommandations classiques</string>
+    <string name="lyrics_active_line_above_artwork">Paroles au-dessus de la pochette</string>
+    <string name="lyrics_active_line_above_artwork_desc">Afficher la ligne de paroles active au-dessus de la pochette de l'album au lieu de la placer en dessous</string>
+    <string name="android_auto_song_playback_mode">Lecture des chansons de la recherche</string>
+    <string name="android_auto_song_playback_mode_desc">Sélectionner ce qui est lu lors d'un clic sur une chanson dans les résultats de recherche</string>
 </resources>
