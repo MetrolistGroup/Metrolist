@@ -7,6 +7,16 @@ import com.metrolist.shared.db.recoverLegacyUserLyrics
 
 private val VERSION_ONE_EXPLICIT_TABLES = setOf("song", "artist", "playlist", "song_artist_map", "playlist_song_map")
 
+private val LEGACY_BOOLEAN_COLUMNS =
+    mapOf(
+        "song" to setOf("explicit", "isLocal", "romanizeLyrics", "isDownloaded", "isUploaded", "isVideo", "isEpisode", "isCached"),
+        "artist" to setOf("isLocal", "isPodcastChannel"),
+        "album" to setOf("explicit", "isLocal", "isUploaded"),
+        "playlist" to setOf("isEditable", "isLocal", "isAutoSync"),
+        "lyrics" to setOf("translationNotNeeded", "isUserSelected"),
+        "event" to setOf("remoteSynced"),
+    )
+
 /** Requires no active transaction because conversion toggles foreign keys and attaches the legacy file. */
 fun copyLegacyBackupTables(
     database: SQLiteConnection,
@@ -95,7 +105,16 @@ private fun SQLiteConnection.copyLegacyTable(
         }.joinToString(",")
     val sourceColumns =
         buildList {
-            addAll(columns)
+            addAll(
+                sharedColumns.map { column ->
+                    val name = column.sqlIdentifier()
+                    if (legacyVersion < 59 && column in LEGACY_BOOLEAN_COLUMNS[table].orEmpty()) {
+                        "CASE $name WHEN 'true' THEN 1 WHEN 'false' THEN 0 ELSE $name END"
+                    } else {
+                        name
+                    }
+                },
+            )
             if (needsSpeedDialIndex) add(legacySpeedDialIndexExpression(sourceTable))
             if (needsCachedAudioKind) add("'CACHE'")
         }.joinToString(",")
