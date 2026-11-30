@@ -36,12 +36,13 @@ class PlaylistCopyImportTest {
             Files.deleteIfExists(path)
             val database = getDatabaseBuilder(path.toFile()).build()
             val sourceSongs = listOf("abcdefghijk", "bcdefghijkl", "abcdefghijk")
+            val sourceTitle = "Source playlist"
             val client =
                 HttpClient(
                     MockEngine { request ->
                         val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
                         val ids = if (body["browseId"]?.jsonPrimitive?.content == "VLPLempty12345") emptyList() else sourceSongs
-                        respond(playlist(ids), headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                        respond(playlist(ids, sourceTitle), headers = headersOf(HttpHeaders.ContentType, "application/json"))
                     },
                 ) { install(ContentNegotiation) { json() } }
             val tube = InnerTube(client, retryDelay = {})
@@ -57,7 +58,7 @@ class PlaylistCopyImportTest {
                     val loaded = manager.prepareFromInput(input, titles).getOrThrow()
                     assertEquals("PLsource12345", loaded.sourceYouTubePlaylistId)
                     assertEquals(sourceSongs, loaded.tracks.map { it.videoId })
-                    assertEquals(titles.importedPlaylist, loaded.title)
+                    assertEquals(sourceTitle, loaded.title)
                 }
                 val invalid = manager.prepareFromInput("https://MUSIC.YOUTUBE.COM/playlist", titles).exceptionOrNull()
                 assertEquals(ImportErrorKey.InvalidYouTubeUrl, assertIs<ImportException>(invalid).errorKey)
@@ -192,7 +193,10 @@ class PlaylistCopyImportTest {
         }
     }
 
-    private fun playlist(ids: List<String>): String {
+    private fun playlist(
+        ids: List<String>,
+        title: String? = null,
+    ): String {
         val rows =
             ids.joinToString(",") { id ->
                 """{"musicResponsiveListItemRenderer":{
@@ -200,6 +204,7 @@ class PlaylistCopyImportTest {
               "playlistItemData":{"videoId":"$id"}
             }}"""
             }
-        return """{"contents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"contents":[$rows]}}]}}}"""
+        val header = title?.let { """"header":{"musicDetailHeaderRenderer":{"title":{"runs":[{"text":"$it"}]}}},""" }.orEmpty()
+        return """{$header"contents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"contents":[$rows]}}]}}}"""
     }
 }
