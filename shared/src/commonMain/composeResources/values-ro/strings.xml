@@ -1560,7 +1560,7 @@
     <string name="discord_logged_in">Autentificat</string>
     <string name="lastfm_logged_in_as">Autentificat ca %1$s</string>
     <string name="lastfm_scrobble_percentage">Procent: %1$d%2$s</string>
-    <string name="lastfm_invalid_credentials">Numele de utilizator sau parola nu sunt valide. Verifică datele de autentificare Last.fm.</string>
+    <string name="lastfm_invalid_credentials">Nume de utilizator sau parolă nevalide. Verifică-ți datele de autentificare Last.fm.</string>
     <string name="lastfm_login_session_invalid">Răspuns sesiune nevalid</string>
     <string name="listenbrainz_description">Conectează ListenBrainz și ajustează comportamentul scrobblingului</string>
     <string name="listenbrainz_connected_as">Conectat ca %1$s</string>
@@ -1614,9 +1614,9 @@
     <string name="tray_show_window">Arată fereastra</string>
     <string name="tray_show_miniplayer">Afișează miniplayerul</string>
     <string name="tray_settings">Setări</string>
-    <string name="tray_quit_metrolist">Ieșire din Metrolist</string>
+    <string name="tray_quit_metrolist">Închide Metrolist</string>
     <string name="sign_in_discord">Autentifică-te la Discord</string>
-    <string name="discord_sign_in_unavailable">Conectarea prin Discord nu este disponibilă</string>
+    <string name="discord_sign_in_unavailable">Autentificarea la Discord nu este disponibilă</string>
     <string name="sign_in_youtube_music">Autentifică-te la YouTube Music</string>
     <string name="webview_cleanup_failed">Profilul de autentificare WebView nu a putut fi eliminat.</string>
     <string name="clearing_signin_session">Se curăță sesiunea de conectare neterminată…</string>
@@ -1648,7 +1648,7 @@
     <string name="playback_error_explicit_sign_in">Autentifică-te la YouTube Music pentru a reda această piesă explicită.</string>
     <string name="playback_error_no_playable_stream">Nu a fost găsit niciun flux audio redabil.</string>
     <string name="playback_error_track_unavailable">Această piesă nu este disponibilă.</string>
-    <string name="playback_error_age_restricted">Această piesă este restricționată după vârstă.</string>
+    <string name="playback_error_age_restricted">Această piesă este restricționată în funcție de vârstă.</string>
     <string name="playback_error_no_music_video">Nu a fost găsit niciun videoclip muzical corespunzător.</string>
     <string name="playback_error_network">Nu s-a putut accesa YouTube pentru a prelua datele fluxului.</string>
     <string name="playback_error_unknown_resolution">Eroare privind rezoluția necunoscută a fluxului.</string>
