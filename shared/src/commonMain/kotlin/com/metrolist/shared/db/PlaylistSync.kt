@@ -141,8 +141,8 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
             }
         }
     }
+    dao.upsertHistorySongs(songs)
     songs.forEachIndexed { index, song ->
-        dao.upsertHistorySong(song)
         val existingMapping = matches[index]
         dao.insert(
             PlaylistSongMap(
