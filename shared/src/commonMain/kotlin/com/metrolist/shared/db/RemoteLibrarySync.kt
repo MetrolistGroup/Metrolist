@@ -70,6 +70,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
 
                     is SongItem -> {
                         val existing = songs[item.id]
+                        val bookmark = if ("song:${item.id}" in preserveBookmarkKeys) existing?.inLibrary else existing?.inLibrary ?: now
                         songs[item.id] =
                             existing?.copy(
                                 title = item.canonicalTitle ?: item.title,
@@ -79,7 +80,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 albumName = item.album?.name ?: existing.albumName,
                                 explicit = item.isExplicit,
                                 explicitness = item.artworkExplicitness,
-                                inLibrary = existing.inLibrary ?: now,
+                                inLibrary = bookmark,
                                 libraryAddToken = item.libraryAddToken,
                                 libraryRemoveToken = item.libraryRemoveToken,
                                 isUploaded = existing.isUploaded || item.isUploaded,
@@ -94,7 +95,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 albumName = item.album?.name,
                                 explicit = item.isExplicit,
                                 explicitness = item.artworkExplicitness,
-                                inLibrary = now,
+                                inLibrary = bookmark,
                                 libraryAddToken = item.libraryAddToken,
                                 libraryRemoveToken = item.libraryRemoveToken,
                                 isUploaded = item.isUploaded,

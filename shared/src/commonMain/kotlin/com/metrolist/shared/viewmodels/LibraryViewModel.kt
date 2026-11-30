@@ -834,6 +834,10 @@ class LibraryViewModel(
         bookmarkSnapshot: LibraryBookmarkSnapshot = LibraryBookmarkMutations.capture(),
     ): Unit =
         LibraryBookmarkMutations.withLock {
+            val current = LibraryBookmarkMutations.capture()
+            if (current.accountKey != bookmarkSnapshot.accountKey || current.session != bookmarkSnapshot.session) {
+                throw CancellationException("YouTube session changed")
+            }
             val newerChoices = LibraryBookmarkMutations.newerChoices(bookmarkSnapshot)
             val dao = database.dao()
             val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
