@@ -434,12 +434,12 @@ class YouTubeRepository(
             // Use the www channel switcher, as the legacy app does; the Music host left testers with only the active account.
             val httpResponse = innerTube.accountsList(YouTubeClient.WEB)
             status = httpResponse.status.value
-            requireCurrentAccountListSession(requestSession)
+            val responseSession = requireCurrentAccountListSession(requestSession)
             YtLogger.w(TAG, "Accounts list status=$status")
             if (!httpResponse.status.isSuccess()) {
                 httpResponse.bodyAsChannel().cancel()
-                if (isExpiredYouTubeSessionResponse(status, innerTube.hasSapCookieAuth(requestSession))) {
-                    invalidateExpiredSession(requestSession, publishExpiredSessionNotice)
+                if (isExpiredYouTubeSessionResponse(status, innerTube.hasSapCookieAuth(responseSession))) {
+                    invalidateExpiredSession(responseSession, publishExpiredSessionNotice)
                 }
                 return emptyList()
             }
@@ -462,7 +462,7 @@ class YouTubeRepository(
         previous.visitorData == null && visitorData != null && generation == previous.generation + 1 &&
             previous.copy(visitorData = visitorData, generation = generation) == this
 
-    private suspend fun requireCurrentAccountListSession(requestSession: InnerTube.SessionSnapshot) {
+    private suspend fun requireCurrentAccountListSession(requestSession: InnerTube.SessionSnapshot): InnerTube.SessionSnapshot {
         currentCoroutineContext().ensureActive()
         val current = innerTube.sessionSnapshot()
         if (current != requestSession &&
@@ -470,6 +470,7 @@ class YouTubeRepository(
         ) {
             throw CancellationException("YouTube session changed")
         }
+        return current
     }
 
     private fun requireCurrentSession(requestSession: InnerTube.SessionSnapshot) {
@@ -1243,27 +1244,32 @@ class YouTubeRepository(
         allowOfflineFallback: Boolean,
     ): PlaylistMembership {
         val session = innerTube.sessionSnapshot()
-        val membership =
-            playlistMembership.get(session, playlistId, videoId) {
-                val initial = getPlaylistPageData(playlistId, applyContentFilters = false)
-                val hasHeader = initial.sections["header"]?.firstOrNull() is PlaylistItem
-                check(videoId != null || hasHeader) { "Playlist is unavailable" }
-                check(!initial.isOffline || allowOfflineFallback) { "Playlist is only available offline" }
-                val namedIds = mutableSetOf<String>()
-                val fallbackIds = mutableSetOf<String>()
-                var complete = false
-                playlistPages(initial, applyContentFilters = false).firstOrNull { page ->
-                    val named = page.sections.filterKeys { it == "Tracks" || it == "Continuation" }.playlistSongs()
-                    named.mapTo(namedIds) { it.id }
-                    if (namedIds.isEmpty()) page.songs.mapTo(fallbackIds) { it.id }
-                    complete = !page.hasMore
-                    videoId != null && videoId in namedIds.ifEmpty { fallbackIds }
+        return try {
+            val membership =
+                playlistMembership.get(session, playlistId, videoId) {
+                    val initial = getPlaylistPageData(playlistId, applyContentFilters = false)
+                    val hasHeader = initial.sections["header"]?.firstOrNull() is PlaylistItem
+                    check(videoId != null || hasHeader) { "Playlist is unavailable" }
+                    check(!initial.isOffline || allowOfflineFallback) { "Playlist is only available offline" }
+                    val namedIds = mutableSetOf<String>()
+                    val fallbackIds = mutableSetOf<String>()
+                    var complete = false
+                    playlistPages(initial, applyContentFilters = false).firstOrNull { page ->
+                        val named = page.sections.filterKeys { it == "Tracks" || it == "Continuation" }.playlistSongs()
+                        named.mapTo(namedIds) { it.id }
+                        if (namedIds.isEmpty()) page.songs.mapTo(fallbackIds) { it.id }
+                        complete = !page.hasMore
+                        videoId != null && videoId in namedIds.ifEmpty { fallbackIds }
+                    }
+                    requireCurrentSession(session)
+                    PlaylistMembership(namedIds.ifEmpty { fallbackIds }, complete, online = !initial.isOffline && hasHeader)
                 }
-                requireCurrentSession(session)
-                PlaylistMembership(namedIds.ifEmpty { fallbackIds }, complete, online = !initial.isOffline && hasHeader)
-            }
-        requireCurrentSession(session)
-        return membership
+            requireCurrentSession(session)
+            membership
+        } catch (error: CancellationException) {
+            if (!delegationInstalledSince(session)) throw error
+            loadPlaylistMembership(playlistId, videoId, allowOfflineFallback)
+        }
     }
 
     private val podcastCacheLock = SynchronizedObject()

@@ -79,7 +79,7 @@ Queued listens remain stored until their replacement Start is acknowledged or at
 
 Account discovery accepts the initial visitor-data publication while rejecting account and credential changes. Queued pings survive a same-account delegation change that cancels their tracking request.
 
-Isolated playlist edits and search-history clearing retain the selected account when delegation installs. Completed edits stay successful, without retrying their writes, and membership caches use the accepted session.
+Isolated playlist edits and search-history clearing retain the selected account when delegation installs. Completed edits stay successful, without retrying their writes, and membership caches use the accepted session. Duplicate checks retry their membership read once after that installation.
 
 ## Audio counterparts
 

@@ -6,6 +6,7 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
@@ -72,14 +73,23 @@ class YouTubeAccountParserTest {
             assertEquals(listOf("Personal", "Brand"), accounts.map { it.name })
             assertEquals(listOf("||personal", "brand||personal"), accounts.map { it.dataSyncId })
 
-            for (switchAccount in listOf(false, true)) {
+            for ((switchAccount, status) in listOf(
+                false to HttpStatusCode.OK,
+                true to HttpStatusCode.OK,
+                false to HttpStatusCode.Unauthorized,
+                true to HttpStatusCode.Unauthorized,
+            )) {
                 lateinit var tube: InnerTube
                 val client =
                     HttpClient(
                         MockEngine {
                             tube.visitorData = "published-visitor"
                             if (switchAccount) tube.dataSyncId = "other-account"
-                            respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                            respond(
+                                if (status == HttpStatusCode.OK) response else "",
+                                status = status,
+                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                            )
                         },
                     ) { install(ContentNegotiation) { json() } }
                 tube = InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=test", null, "personal", "0", true) }
@@ -89,6 +99,12 @@ class YouTubeAccountParserTest {
                         assertFailsWith<CancellationException> {
                             repository.getAccountsList(publishExpiredSessionNotice = false)
                         }
+                        assertEquals("other-account", tube.dataSyncId)
+                        assertEquals("SAPISID=test", tube.cookie)
+                    } else if (status == HttpStatusCode.Unauthorized) {
+                        assertTrue(repository.getAccountsList(publishExpiredSessionNotice = false).isEmpty())
+                        assertNull(tube.cookie)
+                        assertNull(tube.dataSyncId)
                     } else {
                         val listed = repository.getAccountsList(publishExpiredSessionNotice = false)
                         assertEquals(listOf("Personal", "Brand"), listed.map { it.name })
