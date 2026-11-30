@@ -27,6 +27,8 @@ internal data class MusicWidgetSizePolicy(
     val layout: MusicWidgetLayout,
     val showArtwork: Boolean,
     val showSkipButtons: Boolean = true,
+    val showArtist: Boolean = true,
+    val showProgress: Boolean = true,
 )
 
 internal fun musicWidgetSizePolicy(
@@ -58,7 +60,17 @@ internal fun musicWidgetSizePolicy(
             MusicWidgetLayout.SQUARE -> 100f
             else -> 0f
         }
-    return MusicWidgetSizePolicy(layout, width >= artworkWidth, showSkipButtons)
+    // Row text has no font padding: 12dp vertical padding, a 2dp gap and about 1.17x each text size.
+    val artistRowHeight =
+        when (layout) {
+            MusicWidgetLayout.WIDE -> ceil(14 + 34 * scale).toInt()
+            else -> ceil(14 + 31 * scale).toInt()
+        }
+    val isRow = layout == MusicWidgetLayout.COMPACT || layout == MusicWidgetLayout.WIDE
+    val showArtist = !isRow || height >= artistRowHeight
+    // The compact progress row adds 6dp plus a 4dp margin.
+    val showProgress = layout != MusicWidgetLayout.COMPACT || height >= artistRowHeight + 10
+    return MusicWidgetSizePolicy(layout, width >= artworkWidth, showSkipButtons, showArtist, showProgress)
 }
 
 internal data class WidgetControls(

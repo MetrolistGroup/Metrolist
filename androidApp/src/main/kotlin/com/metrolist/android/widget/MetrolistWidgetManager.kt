@@ -388,19 +388,11 @@ class MetrolistWidgetManager(
                     }
 
                     MusicWidgetLayout.COMPACT -> {
-                        createCompactRemoteViews(
-                            title,
-                            artist,
-                            albumArt,
-                            duration,
-                            currentPosition,
-                            policy.showArtwork,
-                            policy.showSkipButtons,
-                        )
+                        createCompactRemoteViews(title, artist, albumArt, duration, currentPosition, policy)
                     }
 
                     MusicWidgetLayout.WIDE -> {
-                        createCompactWideRemoteViews(title, artist, albumArt, policy.showArtwork)
+                        createCompactWideRemoteViews(title, artist, albumArt, policy)
                     }
 
                     MusicWidgetLayout.SQUARE -> {
@@ -697,18 +689,18 @@ class MetrolistWidgetManager(
         albumArt: Bitmap?,
         duration: Long,
         currentPosition: Long,
-        showArtwork: Boolean,
-        showSkipButtons: Boolean,
+        policy: MusicWidgetSizePolicy,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_compact)
-        views.setViewVisibility(R.id.widget_wide_artwork, if (showArtwork) View.VISIBLE else View.GONE)
-        val skipVisibility = if (showSkipButtons) View.VISIBLE else View.GONE
+        views.setViewVisibility(R.id.widget_wide_artwork, if (policy.showArtwork) View.VISIBLE else View.GONE)
+        val skipVisibility = if (policy.showSkipButtons) View.VISIBLE else View.GONE
         views.setViewVisibility(R.id.widget_prev_container, skipVisibility)
         views.setViewVisibility(R.id.widget_next_container, skipVisibility)
         views.setTextViewText(R.id.widget_wide_song_title, title)
         views.setTextViewText(R.id.widget_wide_artist_name, artist)
+        views.setViewVisibility(R.id.widget_wide_artist_name, if (policy.showArtist) View.VISIBLE else View.GONE)
         views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie12Art(albumArt) ?: cookie12DefaultIcon)
-        if (duration > 0) {
+        if (duration > 0 && policy.showProgress) {
             views.setViewVisibility(R.id.widget_progress_container, View.VISIBLE)
             views.setWidgetProgress(musicWidgetProgressIds, duration, currentPosition)
         } else {
@@ -722,12 +714,13 @@ class MetrolistWidgetManager(
         title: String,
         artist: String,
         albumArt: Bitmap?,
-        showArtwork: Boolean,
+        policy: MusicWidgetSizePolicy,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_compact_wide)
-        views.setViewVisibility(R.id.widget_wide_artwork, if (showArtwork) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_wide_artwork, if (policy.showArtwork) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.widget_wide_song_title, title)
         views.setTextViewText(R.id.widget_wide_artist_name, artist)
+        views.setViewVisibility(R.id.widget_wide_artist_name, if (policy.showArtist) View.VISIBLE else View.GONE)
         views.setImageViewBitmap(R.id.widget_wide_album_art, getCachedCookie9Art(albumArt) ?: cookie9DefaultIcon)
         views.setOnClickPendingIntent(R.id.widget_wide_album_art, getOpenAppIntent())
         return views
