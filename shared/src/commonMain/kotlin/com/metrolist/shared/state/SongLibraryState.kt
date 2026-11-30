@@ -1,6 +1,7 @@
 package com.metrolist.shared.state
 
 import com.metrolist.innertubex.models.YouTubeClient
+import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.syncRemoteLibraryItems
 import com.metrolist.shared.model.SongItem
@@ -32,21 +33,27 @@ object SongLibraryState {
 
     fun toggle(song: SongItem) {
         val saved = !isInLibrary(song)
-        choices.update { it + (song.id to saved) }
         scope.launch {
             try {
-                val database = KoinPlatform.getKoin().get<MusicDatabase>()
-                database.setSongInLibrary(song, saved, Clock.System.now().toLocalDateTime(TimeZone.UTC))
                 val token = if (saved) song.libraryAddToken else song.libraryRemoveToken
                 val innerTube = GlobalInnerTube.instance
-                if (token != null && innerTube.hasSapCookieAuth()) {
-                    val response = innerTube.feedback(YouTubeClient.WEB_REMIX, listOf(token))
+                if (innerTube.hasSapCookieAuth()) {
+                    val response =
+                        innerTube.feedback(
+                            YouTubeClient.WEB_REMIX,
+                            listOf(checkNotNull(token) { "Missing library feedback token" }),
+                        )
                     check(response.status.isSuccess()) { "Library feedback failed with HTTP ${response.status.value}" }
                 }
+                val database = KoinPlatform.getKoin().get<MusicDatabase>()
+                database.setSongInLibrary(song, saved, Clock.System.now().toLocalDateTime(TimeZone.UTC))
+                choices.update { it + (song.id to saved) }
+                YouTubeSyncState.succeeded("song-library:${song.id}")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 YtLogger.e(TAG, "Could not update the library", e)
+                YouTubeSyncState.failed("song-library:${song.id}") { toggle(song) }
             }
         }
     }
