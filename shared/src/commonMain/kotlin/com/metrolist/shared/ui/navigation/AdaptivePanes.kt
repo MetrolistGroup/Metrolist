@@ -46,6 +46,12 @@ fun hasRoomForTwoPanes(
     width.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED ||
         (width.widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM && height.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT)
 
+/** Whether a separating vertical hinge, as on a half-open book-posture fold, leaves room for a pane on each side. */
+@Composable
+fun isSplitByHinge(width: Dp): Boolean =
+    width >= AdaptivePaneDefaults.MinimumPaneWidth * 2 &&
+        currentWindowAdaptiveInfoV2().windowPosture.separatingVerticalHingeBounds.isNotEmpty()
+
 /**
  * Two co-planar panes. A null [firstPaneWidth] splits the space evenly; otherwise the first pane is fixed and the second
  * flexible. When a separating vertical hinge crosses the row, the panes meet at the hinge so no content sits under the fold.

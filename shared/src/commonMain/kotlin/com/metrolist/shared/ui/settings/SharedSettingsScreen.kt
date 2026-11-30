@@ -119,6 +119,7 @@ import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
+import com.metrolist.shared.ui.navigation.isSplitByHinge
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -219,8 +220,9 @@ internal fun SharedSettingsRegistryScreen(
     }
 
     var containerWidth by remember { mutableIntStateOf(0) }
+    val containerWidthDp = with(LocalDensity.current) { containerWidth.toDp() }
     val expanded =
-        !host.singlePane && with(LocalDensity.current) { containerWidth.toDp() }.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
+        !host.singlePane && (containerWidthDp.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED || isSplitByHinge(containerWidthDp))
     Box(
         modifier =
             modifier

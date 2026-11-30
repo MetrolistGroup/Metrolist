@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,7 +65,9 @@ fun HomeLoadingPlaceholder(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.TopCenter,
     ) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
-        val isLandscape = prefersHorizontalShelves(maxWidth, maxHeight)
+        // Android hosts this in a lazy-list item with unbounded height, so measure the window as Home does.
+        val viewportHeight = if (constraints.hasBoundedHeight) maxHeight else currentWindowAdaptiveInfoV2().windowSizeClass.minHeightDp.dp
+        val isLandscape = prefersHorizontalShelves(maxWidth, viewportHeight)
         val horizontalPadding = if (isWide) 24.dp else 16.dp
         val tile = currentGridThumbnailHeight()
         val tileShape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))

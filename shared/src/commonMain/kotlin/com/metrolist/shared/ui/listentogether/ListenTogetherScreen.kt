@@ -260,6 +260,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.hasRoomForTwoPanes
+import com.metrolist.shared.ui.navigation.isSplitByHinge
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.settings.SettingsChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
@@ -927,7 +928,7 @@ private fun ListenTogetherCreateJoinScreen(
                     .padding(paddingValues)
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
-            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight)
+            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || isSplitByHinge(maxWidth)
             val paneWidth = if (twoPane) maxWidth / 2 else maxWidth
             val compact = paneWidth < CompactWidth
             val listPadding =
@@ -1572,7 +1573,7 @@ private fun ListenTogetherRoomScreen(
                     .padding(paddingValues)
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
-            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight)
+            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || isSplitByHinge(maxWidth)
             val listPadding =
                 PaddingValues(
                     start = ListenTogetherScreenPadding,

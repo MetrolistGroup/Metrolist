@@ -32,6 +32,7 @@ import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
+import com.metrolist.shared.ui.navigation.isSplitByHinge
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.valentinilk.shimmer.shimmer
 import org.jetbrains.compose.resources.stringResource
@@ -51,7 +52,7 @@ fun CollectionLoadingPlaceholder(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.TopCenter,
     ) {
         when {
-            maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED -> {
+            maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED || isSplitByHinge(maxWidth) -> {
                 AdaptivePanes(
                     firstPane = { CollectionHeaderPlaceholder(Modifier.fillMaxWidth()) },
                     secondPane = { CollectionSongsPlaceholder(Modifier.fillMaxWidth()) },
