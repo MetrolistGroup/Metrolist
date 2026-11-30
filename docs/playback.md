@@ -52,6 +52,8 @@ Run affected [platform checks](checks.md#platform-checks). Check both error-sett
 
 FCast v3 subscribes to media-end events and matches their media URL to the loaded item before advancing the queue. Older receivers retain playback-update completion detection. Stop keeps late playback updates from reactivating the item; Play reloads stopped media at the latest requested seek position. Verify end-to-next, Stop then Play, and seeking before replay on a receiver.
 
+The Android and desktop cast proxy checks upstream byte offsets, total size and declared body length before sending success headers. Invalid or missing range metadata and unknown or mismatched lengths return HTTP 502. A complete HTTP 200 response is accepted only for requests starting at byte zero and must match the media's total size; the proxy forwards only the requested prefix.
+
 Desktop Radio retains the initial page continuation and its recommendation mode for autoplay. Android persists explicit chip selection separately from the default selected chip, so restoring a queue keeps the chosen feed.
 
 A seek during FCast startup updates the pending position used to accept receiver reports. This also applies when replay starts after Stop or an end event.
