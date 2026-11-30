@@ -10,14 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -30,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -68,7 +67,12 @@ import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.components.mediumCollectionArtworkSize
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.menu.onSecondaryClick
+import com.metrolist.shared.ui.navigation.AdaptivePanes
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
+import com.metrolist.shared.ui.navigation.rememberHingeSplitState
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -188,13 +192,18 @@ fun AlbumContent(
     }
 
     Box(modifier.fillMaxSize()) {
+        // The header row shows its own title, so the top bar hides the collapsed one beside it.
+        var twoPane by remember { mutableStateOf(false) }
+        val hingeSplit = rememberHingeSplitState()
         CollectionHeaderNavigation(
             if (isSearchOpen) toggleSearch else onBackClick,
             onMoreOptions,
             title = {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth()) {
                     AnimatedVisibility(
-                        visible = maxWidth < 960.dp && showCollapsedTitle && !isSearchOpen && !selectionActive,
+                        visible =
+                            !twoPane && showCollapsedTitle && !isSearchOpen &&
+                                !selectionActive,
                         enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
                         exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
                     ) {
@@ -210,9 +219,10 @@ fun AlbumContent(
             },
             selectionControls = selectionControls.takeIf { selectionActive },
         ) {
-            BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                val isWide = maxWidth >= 960.dp
-                val isMedium = maxWidth >= 600.dp && !isWide
+            BoxWithConstraints(modifier = Modifier.fillMaxSize().then(hingeSplit.modifier), contentAlignment = Alignment.TopCenter) {
+                val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED || hingeSplit.splitsPanes
+                SideEffect { twoPane = isWide }
+                val isMedium = maxWidth.widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM
                 LaunchedEffect(effectiveQuery.isNotBlank(), isWide) {
                     if (effectiveQuery.isNotBlank() && !isWide) {
                         searchListState.animateScrollToItem(listOfNotNull(header).size + 1)
@@ -258,168 +268,171 @@ fun AlbumContent(
                                 .padding(top = contentPadding.calculateTopPadding()),
                         contentAlignment = Alignment.TopCenter,
                     ) {
-                        Row(
+                        AdaptivePanes(
                             modifier =
                                 Modifier
                                     .fillMaxHeight()
-                                    .widthIn(max = 1400.dp)
+                                    .widthIn(max = ContentMaxWidth)
                                     .fillMaxWidth()
                                     .padding(end = 24.dp),
-                            horizontalArrangement = Arrangement.Start,
-                        ) {
-                            Column(
-                                modifier =
-                                    Modifier
-                                        .width(384.dp)
-                                        .padding(horizontal = 24.dp)
-                                        .verticalScrollWithDrag(rememberScrollState()),
-                                horizontalAlignment = Alignment.Start,
-                            ) {
-                                if (header != null) {
-                                    header()
-                                }
-
-                                AlbumHeader(
-                                    modifier = Modifier.onSecondaryClick(onMoreOptions),
-                                    album = album,
-                                    songs = songs,
-                                    isWide = true,
-                                    onArtistClick = onArtistClick,
-                                    description = description,
-                                    showMoreLabel = text.showMore,
-                                    showLessLabel = text.showLess,
-                                    actions = playbackActions,
-                                )
-                                Spacer(Modifier.height(contentPadding.calculateBottomPadding()))
-                            }
-
-                            Column(
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                            ) {
-                                if (sortAvailable || searchAvailable) {
-                                    InlineSearchRow(
-                                        isSearchOpen = isSearchOpen,
-                                        query = effectiveQuery,
-                                        onQueryChange = updateQuery,
-                                        onClose = toggleSearch,
-                                        onSearchToggle = toggleSearch.takeIf { searchAvailable },
-                                    ) {
-                                        if (sortAvailable) {
-                                            PlaylistOrderControls(
-                                                text = orderText,
-                                                sort = sort,
-                                                sortDirection = sortDirection,
-                                                reorderMode = false,
-                                                canReorder = false,
-                                                onSortChange = { sort = it },
-                                                onSortDirectionChange = { sortDirection = it },
-                                                onReorderModeChange = {},
-                                            )
-                                        }
-                                    }
-                                }
-                                Box(
-                                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                            firstPaneWidth = 384.dp,
+                            spacing = 0.dp,
+                            firstPane = {
+                                Column(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxSize()
+                                            .padding(horizontal = 24.dp)
+                                            .verticalScrollWithDrag(rememberScrollState()),
+                                    horizontalAlignment = Alignment.Start,
                                 ) {
-                                    DragScrollableColumn(
-                                        state = activeListState,
-                                        modifier = Modifier.fillMaxSize().padding(end = 16.dp),
-                                        contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
-                                    ) {
-                                        if (displayedSongs.isEmpty() && effectiveQuery.isNotBlank()) {
-                                            item(key = "search_no_results") {
-                                                Box(
-                                                    modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    Text(
-                                                        text = stringResource(Res.string.search_no_results),
-                                                        style = MaterialTheme.typography.bodyLarge,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    )
-                                                }
-                                            }
-                                        } else {
-                                            itemsIndexed(displayedSongs, key = {
-                                                index,
-                                                song,
-                                                ->
-                                                "${song.id}_$index"
-                                            }, contentType = { _, _ -> "song" }) { index, song ->
-                                                val playback by rememberItemPlayback(song.id, currentSongIdState, isPlayingState)
-                                                trackContainer(song) {
-                                                    GroupedListItem(
-                                                        index = index,
-                                                        count = displayedSongs.size,
-                                                        isSelected = isTrackSelected(song),
-                                                        isCurrent = playback.isCurrent,
-                                                    ) {
-                                                        SongListItem(
-                                                            song = song,
-                                                            index = index,
-                                                            isCurrent = playback.isCurrent,
-                                                            isPlaying = playback.isPlaying,
-                                                            isDownloaded = song.id in downloadedSongIds,
-                                                            onClick = {
-                                                                onTrackClick(
-                                                                    song,
-                                                                    sortedSongs,
-                                                                    sortedSongs.indexOfPlaylistOccurrence(song),
-                                                                )
-                                                            },
-                                                            onShowMenu = { onTrackMenuClick(song) },
-                                                            onArtistClick = onArtistClick,
-                                                            onLongClick = onTrackLongClick?.let { { it(song) } },
-                                                            trailingContent = trackTrailingContent?.let { { it(song, index) } },
-                                                            showThumbnail = false,
-                                                            showAlbum = false,
-                                                            clickableMetadata = isDesktop,
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
+                                    if (header != null) {
+                                        header()
+                                    }
 
-                                        if (paginationContent != null) {
-                                            item(key = "pagination") { paginationContent() }
-                                        }
-                                        if (otherVersions.isNotEmpty() && effectiveQuery.isBlank()) {
-                                            item(key = "other_versions_title") {
-                                                Text(
-                                                    text = text.otherVersions,
-                                                    style = MaterialTheme.typography.titleLargeEmphasized,
-                                                    modifier = Modifier.padding(16.dp),
+                                    AlbumHeader(
+                                        modifier = Modifier.onSecondaryClick(onMoreOptions),
+                                        album = album,
+                                        songs = songs,
+                                        isWide = true,
+                                        onArtistClick = onArtistClick,
+                                        description = description,
+                                        showMoreLabel = text.showMore,
+                                        showLessLabel = text.showLess,
+                                        actions = playbackActions,
+                                    )
+                                    Spacer(Modifier.height(contentPadding.calculateBottomPadding()))
+                                }
+                            },
+                            secondPane = {
+                                Column(
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    if (sortAvailable || searchAvailable) {
+                                        InlineSearchRow(
+                                            isSearchOpen = isSearchOpen,
+                                            query = effectiveQuery,
+                                            onQueryChange = updateQuery,
+                                            onClose = toggleSearch,
+                                            onSearchToggle = toggleSearch.takeIf { searchAvailable },
+                                        ) {
+                                            if (sortAvailable) {
+                                                PlaylistOrderControls(
+                                                    text = orderText,
+                                                    sort = sort,
+                                                    sortDirection = sortDirection,
+                                                    reorderMode = false,
+                                                    canReorder = false,
+                                                    onSortChange = { sort = it },
+                                                    onSortDirectionChange = { sortDirection = it },
+                                                    onReorderModeChange = {},
                                                 )
                                             }
-
-                                            item(key = "other_versions_list") {
-                                                val otherRowState = rememberLazyListState()
-                                                LazyRow(
-                                                    state = otherRowState,
-                                                    contentPadding = PaddingValues(horizontal = 16.dp),
-                                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                                    modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState),
-                                                ) {
-                                                    items(otherVersions, key = { it.id }, contentType = { "album" }) { other ->
-                                                        OtherVersionItem(
-                                                            album = other,
-                                                            sourceAlbumId = album.id,
-                                                            onClick = { token ->
-                                                                onAlbumArtworkClick?.invoke(other.id, token) ?: onAlbumClick(other.id)
-                                                            },
+                                        }
+                                    }
+                                    Box(
+                                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                                    ) {
+                                        DragScrollableColumn(
+                                            state = activeListState,
+                                            modifier = Modifier.fillMaxSize().padding(end = 16.dp),
+                                            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                                        ) {
+                                            if (displayedSongs.isEmpty() && effectiveQuery.isNotBlank()) {
+                                                item(key = "search_no_results") {
+                                                    Box(
+                                                        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                                                        contentAlignment = Alignment.Center,
+                                                    ) {
+                                                        Text(
+                                                            text = stringResource(Res.string.search_no_results),
+                                                            style = MaterialTheme.typography.bodyLarge,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         )
+                                                    }
+                                                }
+                                            } else {
+                                                itemsIndexed(displayedSongs, key = {
+                                                    index,
+                                                    song,
+                                                    ->
+                                                    "${song.id}_$index"
+                                                }, contentType = { _, _ -> "song" }) { index, song ->
+                                                    val playback by rememberItemPlayback(song.id, currentSongIdState, isPlayingState)
+                                                    trackContainer(song) {
+                                                        GroupedListItem(
+                                                            index = index,
+                                                            count = displayedSongs.size,
+                                                            isSelected = isTrackSelected(song),
+                                                            isCurrent = playback.isCurrent,
+                                                        ) {
+                                                            SongListItem(
+                                                                song = song,
+                                                                index = index,
+                                                                isCurrent = playback.isCurrent,
+                                                                isPlaying = playback.isPlaying,
+                                                                isDownloaded = song.id in downloadedSongIds,
+                                                                onClick = {
+                                                                    onTrackClick(
+                                                                        song,
+                                                                        sortedSongs,
+                                                                        sortedSongs.indexOfPlaylistOccurrence(song),
+                                                                    )
+                                                                },
+                                                                onShowMenu = { onTrackMenuClick(song) },
+                                                                onArtistClick = onArtistClick,
+                                                                onLongClick = onTrackLongClick?.let { { it(song) } },
+                                                                trailingContent = trackTrailingContent?.let { { it(song, index) } },
+                                                                showThumbnail = false,
+                                                                showAlbum = false,
+                                                                clickableMetadata = isDesktop,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                            if (paginationContent != null) {
+                                                item(key = "pagination") { paginationContent() }
+                                            }
+                                            if (otherVersions.isNotEmpty() && effectiveQuery.isBlank()) {
+                                                item(key = "other_versions_title") {
+                                                    Text(
+                                                        text = text.otherVersions,
+                                                        style = MaterialTheme.typography.titleLargeEmphasized,
+                                                        modifier = Modifier.padding(16.dp),
+                                                    )
+                                                }
+
+                                                item(key = "other_versions_list") {
+                                                    val otherRowState = rememberLazyListState()
+                                                    LazyRow(
+                                                        state = otherRowState,
+                                                        contentPadding = PaddingValues(horizontal = 16.dp),
+                                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                                        modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState),
+                                                    ) {
+                                                        items(otherVersions, key = { it.id }, contentType = { "album" }) { other ->
+                                                            OtherVersionItem(
+                                                                album = other,
+                                                                sourceAlbumId = album.id,
+                                                                onClick = { token ->
+                                                                    onAlbumArtworkClick?.invoke(other.id, token) ?: onAlbumClick(other.id)
+                                                                },
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }
                                         }
+                                        LazyListScrollbar(
+                                            state = activeListState,
+                                            modifier = Modifier.align(Alignment.CenterEnd),
+                                        )
                                     }
-                                    LazyListScrollbar(
-                                        state = activeListState,
-                                        modifier = Modifier.align(Alignment.CenterEnd),
-                                    )
                                 }
-                            }
-                        }
+                            },
+                        )
                     }
                 } else {
                     Box(modifier = Modifier.fillMaxSize()) {
@@ -437,7 +450,7 @@ fun AlbumContent(
                                 )
                             val itemModifier =
                                 Modifier
-                                    .widthIn(max = 1400.dp)
+                                    .widthIn(max = ContentMaxWidth)
                                     .fillMaxWidth()
 
                             if (header != null) {

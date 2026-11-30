@@ -119,6 +119,14 @@ Appearance settings offer Home, Search, Library, Tracks, Favorites, Artists, Alb
 
 Slim bottom navigation hides every tab label, including the selected tab, and uses a 56 dp content height above system insets. Screen readers keep each tab's name and selected state. Wide navigation rails keep their labels.
 
+## Adaptive layout
+
+Layouts follow Material 3 breakpoints: compact below 600 dp, medium from 600 dp, expanded from 840 dp, large from 1200 dp and extra-large from 1600 dp, with compact height below 480 dp. `calculateAdaptiveLayout` in `AdaptiveNavigationScaffold.kt` picks the navigation for Android, desktop and iOS from the window's breakpoints, not its orientation. Compact widths get a bottom bar. Tabletop posture keeps a bar on the flat half. Every other width, including a short landscape phone, gets a rail. Force bottom navigation and slim navigation apply on top of that choice.
+
+Screens read the breakpoint of their own container with `Dp.widthBreakpoint`, so a screen inside a pane or beside a rail lays out for the width it actually has. Avoid raw dp thresholds for layout changes; component fit checks, such as whether a search field has room for its wide variant, may keep their own sizes. `ContentMaxWidth` caps wide content at 1400 dp.
+
+`AdaptivePanes` places two co-planar panes, either a fixed 360 dp pane beside a flexible one or an even split. When a separating vertical hinge crosses the row, as on a book-posture foldable, the panes meet at the hinge. Settings, album and playlist headers, their loading placeholders and Listen Together use it. `hasRoomForTwoPanes` allows two panes from expanded width, and from medium width when the height is compact. `HingeSplitState.splitsPanes` also allows them wherever a separating hinge leaves 280 dp of the container on each side. `prefersHorizontalShelves` gives Home a horizontally scrolling speed dial from medium width or at compact height. The library grid uses its fixed column count only at compact width and adds columns of the same cell size above it.
+
 ## Input and focus
 
 Android and shared mobile click targets use `FocusOutlineProvider` and `Modifier.focusOutline` for keyboard and D-pad focus. The outline uses the theme primary color with a contrasting stroke, stays inside the target and disappears in touch input mode. Custom rows and player controls reuse the same renderer; Material controls use their own indications. Carousel focus groups keep shelf items together during directional navigation.
@@ -313,7 +321,7 @@ To unlock Devtools, open Settings, About and tap the logo three times. Devtools 
 
 The shared playback log keeps the latest 500 events in a ring buffer. Recording assigns an ID and timestamp without copying the log. Export reads a snapshot; the visible log refreshes at most four times per second. Clearing keeps event IDs increasing.
 
-Android, desktop and iOS use the shared settings registry. The settings shell owns navigation for registered pages, including platform-rendered ones, which reuse its title and Back action. At 840 dp and wider, category selection and search replace the detail pane, and nested pages show Back inside it. Search and reopening restore a page's registered parent path. Hosts mark external actions explicitly. Only a visible collapsing toolbar attaches its own nested-scroll connection. Custom pages register localized action labels in `SettingsPageRegistration.searchTerms` so search can find them.
+Android, desktop and iOS use the shared settings registry. The settings shell owns navigation for registered pages, including platform-rendered ones, which reuse its title and Back action. At the expanded breakpoint (840 dp) and wider, category selection and search replace the detail pane, and nested pages show Back inside it. Search and reopening restore a page's registered parent path. Hosts mark external actions explicitly. Only a visible collapsing toolbar attaches its own nested-scroll connection. Custom pages register localized action labels in `SettingsPageRegistration.searchTerms` so search can find them.
 
 Search highlights pair `primaryContainer` with `onPrimaryContainer` for row text and icons. Foreground colors animate with the highlight background and retain disabled opacity.
 

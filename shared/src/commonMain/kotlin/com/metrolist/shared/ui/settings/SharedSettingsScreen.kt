@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -117,8 +116,12 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
+import com.metrolist.shared.ui.navigation.AdaptivePanes
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
+import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.segmentedGroupShape
@@ -217,93 +220,103 @@ internal fun SharedSettingsRegistryScreen(
     }
 
     var containerWidth by remember { mutableIntStateOf(0) }
+    val hingeSplit = rememberHingeSplitState()
     val expanded =
-        !host.singlePane && with(LocalDensity.current) { containerWidth.toDp() >= 840.dp }
+        !host.singlePane &&
+            (
+                with(LocalDensity.current) { containerWidth.toDp() }.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED ||
+                    hingeSplit.splitsPanes
+            )
     Box(
         modifier =
             modifier
                 .fillMaxSize()
-                .onSizeChanged { containerWidth = it.width },
+                .onSizeChanged { containerWidth = it.width }
+                .then(hingeSplit.modifier),
     ) {
         val previousPageId = pageStack.dropLast(1).lastOrNull()?.let { runCatching { SettingsPageId.valueOf(it) }.getOrNull() }
         if (expanded) {
             val detailPageId = selectedPageId ?: registry.pages.firstOrNull { !it.custom }?.id
-            Row(
+            AdaptivePanes(
                 modifier =
                     Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.surface)
                         .windowInsetsPadding(WindowInsets.safeDrawing),
-            ) {
-                SettingsNavigationPane(
-                    registry = registry,
-                    selectedPageId = registry.pages.firstOrNull { it.id.name == pageStack.firstOrNull() }?.id ?: detailPageId,
-                    bottomContentPadding = host.bottomContentPadding,
-                    onPageSelected = { openPage(it) },
-                    onSearchResultSelected = { pageId, itemId ->
-                        openPage(pageId, highlightedId = itemId)
-                    },
-                    modifier = Modifier.width(360.dp).fillMaxHeight(),
-                )
-                Column(
-                    modifier = Modifier.weight(1f).fillMaxHeight().padding(end = 12.dp, bottom = 12.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(80.dp).padding(start = 32.dp, end = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                spacing = 0.dp,
+                firstPane = {
+                    SettingsNavigationPane(
+                        registry = registry,
+                        selectedPageId = registry.pages.firstOrNull { it.id.name == pageStack.firstOrNull() }?.id ?: detailPageId,
+                        bottomContentPadding = host.bottomContentPadding,
+                        onPageSelected = { openPage(it) },
+                        onSearchResultSelected = { pageId, itemId ->
+                            openPage(pageId, highlightedId = itemId)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                },
+                secondPane = {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(end = 12.dp, bottom = 12.dp),
                     ) {
-                        if (canNavigateBackFromSettings(pageStack, expanded = true)) {
-                            IconButton(onClick = ::closePage, shapes = IconButtonDefaults.shapes()) {
-                                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(80.dp).padding(start = 32.dp, end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (canNavigateBackFromSettings(pageStack, expanded = true)) {
+                                IconButton(onClick = ::closePage, shapes = IconButtonDefaults.shapes()) {
+                                    Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                                }
+                            }
+                            AnimatedContent(
+                                targetState = detailPageId,
+                                transitionSpec = { navigationMotion.transition() },
+                                contentAlignment = Alignment.CenterStart,
+                                label = "desktopSettingsTitle",
+                                modifier = Modifier.weight(1f),
+                            ) { pageId ->
+                                Text(
+                                    text = pageId?.let(registry::get)?.title.orEmpty(),
+                                    style = MaterialTheme.typography.headlineMediumEmphasized,
+                                    maxLines = 1,
+                                    modifier = Modifier.singleLineMarquee(),
+                                )
+                            }
+                            IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
+                                Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                             }
                         }
-                        AnimatedContent(
-                            targetState = detailPageId,
-                            transitionSpec = { navigationMotion.transition() },
-                            contentAlignment = Alignment.CenterStart,
-                            label = "desktopSettingsTitle",
-                            modifier = Modifier.weight(1f),
-                        ) { pageId ->
-                            Text(
-                                text = pageId?.let(registry::get)?.title.orEmpty(),
-                                style = MaterialTheme.typography.headlineMediumEmphasized,
-                                maxLines = 1,
-                                modifier = Modifier.singleLineMarquee(),
-                            )
-                        }
-                        IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
-                        }
-                    }
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ) {
-                        PredictiveNavigationContent(
-                            targetState = detailPageId,
-                            previousState = previousPageId ?: registry.pages.firstOrNull { !it.custom }?.id,
-                            backEnabled = canNavigateBackFromSettings(pageStack, expanded = true),
-                            onBack = ::closePage,
-                            modifier = Modifier.fillMaxSize(),
-                        ) { pageId ->
-                            Box(Modifier.fillMaxSize()) {
-                                pageId?.let(registry::get)?.let { page ->
-                                    SettingsDetailPane(
-                                        page = page,
-                                        listState = pageListStates.getValue(page.id),
-                                        host = host,
-                                        onBack = ::closePage,
-                                        highlightedItemId = highlightedItemId,
-                                        onNavigate = { openPage(it, parentPageId = page.id) },
-                                        onSettingValueChanged = { settingsRevision++ },
-                                    )
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                            shape = RoundedCornerShape(28.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            PredictiveNavigationContent(
+                                targetState = detailPageId,
+                                previousState = previousPageId ?: registry.pages.firstOrNull { !it.custom }?.id,
+                                backEnabled = canNavigateBackFromSettings(pageStack, expanded = true),
+                                onBack = ::closePage,
+                                modifier = Modifier.fillMaxSize(),
+                            ) { pageId ->
+                                Box(Modifier.fillMaxSize()) {
+                                    pageId?.let(registry::get)?.let { page ->
+                                        SettingsDetailPane(
+                                            page = page,
+                                            listState = pageListStates.getValue(page.id),
+                                            host = host,
+                                            onBack = ::closePage,
+                                            highlightedItemId = highlightedItemId,
+                                            onNavigate = { openPage(it, parentPageId = page.id) },
+                                            onSettingValueChanged = { settingsRevision++ },
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            }
+                },
+            )
         } else {
             val compactContent: @Composable (SettingsPageId?, String?) -> Unit = { pageId, itemId ->
                 if (pageId == null) {

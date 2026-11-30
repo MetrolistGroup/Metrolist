@@ -118,6 +118,8 @@ import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
@@ -154,14 +156,11 @@ fun VideoFullscreenOverlay(
             contentAlignment = Alignment.Center,
         ) {
             val availableWidth = maxWidth
-            val widthClass = currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp
             val preferredWidth =
-                if (widthClass < 600) {
-                    320.dp
-                } else if (widthClass < 840) {
-                    360.dp
-                } else {
-                    420.dp
+                when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
+                    AdaptiveWidthBreakpoint.COMPACT -> 320.dp
+                    AdaptiveWidthBreakpoint.MEDIUM -> 360.dp
+                    else -> 420.dp
                 }
 
             val drawerWidth = minOf(preferredWidth, (availableWidth - 260.dp).coerceAtLeast(260.dp))
@@ -185,7 +184,7 @@ fun VideoFullscreenOverlay(
                 (if (showQueue) drawerWidth else 0.dp) +
                     (if (showLyrics) drawerWidth else 0.dp)
             val isOverlayMode =
-                availableWidth < 760.dp || (availableWidth - totalActiveDrawerWidth) < 480.dp
+                availableWidth.widthBreakpoint < AdaptiveWidthBreakpoint.EXPANDED || (availableWidth - totalActiveDrawerWidth) < 480.dp
 
             val targetVideoEndPadding = if (isOverlayMode) 0.dp else totalActiveDrawerWidth
             val animatedVideoEndPadding by animateDpAsState(
@@ -591,6 +590,7 @@ private fun FullscreenVideoControls(
                 ).padding(top = 48.dp),
     ) {
         val controlsWidth = maxWidth
+        // Component fit: the vintage and classic wide controls need 960 dp of bar.
         val isWideControls = controlsWidth >= 960.dp
 
         Column(

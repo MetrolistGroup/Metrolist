@@ -142,10 +142,13 @@ import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.onSecondaryClick
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
@@ -258,7 +261,7 @@ fun SearchContent(
     val contentState = searchPresentation(query, isQuerySubmitted)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val isWide = maxWidth >= 960.dp
+        val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
 
         AnimatedContent(
             targetState = contentState,
@@ -434,7 +437,7 @@ private fun SearchEmptyState(
         if (recentSearchItems.isNotEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Column(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+                    Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                         RecentSectionTitle(
                             title = text.recentFromSearches,
                             onClearClick = { confirmClearRecent = true },
@@ -479,7 +482,7 @@ private fun SearchEmptyState(
         if (searchHistory.isNotEmpty() || isClearingSearchHistory) {
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Column(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+                    Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                         RecentSectionTitle(
                             title = text.recentSearches,
                             onClearClick = { confirmClearHistory = true },
@@ -718,7 +721,7 @@ private fun SearchSuggestionsList(
                         modifier =
                             Modifier
                                 .widthIn(
-                                    max = 1400.dp,
+                                    max = ContentMaxWidth,
                                 ).fillMaxWidth()
                                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
                     )
@@ -726,7 +729,7 @@ private fun SearchSuggestionsList(
             }
             itemsIndexed(querySuggestions, key = { index, suggestion -> "${suggestion}_$index" }) { index, suggestion ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                         SearchSuggestionRow(
                             suggestion = suggestion,
                             text = text,
@@ -749,7 +752,7 @@ private fun SearchSuggestionsList(
                         modifier =
                             Modifier
                                 .widthIn(
-                                    max = 1400.dp,
+                                    max = ContentMaxWidth,
                                 ).fillMaxWidth()
                                 .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp),
                     )
@@ -757,7 +760,7 @@ private fun SearchSuggestionsList(
             }
             itemsIndexed(recommendedItems, key = { index, item -> "${item.id}_$index" }) { index, item ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                         SearchRecommendationRow(
                             item = item,
                             index = index,
@@ -1027,7 +1030,7 @@ private fun SearchResultsList(
 
         item(key = "search_filter_chips") {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+                Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                     ChipShelf(
                         options =
                             SearchFilter.entries.toList().filterAvailableSearchFilters(
@@ -1058,7 +1061,7 @@ private fun SearchResultsList(
         if (isSearching) {
             item(key = "search_shimmer") {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                         SearchEnterMotion {
                             SearchResultsShimmer(sectioned = selectedFilter == null)
                         }
@@ -1101,7 +1104,7 @@ private fun SearchResultsList(
                 item::class.simpleName
             }) { _, item ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                         SearchEnterMotion {
                             SearchResultGroup(
                                 items = listOf(item),
@@ -1150,7 +1153,7 @@ private fun SearchResultsList(
                     val sectionTitle = searchSectionTitle(summary, text)
                     item(key = "section_${index}_${summary.title}") {
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                            Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+                            Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                                 SearchEnterMotion {
                                     SearchResultGroup(
                                         title = sectionTitle,
@@ -1255,7 +1258,7 @@ private fun TopResultCard(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val isWideCard = maxWidth > 600.dp
+                val isWideCard = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
 
                 if (isWideCard && mainItem is ArtistItem) {
                     Row(

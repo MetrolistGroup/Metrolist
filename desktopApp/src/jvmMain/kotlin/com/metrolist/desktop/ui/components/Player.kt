@@ -134,6 +134,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.SongDetailsContent
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.uiEnhanced
@@ -152,14 +153,11 @@ fun PersistentPlayerDrawer(
     availableWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val widthClass = currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp
     val preferredWidth =
-        if (widthClass < 600) {
-            300.dp
-        } else if (widthClass < 960) {
-            320.dp
-        } else {
-            400.dp
+        when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
+            AdaptiveWidthBreakpoint.COMPACT -> 300.dp
+            AdaptiveWidthBreakpoint.MEDIUM, AdaptiveWidthBreakpoint.EXPANDED -> 320.dp
+            else -> 400.dp
         }
     val drawerOpen =
         UiState.showPersistentPlayerDrawer &&
@@ -191,14 +189,11 @@ fun LyricsDrawer(
     availableWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val widthClass = currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp
     val preferredWidth =
-        if (widthClass < 600) {
-            300.dp
-        } else if (widthClass < 960) {
-            320.dp
-        } else {
-            420.dp
+        when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
+            AdaptiveWidthBreakpoint.COMPACT -> 300.dp
+            AdaptiveWidthBreakpoint.MEDIUM, AdaptiveWidthBreakpoint.EXPANDED -> 320.dp
+            else -> 420.dp
         }
     val drawerOpen =
         UiState.showLyricsDrawer &&
@@ -570,6 +565,7 @@ fun StandardBottomPlayer(
             val artists = PlayerState.currentTrack?.artists ?: emptyList()
             val isLiked = PlayerState.currentTrack?.let { PlayerState.isLiked(it.id) } == true
 
+            // Component fit: the labeled controls and like and share buttons need 960 dp beside the track info.
             val isCompact = width < 600.dp
             val isMedium = width >= 600.dp && width < 960.dp
             val isExpanded = width >= 960.dp && width < 1280.dp
