@@ -1,5 +1,6 @@
 import groovy.json.JsonOutput
 import org.gradle.api.tasks.bundling.Zip
+import org.gradle.internal.os.OperatingSystem
 import java.io.File
 import java.nio.file.Files
 
@@ -304,10 +305,7 @@ fun registerWindowsPortableArchive(
     val preparePortableFiles =
         if (portableData) {
             tasks.register("prepare${buildType}WindowsPortableFiles") {
-                if (org.gradle.internal.os.OperatingSystem
-                        .current()
-                        .isWindows
-                ) {
+                if (OperatingSystem.current().isWindows) {
                     dependsOn(distributableTask)
                 }
                 val sourceCfg = appDir.map { it.file("app/Metrolist.cfg") }
@@ -359,10 +357,7 @@ fun registerWindowsPortableArchive(
         if (preparePortableFiles != null) {
             dependsOn(preparePortableFiles)
         }
-        if (org.gradle.internal.os.OperatingSystem
-                .current()
-                .isWindows
-        ) {
+        if (OperatingSystem.current().isWindows) {
             dependsOn(distributableTask)
         }
         destinationDirectory.set(rootProject.layout.projectDirectory.dir("dist"))
@@ -384,10 +379,7 @@ fun registerWindowsPortableArchive(
         }
 
         doFirst {
-            if (!org.gradle.internal.os.OperatingSystem
-                    .current()
-                    .isWindows
-            ) {
+            if (!OperatingSystem.current().isWindows) {
                 throw GradleException("$taskName can only run on Windows")
             }
             val directory = appDir.get().asFile

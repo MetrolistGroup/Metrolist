@@ -190,7 +190,6 @@ jobs:
       contents: read
     with:
       architectures: '["arm64"]'
-      build-portable: true
       run-verification: false
       upload-artifact: true
       artifact-prefix: release-

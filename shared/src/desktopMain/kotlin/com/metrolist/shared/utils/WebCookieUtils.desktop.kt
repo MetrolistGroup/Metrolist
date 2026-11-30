@@ -18,10 +18,12 @@ actual suspend fun clearWebCookies() {
                         ?: System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let(::File)
                         ?: File(userHome, "AppData/Local")
                 val appDirectory = File(baseDirectory, "Metrolist")
-                listOf(
-                    File(appDirectory, "WebView2"),
-                    File(appDirectory, "login-helper"),
-                    File(appDirectory, "spotify-login-helper"),
+                (
+                    listOf(
+                        File(appDirectory, "WebView2"),
+                        File(appDirectory, "login-helper"),
+                        File(appDirectory, "spotify-login-helper"),
+                    ) + windowsLoginHelperSessionDirectories(appDirectory)
                 ) to appDirectory
             }
 
@@ -43,6 +45,21 @@ actual suspend fun clearWebCookies() {
             }
         }
     profileDirectories.forEach { deleteWebViewProfileDirectory(it, allowedRoot) }
+}
+
+private fun windowsLoginHelperSessionDirectories(appDirectory: File): List<File> =
+    appDirectory
+        .listFiles { file -> file.isDirectory && file.name.startsWith("login-helper-") }
+        ?.toList()
+        .orEmpty()
+
+fun cleanupAbandonedWindowsLoginHelpers() {
+    val portable = WindowsPortableMode.current() ?: return
+    val appDirectory = File(portable.localAppData, "Metrolist")
+    if (!appDirectory.isDirectory) return
+    windowsLoginHelperSessionDirectories(appDirectory).forEach { directory ->
+        runCatching { deleteWebViewProfileDirectory(directory, appDirectory) }
+    }
 }
 
 internal fun deleteWebViewProfileDirectory(

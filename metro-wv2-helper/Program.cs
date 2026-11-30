@@ -86,6 +86,10 @@ namespace MetroWv2Helper
                 if (!string.IsNullOrWhiteSpace(_userDataRoot))
                 {
                     Directory.CreateDirectory(_userDataRoot);
+                    foreach (string staleDir in Directory.GetDirectories(_userDataRoot, "login-helper-*"))
+                    {
+                        TryDeleteDirectory(staleDir);
+                    }
                     _userDataFolder = Path.Combine(_userDataRoot, "login-helper-" + Guid.NewGuid().ToString("N"));
                 }
                 else
