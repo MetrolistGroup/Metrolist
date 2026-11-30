@@ -373,7 +373,9 @@ fun AlbumScreen(
                             isFavorite = isFavorite,
                             onFavorite = { viewModel.toggleFavorite(info, songs) }.takeIf { albumInfo != null },
                             onArtistClick = onArtistClick,
-                            onTrackLongClick = { song -> selection.begin(song.id) },
+                            onTrackLongClick = { song, displayedSongs ->
+                                selection.selectRange(song.id, displayedSongs.map { it.id })
+                            },
                             trackTrailingContent = { song, _ ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (selection.active) {

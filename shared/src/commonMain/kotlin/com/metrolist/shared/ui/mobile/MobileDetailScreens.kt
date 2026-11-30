@@ -207,7 +207,9 @@ internal fun MobileAlbumScreen(
                         playbackController.playQueue(queue, index)
                     }
                 },
-                onTrackLongClick = { song -> selection.begin(song.id) },
+                onTrackLongClick = { song, displayedSongs ->
+                    selection.selectRange(song.id, displayedSongs.map { it.id })
+                },
                 selectionActive = selection.active,
                 selectionControls = {
                     val selectedSongs = page.songs.filter { selection.isSelected(it.id) }
@@ -834,7 +836,9 @@ internal fun MobilePlaylistScreen(
                         }
                     }
                 },
-                onTrackLongClick = { song -> if (!reorderMode) selection.begin(key(song)) },
+                onTrackLongClick = { song ->
+                    if (!reorderMode) selection.selectRange(key(song), displayedRows.map { it.second })
+                },
                 selectionActive = selection.active,
                 selectionControls = {
                     SongSelectionControls(

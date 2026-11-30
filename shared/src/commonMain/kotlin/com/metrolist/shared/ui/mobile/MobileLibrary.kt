@@ -845,7 +845,9 @@ internal fun MobileSongCollectionScreen(
                         if (target >= 0) playbackController.playQueue(songs, target)
                     }
                 },
-                onTrackLongClick = { song -> selection.begin(key(song)) },
+                onTrackLongClick = { song ->
+                    selection.selectRange(key(song), displayedRows.map { it.second })
+                },
                 selectionActive = selection.active,
                 selectionControls = {
                     SongSelectionControls(

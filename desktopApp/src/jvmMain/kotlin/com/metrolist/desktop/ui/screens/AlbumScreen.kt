@@ -232,7 +232,9 @@ fun AlbumScreen(
             onTrackClick = { song, queue, _ ->
                 if (selection.active) selection.toggle(song.id) else PlayerState.playTrack(song, queue)
             },
-            onTrackLongClick = { song -> selection.begin(song.id) },
+            onTrackLongClick = { song, displayedSongs ->
+                selection.selectRange(song.id, displayedSongs.map { it.id })
+            },
             selectionActive = selection.active,
             selectionControls = {
                 val selectedSongs = songs.filter { selection.isSelected(it.id) }
