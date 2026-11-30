@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -152,6 +153,17 @@ internal fun ActivityHeatmap(
             // Round down once so individually rounded cells never overflow a fitted grid.
             val fittedCellSize = with(LocalDensity.current) { ((maxWidth - weekdayWidth - 8.dp).toPx() / weeks.size).toInt().toDp() }
             val cellSize = fittedCellSize.coerceIn(minimumCellSize, minimumCellSize.coerceAtLeast(32.dp))
+            val density = LocalDensity.current
+            val cellSizePx = with(density) { cellSize.toPx() }.coerceAtLeast(1f)
+            val viewportWidthPx = with(density) { (maxWidth - weekdayWidth - 8.dp).coerceAtLeast(0.dp).toPx() }
+            val visibleWeekRange by remember(weeks.size, cellSizePx, viewportWidthPx) {
+                derivedStateOf {
+                    val buffer = 2
+                    val first = ((scroll.value / cellSizePx).toInt() - buffer).coerceIn(0, weeks.size)
+                    val last = (((scroll.value + viewportWidthPx) / cellSizePx).toInt() + buffer + 1).coerceIn(first, weeks.size)
+                    first until last
+                }
+            }
             Row(
                 Modifier.width((cellSize * weeks.size + weekdayWidth + 8.dp).coerceAtMost(maxWidth)).align(Alignment.Center),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -181,7 +193,11 @@ internal fun ActivityHeatmap(
                         }
                     }
                     Row {
-                        weeks.forEach { week ->
+                        if (visibleWeekRange.first > 0) {
+                            Spacer(Modifier.width(cellSize * visibleWeekRange.first))
+                        }
+                        for (weekIndex in visibleWeekRange) {
+                            val week = weeks[weekIndex]
                             Column {
                                 week.forEach { day ->
                                     if (day == null) {
@@ -191,6 +207,10 @@ internal fun ActivityHeatmap(
                                     }
                                 }
                             }
+                        }
+                        val trailingWeeks = weeks.size - visibleWeekRange.last - 1
+                        if (trailingWeeks > 0) {
+                            Spacer(Modifier.width(cellSize * trailingWeeks))
                         }
                     }
                 }
