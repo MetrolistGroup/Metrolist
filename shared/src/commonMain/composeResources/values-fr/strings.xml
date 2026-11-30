@@ -233,7 +233,7 @@
     <string name="hidden_playlists_empty">Aucun élément masqué</string>
     <string name="hidden_playlists_empty_desc">Les éléments que vous masquez de votre bibliothèque apparaissent ici</string>
     <string name="hide_from_library">Masquer de la bibliothèque</string>
-    <string name="hide_from_library_local">Masquer localement</string>
+    <string name="hide_from_library_local">Masquer pour moi</string>
     <string name="hide_explicit">Masquer le contenu explicite</string>
     <string name="hide_explicit_desc">Masque les titres explicites dans la navigation, la recherche et à la lecture</string>
     <string name="explicit_only">Contenu explicite uniquement</string>
@@ -318,7 +318,7 @@
     <string name="material_you_description">Utilise la palette de couleurs Material You</string>
     <string name="song_artwork_colors">Couleurs tirées des pochettes</string>
     <string name="song_artwork_colors_description">Utilise les couleurs de la pochette du titre en cours au lieu des couleurs par défaut</string>
-    <string name="theme_palette_style">Style de palette</string>
+    <string name="theme_palette_style">Palette de couleurs</string>
     <string name="theme_palette_tonal_spot">Nuancée</string>
     <string name="theme_palette_vibrant">Vibrante</string>
     <string name="theme_palette_rainbow">Arc-en-ciel</string>
@@ -412,7 +412,7 @@
     <string name="appearance_auto_playlists">Playlists automatiques</string>
     <string name="appearance_show_liked_playlist">Playlist Favoris</string>
     <string name="appearance_show_downloaded_playlist">Playlist Téléchargés</string>
-    <string name="appearance_show_top_playlist">Playlist Top</string>
+    <string name="appearance_show_top_playlist">Playlist Mon top 100</string>
     <string name="lyrics_settings_title">Paroles</string>
     <string name="sources">Source</string>
     <string name="lyrics_change_on_tap_desc">Quand l'option est activée, appuyer sur une ligne de paroles déplace la lecture à cet endroit.</string>
@@ -442,7 +442,7 @@
     <string name="android_auto_pinned_playlists">Playlists épinglées en conduite</string>
     <string name="blocked_artists_desc">Artistes masqué·e·s des files d'attente, des recommandations et des statistiques</string>
     <string name="blocked_artists_empty">Aucun·e artiste bloqué·e</string>
-    <string name="android_auto_pinned_playlist_mode">Lecture d'une playlist</string>
+    <string name="android_auto_pinned_playlist_mode">Mode de lecture des playlists</string>
     <string name="android_auto_play_in_order">Lire dans l\u0027ordre</string>
     <string name="voice_search_unavailable">La recherche vocale n\u0027est pas disponible sur cet appareil.</string>
     <plurals name="spotify_playlist_count">
@@ -493,7 +493,7 @@
     <string name="appearance_swipe_song_gesture_playlists_description">Balayez un titre vers un côté pour le supprimer d'une playlist</string>
     <string name="lyrics_respect_agent_positioning">Aligner selon le rôle</string>
     <string name="lyrics_provider_unison_description">Source communautaire avec correspondance des titres par identifiant YouTube ou métadonnées. Les paroles peuvent être simples, synchronisées mot par mot ou ligne par ligne.</string>
-    <string name="android_auto_driving_playlists">Playlists en conduite</string>
+    <string name="android_auto_driving_playlists">Playlists de conduite</string>
     <plurals name="spotify_playlist_track_count">
         <item quantity="one">%1$d titre</item>
         <item quantity="many">%1$d titres</item>
@@ -501,7 +501,7 @@
     </plurals>
     <string name="playlist_url">URL ou ID de playlist</string>
     <string name="load_playlist">Charger une playlist</string>
-    <string name="local_playlist">Locale</string>
+    <string name="local_playlist">Playlist locale</string>
     <string name="or_choose_existing_playlist">Ou choisissez une playlist existante</string>
     <plurals name="playlist_import_success">
         <item quantity="one">%1$d titre importé</item>
@@ -613,7 +613,7 @@
     <string name="updates_available_message">Appuyez sur Mettre à jour pour la télécharger et l'installer.</string>
     <string name="updates_changelog_preview">Quoi de neuf ?</string>
     <string name="updates_pending_parenthetical">(mise à jour disponible)</string>
-    <string name="update_pending">Mise à jour en attente</string>
+    <string name="update_pending">Mise à jour disponible</string>
     <string name="updates_action">Mettre à jour</string>
     <string name="updates_notification_title">Nouvelle version de Metrolist disponible (%1$s)</string>
     <string name="updates_notification_text">Appuyez pour télécharger et installer la mise à jour</string>
@@ -727,7 +727,7 @@
     <string name="play_music_videos">Lire les clips musicaux</string>
     <string name="video">Vidéo</string>
     <string name="youtube_canvas_mode_short_clips">Short</string>
-    <string name="youtube_canvas_mode_full_video">Clip vidéo complet</string>
+    <string name="youtube_canvas_mode_full_video">Vidéo entière</string>
     <string name="animated_cover_resolution_desc">Les clips disponibles dans une seule résolution utilisent leur résolution d’origine</string>
     <string name="apple_music_artist_images_title">Images d’artistes Apple Music</string>
     <string name="apple_music_artist_images_description">Utilise les images d\u0027artistes haute résolution d\u0027Apple Music sur leur page</string>
@@ -1084,7 +1084,7 @@
     <string name="lock_queue">Verrouiller la file d'attente</string>
     <string name="login_failed_with_error">Échec de la connexion : %1$s</string>
     <string name="metadata_refreshed">Métadonnées actualisées</string>
-    <string name="microphone_unavailable">Impossible d'accéder au microphone</string>
+    <string name="microphone_unavailable">Impossible d'accéder au micro</string>
     <string name="mode">Mode</string>
     <string name="more">Plus</string>
     <string name="more_actions">Plus</string>
@@ -1104,7 +1104,7 @@
     <string name="nothing_to_show">Rien à afficher</string>
     <string name="ok">D'accord</string>
     <string name="page_load_failed_with_error">Impossible de charger la page : %1$s</string>
-    <string name="play_latest">Lire le dernier épisode</string>
+    <string name="play_latest">Écouter le dernier épisode</string>
     <string name="playlist">Playlist</string>
     <string name="playlist_link">Lien de la playlist</string>
     <string name="playlist_metadata_unavailable">Métadonnées de la playlist non disponibles</string>
@@ -1137,7 +1137,7 @@
     <string name="remove_from_saved_episodes">Retirer des épisodes sauvegardés</string>
     <string name="remove_recent_search_question">Effacer la recherche ?</string>
     <string name="remove_recent_search_action">Effacer la recherche</string>
-    <string name="remove_selected_count">Retirer (%1$d)</string>
+    <string name="remove_selected_count">Supprimer (%1$d)</string>
     <string name="rename">Renommer</string>
     <string name="rename_playlist">Renommer la playlist</string>
     <string name="rename_playlist_description">Modifiez le nom de la playlist</string>
@@ -1172,7 +1172,7 @@
     <string name="stored_search_songs">Rechercher dans les téléchargements</string>
     <string name="unlock_queue">Déverrouiller la file d'attente</string>
     <string name="upload">Importer</string>
-    <string name="uploaded_song_to_youtube_music">Titre importés vers YouTube Music</string>
+    <string name="uploaded_song_to_youtube_music">Titre importé vers YouTube Music</string>
     <string name="song">Titre</string>
     <string name="library_sort_updated">Modifié récemment</string>
     <string name="new_playlist">Nouvelle playlist</string>
@@ -1180,7 +1180,7 @@
     <string name="sort_options">Options de tri</string>
     <string name="list_view">Liste</string>
     <string name="playlist_direction_ascending">Ordre : croissant</string>
-    <string name="playlist_direction_descending">Ordre : décroissant</string>
+    <string name="playlist_direction_descending">Ordre : décroissant</string>
     <string name="repeat">Répéter</string>
     <plurals name="added_songs_to_playlist">
         <item quantity="one">%1$d titre ajouté à %2$s</item>
@@ -1346,11 +1346,11 @@
     <string name="display_density">Mise à l'échelle</string>
     <string name="density_large">125 % – Très élevée</string>
     <string name="density_slightly_large">115 % – Élevée</string>
-    <string name="density_native">100 % – Native</string>
-    <string name="density_slightly_compact">85 % – plus faible</string>
-    <string name="density_compact">75 % – Faible</string>
-    <string name="density_very_compact">65 % – Très faible</string>
-    <string name="density_ultra_compact">55 % – Ultra faible</string>
+    <string name="density_native">100 % – Normale</string>
+    <string name="density_slightly_compact">85 % – Faible</string>
+    <string name="density_compact">75 % – Très faible</string>
+    <string name="density_very_compact">65 % – Méga faible</string>
+    <string name="density_ultra_compact">55 % – Giga faible</string>
     <string name="enable_landscape_scaling">Mise à l'échelle paysage</string>
     <string name="enable_landscape_scaling_desc">Met à l'échelle l'interface en position paysage pour les écrans plus larges</string>
     <string name="force_bottom_navbar">Forcer la barre de navigation inférieure</string>
@@ -1491,13 +1491,13 @@
     <string name="settings_crop_album_art_description">Recadre les pochettes d\u0027albums pour correspondre à l\u0027interface du lecteur</string>
     <string name="settings_swap_player_controls">Inverser les boutons du lecteur et les informations du titre</string>
     <string name="settings_swap_player_controls_description">Place les commandes multimédias au centre et les informations du titre à gauche</string>
-    <string name="delete_playlist_question">Supprimer la playlist ?</string>
+    <string name="delete_playlist_question">Supprimer la playlist ?</string>
     <string name="delete_selected_count">Supprimer (%1$d)</string>
     <string name="history_empty">Aucun historique de lecture</string>
     <string name="history_just_now">À l\u0027instant</string>
     <string name="more_lyrics_options">Options supplémentaires de paroles</string>
     <string name="no_playable_items">Aucun élément jouable trouvé</string>
-    <string name="removed_dislike">Le titre n'est plus ignoré</string>
+    <string name="removed_dislike">Le titre n'est plus masqué</string>
     <string name="shuffle_playlist">Mélanger la playlist</string>
     <string name="song_updated">Titre mis à jour</string>
     <string name="unable_to_update_podcast">Impossible d\u0027actualiser le podcast</string>
@@ -1511,7 +1511,7 @@
     <string name="discord_activity_listening">Écoute</string>
     <string name="discord_activity_watching">Regarde</string>
     <string name="discord_activity_competing">Participe</string>
-    <string name="disliked_song">Titre ignoré</string>
+    <string name="disliked_song">Titre masqué</string>
     <string name="dislike_song">Je n'aime pas</string>
     <string name="remove_dislike">Ne plus ignorer</string>
     <string name="dislike_this_song_on_youtube_music">Ignorer ce titre sur YouTube Music</string>
@@ -1630,17 +1630,17 @@
     <string name="restore_backup">Restaurer</string>
     <string name="restore_backup_desc">Restaurer une sauvegarde Metrolist (bureau ou Android). L'application redémarrera automatiquement.</string>
     <string name="sensitive_backup">Données sensibles</string>
-    <string name="restore_backup_confirm">Restaurer la sauvegarde ?</string>
+    <string name="restore_backup_confirm">Restaurer la sauvegarde ?</string>
     <string name="restore">Restaurer</string>
     <string name="restoring_backup">Restauration de votre sauvegarde…\nMetrolist va redémarrer automatiquement.</string>
     <string name="hidden_items_count">Éléments masqués (%1$d)</string>
     <string name="hidden_library_items">Éléments masqués de la bibliothèque</string>
-    <string name="delete_playlist_confirm">Supprimer la playlist ?</string>
+    <string name="delete_playlist_confirm">Supprimer la playlist ?</string>
     <string name="join_room">Rejoindre le salon</string>
     <string name="privacy_policy">Lire notre politique de confidentialité</string>
     <string name="log_in">Se connecter</string>
     <string name="restore_from_backup">Restaurer à partir d\u0027une sauvegarde</string>
-    <string name="edit_sidebar">Modifier le menu latéral</string>
+    <string name="edit_sidebar">Modifier la barre latéral</string>
     <string name="exit_fullscreen">Quitter le mode plein écran</string>
     <string name="search_music">Rechercher un titre</string>
     <string name="remove_from_search_history">Supprimer %1$s de l\u0027historique de recherche</string>
@@ -1689,7 +1689,7 @@
     <string name="shortcut_reload_app">Recharger l\u0027application</string>
     <string name="ai_translation">Traduction par IA</string>
     <string name="display_gaps_between_sections">Affiche un indicateur pendant les passages sans paroles</string>
-    <string name="downloading_percent">Téléchargement… %1$d%2$s</string>
+    <string name="downloading_percent">Téléchargement · %1$d %2$s</string>
     <string name="hide_lyrics">Masquer les paroles</string>
     <string name="hide_queue">Masquer la file d'attente</string>
     <string name="lyrics_menu">Menu des paroles</string>
@@ -1898,11 +1898,11 @@
     <string name="active">Actif</string>
     <string name="video_stats_video_id_cpn">ID vidéo / CPN</string>
     <string name="video_stats_na">n/a</string>
-    <string name="video_stats_mv_source">Source du clip vidéo</string>
+    <string name="video_stats_mv_source">Source de la vidéo</string>
     <string name="video_stats_video_codec">Codec vidéo</string>
     <string name="video_stats_container_format">Format</string>
     <string name="video_stats_resolution">Résolution</string>
-    <string name="video_stats_current_fps">IPS actuel</string>
+    <string name="video_stats_current_fps">IPS actuelles</string>
     <string name="video_stats_dropped_frames">Images perdues</string>
     <string name="video_stats_av_sync">A/V Sync (Décalage)</string>
     <string name="video_stats_render_latency">Latence de rendu</string>
@@ -2115,7 +2115,7 @@
     <string name="top_period_past_month">Dernier mois</string>
     <string name="top_period_past_year">Dernière année</string>
     <string name="new_badge">Nouveau</string>
-    <string name="metroeq_q_value">Q : %1$s</string>
+    <string name="metroeq_q_value">Q : %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="sponsorblock_podcasts">SponsorBlock (podcasts)</string>
     <string name="sponsorblock_podcasts_description">Ignorer les sponsors, l’autopromotion et les appels à interagir uniquement dans les épisodes de podcast. (https://sponsor.ajay.app)</string>
@@ -2310,7 +2310,7 @@
     <string name="show_again">Réafficher</string>
     <string name="restore_hidden_item_title">Afficher à nouveau ?</string>
     <string name="restore_hidden_item_message">Afficher "%1$s" à nouveau ?</string>
-    <string name="unblock_artist_title">Débloquer cet·te artiste ?</string>
+    <string name="unblock_artist_title">Débloquer l'artiste ?</string>
     <string name="unblock_artist_message">Débloquer "%1$s" ?</string>
     <string name="appearance_floating_top_bar">Barre supérieur flottante</string>
     <string name="appearance_floating_top_bar_description">Affiche une barre supérieure flottante plutôt qu'ancrée en haut de l'écran</string>
@@ -2453,7 +2453,7 @@
     <string name="album_save_to_account">Sauvegarder sur YouTube Music</string>
     <string name="album_saved_to_account">Album sauvegardé sur le compte YouTube Music sélectionné.</string>
     <string name="statistics_choose_dates">Choisir une période</string>
-    <string name="statistics_custom_dates">Période personnalisé</string>
+    <string name="statistics_custom_dates">Période personnalisée</string>
     <string name="statistics_monday_week">Semaine (Lundi – Dimanche)</string>
     <string name="statistics_friday_week">Semaine (Vendredi – Jeudi)</string>
     <string name="statistics_calendar_month">Mois calendaire</string>
@@ -2596,9 +2596,9 @@
     <string name="blocked_songs_empty">Aucun titre masqué</string>
     <string name="content_undo_hint">Vous pouvez annuler cette action dans %1$s.</string>
     <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
-    <string name="density_massive">200 % – Gigantesque</string>
-    <string name="density_huge">175 % – Énorme</string>
-    <string name="density_extra_large">150 % – Hyper élevée</string>
+    <string name="density_massive">200 % – Ultra élevée</string>
+    <string name="density_huge">175 % – Giga élevée</string>
+    <string name="density_extra_large">150 % – Méga élevée</string>
     <string name="lyrics_romanization_show_original">Afficher les paroles originales</string>
     <string name="lyrics_romanization_show_original_description">Affiche les paroles originales sous les paroles romanisées</string>
     <string name="lyrics_romanization_show_romanization">Afficher les paroles romanisées</string>
