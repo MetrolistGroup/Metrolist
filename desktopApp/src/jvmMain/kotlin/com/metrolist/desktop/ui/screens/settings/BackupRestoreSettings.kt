@@ -111,7 +111,6 @@ import com.metrolist.shared.generated.resources.import_error_details_summary
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
 import com.metrolist.shared.generated.resources.import_error_file_read_failed
-import com.metrolist.shared.generated.resources.import_error_load_failed
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -504,55 +503,17 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             PlaylistImportStatusManager.attachJob(statusId, coroutineContext[Job]!!)
             liveProgressState = ImportProgressState.FetchingMetadata(initialSource)
             try {
-                val ytId = PlaylistImportManager.parsePlaylistId(trimmed)
-                if (ytId != null && (trimmed.contains("youtube.com") || trimmed.contains("youtu.be"))) {
-                    PlaylistImportStatusManager.updateProgress(statusId, ImportProgressState.FetchingMetadata("YouTube Music"))
-                    val ytResult = playlistImportManager.loadYouTubePlaylist(trimmed)
-                    ytResult
-                        .onSuccess { (title, songs, coverUrl) ->
-                            customPlaylistTitle = title
-                            val tracks =
-                                songs.map {
-                                    PlaylistImportManager.CsvTrack(
-                                        it.title,
-                                        it.artists.joinToString { a -> a.name },
-                                        it.id,
-                                    )
-                                }
-                            pendingImportData =
-                                ImportedPlaylistData(
-                                    title = title,
-                                    tracks = tracks,
-                                    source = getString(Res.string.youtube_music),
-                                    sourceYouTubePlaylistId = ytId,
-                                    coverUrl = coverUrl,
-                                )
-                            showDestinationPicker = true
-                            PlaylistImportStatusManager.clear(statusId)
-                        }.onFailure { err ->
-                            val msg = importErrorMessage(err)
-                            PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(msg, err))
-                            errorDetails = msg to emptyList()
-                        }
-                } else {
-                    val parsedResult =
-                        UnifiedPlaylistImporter.parseFromInput(trimmed) { loaded, total ->
+                val data =
+                    playlistImportManager
+                        .prepareFromInput(trimmed) { loaded, total ->
                             val state = ImportProgressState.LoadingTracks(initialSource, loaded, total)
                             liveProgressState = state
                             PlaylistImportStatusManager.updateProgress(statusId, state)
-                        }
-                    parsedResult
-                        .onSuccess { data ->
-                            customPlaylistTitle = data.title
-                            pendingImportData = data
-                            showDestinationPicker = true
-                            PlaylistImportStatusManager.clear(statusId)
-                        }.onFailure { err ->
-                            val msg = importErrorMessage(err)
-                            PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(msg, err))
-                            errorDetails = msg to emptyList()
-                        }
-                }
+                        }.getOrThrow()
+                customPlaylistTitle = data.title
+                pendingImportData = data
+                showDestinationPicker = true
+                PlaylistImportStatusManager.clear(statusId)
             } catch (e: CancellationException) {
                 PlaylistImportStatusManager.finishCancellation(statusId, e)
                 throw e

@@ -14,6 +14,7 @@ import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.favorites
+import com.metrolist.shared.generated.resources.import_source_youtube_music
 import com.metrolist.shared.generated.resources.imported_playlist
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.PlaylistItem
@@ -150,6 +151,38 @@ class PlaylistImportManager(
         val albumIdentity = album.trim().lowercase().takeIf(String::isNotEmpty)
         return (identity + if (albumIdentity == null) emptyList() else listOf("album", albumIdentity)).joinToString("\u0000")
     }
+
+    suspend fun prepareFromInput(
+        input: String,
+        fallbackTitles: PlaylistImportFallbackTitles? = null,
+        onProgress: (loaded: Int, total: Int?) -> Unit = { _, _ -> },
+    ): Result<ImportedPlaylistData> =
+        try {
+            val trimmed = input.trim()
+            val data =
+                if (UnifiedPlaylistImporter.isYouTubePlaylistInput(trimmed)) {
+                    val (title, songs, coverUrl) = loadYouTubePlaylist(trimmed, fallbackTitles?.importedPlaylist).getOrThrow()
+                    ImportedPlaylistData(
+                        title = title,
+                        tracks =
+                            songs.map { song ->
+                                CsvTrack(song.title, song.artists.joinToString { it.name }, song.id)
+                            },
+                        source = getString(Res.string.import_source_youtube_music),
+                        sourceYouTubePlaylistId = parsePlaylistId(trimmed),
+                        coverUrl = coverUrl,
+                    )
+                } else {
+                    UnifiedPlaylistImporter.parseFromInput(trimmed, fallbackTitles, onProgress).getOrThrow()
+                }
+            if (data.tracks.size > MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
+            if (data.csv == null && data.tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
+            Result.success(data)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
 
     suspend fun loadYouTubePlaylist(
         input: String,
