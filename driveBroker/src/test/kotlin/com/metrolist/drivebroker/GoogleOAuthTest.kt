@@ -13,7 +13,6 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -35,7 +34,10 @@ class GoogleOAuthTest {
 
             val account = GoogleOAuth(client, configuration).exchange(ClientPlatform.ANDROID, "one-time-code", null, null)
 
-            assertEquals(DriveAccount("google-subject", "web-client-id", "user@example.com", "long-lived"), account)
+            assertEquals(
+                GoogleExchangeResult.Success(DriveAccount("google-subject", "web-client-id", "user@example.com", "long-lived")),
+                account,
+            )
             client.close()
         }
 
@@ -48,7 +50,10 @@ class GoogleOAuthTest {
                     """{"sub":"google-subject","aud":"web-client-id","iss":"accounts.google.com","exp":${System.currentTimeMillis() / 1000 + 3600}}""",
                 )
 
-            assertNull(GoogleOAuth(client, testConfiguration()).exchange(ClientPlatform.ANDROID, "one-time-code", null, null))
+            assertEquals(
+                GoogleExchangeResult.Rejected,
+                GoogleOAuth(client, testConfiguration()).exchange(ClientPlatform.ANDROID, "one-time-code", null, null),
+            )
             client.close()
         }
 
@@ -62,7 +67,10 @@ class GoogleOAuthTest {
                     """{"sub":"google-subject","aud":"other-client-id","iss":"accounts.google.com","exp":${System.currentTimeMillis() / 1000 + 3600}}""",
                 )
 
-            assertNull(GoogleOAuth(client, configuration).exchange(ClientPlatform.ANDROID, "one-time-code", null, null))
+            assertEquals(
+                GoogleExchangeResult.Rejected,
+                GoogleOAuth(client, configuration).exchange(ClientPlatform.ANDROID, "one-time-code", null, null),
+            )
             client.close()
         }
 
@@ -79,7 +87,8 @@ class GoogleOAuthTest {
                     },
                 )
 
-            assertNull(
+            assertEquals(
+                GoogleExchangeResult.Rejected,
                 GoogleOAuth(
                     client,
                     configuration,

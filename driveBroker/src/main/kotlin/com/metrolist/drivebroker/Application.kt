@@ -158,14 +158,26 @@ fun Application.driveBrokerModule(
                     call.respond(HttpStatusCode.InternalServerError, ErrorResponse("session_creation_failed"))
                     return@post
                 }
-                val account =
+                val exchangeResult =
                     safeOperation("exchange Google authorization code") {
                         googleOAuth.exchange(platform, request.code, request.redirectUri, request.codeVerifier)
                     }
-                if (account == null) {
-                    call.respond(HttpStatusCode.Unauthorized, ErrorResponse("authorization_failed"))
-                    return@post
-                }
+                val account =
+                    when (exchangeResult) {
+                        is GoogleExchangeResult.Success -> {
+                            exchangeResult.account
+                        }
+
+                        GoogleExchangeResult.Rejected -> {
+                            call.respond(HttpStatusCode.Unauthorized, ErrorResponse("authorization_failed"))
+                            return@post
+                        }
+
+                        GoogleExchangeResult.Unavailable, null -> {
+                            call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("authorization_unavailable"))
+                            return@post
+                        }
+                    }
                 when (
                     val creation =
                         safeOperation("create broker session") {
@@ -224,7 +236,42 @@ fun Application.driveBrokerModule(
                         if (invalidated == null) {
                             call.respond(HttpStatusCode.InternalServerError, ErrorResponse("session_cleanup_failed"))
                         } else {
-                            call.respond(HttpStatusCode.Unauthorized, ErrorResponse("reauthorization_required"))
+                            val replacementAccount =
+                                safeOperation("reload broker session after grant replacement") {
+                                    withDatabaseSlot(databaseOperationLimit) { repository.accountForSession(token) }
+                                }
+                            if (replacementAccount == null) {
+                                call.respond(HttpStatusCode.Unauthorized, ErrorResponse("reauthorization_required"))
+                                return@post
+                            }
+                            when (
+                                val retry =
+                                    safeOperation("retry Google access-token refresh") {
+                                        googleOAuth.accessToken(replacementAccount)
+                                    }
+                            ) {
+                                is GoogleAccessTokenResult.Success -> {
+                                    call.respond(AccessTokenResponse(retry.accessToken, retry.expiresIn))
+                                }
+
+                                GoogleAccessTokenResult.ReauthorizationRequired -> {
+                                    val retryCleanup =
+                                        safeOperation("retire rejected replacement grant") {
+                                            withDatabaseSlot(databaseOperationLimit) {
+                                                repository.invalidateAccount(replacementAccount)
+                                            }
+                                        }
+                                    if (retryCleanup == null) {
+                                        call.respond(HttpStatusCode.InternalServerError, ErrorResponse("session_cleanup_failed"))
+                                    } else {
+                                        call.respond(HttpStatusCode.Unauthorized, ErrorResponse("reauthorization_required"))
+                                    }
+                                }
+
+                                else -> {
+                                    call.respond(HttpStatusCode.InternalServerError, ErrorResponse("token_refresh_failed"))
+                                }
+                            }
                         }
                     }
 

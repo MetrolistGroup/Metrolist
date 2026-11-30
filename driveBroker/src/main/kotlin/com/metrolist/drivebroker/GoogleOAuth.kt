@@ -75,6 +75,16 @@ sealed interface GoogleAccessTokenResult {
     data object Unavailable : GoogleAccessTokenResult
 }
 
+sealed interface GoogleExchangeResult {
+    data class Success(
+        val account: DriveAccount,
+    ) : GoogleExchangeResult
+
+    data object Rejected : GoogleExchangeResult
+
+    data object Unavailable : GoogleExchangeResult
+}
+
 class GoogleRevocationAmbiguousException(
     message: String = "Google revocation outcome is unknown",
     cause: Throwable? = null,
@@ -89,15 +99,19 @@ class GoogleOAuth(
         code: String,
         redirectUri: String?,
         codeVerifier: String?,
-    ): DriveAccount? {
-        if (code.length !in 1..4096) return null
-        if (platform == ClientPlatform.DESKTOP && (!isLoopbackRedirect(redirectUri) || !validVerifier(codeVerifier))) return null
+    ): GoogleExchangeResult {
+        if (code.length !in 1..4096) return GoogleExchangeResult.Rejected
+        if (platform == ClientPlatform.DESKTOP &&
+            (!isLoopbackRedirect(redirectUri) || !validVerifier(codeVerifier))
+        ) {
+            return GoogleExchangeResult.Rejected
+        }
         val clientId =
             when (platform) {
                 ClientPlatform.ANDROID -> configuration.webClientId
                 ClientPlatform.DESKTOP -> configuration.desktopClientId
             }
-        val tokenResponse =
+        val response =
             client
                 .submitForm(
                     "https://oauth2.googleapis.com/token",
@@ -113,16 +127,40 @@ class GoogleOAuth(
                         }
                         if (codeVerifier != null) append("code_verifier", codeVerifier)
                     },
-                ).body<GoogleTokenResponse>()
-        if (DRIVE_FILE_SCOPE !in tokenResponse.scope.orEmpty().split(' ')) return null
-        val refreshToken = tokenResponse.refreshToken ?: return null
-        val idToken = tokenResponse.idToken ?: return null
+                )
+        val tokenResponse =
+            try {
+                response.body<GoogleTokenResponse>()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return GoogleExchangeResult.Unavailable
+            }
+        if (!response.status.isSuccess()) {
+            return if (response.status == HttpStatusCode.BadRequest && tokenResponse.error == INVALID_GRANT) {
+                GoogleExchangeResult.Rejected
+            } else {
+                GoogleExchangeResult.Unavailable
+            }
+        }
+        if (DRIVE_FILE_SCOPE !in tokenResponse.scope.orEmpty().split(' ')) return GoogleExchangeResult.Rejected
+        val refreshToken = tokenResponse.refreshToken ?: return GoogleExchangeResult.Rejected
+        val idToken = tokenResponse.idToken ?: return GoogleExchangeResult.Rejected
         val identityResponse =
             client.get("https://oauth2.googleapis.com/tokeninfo") {
                 parameter("id_token", idToken)
             }
-        if (!identityResponse.status.isSuccess()) return null
-        val identity = identityResponse.body<GoogleIdentity>()
+        if (!identityResponse.status.isSuccess()) {
+            return if (identityResponse.status.value >= 500) GoogleExchangeResult.Unavailable else GoogleExchangeResult.Rejected
+        }
+        val identity =
+            try {
+                identityResponse.body<GoogleIdentity>()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return GoogleExchangeResult.Unavailable
+            }
         val expectedAudience =
             when (platform) {
                 ClientPlatform.ANDROID -> configuration.webClientId
@@ -132,9 +170,9 @@ class GoogleOAuth(
             identity.issuer !in setOf("accounts.google.com", "https://accounts.google.com") ||
             identity.expiresAt <= System.currentTimeMillis() / 1000
         ) {
-            return null
+            return GoogleExchangeResult.Rejected
         }
-        return DriveAccount(identity.subject, clientId, identity.email, refreshToken)
+        return GoogleExchangeResult.Success(DriveAccount(identity.subject, clientId, identity.email, refreshToken))
     }
 
     suspend fun accessToken(account: DriveAccount): GoogleAccessTokenResult {
