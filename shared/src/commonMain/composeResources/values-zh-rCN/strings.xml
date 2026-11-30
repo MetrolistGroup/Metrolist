@@ -47,7 +47,7 @@
     <string name="pause">暂停</string>
     <string name="play_next">接下来播放</string>
     <string name="add_to_queue">添加到队列</string>
-    <string name="remove_from_library">从媒体库中移除</string>
+    <string name="remove_from_library">从库中移除</string>
     <string name="action_download">下载</string>
     <string name="download_notification_title">正在下载歌曲</string>
     <string name="download_notification_paused">下载已暂停</string>
@@ -89,7 +89,7 @@
     <string name="search_lyrics">搜索歌词</string>
     <string name="select_songs">选择歌曲</string>
     <string name="edit_song">编辑歌曲</string>
-    <string name="song_title">歌名</string>
+    <string name="song_title">歌曲标题</string>
     <string name="song_artists">歌曲艺人</string>
     <string name="save">保存</string>
     <string name="edit_playlist">编辑播放列表</string>
@@ -116,7 +116,7 @@
     <string name="lyrics_not_found">未找到歌词</string>
     <string name="sleep_timer">睡眠定时器</string>
     <string name="sleep_timer_end_current_song">当前歌曲结束</string>
-    <string name="sleep_timer_fade_out">音频淡出</string>
+    <string name="sleep_timer_fade_out">在最后一分钟淡出</string>
     <string name="sleep_timer_fade_out_enabled">音频将在最后一分钟淡出。</string>
     <string name="sleep_timer_remaining">剩余：%1$s</string>
     <string name="sleep_timer_cancel">取消定时</string>
@@ -142,7 +142,7 @@
     <string name="squiggly">波浪</string>
     <string name="action_logout">退出登录</string>
     <string name="action_login">登录</string>
-    <string name="action_not_now">暂时跳过</string>
+    <string name="action_not_now">以后再说</string>
     <string name="youtube_session_expired_title">您可能已退出登录</string>
     <string name="youtube_session_expired_message">重新登录以恢复 YouTube 账号功能。您可以继续使用已下载和缓存的内容。</string>
     <string name="audio_quality">音频质量</string>
@@ -154,9 +154,9 @@
     <string name="persistent_queue_desc">应用启动时恢复您上次的队列</string>
     <string name="auto_load_more">自动加载更多歌曲</string>
     <string name="skip_silence">跳过静音片段</string>
-    <string name="audio_normalization">标准化音量</string>
-    <string name="auto_skip_next_on_error">发生错误时自动跳到下一首歌曲</string>
-    <string name="auto_skip_next_on_error_desc">发生错误后继续播放</string>
+    <string name="audio_normalization">音频标准化</string>
+    <string name="auto_skip_next_on_error">出错时跳到下一首歌曲</string>
+    <string name="auto_skip_next_on_error_desc">当歌曲无法播放时继续播放</string>
     <string name="stop_music_on_task_clear">从最近任务中移除应用时停止播放</string>
     <string name="storage">存储</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">音乐视频的默认分辨率</string>
@@ -445,7 +445,7 @@
     <string name="uploaded_playlist_name">已上传</string>
     <string name="prompt_continue_playback">继续播放前询问</string>
     <string name="continue_playback_title">继续播放？</string>
-    <string name="continue_playback_message">继续播放“%1$s”？</string>
+    <string name="continue_playback_message">是否继续播放“%1$s”？</string>
     <string name="yes">是</string>
     <string name="no">否</string>
     <string name="voice_search">语音搜索</string>
@@ -932,20 +932,21 @@
     <string name="eq_wizard">AutoEQ 向导</string>
     <string name="wizard_multiple_variants">有多个变体版本可供选择</string>
     <string name="no_profiles">无均衡器配置文件</string>
-    <string name="player_background_style">播放器背景样式</string>
+    <string name="player_background_style">背景</string>
     <string name="add_to_library">添加到库</string>
-    <string name="updates_checking"></string>
-    <string name="updates_changelogs"></string>
-    <string name="updates_check"></string>
-    <string name="updates_notifications"></string>
-    <string name="updates_auto_check"></string>
-    <string name="updates_share_apk_error"></string>
-    <string name="updates_share_app"></string>
-    <string name="updates_no_updates"></string>
-    <string name="updates_title"></string>
-    <string name="updates_nightly_builds_desc"></string>
-    <string name="updates_error"></string>
-    <string name="updates_share_apk"></string>
-    <string name="updates_status_current"></string>
-    <string name="updates_nightly_builds"></string>
+    <string name="updates_checking">正在检查更新…</string>
+    <string name="updates_changelogs">更新日志</string>
+    <string name="updates_check">检查更新</string>
+    <string name="updates_notifications">更新通知</string>
+    <string name="updates_auto_check">自动检查更新</string>
+    <string name="updates_share_apk_error">无法准备用于分享的应用 APK。</string>
+    <string name="updates_share_app">分享应用</string>
+    <string name="updates_no_updates">Metrolist 已是最新版本</string>
+    <string name="updates_title">应用更新</string>
+    <string name="updates_nightly_builds_desc">每次更改后都会获取新版本。Nightly 构建可能不稳定。</string>
+    <string name="updates_error">无法检查更新</string>
+    <string name="updates_share_apk">分享应用 APK</string>
+    <string name="updates_status_current">已更新到 Metrolist %1$s</string>
+    <string name="updates_nightly_builds">Nightly 构建</string>
+    <string name="search_online_short">在线</string>
 </resources>
