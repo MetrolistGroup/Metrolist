@@ -31,7 +31,9 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
             val artistIds =
                 buildSet {
                     items.filterIsInstance<ArtistItem>().forEach { add(it.id) }
-                    items.filterIsInstance<SongItem>().forEach { song -> song.artists.mapNotNullTo(this) { it.id } }
+                    items.filterIsInstance<SongItem>().forEach { song ->
+                        (song.canonicalArtists ?: song.artists).mapNotNullTo(this) { it.id }
+                    }
                     albumItems.forEach { album ->
                         album.artists.forEachIndexed { index, artist ->
                             add(artist.id?.takeIf(String::isNotBlank) ?: "LA:${album.id}:$index")
@@ -70,7 +72,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                         val existing = songs[item.id]
                         songs[item.id] =
                             existing?.copy(
-                                title = item.title,
+                                title = item.canonicalTitle ?: item.title,
                                 duration = item.duration?.toInt() ?: existing.duration,
                                 thumbnailUrl = item.thumbnail ?: existing.thumbnailUrl,
                                 albumId = item.album?.id ?: existing.albumId,
@@ -85,7 +87,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 uploadEntityId = item.uploadEntityId ?: existing.uploadEntityId,
                             ) ?: SongEntity(
                                 id = item.id,
-                                title = item.title,
+                                title = item.canonicalTitle ?: item.title,
                                 duration = item.duration?.toInt() ?: -1,
                                 thumbnailUrl = item.thumbnail,
                                 albumId = item.album?.id,
@@ -99,7 +101,7 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 isLocal = item.isLocal,
                                 uploadEntityId = item.uploadEntityId,
                             )
-                        item.artists.forEachIndexed { index, artist ->
+                        (item.canonicalArtists ?: item.artists).forEachIndexed { index, artist ->
                             val artistId = artist.id ?: return@forEachIndexed
                             val old = artists[artistId]
                             artists[artistId] =
