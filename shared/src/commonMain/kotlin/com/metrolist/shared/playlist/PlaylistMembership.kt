@@ -19,6 +19,20 @@ internal fun storedPlaylistMembership(
 ): Flow<Set<String>> =
     channelFlow {
         if (songIds.isEmpty()) return@channelFlow
+        val localPlaylistIds = playlists.filter { remotePlaylistId(it, it.id) == null }.map { it.id }
+        val localMembership =
+            try {
+                database
+                    .dao()
+                    .playlistSongMembership(localPlaylistIds, songIds.toList())
+                    .groupBy({ it.playlistId }, { it.songId })
+                    .filterValues { it.toSet().containsAll(songIds) }
+                    .keys
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                emptySet()
+            }
         val permits = Semaphore(4)
         playlists.forEach { playlist ->
             launch {
@@ -27,7 +41,7 @@ internal fun storedPlaylistMembership(
                         val remoteId = remotePlaylistId(playlist, playlist.id)
                         when {
                             remoteId == null -> {
-                                songIds.all { database.dao().checkInPlaylist(playlist.id, it) > 0 }
+                                playlist.id in localMembership
                             }
 
                             else -> {
