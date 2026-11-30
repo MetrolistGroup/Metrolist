@@ -5758,4 +5758,17 @@
     <string name="car_lights_vivid_description">Boost saturation so soft theme colors stay colorful on LEDs</string>
     <string name="car_lights_send_now">Send colors now</string>
     <string name="car_lights_send_now_description">Push the current theme colors to the lights</string>
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <string name="diagnostics_report" translatable="false">Metrolist: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Discord [%6$s], Last.fm [%7$s]\nCrashes: %8$s\nDevtools: %9$s, %10$s</string>
+    <string name="diagnostics_logged_in" translatable="false">Logged in</string>
+    <string name="diagnostics_logged_out" translatable="false">Logged out</string>
+    <string name="diagnostics_signed_in" translatable="false">signed in</string>
+    <string name="diagnostics_not_set_up" translatable="false">not set up</string>
+    <string name="diagnostics_session_expired" translatable="false">session expired</string>
+    <string name="diagnostics_enabled" translatable="false">Enabled</string>
+    <string name="diagnostics_disabled" translatable="false">Disabled</string>
+    <string name="diagnostics_no_override" translatable="false">no override</string>
+    <string name="diagnostics_override" translatable="false">%1$s override</string>
+    <string name="diagnostics_unavailable" translatable="false">unavailable</string>
+    <string name="diagnostics_android" translatable="false">Android</string>
 </resources>

@@ -32,6 +32,13 @@ class FileCrashStore(
 
     override fun list(): List<CrashReport> = locked { reports() }
 
+    fun count(): Int =
+        locked {
+            val files = checkNotNull(directory.listFiles()).filter { it.extension == "json" }
+            files.forEach { json.decodeFromString<CrashReport>(it.readText()) }
+            files.size
+        }
+
     fun pendingReportId(): String? =
         locked {
             val marker = File(directory, "pending")
