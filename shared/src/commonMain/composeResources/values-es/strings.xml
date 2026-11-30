@@ -2932,4 +2932,11 @@
     <string name="teal_app_password">Contraseña de aplicación</string>
     <string name="teal_public_notice">teal.fm guarda tus reproducciones en tu cuenta, donde cualquiera puede verlas.</string>
     <string name="teal_invalid_credentials">Comprueba tu identificador y contraseña de aplicación</string>
+    <string name="lyrics_active_line_above_artwork">Letras encima de la portada</string>
+    <string name="lyrics_active_line_above_artwork_desc">Mostrar la línea de la letra actual encima de la portada del álbum en lugar de debajo</string>
+    <string name="android_auto_song_playback_mode">Reproducción de canciones desde la búsqueda</string>
+    <string name="android_auto_song_playback_mode_desc">Selecciona qué se reproduce al pulsar una canción en los resultados de búsqueda</string>
+    <string name="android_auto_play_queue">Cola de resultados de búsqueda</string>
+    <string name="android_auto_play_single_song">Solo la canción seleccionada</string>
+    <string name="android_auto_play_radio">Mezcla de radio basada en la canción seleccionada</string>
 </resources>
