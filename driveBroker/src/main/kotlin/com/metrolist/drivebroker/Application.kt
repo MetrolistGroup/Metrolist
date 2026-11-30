@@ -32,6 +32,10 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation as ClientCon
 import io.ktor.server.cio.CIO as ServerCIO
 
 private val logger = LoggerFactory.getLogger("com.metrolist.drivebroker")
+private const val DATABASE_POOL_SIZE = 10
+private const val RESERVED_DATABASE_CONNECTIONS = 4
+private const val MAX_DATABASE_OPERATIONS = DATABASE_POOL_SIZE - RESERVED_DATABASE_CONNECTIONS
+private const val MAX_CONCURRENT_DISCONNECTS = 4
 
 @Serializable
 data class BrokerConfigResponse(
@@ -73,7 +77,7 @@ fun main() {
                 jdbcUrl = configuration.databaseUrl
                 username = configuration.databaseUser
                 password = configuration.databasePassword
-                maximumPoolSize = 10
+                maximumPoolSize = DATABASE_POOL_SIZE
                 connectionTimeout = 5000
                 validate()
             },
@@ -113,11 +117,10 @@ fun Application.driveBrokerModule(
 ) {
     install(CallLogging)
     install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
-    // Acquire this before opening a database connection. Four disconnects can hold connections
-    // during Google's response while other database requests retain two slots and four pool
-    // connections remain available for short persistence work.
-    val databaseOperationLimit = Semaphore(6)
-    val disconnectLimit = Semaphore(4)
+    // Four active disconnects may hold slots while Google responds, leaving two for other requests
+    // and four connections free in the pool.
+    val databaseOperationLimit = Semaphore(MAX_DATABASE_OPERATIONS)
+    val disconnectLimit = Semaphore(MAX_CONCURRENT_DISCONNECTS)
     routing {
         get("/healthz") { call.respond(HttpStatusCode.OK) }
         route("/v1") {
@@ -272,8 +275,14 @@ private suspend fun <T> withDatabaseSlot(
     }
 }
 
+private val bearerHeaderPattern = Regex("^Bearer +([^\\s]+)$", RegexOption.IGNORE_CASE)
+
 private fun bearerToken(header: String?): String? =
-    header?.takeIf { it.startsWith("Bearer ") }?.removePrefix("Bearer ")?.takeIf { it.length in 40..64 }
+    header
+        ?.let(bearerHeaderPattern::matchEntire)
+        ?.groupValues
+        ?.getOrNull(1)
+        ?.takeIf { it.length in 40..64 }
 
 private suspend fun <T> safeOperation(
     operationName: String,

@@ -17,7 +17,7 @@ data class BrokerConfiguration(
         fun fromEnvironment(environment: Map<String, String> = System.getenv()): BrokerConfiguration =
             BrokerConfiguration(
                 port =
-                    (environment["PORT"]?.toIntOrNull() ?: 8080).also {
+                    environment.port().also {
                         require(it in 1..65535) { "PORT must be between 1 and 65535" }
                     },
                 databaseUrl = environment.required("DATABASE_URL"),
@@ -37,3 +37,8 @@ data class BrokerConfiguration(
 
 private fun Map<String, String>.required(key: String): String =
     get(key)?.takeIf(String::isNotBlank) ?: throw IllegalArgumentException("Missing required configuration: $key")
+
+private fun Map<String, String>.port(): Int {
+    val value = get("PORT") ?: return 8080
+    return value.toIntOrNull() ?: throw IllegalArgumentException("PORT must be an integer")
+}

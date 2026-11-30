@@ -169,8 +169,8 @@ class TokenRepository(
                 .prepareStatement(
                     """UPDATE google_drive_sessions SET last_used_at = CURRENT_TIMESTAMP
                        WHERE token_hash = ? AND google_revoked_at IS NULL
-                         AND ((last_used_at IS NULL AND created_at >= CURRENT_TIMESTAMP - INTERVAL '90 days')
-                           OR last_used_at >= CURRENT_TIMESTAMP - INTERVAL '365 days')""",
+                         AND ((last_used_at IS NULL AND created_at >= statement_timestamp() - INTERVAL '90 days')
+                           OR last_used_at >= statement_timestamp() - INTERVAL '365 days')""",
                 ).use { statement ->
                     statement.setBytes(1, hash(tokenBytes))
                     if (statement.executeUpdate() == 0) return null
@@ -212,8 +212,9 @@ class TokenRepository(
         revoke: suspend (DriveAccount?) -> Unit,
     ): Boolean {
         val tokenHash = decodeToken(sessionToken)?.let(::hash) ?: return false
-        val initialSession = dataSource.connection.use { connection -> findSession(connection, tokenHash) } ?: return false
-        deleteExpiredSessions(initialSession.first, initialSession.second, tokenHash)
+        val initialSession =
+            dataSource.connection.use { connection -> findSession(connection, tokenHash, includeExpired = true) } ?: return false
+        deleteExpiredSessions(initialSession.first, initialSession.second)
         dataSource.connection.use { connection ->
             connection.autoCommit = false
             try {
@@ -337,10 +338,18 @@ class TokenRepository(
     private fun findSession(
         connection: Connection,
         tokenHash: ByteArray,
+        includeExpired: Boolean = false,
     ): Pair<String, String>? =
         connection
-            .prepareStatement("SELECT google_subject, oauth_client_id FROM google_drive_sessions WHERE token_hash = ?")
-            .use { statement ->
+            .prepareStatement(
+                "SELECT google_subject, oauth_client_id FROM google_drive_sessions WHERE token_hash = ?" +
+                    if (includeExpired) {
+                        ""
+                    } else {
+                        """ AND ((last_used_at IS NULL AND created_at >= statement_timestamp() - INTERVAL '90 days')
+                            OR last_used_at >= statement_timestamp() - INTERVAL '365 days')"""
+                    },
+            ).use { statement ->
                 statement.setBytes(1, tokenHash)
                 statement.executeQuery().use { result ->
                     if (!result.next()) null else result.getString("google_subject") to result.getString("oauth_client_id")
@@ -482,8 +491,8 @@ class TokenRepository(
             .prepareStatement(
                 buildString {
                     append("SELECT 1 FROM google_drive_sessions WHERE google_subject = ? AND google_revoked_at IS NULL")
-                    append(" AND ((last_used_at IS NULL AND created_at >= CURRENT_TIMESTAMP - INTERVAL '90 days')")
-                    append(" OR last_used_at >= CURRENT_TIMESTAMP - INTERVAL '365 days')")
+                    append(" AND ((last_used_at IS NULL AND created_at >= statement_timestamp() - INTERVAL '90 days')")
+                    append(" OR last_used_at >= statement_timestamp() - INTERVAL '365 days')")
                     if (clientId != null) append(" AND oauth_client_id = ?")
                     if (excludedTokenHash != null) append(" AND token_hash <> ?")
                     append(" LIMIT 1")
@@ -513,10 +522,9 @@ class TokenRepository(
     private fun deleteExpiredSessions(
         subject: String,
         clientId: String,
-        excludedTokenHash: ByteArray?,
     ) {
         dataSource.connection.use { connection ->
-            deleteExpiredSessions(connection, subject, clientId, excludedTokenHash)
+            deleteExpiredSessions(connection, subject, clientId)
         }
     }
 
@@ -524,20 +532,16 @@ class TokenRepository(
         connection: Connection,
         subject: String,
         clientId: String,
-        excludedTokenHash: ByteArray? = null,
     ) {
-        val excludesToken = excludedTokenHash != null
         connection
             .prepareStatement(
                 """DELETE FROM google_drive_sessions
                    WHERE google_subject = ? AND oauth_client_id = ?
-                     AND ((last_used_at IS NULL AND created_at < CURRENT_TIMESTAMP - INTERVAL '90 days')
-                       OR last_used_at < CURRENT_TIMESTAMP - INTERVAL '365 days')""" +
-                    if (excludesToken) " AND token_hash <> ?" else "",
+                     AND ((last_used_at IS NULL AND created_at < statement_timestamp() - INTERVAL '90 days')
+                       OR last_used_at < statement_timestamp() - INTERVAL '365 days')""",
             ).use { statement ->
                 statement.setString(1, subject)
                 statement.setString(2, clientId)
-                excludedTokenHash?.let { statement.setBytes(3, it) }
                 statement.executeUpdate()
             }
     }

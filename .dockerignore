@@ -12,8 +12,13 @@ secrets.properties
 **/*.keystore
 **/*.jks
 **/*.p12
+**/*.pfx
 **/*.pem
 **/*.key
+**/*.crt
+**/*.cer
+**/*.cert
+**/*.der
 **/.env
 *.log
 chucker-export-*
