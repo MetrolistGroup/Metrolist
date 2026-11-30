@@ -2564,7 +2564,9 @@ class YouTubeRepository(
             edit()
         } finally {
             val current = innerTube.sessionSnapshot()
-            if (current == session || current.isDelegationInstallationOf(session)) playlistMembership.invalidate(current, playlistId)
+            if (current == session || current.isDelegationInstallationOf(session) || current.isVisitorPublicationOf(session)) {
+                playlistMembership.invalidate(current, playlistId)
+            }
         }
     }
 

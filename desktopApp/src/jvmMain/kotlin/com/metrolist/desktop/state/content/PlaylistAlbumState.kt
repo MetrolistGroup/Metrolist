@@ -447,7 +447,11 @@ object PlaylistAlbumState {
 
         fun retainSession(): Boolean {
             val current = GlobalYouTube.innerTube.sessionSnapshot()
-            if (selectedAlbumId != id || (current != session && !current.isDelegationInstallationOf(session))) return false
+            if (selectedAlbumId != id ||
+                (current != session && !current.isDelegationInstallationOf(session) && !current.isVisitorPublicationOf(session))
+            ) {
+                return false
+            }
             session = current
             return true
         }
