@@ -40,7 +40,7 @@ class DriveTokenBrokerClientTest {
             val client =
                 brokerClient(
                     "/v1/config",
-                    """{"webClientId":"web","androidClientId":"android","iosClientId":"ios","desktopClientId":"desktop"}""",
+                    """{"webClientId":"web","androidClientId":"android","desktopClientId":"desktop"}""",
                 )
 
             assertEquals("web", DriveTokenBrokerClient("https://broker.example", client).configuration().webClientId)

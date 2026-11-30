@@ -77,7 +77,6 @@ private const val REAUTHORIZATION_REQUIRED = "reauthorization_required"
 data class DriveBrokerConfiguration(
     val webClientId: String,
     val androidClientId: String,
-    val iosClientId: String,
     val desktopClientId: String,
 )
 
@@ -108,6 +107,5 @@ private data class DriveCodeExchangeRequest(
 
 enum class DriveClientPlatform {
     ANDROID,
-    IOS,
     DESKTOP,
 }
