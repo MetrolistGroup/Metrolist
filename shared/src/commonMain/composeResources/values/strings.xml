@@ -5770,4 +5770,5 @@
     <string name="diagnostics_no_override" translatable="false">no override</string>
     <string name="diagnostics_override" translatable="false">%1$s override</string>
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
+    <string name="diagnostics_android" translatable="false">Android</string>
 </resources>

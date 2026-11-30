@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalClipboard
 import com.metrolist.shared.BuildConfig
-import com.metrolist.shared.discord.DiscordRpcManager
+import com.metrolist.shared.discord.DiscordTokenStore
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.diagnostics_disabled
 import com.metrolist.shared.generated.resources.diagnostics_enabled
@@ -33,7 +33,7 @@ internal data class DiagnosticDeviceInfo(
     val crashes: Int?,
 )
 
-internal expect fun diagnosticDeviceInfo(): DiagnosticDeviceInfo
+internal expect suspend fun diagnosticDeviceInfo(): DiagnosticDeviceInfo
 
 @Composable
 internal fun rememberCopyAppDiagnostics(isSignedIn: Boolean): () -> Unit {
@@ -45,7 +45,7 @@ internal fun rememberCopyAppDiagnostics(isSignedIn: Boolean): () -> Unit {
             val account = getString(if (isSignedIn) Res.string.diagnostics_logged_in else Res.string.diagnostics_logged_out)
             val discord =
                 getString(
-                    if (DiscordRpcManager.accessTokenFlow.value.isNullOrBlank()) {
+                    if (DiscordTokenStore.retrieve().isNullOrBlank()) {
                         Res.string.diagnostics_not_set_up
                     } else {
                         Res.string.diagnostics_signed_in

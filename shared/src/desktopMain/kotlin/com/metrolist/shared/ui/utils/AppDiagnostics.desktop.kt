@@ -4,10 +4,10 @@ import com.metrolist.shared.crash.FileCrashStore
 import com.metrolist.shared.utils.XdgUtils
 import java.io.File
 
-internal actual fun diagnosticDeviceInfo(): DiagnosticDeviceInfo =
+internal actual suspend fun diagnosticDeviceInfo(): DiagnosticDeviceInfo =
     DiagnosticDeviceInfo(
         platform = System.getProperty("os.name"),
         version = System.getProperty("os.version"),
         device = System.getProperty("os.arch"),
-        crashes = runCatching { FileCrashStore(File(XdgUtils.getXdgDataHome(), "metrolist/crashes")).list().size }.getOrNull(),
+        crashes = runCatching { FileCrashStore(File(XdgUtils.getXdgDataHome(), "metrolist/crashes")).count() }.getOrNull(),
     )
