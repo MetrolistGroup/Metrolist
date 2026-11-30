@@ -78,6 +78,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.filterForPlaylistSearch
+import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.withDownloadsPlayable
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
@@ -104,6 +105,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import java.util.IdentityHashMap
 
 private class RetainedAlbumPage {
     var page: AlbumPage? = null
@@ -191,6 +193,16 @@ fun AlbumScreen(
         remember(songs, searchQuery) {
             songs.filterForPlaylistSearch(searchQuery)
         }
+    val occurrenceKeys =
+        remember(songs) {
+            IdentityHashMap<SongItem, String>().apply {
+                songs.forEachIndexed { index, song ->
+                    if (!containsKey(song)) put(song, song.playlistOccurrenceKey(index))
+                }
+            }
+        }
+
+    fun occurrenceKey(song: SongItem): String = occurrenceKeys[song] ?: song.id
 
     Box(
         Modifier
@@ -230,15 +242,15 @@ fun AlbumScreen(
             },
             onArtistClick = { ArtistState.fetchArtistData(it) },
             onTrackClick = { song, queue, _ ->
-                if (selection.active) selection.toggle(song.id) else PlayerState.playTrack(song, queue)
+                if (selection.active) selection.toggle(occurrenceKey(song)) else PlayerState.playTrack(song, queue)
             },
             onTrackLongClick = { song, displayedSongs ->
-                selection.selectRange(song.id, displayedSongs.map { it.id })
+                selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
             },
             selectionActive = selection.active,
             selectionControls = {
-                val selectedSongs = songs.filter { selection.isSelected(it.id) }
-                val displayedIds = displayedSongs.mapTo(mutableSetOf()) { it.id }
+                val selectedSongs = songs.filter { selection.isSelected(occurrenceKey(it)) }
+                val displayedIds = displayedSongs.mapTo(mutableSetOf(), ::occurrenceKey)
                 SongSelectionControls(
                     selectedCount = selectedSongs.size,
                     selectedSongs = selectedSongs,
@@ -258,7 +270,8 @@ fun AlbumScreen(
             trackTrailingContent = { song, _ ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (selection.active) {
-                        Checkbox(checked = selection.isSelected(song.id), onCheckedChange = { selection.toggle(song.id) })
+                        val key = occurrenceKey(song)
+                        Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                     } else {
                         IconButton(
                             modifier = Modifier.navigationPopupSource(),

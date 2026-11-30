@@ -177,8 +177,11 @@ internal fun MobileAlbumScreen(
                 remember(loaded, blockedVersion, downloadedSongIds) {
                     BlockedContent.filterAlbumPage(loaded).let { it.copy(songs = it.songs.withDownloadsPlayable(downloadedSongIds)) }
                 }
+
+            fun occurrenceKey(song: SongItem): String = song.playlistOccurrenceKey(page.songs.indexOfFirst { it === song }.coerceAtLeast(0))
+
             AlbumContent(
-                isTrackSelected = { selection.isSelected(it.id) },
+                isTrackSelected = { selection.isSelected(occurrenceKey(it)) },
                 trackContainer = { song, content -> SongSwipeActions(song, onSwipeFeedback, content = content) },
                 album = page.album,
                 songs = page.songs,
@@ -202,18 +205,18 @@ internal fun MobileAlbumScreen(
                 onAlbumClick = onAlbumClick,
                 onTrackClick = { song, queue, index ->
                     if (selection.active) {
-                        selection.toggle(song.id)
+                        selection.toggle(occurrenceKey(song))
                     } else {
                         playbackController.playQueue(queue, index)
                     }
                 },
                 onTrackLongClick = { song, displayedSongs ->
-                    selection.selectRange(song.id, displayedSongs.map { it.id })
+                    selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
                 },
                 selectionActive = selection.active,
                 selectionControls = {
-                    val selectedSongs = page.songs.filter { selection.isSelected(it.id) }
-                    val allIds = page.songs.mapTo(mutableSetOf()) { it.id }
+                    val selectedSongs = page.songs.filter { selection.isSelected(occurrenceKey(it)) }
+                    val allIds = page.songs.mapTo(mutableSetOf(), ::occurrenceKey)
                     SongSelectionControls(
                         selectedCount = selectedSongs.size,
                         selectedSongs = selectedSongs,
@@ -233,7 +236,8 @@ internal fun MobileAlbumScreen(
                 trackTrailingContent = { song, _ ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (selection.active) {
-                            Checkbox(checked = selection.isSelected(song.id), onCheckedChange = { selection.toggle(song.id) })
+                            val key = occurrenceKey(song)
+                            Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                         } else {
                             IconButton(
                                 modifier = Modifier.navigationPopupSource(),
