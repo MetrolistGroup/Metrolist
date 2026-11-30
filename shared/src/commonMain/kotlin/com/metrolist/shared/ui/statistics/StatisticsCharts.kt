@@ -73,6 +73,7 @@ import com.metrolist.shared.ui.screens.StatisticsPeriod
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.utils.isDesktop
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -92,12 +93,27 @@ internal fun ActivityHeatmap(
     val formatter = rememberStatisticsFormatter()
     val today = dateRange?.end ?: Clock.System.todayIn(TimeZone.currentSystemDefault())
     val firstDate =
-        dateRange?.start ?: period.takeUnless { it == StatisticsPeriod.ALL }?.let {
-            Instant.fromEpochMilliseconds(it.epochRange().first).toLocalDateTime(TimeZone.currentSystemDefault()).date
+        remember(today, dailyStats, period, dateRange) {
+            dateRange?.start
+                ?: if (period == StatisticsPeriod.ALL) {
+                    dailyStats.entries
+                        .asSequence()
+                        .filter { it.value > 0 }
+                        .mapNotNull { runCatching { LocalDate.parse(it.key) }.getOrNull() }
+                        .filter { it <= today }
+                        .minOrNull()
+                } else {
+                    Instant.fromEpochMilliseconds(period.epochRange().first).toLocalDateTime(TimeZone.currentSystemDefault()).date
+                }
         }
     val weeks =
-        remember(today, dailyStats, firstDate, dateRange) {
-            listeningActivityWeeks(today, dailyStats, firstDate, showFullRange = dateRange != null)
+        remember(today, dailyStats, firstDate, period, dateRange) {
+            listeningActivityWeeks(
+                today = today,
+                counts = dailyStats,
+                firstDate = firstDate,
+                showFullRange = dateRange != null || period == StatisticsPeriod.ALL,
+            )
         }
     val days = remember(weeks) { weeks.flatten().filterNotNull() }
     val buckets = remember(days) { listeningCountBuckets(days.maxOf { it.count }) }
