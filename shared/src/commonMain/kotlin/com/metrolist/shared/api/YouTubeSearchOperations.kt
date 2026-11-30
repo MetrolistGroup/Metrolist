@@ -10,6 +10,7 @@ import com.metrolist.shared.api.YouTubeResponseParser.runText
 import com.metrolist.shared.api.YouTubeSearchParser.parseCardShelfItem
 import com.metrolist.shared.api.YouTubeSearchParser.parseSearchResponse
 import com.metrolist.shared.auth.isDelegationInstallationOf
+import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -467,7 +468,9 @@ internal class YouTubeSearchOperations(
         suspend fun ensureSession() {
             currentCoroutineContext().ensureActive()
             val current = innerTube.sessionSnapshot()
-            if (current != session && !current.isDelegationInstallationOf(session)) throw CancellationException("InnerTube session changed")
+            if (current != session && !current.isDelegationInstallationOf(session) && !current.isVisitorPublicationOf(session)) {
+                throw CancellationException("InnerTube session changed")
+            }
         }
         try {
             val requestOperations = YouTubeSearchOperations(requestTube)

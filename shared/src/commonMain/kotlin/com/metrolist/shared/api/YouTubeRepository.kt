@@ -43,6 +43,7 @@ import com.metrolist.shared.auth.invalidateYouTubeSession
 import com.metrolist.shared.auth.invalidateYouTubeSessionIfCurrent
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
+import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.entities.toSongItem
@@ -419,6 +420,7 @@ class YouTubeRepository(
             }
             info
         } catch (e: CancellationException) {
+            if (canRetrySessionRead(requestSession)) return getAccountInfo(publishExpiredSessionNotice)
             throw e
         } catch (e: Exception) {
             YtLogger.e(TAG, "getAccountInfo failed type=${e::class.simpleName}")
@@ -434,7 +436,7 @@ class YouTubeRepository(
             // Use the www channel switcher, as the legacy app does; the Music host left testers with only the active account.
             val httpResponse = innerTube.accountsList(YouTubeClient.WEB)
             status = httpResponse.status.value
-            val responseSession = requireCurrentAccountListSession(requestSession)
+            val responseSession = requireVisitorCompatibleSession(requestSession)
             YtLogger.w(TAG, "Accounts list status=$status")
             if (!httpResponse.status.isSuccess()) {
                 httpResponse.bodyAsChannel().cancel()
@@ -445,12 +447,11 @@ class YouTubeRepository(
             }
             val raw = httpResponse.bodyAsTextLimited(SMALL_RESPONSE_LIMIT)
             val accounts = withContext(responseDecodeDispatcher) { parseAccountsListResponse(raw) }
-            requireCurrentAccountListSession(requestSession)
+            requireVisitorCompatibleSession(requestSession)
             YtLogger.w(TAG, "Accounts list status=$status parsed=${accounts.size}")
             accounts
         } catch (e: CancellationException) {
-            currentCoroutineContext().ensureActive()
-            if (innerTube.sessionSnapshot().isVisitorPublicationOf(requestSession)) return getAccountsList(publishExpiredSessionNotice)
+            if (canRetrySessionRead(requestSession)) return getAccountsList(publishExpiredSessionNotice)
             throw e
         } catch (error: Exception) {
             YtLogger.e(TAG, "Accounts list failed status=$status type=${error::class.simpleName}")
@@ -458,11 +459,7 @@ class YouTubeRepository(
         }
     }
 
-    private fun InnerTube.SessionSnapshot.isVisitorPublicationOf(previous: InnerTube.SessionSnapshot): Boolean =
-        previous.visitorData == null && visitorData != null && generation == previous.generation + 1 &&
-            previous.copy(visitorData = visitorData, generation = generation) == this
-
-    private suspend fun requireCurrentAccountListSession(requestSession: InnerTube.SessionSnapshot): InnerTube.SessionSnapshot {
+    private suspend fun requireVisitorCompatibleSession(requestSession: InnerTube.SessionSnapshot): InnerTube.SessionSnapshot {
         currentCoroutineContext().ensureActive()
         val current = innerTube.sessionSnapshot()
         if (current != requestSession &&
@@ -477,14 +474,17 @@ class YouTubeRepository(
         if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
     }
 
-    private suspend fun delegationInstalledSince(requestSession: InnerTube.SessionSnapshot): Boolean {
+    private suspend fun canRetrySessionRead(requestSession: InnerTube.SessionSnapshot): Boolean {
         currentCoroutineContext().ensureActive()
-        return innerTube.sessionSnapshot().isDelegationInstallationOf(requestSession)
+        val current = innerTube.sessionSnapshot()
+        return current.isDelegationInstallationOf(requestSession) || current.isVisitorPublicationOf(requestSession)
     }
 
     private fun currentPageSession(previous: InnerTube.SessionSnapshot): InnerTube.SessionSnapshot {
         val current = innerTube.sessionSnapshot()
-        if (current != previous && !current.isDelegationInstallationOf(previous)) throw CancellationException("YouTube session changed")
+        if (current != previous && !current.isDelegationInstallationOf(previous) && !current.isVisitorPublicationOf(previous)) {
+            throw CancellationException("YouTube session changed")
+        }
         return current
     }
 
@@ -863,9 +863,9 @@ class YouTubeRepository(
             failureStage = "artist_response"
             YouTubeArtistParser
                 .parseArtist(response.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT), channelId)
-                .also { requireCurrentSession(requestSession) }
+                .also { requireVisitorCompatibleSession(requestSession) }
         } catch (e: CancellationException) {
-            if (delegationInstalledSince(requestSession)) return getArtist(channelId)
+            if (canRetrySessionRead(requestSession)) return getArtist(channelId)
             throw e
         } catch (error: Exception) {
             YtLogger.e(TAG, "getArtist failed type=${error::class.simpleName ?: "unknown"}")
@@ -978,7 +978,7 @@ class YouTubeRepository(
                 membershipSnapshot = membershipSnapshot,
             )
         } catch (e: CancellationException) {
-            if (delegationInstalledSince(requestSession)) return getPlaylistPageData(playlistId, applyContentFilters)
+            if (canRetrySessionRead(requestSession)) return getPlaylistPageData(playlistId, applyContentFilters)
             throw e
         } catch (e: Exception) {
             requireCurrentSession(requestSession)
@@ -1160,7 +1160,7 @@ class YouTubeRepository(
                 }
             if (applyContentFilters) delta.copy(sections = BlockedContent.filterItemSections(delta.sections)) else delta
         } catch (error: CancellationException) {
-            if (!delegationInstalledSince(session)) throw error
+            if (!canRetrySessionRead(session)) throw error
             loadPlaylistPage(page, applyContentFilters)
         }
     }
@@ -1267,7 +1267,7 @@ class YouTubeRepository(
             requireCurrentSession(session)
             membership
         } catch (error: CancellationException) {
-            if (!delegationInstalledSince(session)) throw error
+            if (!canRetrySessionRead(session)) throw error
             loadPlaylistMembership(playlistId, videoId, allowOfflineFallback)
         }
     }
@@ -1308,7 +1308,7 @@ class YouTubeRepository(
                         next.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
                     }.also { session = currentPageSession(session) }
                 } catch (error: CancellationException) {
-                    if (!delegationInstalledSince(requestSession)) throw error
+                    if (!canRetrySessionRead(requestSession)) throw error
                     continuation(token)
                 }
             }
@@ -1360,7 +1360,7 @@ class YouTubeRepository(
                         emit(page)
                     }
             } catch (error: CancellationException) {
-                if (emitted || !delegationInstalledSince(session)) throw error
+                if (emitted || !canRetrySessionRead(session)) throw error
                 emitAll(getPodcastPages(podcastId, savedEpisodes, initialPage))
             }
         }
@@ -1393,7 +1393,7 @@ class YouTubeRepository(
             }
             last?.copy(episodes = episodes.toList())
         } catch (e: CancellationException) {
-            if (initialPage == null && delegationInstalledSince(session)) return getPodcast(podcastId)
+            if (initialPage == null && canRetrySessionRead(session)) return getPodcast(podcastId)
             throw e
         } catch (e: Exception) {
             YtLogger.e(TAG, "getPodcast failed type=${e::class.simpleName ?: "unknown"}")
@@ -1643,7 +1643,7 @@ class YouTubeRepository(
             database?.storeAlbumPage(page, hasHeaderMetadata = true)
             if (applyContentFilters) BlockedContent.filterAlbumPage(page) else page
         } catch (e: CancellationException) {
-            if (delegationInstalledSince(requestSession)) return getAlbum(albumId, loadAllPages, applyContentFilters)
+            if (canRetrySessionRead(requestSession)) return getAlbum(albumId, loadAllPages, applyContentFilters)
             throw e
         } catch (error: Exception) {
             YtLogger.e(TAG, "Album browse id=$albumId stage=$stage failed type=${error::class.simpleName}")
@@ -1687,7 +1687,7 @@ class YouTubeRepository(
                     ?.get("contents")
                     ?.jsonArray ?: JsonArray(emptyList())
 
-            requireCurrentSession(requestSession)
+            requireVisitorCompatibleSession(requestSession)
             val directSongs = secondaryContents.albumShelfSongs()
             if (directSongs.isEmpty()) return null
 
@@ -1696,7 +1696,7 @@ class YouTubeRepository(
                 songs = directSongs,
             )
         } catch (e: CancellationException) {
-            if (delegationInstalledSince(requestSession)) return getAlbumVideoPage(albumId)
+            if (canRetrySessionRead(requestSession)) return getAlbumVideoPage(albumId)
             throw e
         } catch (_: Exception) {
             null
@@ -2285,17 +2285,20 @@ class YouTubeRepository(
             }
         }
 
-    suspend fun getUserPlaylistsResult(): LibraryItemsResult =
-        try {
-            val result = getPlaylistLibraryResult(innerTube.sessionSnapshot())
+    suspend fun getUserPlaylistsResult(): LibraryItemsResult {
+        val session = innerTube.sessionSnapshot()
+        return try {
+            val result = getPlaylistLibraryResult(session)
             val playlists = result.items.filterIsInstance<PlaylistItem>().filter(PlaylistItem::isUserPlaylist)
             result.copy(items = LibraryDeletionTracker.filterDeleted(playlists))
         } catch (e: CancellationException) {
+            if (canRetrySessionRead(session)) return getUserPlaylistsResult()
             throw e
         } catch (error: Exception) {
             YtLogger.e(TAG, "Playlist library failed type=${error::class.simpleName}")
             LibraryItemsResult(emptyList(), complete = false)
         }
+    }
 
     private val playlistLibraryLock = SynchronizedObject()
     private val playlistLibraryRequests =
@@ -2758,12 +2761,19 @@ class YouTubeRepository(
 
     suspend fun resolveSongAlbum(song: SongItem): AlbumTiny? {
         if (song.isLocal || song.isUploaded || song.isPodcast || song.album?.id.isAlbumBrowseId()) return song.album
-        val resolved =
-            getSongAlbum(song.id)?.takeIf { it.id.isAlbumBrowseId() }
-                ?: getSongMetadata(song.id)?.album?.takeIf { it.id.isAlbumBrowseId() }
-                ?: song.album?.takeIf { it.id == null }
-        YtLogger.w(TAG, "Song album videoId=${song.id} suppliedId=${song.album?.id} resolvedId=${resolved?.id}")
-        return resolved
+        val session = innerTube.sessionSnapshot()
+        return try {
+            val resolved =
+                getSongAlbum(song.id)?.takeIf { it.id.isAlbumBrowseId() }
+                    ?: getSongMetadata(song.id)?.album?.takeIf { it.id.isAlbumBrowseId() }
+                    ?: song.album?.takeIf { it.id == null }
+            YtLogger.w(TAG, "Song album videoId=${song.id} suppliedId=${song.album?.id} resolvedId=${resolved?.id}")
+            currentPageSession(session)
+            resolved
+        } catch (error: CancellationException) {
+            if (!canRetrySessionRead(session)) throw error
+            resolveSongAlbum(song)
+        }
     }
 
     suspend fun getSongAlbum(videoId: String): AlbumTiny? {

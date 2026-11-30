@@ -71,7 +71,7 @@ Artist subscriber and monthly-audience counts use the same extractor without con
 
 ## Brand-account sessions
 
-Brand-account sessions resolve their page ID from the account list and store it with the matching account in secure settings. Playback reports wait for discovery and restart with fresh tracking data when the page becomes available. Paused sessions keep their queued reports until playback can start a replacement or ends. Installing the page also refreshes Home and the library. Initial album, artist, playlist and podcast requests retry once when that installation cancels them before publication. Stream resolution accepts an intervening visitor bootstrap and retries within its existing retry and timeout limits; account switches and caller cancellation still cancel playback requests. JSON mutations already identify the selected account through `context.user.onBehalfOfUser` and do not wait for page discovery.
+Brand-account sessions resolve their page ID from the account list and store it with the matching account in secure settings. Playback reports wait for discovery and restart with fresh tracking data when the page becomes available. Paused sessions keep their queued reports until playback can start a replacement or ends. Installing the page also refreshes Home and the library. Initial album, artist, playlist and podcast requests retry when visitor publication or brand-page installation cancels them before publication. Account information, user-playlist discovery and song-album lookup use the same bounded recovery. Stream resolution accepts an intervening visitor bootstrap and retries within its existing retry and timeout limits; account switches and caller cancellation still cancel playback requests. JSON mutations already identify the selected account through `context.user.onBehalfOfUser` and do not wait for page discovery.
 
 Resolved streams retain the account identity from extraction start. Playback fetches new tracking when that identity changes before the first sample, including for prefetched streams.
 
@@ -79,7 +79,7 @@ Queued listens remain stored until their replacement Start is acknowledged or at
 
 Account discovery accepts the initial visitor-data publication while rejecting account and credential changes. Queued pings survive a same-account delegation change that cancels their tracking request.
 
-Isolated playlist edits and search-history clearing retain the selected account when delegation installs. Completed edits stay successful, without retrying their writes, and membership caches use the accepted session. Duplicate checks retry their membership read once after that installation.
+Isolated playlist edits and search-history clearing retain the selected account when delegation installs. Completed edits stay successful, without retrying their writes, and membership caches use the accepted session. Duplicate checks retry their membership read once after that installation. Playlist deletion uses the isolated edit path so a successful remote deletion can complete local cleanup.
 
 ## Audio counterparts
 

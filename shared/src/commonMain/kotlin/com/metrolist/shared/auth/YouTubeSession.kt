@@ -45,6 +45,10 @@ fun InnerTube.SessionSnapshot.isDelegationInstallationOf(previous: InnerTube.Ses
         ) == this
 }
 
+fun InnerTube.SessionSnapshot.isVisitorPublicationOf(previous: InnerTube.SessionSnapshot): Boolean =
+    previous.visitorData == null && visitorData != null && generation == previous.generation + 1 &&
+        previous.copy(visitorData = visitorData, generation = generation) == this
+
 internal fun invalidateYouTubeSession(innerTube: InnerTube) {
     YouTubeSyncState.clear()
     clearStoredYouTubeSession()

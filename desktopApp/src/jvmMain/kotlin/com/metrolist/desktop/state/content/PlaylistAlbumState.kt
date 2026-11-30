@@ -18,6 +18,7 @@ import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.auth.isDelegationInstallationOf
+import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.emptyHistoryPlaylist
 import com.metrolist.shared.db.entities.toPlaylistItem
@@ -419,7 +420,7 @@ object PlaylistAlbumState {
             val album = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.resolveSongAlbum(song) }
             currentCoroutineContext().ensureActive()
             val current = GlobalYouTube.innerTube.sessionSnapshot()
-            if ((current != session && !current.isDelegationInstallationOf(session)) ||
+            if ((current != session && !current.isDelegationInstallationOf(session) && !current.isVisitorPublicationOf(session)) ||
                 PlayerState.currentTrack?.id != song.id
             ) {
                 return@launch
