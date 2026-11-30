@@ -530,7 +530,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             showDestinationPicker = true
                             PlaylistImportStatusManager.clear(statusId)
                         }.onFailure { err ->
-                            val msg = err.message ?: getString(Res.string.import_error_load_failed, trimmed)
+                            val msg = importErrorMessage(err)
                             PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(msg, err))
                             errorDetails = msg to emptyList()
                         }

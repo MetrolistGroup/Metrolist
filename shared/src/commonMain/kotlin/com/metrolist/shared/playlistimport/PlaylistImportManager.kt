@@ -156,14 +156,14 @@ class PlaylistImportManager(
         fallbackTitle: String? = null,
     ): Result<Triple<String, List<SongItem>, String?>> =
         try {
-            val playlistId = parsePlaylistId(input) ?: error("Enter a valid YouTube or YouTube Music playlist URL")
+            val playlistId = parsePlaylistId(input) ?: throw ImportException(ImportErrorKey.InvalidYouTubeUrl)
             val sections = repository.getPlaylist(playlistId, applyContentFilters = false)
             val items = sections.values.flatten()
             val title =
                 items.filterIsInstance<PlaylistItem>().firstOrNull()?.title ?: fallbackTitle ?: getString(Res.string.imported_playlist)
             val coverUrl = items.filterIsInstance<PlaylistItem>().firstOrNull()?.thumbnail
             val songs = sections.playlistSongOccurrences()
-            check(songs.isNotEmpty()) { "The playlist has no importable songs" }
+            if (songs.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
             Result.success(Triple(title, songs.take(MAX_PLAYLIST_TRACKS), coverUrl))
         } catch (error: CancellationException) {
             throw error
