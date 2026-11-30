@@ -147,13 +147,19 @@ fun AlbumScreen(
 
     val album = page.album
     val downloadedSongIds = LibraryState.downloadStates.filterValues { it == DownloadState.DOWNLOADED }.keys
-    val (songs, occurrenceKeys) =
+    val resolvedSongs =
         remember(page.songs, downloadedSongIds) {
-            val resolvedSongs = page.songs.withDownloadsPlayable(downloadedSongIds)
+            page.songs.withDownloadsPlayable(downloadedSongIds)
+        }
+    val (songs, occurrenceKeys) =
+        remember(resolvedSongs) {
+            val counts = HashMap<String, Int>()
             val keys =
                 IdentityHashMap<SongItem, String>().apply {
-                    resolvedSongs.forEachIndexed { index, song ->
-                        if (!containsKey(song)) put(song, song.playlistOccurrenceKey(index))
+                    resolvedSongs.forEach { song ->
+                        val occurrence = counts[song.id] ?: 0
+                        counts[song.id] = occurrence + 1
+                        if (!containsKey(song)) put(song, song.playlistOccurrenceKey(occurrence))
                     }
                 }
             resolvedSongs to keys

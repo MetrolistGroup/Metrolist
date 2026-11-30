@@ -173,19 +173,22 @@ internal fun MobileAlbumScreen(
 
         else -> {
             val loaded = albumPage
-            val (page, occurrenceKeys) =
+            val resolvedPage =
                 remember(loaded, blockedVersion, downloadedSongIds) {
-                    val filtered =
-                        BlockedContent.filterAlbumPage(loaded).let {
-                            it.copy(songs = it.songs.withDownloadsPlayable(downloadedSongIds))
-                        }
+                    BlockedContent.filterAlbumPage(loaded).let {
+                        it.copy(songs = it.songs.withDownloadsPlayable(downloadedSongIds))
+                    }
+                }
+            val (page, occurrenceKeys) =
+                remember(resolvedPage) {
                     val keys =
-                        buildMap<String, MutableList<Pair<SongItem, String>>>(filtered.songs.size) {
-                            filtered.songs.forEachIndexed { index, song ->
-                                getOrPut(song.id) { mutableListOf() }.add(song to song.playlistOccurrenceKey(index))
+                        buildMap<String, MutableList<Pair<SongItem, String>>>(resolvedPage.songs.size) {
+                            resolvedPage.songs.forEach { song ->
+                                val bucket = getOrPut(song.id) { mutableListOf() }
+                                bucket.add(song to song.playlistOccurrenceKey(bucket.size))
                             }
                         }
-                    filtered to keys
+                    resolvedPage to keys
                 }
 
             fun occurrenceKey(song: SongItem): String = occurrenceKeys[song.id]?.firstOrNull { it.first === song }?.second ?: song.id

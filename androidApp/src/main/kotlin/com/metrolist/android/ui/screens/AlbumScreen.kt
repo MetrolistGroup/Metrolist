@@ -155,13 +155,19 @@ fun AlbumScreen(
                 withContext(Dispatchers.Default) { ids.toSet() }
             }
         }.collectAsState(emptySet())
-    val (songs, occurrenceKeys) =
+    val resolvedSongs =
         remember(albumPage, downloadedSongIds) {
-            val resolvedSongs = albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds)
+            albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds)
+        }
+    val (songs, occurrenceKeys) =
+        remember(resolvedSongs) {
+            val counts = HashMap<String, Int>()
             val keys =
                 IdentityHashMap<SongItem, String>().apply {
-                    resolvedSongs.forEachIndexed { index, song ->
-                        if (!containsKey(song)) put(song, song.playlistOccurrenceKey(index))
+                    resolvedSongs.forEach { song ->
+                        val occurrence = counts[song.id] ?: 0
+                        counts[song.id] = occurrence + 1
+                        if (!containsKey(song)) put(song, song.playlistOccurrenceKey(occurrence))
                     }
                 }
             resolvedSongs to keys
