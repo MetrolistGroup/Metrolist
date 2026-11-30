@@ -42,7 +42,6 @@ import com.metrolist.shared.model.WordTimestamp
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.lyrics.LYRICS_LINE_HORIZONTAL_PADDING
 import com.metrolist.shared.ui.components.lyrics.nextLyricsDeadlineIndex
-import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
@@ -447,7 +446,7 @@ internal fun AppleWordAnimation(
                 remember(clusterIdx) { animState.elevationFor(packElevationKey(true, clusterIdx.toLong())) }
             LaunchedEffect(isActiveLine) {
                 val hc = clusters[clusterIdx]
-                withContext(FixedMotionDurationScale) {
+                withLyricsMotion {
                     if (isActiveLine) {
                         releaseAnim.snapTo(0f)
                     } else {
@@ -513,7 +512,7 @@ internal fun AppleWordAnimation(
             val elevAnim = remember(sIdx) { animState.elevationFor(packElevationKey(false, sIdx.toLong())) }
             LaunchedEffect(targetElev) {
                 if (elevAnim.targetValue != targetElev || elevAnim.isRunning) {
-                    withContext(FixedMotionDurationScale) {
+                    withLyricsMotion {
                         elevAnim.animateTo(targetElev, tween(durationMillis = 1000, easing = FastOutSlowInEasing))
                     }
                 }
@@ -567,7 +566,7 @@ internal fun AppleWordAnimation(
                         return@LaunchedEffect
                     }
                     val currentPosition = currentPositionProvider()
-                    withContext(FixedMotionDurationScale) {
+                    withLyricsMotion {
                         val elapsedSinceOwnStart = currentPosition - vc.wordStartMs - charDelayMs
                         if (elapsedSinceOwnStart < 0L) {
                             growAnim.snapTo(0f)

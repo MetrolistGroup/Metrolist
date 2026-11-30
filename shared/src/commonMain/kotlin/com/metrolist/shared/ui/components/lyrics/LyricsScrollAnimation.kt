@@ -19,7 +19,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.onPlaced
-import com.metrolist.shared.ui.components.lyrics.words.FixedMotionDurationScale
+import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +27,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -206,7 +205,7 @@ internal class LyricsItemFlip {
         layer.job =
             scope.launch {
                 try {
-                    withContext(FixedMotionDurationScale) {
+                    withLyricsMotion {
                         layer.progress.animateTo(
                             1f,
                             tween(duration, wait.roundToInt(), easing),

@@ -109,6 +109,8 @@ Scrolling Add buttons keep trailing padding outside the animated label so expans
 
 Expressive and Braccato active lines request wall-clock frames only while playing. Their positions are snapshot state, so a paused line still redraws after a seek. Animation visibility is separate from playback ownership. Pausing or hiding a view must not alter the queue or playback clock. Test line changes, word timing, scrolling, selection and returning from a covered player with the affected style.
 
+Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. On desktop, it also delays each animation frame to the 16 ms grid that the smooth lyrics position uses. Without it, every word, line and scroll animation steps on each vsync, so a 180 Hz display runs the animation work three times as often as the position changes. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
+
 Player lyric captions have a separate alignment setting, centered by default. They reserve two line heights and center shorter text vertically. Keep the text crossfade without a size transform and measure the full content height so incoming lines, translations and romanization remain visible.
 
 ## Themes

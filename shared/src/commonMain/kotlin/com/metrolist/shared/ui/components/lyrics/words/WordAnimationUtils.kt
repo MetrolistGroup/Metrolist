@@ -51,7 +51,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.model.WordTimestamp
-import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.round
 
@@ -1935,7 +1934,7 @@ internal fun rememberWiperPosition(
         if (reachedLineEnd && x in 1f..(lineEndX - 0.5f)) {
             animState.globalX.snapTo(x)
             syncedGen = activeGen[0]
-            withContext(FixedMotionDurationScale) {
+            withLyricsMotion {
                 animState.globalX.animateTo(lineEndX, tween(durationMillis = 250, easing = LinearEasing))
             }
         } else {
@@ -1970,7 +1969,7 @@ internal fun LaunchLineColorAnimations(
         if (animState.isFirstRun) {
             animState.colorState.snapTo(targetCS)
         } else {
-            withContext(FixedMotionDurationScale) {
+            withLyricsMotion {
                 animState.colorState.animateTo(
                     targetCS,
                     spring(stiffness = 400f, dampingRatio = Spring.DampingRatioNoBouncy),
@@ -1984,7 +1983,7 @@ internal fun LaunchLineColorAnimations(
             animState.simpleState.snapTo(targetSS)
             animState.isFirstRun = false
         } else {
-            withContext(FixedMotionDurationScale) {
+            withLyricsMotion {
                 animState.simpleState.animateTo(
                     targetSS,
                     spring(stiffness = 200f, dampingRatio = Spring.DampingRatioNoBouncy),

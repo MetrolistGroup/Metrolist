@@ -129,9 +129,9 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.zoomedLyricsTextSize
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.expressiveEntrance
-import com.metrolist.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import com.metrolist.shared.ui.components.lyrics.words.LocalLyricsAnimationVisible
 import com.metrolist.shared.ui.components.lyrics.words.LyricsAnimationStyle
+import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -146,7 +146,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -210,7 +209,7 @@ internal suspend fun animateLyricsItemAppearance(
     manualScrolling: Flow<Boolean>,
 ) {
     manualScrolling.collectLatest { manual ->
-        withContext(FixedMotionDurationScale) {
+        withLyricsMotion {
             if (manual) {
                 alpha.animateTo(1f, tween(250))
             } else if (alpha.value < 1f) {
@@ -1019,7 +1018,7 @@ fun LyricsView(
                                         (latestViewportHeightPx * 0.35f)
                                 lazyListState.scrollBy(centerOffset.toFloat() - leadPx)
                                 scrollShifter.suppress(LYRICS_FORCED_SCROLL_MS.toLong())
-                                withContext(FixedMotionDurationScale) {
+                                withLyricsMotion {
                                     lazyListState.animateScrollBy(
                                         leadPx,
                                         tween(LYRICS_FORCED_SCROLL_MS, easing = LyPlusScrollEasing),

@@ -69,7 +69,6 @@ import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.WordTimestamp
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import com.metrolist.shared.ui.components.lyrics.words.LyricsAnimationStyle
 import com.metrolist.shared.ui.components.lyrics.words.WordLevelLyrics
 import com.metrolist.shared.ui.components.lyrics.words.isJoiningScript
@@ -78,8 +77,8 @@ import com.metrolist.shared.ui.components.lyrics.words.isSameLyricsText
 import com.metrolist.shared.ui.components.lyrics.words.measureSyllableRomanizationWidth
 import com.metrolist.shared.ui.components.lyrics.words.rememberFormattedMainText
 import com.metrolist.shared.ui.components.lyrics.words.romanizedSyllableText
+import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -197,7 +196,7 @@ private fun LyricsBgReveal(
         val inAlphaMs = (baseDuration.toFloat() * 0.95f).roundToInt().coerceIn(300, 450)
         val outMs = (baseDuration.toFloat() * 0.8f).roundToInt().coerceIn(260, 360)
 
-        withContext(FixedMotionDurationScale) {
+        withLyricsMotion {
             if (visible) {
                 val scaleEasing = Easing { f -> spring.value(f * spring.totalMs) }
                 launch {
@@ -715,7 +714,7 @@ internal class LineLookState(
         val clock = Animatable(0f)
         segment = Segment(current(), target, alphaMs, scaleMs, clock)
         val total = max(max(alphaMs, scaleMs), LINE_VISIBILITY_MS)
-        withContext(FixedMotionDurationScale) {
+        withLyricsMotion {
             clock.animateTo(total.toFloat(), tween(total, easing = LinearEasing))
         }
     }
