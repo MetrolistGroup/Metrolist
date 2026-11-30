@@ -1425,6 +1425,7 @@ class Settings(
                     "aiSlopBlocklistUpdatedAt",
                     SpeedDialArtworkRefreshTimesKey,
                     "customDownloadPath",
+                    DownloadQueueJsonKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,
                     "knownUploadIdsJson",
