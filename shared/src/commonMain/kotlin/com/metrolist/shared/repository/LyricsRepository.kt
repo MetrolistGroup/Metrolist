@@ -376,10 +376,6 @@ class LyricsRepository(
         val lookupVideoId = videoId.takeUnless { ignoreVideoIdentity }
         val preferWordSynced = Settings.shared.preferWordSyncedLyrics
         val preferredTiming = if (preferWordSynced) LyricsTimingKind.WORD_SYNCED else LyricsTimingKind.LINE_SYNCED
-        val providers =
-            (preferredProviders + if (isVideoContext) listOf(LyricsProvider.SIMPMUSIC) else emptyList())
-                .filter { it != LyricsProvider.AUTO }
-                .distinct()
         val lookupKey =
             lyricsLookupKey(
                 lookupVideoId.orEmpty(),
@@ -391,7 +387,7 @@ class LyricsRepository(
                 isVideoContext,
                 preferVideoProviders,
             )
-        val fetchOrder = lookupKey.providers
+        val providers = lookupKey.providers
         val cachedLyrics =
             databaseDao?.cachedLyrics(videoId)?.let { cached ->
                 if (skipCache && cached.provider == LyricsEntity.LYRICS_NOT_FOUND) {
@@ -460,17 +456,12 @@ class LyricsRepository(
         // Offline, provider requests only time out; keep what is saved and cache no miss.
         if (!isOnline()) return finalResult
 
-        for ((fetchIndex, provider) in fetchOrder.withIndex()) {
-            val index = providers.indexOf(provider).takeIf { it >= 0 } ?: Int.MAX_VALUE
+        for ((index, provider) in providers.withIndex()) {
             currentCoroutineContext().ensureActive()
             if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) continue
             val fetch = fetchProviderLyrics(lookupVideoId, title, artist, duration, album, provider, isVideoContext = isVideoContext)
             acceptFetch(fetch, index)
-            if (bestTimingKind >= preferredTiming &&
-                fetchOrder.drop(fetchIndex + 1).none { providerPriority(it.name, providers) < bestProviderIndex }
-            ) {
-                break
-            }
+            if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) break
         }
 
         val selectedResult = finalResult
@@ -604,7 +595,16 @@ class LyricsRepository(
                             lyricsClient.getLyricsResults(title, artist, duration, album, normalizedVideoId, provider, isVideoContext)
                         } else {
                             listOfNotNull(
-                                lyricsClient.getLyrics(title, artist, duration, album, normalizedVideoId, provider, isVideoContext),
+                                lyricsClient.getLyrics(
+                                    title,
+                                    artist,
+                                    duration,
+                                    album,
+                                    normalizedVideoId,
+                                    provider,
+                                    isVideoContext,
+                                    singleAttempt = provider in LyricsProvider.lyprioFallbacks,
+                                ),
                             )
                         },
                 )
@@ -694,8 +694,17 @@ class LyricsRepository(
                     } else {
                         it
                     }
-                }
-        return LyricsLookupKey(videoId, title, artist, duration, album, providers, isVideoContext, Settings.shared.preferWordSyncedLyrics)
+                }.let(LyricsProvider::automaticFetchOrder)
+        return LyricsLookupKey(
+            videoId,
+            title,
+            artist,
+            duration,
+            album,
+            providers,
+            isVideoContext,
+            Settings.shared.preferWordSyncedLyrics,
+        )
     }
 
     @Serializable

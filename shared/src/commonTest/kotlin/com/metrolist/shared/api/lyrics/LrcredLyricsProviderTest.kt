@@ -23,6 +23,34 @@ import kotlin.test.assertTrue
 
 class LrcredLyricsProviderTest {
     @Test
+    fun singleAttemptDoesNotRepeatMissesOrServiceFailures() =
+        runBlocking {
+            for (status in listOf(HttpStatusCode.OK, HttpStatusCode.ServiceUnavailable)) {
+                var requests = 0
+                val client =
+                    HttpClient(
+                        MockEngine {
+                            requests++
+                            respond("{\"results\":[]}", status)
+                        },
+                    )
+                try {
+                    val provider = LrcredLyricsProvider(client)
+                    if (status == HttpStatusCode.OK) {
+                        assertNull(provider.getLyrics("Track (Official Video)", "Artist", 180_000, singleAttempt = true))
+                    } else {
+                        assertFailsWith<LyricsHttpStatusException> {
+                            provider.getLyrics("Track", "Artist", 180_000, singleAttempt = true)
+                        }
+                    }
+                    assertEquals(1, requests)
+                } finally {
+                    client.close()
+                }
+            }
+        }
+
+    @Test
     fun rejectsSingletonWrongArtistButKeepsCollaborationsAndIsrcMatches() {
         val candidate =
             LrcredResult(

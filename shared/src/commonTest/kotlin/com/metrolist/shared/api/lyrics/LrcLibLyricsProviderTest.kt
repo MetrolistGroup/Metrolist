@@ -4,6 +4,7 @@ import com.metrolist.shared.model.lyricsProviderUrl
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
@@ -11,10 +12,39 @@ import kotlinx.serialization.json.put
 import kotlin.math.roundToLong
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class LrcLibLyricsProviderTest {
+    @Test
+    fun singleAttemptDoesNotRepeatMissesOrServiceFailures() =
+        runTest {
+            for (status in listOf(HttpStatusCode.OK, HttpStatusCode.ServiceUnavailable)) {
+                var requests = 0
+                val client =
+                    HttpClient(
+                        MockEngine {
+                            requests++
+                            respond("[]", status)
+                        },
+                    )
+                try {
+                    val provider = LrcLibLyricsProvider(client)
+                    if (status == HttpStatusCode.OK) {
+                        assertNull(provider.getLyrics("Track (Official Video)", "Artist", 180_000, "Album", singleAttempt = true))
+                    } else {
+                        assertFailsWith<LyricsHttpStatusException> {
+                            provider.getLyrics("Track", "Artist", 180_000, "Album", singleAttempt = true)
+                        }
+                    }
+                    assertEquals(1, requests)
+                } finally {
+                    client.close()
+                }
+            }
+        }
+
     @Test
     fun selectsMatchingRecordingInsteadOfFirstResult() =
         runTest {
