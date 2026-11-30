@@ -186,6 +186,8 @@
     <string name="add_to_playlist">Add to playlist</string>
     <!-- Translators: Imperative action label for view artist in the multiple app screens. -->
     <string name="view_artist">View artist</string>
+    <!-- Translators: Imperative action label that opens the artist list for a song with several artists. -->
+    <string name="view_artists">View artists</string>
     <!-- Translators: Imperative action label for view song info in the player menu. -->
     <string name="view_song_info">View song information</string>
     <!-- Translators: Imperative action label for view album in the multiple app screens. -->

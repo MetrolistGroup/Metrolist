@@ -68,6 +68,7 @@ import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
 import com.metrolist.shared.generated.resources.unsubscribe
 import com.metrolist.shared.generated.resources.view_artist
+import com.metrolist.shared.generated.resources.view_artists
 import com.metrolist.shared.generated.resources.you
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
@@ -123,6 +124,7 @@ fun artistNavigationMenuAction(
     onDismiss: () -> Unit,
 ): PlayerMenuAction? {
     val viewArtistLabel = stringResource(Res.string.view_artist)
+    val viewArtistsLabel = stringResource(Res.string.view_artists)
     val artistsLabel = stringResource(Res.string.artists)
     val artists = songArtists.filter { !it.id.isNullOrBlank() }.distinctBy { it.id }
     var choosingArtist by remember(artists) { mutableStateOf(false) }
@@ -159,8 +161,8 @@ fun artistNavigationMenuAction(
     if (onGoToArtist == null || artists.isEmpty()) return null
     return PlayerMenuAction(
         MetrolistIcons.Outlined.Person,
-        if (artists.size > 1) artistsLabel else viewArtistLabel,
-        description = artists.singleOrNull()?.displayName,
+        if (artists.size > 1) viewArtistsLabel else viewArtistLabel,
+        description = artists.joinToString(", ") { it.displayName },
         onClick = {
             if (artists.size == 1) {
                 CollectionPreviews.record(artists.single())
