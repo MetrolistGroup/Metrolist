@@ -609,14 +609,17 @@ object PlaylistAlbumState {
         }
     }
 
-    fun removeSelectedPlaylistCover(onResult: (Result<String?>) -> Unit) {
+    fun removeSelectedPlaylistCover(
+        removeFromYouTube: Boolean,
+        onResult: (Result<String?>) -> Unit,
+    ) {
         val id =
             selectedPlaylistId
                 ?: return onResult(Result.failure(IllegalStateException("Playlist is unavailable")))
         AppState.scope.launch {
             val result =
                 withContext(Dispatchers.IO) {
-                    removeStoredPlaylistCover(database, GlobalYouTubeRepository.instance, id)
+                    removeStoredPlaylistCover(database, GlobalYouTubeRepository.instance, id, removeFromYouTube = removeFromYouTube)
                 }
             if (result.isSuccess) {
                 fetchPlaylistData(id, addToHistory = false)

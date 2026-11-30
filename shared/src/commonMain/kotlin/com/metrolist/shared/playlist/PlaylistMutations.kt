@@ -346,7 +346,7 @@ suspend fun uploadStoredPlaylistCover(
             val current = database.dao().findPlaylistEntity(entity.id) ?: entity
             database.dao().upsert(
                 current.copy(
-                    customThumbnailUrl = effective ?: current.customThumbnailUrl,
+                    customThumbnailUrl = effective,
                     thumbnailUrl = effective ?: current.thumbnailUrl,
                     isEditable = isEditable,
                     lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
@@ -378,18 +378,20 @@ suspend fun removeStoredPlaylistCover(
     repository: YouTubeRepository,
     id: String,
     playlist: PlaylistItem? = null,
+    removeFromYouTube: Boolean = true,
 ): Result<String?> =
     playlistMutation {
         val stored = database.dao().findPlaylistEntity(id)
         val entity = stored ?: unsavedRemotePlaylistEntity(id, playlist)
         val isEditable = playlist?.canEdit ?: entity.isEditable
         val remoteId = remotePlaylistId(entity, id)
-        val removeRemoteCover = remoteId != null && isEditable && repository.canManagePlaylists()
+        val removeRemoteCover = removeFromYouTube && remoteId != null
         val fallback =
             if (removeRemoteCover) {
+                check(isEditable) { "A read-only playlist cover cannot be removed from YouTube Music" }
                 repository.removePlaylistThumbnail(remoteId).getOrThrow()?.takeIf { it.isNotBlank() }
             } else {
-                null
+                entity.thumbnailUrl
             }
         // Upload can store the same custom image in both thumbnail fields.
         val removedCover = entity.customThumbnailUrl.takeIf { removeRemoteCover }
