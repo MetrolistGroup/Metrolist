@@ -87,7 +87,7 @@ class MetrolistWidgetManager(
         progressDemand.value = music.any { id ->
             val options = manager.getAppWidgetOptions(id)
             widgetSizes(options).any { (width, height) ->
-                musicWidgetSizePolicy(width, height, context.resources.configuration.fontScale).layout.showsProgress
+                musicWidgetSizePolicy(width, height, context.resources.configuration.fontScale).rendersProgress
             }
         } ||
             playlists.any { id ->
@@ -180,7 +180,7 @@ class MetrolistWidgetManager(
                         musicWidgetViews[widgetId] = snapshot
                         if (duration > 0 &&
                             widgetSizes(options).any { (width, height) ->
-                                musicWidgetSizePolicy(width, height, context.resources.configuration.fontScale).layout.showsProgress
+                                musicWidgetSizePolicy(width, height, context.resources.configuration.fontScale).rendersProgress
                             }
                         ) {
                             progressBuckets[widgetId] = currentPosition.coerceAtLeast(0L) / 1000L
