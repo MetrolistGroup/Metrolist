@@ -36,14 +36,17 @@ class DriveTokenBrokerClient(
             }.requireSuccess()
             .body()
 
-    suspend fun accessToken(sessionToken: String): DriveAccessToken =
-        httpClient
+    suspend fun accessToken(sessionToken: String): DriveAccessToken {
+        DriveAccountConnectionState.requireBrokerIssuer(sessionToken, baseUrl)
+        return httpClient
             .post("$baseUrl/v1/auth/access-token") {
                 header(HttpHeaders.Authorization, "Bearer $sessionToken")
             }.requireSuccess()
             .body()
+    }
 
     suspend fun revoke(sessionToken: String) {
+        DriveAccountConnectionState.requireBrokerIssuer(sessionToken, baseUrl)
         httpClient
             .delete("$baseUrl/v1/auth/session") {
                 header(HttpHeaders.Authorization, "Bearer $sessionToken")

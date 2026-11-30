@@ -126,7 +126,7 @@ object DesktopDriveSignIn {
                     } finally {
                         exchangeBroker.close()
                     }
-                Settings.shared.driveBrokerSession = session.sessionToken
+                DriveAccountConnectionState.saveAccount(session.sessionToken, brokerUrl)
                 DriveAccountConnectionState.reauthorizationRequired.value = false
                 DriveAccountConnectionState.signInInProgress.value = false
                 DriveAccountConnectionState.clearSignInFailure()

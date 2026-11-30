@@ -34,6 +34,27 @@ object DriveAccountConnectionState {
         signInFailed.value = true
     }
 
+    fun saveAccount(
+        sessionToken: String,
+        brokerUrl: String,
+    ) {
+        require(sessionToken.isNotBlank())
+        val settings = Settings.shared
+        settings.driveBrokerSession = sessionToken
+        settings.driveBrokerIssuerUrl = brokerUrl.trimEnd('/')
+        settings.flush()
+    }
+
+    fun requireBrokerIssuer(
+        sessionToken: String,
+        brokerUrl: String,
+    ) {
+        val settings = Settings.shared
+        if (settings.driveBrokerSession == sessionToken && settings.driveBrokerIssuerUrl == brokerUrl.trimEnd('/')) return
+        if (settings.driveBrokerSession == sessionToken) requireReauthorization(sessionToken)
+        throw DriveReauthorizationRequiredException()
+    }
+
     fun clearIfCurrent(sessionToken: String?): Boolean {
         if (sessionToken != null && (sessionToken.isBlank() || Settings.shared.driveBrokerSession != sessionToken)) return false
         clearAccount()
@@ -63,6 +84,7 @@ object DriveAccountConnectionState {
     private fun clearAccount() {
         val settings = Settings.shared
         settings.driveBrokerSession = ""
+        settings.driveBrokerIssuerUrl = ""
         signInFailed.value = false
         signInInProgress.value = false
         if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) == AutoBackupDestination.GOOGLE_DRIVE) {

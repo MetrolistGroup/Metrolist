@@ -1,5 +1,7 @@
 package com.metrolist.shared.backup
 
+import com.metrolist.shared.settings.Settings
+import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -13,10 +15,28 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.Buffer
 import kotlinx.serialization.json.Json
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class GoogleDriveBackupClientTest {
+    private var previousSettings: Settings? = null
+
+    @BeforeTest
+    fun setUp() {
+        previousSettings = Settings.sharedOverrideForTest()
+        Settings.replaceSharedForTest(
+            Settings(MapSettings()).apply {
+                driveBrokerSession = "opaque-session"
+                driveBrokerIssuerUrl = "https://broker.example"
+            },
+        )
+    }
+
+    @AfterTest
+    fun tearDown() = Settings.replaceSharedForTest(previousSettings)
+
     @Test
     fun `uploads backup to app folder and prunes beyond retention limit`() =
         runTest {

@@ -74,6 +74,7 @@ class TokenRepository(
                     return SessionCreationResult.StaleCredentials
                 }
                 lockAccount(connection, account.subject, account.clientId)
+                deleteExpiredSessions(connection, account.subject, account.clientId)
                 connection
                     .prepareStatement(
                         """INSERT INTO google_drive_accounts (google_subject, oauth_client_id, refresh_token_iv, refresh_token_ciphertext)
@@ -116,7 +117,14 @@ class TokenRepository(
                 val grants = mutableMapOf<Pair<String, String>, ByteArray>()
                 connection
                     .prepareStatement(
-                        "SELECT google_subject, oauth_client_id, refresh_token_iv, refresh_token_ciphertext FROM google_drive_accounts",
+                        """SELECT a.google_subject, a.oauth_client_id, a.refresh_token_iv, a.refresh_token_ciphertext
+                           FROM google_drive_accounts a
+                           WHERE EXISTS (
+                               SELECT 1 FROM google_drive_sessions s
+                               WHERE s.google_subject = a.google_subject
+                                 AND s.oauth_client_id = a.oauth_client_id
+                                 AND s.refresh_token_hash IS NULL
+                           )""",
                     ).use { statement ->
                         statement.executeQuery().use { result ->
                             while (result.next()) {
@@ -158,6 +166,16 @@ class TokenRepository(
     fun accountForSession(sessionToken: String): DriveAccount? {
         val tokenBytes = decodeToken(sessionToken) ?: return null
         dataSource.connection.use { connection ->
+            connection
+                .prepareStatement(
+                    """UPDATE google_drive_sessions SET last_used_at = CURRENT_TIMESTAMP
+                       WHERE token_hash = ? AND google_revoked_at IS NULL
+                         AND ((last_used_at IS NULL AND created_at >= CURRENT_TIMESTAMP - INTERVAL '90 days')
+                           OR last_used_at >= CURRENT_TIMESTAMP - INTERVAL '365 days')""",
+                ).use { statement ->
+                    statement.setBytes(1, hash(tokenBytes))
+                    if (statement.executeUpdate() == 0) return null
+                }
             connection
                 .prepareStatement(
                     """SELECT a.google_subject, a.oauth_client_id, a.refresh_token_iv, a.refresh_token_ciphertext
@@ -212,6 +230,7 @@ class TokenRepository(
                     return false
                 }
                 lockAccount(connection, subject, clientId)
+                deleteExpiredSessions(connection, subject, clientId, tokenHash)
                 val alreadyRevoked = isSessionRemoteRevoked(connection, tokenHash)
                 if (!alreadyRevoked) beginRevocation(subject)
                 val refreshToken = readRefreshToken(connection, subject, clientId)
@@ -513,6 +532,28 @@ class TokenRepository(
             .use { statement ->
                 statement.setString(1, subject)
                 statement.setString(2, clientId)
+                statement.executeUpdate()
+            }
+    }
+
+    private fun deleteExpiredSessions(
+        connection: Connection,
+        subject: String,
+        clientId: String,
+        excludedTokenHash: ByteArray? = null,
+    ) {
+        val excludesToken = excludedTokenHash != null
+        connection
+            .prepareStatement(
+                """DELETE FROM google_drive_sessions
+                   WHERE google_subject = ? AND oauth_client_id = ?
+                     AND ((last_used_at IS NULL AND created_at < CURRENT_TIMESTAMP - INTERVAL '90 days')
+                       OR last_used_at < CURRENT_TIMESTAMP - INTERVAL '365 days')""" +
+                    if (excludesToken) " AND token_hash <> ?" else "",
+            ).use { statement ->
+                statement.setString(1, subject)
+                statement.setString(2, clientId)
+                excludedTokenHash?.let { statement.setBytes(3, it) }
                 statement.executeUpdate()
             }
     }

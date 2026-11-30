@@ -333,7 +333,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         if (session == null) {
                             DriveAccountConnectionState.reportSignInFailure()
                         } else {
-                            appSettings.driveBrokerSession = session.sessionToken
+                            DriveAccountConnectionState.saveAccount(session.sessionToken, BuildConfig.DRIVE_BROKER_URL)
                             DriveAccountConnectionState.reauthorizationRequired.value = false
                             DriveAccountConnectionState.clearSignInFailure()
                             appSettings.flush()
