@@ -78,7 +78,16 @@ object DesktopAutomaticBackupScheduler {
                                 AutoBackupDestination.LOCAL -> File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
                                 AutoBackupDestination.GOOGLE_DRIVE -> File(XdgUtils.getXdgCacheHome(), "metrolist/automatic-backups")
                             }
-                        val backupFile = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
+                        val backupFile =
+                            if (destination == AutoBackupDestination.GOOGLE_DRIVE) {
+                                directory
+                                    .listFiles { file -> file.isFile && file.extension == "zip" }
+                                    .orEmpty()
+                                    .maxByOrNull(File::lastModified)
+                                    ?: File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
+                            } else {
+                                File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
+                            }
                         var driveSession: String? = null
                         var driveClient: GoogleDriveBackupClient? = null
                         val result: Result<Boolean> =
@@ -94,12 +103,16 @@ object DesktopAutomaticBackupScheduler {
                                     }
                                 try {
                                     if (destination == AutoBackupDestination.GOOGLE_DRIVE) {
-                                        withContext(Dispatchers.IO) { clearStagedArchives(directory) }
+                                        check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
+                                        withContext(Dispatchers.IO) { clearStagedArchives(directory, backupFile) }
                                         driveClient = GoogleDriveBackupClient(checkNotNull(brokerUrl))
                                         checkNotNull(driveClient).retryPendingCleanup(checkNotNull(driveSession))
                                     }
-                                    withContext(Dispatchers.IO + NonCancellable) {
-                                        DesktopBackupRestoreManager.backup(backupFile).getOrThrow()
+                                    if (backupFile.length() == 0L) {
+                                        backupFile.delete()
+                                        withContext(Dispatchers.IO + NonCancellable) {
+                                            DesktopBackupRestoreManager.backup(backupFile).getOrThrow()
+                                        }
                                     }
                                     if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) != destination) {
                                         return@runCatching false
@@ -128,6 +141,8 @@ object DesktopAutomaticBackupScheduler {
                                         } catch (_: DriveCleanupException) {
                                             // The accepted upload is complete; the common client persisted the cleanup retry.
                                         }
+                                        check(backupFile.delete() || !backupFile.exists())
+                                        withContext(Dispatchers.IO) { clearStagedArchives(directory) }
                                         withContext(Dispatchers.IO + NonCancellable) {
                                             settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
                                             runCatching { settings.flush() }
@@ -140,7 +155,11 @@ object DesktopAutomaticBackupScheduler {
                                 } finally {
                                     try {
                                         if (destination == AutoBackupDestination.GOOGLE_DRIVE) {
-                                            withContext(Dispatchers.IO + NonCancellable) { clearStagedArchives(directory) }
+                                            if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) ==
+                                                AutoBackupDestination.LOCAL
+                                            ) {
+                                                withContext(Dispatchers.IO + NonCancellable) { clearStagedArchives(directory) }
+                                            }
                                         }
                                     } finally {
                                         driveClient?.close()
@@ -235,10 +254,14 @@ object DesktopAutomaticBackupScheduler {
                 .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
         }
 
-    private fun clearStagedArchives(directory: File) {
+    private fun clearStagedArchives(
+        directory: File,
+        except: File? = null,
+    ) {
         directory
             .listFiles { file -> file.isFile }
             .orEmpty()
+            .filter { it != except }
             .forEach { file ->
                 runCatching { check(file.delete()) { "Could not remove temporary backup archive" } }
                     .onFailure { error -> AppLogger.warning("AutomaticBackup", "Could not remove staged backup archive", error) }

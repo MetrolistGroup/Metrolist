@@ -68,8 +68,16 @@ class AutomaticBackupWorker(
                 AutoBackupDestination.LOCAL -> localDirectory
                 AutoBackupDestination.GOOGLE_DRIVE -> File(applicationContext.cacheDir, BACKUP_DIRECTORY)
             }
-        val destination = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
-        var archiveCreated = false
+        val destination =
+            if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) {
+                directory
+                    .listFiles { file -> file.isFile && file.extension == "zip" }
+                    .orEmpty()
+                    .maxByOrNull(File::lastModified)
+                    ?: File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
+            } else {
+                File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
+            }
         var driveClient: GoogleDriveBackupClient? = null
         return try {
             if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) {
@@ -89,11 +97,14 @@ class AutomaticBackupWorker(
                 client.retryPendingCleanup(session)
             }
             check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
-            if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) clearStagedArchives(directory)
-            archiveCreated = true
-            BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
-                .backup(destination)
-                .getOrThrow()
+            if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) clearStagedArchives(directory, destination)
+            if (destination.length() == 0L) {
+                check(destination.delete() || !destination.exists())
+                clearStagedArchives(directory)
+                BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
+                    .backup(destination)
+                    .getOrThrow()
+            }
             if (AutoBackupDestination.fromSetting(settings.autoBackupDestination) != backupDestination) return Result.retry()
             if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) {
                 try {
@@ -106,6 +117,7 @@ class AutomaticBackupWorker(
                 } catch (_: DriveCleanupException) {
                     scheduleCleanupRetry()
                 }
+                destination.delete()
             }
             settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
             runCatching { settings.flush() }
@@ -122,7 +134,9 @@ class AutomaticBackupWorker(
             try {
                 driveClient?.close()
             } finally {
-                if (archiveCreated && backupDestination == AutoBackupDestination.GOOGLE_DRIVE) {
+                if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE &&
+                    AutoBackupDestination.fromSetting(settings.autoBackupDestination) == AutoBackupDestination.LOCAL
+                ) {
                     clearStagedArchives(directory)
                 }
             }
@@ -186,10 +200,14 @@ class AutomaticBackupWorker(
             }
     }
 
-    private fun clearStagedArchives(directory: File) {
+    private fun clearStagedArchives(
+        directory: File,
+        except: File? = null,
+    ) {
         directory
             .listFiles { file -> file.isFile }
             .orEmpty()
+            .filter { it != except }
             .forEach { file ->
                 runCatching { check(file.delete()) { "Could not remove temporary backup archive" } }
                     .onFailure { error -> Logger.w("AutomaticBackup", "Could not remove staged backup archive", error) }
@@ -239,8 +257,10 @@ class AutomaticBackupWorker(
             frequency: AutoBackupFrequency,
         ) {
             val workManager = WorkManager.getInstance(context)
+            // Updating periodic work does not stop a running worker when its destination changes.
+            // Cancel first so a Drive upload observes the worker's cancellation promptly.
+            workManager.cancelUniqueWork(WORK_NAME)
             if (!enabled) {
-                workManager.cancelUniqueWork(WORK_NAME)
                 return
             }
             val request =
