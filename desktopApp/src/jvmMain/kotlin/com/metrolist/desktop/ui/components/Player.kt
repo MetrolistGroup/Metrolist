@@ -724,9 +724,9 @@ fun StandardBottomPlayer(
                                     AppState.shareLink(ShareUrls.song(track.id), track.title)
                                 }
                             },
-                            onAltShareClick = {
+                            onAltShareClick = { onCopied ->
                                 PlayerState.currentTrack?.let { track ->
-                                    AppState.shareLink(ShareUrls.song(track.id), track.title)
+                                    AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
                                 }
                             },
                             groupHeight = 36.dp,
@@ -960,9 +960,9 @@ fun StandardBottomPlayer(
                                                 AppState.shareLink(ShareUrls.song(track.id), track.title)
                                             }
                                         },
-                                        onAltShareClick = {
+                                        onAltShareClick = { onCopied ->
                                             PlayerState.currentTrack?.let { track ->
-                                                AppState.shareLink(ShareUrls.song(track.id), track.title)
+                                                AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
                                             }
                                         },
                                         onMoreClick = { playerMenu.openAnchored() },

@@ -402,12 +402,13 @@ fun PlayerLikeShareButtons(
     iconSize: Dp = 18.dp,
     onMoreClick: (() -> Unit)? = null,
     isMoreActive: Boolean = false,
-    onAltShareClick: (() -> Unit)? = null,
+    onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
 
     var isCopied by remember { mutableStateOf(false) }
+    var copyAttempt by remember { mutableStateOf(0L) }
     var copyJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val coroutineScope = rememberCoroutineScope()
     var isShiftPressed by remember { mutableStateOf(false) }
@@ -433,18 +434,23 @@ fun PlayerLikeShareButtons(
 
     val handleAltShareClick = {
         hapticFeedback.perform(HapticEvent.LONG_PRESS)
+        val attempt = ++copyAttempt
+        copyJob?.cancel()
+        isCopied = false
         if (onAltShareClick != null) {
-            onAltShareClick()
+            onAltShareClick { if (attempt == copyAttempt) triggerCopied() }
         } else {
             onShareClick()
         }
-        triggerCopied()
     }
 
     val handleShareClick = {
         if (isShiftPressed && onAltShareClick != null) {
             handleAltShareClick()
         } else {
+            copyAttempt++
+            copyJob?.cancel()
+            isCopied = false
             onShareClick()
         }
     }
