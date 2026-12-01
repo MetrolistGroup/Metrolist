@@ -10,6 +10,12 @@ Desktop account buttons keep their avatar visible while the popup transforms. Po
 
 Linux backup, restore and playlist-file imports keep FileKit when the XDG file-chooser portal is available, so Flatpak can grant access to files outside its sandbox. When the portal is unavailable, Swing and AWT fallback dialogs run on the Swing event dispatch thread. Onboarding restore uses the same picker. Other platforms keep FileKit. File reads and backup work run off the UI thread.
 
+## Player state
+
+The desktop queue caches metadata, row labels and total duration until queue entries, metadata or artist aliases change. Like and download selectors publish only IDs in the queue or its suggestions. Flag updates reuse unchanged rows; skipping and selecting tracks reuse the cached presentation.
+
+`DesktopPlaybackController.position` exposes backend position samples separately from `presentationState`. The full `state` combines them only for active collectors, and its synchronous `value` and `replayCache` reads attach the latest position. Callers that need `positionMs` or `canSkipPrevious` must keep using the full state or the position flow. Wrapped uses presentation updates while its soundtrack is disabled and the full state while it needs to detect changes to paused playback. Player and lyrics cast selectors observe connection and buffering flags without observing cast position.
+
 ## Fullscreen player
 
 The fullscreen player's exit button restores the previous window placement and closes the expanded player. F and Escape keep the expanded player open when leaving native fullscreen. Artwork and video use the same expanded-player state, so switching between them keeps the window fullscreen. The video controls include a video button to return to artwork.

@@ -48,8 +48,9 @@ fun rememberWrappedSoundtrack(
     LaunchedEffect(soundtrack, controller) {
         controller.wrappedSoundtrackAllowed.collect { soundtrack.setAllowed(it) }
     }
-    LaunchedEffect(soundtrack, controller) {
-        controller.state.collect { soundtrack.onPlaybackChanged(it) }
+    LaunchedEffect(soundtrack, controller, soundtrack.enabled) {
+        val updates = if (soundtrack.enabled) controller.state else controller.presentationState
+        updates.collect { soundtrack.onPlaybackChanged(it) }
     }
     LaunchedEffect(soundtrack, controller) {
         controller.playbackCommands.collect { soundtrack.onPlaybackCommand() }
