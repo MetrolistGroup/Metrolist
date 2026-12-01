@@ -14,6 +14,7 @@ import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import java.util.ArrayDeque
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.FloatControl
+import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.SourceDataLine
 import kotlin.math.log10
 
@@ -28,12 +29,13 @@ class AudioRenderer internal constructor(
     private val lineFactory: ((AudioFormat, Int) -> SourceDataLine)?,
     private val configuration: () -> EqualizerConfiguration,
     private val silenceSettings: () -> Pair<Boolean, Boolean>,
+    initialDevice: Any? = null,
 ) {
-    constructor(sampleRate: Int, channelCount: Int) :
+    constructor(sampleRate: Int, channelCount: Int, preferredDevice: Any? = null) :
         this(sampleRate, channelCount, null, { EqualizerProfiles.configuration }, {
             Settings.shared.skipSilence to
                 Settings.shared.skipSilenceInstant
-        })
+        }, preferredDevice)
 
     internal constructor(
         sampleRate: Int,
@@ -51,7 +53,12 @@ class AudioRenderer internal constructor(
 
     private val audioFormat = AudioFormat(sampleRate.toFloat(), 16, channelCount, true, false)
     private var line: AudioSink
-    private var preferredDevice: String? = null
+    private var preferredDevice: String? =
+        when (initialDevice) {
+            is String -> initialDevice.takeIf { it.isNotBlank() }
+            is Number -> initialDevice.toString()
+            else -> null
+        }
     private var masterGainControl: FloatControl? = null
     private val lineBufferSize = (0.15 * audioFormat.sampleRate * audioFormat.frameSize).toInt()
 
@@ -663,12 +670,20 @@ class AudioRenderer internal constructor(
         }
         val pipeWireDrain = drainingSink
         if (pipeWireDrain != null) {
-            val drained = pipeWireDrain.awaitDrain { !closed && generation == outputGeneration && shouldContinue() }
+            val drained =
+                try {
+                    pipeWireDrain.awaitDrain { !closed && generation == outputGeneration && shouldContinue() }
+                } catch (error: LineUnavailableException) {
+                    if (pipeWireDrain.failure !== error) throw error
+                    false
+                }
             val replaced =
                 synchronized(safeLock) {
-                    !closed && generation == outputGeneration && shouldContinue() && line !== pipeWireDrain
+                    if (closed || generation != outputGeneration || !shouldContinue()) return false
+                    if (line === pipeWireDrain && !pipeWireDrain.isOpen) reopenOutputLineIfClosed()
+                    line !== pipeWireDrain
                 }
-            return if (!drained && replaced) drainOutput(generation, shouldContinue) else drained
+            return if (replaced) drainOutput(generation, shouldContinue) else drained
         }
         val drainTimeoutMs =
             synchronized(safeLock) {

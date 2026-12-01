@@ -69,7 +69,7 @@ import kotlin.time.TimeSource
 class MusicPlayer(
     private val playbackCacheCapture: (PlaybackResource) -> DirectPlaybackCache.Capture? = { null },
     private val mediaHttpClient: OkHttpClient = directMediaHttpClient,
-    private val rendererFactory: (Int, Int) -> AudioRenderer = ::AudioRenderer,
+    private val rendererFactory: (Int, Int, Any?) -> AudioRenderer = ::AudioRenderer,
 ) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
@@ -761,6 +761,7 @@ class MusicPlayer(
                     stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }
                 }
                 candidate.setAudioOutputEnabled(audioOutputEnabled)
+                candidate.setPreferredDevice(preferredDevice)
                 audioPlayer = candidate
                 _currentPlaybackResource.value = preparedResource
                 activeAudioIsLocal = preparedResource.clientName == "local"
@@ -1156,9 +1157,11 @@ class MusicPlayer(
     }
 
     fun setPreferredDevice(device: Any?) {
-        preferredDevice = device
-        audioPlayer.setPreferredDevice(device)
-        nextPlayer?.setPreferredDevice(device)
+        synchronized(playerLock) {
+            preferredDevice = device
+            audioPlayer.setPreferredDevice(device)
+            nextPlayer?.setPreferredDevice(device)
+        }
     }
 
     fun getAudioSessionId(): Int = audioPlayer.getAudioSessionId()
@@ -1217,6 +1220,7 @@ class MusicPlayer(
                 previousPlaybackInstanceId = nextPlaybackInstanceId
 
                 preloadPlayer.setAudioOutputEnabled(audioOutputEnabled)
+                preloadPlayer.setPreferredDevice(preferredDevice)
                 nextPlayer = preloadPlayer
                 nextVideoId = resource.videoId
                 nextPlaybackResource = resource
@@ -1354,6 +1358,7 @@ class MusicPlayer(
             previousReporter = playbackReporter
 
             next.setAudioOutputEnabled(audioOutputEnabled)
+            next.setPreferredDevice(preferredDevice)
             audioPlayer = next
             playbackReporter = promotedReporter
             resumePromotedPlayer = startPlaying ?: nextStartsPaused

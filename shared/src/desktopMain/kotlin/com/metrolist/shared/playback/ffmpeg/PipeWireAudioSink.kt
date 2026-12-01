@@ -146,6 +146,9 @@ internal class PipeWireAudioSink(
     private val queueLock = Object()
     private var readOffset = 0
     private var queuedBytes = 0
+    private var activeElapsedNs = 0L
+    private var activeSinceNs = 0L
+    private var drainStartedAtActiveNs = 0L
 
     @Volatile private var submittedFrames = 0L
 
@@ -273,14 +276,9 @@ internal class PipeWireAudioSink(
     override fun start() =
         withLoop {
             if (isOpen) {
-                if (drainComplete) {
-                    drainComplete = false
-                    draining = false
-                    drainSent = false
-                }
                 checkResult(api.pw_stream_set_active(stream!!, 1))
-                active = true
-                if (draining && !drainSent && synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
+                updateActive(true)
+                if (draining && !drainComplete && !drainSent && synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
             }
             wakeWriter()
         }
@@ -293,8 +291,7 @@ internal class PipeWireAudioSink(
                 // PipeWire cancels an outstanding drain when a stream becomes inactive.
                 drainSent = false
             }
-            active = false
-            wakeWriter()
+            updateActive(false)
         }
 
     override fun flush() =
@@ -318,22 +315,22 @@ internal class PipeWireAudioSink(
 
     fun beginDrain() =
         withLoop {
-            failure?.let { throw it }
-            draining = true
-            drainComplete = false
+            if (!isOpen) return@withLoop
+            synchronized(queueLock) {
+                draining = true
+                drainComplete = false
+                drainStartedAtActiveNs = activeTimeNs()
+            }
             if (synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
         }
 
     fun awaitDrain(shouldContinue: () -> Boolean): Boolean {
         synchronized(queueLock) {
-            var remaining = TimeUnit.SECONDS.toNanos(5)
-            while (isOpen && !drainComplete && shouldContinue()) {
-                val started = System.nanoTime()
-                // Pause and resume wake this condition without consuming the drain budget.
-                if (active) {
-                    if (remaining <= 0L) unavailable("PipeWire drain timed out")
+            while (isOpen && (!drainComplete || !active) && shouldContinue()) {
+                val remaining = TimeUnit.SECONDS.toNanos(5) - (activeTimeNs() - drainStartedAtActiveNs)
+                if (!drainComplete && remaining <= 0L) unavailable("PipeWire drain timed out")
+                if (active && !drainComplete) {
                     TimeUnit.NANOSECONDS.timedWait(queueLock, remaining)
-                    if (active) remaining -= System.nanoTime() - started
                 } else {
                     queueLock.wait()
                 }
@@ -405,7 +402,8 @@ internal class PipeWireAudioSink(
     private fun sendDrain() {
         if (drainSent) return
         drainSent = true
-        checkResult(api.pw_stream_flush(stream!!, 1))
+        val result = api.pw_stream_flush(stream!!, 1)
+        if (result < 0) fail("PipeWire drain failed: $result")
     }
 
     internal fun stateChanged(
@@ -431,19 +429,32 @@ internal class PipeWireAudioSink(
         message: String,
         cause: Throwable? = null,
     ) {
-        failure = LineUnavailableException(message).apply { cause?.let(::initCause) }
-        wakeWriter()
+        synchronized(queueLock) {
+            if (failure == null) failure = LineUnavailableException(message).apply { cause?.let(::initCause) }
+            queueLock.notifyAll()
+        }
     }
 
     private fun wakeWriter() = synchronized(queueLock) { queueLock.notifyAll() }
+
+    private fun activeTimeNs(): Long = activeElapsedNs + if (active) System.nanoTime() - activeSinceNs else 0L
+
+    private fun updateActive(active: Boolean) {
+        synchronized(queueLock) {
+            val now = System.nanoTime()
+            if (this.active) activeElapsedNs += now - activeSinceNs
+            activeSinceNs = now
+            this.active = active
+            queueLock.notifyAll()
+        }
+    }
 
     override fun close() {
         val threadLoop = loop ?: return
         withLoop {
             if (closed) return@withLoop
             closed = true
-            active = false
-            wakeWriter()
+            updateActive(false)
             stream?.let { api.pw_stream_destroy(it) }
             stream = null
         }

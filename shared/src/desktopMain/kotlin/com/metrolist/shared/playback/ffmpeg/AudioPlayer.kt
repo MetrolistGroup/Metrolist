@@ -17,7 +17,7 @@ class AudioPlayer(
     private val onPlaybackCompleted: (AudioPlayer) -> Unit = {},
     private val onPlaybackFailed: (AudioPlayer, Throwable) -> Unit = { _, _ -> },
     private val onStateChanged: () -> Unit = {},
-    private val rendererFactory: (Int, Int) -> AudioRenderer = ::AudioRenderer,
+    private val rendererFactory: (Int, Int, Any?) -> AudioRenderer = ::AudioRenderer,
 ) {
     @Volatile
     private var decoder: AudioDecoder? = null
@@ -197,6 +197,7 @@ class AudioPlayer(
                     if (preparationGeneration != generation) {
                         false
                     } else {
+                        preparedRenderer?.setPreferredDevice(preferredDevice)
                         preparingInputStream = null
                         decoder = d
                         renderer = preparedRenderer
@@ -229,7 +230,7 @@ class AudioPlayer(
     }
 
     private fun createRenderer(decoder: AudioDecoder): AudioRenderer =
-        rendererFactory(decoder.sampleRate, decoder.audioChannels).also {
+        rendererFactory(decoder.sampleRate, decoder.audioChannels, synchronized(preparationLock) { preferredDevice }).also {
             synchronized(preparationLock) {
                 it.setVolume(effectiveVolume())
                 it.normalizationGain = normalizationGain
