@@ -349,16 +349,20 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         remember(context, database) {
             BackupRestoreManager(context.applicationContext, database)
         }
+    var scheduledBackupDestination by remember { mutableStateOf(appSettings.autoBackupDestination) }
     LaunchedEffect(
         appSettings.autoBackupEnabled,
         appSettings.autoBackupFrequency,
         appSettings.autoBackupDestination,
         appSettings.driveBrokerSession,
     ) {
+        val destinationChanged = scheduledBackupDestination != appSettings.autoBackupDestination
+        scheduledBackupDestination = appSettings.autoBackupDestination
         AutomaticBackupWorker.schedule(
             context.applicationContext,
             appSettings.autoBackupEnabled,
             AutoBackupFrequency.fromSetting(appSettings.autoBackupFrequency),
+            destinationChanged,
         )
     }
     val playlistImportManager =

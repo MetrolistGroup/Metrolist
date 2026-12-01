@@ -691,8 +691,8 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                                         driveSignInPending = false
                                                     }
                                                 }
-                                                DesktopAutomaticBackupScheduler.schedule()
                                             }
+                                        DesktopAutomaticBackupScheduler.schedule()
                                         if (result.isFailure) status = getString(Res.string.drive_connect_failed)
                                     }
                                 },

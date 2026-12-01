@@ -45,7 +45,6 @@ object DesktopAutomaticBackupScheduler {
         val previousJob = job
         previousJob?.cancel()
         val settings = Settings.shared
-        if (!settings.autoBackupEnabled) return
 
         val frequency = AutoBackupFrequency.fromSetting(settings.autoBackupFrequency)
         val initialDestination = AutoBackupDestination.fromSetting(settings.autoBackupDestination)
@@ -72,7 +71,7 @@ object DesktopAutomaticBackupScheduler {
                         }
                     }
                     val now = System.currentTimeMillis()
-                    if (isAutoBackupDue(settings.autoBackupLastSuccessEpochMillis, now, frequency)) {
+                    if (settings.autoBackupEnabled && isAutoBackupDue(settings.autoBackupLastSuccessEpochMillis, now, frequency)) {
                         val directory =
                             when (destination) {
                                 AutoBackupDestination.LOCAL -> File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
@@ -106,7 +105,18 @@ object DesktopAutomaticBackupScheduler {
                                         check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
                                         withContext(Dispatchers.IO) { clearStagedArchives(directory, backupFile) }
                                         driveClient = GoogleDriveBackupClient(checkNotNull(brokerUrl))
-                                        checkNotNull(driveClient).retryPendingCleanup(checkNotNull(driveSession))
+                                        try {
+                                            checkNotNull(driveClient).retryPendingCleanup(checkNotNull(driveSession))
+                                        } catch (cancelled: CancellationException) {
+                                            throw cancelled
+                                        } catch (reauthorization: DriveReauthorizationRequiredException) {
+                                            throw reauthorization
+                                        } catch (error: Exception) {
+                                            AppLogger.warning(
+                                                "AutomaticBackup",
+                                                "Could not retry Drive cleanup before backup: ${error.message ?: "Unknown error"}",
+                                            )
+                                        }
                                     }
                                     if (backupFile.length() == 0L) {
                                         backupFile.delete()
@@ -228,7 +238,12 @@ object DesktopAutomaticBackupScheduler {
                             }
                         }
                         val nextDue = settings.autoBackupLastSuccessEpochMillis + frequency.intervalMillis
-                        val untilNextBackup = (nextDue - now).coerceAtLeast(1L)
+                        val untilNextBackup =
+                            if (settings.autoBackupEnabled) {
+                                (nextDue - now).coerceAtLeast(1L)
+                            } else {
+                                FAILURE_RETRY_MILLIS
+                            }
                         delay(minOf(untilNextBackup, FAILURE_RETRY_MILLIS))
                     }
                 }

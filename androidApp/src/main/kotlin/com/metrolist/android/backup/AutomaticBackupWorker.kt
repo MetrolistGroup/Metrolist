@@ -94,13 +94,22 @@ class AutomaticBackupWorker(
                 }
                 val client = GoogleDriveBackupClient(checkNotNull(brokerUrl))
                 driveClient = client
-                client.retryPendingCleanup(session)
+                try {
+                    client.retryPendingCleanup(session)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (reauthorization: DriveReauthorizationRequiredException) {
+                    throw reauthorization
+                } catch (error: Exception) {
+                    scheduleCleanupRetry()
+                    Logger.w("AutomaticBackup", "Could not retry Drive cleanup before backup", error)
+                }
             }
             check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
             if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) clearStagedArchives(directory, destination)
             if (destination.length() == 0L) {
                 check(destination.delete() || !destination.exists())
-                clearStagedArchives(directory)
+                if (backupDestination == AutoBackupDestination.GOOGLE_DRIVE) clearStagedArchives(directory)
                 BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
                     .backup(destination)
                     .getOrThrow()
@@ -246,6 +255,7 @@ class AutomaticBackupWorker(
         private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
         private const val MAX_RETAINED_BACKUPS = 10
         private const val WORK_NAME = "automatic-backup"
+        private const val DESTINATION_CHANGE_WORK_NAME = "automatic-backup-destination-change"
         private const val PRUNE_WORK_NAME = "automatic-backup-prune"
         private const val PRUNE_ONLY_KEY = "pruneOnly"
         private const val CLEANUP_WORK_NAME = "automatic-backup-drive-cleanup"
@@ -255,11 +265,13 @@ class AutomaticBackupWorker(
             context: Context,
             enabled: Boolean,
             frequency: AutoBackupFrequency,
+            destinationChanged: Boolean,
         ) {
             val workManager = WorkManager.getInstance(context)
-            // Updating periodic work does not stop a running worker when its destination changes.
-            // Cancel first so a Drive upload observes the worker's cancellation promptly.
-            workManager.cancelUniqueWork(WORK_NAME)
+            if (destinationChanged) {
+                // Stop an in-flight Drive upload before applying the new destination.
+                workManager.cancelUniqueWork(WORK_NAME)
+            }
             if (!enabled) {
                 return
             }
@@ -267,6 +279,13 @@ class AutomaticBackupWorker(
                 PeriodicWorkRequestBuilder<AutomaticBackupWorker>(frequency.intervalMillis, TimeUnit.MILLISECONDS)
                     .build()
             workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+            if (destinationChanged) {
+                workManager.enqueueUniqueWork(
+                    DESTINATION_CHANGE_WORK_NAME,
+                    ExistingWorkPolicy.REPLACE,
+                    OneTimeWorkRequestBuilder<AutomaticBackupWorker>().build(),
+                )
+            }
         }
     }
 }
