@@ -7,6 +7,7 @@ import com.metrolist.shared.db.JdbcSQLiteDriver
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.createHistoricalLibrary
 import com.metrolist.shared.db.getDatabaseBuilder
+import com.metrolist.shared.db.installHistoryExclusionInvalidation
 import com.metrolist.shared.db.recoverSongPlayTimes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -29,6 +30,7 @@ class BackupDatabaseValidationTest {
                         val database = getDatabaseBuilder(backup).build()
                         try {
                             database.dao().eventCount().first()
+                            database.installHistoryExclusionInvalidation()
                         } finally {
                             database.close()
                         }
@@ -69,6 +71,7 @@ class BackupDatabaseValidationTest {
                     "ALTER TABLE history_import_policy DROP COLUMN enabled",
                     "CREATE VIEW android_metadata AS SELECT id FROM history_import_policy",
                     "CREATE TRIGGER unexpected AFTER INSERT ON history_import_policy BEGIN SELECT 1; END",
+                    "CREATE TRIGGER history_exclusion_song_UPDATE AFTER UPDATE ON song BEGIN DELETE FROM song; END",
                 ).forEachIndexed { index, sql ->
                     val backup = source.copyTo(directory.resolve("backup-$index.db"))
                     driver.open(backup.path).use { it.execSQL(sql) }

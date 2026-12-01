@@ -29,6 +29,7 @@ import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.backup.checkpointBackupDatabase
 import com.metrolist.shared.backup.copyLegacyBackupTables
 import com.metrolist.shared.backup.invalidateRestoredDataRepairs
+import com.metrolist.shared.backup.isAppTrigger
 import com.metrolist.shared.backup.requireBackupSize
 import com.metrolist.shared.backup.requireSupportedFormat
 import com.metrolist.shared.backup.shouldConvertRestoredDatabase
@@ -515,8 +516,10 @@ class BackupRestoreManager(
     private fun readDatabaseMetadata(file: File): DatabaseMetadata =
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
             // A writable framework open can update android_metadata before our Room validation.
-            database.rawQuery("SELECT 1 FROM sqlite_master WHERE type = 'trigger'", null).use { cursor ->
-                check(!cursor.moveToFirst()) { "Backup database contains unexpected triggers" }
+            database.rawQuery("SELECT name, sql FROM sqlite_master WHERE type = 'trigger'", null).use { cursor ->
+                while (cursor.moveToNext()) {
+                    check(isAppTrigger(cursor.getString(0), cursor.getString(1))) { "Backup database contains unexpected triggers" }
+                }
             }
             val integrityCheck =
                 database.rawQuery("PRAGMA integrity_check", null).use { cursor ->

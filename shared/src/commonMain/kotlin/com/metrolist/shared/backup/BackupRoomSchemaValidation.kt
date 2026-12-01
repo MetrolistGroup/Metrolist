@@ -85,7 +85,10 @@ private fun SQLiteConnection.roomSchemaObjects(): Map<Pair<String, String>, Stri
         buildMap {
             while (statement.step()) {
                 val key = statement.getText(0) to statement.getText(1)
-                put(key, if (statement.isNull(2)) null else statement.getText(2))
+                val sql = if (statement.isNull(2)) null else statement.getText(2)
+                // The app installs these on demand, so a fresh reference database lacks them.
+                if (key.first == "trigger" && isAppTrigger(key.second, sql)) continue
+                put(key, sql)
             }
         }
     }
