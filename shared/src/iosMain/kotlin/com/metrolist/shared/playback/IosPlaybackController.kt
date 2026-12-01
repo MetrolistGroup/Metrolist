@@ -427,6 +427,14 @@ internal class IosPlaybackController(
 
     init {
         player.playbackCache = audioStorage?.playbackCache
+        player.onRemotePause = {
+            Settings.shared.pendingContinuePlayback = false
+            val pending = pendingPlayback.value
+            if (pending != null && pending.startPlaying) {
+                pendingPlayback.value = pending.copy(startPlaying = false)
+                savePlaybackState()
+            }
+        }
         restorePersistedPlayback()
         scope.launch {
             player.isPlaying.collect { playing ->

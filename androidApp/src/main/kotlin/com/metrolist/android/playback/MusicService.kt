@@ -280,7 +280,7 @@ class MusicService :
             expectedWriterRevision: Long,
             expectedStateRevision: String?,
             shouldCommit: () -> Boolean,
-        ) {
+        ): Boolean =
             playbackPersistenceWriter.consumePlayWhenReady(
                 expectedWriterRevision = expectedWriterRevision,
                 expectedStateRevision = expectedStateRevision,
@@ -288,7 +288,6 @@ class MusicService :
                 readPosition = { Settings.shared.persistentPlaybackPosition },
                 shouldCommit = { !isRunning && !running.value && shouldCommit() },
             )
-        }
     }
 
     private val binder = MusicBinder()

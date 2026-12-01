@@ -87,16 +87,16 @@ internal class PlaybackPersistenceWriter(
         readState: () -> String,
         readPosition: () -> String,
         shouldCommit: () -> Boolean = { true },
-    ) {
+    ): Boolean {
         synchronized(lock) {
-            if (revision.get() != expectedWriterRevision || !shouldCommit()) return
+            if (revision.get() != expectedWriterRevision || !shouldCommit()) return false
             val rawState = readState()
-            if (rawState.isBlank()) return
+            if (rawState.isBlank()) return true
             val state =
                 runCatching {
                     playbackPersistenceJson.decodeFromString(PersistPlayerState.serializer(), rawState)
-                }.getOrNull() ?: return
-            if (state.revision != expectedStateRevision) return
+                }.getOrNull() ?: return true
+            if (state.revision != expectedStateRevision) return true
             val checkpoint = state.validCheckpointOrNull(readPosition())
             if (checkpoint != null) {
                 if (checkpoint.playWhenReady) {
@@ -109,6 +109,7 @@ internal class PlaybackPersistenceWriter(
                 writeStoredValue(playbackPersistenceJson.encodeToString(PersistPlayerState.serializer(), updated))
                 if (lastState == state) lastState = updated
             }
+            return true
         }
     }
 

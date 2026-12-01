@@ -561,6 +561,7 @@ class PlayerConnection(
         } else if (bindingRequested || MusicService.running.value) {
             pendingDismissContinuePlayback = true
         } else {
+            pendingDismissContinuePlayback = true
             val writerRevision = previewWriterRevision ?: return
             consumePersistedPlayWhenReady(writerRevision, previewStateRevision)
         }
@@ -571,11 +572,19 @@ class PlayerConnection(
         expectedStateRevision: String?,
     ) {
         scope.launch(Dispatchers.IO) {
-            MusicService.consumePersistedPlayWhenReady(
-                expectedWriterRevision = expectedWriterRevision,
-                expectedStateRevision = expectedStateRevision,
-                shouldCommit = { musicService == null && !bindingRequested },
-            )
+            val consumed =
+                MusicService.consumePersistedPlayWhenReady(
+                    expectedWriterRevision = expectedWriterRevision,
+                    expectedStateRevision = expectedStateRevision,
+                    shouldCommit = { musicService == null && !bindingRequested },
+                )
+            if (consumed) {
+                withContext(Dispatchers.Main) {
+                    if (musicService == null && !bindingRequested && !MusicService.running.value) {
+                        pendingDismissContinuePlayback = false
+                    }
+                }
+            }
         }
     }
 
@@ -1134,6 +1143,7 @@ class PlayerConnection(
     }
 
     fun play() {
+        pendingDismissContinuePlayback = false
         Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { play() }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
@@ -1147,6 +1157,7 @@ class PlayerConnection(
     }
 
     override fun togglePlayPause() {
+        pendingDismissContinuePlayback = false
         Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { togglePlayPause() }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return

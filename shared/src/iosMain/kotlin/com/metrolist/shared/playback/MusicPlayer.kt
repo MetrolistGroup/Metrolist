@@ -202,6 +202,7 @@ class MusicPlayer internal constructor(
 
     private var player: AVPlayer = initialPlayer ?: newPlayer()
     internal var playbackCache: IosPlaybackCache? = null
+    internal var onRemotePause: (() -> Unit)? = null
     internal val sabrPreparationFailures = MutableSharedFlow<IosAudioCaptureFailure>(extraBufferCapacity = 8)
     private val playbackCommandEvents = MutableStateFlow(0L)
     internal val playbackCommands = playbackCommandEvents.asStateFlow()
@@ -2119,13 +2120,19 @@ class MusicPlayer internal constructor(
         register(center.pauseCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             Settings.shared.pendingContinuePlayback = false
+            onRemotePause?.invoke()
             pause()
             MPRemoteCommandHandlerStatusSuccess
         }
         register(center.togglePlayPauseCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             Settings.shared.pendingContinuePlayback = false
-            if (_isPlaying.value) pause() else resume()
+            if (_isPlaying.value) {
+                onRemotePause?.invoke()
+                pause()
+            } else {
+                resume()
+            }
             MPRemoteCommandHandlerStatusSuccess
         }
         register(center.nextTrackCommand) { handleRemoteSkip(next = true) }
