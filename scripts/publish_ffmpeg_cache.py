@@ -44,7 +44,7 @@ def publish(tag, directory, repository):
     allowed = set()
     for platform in config['platforms']:
         stem = f'ffmpeg-{config["preset"]}-{platform}-{match[1]}'
-        expected[platform] = (stem + '.jar', stem + '-sources.zip')
+        expected[platform] = (stem + '-sources.zip', stem + '.jar')
         allowed.add(platform + '.ready')
         for name in expected[platform]:
             allowed.update((name, name + '.sha256'))
@@ -67,7 +67,7 @@ def publish(tag, directory, repository):
                 return value.removeprefix('sha256:')
             return digest(download(name))
 
-        uploads = []
+        operations = []
         for platform, names in expected.items():
             receipt = directory / (platform + '.ready')
             if not receipt.is_file() or receipt.read_text(encoding='ascii').strip() != tag:
@@ -77,29 +77,53 @@ def publish(tag, directory, repository):
                 sums = directory / (name + '.sha256')
                 if binary.exists() != sums.exists():
                     raise ValueError(f'Incomplete build output for {name}')
-                if not binary.exists():
-                    if name not in assets or sums.name not in assets:
+                if binary.exists():
+                    expected_digest = checksum(sums, name)
+                    if digest(binary) != expected_digest:
+                        raise ValueError(f'Build artifact checksum mismatch for {name}')
+                else:
+                    if name not in assets:
                         raise ValueError(f'Missing cached asset for {name}')
-                    sums = download(sums.name)
-                expected_digest = checksum(sums, name)
-                if binary.exists() and digest(binary) != expected_digest:
-                    raise ValueError(f'Build artifact checksum mismatch for {name}')
+                    expected_digest = remote_digest(name)
+                    if sums.name in assets:
+                        sums = download(sums.name)
+                    else:
+                        sums = remote / sums.name
+                        sums.write_text(f'{expected_digest}  {name}\n', encoding='ascii')
+                orphan = None
+                upload_binary = None
+                upload_sums = None
                 if name in assets:
                     if remote_digest(name) != expected_digest:
                         raise ValueError(f'Refusing to overwrite an existing asset with a different checksum: {name}')
+                    if sums.name in assets:
+                        if checksum(download(sums.name), name) != expected_digest:
+                            raise ValueError(f'Existing checksum does not match the published asset: {sums.name}')
+                    else:
+                        upload_sums = sums
                 else:
-                    uploads.append(binary)
-                if sums.name in assets:
-                    if remote_digest(sums.name) != digest(sums):
-                        raise ValueError(f'Refusing to overwrite an existing checksum file: {sums.name}')
-                else:
-                    uploads.append(sums)
+                    upload_binary = binary
+                    upload_sums = sums
+                    if sums.name in assets:
+                        orphan = sums.name
+                operations.append((name, upload_binary, upload_sums, orphan))
 
-        # Publish JARs last so their presence implies the source and checksum assets exist.
-        for path in sorted(uploads, key=lambda path: path.suffix == '.jar'):
-            gh('release', 'upload', tag, path, '--repo', repository)
-            print(f'Published {path.name}', flush=True)
-        print(f'Verified all six platform caches; uploaded {len(uploads)} new assets')
+        uploads = 0
+        for name, binary, sums, orphan in operations:
+            if orphan:
+                current = json.loads(gh('api', f'repos/{repository}/releases/tags/{tag}'))
+                current_assets = {asset['name']: asset for asset in current['assets']}
+                if name in current_assets:
+                    raise ValueError(f'Cache changed during orphan recovery; retry publication: {name}')
+                if orphan in current_assets:
+                    gh('api', '-X', 'DELETE', f'repos/{repository}/releases/assets/{int(current_assets[orphan]["id"])}')
+            # A completed binary is immutable; its checksum can be completed on a later retry.
+            for path in (binary, sums):
+                if path is not None:
+                    gh('release', 'upload', tag, path, '--repo', repository)
+                    print(f'Published {path.name}', flush=True)
+                    uploads += 1
+        print(f'Verified all six platform caches; uploaded {uploads} new assets')
 
 
 if __name__ == '__main__':

@@ -91,9 +91,6 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           gh release view "$CACHE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > cache-assets.txt
           if grep -Fxq "$name" cache-assets.txt; then
-            grep -Fxq "$name.sha256" cache-assets.txt
-            grep -Fxq "${name%.jar}-sources.zip" cache-assets.txt
-            grep -Fxq "${name%.jar}-sources.zip.sha256" cache-assets.txt
             echo 'hit=true' >> "$GITHUB_OUTPUT"
           fi
       - name: Set up Python
@@ -111,7 +108,7 @@ jobs:
         if: steps.cached.outputs.hit != 'true' && runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build nasm pkg-config perl python3-pip libva-dev libvdpau-dev libdrm-dev libx11-dev
+          sudo apt-get install -y build-essential cmake ninja-build nasm pkg-config perl python3-pip libva-dev libdrm-dev
       - name: Install macOS build tools
         if: steps.cached.outputs.hit != 'true' && runner.os == 'macOS'
         run: brew install nasm pkg-config cmake ninja

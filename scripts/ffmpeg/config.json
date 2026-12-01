@@ -75,7 +75,6 @@
     "--enable-runtime-cpudetect",
     "--enable-network",
     "--enable-zlib",
-    "--enable-openssl",
     "--enable-libdav1d"
   ],
   "components": {
@@ -215,7 +214,6 @@
   "platforms": {
     "linux-x86_64": [
       "--enable-vaapi",
-      "--enable-vdpau",
       "--enable-libdrm",
       "--enable-ffnvcodec",
       "--enable-cuda",
@@ -228,13 +226,6 @@
       "--enable-hwaccel=mpeg2_vaapi",
       "--enable-hwaccel=mpeg4_vaapi",
       "--enable-hwaccel=mjpeg_vaapi",
-      "--enable-hwaccel=h264_vdpau",
-      "--enable-hwaccel=hevc_vdpau",
-      "--enable-hwaccel=vp9_vdpau",
-      "--enable-hwaccel=av1_vdpau",
-      "--enable-hwaccel=mpeg1_vdpau",
-      "--enable-hwaccel=mpeg2_vdpau",
-      "--enable-hwaccel=mpeg4_vdpau",
       "--enable-hwaccel=h264_nvdec",
       "--enable-hwaccel=hevc_nvdec",
       "--enable-hwaccel=vp9_nvdec",
@@ -242,11 +233,13 @@
       "--enable-hwaccel=mpeg1_nvdec",
       "--enable-hwaccel=mpeg2_nvdec",
       "--enable-hwaccel=mjpeg_nvdec",
-      "--enable-hwaccel=mpeg4_nvdec"
+      "--enable-hwaccel=mpeg4_nvdec",
+      "--disable-vdpau",
+      "--disable-xlib",
+      "--enable-openssl"
     ],
     "linux-arm64": [
       "--enable-vaapi",
-      "--enable-vdpau",
       "--enable-libdrm",
       "--enable-ffnvcodec",
       "--enable-cuda",
@@ -259,13 +252,6 @@
       "--enable-hwaccel=mpeg2_vaapi",
       "--enable-hwaccel=mpeg4_vaapi",
       "--enable-hwaccel=mjpeg_vaapi",
-      "--enable-hwaccel=h264_vdpau",
-      "--enable-hwaccel=hevc_vdpau",
-      "--enable-hwaccel=vp9_vdpau",
-      "--enable-hwaccel=av1_vdpau",
-      "--enable-hwaccel=mpeg1_vdpau",
-      "--enable-hwaccel=mpeg2_vdpau",
-      "--enable-hwaccel=mpeg4_vdpau",
       "--enable-hwaccel=h264_nvdec",
       "--enable-hwaccel=hevc_nvdec",
       "--enable-hwaccel=vp9_nvdec",
@@ -273,7 +259,10 @@
       "--enable-hwaccel=mpeg1_nvdec",
       "--enable-hwaccel=mpeg2_nvdec",
       "--enable-hwaccel=mjpeg_nvdec",
-      "--enable-hwaccel=mpeg4_nvdec"
+      "--enable-hwaccel=mpeg4_nvdec",
+      "--disable-vdpau",
+      "--disable-xlib",
+      "--enable-openssl"
     ],
     "windows-x86_64": [
       "--toolchain=msvc",
@@ -292,7 +281,9 @@
       "--enable-hwaccel=hevc_dxva2",
       "--enable-hwaccel=vp9_dxva2",
       "--enable-hwaccel=av1_dxva2",
-      "--arch=x86_64"
+      "--arch=x86_64",
+      "--enable-schannel",
+      "--disable-protocol=udp"
     ],
     "windows-arm64": [
       "--toolchain=msvc",
@@ -311,7 +302,9 @@
       "--enable-hwaccel=hevc_dxva2",
       "--enable-hwaccel=vp9_dxva2",
       "--enable-hwaccel=av1_dxva2",
-      "--arch=aarch64"
+      "--arch=aarch64",
+      "--enable-schannel",
+      "--disable-protocol=udp"
     ],
     "macosx-arm64": [
       "--enable-videotoolbox",
@@ -322,7 +315,8 @@
       "--enable-hwaccel=mpeg1_videotoolbox",
       "--enable-hwaccel=mpeg2_videotoolbox",
       "--enable-hwaccel=mpeg4_videotoolbox",
-      "--arch=aarch64"
+      "--arch=aarch64",
+      "--enable-openssl"
     ],
     "macosx-x86_64": [
       "--enable-videotoolbox",
@@ -333,7 +327,8 @@
       "--enable-hwaccel=mpeg1_videotoolbox",
       "--enable-hwaccel=mpeg2_videotoolbox",
       "--enable-hwaccel=mpeg4_videotoolbox",
-      "--arch=x86_64"
+      "--arch=x86_64",
+      "--enable-openssl"
     ]
   }
 }

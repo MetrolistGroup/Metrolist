@@ -20,6 +20,21 @@ CONFIG = HERE / 'config.json'
 LIBRARIES = ('avutil', 'swresample', 'avcodec', 'avformat', 'swscale', 'avfilter', 'avdevice')
 API = re.compile(r'\b_?((?:av\w*|swr|sws)_\w+)')
 BASH = os.environ.get('METROLIST_FFMPEG_BASH', 'bash')
+SYSTEM_AUDIO = ('libasound.so*', 'libpulse*.so*', 'libjack*.so*', 'libpipewire-*.so*', 'libspa-*.so*')
+# The reduced decoder/device set omits the legacy Broadcom/MMAL components.
+REMOVED_COMPONENT_LIBRARIES = {'libvchiq_arm.so', 'libvcos.so', 'libbcm_host.so'}
+
+
+def linux_extra_library(name):
+    return re.search(r'\.so(?:\.\d+)*$', name) and not re.match(
+        r'lib(?:jni)?(?:avutil|swresample|avcodec|avformat|swscale|avfilter|avdevice)[.-]', name)
+
+
+def upstream_linux_extras(archive, platform):
+    return {Path(name).name for name in archive.namelist()
+            if name.startswith(f'org/bytedeco/ffmpeg/{platform}/') and linux_extra_library(Path(name).name)
+            and Path(name).name not in REMOVED_COMPONENT_LIBRARIES
+            and not any(fnmatch.fnmatchcase(Path(name).name, pattern) for pattern in SYSTEM_AUDIO)}
 
 
 def run(*args, cwd=None, env=None):
@@ -32,6 +47,16 @@ def config_hash():
     for path in (CONFIG, HERE / 'build.py', HERE / 'windows.ps1'):
         digest.update(path.name.encode() + b'\0' + path.read_bytes().replace(b'\r\n', b'\n') + b'\0')
     return digest.hexdigest()
+
+
+def write_archive(path, entries, compression):
+    with zipfile.ZipFile(path, 'w') as archive:
+        for name in sorted(entries, key=lambda name: (name != 'META-INF/MANIFEST.MF', name)):
+            entry = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, entries[name], compress_type=compression,
+                             compresslevel=9 if compression == zipfile.ZIP_DEFLATED else None)
 
 
 def download(pin, directory):
@@ -111,6 +136,32 @@ def verify_abi(native, platform):
     print(f'ABI verified: {len(exports)} public symbols; all JNI FFmpeg imports resolve', flush=True)
 
 
+def verify_linux_dependencies(native, upstream, platform, work):
+    def needed(path):
+        output = subprocess.check_output(['readelf', '-d', str(path)], text=True)
+        return set(re.findall(r'Shared library: \[([^\]]+)\]', output))
+
+    baseline = work / 'upstream-needed'
+    baseline.mkdir(exist_ok=True)
+    with zipfile.ZipFile(upstream) as original:
+        expected_bundled = upstream_linux_extras(original, platform)
+        actual_bundled = {path.name for path in native.iterdir() if linux_extra_library(path.name)}
+        if actual_bundled != expected_bundled:
+            raise ValueError(f'Linux bundled libraries differ from upstream: expected {expected_bundled}, found {actual_bundled}')
+        for library in sorted(native.iterdir()):
+            if not library.is_file() or '.so' not in library.name:
+                continue
+            entry = f'org/bytedeco/ffmpeg/{platform}/{library.name}'
+            path = baseline / library.name
+            path.write_bytes(original.read(entry))
+            expected = needed(path)
+            actual = needed(library)
+            extra = actual - expected
+            if extra:
+                raise ValueError(f'Linux DT_NEEDED expanded for {library.name}: ' + ', '.join(sorted(extra)))
+            print(f'{library.name} DT_NEEDED matches upstream: ' + ', '.join(sorted(actual)), flush=True)
+
+
 def verify_jni(config, platform, work, jar):
     probe = work / 'FfmpegProbe.java'
     probe.write_text('''
@@ -181,15 +232,15 @@ def build(platform, work, output):
         zlib_env = dict(env, CFLAGS='-O2 -fPIC')
         run(BASH, 'configure', '--static', f'--prefix={install}', cwd=zlib, env=zlib_env)
         run('make', '-j2', 'install', cwd=zlib, env=zlib_env)
-    openssl = source(config['sources']['openssl'], work)
-    target = {'linux-x86_64': 'linux-x86_64', 'linux-arm64': 'linux-aarch64',
-              'macosx-x86_64': 'darwin64-x86_64-cc', 'macosx-arm64': 'darwin64-arm64-cc',
-              'windows-x86_64': 'VC-WIN64A', 'windows-arm64': 'VC-WIN64-ARM'}[platform]
-    run('perl', 'Configure', target, f'--prefix={install}', '--libdir=lib', 'no-shared', 'no-tests',
-        'no-apps', 'no-docs', 'no-module', *([] if windows else ['-fPIC']), cwd=openssl, env=env)
-    make = ['nmake'] if windows else ['make', '-j2']
-    run(*make, 'build_sw', cwd=openssl, env=env)
-    run(*make, 'install_dev', cwd=openssl, env=env)
+    openssl = None
+    if not windows:
+        openssl = source(config['sources']['openssl'], work)
+        target = {'linux-x86_64': 'linux-x86_64', 'linux-arm64': 'linux-aarch64',
+                  'macosx-x86_64': 'darwin64-x86_64-cc', 'macosx-arm64': 'darwin64-arm64-cc'}[platform]
+        run('perl', 'Configure', target, f'--prefix={install}', '--libdir=lib', 'no-shared', 'no-tests',
+            'no-apps', 'no-docs', 'no-module', '-fPIC', cwd=openssl, env=env)
+        run('make', '-j2', 'build_sw', cwd=openssl, env=env)
+        run('make', '-j2', 'install_dev', cwd=openssl, env=env)
     if platform == 'windows-arm64':
         gaspp = source(config['sources']['gas_preprocessor'], work)
         tools = install / 'bin'
@@ -198,11 +249,13 @@ def build(platform, work, output):
         (tools / 'gas-preprocessor.pl').chmod(0o755)
         env['PATH'] = str(tools) + os.pathsep + env['PATH']
     dav1d = source(config['sources']['dav1d'], work)
+    # dav1d supports clang-cl atomics and native ARM assembly on current MSVC SDKs.
+    dav1d_env = dict(env, CC='clang-cl --target=aarch64-pc-windows-msvc') if platform == 'windows-arm64' else env
     run('meson', 'setup', work / 'dav1d-build', dav1d, f'--prefix={install}', '--libdir=lib',
         '--default-library=static', '--buildtype=release', '-Denable_tools=false', '-Denable_tests=false',
-        '-Db_vscrt=md', env=env)
-    run('meson', 'compile', '-C', work / 'dav1d-build', '-j', '2', env=env)
-    run('meson', 'install', '-C', work / 'dav1d-build', env=env)
+        '-Db_vscrt=md', env=dav1d_env)
+    run('meson', 'compile', '-C', work / 'dav1d-build', '-j', '2', env=dav1d_env)
+    run('meson', 'install', '-C', work / 'dav1d-build', env=dav1d_env)
     if windows:
         # FFmpeg's MSVC flag filter maps pkg-config's -ldav1d to dav1d.lib.
         shutil.copy2(install / 'lib/libdav1d.a', install / 'lib/dav1d.lib')
@@ -227,16 +280,20 @@ def build(platform, work, output):
     native = work / 'package/org/bytedeco/ffmpeg' / platform
     native.mkdir(parents=True, exist_ok=True)
     upstream = None
+    upstream_notices = {}
     if platform != 'windows-arm64':
         upstream = download(config['jars'][platform], work / 'downloads')
         with zipfile.ZipFile(upstream) as archive:
+            extras = upstream_linux_extras(archive, platform) if platform.startswith('linux') else set()
             for entry in archive.infolist():
                 if entry.is_dir():
                     continue
                 name = Path(entry.filename).name
                 if entry.filename.startswith(f'org/bytedeco/ffmpeg/{platform}/'):
-                    if 'jni' in name or name.startswith(('libwinpthread-', 'libgcc_', 'libstdc++', 'libatomic')):
+                    if 'jni' in name or name in extras or name.startswith(('libwinpthread-', 'libgcc_', 'libstdc++', 'libatomic')):
                         (native / name).write_bytes(archive.read(entry))
+                    if any(token in name.lower() for token in ('license', 'copying', 'copyright', 'notice')):
+                        upstream_notices[entry.filename] = archive.read(entry)
     soname = r'(?:avutil|avcodec|avformat|avfilter|avdevice|swscale|swresample)'
     pattern = soname + r'-\d+\.dll' if windows else 'lib' + soname + (r'\.\d+\.dylib' if macos else r'\.so\.\d+')
     for library in (install / ('bin' if windows else 'lib')).iterdir():
@@ -247,42 +304,47 @@ def build(platform, work, output):
     for library in LIBRARIES:
         assert any(library in path.name and 'jni' in path.name for path in native.iterdir()), f'Missing JNI {library}'
     verify_abi(native, platform)
+    if platform.startswith('linux'):
+        verify_linux_dependencies(native, upstream, platform, work)
     for evidence in native.glob('*.objdump.txt'):
         evidence.unlink()
     output.mkdir(parents=True, exist_ok=True)
     tag = f'ffmpeg-{config["version"]}-{config_hash()}'
     jar = output / f'ffmpeg-{config["preset"]}-{platform}-{config_hash()}.jar'
-    with zipfile.ZipFile(jar, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        archive.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\nMulti-Release: true\n\n')
-        if upstream:
-            with zipfile.ZipFile(upstream) as original:
-                for entry in original.infolist():
-                    if entry.is_dir() or not entry.filename.startswith('META-INF/'):
-                        continue
-                    if entry.filename == 'META-INF/MANIFEST.MF' or '/ffprobe/' in entry.filename or '/ffmpeg/' in entry.filename:
-                        continue
-                    if entry.filename.endswith(('.SF', '.DSA', '.RSA')):
-                        continue
-                    archive.writestr(entry.filename, original.read(entry))
-        for path in sorted(native.iterdir()):
-            if path.is_file() and ('.so' in path.name or path.suffix in ('.dylib', '.dll')):
-                archive.write(path, path.relative_to(work / 'package').as_posix())
-        for name, directory in [('ffmpeg', ffmpeg), ('zlib', zlib), ('dav1d', dav1d), ('openssl', openssl)]:
-            for license in directory.glob('*'):
-                if license.is_file() and (license.name.startswith(('COPYING', 'LICENSE')) or license.name == 'README'):
-                    archive.write(license, f'META-INF/licenses/{name}/{license.name}')
-        archive.writestr('META-INF/metrolist-ffmpeg.json', json.dumps(config, indent=2))
+    entries = {'META-INF/MANIFEST.MF': b'Manifest-Version: 1.0\nMulti-Release: true\n\n'}
+    entries.update(upstream_notices)
+    if upstream:
+        with zipfile.ZipFile(upstream) as original:
+            for entry in original.infolist():
+                if entry.is_dir() or not entry.filename.startswith('META-INF/'):
+                    continue
+                if entry.filename == 'META-INF/MANIFEST.MF' or (entry.filename.startswith('META-INF/native-image/') and
+                    ('/ffprobe/' in entry.filename or '/ffmpeg/' in entry.filename)):
+                    continue
+                if entry.filename.endswith(('.SF', '.DSA', '.RSA')):
+                    continue
+                entries[entry.filename] = original.read(entry)
+    for path in sorted(native.iterdir()):
+        if path.is_file() and ('.so' in path.name or path.suffix in ('.dylib', '.dll')):
+            entries[path.relative_to(work / 'package').as_posix()] = path.read_bytes()
+    for name, directory in [('ffmpeg', ffmpeg), ('zlib', zlib), ('dav1d', dav1d), ('openssl', openssl)]:
+        if directory is None:
+            continue
+        for license in directory.glob('*'):
+            if license.is_file() and (license.name.startswith(('COPYING', 'LICENSE')) or license.name == 'README'):
+                entries[f'META-INF/licenses/{name}/{license.name}'] = license.read_bytes()
+    entries['META-INF/metrolist-ffmpeg.json'] = json.dumps(config, indent=2).encode()
+    write_archive(jar, entries, zipfile.ZIP_DEFLATED)
     verify_jni(config, platform, work, jar.resolve())
     digest = hashlib.sha256(jar.read_bytes()).hexdigest()
     (output / (jar.name + '.sha256')).write_text(f'{digest}  {jar.name}\n')
     # Keep the exact source archives and recipes beside each binary for LGPL source access.
     sources = output / (jar.stem + '-sources.zip')
-    with zipfile.ZipFile(sources, 'w', zipfile.ZIP_STORED) as archive:
-        for path in sorted((work / 'downloads').iterdir()):
-            if '.tar.' in path.name or path.name == 'log_callback.h':
-                archive.write(path, path.name)
-        for path in (CONFIG, HERE / 'build.py', HERE / 'windows.ps1'):
-            archive.write(path, 'recipe/' + path.name)
+    entries = {path.name: path.read_bytes() for path in (work / 'downloads').iterdir()
+               if '.tar.' in path.name or path.name == 'log_callback.h'}
+    for path in (CONFIG, HERE / 'build.py', HERE / 'windows.ps1'):
+        entries['recipe/' + path.name] = path.read_bytes().replace(b'\r\n', b'\n')
+    write_archive(sources, entries, zipfile.ZIP_STORED)
     (output / (sources.name + '.sha256')).write_text(f'{hashlib.sha256(sources.read_bytes()).hexdigest()}  {sources.name}\n')
     print(f'Cache release {tag}: {jar.name}, SHA-256 {digest}', flush=True)
 
