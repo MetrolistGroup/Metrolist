@@ -53,7 +53,7 @@ class BackupDatabaseValidationTest {
 
     @Test
     fun acceptsBackupsFromBeforeTheRepairMarkerWithoutIgnoringUnexpectedObjects() =
-        runBlocking {
+        runBlocking<Unit> {
             val driver = JdbcSQLiteDriver()
             driver.open(":memory:").use { expected ->
                 driver.open(":memory:").use { actual ->
