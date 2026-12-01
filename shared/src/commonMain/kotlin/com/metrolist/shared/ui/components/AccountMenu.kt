@@ -70,6 +70,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.account_login_with_token
 import com.metrolist.shared.generated.resources.account_login_with_token_hint
 import com.metrolist.shared.generated.resources.account_logout_confirm
+import com.metrolist.shared.generated.resources.account_logout_message
 import com.metrolist.shared.generated.resources.account_menu_license
 import com.metrolist.shared.generated.resources.account_menu_title
 import com.metrolist.shared.generated.resources.account_sign_in
@@ -387,8 +388,8 @@ internal fun AccountMenuContent(
     PopupVisibility(visible = showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text(stringResource(Res.string.action_logout)) },
-            text = { Text(stringResource(Res.string.account_logout_confirm)) },
+            title = { Text(stringResource(Res.string.account_logout_confirm)) },
+            text = { Text(stringResource(Res.string.account_logout_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {

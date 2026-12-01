@@ -531,8 +531,8 @@ private fun buildIntegrationsRegistry(
         if (confirmDiscordLogout && discordLoggedIn) {
             AlertDialog(
                 onDismissRequest = { confirmDiscordLogout = false },
-                title = { Text(stringResource(Res.string.discord_logout)) },
-                text = { Text(stringResource(Res.string.account_logout_confirm)) },
+                title = { Text(stringResource(Res.string.account_logout_confirm)) },
+                text = { Text(stringResource(Res.string.discord_logout_message)) },
                 confirmButton = {
                     TextButton(
                         onClick = {
