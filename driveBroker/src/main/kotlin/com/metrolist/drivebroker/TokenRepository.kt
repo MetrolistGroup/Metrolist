@@ -44,6 +44,8 @@ private data class BrokerSession(
     val subject: String,
     val clientId: String,
     val grantHash: ByteArray?,
+    val refreshTokenIv: ByteArray?,
+    val refreshTokenCiphertext: ByteArray?,
     val remotelyRevoked: Boolean,
 )
 
@@ -71,6 +73,8 @@ class TokenRepository(
     ): SessionCreationResult {
         val iv = ByteArray(12).also(random::nextBytes)
         val ciphertext = encrypt(account.refreshToken, iv, account.subject, account.clientId)
+        val accountIv = ByteArray(12).also(random::nextBytes)
+        val accountCiphertext = encrypt(account.refreshToken, accountIv, account.subject, account.clientId)
         val sessionToken = ByteArray(32).also(random::nextBytes)
         dataSource.connection.use { connection ->
             connection.autoCommit = false
@@ -93,20 +97,24 @@ class TokenRepository(
                     ).use { statement ->
                         statement.setString(1, account.subject)
                         statement.setString(2, account.clientId)
-                        statement.setBytes(3, iv)
-                        statement.setBytes(4, ciphertext)
+                        statement.setBytes(3, accountIv)
+                        statement.setBytes(4, accountCiphertext)
                         statement.executeUpdate()
                     }
                 connection
                     .prepareStatement(
-                        """INSERT INTO google_drive_sessions (token_hash, google_subject, oauth_client_id, platform, refresh_token_hash)
-                           VALUES (?, ?, ?, ?, ?)""",
+                        """INSERT INTO google_drive_sessions
+                           (token_hash, google_subject, oauth_client_id, platform, refresh_token_hash,
+                            refresh_token_iv, refresh_token_ciphertext)
+                           VALUES (?, ?, ?, ?, ?, ?, ?)""",
                     ).use { statement ->
                         statement.setBytes(1, hash(sessionToken))
                         statement.setString(2, account.subject)
                         statement.setString(3, account.clientId)
                         statement.setString(4, platform.wireValue)
                         statement.setBytes(5, grantHash(account.refreshToken))
+                        statement.setBytes(6, iv)
+                        statement.setBytes(7, ciphertext)
                         statement.executeUpdate()
                     }
                 connection.commit()
@@ -123,7 +131,13 @@ class TokenRepository(
         dataSource.connection.use { connection ->
             connection.autoCommit = false
             try {
-                val grants = mutableMapOf<Pair<String, String>, ByteArray>()
+                data class EncryptedGrant(
+                    val hash: ByteArray,
+                    val iv: ByteArray,
+                    val ciphertext: ByteArray,
+                )
+
+                val grants = mutableMapOf<Pair<String, String>, EncryptedGrant>()
                 connection
                     .prepareStatement(
                         """SELECT a.google_subject, a.oauth_client_id, a.refresh_token_iv, a.refresh_token_ciphertext
@@ -132,34 +146,55 @@ class TokenRepository(
                                SELECT 1 FROM google_drive_sessions s
                                WHERE s.google_subject = a.google_subject
                                  AND s.oauth_client_id = a.oauth_client_id
-                                 AND s.refresh_token_hash IS NULL
+                                 AND s.google_revoked_at IS NULL
+                                 AND (s.refresh_token_hash IS NULL OR s.refresh_token_ciphertext IS NULL)
                            )""",
                     ).use { statement ->
                         statement.executeQuery().use { result ->
                             while (result.next()) {
                                 val subject = result.getString("google_subject")
                                 val clientId = result.getString("oauth_client_id")
-                                grants[subject to clientId] =
-                                    grantHash(
-                                        decrypt(
-                                            result.getBytes("refresh_token_ciphertext"),
-                                            result.getBytes("refresh_token_iv"),
-                                            subject,
-                                            clientId,
-                                        ),
-                                    )
+                                val iv = result.getBytes("refresh_token_iv")
+                                val ciphertext = result.getBytes("refresh_token_ciphertext")
+                                val refreshToken = decrypt(ciphertext, iv, subject, clientId)
+                                grants[subject to clientId] = EncryptedGrant(grantHash(refreshToken), iv, ciphertext)
                             }
                         }
                     }
                 connection
                     .prepareStatement(
-                        """UPDATE google_drive_sessions SET refresh_token_hash = ?
-                           WHERE google_subject = ? AND oauth_client_id = ? AND refresh_token_hash IS NULL""",
+                        """UPDATE google_drive_sessions
+                           SET refresh_token_hash = COALESCE(refresh_token_hash, ?),
+                               refresh_token_iv = ?, refresh_token_ciphertext = ?
+                           WHERE google_subject = ? AND oauth_client_id = ?
+                             AND google_revoked_at IS NULL
+                             AND (refresh_token_hash IS NULL OR refresh_token_hash = ?)
+                             AND refresh_token_ciphertext IS NULL""",
                     ).use { statement ->
-                        grants.forEach { (account, hash) ->
-                            statement.setBytes(1, hash)
-                            statement.setString(2, account.first)
-                            statement.setString(3, account.second)
+                        grants.forEach { (account, grant) ->
+                            statement.setBytes(1, grant.hash)
+                            statement.setBytes(2, grant.iv)
+                            statement.setBytes(3, grant.ciphertext)
+                            statement.setString(4, account.first)
+                            statement.setString(5, account.second)
+                            statement.setBytes(6, grant.hash)
+                            statement.addBatch()
+                        }
+                        if (grants.isNotEmpty()) statement.executeBatch()
+                    }
+                connection
+                    .prepareStatement(
+                        """DELETE FROM google_drive_sessions
+                           WHERE google_subject = ? AND oauth_client_id = ?
+                             AND google_revoked_at IS NULL
+                             AND refresh_token_hash IS NOT NULL
+                             AND refresh_token_hash <> ?
+                             AND refresh_token_ciphertext IS NULL""",
+                    ).use { statement ->
+                        grants.forEach { (account, grant) ->
+                            statement.setString(1, account.first)
+                            statement.setString(2, account.second)
+                            statement.setBytes(3, grant.hash)
                             statement.addBatch()
                         }
                         if (grants.isNotEmpty()) statement.executeBatch()
@@ -192,7 +227,8 @@ class TokenRepository(
             connection
                 .prepareStatement(
                     """SELECT a.google_subject, a.oauth_client_id, a.refresh_token_iv, a.refresh_token_ciphertext,
-                              s.refresh_token_hash
+                              s.refresh_token_hash, s.refresh_token_iv AS session_refresh_token_iv,
+                              s.refresh_token_ciphertext AS session_refresh_token_ciphertext
                    FROM google_drive_sessions s JOIN google_drive_accounts a USING (google_subject, oauth_client_id)
                    WHERE s.token_hash = ? AND s.google_revoked_at IS NULL
                      AND NOT EXISTS (
@@ -205,14 +241,24 @@ class TokenRepository(
                         if (!result.next()) return null
                         val subject = result.getString("google_subject")
                         val clientId = result.getString("oauth_client_id")
-                        val refreshToken =
-                            decrypt(
-                                result.getBytes("refresh_token_ciphertext"),
-                                result.getBytes("refresh_token_iv"),
-                                subject,
-                                clientId,
-                            )
                         val sessionGrantHash = result.getBytes("refresh_token_hash") ?: return null
+                        val sessionCiphertext = result.getBytes("session_refresh_token_ciphertext")
+                        val refreshToken =
+                            if (sessionCiphertext != null) {
+                                decrypt(
+                                    sessionCiphertext,
+                                    result.getBytes("session_refresh_token_iv"),
+                                    subject,
+                                    clientId,
+                                )
+                            } else {
+                                decrypt(
+                                    result.getBytes("refresh_token_ciphertext"),
+                                    result.getBytes("refresh_token_iv"),
+                                    subject,
+                                    clientId,
+                                )
+                            }
                         if (!sessionGrantHash.contentEquals(grantHash(refreshToken))) return null
                         return DriveAccount(subject, clientId, null, refreshToken)
                     }
@@ -252,7 +298,7 @@ class TokenRepository(
                     }
                     deleteExpiredSessions(connection, subject, clientId, exceptTokenHash = tokenHash)
                     lockAccount(connection, subject, clientId)
-                    val refreshToken = readRefreshToken(connection, subject, clientId)
+                    val refreshToken = readRefreshToken(connection, currentSession)
                     // Google revocation invalidates every client in the project, not just this account's OAuth client.
                     val pendingRevocation = hasPendingRevocation(connection, subject)
                     val accountToRevoke =
@@ -347,7 +393,9 @@ class TokenRepository(
                         statement.setBytes(3, rejectedGrantHash)
                         statement.executeUpdate()
                     }
-                if (readRefreshToken(connection, account.subject, account.clientId) == account.refreshToken) {
+                if (readRefreshToken(connection, account.subject, account.clientId) == account.refreshToken &&
+                    !hasSession(connection, account.subject, account.clientId)
+                ) {
                     deleteAccount(connection, account.subject, account.clientId)
                 }
                 connection.commit()
@@ -399,7 +447,8 @@ class TokenRepository(
     ): BrokerSession? =
         connection
             .prepareStatement(
-                "SELECT google_subject, oauth_client_id, refresh_token_hash, google_revoked_at FROM google_drive_sessions WHERE token_hash = ?" +
+                """SELECT google_subject, oauth_client_id, refresh_token_hash, refresh_token_iv,
+                   refresh_token_ciphertext, google_revoked_at FROM google_drive_sessions WHERE token_hash = ?""" +
                     if (includeExpired) {
                         ""
                     } else {
@@ -416,11 +465,32 @@ class TokenRepository(
                             result.getString("google_subject"),
                             result.getString("oauth_client_id"),
                             result.getBytes("refresh_token_hash"),
+                            result.getBytes("refresh_token_iv"),
+                            result.getBytes("refresh_token_ciphertext"),
                             result.getTimestamp("google_revoked_at") != null,
                         )
                     }
                 }
             }
+
+    private fun readRefreshToken(
+        connection: Connection,
+        session: BrokerSession,
+    ): String? {
+        val sessionCiphertext = session.refreshTokenCiphertext
+        if (sessionCiphertext != null) {
+            val refreshToken =
+                decrypt(
+                    sessionCiphertext,
+                    checkNotNull(session.refreshTokenIv),
+                    session.subject,
+                    session.clientId,
+                )
+            return refreshToken.takeIf { session.grantHash?.contentEquals(grantHash(it)) == true }
+        }
+        return readRefreshToken(connection, session.subject, session.clientId)
+            ?.takeIf { session.grantHash?.contentEquals(grantHash(it)) == true }
+    }
 
     private fun readRefreshToken(
         connection: Connection,
@@ -623,6 +693,7 @@ class TokenRepository(
             .prepareStatement(
                 buildString {
                     append("SELECT 1 FROM google_drive_sessions WHERE google_subject = ? AND google_revoked_at IS NULL")
+                    append(" AND refresh_token_hash IS NOT NULL AND refresh_token_ciphertext IS NOT NULL")
                     append(" AND ((last_used_at IS NULL AND created_at >= statement_timestamp() - INTERVAL '90 days')")
                     append(" OR last_used_at >= statement_timestamp() - INTERVAL '365 days')")
                     if (clientId != null) append(" AND oauth_client_id = ?")
