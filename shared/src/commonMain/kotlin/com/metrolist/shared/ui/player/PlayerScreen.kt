@@ -1862,6 +1862,7 @@ fun PlayerScreen(
                                     isVideoModeResolving = isVideoModeResolving,
                                     usesFullscreenThumbnail = showFullscreenThumbnailBackground,
                                     usesCanvasThumbnail = usesCanvasThumbnail,
+                                    onClose = onClose.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
                                 )
                             }
                         } else {
@@ -2679,7 +2680,7 @@ fun PlayerScreen(
                                                                     displayedSong?.let { song ->
                                                                         rememberTrackMarquee(
                                                                             trackId = song.id,
-                                                                            enabled = LocalPlayerContentActive.current,
+                                                                            enabled = LocalPlayerContentActive.current && !compactLyrics,
                                                                             initialDelayMillis = 3000L,
                                                                         )
                                                                     } ?: Modifier,

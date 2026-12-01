@@ -945,6 +945,7 @@ internal fun LandscapePlayerContent(
     isVideoModeResolving: Boolean = false,
     usesFullscreenThumbnail: Boolean = false,
     usesCanvasThumbnail: Boolean = false,
+    onClose: (() -> Unit)? = null,
 ) {
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
@@ -988,7 +989,8 @@ internal fun LandscapePlayerContent(
         val readingLyrics = LocalCompactPlayerLyrics.current
         val centerControls = !isTv
         val controlWidth = if (readingLyrics) (maxWidth * 0.4f).coerceAtLeast(268.dp).coerceAtMost(maxWidth / 2) else maxWidth / 2
-        val compactControlPane = readingLyrics && controlWidth < 360.dp
+        // Include the pane gaps and Vintage row padding when sizing the controls.
+        val compactControlPane = !isTv && controlWidth < if (readingLyrics) 400.dp else 456.dp
         val paneStartGap = if (compactControlPane) 12.dp else LandscapeRightPaneStartGap
         val paneEndGap = if (compactControlPane) 16.dp else LandscapeRightPaneEndGap
         val compactControls = compactHeight || compactControlPane
@@ -1217,6 +1219,21 @@ internal fun LandscapePlayerContent(
                     )
                 }
             }
+        }
+
+        onClose?.let { close ->
+            LandscapePlayerCollapseButton(
+                buttonSize = topButtonSize,
+                onClick = {
+                    hapticManager.perform(HapticEvent.PRESS)
+                    close()
+                },
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = horizontalPadding, top = verticalPadding)
+                        .zIndex(1f),
+            )
         }
 
         Row(
@@ -1645,9 +1662,18 @@ internal fun LandscapePlayerContent(
                                                 playIconSize = if (compactControls) 48.dp else 84.dp,
                                                 spacing =
                                                     when {
-                                                        compactControlPane -> 28.dp
-                                                        compactHeight -> 40.dp
-                                                        else -> 52.dp
+                                                        compactControlPane -> {
+                                                            ((rightPaneWidth - 16.dp - 56.dp * 2 - primaryControlSize) / 2)
+                                                                .coerceIn(0.dp, 28.dp)
+                                                        }
+
+                                                        compactHeight -> {
+                                                            40.dp
+                                                        }
+
+                                                        else -> {
+                                                            52.dp
+                                                        }
                                                     },
                                                 isPlaying = isPlaying,
                                                 isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
