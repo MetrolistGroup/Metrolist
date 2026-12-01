@@ -49,7 +49,11 @@ object SongMetadataState {
     private val listeningTimeChanges =
         boundDatabase
             .flatMapLatest { database ->
-                database?.dao()?.songPlayTimes()?.map { rows -> rows.associate { it.id to it.totalPlayTime } }
+                database
+                    ?.dao()
+                    ?.songPlayTimes()
+                    ?.distinctUntilChanged()
+                    ?.map { rows -> rows.associate { it.id to it.totalPlayTime } }
                     ?: flowOf(emptyMap())
             }.distinctUntilChanged()
             .flowOn(Dispatchers.Default)

@@ -312,12 +312,7 @@ object SongCacheManager {
 
     fun isSongCached(songId: String): Boolean = songId in _cachedSongIds.value
 
-    fun getCachedFilePath(songId: String): String? =
-        _cachedSongs.value
-            .find { it.songId == songId }
-            ?.takeIf { isSongCached(songId) }
-            ?.filePath
-            ?.takeIf { File(it).isFile }
+    fun getCachedFilePath(songId: String): String? = cachedEntry(songId)?.filePath
 
     private fun cachedEntry(songId: String): CachedSongEntry? =
         _cachedSongs.value
