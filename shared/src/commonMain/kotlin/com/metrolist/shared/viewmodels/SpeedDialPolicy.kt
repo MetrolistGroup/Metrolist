@@ -17,9 +17,10 @@ fun shouldShowSpeedDialSurprise(
 ): Boolean = isPinned || mediaItemCount > 0
 
 internal fun speedDialRecommendations(
+    listenAgain: List<YTItem>,
     quickPicks: List<SongItem>,
+    localHistory: List<SongItem>,
     otherShelves: List<List<YTItem>>,
-    localFallback: List<SongItem>,
     excludedPlaylistIds: Set<String> = emptySet(),
 ): List<YTItem> {
     val balancedHomeItems =
@@ -28,11 +29,14 @@ internal fun speedDialRecommendations(
                 otherShelves.forEach { shelf -> shelf.getOrNull(index)?.let(::add) }
             }
         }
-    return (quickPicks + balancedHomeItems)
+    // General home shelves (seasonal, genre, podcast) only fill the slots the listener's own items leave free.
+    return (listenAgain + quickPicks + localHistory + balancedHomeItems)
         .filterNot { it is PlaylistItem && (it.isEditable || canonicalHomeItemId(it) in excludedPlaylistIds) }
         .distinctBy(::canonicalHomeItemId)
-        .ifEmpty { localFallback.distinctBy(::canonicalHomeItemId) }
 }
+
+// A refresh reorders the items that fit in Speed Dial instead of pulling filler from the end of the list to the front.
+internal fun List<YTItem>.shuffledWithinSpeedDial(): List<YTItem> = take(SPEED_DIAL_ITEM_LIMIT).shuffled() + drop(SPEED_DIAL_ITEM_LIMIT)
 
 internal fun <T> personalizedSection(
     apiItems: List<T>,

@@ -949,15 +949,17 @@ class HomeViewModel(
                             if (isFiltered) {
                                 emptyList()
                             } else {
+                                val (listenAgainSections, otherSpeedDialSections) =
+                                    speedDialSections
+                                        .filterNot(HomeSection::isQuickPicksSection)
+                                        .partition { it.browseId?.startsWith("FEmusic_listen_again") == true }
                                 speedDialRecommendations(
+                                    listenAgain = listenAgainSections.flatMap { it.items },
                                     quickPicks = findQuickPickSongs(speedDialSections),
-                                    otherShelves =
-                                        speedDialSections
-                                            .filterNot(HomeSection::isQuickPicksSection)
-                                            .map { it.items },
-                                    localFallback = localKeepListening + localQuickPicks,
+                                    localHistory = localKeepListening + localQuickPicks,
+                                    otherShelves = otherSpeedDialSections.map { it.items },
                                     excludedPlaylistIds = userPlaylistIds,
-                                ).let { if (isRefresh) it.shuffled() else it }
+                                ).let { if (isRefresh) it.shuffledWithinSpeedDial() else it }
                             }
                         val speedDialItems =
                             buildSpeedDialItems(
