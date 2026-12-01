@@ -604,11 +604,15 @@ class AudioCacheManager(
 
     suspend fun repairDownloadedArtwork() =
         withContext(Dispatchers.IO) {
-            database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).forEach { candidate ->
-                storageLock.song(candidate.songId) {
-                    val entry = database.dao().cachedAudio(candidate.songId)
-                    if (entry?.kind == KIND_DOWNLOAD) downloadedArtwork.retain(entry.thumbnailUrl)
+            try {
+                database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).forEach { candidate ->
+                    storageLock.song(candidate.songId) {
+                        val entry = database.dao().cachedAudio(candidate.songId)
+                        if (entry?.kind == KIND_DOWNLOAD) downloadedArtwork.retain(entry.thumbnailUrl)
+                    }
                 }
+            } catch (e: SQLiteFullException) {
+                Timber.tag(TAG).w(e, "Downloaded artwork repair deferred because storage is full")
             }
         }
 
