@@ -2647,8 +2647,13 @@ class ExoPlaybackPlayer(
                         deferAudioStart = cachedAudioSource != null,
                     )
                 } catch (error: Exception) {
-                    nextAudioSource?.closePlaybackSource()
-                    nextVideoSource?.closePlaybackSource()
+                    for (source in listOfNotNull(nextAudioSource, nextVideoSource)) {
+                        try {
+                            source.closePlaybackSource()
+                        } catch (closeError: Exception) {
+                            error.addSuppressed(closeError)
+                        }
+                    }
                     if (error is CancellationException) throw error
                     recordPlaybackFailure(
                         message = "Android media source construction failed.",
