@@ -12,6 +12,8 @@ Android and desktop begin bounded SABR recovery when the producer fails, while b
 
 Android video-mode switches use bounded recovery when replacement preparation fails. Stream recovery derives audio/video mode from the failed resource, so a failure before the video toggle finishes committing still requests video.
 
+Client-health persistence is optional on every platform. A failed write logs the storage error and retains the bounded health snapshot in memory for trackers using the same settings. Later health updates retry the write without discarding unsaved changes. Cancellation still propagates.
+
 On Android, an offload AudioTrack that stops advancing its playback head after entering offload sleep is switched to PCM after two seconds. The 12-second playback watchdog remains the fallback for other output stalls.
 
 Linux desktop prefers native PipeWire output. An unavailable library or daemon, a disconnected stream, or five seconds without consuming a full PCM ring selects Java Sound for the session and triggers one in-app notice. Output replacement retains unplayed PCM. Creation failures after fallback and drain failures use the existing audio-output error handling. See [Linux audio setup](desktop.md#linux-audio-setup) for routing and sandbox requirements.
