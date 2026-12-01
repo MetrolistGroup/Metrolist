@@ -332,7 +332,10 @@ class MetrolistWidgetManager(
 
     private fun getAppWidgetManager(): AppWidgetManager? {
         val manager = AppWidgetManager.getInstance(context)
-        if (manager == null) progressDemand.value = false
+        if (manager == null) {
+            progressDemand.value = false
+            playlistWidgetManager.stopObservation()
+        }
         return manager
     }
 
