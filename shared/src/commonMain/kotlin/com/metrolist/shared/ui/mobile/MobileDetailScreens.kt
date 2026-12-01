@@ -153,12 +153,16 @@ internal fun MobileAlbumScreen(
 
     val loadError = errorText.takeIf { loader.failed }
 
+    LaunchedEffect(loader.failed) {
+        if (loader.failed && albumPage != null) onSwipeFeedback(errorText)
+    }
+
     when {
-        isLoading -> {
+        isLoading && albumPage == null -> {
             LoadingScreen(modifier.fillMaxSize())
         }
 
-        loadError != null || albumPage == null -> {
+        albumPage == null -> {
             Column(
                 modifier = modifier.fillMaxSize().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -194,6 +198,16 @@ internal fun MobileAlbumScreen(
             fun occurrenceKey(song: SongItem): String = occurrenceKeys[song.id]?.firstOrNull { it.first === song }?.second ?: song.id
 
             AlbumContent(
+                header =
+                    if (loader.failed) {
+                        {
+                            Button(onClick = loader::load, modifier = Modifier.padding(16.dp), shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(Res.string.retry))
+                            }
+                        }
+                    } else {
+                        null
+                    },
                 isTrackSelected = { selection.isSelected(occurrenceKey(it)) },
                 trackContainer = { song, content -> SongSwipeActions(song, onSwipeFeedback, content = content) },
                 album = page.album,

@@ -142,6 +142,9 @@ fun AlbumScreen(
     val favoriteFailed by viewModel.favoriteFailed.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val saveError = stringResource(Res.string.error_occurred)
+    LaunchedEffect(error) {
+        if (error != null && albumInfo != null) snackbarHostState.showSnackbar(saveError)
+    }
     LaunchedEffect(favoriteFailed) {
         if (favoriteFailed) {
             snackbarHostState.showSnackbar(saveError)
@@ -372,7 +375,13 @@ fun AlbumScreen(
                                             ContainedLoadingIndicator()
                                         } else if (error != null) {
                                             TextButton(
-                                                onClick = { viewModel.shared.loadMore(Int.MAX_VALUE) },
+                                                onClick = {
+                                                    if (albumPage?.playlistPage?.hasMore == true) {
+                                                        viewModel.shared.loadMore(Int.MAX_VALUE)
+                                                    } else {
+                                                        viewModel.shared.refresh()
+                                                    }
+                                                },
                                                 shapes = ButtonDefaults.shapes(),
                                             ) {
                                                 Text(stringResource(Res.string.retry))

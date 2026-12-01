@@ -48,6 +48,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.isAvailableOffline
+import com.metrolist.shared.db.loadCachedAlbum
 import com.metrolist.shared.db.loadOfflineAlbum
 import com.metrolist.shared.db.loadOfflineArtist
 import com.metrolist.shared.db.loadOfflinePlaylist
@@ -1568,21 +1569,59 @@ class YouTubeRepository(
             emptyList()
         }
 
+    fun getAlbumPages(
+        albumId: String,
+        loadAllPages: Boolean = true,
+        applyContentFilters: Boolean = true,
+    ): Flow<AlbumPage> =
+        flow {
+            var session = innerTube.sessionSnapshot()
+            val cached =
+                withContext(Dispatchers.Default) {
+                    if (PlaybackNetworkStateStore.current.connected) databaseProvider()?.loadCachedAlbum(albumId) else null
+                }
+            session = currentPageSession(session)
+            if (cached != null) emit(if (applyContentFilters) BlockedContent.filterAlbumPage(cached) else cached)
+            val refreshed =
+                withContext(Dispatchers.Default) {
+                    loadAlbum(
+                        albumId,
+                        loadAllPages = loadAllPages || cached != null,
+                        applyContentFilters = applyContentFilters,
+                        allowOfflineFallback = cached == null,
+                        requestSession = session,
+                    )
+                }
+            currentPageSession(session)
+            emit(refreshed ?: throw IllegalStateException())
+        }
+
     suspend fun getAlbum(
         albumId: String,
         loadAllPages: Boolean = true,
         applyContentFilters: Boolean = true,
+    ): AlbumPage? = loadAlbum(albumId, loadAllPages, applyContentFilters, allowOfflineFallback = true, innerTube.sessionSnapshot())
+
+    private suspend fun loadAlbum(
+        albumId: String,
+        loadAllPages: Boolean,
+        applyContentFilters: Boolean,
+        allowOfflineFallback: Boolean,
+        requestSession: InnerTube.SessionSnapshot,
     ): AlbumPage? {
         val database = databaseProvider()
 
-        suspend fun loadLocal(requireComplete: Boolean = false): AlbumPage? =
-            database
+        suspend fun loadLocal(requireComplete: Boolean = false): AlbumPage? {
+            currentPageSession(requestSession)
+            check(allowOfflineFallback || requireComplete)
+            return database
                 ?.loadOfflineAlbum(albumId, offlineSongAvailabilityProvider()?.songIds(), requireComplete)
                 ?.let { if (applyContentFilters) BlockedContent.filterAlbumPage(it) else it }
+        }
+        currentPageSession(requestSession)
         if (!PlaybackNetworkStateStore.current.connected) return loadLocal()
         loadLocal(requireComplete = true)?.let { return it }
         var stage = "browse"
-        val requestSession = innerTube.sessionSnapshot()
         return try {
             val response =
                 readAccountBrowse(requestSession, albumId) {
@@ -1656,10 +1695,14 @@ class YouTubeRepository(
             database?.storeAlbumPage(page, hasHeaderMetadata = true)
             if (applyContentFilters) BlockedContent.filterAlbumPage(page) else page
         } catch (e: CancellationException) {
-            if (canRetrySessionRead(requestSession)) return getAlbum(albumId, loadAllPages, applyContentFilters)
+            if (canRetrySessionRead(requestSession)) {
+                return loadAlbum(albumId, loadAllPages, applyContentFilters, allowOfflineFallback, innerTube.sessionSnapshot())
+            }
             throw e
         } catch (error: Exception) {
+            requireCurrentSession(requestSession)
             YtLogger.e(TAG, "Album browse id=$albumId stage=$stage failed type=${error::class.simpleName}")
+            if (!allowOfflineFallback) throw error
             loadLocal()
         }
     }

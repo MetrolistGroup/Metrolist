@@ -28,6 +28,8 @@ Remote playlist download refreshes store every page of unfiltered membership. Of
 
 Album browses store the album description and other editions with the tracks. An album opens from storage without a network request once the last save loaded every track page, every stored track is available offline and that header metadata is cached. Downloaded tracks returned after a failed playlist request are not saved over the album. Albums saved before version 68 of the database refresh once to fill it.
 
+Online album pages also show complete stored metadata before refreshing when some tracks have no offline audio. The refresh loads every track page before replacing that snapshot. A failed refresh keeps the stored page visible and reports the error. Offline opening still lists only tracks with available audio.
+
 ## Android v13 recovery
 
 v13.7.0 stored downloads in `files/download` with no eviction and streamed audio in `files/exoplayer` with the configured LRU limit. Both caches used `StandaloneDatabaseProvider` and `databases/exoplayer_internal.db`. `MediaItemExt` and `DownloadUtil` used the song ID as the custom cache key. The download index can also map a custom key back to its request ID. Recovery uses that mapping rather than guessing IDs from suffixes or URLs.
