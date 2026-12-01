@@ -347,6 +347,8 @@ When importing a custom playlist cover on Android 7/8 and Android 9+, select cam
 
 On Android, play a live broadcast and inspect media notifications and Android Auto. The session should report a live item without a seek bar or rewind/fast-forward commands, while Play/Pause and track navigation remain available. Switch to an ordinary track or an ended broadcast with a known duration and verify seeking returns. Repeat while casting.
 
+On Android Auto, play music with the phone screen off, mute from the car and switch the car's source to radio. Playback must stay paused until an explicit Play command. Repeat with the screen on, then check Play/Pause from the app and car controls. A transient navigation or assistant interruption should resume only after focus returns; pausing during that interruption must keep playback paused. Repeat during a crossfade to check both players.
+
 ### Desktop direct-audio read ahead
 
 Play an uncached direct HTTP audio stream on a throttled connection that is faster than the encoded audio bitrate. Check continuous playback across range boundaries, then seek forwards and backwards, pause/resume, and switch tracks during a pending read. Repeat with a short file and a fully cached/downloaded track. Range requests stay bounded, obsolete requests stop when playback closes, and read ahead does not change the playback position. SABR playback and video range sizing remain unchanged.
