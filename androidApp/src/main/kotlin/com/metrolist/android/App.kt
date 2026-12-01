@@ -222,7 +222,7 @@ class App :
     private var widgetThemeObservationStarted = false
 
     private fun refreshWidgetsAfterRestore() {
-        val manager = AppWidgetManager.getInstance(this)
+        val manager = AppWidgetManager.getInstance(this) ?: return
         listOf(
             MusicWidgetReceiver::class.java,
             ExpressiveWidgetReceiver::class.java,

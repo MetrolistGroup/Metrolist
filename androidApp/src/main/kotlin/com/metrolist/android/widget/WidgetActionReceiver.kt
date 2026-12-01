@@ -60,7 +60,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                     if (MusicService.isRunning) {
                         context.startService(Intent(context, MusicService::class.java).setAction(serviceAction))
                     } else {
-                        val widgets = AppWidgetManager.getInstance(context)
+                        val widgets = AppWidgetManager.getInstance(context) ?: return@launchAsync
                         val manager = GlobalContext.get().get<MetrolistWidgetManager>()
                         manager.updateIdleMusicWidgets(widgets.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java)))
                         manager.updateIdleExpressiveWidgets(
