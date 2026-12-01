@@ -184,6 +184,8 @@ import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.close
+import com.metrolist.shared.generated.resources.continue_playback_message
+import com.metrolist.shared.generated.resources.continue_playback_title
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.desktop_display_unavailable
 import com.metrolist.shared.generated.resources.desktop_omarchy_unsupported
@@ -192,6 +194,7 @@ import com.metrolist.shared.generated.resources.lastfm_session_expired_descripti
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.learn_more
 import com.metrolist.shared.generated.resources.ok
+import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.playback_error
 import com.metrolist.shared.generated.resources.technical_information
 import com.metrolist.shared.generated.resources.window_title_now_playing
@@ -565,6 +568,34 @@ private fun DesktopWindowScope.AppContent(
                                 }
                             }
                         },
+                )
+            }
+            PopupVisibility(visible = PlayerState.showContinuePlaybackPrompt) {
+                AlertDialog(
+                    onDismissRequest = { PlayerState.dismissContinuePlaybackPrompt() },
+                    title = { Text(stringResource(Res.string.continue_playback_title)) },
+                    text = {
+                        Text(stringResource(Res.string.continue_playback_message, PlayerState.currentTrack?.title.orEmpty()))
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                PlayerState.showContinuePlaybackPrompt = false
+                                PlayerState.play()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.play))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { PlayerState.dismissContinuePlaybackPrompt() },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.action_not_now))
+                        }
+                    },
                 )
             }
             DesktopShortcutLayer(
@@ -1162,12 +1193,19 @@ private fun runDesktopApp(args: Array<String>) {
         fetchAnonymousVisitorData()
 
         AuthState.loadSession()
+        PlayerState.onDependenciesReady()
+        if (!settings.credentialsPending || (!isLinux && !OsUtil.isMac)) {
+            PlayerState.onSessionReady()
+        }
         if (isLinux || OsUtil.isMac) {
             applicationScope.launch(Dispatchers.IO) {
                 var retryDelayMs = 1_000L
                 while (true) {
                     when (recoverDesktopCredentials()) {
                         null -> {
+                            if (!settings.credentialsPending) {
+                                withContext(Dispatchers.Main) { PlayerState.onSessionReady() }
+                            }
                             if (!isLinux) break
                             retryDelayMs = 1_000L
                         }
@@ -1187,6 +1225,9 @@ private fun runDesktopApp(args: Array<String>) {
                                 )
                                 AuthState.loadSession()
                                 fetchAnonymousVisitorData()
+                                if (!settings.credentialsPending) {
+                                    PlayerState.onSessionReady()
+                                }
                             }
                             applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
                             retryDelayMs = 1_000L

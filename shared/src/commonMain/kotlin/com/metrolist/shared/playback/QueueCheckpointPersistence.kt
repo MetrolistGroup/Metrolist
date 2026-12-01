@@ -17,6 +17,7 @@ internal data class QueuePlaybackState(
     val radioParams: String? = null,
     val radioQueueFinite: Boolean = queue.displayedItems.size > 1,
     val revision: String? = null,
+    val wasPlaying: Boolean = false,
 )
 
 @Serializable
@@ -25,6 +26,7 @@ internal data class QueuePositionCheckpoint(
     val positionMs: Long,
     val currentIndex: Int,
     val repeatMode: RepeatMode,
+    val wasPlaying: Boolean = false,
 )
 
 internal class QueueCheckpointPersistence(
@@ -54,6 +56,7 @@ internal class QueueCheckpointPersistence(
                     queue = previous.queue,
                     positionMs = previous.positionMs,
                     repeatMode = previous.repeatMode,
+                    wasPlaying = previous.wasPlaying,
                     revision = previous.revision,
                 ) ==
                 previous
@@ -67,7 +70,13 @@ internal class QueueCheckpointPersistence(
                 next
             }
         val position =
-            QueuePositionCheckpoint(checkNotNull(committed.revision), state.positionMs, state.queue.currentIndex, state.repeatMode)
+            QueuePositionCheckpoint(
+                checkNotNull(committed.revision),
+                state.positionMs,
+                state.queue.currentIndex,
+                state.repeatMode,
+                state.wasPlaying,
+            )
         if (position != lastPosition) {
             writePosition(json.encodeToString(QueuePositionCheckpoint.serializer(), position))
             lastPosition = position

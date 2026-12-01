@@ -302,6 +302,7 @@ import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.MiniPlayerType
+import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.defaultOpenTabScreen
@@ -772,17 +773,29 @@ fun MetrolistApp(
             }
         }
 
-        LaunchedEffect(currentSong, isPlaying) {
-            val shouldOffer =
-                Settings.shared.promptContinuePlayback && Settings.shared.pendingContinuePlayback
+        LaunchedEffect(playerConnection) {
+            if (!continuePlaybackPromptHandled) {
+                playerConnection.refreshPersistedPreview()
+            }
+        }
+
+        val resumeOnOpenMode = Settings.shared.resumeOnOpenMode
+        val pendingContinuePlayback = Settings.shared.pendingContinuePlayback
+        LaunchedEffect(currentSong, isPlaying, pendingContinuePlayback, resumeOnOpenMode) {
             if (
-                shouldOffer &&
+                resumeOnOpenMode != ResumeOnOpenMode.NOTHING &&
+                pendingContinuePlayback &&
                 !continuePlaybackPromptHandled &&
                 currentSong != null &&
                 !isPlaying
             ) {
                 continuePlaybackPromptHandled = true
-                showContinuePlaybackPrompt = true
+                if (resumeOnOpenMode == ResumeOnOpenMode.CONTINUE) {
+                    playerConnection.clearPendingContinuePlayback(consumePersistedState = false)
+                    playerConnection.play()
+                } else {
+                    showContinuePlaybackPrompt = true
+                }
             }
         }
 
@@ -2004,7 +2017,7 @@ fun MetrolistApp(
                     PopupVisibility(visible = showContinuePlaybackPrompt) {
                         AlertDialog(
                             onDismissRequest = {
-                                Settings.shared.pendingContinuePlayback = false
+                                playerConnection.clearPendingContinuePlayback(consumePersistedState = true)
                                 showContinuePlaybackPrompt = false
                             },
                             title = { Text(stringResource(Res.string.continue_playback_title)) },
@@ -2019,11 +2032,9 @@ fun MetrolistApp(
                             confirmButton = {
                                 TextButton(
                                     onClick = {
-                                        Settings.shared.pendingContinuePlayback = false
+                                        playerConnection.clearPendingContinuePlayback(consumePersistedState = false)
                                         showContinuePlaybackPrompt = false
-                                        if (!playerConnection.isPlaying.value) {
-                                            playerConnection.togglePlayPause()
-                                        }
+                                        playerConnection.play()
                                     },
                                     shapes = ButtonDefaults.shapes(),
                                 ) {
@@ -2033,7 +2044,7 @@ fun MetrolistApp(
                             dismissButton = {
                                 TextButton(
                                     onClick = {
-                                        Settings.shared.pendingContinuePlayback = false
+                                        playerConnection.clearPendingContinuePlayback(consumePersistedState = true)
                                         showContinuePlaybackPrompt = false
                                     },
                                     shapes = ButtonDefaults.shapes(),

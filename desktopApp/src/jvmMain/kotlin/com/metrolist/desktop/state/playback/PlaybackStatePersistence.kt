@@ -57,6 +57,7 @@ internal data class PlaybackStateWrite(
     val explicitRadioQueue: Boolean = false,
     val recommendationsLocked: Boolean = false,
     val title: String? = null,
+    val wasPlaying: Boolean = false,
     val force: Boolean = false,
 )
 
@@ -160,6 +161,7 @@ internal class PlaybackStatePersistence(
         explicitRadioQueue: Boolean = false,
         recommendationsLocked: Boolean = false,
         title: String? = null,
+        wasPlaying: Boolean = false,
         force: Boolean = false,
     ) {
         if (!store.persistentQueue) {
@@ -188,11 +190,12 @@ internal class PlaybackStatePersistence(
                     explicitRadioQueue,
                     recommendationsLocked,
                     title,
+                    wasPlaying,
                 )
             store.persistentPlaybackState = json.encodeToString(PersistedPlaybackState.serializer(), state)
             lastState = state
         }
-        val checkpoint = PlaybackPositionCheckpoint(checkNotNull(state.revision), positionMs, snapshot.currentIndex, repeatMode)
+        val checkpoint = PlaybackPositionCheckpoint(checkNotNull(state.revision), positionMs, snapshot.currentIndex, repeatMode, wasPlaying)
         if (force || checkpoint != lastPosition) {
             store.persistentPlaybackPosition = json.encodeToString(PlaybackPositionCheckpoint.serializer(), checkpoint)
             lastPosition = checkpoint
@@ -229,6 +232,7 @@ internal class PlaybackStatePersistence(
             }
         return state.copy(
             positionMs = checkpoint?.positionMs ?: state.positionMs,
+            wasPlaying = checkpoint?.wasPlaying ?: state.wasPlaying,
             queue =
                 state.queue
                     .copy(
@@ -252,4 +256,5 @@ private data class PlaybackPositionCheckpoint(
     val positionMs: Long,
     val currentIndex: Int? = null,
     val repeatMode: RepeatMode? = null,
+    val wasPlaying: Boolean = false,
 )

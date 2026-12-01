@@ -182,6 +182,7 @@ import com.metrolist.shared.constants.PromptContinuePlaybackKey
 import com.metrolist.shared.constants.QueuedYouTubeHistoryJsonKey
 import com.metrolist.shared.constants.RecentPlayedSearchSongsJsonKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
+import com.metrolist.shared.constants.ResumeOnOpenModeKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
 import com.metrolist.shared.constants.SentryEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
@@ -273,7 +274,11 @@ class Settings(
         if (!settings.hasKey("keepScreenOnMode") && settings.getBoolean("keepScreenOn", false)) {
             settings.putInt("keepScreenOnMode", KeepScreenOnMode.PLAYER_AND_LYRICS.ordinal)
         }
+        if (!settings.hasKey(ResumeOnOpenModeKey) && settings.getBoolean(PromptContinuePlaybackKey, false)) {
+            settings.putInt(ResumeOnOpenModeKey, ResumeOnOpenMode.ASK.ordinal)
+        }
         settings.removeExisting(
+            PromptContinuePlaybackKey,
             "keepScreenOn",
             "listenTogetherPairedRoomCode",
             "listenTogetherAutoJoinPairedRoom",
@@ -471,7 +476,7 @@ class Settings(
     var persistentQueue by preference(true)
     var persistentPlaybackPosition by blobPreference(PersistentPlaybackPositionKey)
     var persistentPlaybackState by blobPreference("persistentPlaybackState")
-    var promptContinuePlayback by preference(PromptContinuePlaybackKey, false)
+    var resumeOnOpenMode by preference(ResumeOnOpenMode.NOTHING)
     var pendingContinuePlayback by preference(PendingContinuePlaybackKey, false)
     var persistentShuffleAcrossQueues by preference(false)
     var useLegacyShuffle by preference(UseLegacyShuffleKey, true)
@@ -1206,6 +1211,12 @@ class Settings(
                 entries["keepScreenOnMode"] = PortableSetting("keepScreenOnMode", SettingType.INT, mode.ordinal.toString())
             }
         }
+        if (ResumeOnOpenModeKey !in entries) {
+            backup.entries.firstOrNull { it.key == PromptContinuePlaybackKey }?.let { legacy ->
+                val mode = if (legacy.value.toBooleanStrict()) ResumeOnOpenMode.ASK else ResumeOnOpenMode.NOTHING
+                entries[ResumeOnOpenModeKey] = PortableSetting(ResumeOnOpenModeKey, SettingType.INT, mode.ordinal.toString())
+            }
+        }
         val legacyCanvasLimit =
             backup.entries
                 .firstOrNull { it.key == CanvasCacheSizeKey }
@@ -1275,6 +1286,11 @@ class Settings(
                             legacy.remove("keepScreenOn")?.let(::legacyBoolean)?.let { enabled ->
                                 val mode = if (enabled) KeepScreenOnMode.PLAYER_AND_LYRICS else KeepScreenOnMode.NEVER
                                 legacy["keepScreenOnMode"] = mode.ordinal
+                            }
+                        }
+                        if (ResumeOnOpenModeKey !in legacy) {
+                            legacy.remove(PromptContinuePlaybackKey)?.let(::legacyBoolean)?.let { enabled ->
+                                legacy[ResumeOnOpenModeKey] = (if (enabled) ResumeOnOpenMode.ASK else ResumeOnOpenMode.NOTHING).ordinal
                             }
                         }
                         val canvasLimit = legacy.remove(CanvasCacheSizeKey)?.toString()?.toIntOrNull()
@@ -1507,6 +1523,7 @@ internal val retiredPortableSettingTypes =
         CanvasCacheSizeKey to SettingType.INT,
         AnimatedCoverCacheSizeKey to SettingType.INT,
         "keepScreenOn" to SettingType.BOOLEAN,
+        PromptContinuePlaybackKey to SettingType.BOOLEAN,
         "useLoginForBrowse" to SettingType.BOOLEAN,
         "enableAppleMusicArtwork" to SettingType.BOOLEAN,
         "appleMusicArtworkCacheJson" to SettingType.STRING,

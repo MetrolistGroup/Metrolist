@@ -18,7 +18,7 @@ Samsung's quick-panel "Play music" chooser sends `android.intent.action.MUSIC_PL
 
 Browsing creates `PlayerConnection` without `MusicService`. It restores paused metadata and a queue summary. The preview has no live occurrence keys; connect before exposing queue edits. Dismissal clears saved playback without starting the service.
 
-Playback commands request one `BIND_AUTO_CREATE` connection and preserve their order until queue restoration finishes. Android Auto, Media3, room recovery and authenticated Device Connect peers can also require binding. A saved queue alone never starts playback.
+Playback commands request one `BIND_AUTO_CREATE` connection and preserve their order until queue restoration finishes. Android Auto, Media3, room recovery and authenticated Device Connect peers can also require binding. Restoring a saved queue does not start playback by itself unless `resumeOnOpenMode` is `CONTINUE` and playback was active before the previous close (in `ASK` mode, the UI prompts before starting playback). When `MusicService` restores the queue before the activity binds, it preserves that saved resume intent until the UI consumes it or live playback changes.
 
 Keep legacy browser connection authorization immediate. Those browsers can block the main thread waiting for a result; waiting on main-thread startup deadlocks. Modern connections retain their startup gate. Preserve pending widget and notification actions.
 
@@ -108,6 +108,6 @@ Preference writes update memory immediately and persist on one ordered worker. `
 
 ## Verification
 
-Run Android [platform checks](checks.md#platform-checks). On a device, check cold browsing without service creation, playback before queue restoration finishes, process recreation, deep links, Android Auto browsing and projection disconnection, background playback and recovery startup. Use disposable data for backup and downgrade checks. Backend tests do not establish OS lifecycle behavior.
+Run Android [platform checks](checks.md#platform-checks). On a device, check cold browsing without service creation, playback before queue restoration finishes, process recreation, deep links, Android Auto browsing and projection disconnection, background playback, recovery startup, and `resumeOnOpenMode` (`NOTHING`, `ASK`, `CONTINUE`) across cold launches, Android Auto service-only starts, and process death. Use disposable data for backup and downgrade checks. Backend tests do not establish OS lifecycle behavior.
 
 On Samsung One UI with no resumable media session, tap the quick-panel "Play music" button. Metrolist must appear once in the chooser and open when selected, both from a cold start and with the app running. Repeat after changing the app icon.

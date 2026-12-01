@@ -14,6 +14,7 @@ import com.metrolist.shared.constants.DownloadedCollectionSortKey
 import com.metrolist.shared.constants.EnableLandscapeScalingKey
 import com.metrolist.shared.constants.ForceBottomNavBarKey
 import com.metrolist.shared.constants.LoudnessLevelKey
+import com.metrolist.shared.constants.ResumeOnOpenModeKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
 import com.metrolist.shared.model.CollectionSort
@@ -174,6 +175,7 @@ private val enumTypes =
         "playerType" to PlayerType.entries.map { it.name },
         "miniPlayerType" to MiniPlayerType.entries.map { it.name },
         "keepScreenOnMode" to KeepScreenOnMode.entries.map { it.name },
+        ResumeOnOpenModeKey to ResumeOnOpenMode.entries.map { it.name },
         AnimatedCoverResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         AppleMusicArtistVideoResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         YouTubeCanvasQualityKey to MusicVideoQuality.entries.map { it.name },

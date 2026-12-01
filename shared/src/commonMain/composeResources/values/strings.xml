@@ -1345,6 +1345,12 @@
     <string name="uploaded_playlist_name">Uploaded</string>
     <!-- Translators: Option or section label for prompt continue playback in the settings. -->
     <string name="prompt_continue_playback">Ask before continuing playback</string>
+    <!-- Translators: Setting title for what the app does on launch if music was playing when it was closed. -->
+    <string name="resume_on_open_title">If music was playing when closed</string>
+    <!-- Translators: Setting option: do nothing on launch. -->
+    <string name="resume_on_open_nothing">Do nothing</string>
+    <!-- Translators: Setting option: resume playback automatically when the app opens. -->
+    <string name="resume_on_open_continue">Continue on app open</string>
     <!-- Translators: Supporting text beneath the prompt continue playback option in the settings. -->
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. -->
     <string name="continue_playback_title">Continue playback?</string>
@@ -5645,7 +5651,7 @@
     <string name="settings_audio_quality_summary">Higher quality uses more data and storage</string>
     <!-- Translators: %1$s describes the page; %2$s is its current status or account. -->
     <string name="settings_page_status_summary" translatable="false">%1$s · %2$s</string>
-    <string name="settings_resume_prompt_summary">Ask before resuming the saved queue when the app starts</string>
+    <string name="settings_resume_prompt_summary">Applies only if playback was active when the app was closed</string>
     <string name="settings_player_layout_summary">Change the arrangement of artwork and playback controls</string>
     <string name="settings_filter_q_summary">Q controls the width or resonance of the selected filter</string>
     <string name="youtube_sync_failed">Could not sync with YouTube Music. Check your connection or sign in again.</string>
