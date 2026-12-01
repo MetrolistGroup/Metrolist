@@ -568,9 +568,8 @@ private fun FocusModeMiniplayer(
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             if (PlayerState.isPlaybackLoading) {
-                                                val loadingText = stringResource(Res.string.loading)
                                                 LoadingIndicator(
-                                                    modifier = Modifier.size(28.dp).semantics { contentDescription = loadingText },
+                                                    modifier = Modifier.size(28.dp).semantics { contentDescription = playPauseTooltip },
                                                     color = Color.White,
                                                 )
                                             } else {
@@ -580,15 +579,9 @@ private fun FocusModeMiniplayer(
                                                     } else {
                                                         MetrolistIcons.Rounded.PlayArrow
                                                     }
-                                                val playPauseDesc =
-                                                    if (PlayerState.isPlaying) {
-                                                        stringResource(Res.string.pause)
-                                                    } else {
-                                                        stringResource(Res.string.play)
-                                                    }
                                                 Icon(
                                                     imageVector = playPauseIcon,
-                                                    contentDescription = playPauseDesc,
+                                                    contentDescription = playPauseTooltip,
                                                     modifier = Modifier.size(32.dp),
                                                     tint = Color.White,
                                                 )
@@ -727,16 +720,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .semantics {
-                            contentDescription =
-                                if (PlayerState.isPlaybackLoading) {
-                                    loadingDesc
-                                } else if (PlayerState.isPlaying) {
-                                    pauseDesc
-                                } else {
-                                    playDesc
-                                }
-                        },
+                        .semantics { contentDescription = playPauseTooltip },
             )
         }
 

@@ -137,7 +137,6 @@ fun DesktopPlayerConnectedButtonGroup(
                 stringResource(Res.string.queue),
                 onQueueClick,
                 isQueueActive,
-                tooltip = stringResource(Res.string.queue),
             ),
             onLyricsClick?.let {
                 PlayerControlAction(
@@ -145,7 +144,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.lyrics),
                     it,
                     isLyricsActive,
-                    tooltip = stringResource(Res.string.lyrics),
                 )
             },
             onShuffleClick?.let {
@@ -154,7 +152,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.shuffle),
                     it,
                     isShuffled,
-                    tooltip = stringResource(Res.string.shuffle),
                 )
             },
             onRepeatClick?.let {
@@ -169,7 +166,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     repeatDescription,
                     it,
                     repeatMode != RepeatMode.OFF,
-                    tooltip = repeatDescription,
                 )
             },
             onSleepTimerClick?.let {
@@ -179,7 +175,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     it,
                     isSleepTimerActive,
                     text = sleepTimerDisplay,
-                    tooltip = sleepTimerContentDescription ?: stringResource(Res.string.sleep_timer),
                 )
             },
         )
@@ -191,7 +186,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.device_connect_title),
                     it,
                     isDeviceConnectActive,
-                    tooltip = stringResource(Res.string.device_connect_title),
                 )
             },
             onCastClick
@@ -203,7 +197,6 @@ fun DesktopPlayerConnectedButtonGroup(
                         stringResource(Res.string.cast),
                         it,
                         isCasting,
-                        tooltip = stringResource(Res.string.cast),
                     )
                 },
             onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
@@ -213,7 +206,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     it,
                     isVideoActive,
                     enabled = isVideoEnabled,
-                    tooltip = stringResource(Res.string.video_viewer),
                 )
             },
             onSubtitleClick?.let {
@@ -222,7 +214,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.subtitles),
                     it,
                     isSubtitleActive,
-                    tooltip = stringResource(Res.string.subtitles),
                 )
             },
             onMiniplayerClick?.let {
@@ -231,7 +222,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(if (showMiniplayer) Res.string.close_miniplayer else Res.string.open_miniplayer),
                     it,
                     showMiniplayer,
-                    tooltip = stringResource(if (showMiniplayer) Res.string.close_miniplayer else Res.string.open_miniplayer),
                 )
             },
             onFullscreenClick?.let {
@@ -240,7 +230,6 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(if (isFullscreen) Res.string.exit_fullscreen else Res.string.fullscreen),
                     it,
                     isFullscreen,
-                    tooltip = stringResource(if (isFullscreen) Res.string.exit_fullscreen else Res.string.fullscreen),
                 )
             },
         )
@@ -357,7 +346,7 @@ fun DesktopPlayerConnectedButtonGroup(
                             val startsSegment = index == 0
                             val endsSegment = index == lastVisibleIndex
                             Box {
-                                HoverTooltip(text = action.tooltip?.takeIf { action.text == null }) {
+                                HoverTooltip(text = action.contentDescription.takeIf { action.text == null && action !== volumeAction }) {
                                     ToggleButton(
                                         checked = action.checked == true,
                                         interactionSource = interactionSource,
