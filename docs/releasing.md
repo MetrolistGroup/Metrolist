@@ -1,5 +1,7 @@
 # Releasing
 
+Desktop packages require the complete [FFmpeg cache pins](build-performance.md#ffmpeg-cache). Build and pin the six dependency artifacts before app release work; `ffmpeg-*` cache prereleases are excluded from application update and distribution selection.
+
 Change `appVersion` only with release authorization. Workflows own signing, checksums, publication and cleanup. Package names and download channels are in [installation](install/README.md#get-the-package).
 
 ## Reuse verification
