@@ -213,6 +213,7 @@ object DownloadManager {
     private val enrichmentSemaphore = Semaphore(6)
     private val activeJobs = ConcurrentHashMap<String, Job>()
     private val pendingSongs = mutableMapOf<String, SongItem>()
+    private var persistedDownloadIds: Set<String>? = null
     private val enrichmentJobs = ConcurrentHashMap<String, Job>()
     private val lyricsEnricher by lazy {
         DownloadLyricsEnricher(
@@ -302,7 +303,7 @@ object DownloadManager {
                     isValidSongId(entry.songId) && availableDownloadAudio(entry) != null
                 }.associate { it.songId to DownloadState.DOWNLOADED }
         val restoredQueue =
-            runCatching { queueStore.load() }
+            runCatching { queueStore.load().also { requests -> persistedDownloadIds = requests.mapTo(mutableSetOf()) { it.song.id } } }
                 .getOrElse {
                     AppLogger.error("DownloadManager", "Download queue is unavailable; queue changes are blocked", it)
                     emptyList()
@@ -697,6 +698,7 @@ object DownloadManager {
         queueStore.save(
             songs.values.map { PendingDownload(it, it.id !in retryingIds && _downloadStates.value[it.id] == DownloadState.FAILED) },
         )
+        persistedDownloadIds = songs.keys.toSet()
         if (songs !== pendingSongs) {
             pendingSongs.clear()
             pendingSongs.putAll(songs)
@@ -1156,7 +1158,8 @@ object DownloadManager {
     private fun deleteStoredDownloads(ids: Set<String>) {
         synchronized(metadataLock) {
             _downloadedFiles.value = metadataStore.load().filter { isValidSongId(it.songId) }
-            if (ids.any { it in pendingSongs }) savePendingSongs(pendingSongs - ids)
+            val savedIds = persistedDownloadIds
+            if (savedIds == null || ids.any { it in savedIds }) savePendingSongs(pendingSongs - ids)
             val removalRevision = ++downloadRemovalRevision
             ids.forEach { downloadRemovalRevisions[it] = removalRevision }
             removedDownloadIds.addAll(ids)
