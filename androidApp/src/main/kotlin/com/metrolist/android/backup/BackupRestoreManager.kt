@@ -359,10 +359,9 @@ class BackupRestoreManager(
 
                     if (foundDb) {
                         restoreStage = RestoreStage.VALIDATING_DATABASE
-                        if (stagedWal.exists()) {
-                            AndroidSQLiteDriver().open(stagedDb.path).use(::checkpointBackupDatabase)
-                            requireBackupSize(stagedDb.length(), BackupArchiveLimits.DATABASE_BYTES)
-                        }
+                        val hadWal = stagedWal.exists()
+                        AndroidSQLiteDriver().open(stagedDb.path).use(::checkpointBackupDatabase)
+                        if (hadWal) requireBackupSize(stagedDb.length(), BackupArchiveLimits.DATABASE_BYTES)
                         val backupMetadata = readDatabaseMetadata(stagedDb)
                         check(backupMetadata.version > 0) { "Backup database version is missing or invalid" }
                         if (backupMetadata.version > currentDbVersion) {

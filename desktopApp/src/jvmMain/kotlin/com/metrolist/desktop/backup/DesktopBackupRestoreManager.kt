@@ -199,10 +199,9 @@ object DesktopBackupRestoreManager {
             }
             File(restoreDir, LEGACY_SETTINGS_ENTRY).delete()
             File(restoreDir, BACKUP_DATABASE_ENTRY).takeIf(File::exists)?.let { staged ->
-                if (stagedWal.exists()) {
-                    JdbcSQLiteDriver().open(staged.absolutePath).use(::checkpointBackupDatabase)
-                    requireBackupSize(staged.length(), BackupArchiveLimits.DATABASE_BYTES)
-                }
+                val hadWal = stagedWal.exists()
+                JdbcSQLiteDriver().open(staged.absolutePath).use(::checkpointBackupDatabase)
+                if (hadWal) requireBackupSize(staged.length(), BackupArchiveLimits.DATABASE_BYTES)
                 val version = validateDatabase(staged)
                 manifest?.databaseVersion?.let { declared ->
                     check(declared == version) { "Backup database version does not match its manifest" }

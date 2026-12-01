@@ -505,7 +505,9 @@ class IosBackupRestoreManager(
             }
             walEntry?.let {
                 accountExtracted(copyEntry(archive, it, "$stagedDatabase-wal", BackupArchiveLimits.DATABASE_BYTES))
-                withConnection(stagedDatabase, ::checkpointBackupDatabase)
+            }
+            if (databaseEntry != null) withConnection(stagedDatabase, ::checkpointBackupDatabase)
+            walEntry?.let {
                 requireBackupSize(FileSystem.SYSTEM.metadata(stagedDatabase.toPath()).size!!, BackupArchiveLimits.DATABASE_BYTES)
             }
             val portableBytes =
