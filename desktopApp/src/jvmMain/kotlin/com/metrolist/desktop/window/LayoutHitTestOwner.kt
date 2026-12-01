@@ -4,9 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.remember
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNode
 import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.scene.ComposeScene
+import androidx.compose.ui.scene.ComposeSceneLayer
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.util.packFloats
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.shared.ui.navigation.PopupSourceResetHandler
@@ -156,14 +159,6 @@ internal class CanvasLayersLayoutHitTestOwner(
                 trySetAccessible()
             }
 
-    private val layerIsInBoundMethod =
-        layerClass
-            .declaredMethods
-            .firstOrNull { it.name.startsWith("isInBounds") }
-            ?.apply {
-                trySetAccessible()
-            }
-
     override fun hitTest(
         x: Float,
         y: Float,
@@ -176,7 +171,7 @@ internal class CanvasLayersLayoutHitTestOwner(
         hitTestSceneLayers(
             layers = layers,
             focusedLayer = focusedLayerField.get(scene),
-            isInBounds = { layer -> layerIsInBoundMethod?.invoke(layer, packFloats(x, y)) == true },
+            isInBounds = { layer -> (layer as ComposeSceneLayer).boundsInWindow.contains(Offset(x, y).round()) },
             hitTest = { layer -> getLayoutNode(layerOwnerField.get(layer)).layoutNodeHitTest(x, y) },
         )
 }
