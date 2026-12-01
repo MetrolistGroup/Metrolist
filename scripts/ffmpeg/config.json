@@ -25,6 +25,10 @@
     "log_callback": {
       "url": "https://raw.githubusercontent.com/bytedeco/javacpp-presets/1.5.14/ffmpeg/src/main/resources/org/bytedeco/ffmpeg/include/log_callback.h",
       "sha256": "2506ed28e711176edf3b0f69e1c8093a6082b4d3368bac3c35490c3ae0e3bc0f"
+    },
+    "gas_preprocessor": {
+      "url": "https://github.com/FFmpeg/gas-preprocessor/archive/ac1836309c2e77023c228b7184485597286289d3.tar.gz",
+      "sha256": "28d8277b7b77eed93927243939be10c21cbf135bc41bc4813f34816508ba85be"
     }
   },
   "jars": {

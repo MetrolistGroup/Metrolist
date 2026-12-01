@@ -190,6 +190,13 @@ def build(platform, work, output):
     make = ['nmake'] if windows else ['make', '-j2']
     run(*make, 'build_sw', cwd=openssl, env=env)
     run(*make, 'install_dev', cwd=openssl, env=env)
+    if platform == 'windows-arm64':
+        gaspp = source(config['sources']['gas_preprocessor'], work)
+        tools = install / 'bin'
+        tools.mkdir(exist_ok=True)
+        shutil.copy2(gaspp / 'gas-preprocessor.pl', tools)
+        (tools / 'gas-preprocessor.pl').chmod(0o755)
+        env['PATH'] = str(tools) + os.pathsep + env['PATH']
     dav1d = source(config['sources']['dav1d'], work)
     run('meson', 'setup', work / 'dav1d-build', dav1d, f'--prefix={install}', '--libdir=lib',
         '--default-library=static', '--buildtype=release', '-Denable_tools=false', '-Denable_tests=false',
