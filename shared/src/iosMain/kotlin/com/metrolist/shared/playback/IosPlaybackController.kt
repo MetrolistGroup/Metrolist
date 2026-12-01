@@ -2209,8 +2209,8 @@ internal class IosPlaybackController(
                     val repeatInt = jsonElement["repeatMode"]?.jsonPrimitive?.intOrNull ?: 0
                     repMode =
                         when (repeatInt) {
-                            1 -> RepeatMode.ALL
-                            2 -> RepeatMode.ONE
+                            1 -> RepeatMode.ONE
+                            2 -> RepeatMode.ALL
                             else -> RepeatMode.OFF
                         }
                     queueSnapshot =
@@ -2266,8 +2266,8 @@ internal class IosPlaybackController(
                         androidCheckpoint["repeatMode"]?.jsonPrimitive?.intOrNull?.let { repeatInt ->
                             repMode =
                                 when (repeatInt) {
-                                    1 -> RepeatMode.ALL
-                                    2 -> RepeatMode.ONE
+                                    1 -> RepeatMode.ONE
+                                    2 -> RepeatMode.ALL
                                     else -> RepeatMode.OFF
                                 }
                         }
