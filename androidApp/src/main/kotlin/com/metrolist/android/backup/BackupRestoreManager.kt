@@ -14,6 +14,7 @@ import android.os.Process
 import android.system.Os
 import androidx.core.database.sqlite.transaction
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.room3.Room
 import androidx.room3.exclusiveTransaction
 import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
@@ -28,9 +29,11 @@ import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.backup.checkpointBackupDatabase
 import com.metrolist.shared.backup.copyLegacyBackupTables
 import com.metrolist.shared.backup.invalidateRestoredDataRepairs
+import com.metrolist.shared.backup.isAppTrigger
 import com.metrolist.shared.backup.requireBackupSize
 import com.metrolist.shared.backup.requireSupportedFormat
 import com.metrolist.shared.backup.shouldConvertRestoredDatabase
+import com.metrolist.shared.backup.validateAndMigrateBackupDatabase
 import com.metrolist.shared.backup.withLegacyArtistNameAliases
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.MusicDatabase
@@ -361,6 +364,14 @@ class BackupRestoreManager(
                     if (foundDb) {
                         restoreStage = RestoreStage.VALIDATING_DATABASE
                         if (stagedWal.exists()) {
+                            // Writable so SQLite before 3.22 can recover the WAL; without localized collators,
+                            // nothing writes android_metadata before the trigger check.
+                            SQLiteDatabase
+                                .openDatabase(
+                                    stagedDb.path,
+                                    null,
+                                    SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
+                                ).use(::checkBackupTriggers)
                             AndroidSQLiteDriver().open(stagedDb.path).use(::checkpointBackupDatabase)
                             requireBackupSize(stagedDb.length(), BackupArchiveLimits.DATABASE_BYTES)
                         }
@@ -381,6 +392,8 @@ class BackupRestoreManager(
                             restoreStage = RestoreStage.CONVERTING_DATABASE
                             convertLegacyDatabase(stagedDb, File(currentDbPath))
                         }
+                        restoreStage = RestoreStage.VALIDATING_DATABASE
+                        validateRestoredDatabase(stagedDb)
                         AndroidSQLiteDriver().open(stagedDb.path).use(::invalidateRestoredDataRepairs)
                     }
 
@@ -493,10 +506,24 @@ class BackupRestoreManager(
             )
         }
 
+    private suspend fun validateRestoredDatabase(file: File) {
+        val reference = File.createTempFile("restore-schema-", ".db", context.cacheDir)
+        try {
+            validateAndMigrateBackupDatabase(file.path, reference.path, AndroidSQLiteDriver()) { path ->
+                Room.databaseBuilder<MusicDatabase>(context = context, name = path)
+            }
+        } finally {
+            reference.delete()
+            File("${reference.path}-wal").delete()
+            File("${reference.path}-shm").delete()
+        }
+    }
+
     private fun readDatabaseVersion(file: File): Int = readDatabaseMetadata(file).version
 
     private fun readDatabaseMetadata(file: File): DatabaseMetadata =
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
+            checkBackupTriggers(database)
             val integrityCheck =
                 database.rawQuery("PRAGMA integrity_check", null).use { cursor ->
                     cursor.moveToFirst() && cursor.getString(0) == "ok"
@@ -504,6 +531,14 @@ class BackupRestoreManager(
             check(integrityCheck) { "Backup database failed integrity check" }
             DatabaseMetadata(database.version, database.readRoomIdentityHash())
         }
+
+    private fun checkBackupTriggers(database: SQLiteDatabase) {
+        database.rawQuery("SELECT name, sql FROM sqlite_master WHERE type = 'trigger'", null).use { cursor ->
+            while (cursor.moveToNext()) {
+                check(isAppTrigger(cursor.getString(0), cursor.getString(1))) { "Backup database contains unexpected triggers" }
+            }
+        }
+    }
 
     private fun readRoomIdentityHash(file: File): String? =
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->

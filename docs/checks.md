@@ -29,6 +29,8 @@ Android lint uses `androidApp/lint-baseline.xml`. Translation and resource check
 
 Live YouTube tests are opt-in and never run in CI. See [InnerTube live tests](innertube.md#live-tests).
 
+Backup restore on Android, desktop and iOS rejects persistent triggers before conversion or migration. The staged database then migrates without app repair callbacks and must match a fresh Room schema before restore-specific writes. Check current and older backups, and reject backups with altered columns, indices or views without changing the live library or settings. `BackupDatabaseValidationTest` covers schema validation and migration.
+
 ## Manual checks
 
 The [PR disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) checks the PR body when it opens or changes. It posts one reminder for a missing or unfilled `AI usage:` declaration and updates that comment after the author supplies one. This is a comment-only check; review must verify the model names before approval or merge. See [PR disclosure](development.md#pr-disclosure) for the required declaration.

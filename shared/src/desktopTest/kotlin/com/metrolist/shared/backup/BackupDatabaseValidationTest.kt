@@ -1,7 +1,15 @@
 package com.metrolist.shared.backup
 
+import androidx.room3.Room
+import androidx.sqlite.execSQL
+import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.JdbcSQLiteDriver
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.createHistoricalLibrary
+import com.metrolist.shared.db.getDatabaseBuilder
+import com.metrolist.shared.db.installHistoryExclusionInvalidation
 import com.metrolist.shared.db.recoverSongPlayTimes
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import kotlin.test.Test
@@ -10,6 +18,74 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class BackupDatabaseValidationTest {
+    @Test
+    fun acceptsCurrentRoomBackupAndMigratesAnOlderSchemaBeforeValidation() =
+        runBlocking<Unit> {
+            val directory = Files.createTempDirectory("backup-room-schema").toFile()
+            val driver = JdbcSQLiteDriver()
+            try {
+                for (version in listOf(DATABASE_VERSION, DATABASE_VERSION - 1)) {
+                    val backup = directory.resolve("backup-$version.db")
+                    if (version == DATABASE_VERSION) {
+                        val database = getDatabaseBuilder(backup).build()
+                        try {
+                            database.dao().eventCount().first()
+                            database.installHistoryExclusionInvalidation()
+                        } finally {
+                            database.close()
+                        }
+                    } else {
+                        createHistoricalLibrary(backup.path, version, driver)
+                    }
+                    val reference = directory.resolve("reference-$version.db")
+                    validateAndMigrateBackupDatabase(backup.path, reference.path, driver) { path ->
+                        Room.databaseBuilder<MusicDatabase>(name = path)
+                    }
+                    driver.open(backup.path).use { connection ->
+                        connection.prepare("PRAGMA user_version").use {
+                            assertTrue(it.step())
+                            assertEquals(DATABASE_VERSION.toLong(), it.getLong(0))
+                        }
+                    }
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun rejectsAlteredColumnsViewsAndTriggersDespiteAMatchingRoomIdentityHash() =
+        runBlocking<Unit> {
+            val directory = Files.createTempDirectory("backup-invalid-schema").toFile()
+            val driver = JdbcSQLiteDriver()
+            try {
+                val source = directory.resolve("source.db")
+                val database = getDatabaseBuilder(source).build()
+                try {
+                    database.dao().eventCount().first()
+                } finally {
+                    database.close()
+                }
+                listOf(
+                    "ALTER TABLE history_import_policy ADD COLUMN unexpected TEXT",
+                    "ALTER TABLE history_import_policy DROP COLUMN enabled",
+                    "CREATE VIEW android_metadata AS SELECT id FROM history_import_policy",
+                    "CREATE TRIGGER unexpected AFTER INSERT ON history_import_policy BEGIN SELECT 1; END",
+                    "CREATE TRIGGER history_exclusion_song_UPDATE AFTER UPDATE ON song BEGIN DELETE FROM song; END",
+                ).forEachIndexed { index, sql ->
+                    val backup = source.copyTo(directory.resolve("backup-$index.db"))
+                    driver.open(backup.path).use { it.execSQL(sql) }
+                    assertFailsWith<IllegalStateException> {
+                        validateAndMigrateBackupDatabase(backup.path, directory.resolve("reference-$index.db").path, driver) { path ->
+                            Room.databaseBuilder<MusicDatabase>(name = path)
+                        }
+                    }
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
     @Test
     fun checkpointKeepsWalRowsWhenOnlyTheDatabaseIsMoved() =
         runBlocking<Unit> {
