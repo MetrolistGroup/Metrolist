@@ -373,6 +373,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     var pendingImportFile by remember { mutableStateOf<File?>(null) }
     var pendingImportData by remember { mutableStateOf<ImportedPlaylistData?>(null) }
     var csvMappingJob by remember { mutableStateOf<Job?>(null) }
+    var filePreparationId by remember { mutableIntStateOf(0) }
     var showDestinationPicker by remember { mutableStateOf(false) }
     var destinationType by remember { mutableStateOf(DesktopDestinationType.LOCAL) }
     var selectedDestinationPlaylist by remember { mutableStateOf<PlaylistEntity?>(null) }
@@ -475,6 +476,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     }
 
     suspend fun importPlaylistFile(file: File) {
+        val preparationId = ++filePreparationId
         val result =
             withContext(Dispatchers.Default) {
                 runCatching {
@@ -489,6 +491,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                     }
                 }
             }
+        if (preparationId != filePreparationId) return
         result
             .onSuccess { data ->
                 if (data.csv == null && data.tracks.isEmpty()) {
