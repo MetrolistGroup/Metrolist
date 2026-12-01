@@ -86,6 +86,7 @@ enum class ThemePaletteStyle {
     MONOCHROME,
     NEUTRAL,
     CONTENT,
+    DYNAMIC,
 }
 
 enum class LibraryViewType {

@@ -476,6 +476,7 @@ fun MetrolistApp(
                 selectedThemeColor = Settings.shared.selectedThemeColor,
                 artworkSeedColor = artworkSeedColor,
             ),
+        themeColorFromArtwork = artworkSeedColor != null,
         pureBlack = pureBlack,
     ) {
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface

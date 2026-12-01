@@ -820,6 +820,7 @@ fun MobileApp(
             ),
         darkTheme = darkTheme,
         pureBlack = pureBlack,
+        seedFromArtwork = artworkSeedColor != null,
     ) {
         NavigationContentProvider(
             LocalNavigationContainerState provides containers,
