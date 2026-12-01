@@ -6,6 +6,8 @@ The desktop content surface has no tonal elevation. An elevated parent tints nes
 
 Desktop account buttons keep their avatar visible while the popup transforms. Popup bounds use window coordinates measured outside the animated layer. Dismissal waits for the return animation before navigation. Player overflow rows use the same Material menu item shapes as other desktop menus, with rounded ends and small inner corners.
 
+Video statistics, Storage usage and History clock refreshes suspend while their window is hidden or minimized. Visible windows keep their existing refresh intervals, and History refreshes immediately when its window returns.
+
 ## Backup file dialogs
 
 Linux backup, restore and playlist-file imports keep FileKit when the XDG file-chooser portal is available, so Flatpak can grant access to files outside its sandbox. When the portal is unavailable, Swing and AWT fallback dialogs run on the Swing event dispatch thread. Onboarding restore uses the same picker. Other platforms keep FileKit. File reads and backup work run off the UI thread.
@@ -277,6 +279,8 @@ Linux uses the credential backend selected by libsecret. Inside Flatpak, the Sec
 Linux records pending mutations in owner-only `secrets.properties` before acknowledging them. The journal keeps values and deletion markers through restart. Keyring I/O stays outside the settings lock. Remove the journal only after writing and reading back matching values. Truncated writes and unreadable duplicates must leave it intact. Store the keyring payload as one prefixed Base64 line, because some Secret Service providers keep only the first line of a secret. Unprefixed multi-line items from older builds are still read.
 
 When Linux recovery and synchronization finish, the recovery worker waits for the next journaled credential change. Failed attempts retain exponential retry delays up to 30 seconds. macOS stops its recovery worker after Keychain recovery succeeds.
+
+Automatic backups wait for credential recovery state changes instead of polling while recovery is pending.
 
 Select the newest readable matching keyring item. Unlock a locked match if it could outrank that item. A clear marker prevents an old duplicate from restoring cleared data. Do not overwrite unread entries or log credential values.
 
