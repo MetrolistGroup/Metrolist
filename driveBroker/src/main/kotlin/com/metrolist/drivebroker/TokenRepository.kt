@@ -7,6 +7,7 @@ import java.sql.Connection
 import java.sql.Timestamp
 import java.time.Instant
 import java.util.Base64
+import java.util.UUID
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -38,6 +39,15 @@ sealed interface SessionCreationResult {
 
     data object StaleCredentials : SessionCreationResult
 }
+
+private data class BrokerSession(
+    val subject: String,
+    val clientId: String,
+    val grantHash: ByteArray?,
+    val remotelyRevoked: Boolean,
+)
+
+private class RevocationOperationInProgressException : Exception("Google account revocation is in progress")
 
 class TokenRepository(
     private val dataSource: DataSource,
@@ -169,6 +179,10 @@ class TokenRepository(
                 .prepareStatement(
                     """UPDATE google_drive_sessions SET last_used_at = CURRENT_TIMESTAMP
                        WHERE token_hash = ? AND google_revoked_at IS NULL
+                         AND NOT EXISTS (
+                           SELECT 1 FROM google_drive_revocations r
+                           WHERE r.google_subject = google_drive_sessions.google_subject AND r.finished_at IS NULL
+                         )
                          AND ((last_used_at IS NULL AND created_at >= statement_timestamp() - INTERVAL '90 days')
                            OR last_used_at >= statement_timestamp() - INTERVAL '365 days')""",
                 ).use { statement ->
@@ -177,26 +191,30 @@ class TokenRepository(
                 }
             connection
                 .prepareStatement(
-                    """SELECT a.google_subject, a.oauth_client_id, a.refresh_token_iv, a.refresh_token_ciphertext
+                    """SELECT a.google_subject, a.oauth_client_id, a.refresh_token_iv, a.refresh_token_ciphertext,
+                              s.refresh_token_hash
                    FROM google_drive_sessions s JOIN google_drive_accounts a USING (google_subject, oauth_client_id)
-                   WHERE s.token_hash = ? AND s.google_revoked_at IS NULL""",
+                   WHERE s.token_hash = ? AND s.google_revoked_at IS NULL
+                     AND NOT EXISTS (
+                       SELECT 1 FROM google_drive_revocations r
+                       WHERE r.google_subject = s.google_subject AND r.finished_at IS NULL
+                     )""",
                 ).use { statement ->
                     statement.setBytes(1, hash(tokenBytes))
                     statement.executeQuery().use { result ->
                         if (!result.next()) return null
                         val subject = result.getString("google_subject")
                         val clientId = result.getString("oauth_client_id")
-                        return DriveAccount(
-                            subject,
-                            clientId,
-                            null,
+                        val refreshToken =
                             decrypt(
                                 result.getBytes("refresh_token_ciphertext"),
                                 result.getBytes("refresh_token_iv"),
                                 subject,
                                 clientId,
-                            ),
-                        )
+                            )
+                        val sessionGrantHash = result.getBytes("refresh_token_hash") ?: return null
+                        if (!sessionGrantHash.contentEquals(grantHash(refreshToken))) return null
+                        return DriveAccount(subject, clientId, null, refreshToken)
                     }
                 }
         }
@@ -208,42 +226,46 @@ class TokenRepository(
         revoke: suspend (DriveAccount?) -> Unit,
     ): Boolean {
         val tokenHash = decodeToken(sessionToken)?.let(::hash) ?: return false
-        val initialSession =
-            dataSource.connection.use { connection -> findSession(connection, tokenHash, includeExpired = true) } ?: return false
-        deleteExpiredSessions(initialSession.first, initialSession.second)
 
         data class RevocationPlan(
             val subject: String,
             val clientId: String,
             val account: DriveAccount?,
+            val operationId: UUID?,
         )
         val plan =
             dataSource.connection.use { connection ->
                 connection.autoCommit = false
                 try {
                     val session =
-                        findSession(connection, tokenHash) ?: run {
+                        findSession(connection, tokenHash, includeExpired = true) ?: run {
                             connection.rollback()
                             return false
                         }
-                    val subject = session.first
-                    val clientId = session.second
+                    val subject = session.subject
+                    val clientId = session.clientId
                     lockSubject(connection, subject)
-                    if (findSession(connection, tokenHash) == null) {
+                    val currentSession = findSession(connection, tokenHash, includeExpired = true)
+                    if (currentSession == null) {
                         connection.rollback()
                         return false
                     }
+                    deleteExpiredSessions(connection, subject, clientId, exceptTokenHash = tokenHash)
                     lockAccount(connection, subject, clientId)
-                    val alreadyRevoked = isSessionRemoteRevoked(connection, tokenHash)
                     val refreshToken = readRefreshToken(connection, subject, clientId)
                     // Google revocation invalidates every client in the project, not just this account's OAuth client.
+                    val pendingRevocation = hasPendingRevocation(connection, subject)
                     val accountToRevoke =
-                        if (alreadyRevoked || refreshToken == null || hasSession(connection, subject, excludedTokenHash = tokenHash)) {
+                        if (refreshToken == null ||
+                            currentSession.grantHash?.contentEquals(grantHash(refreshToken)) != true ||
+                            (currentSession.remotelyRevoked && !pendingRevocation) ||
+                            (!pendingRevocation && hasSession(connection, subject, excludedTokenHash = tokenHash))
+                        ) {
                             null
                         } else {
                             DriveAccount(subject, clientId, null, refreshToken)
                         }
-                    if (accountToRevoke != null) beginRevocation(connection, subject)
+                    val operationId = accountToRevoke?.let { beginRevocation(connection, subject) }
                     if (accountToRevoke == null) {
                         connection.prepareStatement("DELETE FROM google_drive_sessions WHERE token_hash = ?").use { statement ->
                             statement.setBytes(1, tokenHash)
@@ -252,7 +274,7 @@ class TokenRepository(
                         if (!hasSession(connection, subject, clientId)) deleteAccount(connection, subject, clientId)
                     }
                     connection.commit()
-                    RevocationPlan(subject, clientId, accountToRevoke)
+                    RevocationPlan(subject, clientId, accountToRevoke, operationId)
                 } catch (error: Exception) {
                     connection.rollback()
                     throw error
@@ -264,7 +286,9 @@ class TokenRepository(
             revoke(plan.account)
         } catch (error: Exception) {
             if (error !is GoogleRevocationAmbiguousException && error !is CancellationException) {
-                runCatching { clearPendingRevocation(plan.subject) }.exceptionOrNull()?.let(error::addSuppressed)
+                runCatching { clearPendingRevocation(plan.subject, checkNotNull(plan.operationId)) }
+                    .exceptionOrNull()
+                    ?.let(error::addSuppressed)
             }
             throw error
         }
@@ -274,22 +298,11 @@ class TokenRepository(
             try {
                 lockSubject(connection, plan.subject)
                 markRemoteRevocation(connection, plan.subject)
-                finishRevocation(connection, plan.subject)
-                connection.commit()
-            } catch (error: Exception) {
-                connection.rollback()
-                throw error
-            }
-        }
-        dataSource.connection.use { connection ->
-            connection.autoCommit = false
-            try {
-                lockSubject(connection, plan.subject)
-                connection.prepareStatement("DELETE FROM google_drive_sessions WHERE token_hash = ?").use { statement ->
-                    statement.setBytes(1, tokenHash)
+                connection.prepareStatement("DELETE FROM google_drive_accounts WHERE google_subject = ?").use { statement ->
+                    statement.setString(1, plan.subject)
                     statement.executeUpdate()
                 }
-                if (!hasSession(connection, plan.subject, plan.clientId)) deleteAccount(connection, plan.subject, plan.clientId)
+                finishRevocation(connection, plan.subject, checkNotNull(plan.operationId))
                 connection.commit()
                 return true
             } catch (error: Exception) {
@@ -300,28 +313,43 @@ class TokenRepository(
     }
 
     fun invalidateAccount(account: DriveAccount) {
+        val rejectedGrantHash = grantHash(account.refreshToken)
+        var revocationPending = false
         dataSource.connection.use { connection ->
             connection.autoCommit = false
             try {
                 lockSubject(connection, account.subject)
-                // A reconnect can replace the grant while this request waits on Google. Retire only
-                // the sessions issued from the rejected grant so newer connections keep working.
-                if (readRefreshToken(connection, account.subject, account.clientId) != account.refreshToken) {
-                    retireSessionsFromRejectedGrant(connection, account.subject, account.clientId, grantHash(account.refreshToken))
+                revocationPending = hasPendingRevocation(connection, account.subject)
+                retireSessionsFromRejectedGrant(connection, account.subject, account.clientId, rejectedGrantHash)
+                if (!revocationPending) finishRejectedGrant(connection, account.subject)
+                connection.commit()
+            } catch (error: Exception) {
+                connection.rollback()
+                throw error
+            }
+        }
+        if (revocationPending) return
+
+        dataSource.connection.use { connection ->
+            connection.autoCommit = false
+            try {
+                lockSubject(connection, account.subject)
+                if (hasPendingRevocation(connection, account.subject)) {
                     connection.commit()
                     return
                 }
-                cleanupStaleRevocations(connection)
-                markRemoteRevocation(connection, account.subject, account.clientId)
                 connection
-                    .prepareStatement("DELETE FROM google_drive_sessions WHERE google_subject = ? AND oauth_client_id = ?")
-                    .use { statement ->
+                    .prepareStatement(
+                        "DELETE FROM google_drive_sessions WHERE google_subject = ? AND oauth_client_id = ? AND refresh_token_hash = ?",
+                    ).use { statement ->
                         statement.setString(1, account.subject)
                         statement.setString(2, account.clientId)
+                        statement.setBytes(3, rejectedGrantHash)
                         statement.executeUpdate()
                     }
-                deleteAccount(connection, account.subject, account.clientId)
-                finishRevocation(connection, account.subject)
+                if (readRefreshToken(connection, account.subject, account.clientId) == account.refreshToken) {
+                    deleteAccount(connection, account.subject, account.clientId)
+                }
                 connection.commit()
             } catch (error: Exception) {
                 connection.rollback()
@@ -345,26 +373,33 @@ class TokenRepository(
                 statement.setBytes(3, rejectedGrantHash)
                 statement.executeUpdate()
             }
+    }
+
+    private fun finishRejectedGrant(
+        connection: Connection,
+        subject: String,
+    ) {
         connection
-            .prepareStatement("DELETE FROM google_drive_sessions WHERE $staleGrant AND google_revoked_at IS NOT NULL")
-            .use { statement ->
+            .prepareStatement(
+                """INSERT INTO google_drive_revocations (google_subject, started_at, finished_at)
+                   VALUES (?, clock_timestamp(), clock_timestamp())
+                   ON CONFLICT (google_subject) DO UPDATE
+                   SET started_at = clock_timestamp(), finished_at = clock_timestamp(), operation_id = NULL, lease_expires_at = NULL
+                   WHERE google_drive_revocations.finished_at IS NOT NULL""",
+            ).use { statement ->
                 statement.setString(1, subject)
-                statement.setString(2, clientId)
-                statement.setBytes(3, rejectedGrantHash)
                 statement.executeUpdate()
             }
-        cleanupStaleRevocations(connection)
-        finishRevocation(connection, subject)
     }
 
     private fun findSession(
         connection: Connection,
         tokenHash: ByteArray,
         includeExpired: Boolean = false,
-    ): Pair<String, String>? =
+    ): BrokerSession? =
         connection
             .prepareStatement(
-                "SELECT google_subject, oauth_client_id FROM google_drive_sessions WHERE token_hash = ?" +
+                "SELECT google_subject, oauth_client_id, refresh_token_hash, google_revoked_at FROM google_drive_sessions WHERE token_hash = ?" +
                     if (includeExpired) {
                         ""
                     } else {
@@ -374,7 +409,16 @@ class TokenRepository(
             ).use { statement ->
                 statement.setBytes(1, tokenHash)
                 statement.executeQuery().use { result ->
-                    if (!result.next()) null else result.getString("google_subject") to result.getString("oauth_client_id")
+                    if (!result.next()) {
+                        null
+                    } else {
+                        BrokerSession(
+                            result.getString("google_subject"),
+                            result.getString("oauth_client_id"),
+                            result.getBytes("refresh_token_hash"),
+                            result.getTimestamp("google_revoked_at") != null,
+                        )
+                    }
                 }
             }
 
@@ -406,11 +450,34 @@ class TokenRepository(
     private fun cleanupStaleRevocations(connection: Connection) {
         connection
             .prepareStatement(
-                """DELETE FROM google_drive_revocations
-                   WHERE (finished_at IS NULL AND started_at < CURRENT_TIMESTAMP - INTERVAL '10 minutes')
-                      OR (finished_at IS NOT NULL AND finished_at < CURRENT_TIMESTAMP - INTERVAL '10 minutes')""",
+                """UPDATE google_drive_sessions SET google_revoked_at = COALESCE(google_revoked_at, clock_timestamp())
+                   WHERE google_subject IN (
+                     SELECT google_subject FROM google_drive_revocations
+                     WHERE finished_at IS NULL AND started_at < clock_timestamp() - INTERVAL '10 minutes'
+                   )""",
+            ).use { statement -> statement.executeUpdate() }
+        connection
+            .prepareStatement(
+                """UPDATE google_drive_revocations
+                   SET finished_at = clock_timestamp(), operation_id = NULL, lease_expires_at = NULL
+                   WHERE finished_at IS NULL AND started_at < clock_timestamp() - INTERVAL '10 minutes'""",
+            ).use { statement -> statement.executeUpdate() }
+        connection
+            .prepareStatement(
+                "DELETE FROM google_drive_revocations WHERE finished_at < clock_timestamp() - INTERVAL '10 minutes'",
             ).use { statement -> statement.executeUpdate() }
     }
+
+    private fun hasPendingRevocation(
+        connection: Connection,
+        subject: String,
+    ): Boolean =
+        connection
+            .prepareStatement("SELECT 1 FROM google_drive_revocations WHERE google_subject = ? AND finished_at IS NULL")
+            .use { statement ->
+                statement.setString(1, subject)
+                statement.executeQuery().use { it.next() }
+            }
 
     private fun rejectPendingRevocation(
         connection: Connection,
@@ -444,44 +511,79 @@ class TokenRepository(
     private fun beginRevocation(
         connection: Connection,
         subject: String,
-    ) {
+    ): UUID {
         cleanupStaleRevocations(connection)
-        rejectPendingRevocation(connection, subject)
+        val operationId = UUID.randomUUID()
+        val marker =
+            connection
+                .prepareStatement(
+                    """SELECT finished_at, lease_expires_at > clock_timestamp() AS lease_active
+                       FROM google_drive_revocations WHERE google_subject = ? FOR UPDATE""",
+                ).use { statement ->
+                    statement.setString(1, subject)
+                    statement.executeQuery().use { result ->
+                        if (!result.next()) null else result.getTimestamp("finished_at") to result.getBoolean("lease_active")
+                    }
+                }
+        if (marker == null) {
+            connection
+                .prepareStatement(
+                    """INSERT INTO google_drive_revocations
+                       (google_subject, started_at, finished_at, operation_id, lease_expires_at)
+                       VALUES (?, clock_timestamp(), NULL, ?, clock_timestamp() + INTERVAL '30 seconds')""",
+                ).use { statement ->
+                    statement.setString(1, subject)
+                    statement.setObject(2, operationId)
+                    statement.executeUpdate()
+                }
+            return operationId
+        }
+        if (marker.first == null && marker.second) throw RevocationOperationInProgressException()
         connection
             .prepareStatement(
-                """INSERT INTO google_drive_revocations (google_subject, started_at, finished_at) VALUES (?, clock_timestamp(), NULL)
-                   ON CONFLICT (google_subject) DO UPDATE SET started_at = clock_timestamp(), finished_at = NULL
-                   WHERE google_drive_revocations.finished_at IS NOT NULL""",
+                """UPDATE google_drive_revocations
+                   SET started_at = clock_timestamp(), finished_at = NULL, operation_id = ?,
+                       lease_expires_at = clock_timestamp() + INTERVAL '30 seconds'
+                   WHERE google_subject = ?""",
             ).use { statement ->
-                statement.setString(1, subject)
-                statement.executeUpdate()
+                statement.setObject(1, operationId)
+                statement.setString(2, subject)
+                check(statement.executeUpdate() == 1) { "Google account revocation marker disappeared" }
             }
+        return operationId
     }
 
     private fun finishRevocation(
         connection: Connection,
         subject: String,
+        operationId: UUID,
     ) {
         connection
             .prepareStatement(
-                """INSERT INTO google_drive_revocations (google_subject, started_at, finished_at)
-                   VALUES (?, clock_timestamp(), clock_timestamp())
-                   ON CONFLICT (google_subject) DO UPDATE SET finished_at = clock_timestamp()""",
+                """UPDATE google_drive_revocations SET finished_at = clock_timestamp(), lease_expires_at = NULL
+                   WHERE google_subject = ? AND operation_id = ? AND finished_at IS NULL""",
             ).use { statement ->
                 statement.setString(1, subject)
-                statement.executeUpdate()
+                statement.setObject(2, operationId)
+                check(statement.executeUpdate() == 1) { "Google account revocation operation is no longer owned" }
             }
     }
 
-    private fun clearPendingRevocation(subject: String) {
+    private fun clearPendingRevocation(
+        subject: String,
+        operationId: UUID,
+    ) {
         dataSource.connection.use { connection ->
             connection.autoCommit = false
             try {
                 lockSubject(connection, subject)
                 connection
-                    .prepareStatement("DELETE FROM google_drive_revocations WHERE google_subject = ? AND finished_at IS NULL")
+                    .prepareStatement(
+                        "DELETE FROM google_drive_revocations WHERE google_subject = ? AND operation_id = ? AND finished_at IS NULL",
+                    )
                     .use { statement ->
                         statement.setString(1, subject)
+                        statement.setObject(2, operationId)
                         statement.executeUpdate()
                     }
                 connection.commit()
@@ -510,17 +612,6 @@ class TokenRepository(
                 statement.executeUpdate()
             }
     }
-
-    private fun isSessionRemoteRevoked(
-        connection: Connection,
-        tokenHash: ByteArray,
-    ): Boolean =
-        connection
-            .prepareStatement("SELECT 1 FROM google_drive_sessions WHERE token_hash = ? AND google_revoked_at IS NOT NULL")
-            .use { statement ->
-                statement.setBytes(1, tokenHash)
-                statement.executeQuery().use { it.next() }
-            }
 
     private fun hasSession(
         connection: Connection,
@@ -561,28 +652,22 @@ class TokenRepository(
     }
 
     private fun deleteExpiredSessions(
-        subject: String,
-        clientId: String,
-    ) {
-        dataSource.connection.use { connection ->
-            deleteExpiredSessions(connection, subject, clientId)
-        }
-    }
-
-    private fun deleteExpiredSessions(
         connection: Connection,
         subject: String,
         clientId: String,
+        exceptTokenHash: ByteArray? = null,
     ) {
         connection
             .prepareStatement(
                 """DELETE FROM google_drive_sessions
                    WHERE google_subject = ? AND oauth_client_id = ?
+                     ${if (exceptTokenHash != null) "AND token_hash <> ?" else ""}
                      AND ((last_used_at IS NULL AND created_at < statement_timestamp() - INTERVAL '90 days')
                        OR last_used_at < statement_timestamp() - INTERVAL '365 days')""",
             ).use { statement ->
                 statement.setString(1, subject)
                 statement.setString(2, clientId)
+                exceptTokenHash?.let { statement.setBytes(3, it) }
                 statement.executeUpdate()
             }
     }

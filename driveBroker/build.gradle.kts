@@ -28,6 +28,8 @@ dependencies {
     implementation(libs.hikari)
     implementation(libs.postgresql)
     implementation(libs.flyway.core)
+    implementation(libs.google.api.client)
+    implementation(libs.google.api.client.gson)
     runtimeOnly(libs.flyway.database.postgresql)
     runtimeOnly(libs.slf4j.simple)
 

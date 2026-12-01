@@ -31,6 +31,7 @@ composeReorderable = "3.1.0"
 swipe = "1.3.0"
 filekit = "0.17.1"
 dbusJava = "5.2.2"
+googleApiClient = "2.9.2"
 
 shimmer = "1.5.0"
 desugaring = "2.1.5"
@@ -84,6 +85,8 @@ compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.re
 foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 filekit-dialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "filekit" }
 dbus-java-core = { module = "com.github.hypfvieh:dbus-java-core", version.ref = "dbusJava" }
+google-api-client = { module = "com.google.api-client:google-api-client", version.ref = "googleApiClient" }
+google-api-client-gson = { module = "com.google.api-client:google-api-client-gson", version.ref = "googleApiClient" }
 jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
 darkmodedetector = { module = "dev.nucleusframework:nucleus.darkmode-detector", version.ref = "nucleusframework" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }

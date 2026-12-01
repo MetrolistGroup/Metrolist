@@ -22,73 +22,75 @@ class GoogleOAuthTest {
     fun `exchanges a mobile server authorization code and validates its audience`() =
         runBlocking {
             val configuration = testConfiguration()
-            val client =
+            val fixture =
                 oauthClient(
+                    configuration,
                     """{"access_token":"short-lived","refresh_token":"long-lived","id_token":"identity","scope":"https://www.googleapis.com/auth/drive.file"}""",
-                    """{"sub":"google-subject","email":"user@example.com","email_verified":"true","aud":"web-client-id","iss":"https://accounts.google.com","exp":"${System.currentTimeMillis() / 1000 + 3600}"}""",
+                    GoogleIdentityVerification.Verified("google-subject", "user@example.com"),
                 ) { request ->
                     if (request.url.encodedPath == "/token") {
                         assertEquals("", (request.body as FormDataContent).formData["redirect_uri"])
                     }
                 }
 
-            val account = GoogleOAuth(client, configuration).exchange(ClientPlatform.ANDROID, "one-time-code", null, null)
+            val account = fixture.googleOAuth.exchange(ClientPlatform.ANDROID, "one-time-code", null, null)
 
             assertEquals(
                 GoogleExchangeResult.Success(DriveAccount("google-subject", "web-client-id", "user@example.com", "long-lived")),
                 account,
             )
-            client.close()
+            fixture.client.close()
         }
 
     @Test
     fun `rejects an exchange that did not grant Drive file access`() =
         runBlocking {
-            val client =
+            val fixture =
                 oauthClient(
+                    testConfiguration(),
                     """{"refresh_token":"long-lived","id_token":"identity"}""",
-                    """{"sub":"google-subject","aud":"web-client-id","iss":"accounts.google.com","exp":${System.currentTimeMillis() / 1000 + 3600}}""",
                 )
 
             assertEquals(
                 GoogleExchangeResult.Rejected,
-                GoogleOAuth(client, testConfiguration()).exchange(ClientPlatform.ANDROID, "one-time-code", null, null),
+                fixture.googleOAuth.exchange(ClientPlatform.ANDROID, "one-time-code", null, null),
             )
-            client.close()
+            fixture.client.close()
         }
 
     @Test
-    fun `rejects an identity token minted for another client`() =
+    fun `rejects an identity token rejected by the verifier`() =
         runBlocking {
             val configuration = testConfiguration()
-            val client =
+            val fixture =
                 oauthClient(
+                    configuration,
                     """{"refresh_token":"long-lived","id_token":"identity","scope":"https://www.googleapis.com/auth/drive.file"}""",
-                    """{"sub":"google-subject","aud":"other-client-id","iss":"accounts.google.com","exp":${System.currentTimeMillis() / 1000 + 3600}}""",
+                    GoogleIdentityVerification.Rejected,
                 )
 
             assertEquals(
                 GoogleExchangeResult.Rejected,
-                GoogleOAuth(client, configuration).exchange(ClientPlatform.ANDROID, "one-time-code", null, null),
+                fixture.googleOAuth.exchange(ClientPlatform.ANDROID, "one-time-code", null, null),
             )
-            client.close()
+            fixture.client.close()
         }
 
     @Test
     fun `treats a throttled identity lookup as unavailable`() =
         runBlocking {
-            val client =
+            val fixture =
                 oauthClient(
+                    testConfiguration(),
                     """{"refresh_token":"long-lived","id_token":"identity","scope":"https://www.googleapis.com/auth/drive.file"}""",
-                    "{}",
-                    identityStatus = HttpStatusCode.TooManyRequests,
+                    GoogleIdentityVerification.Unavailable,
                 )
 
             assertEquals(
                 GoogleExchangeResult.Unavailable,
-                GoogleOAuth(client, testConfiguration()).exchange(ClientPlatform.ANDROID, "one-time-code", null, null),
+                fixture.googleOAuth.exchange(ClientPlatform.ANDROID, "one-time-code", null, null),
             )
-            client.close()
+            fixture.client.close()
         }
 
     @Test
@@ -150,25 +152,33 @@ class GoogleOAuthTest {
             client.close()
         }
 
+    private data class OAuthTestClient(
+        val client: HttpClient,
+        val googleOAuth: GoogleOAuth,
+    )
+
     private fun oauthClient(
+        configuration: BrokerConfiguration,
         tokenResponse: String,
-        identityResponse: String,
-        identityStatus: HttpStatusCode = HttpStatusCode.OK,
+        identityVerification: GoogleIdentityVerification = GoogleIdentityVerification.Verified("google-subject", null),
         onTokenRequest: (HttpRequestData) -> Unit = {},
-    ): HttpClient =
-        HttpClient(
-            MockEngine { request ->
-                if (request.url.encodedPath == "/token") onTokenRequest(request)
-                val response = if (request.url.encodedPath == "/token") tokenResponse else identityResponse
-                respond(
-                    response,
-                    if (request.url.encodedPath == "/token") HttpStatusCode.OK else identityStatus,
-                    headersOf(HttpHeaders.ContentType, "application/json"),
-                )
-            },
-        ) {
-            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
-        }
+    ): OAuthTestClient {
+        val client =
+            HttpClient(
+                MockEngine { request ->
+                    onTokenRequest(request)
+                    respond(
+                        tokenResponse,
+                        HttpStatusCode.OK,
+                        headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                },
+            ) {
+                install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+            }
+        val identityVerifier = GoogleIdentityVerifier { _, _ -> identityVerification }
+        return OAuthTestClient(client, GoogleOAuth(client, configuration, identityVerifier))
+    }
 
     private fun testConfiguration() =
         BrokerConfiguration(
