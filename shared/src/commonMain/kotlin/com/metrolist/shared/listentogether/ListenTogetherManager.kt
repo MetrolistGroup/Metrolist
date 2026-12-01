@@ -1829,7 +1829,6 @@ class ListenTogetherManager(
             _role.value = if (payload.isHost) ListenTogetherRoomRole.HOST else ListenTogetherRoomRole.GUEST
             authenticatedConnectionGeneration = connectionGeneration
             _roomAuthenticated.value = true
-            if (payload.isHost) resetHostObservation()
             revisionFilter.reset(payload.state.revision)
             _roomState.value = payload.state
             persistSession(payload.isHost)
@@ -1849,10 +1848,10 @@ class ListenTogetherManager(
     private suspend fun syncHostReconnectedPlayback(roomState: RoomState) {
         val resumed =
             hostPublicationMutex.withLock {
+                resetHostObservation()
                 val song = playback.currentSong.value
                 val trackId = song?.id
                 if (trackId == null || trackId != roomState.currentTrack?.id) {
-                    resetHostObservation()
                     return@withLock false
                 }
                 val playing = playback.playing.value
