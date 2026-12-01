@@ -347,6 +347,7 @@ class MediaSessionPlayer(
     private val onRemoteVolumeChange: (Float) -> Unit = {},
     private val onQueueChanged: (replacesQueue: Boolean) -> Unit = {},
     private val onQueueCleared: () -> Unit = {},
+    private val onExplicitPlay: () -> Unit = {},
     private val onExplicitPause: () -> Unit = {},
     private val artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
     private val mediaItemResolver: (MediaItem) -> SongItem? = { null },
@@ -591,6 +592,7 @@ class MediaSessionPlayer(
     override fun play() {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PLAY), expectedQueue = musicPlayer.queueSnapshot())) return
+        onExplicitPlay()
         setTerminalError(null)
         if (remotePlaybackState?.value?.isConnected == true) {
             onRemotePlaybackChange(true)
@@ -602,15 +604,15 @@ class MediaSessionPlayer(
     override fun pause() {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PAUSE))) return
-        onExplicitPause()
         if (remotePlaybackState?.value?.isConnected == true) onRemotePlaybackChange(false) else musicPlayer.pause()
+        onExplicitPause()
     }
 
     override fun stop() {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.CLEAR))) return
-        onExplicitPause()
         if (remotePlaybackState?.value?.isConnected == true) onRemoteStop() else musicPlayer.stop()
+        onExplicitPause()
     }
 
     override fun release() {

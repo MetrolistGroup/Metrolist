@@ -685,10 +685,20 @@ class MusicService :
                 onRemoteVolumeChange = ::setCastVolume,
                 onQueueChanged = ::synchronizeMediaSessionQueue,
                 onQueueCleared = ::clearPersistedPlaybackState,
+                onExplicitPlay = {
+                    Settings.shared.pendingContinuePlayback = false
+                    playingAtStop = null
+                },
                 onExplicitPause = {
-                    if (Settings.shared.pendingContinuePlayback) {
+                    if (!isDestroying && isRunning) {
+                        val hadPendingResume = Settings.shared.pendingContinuePlayback || playingAtStop == true
                         Settings.shared.pendingContinuePlayback = false
-                        savePlaybackState()
+                        if (playingAtStop != null) {
+                            playingAtStop = false
+                        }
+                        if (hadPendingResume) {
+                            savePlaybackState()
+                        }
                     }
                 },
                 extendPlaylistBeforeSkip = ::extendPlaylistBeforeSkip,

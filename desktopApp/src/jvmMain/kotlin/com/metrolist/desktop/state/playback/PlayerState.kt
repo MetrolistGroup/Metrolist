@@ -2241,40 +2241,43 @@ object PlayerState {
             syncSession.setPlaying(player.wantsPlayback)
             desiredPlayback.value = syncSession.desiredPlaying
             syncSession.setReady(player.currentPlaybackInstanceId != 0L)
-            val pendingResume = restoredResumeMode.also { restoredResumeMode = ResumeOnOpenMode.NOTHING }
-            if (pendingResume != ResumeOnOpenMode.NOTHING) {
+
+            fun applyRestoredResumeMode() {
                 when (Settings.shared.resumeOnOpenMode) {
                     ResumeOnOpenMode.CONTINUE -> {
-                        if (sessionReady.isCompleted) {
-                            if (queue.currentItem() != null && !player.wantsPlayback) {
-                                play()
-                            }
-                        } else {
-                            pendingAutoResumeJob?.cancel()
-                            pendingAutoResumeJob =
-                                scope.launch {
-                                    sessionReady.await()
-                                    pendingAutoResumeJob = null
-                                    if (
-                                        Settings.shared.resumeOnOpenMode == ResumeOnOpenMode.CONTINUE &&
-                                        queue.currentItem() != null &&
-                                        !player.wantsPlayback
-                                    ) {
-                                        play()
-                                    } else if (!player.wantsPlayback) {
-                                        persistPlaybackState(flushPodcast = false)
-                                    }
-                                }
+                        if (queue.currentItem() != null && !player.wantsPlayback) {
+                            play()
                         }
                     }
 
                     ResumeOnOpenMode.ASK -> {
-                        showContinuePlaybackPrompt = true
+                        if (queue.currentItem() != null && !player.wantsPlayback) {
+                            showContinuePlaybackPrompt = true
+                        }
                     }
 
                     ResumeOnOpenMode.NOTHING -> {
-                        persistPlaybackState(flushPodcast = false)
+                        if (!player.wantsPlayback) {
+                            persistPlaybackState(flushPodcast = false)
+                        }
                     }
+                }
+            }
+
+            val pendingResume = restoredResumeMode.also { restoredResumeMode = ResumeOnOpenMode.NOTHING }
+            if (pendingResume != ResumeOnOpenMode.NOTHING) {
+                if (Settings.shared.resumeOnOpenMode == ResumeOnOpenMode.NOTHING) {
+                    if (!player.wantsPlayback) persistPlaybackState(flushPodcast = false)
+                } else if (sessionReady.isCompleted) {
+                    applyRestoredResumeMode()
+                } else {
+                    pendingAutoResumeJob?.cancel()
+                    pendingAutoResumeJob =
+                        scope.launch {
+                            sessionReady.await()
+                            pendingAutoResumeJob = null
+                            applyRestoredResumeMode()
+                        }
                 }
             }
             deviceConnect.attach(deviceConnectPlayback)
@@ -2328,7 +2331,7 @@ object PlayerState {
             ?: (
                 player.wantsPlayback ||
                     restoredResumeMode != ResumeOnOpenMode.NOTHING ||
-                    (pendingAutoResumeJob?.isActive == true && Settings.shared.resumeOnOpenMode == ResumeOnOpenMode.CONTINUE) ||
+                    (pendingAutoResumeJob?.isActive == true && Settings.shared.resumeOnOpenMode != ResumeOnOpenMode.NOTHING) ||
                     showContinuePlaybackPrompt
             )
 
@@ -4446,7 +4449,7 @@ object PlayerState {
     fun pause() = setPlaybackPlaying(false)
 
     fun setPlaybackPlaying(playing: Boolean) {
-        if (playing) clearPendingResumePrompt()
+        clearPendingResumePrompt()
         if (!isListenTogetherGuest()) _explicitPlaybackGeneration.updateAndGet { it + 1 }
         if (deviceConnect.intercept(
                 DcPlaybackCommand(if (playing) DcPlaybackAction.PLAY else DcPlaybackAction.PAUSE),
@@ -4520,9 +4523,7 @@ object PlayerState {
     }
 
     private fun pauseInternal() {
-        restoredResumeMode = ResumeOnOpenMode.NOTHING
-        pendingAutoResumeJob?.cancel()
-        pendingAutoResumeJob = null
+        clearPendingResumePrompt()
         desiredPlayback.value = false
         if (castManager.state.value.isConnected) {
             castPlayback.setPlaying(false)

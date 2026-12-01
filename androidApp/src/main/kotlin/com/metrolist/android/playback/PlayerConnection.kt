@@ -1116,6 +1116,19 @@ class PlayerConnection(
         }
     }
 
+    fun play() {
+        Settings.shared.pendingContinuePlayback = false
+        if (deferUntilConnected { play() }) return
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PLAY), expectedQueue = _queueSnapshot.value)) return
+        val service = musicService ?: return
+        if (_castState.value.isConnected) {
+            if (!_castState.value.isPlaying) service.toggleCastPlayback()
+        } else if (!service.player.wantsPlayback && !service.player.retryPendingQueuePlayback()) {
+            service.player.resume()
+        }
+    }
+
     override fun togglePlayPause() {
         Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { togglePlayPause() }) return

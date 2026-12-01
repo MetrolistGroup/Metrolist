@@ -790,7 +790,7 @@ fun MetrolistApp(
                 continuePlaybackPromptHandled = true
                 if (resumeOnOpenMode == ResumeOnOpenMode.CONTINUE) {
                     playerConnection.clearPendingContinuePlayback(consumePersistedState = false)
-                    playerConnection.togglePlayPause()
+                    playerConnection.play()
                 } else {
                     showContinuePlaybackPrompt = true
                 }
@@ -2014,9 +2014,7 @@ fun MetrolistApp(
                                     onClick = {
                                         playerConnection.clearPendingContinuePlayback(consumePersistedState = false)
                                         showContinuePlaybackPrompt = false
-                                        if (!playerConnection.isPlaying.value) {
-                                            playerConnection.togglePlayPause()
-                                        }
+                                        playerConnection.play()
                                     },
                                     shapes = ButtonDefaults.shapes(),
                                 ) {
