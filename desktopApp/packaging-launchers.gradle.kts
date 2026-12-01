@@ -222,18 +222,21 @@ if [ -z "$XCURSOR_THEME" ]; then
 fi
 
 if [ -z "$XCURSOR_SIZE" ]; then
-    case "$XDG_CURRENT_DESKTOP:$KDE_FULL_SESSION" in
-        *KDE*|*:true)
-            CURSOR_SIZE="$(probe_cursor kreadconfig6 --file kcminputrc --group Mouse --key cursorSize ||
-                probe_cursor kreadconfig5 --file kcminputrc --group Mouse --key cursorSize)"
-            ;;
-        *)
-            CURSOR_SIZE="$(probe_cursor hyprctl getoption cursor:size | sed -n 's/.*int: *//p')"
-            if [ -z "$CURSOR_SIZE" ]; then
-                CURSOR_SIZE="$(probe_cursor gsettings get org.gnome.desktop.interface cursor-size)"
-            fi
-            ;;
-    esac
+    CURSOR_SIZE="$(probe_cursor xrdb -query | sed -n 's/^Xcursor\.size:[[:space:]]*//p')"
+    if [ -z "$CURSOR_SIZE" ]; then
+        case "$XDG_CURRENT_DESKTOP:$KDE_FULL_SESSION" in
+            *KDE*|*:true)
+                CURSOR_SIZE="$(probe_cursor kreadconfig6 --file kcminputrc --group Mouse --key cursorSize ||
+                    probe_cursor kreadconfig5 --file kcminputrc --group Mouse --key cursorSize)"
+                ;;
+            *)
+                CURSOR_SIZE="$(probe_cursor hyprctl getoption cursor:size | sed -n 's/.*int: *//p')"
+                if [ -z "$CURSOR_SIZE" ]; then
+                    CURSOR_SIZE="$(probe_cursor gsettings get org.gnome.desktop.interface cursor-size)"
+                fi
+                ;;
+        esac
+    fi
     if [ -n "$CURSOR_SIZE" ] && [ "$CURSOR_SIZE" -gt 0 ] 2>/dev/null; then
         export XCURSOR_SIZE="$CURSOR_SIZE"
     fi

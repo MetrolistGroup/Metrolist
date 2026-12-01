@@ -550,6 +550,15 @@ tasks.withType<JavaExec>().configureEach {
 
         fun detectCursorSize(): String? =
             System.getenv("XCURSOR_SIZE")?.takeIf(String::isNotBlank)
+                ?: probeCursor("xrdb", "-query")?.let { text ->
+                    Regex("""(?m)^Xcursor\.size:\s*(\d+)\s*$""")
+                        .find(text)
+                        ?.groupValues
+                        ?.get(1)
+                        ?.toIntOrNull()
+                        ?.takeIf { it > 0 }
+                        ?.toString()
+                }
                 ?: probeCursor("gsettings", "get", "org.gnome.desktop.interface", "cursor-size")
                     ?.toIntOrNull()
                     ?.takeIf { it > 0 }
