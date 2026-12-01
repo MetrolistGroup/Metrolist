@@ -61,6 +61,20 @@ object AppLocale {
 
     fun sync(context: Context) = applySelection(context, Settings.shared.appLanguage)
 
+    private fun systemLocales(context: Context): LocaleList {
+        val resourceLocales = Resources.getSystem().configuration.locales
+        val managedLocales =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context
+                    .getSystemService(LocaleManager::class.java)
+                    ?.systemLocales
+                    ?.takeUnless(LocaleList::isEmpty)
+            } else {
+                null
+            }
+        return managedLocales ?: resourceLocales
+    }
+
     @SuppressLint("AppBundleLocaleChanges")
     fun wrap(context: Context): Context {
         SystemLocale.current = systemLocale(context)
@@ -69,8 +83,26 @@ object AppLocale {
         Locale.setDefault(locale)
         // Inherit display and font settings from the launching window.
         val configuration = Configuration().apply { fontScale = 0f }
-        configuration.setLocales(LocaleList(locale))
+        configuration.setLocales(mergeLocales(locale, systemLocales(context)))
         return context.createConfigurationContext(configuration)
+    }
+
+    internal fun mergeLocales(
+        primary: Locale,
+        fallbacks: LocaleList,
+    ): LocaleList {
+        val primaryTag = primary.toLanguageTag()
+        val combined =
+            buildList {
+                add(primary)
+                for (index in 0 until fallbacks.size()) {
+                    val fallback = fallbacks[index]
+                    if (!fallback.toLanguageTag().equals(primaryTag, ignoreCase = true)) {
+                        add(fallback)
+                    }
+                }
+            }
+        return LocaleList(*combined.toTypedArray())
     }
 
     internal fun selectSystemLocale(
