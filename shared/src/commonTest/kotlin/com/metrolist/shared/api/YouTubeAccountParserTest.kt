@@ -1,6 +1,7 @@
 package com.metrolist.shared.api
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.model.SearchFilter
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -17,11 +18,129 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class YouTubeAccountParserTest {
     private val json = Json
+
+    private val songRow =
+        """{"musicResponsiveListItemRenderer":{
+          "playlistItemData":{"videoId":"fixture-song"},
+          "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Fixture song"}]}}}],
+          "navigationEndpoint":{"watchEndpoint":{"videoId":"fixture-song"}}
+        }}"""
+
+    @Test
+    fun searchResultsSurviveBrandDiscoveryButRejectAnAccountSwitch() =
+        runTest {
+            for (recordHistory in listOf(false, true)) {
+                for (switchAccount in listOf(false, true)) {
+                    for (operation in 0..2) {
+                        lateinit var tube: InnerTube
+                        var changed = false
+                        val client =
+                            HttpClient(
+                                MockEngine {
+                                    if (!changed) {
+                                        changed = true
+                                        tube.replaceSession(
+                                            "SAPISID=test",
+                                            "visitor",
+                                            if (switchAccount) "other" else "brand",
+                                            "0",
+                                            true,
+                                            "page",
+                                        )
+                                    }
+                                    respond(
+                                        """{"contents":{"sectionListRenderer":{"contents":[
+                              {"musicShelfRenderer":{"title":{"runs":[{"text":"Songs"}]},"contents":[$songRow]}}
+                            ]}}}""",
+                                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                    )
+                                },
+                            ) { install(ContentNegotiation) { json() } }
+                        tube = InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=test", "visitor", "brand", "0", true) }
+                        try {
+                            val repository = YouTubeRepository(tube)
+
+                            suspend fun results() =
+                                when (operation) {
+                                    0 -> {
+                                        repository.search("fixture", recordSearchHistory = recordHistory)
+                                    }
+
+                                    1 -> {
+                                        repository
+                                            .getSearchSummary(
+                                                "fixture",
+                                                recordSearchHistory = recordHistory,
+                                            ).summaries
+                                            .flatMap { it.items }
+                                    }
+
+                                    else -> {
+                                        repository.searchFiltered("fixture", SearchFilter.SONG, recordSearchHistory = recordHistory).items
+                                    }
+                                }
+                            if (switchAccount && recordHistory) {
+                                assertFailsWith<CancellationException> { results() }
+                            } else {
+                                assertEquals(listOf("fixture-song"), results().map { it.id })
+                            }
+                        } finally {
+                            tube.close()
+                            client.close()
+                        }
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun playlistSuggestionReloadSurvivesDiscoveryBeforeAndDuringTheRequest() =
+        runTest {
+            for (discoverDuringReload in listOf(false, true)) {
+                lateinit var tube: InnerTube
+                var reload = false
+                val shelf = """{"contents":[$songRow],"continuations":[{"reloadContinuationData":{"continuation":"reload"}}]}"""
+                val client =
+                    HttpClient(
+                        MockEngine {
+                            if (reload && discoverDuringReload && tube.sessionSnapshot().delegatedSessionId == null) {
+                                tube.replaceSession("SAPISID=test", "visitor", "brand", "0", true, "page")
+                            }
+                            respond(
+                                if (reload) {
+                                    """{"continuationContents":{"musicShelfContinuation":$shelf}}"""
+                                } else {
+                                    """{"contents":{"sectionListRenderer":{"contents":[{"musicShelfRenderer":$shelf}]}}}"""
+                                },
+                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                            )
+                        },
+                    ) { install(ContentNegotiation) { json() } }
+                tube = InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=test", "visitor", "brand", "0", true) }
+                try {
+                    val repository = YouTubeRepository(tube)
+                    val previous = assertNotNull(repository.getPlaylistSuggestions("PLfixture"))
+                    assertEquals(listOf("fixture-song"), previous.songs.map { it.id })
+                    assertTrue(previous.canReload)
+                    reload = true
+                    if (!discoverDuringReload) tube.replaceSession("SAPISID=test", "visitor", "brand", "0", true, "page")
+                    val next = assertNotNull(repository.getPlaylistSuggestions("PLfixture", previous))
+                    assertEquals(listOf("fixture-song"), next.songs.map { it.id })
+                    assertTrue(next.canReload)
+                    tube.replaceSession("SAPISID=test", "visitor", "other", "0", true, "other-page")
+                    assertFailsWith<CancellationException> { repository.getPlaylistSuggestions("PLfixture", next) }
+                } finally {
+                    tube.close()
+                    client.close()
+                }
+            }
+        }
 
     @Test
     fun musicResponsesReportAuthenticationWithoutMainAppWebContext() {

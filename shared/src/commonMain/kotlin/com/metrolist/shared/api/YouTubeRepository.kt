@@ -1015,56 +1015,62 @@ class YouTubeRepository(
         playlistId: String,
         previous: PlaylistSuggestions? = null,
     ): PlaylistSuggestions? {
-        val session = previous?.session ?: innerTube.sessionSnapshot()
-        val browseId = playlistId.toPlaylistBrowseId()
-        requireCurrentSession(session)
-        if (previous != null && previous.browseId != browseId) return null
+        val session = previous?.session?.let(::currentPageSession) ?: innerTube.sessionSnapshot()
+        return try {
+            val browseId = playlistId.toPlaylistBrowseId()
+            requireCurrentSession(session)
+            if (previous != null && previous.browseId != browseId) return null
 
-        suspend fun browse(token: String? = null) =
-            readAccountBrowse(session, browseId, continuation = token != null) {
-                innerTube.browse(YouTubeClient.WEB_REMIX, browseId = browseId, continuation = token, setLogin = true)
+            suspend fun browse(token: String? = null) =
+                readAccountBrowse(session, browseId, continuation = token != null) {
+                    innerTube.browse(YouTubeClient.WEB_REMIX, browseId = browseId, continuation = token, setLogin = true)
+                }
+
+            fun JsonObject.isSuggestionShelf(): Boolean =
+                playlistSuggestionReloadToken() != null ||
+                    this["title"].asObject().runText()?.contains("suggest", ignoreCase = true) == true
+
+            fun BrowseResponse.suggestionShelf(knownBranch: Boolean): JsonObject? {
+                val continuation = continuationContents ?: return null
+                val shelves =
+                    listOfNotNull(continuation.musicShelfContinuation) +
+                        continuation.sectionListContinuation.findAllObjects("musicShelfRenderer")
+                return shelves.firstOrNull { it.isSuggestionShelf() }
+                    ?: shelves.singleOrNull()?.takeIf { knownBranch && it["title"].asObject().runText().isNullOrBlank() }
             }
 
-        fun JsonObject.isSuggestionShelf(): Boolean =
-            playlistSuggestionReloadToken() != null || this["title"].asObject().runText()?.contains("suggest", ignoreCase = true) == true
-
-        fun BrowseResponse.suggestionShelf(knownBranch: Boolean): JsonObject? {
-            val continuation = continuationContents ?: return null
-            val shelves =
-                listOfNotNull(continuation.musicShelfContinuation) +
-                    continuation.sectionListContinuation.findAllObjects("musicShelfRenderer")
-            return shelves.firstOrNull { it.isSuggestionShelf() }
-                ?: shelves.singleOrNull()?.takeIf { knownBranch && it["title"].asObject().runText().isNullOrBlank() }
+            val shelf =
+                if (previous == null) {
+                    val initial = browse()
+                    val secondary =
+                        initial.contents
+                            ?.twoColumnBrowseResultsRenderer
+                            ?.get("secondaryContents")
+                            .asObject()
+                            ?.get("sectionListRenderer")
+                            .asObject()
+                    val branch =
+                        parseBrowseResponse(initial, classifyPlaylistSuggestions = true).continuationBranches.firstOrNull {
+                            it.sectionTitle?.contains("suggest", ignoreCase = true) == true
+                        }
+                    val sectionList = secondary ?: initial.sectionListRenderer()
+                    val token = branch?.token ?: sectionList?.get("continuations").findContinuationToken()
+                    val inlineShelf =
+                        sectionList
+                            .findAllObjects("musicShelfRenderer")
+                            .firstOrNull { it.isSuggestionShelf() && !(it["contents"] ?: it["items"]).asArray().isNullOrEmpty() }
+                    inlineShelf ?: token?.let { browse(it).suggestionShelf(knownBranch = branch != null) }
+                } else {
+                    browse(previous.reloadToken ?: return null).suggestionShelf(knownBranch = true)
+                } ?: return null
+            val songs = (shelf["contents"] ?: shelf["items"]).asArray().orEmpty().mapNotNull { parseItem(it.asObject()) as? SongItem }
+            val reloadToken = shelf.playlistSuggestionReloadToken()
+            requireCurrentSession(session)
+            PlaylistSuggestions(BlockedContent.filterSongs(songs), reloadToken, session, browseId)
+        } catch (error: CancellationException) {
+            if (!canRetrySessionRead(session)) throw error
+            getPlaylistSuggestions(playlistId, previous)
         }
-
-        val shelf =
-            if (previous == null) {
-                val initial = browse()
-                val secondary =
-                    initial.contents
-                        ?.twoColumnBrowseResultsRenderer
-                        ?.get("secondaryContents")
-                        .asObject()
-                        ?.get("sectionListRenderer")
-                        .asObject()
-                val branch =
-                    parseBrowseResponse(initial, classifyPlaylistSuggestions = true).continuationBranches.firstOrNull {
-                        it.sectionTitle?.contains("suggest", ignoreCase = true) == true
-                    }
-                val sectionList = secondary ?: initial.sectionListRenderer()
-                val token = branch?.token ?: sectionList?.get("continuations").findContinuationToken()
-                val inlineShelf =
-                    sectionList
-                        .findAllObjects("musicShelfRenderer")
-                        .firstOrNull { it.isSuggestionShelf() && !(it["contents"] ?: it["items"]).asArray().isNullOrEmpty() }
-                inlineShelf ?: token?.let { browse(it).suggestionShelf(knownBranch = branch != null) }
-            } else {
-                browse(previous.reloadToken ?: return null).suggestionShelf(knownBranch = true)
-            } ?: return null
-        val songs = (shelf["contents"] ?: shelf["items"]).asArray().orEmpty().mapNotNull { parseItem(it.asObject()) as? SongItem }
-        val reloadToken = shelf.playlistSuggestionReloadToken()
-        requireCurrentSession(session)
-        return PlaylistSuggestions(BlockedContent.filterSongs(songs), reloadToken, session, browseId)
     }
 
     suspend fun completePlaylistPage(
@@ -1705,12 +1711,26 @@ class YouTubeRepository(
 
     private val searchOperations = YouTubeSearchOperations(innerTube)
 
+    private suspend fun <T> readSearch(
+        authenticated: Boolean,
+        block: suspend () -> T,
+    ): T {
+        if (!authenticated) return block()
+        val session = innerTube.sessionSnapshot()
+        return try {
+            block().also { requireVisitorCompatibleSession(session) }
+        } catch (error: CancellationException) {
+            if (!canRetrySessionRead(session)) throw error
+            readSearch(authenticated, block)
+        }
+    }
+
     suspend fun search(
         query: String,
         recordSearchHistory: Boolean = false,
     ): List<YTItem> {
         if (!PlaybackNetworkStateStore.current.connected) return searchOffline(query)
-        return searchOperations.search(query, recordSearchHistory) ?: searchOffline(query)
+        return readSearch(recordSearchHistory) { searchOperations.search(query, recordSearchHistory) } ?: searchOffline(query)
     }
 
     private suspend fun searchOffline(query: String): List<YTItem> {
@@ -1730,10 +1750,7 @@ class YouTubeRepository(
         val wasConnected = PlaybackNetworkStateStore.current.connected
         val remote =
             if (wasConnected) {
-                searchOperations.getSearchSummary(
-                    query,
-                    recordSearchHistory,
-                )
+                readSearch(recordSearchHistory) { searchOperations.getSearchSummary(query, recordSearchHistory) }
             } else {
                 null
             }
@@ -1803,13 +1820,15 @@ class YouTubeRepository(
         val wasConnected = PlaybackNetworkStateStore.current.connected
         val remote =
             if (wasConnected) {
-                searchOperations.searchFiltered(
-                    query,
-                    filter,
-                    continuation,
-                    recordSearchHistory,
-                    throwOnFailure = !allowOfflineFallback,
-                )
+                readSearch(recordSearchHistory) {
+                    searchOperations.searchFiltered(
+                        query,
+                        filter,
+                        continuation,
+                        recordSearchHistory,
+                        throwOnFailure = !allowOfflineFallback,
+                    )
+                }
             } else {
                 null
             }
