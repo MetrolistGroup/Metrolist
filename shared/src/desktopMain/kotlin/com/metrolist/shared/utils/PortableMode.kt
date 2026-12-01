@@ -7,6 +7,7 @@ package com.metrolist.shared.utils
 
 import java.io.File
 import java.nio.file.Path
+import java.security.MessageDigest
 
 object PortableMode {
     /** `.metrolist` beside the launcher when `portable.txt` sits there at startup, otherwise null. */
@@ -21,6 +22,13 @@ object PortableMode {
                     .command()
                     .orElse(null),
         )
+    }
+
+    /** Stable per-copy id for credential storage kept outside the portable directory. */
+    val id: String? by lazy {
+        directory?.let { root ->
+            MessageDigest.getInstance("SHA-256").digest(root.path.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        }
     }
 
     /** Maps a saved absolute path inside an earlier location of the portable directory, such as another drive letter, onto the current one. */

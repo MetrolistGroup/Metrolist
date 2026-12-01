@@ -15,7 +15,10 @@ object XdgUtils {
 
     fun getXdgCacheHome(): File = portable("cache") ?: xdgHome("XDG_CACHE_HOME", ".cache")
 
-    fun getXdgStateHome(): File = portable("state") ?: xdgHome("XDG_STATE_HOME", ".local/state")
+    fun getXdgStateHome(): File = portable("state") ?: getSystemXdgStateHome()
+
+    /** The user's real state home, for data that must not live on portable media. */
+    fun getSystemXdgStateHome(): File = xdgHome("XDG_STATE_HOME", ".local/state")
 
     fun getXdgConfigHome(): File = portable("config") ?: xdgHome("XDG_CONFIG_HOME", ".config")
 

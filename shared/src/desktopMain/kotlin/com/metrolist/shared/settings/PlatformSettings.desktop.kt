@@ -27,7 +27,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.PosixFilePermission
-import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.Properties
@@ -125,7 +124,16 @@ internal actual fun defaultKmpSettings(): KmpSettings {
                 }
 
                 OsUtil.isLinux -> {
-                    LinuxSecretServiceStore(secretsFile)
+                    // The journal holds plaintext until the keyring accepts it, and portable media may not enforce owner-only access.
+                    val journal =
+                        PortableMode.id?.let { id ->
+                            File(XdgUtils.getSystemXdgStateHome(), APP_DIR_NAME).run {
+                                mkdirs()
+                                restrictToOwner(this, true)
+                                File(this, "secrets-portable-$id.properties")
+                            }
+                        } ?: secretsFile
+                    LinuxSecretServiceStore(journal)
                 }
 
                 OsUtil.isMac -> {
@@ -968,10 +976,7 @@ internal class LinuxSecretServiceStore(
                 "schema",
                 "metrolist-settings",
                 "account",
-                PortableMode.directory?.let { directory ->
-                    val digest = MessageDigest.getInstance("SHA-256").digest(directory.path.toByteArray(StandardCharsets.UTF_8))
-                    "desktop-secrets-portable-" + digest.joinToString("") { "%02x".format(it) }
-                } ?: "desktop-secrets",
+                PortableMode.id?.let { "desktop-secrets-portable-$it" } ?: "desktop-secrets",
             )
     }
 }
