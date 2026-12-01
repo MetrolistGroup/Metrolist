@@ -538,11 +538,11 @@ class HomeShelfCache {
 }
 
 // Title instead of params: YouTube rotates params between loads, while shelves sharing a browse ID differ by title.
-private val HomeSection.visibilityKey: String
+internal val HomeSection.visibilityKey: String
     get() = "section:${browseId ?: headerBrowseId ?: title}:$title"
 
 // Key format before #5195, still read so sections hidden under it stay hidden.
-private val HomeSection.legacyVisibilityKey: String
+internal val HomeSection.legacyVisibilityKey: String
     get() = "section:${browseId ?: headerBrowseId ?: title}:${params.orEmpty()}"
 
 private fun HomeSection.toHomeShelf(

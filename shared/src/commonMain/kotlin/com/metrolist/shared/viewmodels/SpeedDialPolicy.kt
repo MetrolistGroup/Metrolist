@@ -35,8 +35,13 @@ internal fun speedDialRecommendations(
         .distinctBy(::canonicalHomeItemId)
 }
 
-// A refresh reorders the items that fit in Speed Dial instead of pulling filler from the end of the list to the front.
-internal fun List<YTItem>.shuffledWithinSpeedDial(): List<YTItem> = take(SPEED_DIAL_ITEM_LIMIT).shuffled() + drop(SPEED_DIAL_ITEM_LIMIT)
+// A refresh reorders only the recommendations Speed Dial shows next to the pins and the Surprise tile,
+// so filler from further down the list never moves into view.
+internal fun List<YTItem>.shuffledWithinSpeedDial(pinnedIds: Set<String>): List<YTItem> {
+    val (alreadyPinned, unpinned) = partition { canonicalHomeItemId(it) in pinnedIds }
+    val visibleSlots = (SPEED_DIAL_ITEM_LIMIT - 1 - pinnedIds.size).coerceAtLeast(0)
+    return unpinned.take(visibleSlots).shuffled() + unpinned.drop(visibleSlots) + alreadyPinned
+}
 
 internal fun <T> personalizedSection(
     apiItems: List<T>,

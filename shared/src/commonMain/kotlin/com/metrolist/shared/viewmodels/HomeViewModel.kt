@@ -46,6 +46,8 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AUTO_PLAYLIST_ICON_LIKED
 import com.metrolist.shared.ui.screens.HomeShelfCache
+import com.metrolist.shared.ui.screens.legacyVisibilityKey
+import com.metrolist.shared.ui.screens.visibilityKey
 import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.getCurrentTimeMillis
@@ -949,17 +951,35 @@ class HomeViewModel(
                             if (isFiltered) {
                                 emptyList()
                             } else {
+                                // Hidden shelves and blocked items are dropped from Speed Dial after the limit is applied,
+                                // so leave them out here or they take slots and leave gaps.
+                                val showKeepListening = Settings.shared.shouldShowHomeSection("keep_listening")
+                                val showQuickPicks = Settings.shared.shouldShowHomeSection("quick_picks")
+                                val visibleSpeedDialSections =
+                                    speedDialSections.filter {
+                                        Settings.shared.shouldShowHomeSection(it.visibilityKey, it.title, it.legacyVisibilityKey)
+                                    }
                                 val (listenAgainSections, otherSpeedDialSections) =
-                                    speedDialSections
+                                    visibleSpeedDialSections
                                         .filterNot(HomeSection::isQuickPicksSection)
                                         .partition { it.browseId?.startsWith("FEmusic_listen_again") == true }
-                                speedDialRecommendations(
-                                    listenAgain = listenAgainSections.flatMap { it.items },
-                                    quickPicks = findQuickPickSongs(speedDialSections),
-                                    localHistory = localKeepListening + localQuickPicks,
-                                    otherShelves = otherSpeedDialSections.map { it.items },
-                                    excludedPlaylistIds = userPlaylistIds,
-                                ).let { if (isRefresh) it.shuffledWithinSpeedDial() else it }
+                                val recommendations =
+                                    speedDialRecommendations(
+                                        listenAgain = if (showKeepListening) listenAgainSections.flatMap { it.items } else emptyList(),
+                                        quickPicks = if (showQuickPicks) findQuickPickSongs(visibleSpeedDialSections) else emptyList(),
+                                        localHistory =
+                                            localKeepListening.takeIf { showKeepListening }.orEmpty() +
+                                                localQuickPicks.takeIf { showQuickPicks }.orEmpty(),
+                                        otherShelves = otherSpeedDialSections.map { it.items },
+                                        excludedPlaylistIds = userPlaylistIds,
+                                    ).let(BlockedContent::filterItems)
+                                if (isRefresh) {
+                                    recommendations.shuffledWithinSpeedDial(
+                                        pinnedIds = localSpeedDial.mapTo(mutableSetOf()) { canonicalHomeItemId(it.toYTItem()) },
+                                    )
+                                } else {
+                                    recommendations
+                                }
                             }
                         val speedDialItems =
                             buildSpeedDialItems(
