@@ -447,7 +447,6 @@ internal class IosPlaybackController(
             }
         }
         player.onRemotePause = {
-            Settings.shared.pendingContinuePlayback = false
             val cancelledQueued = queuedContinuePlayback?.isActive == true
             queuedContinuePlayback?.cancel()
             queuedContinuePlayback = null
