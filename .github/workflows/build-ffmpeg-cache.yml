@@ -9,6 +9,7 @@ on:
     paths:
       - scripts/ffmpeg/**
       - scripts/ffmpeg-pins.properties
+      - scripts/publish_ffmpeg_cache.py
       - .github/workflows/build-ffmpeg-cache.yml
 
 permissions:
@@ -49,7 +50,7 @@ jobs:
   build:
     needs: prepare
     permissions:
-      contents: write
+      contents: read
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
@@ -133,17 +134,45 @@ jobs:
       - name: Verify Linux system audio exclusion
         if: steps.cached.outputs.hit != 'true' && runner.os == 'Linux'
         run: python3 scripts/desktop-native-image/verify_linux_audio.py dist/ffmpeg
-      - name: Publish the platform cache
-        if: steps.cached.outputs.hit != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Record the platform receipt
         run: |
           set -euo pipefail
-          gh release upload "$CACHE_TAG" dist/ffmpeg/*.sha256 dist/ffmpeg/*-sources.zip --clobber --repo "$GITHUB_REPOSITORY"
-          gh release upload "$CACHE_TAG" dist/ffmpeg/*.jar --repo "$GITHUB_REPOSITORY"
+          mkdir -p dist/ffmpeg
+          printf '%s\n' "$CACHE_TAG" > "dist/ffmpeg/$FFMPEG_PLATFORM.ready"
+      - name: Upload the platform build output
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ffmpeg-cache-${{ matrix.platform }}
+          path: dist/ffmpeg/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+
+  publish:
+    needs: [prepare, build]
+    # GitHub-hosted jobs start on a fresh VM, isolated from the native tool installers.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: ffmpeg-cache-*
+          path: ffmpeg-artifacts
+          merge-multiple: true
+      - name: Verify and publish immutable cache assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: python3 scripts/publish_ffmpeg_cache.py --tag "$CACHE_TAG" --artifacts ffmpeg-artifacts
 
   pins:
-    needs: [prepare, build]
+    needs: [prepare, publish]
     runs-on: blacksmith-2vcpu-ubuntu-2604
     timeout-minutes: 5
     steps:

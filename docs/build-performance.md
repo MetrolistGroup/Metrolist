@@ -38,6 +38,8 @@ Compose disables jlink caching because it does not declare the JDK tools as inpu
 
 [build-ffmpeg-cache.yml](../.github/workflows/build-ffmpeg-cache.yml) builds desktop FFmpeg separately from app releases. It covers Linux x64/ARM64, Windows x64/ARM64 and macOS x64/ARM64. It reuses existing platform assets and publishes new ones as `ffmpeg-8.1.2-<configuration-hash>`, with `--prerelease --latest=false`. Application packaging never runs this workflow or rebuilds FFmpeg.
 
+Native build jobs have read-only repository tokens and transfer outputs through Actions artifacts. A fresh GitHub-hosted publisher runs only [checksum and publication code](../scripts/publish_ffmpeg_cache.py), verifies the build checksums and uploads new assets. It rejects an existing asset with a different checksum instead of overwriting it.
+
 [config.json](../scripts/ffmpeg/config.json) pins FFmpeg 8.1.2, matching Bytedeco `8.1.2-1.5.14`, every source archive and the original JNI JARs by SHA-256. The configuration starts with `--disable-everything` and keeps shared libraries and the API entry points imported by the preset JNI. It disables programs, documentation and all devices. Windows ARM64 generates JNI against the same reduced FFmpeg headers; other targets reuse the preset's JNI. The build checks every JNI FFmpeg import against the reduced libraries' exports with `nm` or LLVM's COFF tools, and loads all seven JNI libraries in a Java probe. That probe also checks the required decoders, download muxers, AAC encoder and audio filters. Each binary has a checksum and a bundle containing its exact source archives and build recipes.
 
 The retained components follow `FFmpegFrameGrabber`, `VideoPlayer`, `AudioTempoProcessor` and `AudioDownloadTranscoder`:
