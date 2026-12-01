@@ -27,24 +27,24 @@
     <string name="last_week">Geçen hafta</string>
     <string name="most_viewed_videos">En çok izlenen müzik videoları</string>
     <string name="search">Arama</string>
-    <string name="search_library">Kütüphaneni ara</string>
+    <string name="search_library">Kütüphanende ara</string>
     <string name="filter_library">Kütüphane</string>
     <string name="filter_downloaded">İndirilenler</string>
     <string name="filter_all">Hepsi</string>
     <string name="filter_videos">Videolar</string>
-    <string name="filter_community_playlists">Topluluk çalma listeleri</string>
+    <string name="filter_community_playlists">Topluluk oynatma listeleri</string>
     <string name="filter_featured_playlists">Öne çıkan listeler</string>
     <string name="other_versions">Diğer versiyonlar</string>
     <string name="liked_songs">Beğenilen şarkılar</string>
     <string name="downloaded_songs">İndirilen şarkılar</string>
     <string name="retry">Tekrar dene</string>
-    <string name="shuffle">Karıştır</string>
+    <string name="shuffle">Karışık çal</string>
     <string name="reset">Sıfırla</string>
-    <string name="mix">Karma</string>
+    <string name="mix">Karıştır</string>
     <string name="details">Detaylar</string>
     <string name="edit">Düzenle</string>
     <string name="start_radio">Radyo başlat</string>
-    <string name="play">Çal</string>
+    <string name="play">Oynat</string>
     <string name="pause">Duraklat</string>
     <string name="play_next">Sonraki olarak çal</string>
     <string name="add_to_queue">Sıraya ekle</string>
@@ -82,7 +82,7 @@
     <string name="bitrate">Bit hızı</string>
     <string name="sample_rate">Örnekleme hızı</string>
     <string name="loudness">Ses şiddeti</string>
-    <string name="loudness_value">%1$s dB</string>
+    <string name="loudness_value">%1$s dB</string>
     <string name="volume">Ses yüksekliği</string>
     <string name="file_size">Dosya boyutu</string>
     <string name="unknown">Bilinmiyor</string>
@@ -1318,7 +1318,7 @@
     <string name="menu_previous">Önceki</string>
     <string name="menu_seek_forward">İleri sar</string>
     <string name="menu_seek_backward">Geri sar</string>
-    <string name="menu_shuffle">Karıştır</string>
+    <string name="menu_shuffle">Karışık çal</string>
     <string name="menu_repeat">Tekrarla</string>
     <string name="menu_repeat_off">Kapalı</string>
     <string name="menu_repeat_all">Tümü</string>
@@ -2586,4 +2586,11 @@
     <string name="cast_stream_port_unavailable">Yayın aktarımı için 57643 TCP bağlantı noktası açılamadı. Bu ağın kullanılabilir olduğunu ve başka bir uygulamanın aynı bağlantı noktasını kullanmadığını kontrol edin.</string>
     <string name="cast_stream_unreachable">Hoparlör ses akışını talep etmedi. Güvenlik duvarınızın hoparlörden gelen 57643 TCP bağlantı noktasına izin verdiğini ve her iki cihazın da aynı ağda bulunduğunu kontrol edin.</string>
     <string name="classic_recommendations_desc">Kendi dinleme geçmişinden Hızlı Seçimler oluştur ve Metrolist 13 gibi, kişisel YouTube sıradaki oynatma listenizi sırayla oynatın.</string>
+    <string name="add_to_library">Kütüphaneye ekle</string>
+    <string name="recently_played">En son oynatılan</string>
+    <string name="lyrics_search_online_query">%1$s - %2$s sözleri</string>
+    <plurals name="days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
 </resources>
