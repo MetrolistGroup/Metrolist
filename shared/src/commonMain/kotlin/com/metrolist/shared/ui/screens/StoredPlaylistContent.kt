@@ -372,7 +372,7 @@ fun StoredPlaylistContent(
         onSearchQueryChange = { query = it },
         onTrackLongClick = { song ->
             if (!reorderMode) {
-                selection.begin(song.id)
+                selection.selectRange(song.id, displayedSongs.map { it.id })
             }
         },
         selectionActive = selection.active,

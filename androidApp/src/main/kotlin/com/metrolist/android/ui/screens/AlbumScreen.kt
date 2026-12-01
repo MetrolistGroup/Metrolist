@@ -79,6 +79,7 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.withDownloadsPlayable
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
@@ -108,6 +109,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
+import java.util.IdentityHashMap
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -153,7 +155,23 @@ fun AlbumScreen(
                 withContext(Dispatchers.Default) { ids.toSet() }
             }
         }.collectAsState(emptySet())
-    val songs = remember(albumPage, downloadedSongIds) { albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds) }
+    val resolvedSongs =
+        remember(albumPage, downloadedSongIds) {
+            albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds)
+        }
+    val (songs, occurrenceKeys) =
+        remember(resolvedSongs) {
+            val counts = HashMap<String, Int>()
+            val keys =
+                IdentityHashMap<SongItem, String>().apply {
+                    resolvedSongs.forEach { song ->
+                        val occurrence = counts[song.id] ?: 0
+                        counts[song.id] = occurrence + 1
+                        if (!containsKey(song)) put(song, song.playlistOccurrenceKey(occurrence))
+                    }
+                }
+            resolvedSongs to keys
+        }
 
     val currentSong by playerConnection?.currentSong?.collectAsState(initial = null)
         ?: remember { mutableStateOf(null) }
@@ -162,6 +180,8 @@ fun AlbumScreen(
 
     val addToPlaylist = LocalPlaylistAdder.current
     val selection = rememberSelectionState(albumId)
+
+    fun occurrenceKey(song: SongItem): String = occurrenceKeys[song] ?: song.id
 
     fun playQueue(
         songs: List<SongItem>,
@@ -228,8 +248,8 @@ fun AlbumScreen(
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val selectionBar: @Composable () -> Unit = {
-        val selectedSongs = songs.filter { selection.isSelected(it.id) }
-        val allIds = songs.mapTo(mutableSetOf()) { it.id }
+        val selectedSongs = songs.filter { selection.isSelected(occurrenceKey(it)) }
+        val allIds = songs.mapTo(mutableSetOf(), ::occurrenceKey)
         SongSelectionControls(
             selectedCount = selectedSongs.size,
             selectedSongs = selectedSongs,
@@ -378,11 +398,14 @@ fun AlbumScreen(
                             isFavorite = isFavorite,
                             onFavorite = { viewModel.toggleFavorite(info, songs) }.takeIf { albumInfo != null },
                             onArtistClick = onArtistClick,
-                            onTrackLongClick = { song -> selection.begin(song.id) },
+                            onTrackLongClick = { song, displayedSongs ->
+                                selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
+                            },
                             trackTrailingContent = { song, _ ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (selection.active) {
-                                        Checkbox(checked = selection.isSelected(song.id), onCheckedChange = { selection.toggle(song.id) })
+                                        val key = occurrenceKey(song)
+                                        Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                                     } else {
                                         IconButton(
                                             modifier = Modifier.navigationPopupSource(),
@@ -396,7 +419,7 @@ fun AlbumScreen(
                             },
                             onTrackClick = { song, queue, index ->
                                 if (selection.active) {
-                                    selection.toggle(song.id)
+                                    selection.toggle(occurrenceKey(song))
                                 } else if (song.id == currentSong?.id) {
                                     playerConnection?.togglePlayPause()
                                 } else {

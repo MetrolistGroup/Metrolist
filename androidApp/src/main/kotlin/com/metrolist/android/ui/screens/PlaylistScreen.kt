@@ -831,7 +831,7 @@ fun PlaylistScreen(
                     },
                     onTrackMenuClick = { song, _ -> selectedSongForMenu = song },
                     onTrackLongClick = { song ->
-                        if (!reorderMode) selection.begin(occurrenceKey(song))
+                        if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
                     },
                     listState = listState,
                     contentPadding =

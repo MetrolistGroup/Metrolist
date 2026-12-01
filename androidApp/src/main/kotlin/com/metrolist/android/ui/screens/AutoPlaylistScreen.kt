@@ -899,7 +899,7 @@ fun AutoPlaylistScreen(
                     },
                     onTrackMenuClick = { song, _ -> selectedMenuSong = song },
                     onTrackLongClick = { song ->
-                        if (!reorderMode) selection.begin(song.id)
+                        if (!reorderMode) selection.selectRange(song.id, displayedSongs.map { it.id })
                     },
                     trackTrailingContent = { song, _ ->
                         Row(verticalAlignment = Alignment.CenterVertically) {

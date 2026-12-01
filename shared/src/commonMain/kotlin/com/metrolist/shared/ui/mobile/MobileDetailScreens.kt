@@ -173,12 +173,28 @@ internal fun MobileAlbumScreen(
 
         else -> {
             val loaded = albumPage
-            val page =
+            val resolvedPage =
                 remember(loaded, blockedVersion, downloadedSongIds) {
-                    BlockedContent.filterAlbumPage(loaded).let { it.copy(songs = it.songs.withDownloadsPlayable(downloadedSongIds)) }
+                    BlockedContent.filterAlbumPage(loaded).let {
+                        it.copy(songs = it.songs.withDownloadsPlayable(downloadedSongIds))
+                    }
                 }
+            val (page, occurrenceKeys) =
+                remember(resolvedPage) {
+                    val keys =
+                        buildMap<String, MutableList<Pair<SongItem, String>>>(resolvedPage.songs.size) {
+                            resolvedPage.songs.forEach { song ->
+                                val bucket = getOrPut(song.id) { mutableListOf() }
+                                bucket.add(song to song.playlistOccurrenceKey(bucket.size))
+                            }
+                        }
+                    resolvedPage to keys
+                }
+
+            fun occurrenceKey(song: SongItem): String = occurrenceKeys[song.id]?.firstOrNull { it.first === song }?.second ?: song.id
+
             AlbumContent(
-                isTrackSelected = { selection.isSelected(it.id) },
+                isTrackSelected = { selection.isSelected(occurrenceKey(it)) },
                 trackContainer = { song, content -> SongSwipeActions(song, onSwipeFeedback, content = content) },
                 album = page.album,
                 songs = page.songs,
@@ -202,16 +218,18 @@ internal fun MobileAlbumScreen(
                 onAlbumClick = onAlbumClick,
                 onTrackClick = { song, queue, index ->
                     if (selection.active) {
-                        selection.toggle(song.id)
+                        selection.toggle(occurrenceKey(song))
                     } else {
                         playbackController.playQueue(queue, index)
                     }
                 },
-                onTrackLongClick = { song -> selection.begin(song.id) },
+                onTrackLongClick = { song, displayedSongs ->
+                    selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
+                },
                 selectionActive = selection.active,
                 selectionControls = {
-                    val selectedSongs = page.songs.filter { selection.isSelected(it.id) }
-                    val allIds = page.songs.mapTo(mutableSetOf()) { it.id }
+                    val selectedSongs = page.songs.filter { selection.isSelected(occurrenceKey(it)) }
+                    val allIds = page.songs.mapTo(mutableSetOf(), ::occurrenceKey)
                     SongSelectionControls(
                         selectedCount = selectedSongs.size,
                         selectedSongs = selectedSongs,
@@ -231,7 +249,8 @@ internal fun MobileAlbumScreen(
                 trackTrailingContent = { song, _ ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (selection.active) {
-                            Checkbox(checked = selection.isSelected(song.id), onCheckedChange = { selection.toggle(song.id) })
+                            val key = occurrenceKey(song)
+                            Checkbox(checked = selection.isSelected(key), onCheckedChange = { selection.toggle(key) })
                         } else {
                             IconButton(
                                 modifier = Modifier.navigationPopupSource(),
@@ -834,7 +853,9 @@ internal fun MobilePlaylistScreen(
                         }
                     }
                 },
-                onTrackLongClick = { song -> if (!reorderMode) selection.begin(key(song)) },
+                onTrackLongClick = { song ->
+                    if (!reorderMode) selection.selectRange(key(song), displayedRows.map { it.second })
+                },
                 selectionActive = selection.active,
                 selectionControls = {
                     SongSelectionControls(
