@@ -116,6 +116,9 @@ internal class IosMusicVideoSurfacePlayer(
     internal val stoppedAutomatically: Boolean
         get() = didFail || didEnd
 
+    internal val reachedEnd: Boolean
+        get() = didEnd
+
     internal fun shouldIgnorePastEndTransportTick(positionMs: Long): Boolean {
         if (pastEndSeekPending) {
             if (abs(positionMs - latestTargetPositionMs) <= SEEK_POST_SEEK_DRIFT_TOLERANCE_MS) {

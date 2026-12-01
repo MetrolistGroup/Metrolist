@@ -175,7 +175,9 @@ private object IosPictureInPictureBridge : NSObject(), AVPictureInPictureControl
                         val positionMap = state.videoPositionMap
                         val positionMapped = positionMap?.containsSourcePosition(state.positionMs) ?: true
                         val playing = state.isPlaying && state.isVideoModeActive
-                        if (positionMap?.isPastLastSegment(state.positionMs) == true) {
+                        if (positionMap?.isPastLastSegment(state.positionMs) == true ||
+                            (!positionMapped && surfacePlayer.reachedEnd)
+                        ) {
                             // The mapped video is at EOF and AVKit would only offer replay. Hold its
                             // transport just before the end so Pause still reaches the audible outro.
                             surfacePlayer.synchronizePastVideoEnd(
