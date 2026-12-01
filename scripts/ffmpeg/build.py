@@ -231,9 +231,10 @@ def build(platform, work, output):
     zlib = source(config['sources']['zlib'], work)
     if windows:
         run('cmake', '-S', zlib, '-B', work / 'zlib-build', '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
-            '-DCMAKE_POLICY_VERSION_MINIMUM=3.5', f'-DCMAKE_INSTALL_PREFIX={install}', '-DCMAKE_INSTALL_LIBDIR=lib', env=env)
+            '-DZLIB_BUILD_SHARED=OFF', '-DZLIB_BUILD_TESTING=OFF',
+            f'-DCMAKE_INSTALL_PREFIX={install}', '-DCMAKE_INSTALL_LIBDIR=lib', env=env)
         run('cmake', '--build', work / 'zlib-build', '--target', 'install', '--parallel', '2', env=env)
-        shutil.copy2(install / 'lib/zlibstatic.lib', install / 'lib/zlib.lib')
+        shutil.copy2(install / 'lib/zs.lib', install / 'lib/zlib.lib')
     else:
         zlib_env = dict(env, CFLAGS='-O2 -fPIC')
         run(BASH, 'configure', '--static', f'--prefix={install}', cwd=zlib, env=zlib_env)
