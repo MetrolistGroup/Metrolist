@@ -2104,7 +2104,7 @@
     <string name="settings_system_font_summary">Использовать шрифт операционной системы</string>
     <string name="settings_thumbnail_shape_summary">Выберите форму обложек в развёрнутом плеере</string>
     <string name="settings_audio_quality_summary">Более высокое качество требует больше трафика и места</string>
-    <string name="settings_resume_prompt_summary">Спрашивать перед возобновлением сохранённой очереди при запуске приложения</string>
+    <string name="settings_resume_prompt_summary">Применяется, только если в момент закрытия приложения воспроизводилась музыка</string>
     <string name="settings_player_layout_summary">Изменить расположение обложек и элементов управления воспроизведением</string>
     <string name="settings_filter_q_summary">Q определяет ширину или резонанс выбранного фильтра</string>
     <string name="settings_reset_to_default">Сбросить по умолчанию</string>
@@ -2888,4 +2888,5 @@
     <string name="library_albums_liked_empty">Нет понравившихся альбомов. Выберите «Библиотека», чтобы увидеть альбомы из вашей библиотеки.</string>
     <string name="discord_logout_message">Вы выйдете из аккаунта Discord, и статус Rich Presence перестанет обновляться.</string>
     <string name="account_logout_message">Вы выйдете из аккаунта YouTube Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
+    <string name="linux_audio_legacy_fallback">Metrolist использует PipeWire для работы со звуком в Linux. PipeWire недоступен, поэтому для воспроизведения используется устаревший вывод звука. Пользователи PulseAudio могут и дальше слушать музыку или перейти на PipeWire.</string>
 </resources>
