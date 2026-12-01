@@ -8,6 +8,7 @@ package com.metrolist.android.playback
 import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
+import android.database.sqlite.SQLiteFullException
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
@@ -322,7 +323,13 @@ class AudioCacheManager(
                 return@withContext null
             }
 
-            if (touch) database.dao().touchCachedAudio(songId, System.currentTimeMillis(), System.currentTimeMillis() - 60_000L)
+            if (touch) {
+                try {
+                    database.dao().touchCachedAudio(songId, System.currentTimeMillis(), System.currentTimeMillis() - 60_000L)
+                } catch (e: SQLiteFullException) {
+                    Timber.tag(TAG).w(e, "Could not update cached audio access time")
+                }
+            }
             cachedPlaybackResource(song, entry, fileSize)
         }
 

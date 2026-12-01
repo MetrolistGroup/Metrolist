@@ -8,6 +8,8 @@ Desktop Storage groups the music-video mapping cache with the other cache rows. 
 
 Readers hold leases. Clearing a cache removes future lookup without deleting bytes still used by an attached player. Release the final owner before reclaiming its file. Failed conversion, tagging or replacement retains the existing entry for retry.
 
+Android keeps readable cached and downloaded audio playable when the optional last-access update fails because the database is full. It records a warning and leaves the stored timestamp unchanged. Other database failures still propagate.
+
 ## Pre-cache
 
 Pre-cache resolves upcoming tracks without taking playback ownership. Preserve queue occurrence identity, cancellation and the configured storage limit. A track change or reordered queue must not publish an obsolete next-track result.
