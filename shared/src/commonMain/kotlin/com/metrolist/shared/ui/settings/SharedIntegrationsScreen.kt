@@ -65,8 +65,8 @@ import com.metrolist.shared.discord.DiscordPlaybackUpdate
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.DiscordUser
 import com.metrolist.shared.discord.discordPlaybackTimestamps
-import com.metrolist.shared.discord.discordSettingsVisible
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
+import com.metrolist.shared.discord.setDiscordSettingsVisible
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.model.SongItem
@@ -130,8 +130,8 @@ fun SharedIntegrationsScreen(
     modifier: Modifier = Modifier,
 ) {
     DisposableEffect(host.platform, Settings.shared.enableDiscordIntegration) {
-        discordSettingsVisible = Settings.shared.enableDiscordIntegration
-        onDispose { discordSettingsVisible = false }
+        setDiscordSettingsVisible(Settings.shared.enableDiscordIntegration)
+        onDispose { setDiscordSettingsVisible(false) }
     }
     val scope = rememberCoroutineScope()
     val accessToken by DiscordRpcManager.accessTokenFlow.collectAsState()
@@ -245,8 +245,8 @@ private fun buildIntegrationsRegistry(
     val discordLoggedIn = !accessToken.isNullOrBlank()
     val discordSettingsEnabled = settings.enableDiscordIntegration && discordLoggedIn
     val showAllDiscordSettings = settings.enableDiscordIntegration && !discordLoggedIn
-    val lastFmAccount = ScrobbleSessions.current(ScrobbleProvider.LAST_FM)
-    val listenBrainzAccount = ScrobbleSessions.current(ScrobbleProvider.LISTEN_BRAINZ)
+    val lastFmAccount = ScrobbleSessions.lastFmAccount.collectAsState().value
+    val listenBrainzAccount = ScrobbleSessions.listenBrainzAccount.collectAsState().value
     val discordStatus =
         when {
             host.discordLoginInProgress || connectionStatus == DiscordRpcManager.Status.Authorizing -> {

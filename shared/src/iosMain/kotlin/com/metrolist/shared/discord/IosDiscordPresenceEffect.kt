@@ -69,7 +69,10 @@ internal fun IosDiscordPresenceEffect(
         LaunchedEffect(Unit) {
             maintainDiscordPlaybackSession(
                 updates =
-                    snapshotFlow { Triple(Settings.shared.enableDiscordIntegration, discordSettingsVisible, foreground) }
+                    combine(
+                        snapshotFlow { Settings.shared.enableDiscordIntegration to foreground },
+                        discordSettingsVisible,
+                    ) { (enabled, foreground), settingsVisible -> Triple(enabled, settingsVisible, foreground) }
                         .flatMapLatest { (enabled, settingsVisible, _) ->
                             if (!enabled && !settingsVisible) {
                                 flowOf(DiscordPlaybackUpdate(false, null, null))

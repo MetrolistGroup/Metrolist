@@ -2,9 +2,6 @@ package com.metrolist.shared.state
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
@@ -23,6 +20,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal data class SongDisplayMetadata(
@@ -42,7 +40,8 @@ object SongMetadataState {
         val libraryMemberships: Map<String, Boolean> = emptyMap(),
     )
 
-    private var snapshot by mutableStateOf(MetadataSnapshot())
+    private val mutableSnapshot = MutableStateFlow(MetadataSnapshot())
+    private val snapshot: StateFlow<MetadataSnapshot> = mutableSnapshot.asStateFlow()
     private val boundDatabase = MutableStateFlow<MusicDatabase?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -80,7 +79,7 @@ object SongMetadataState {
         val generation =
             synchronized(snapshotLock) {
                 this.database = database
-                snapshot = MetadataSnapshot()
+                mutableSnapshot.value = MetadataSnapshot()
                 boundDatabase.value = database
                 ++bindingGeneration
             }
@@ -120,10 +119,13 @@ object SongMetadataState {
                     }.collect { collected ->
                         synchronized(snapshotLock) {
                             if (generation != bindingGeneration || this@SongMetadataState.database !== database) return@synchronized
-                            val reset = snapshot.values.mapValues { (_, value) -> value.copy(customTitle = null, customArtist = null) }
+                            val reset =
+                                snapshot.value.values.mapValues { (_, value) ->
+                                    value.copy(customTitle = null, customArtist = null)
+                                }
                             val updated = collected.copy(values = reset + collected.values)
-                            if (snapshot != updated) {
-                                snapshot = updated
+                            if (snapshot.value != updated) {
+                                mutableSnapshot.value = updated
                                 _revision.value++
                             }
                         }
@@ -133,7 +135,7 @@ object SongMetadataState {
             synchronized(snapshotLock) {
                 if (generation == bindingGeneration && this.database === database) {
                     this.database = null
-                    snapshot = MetadataSnapshot()
+                    mutableSnapshot.value = MetadataSnapshot()
                     boundDatabase.value = null
                     _revision.value++
                 }
@@ -149,7 +151,7 @@ object SongMetadataState {
         synchronized(snapshotLock) {
             if (this.database !== database) return@synchronized
             val previous =
-                snapshot.values[song.id]
+                snapshot.value.values[song.id]
                     ?: replacedSong?.embeddedMetadata(replacedSong.customTitle, replacedSong.customArtist)
             val metadata = song.embeddedMetadata(song.customTitle, song.customArtist)
             val published =
@@ -164,13 +166,20 @@ object SongMetadataState {
                 } else {
                     metadata
                 }
-            snapshot = snapshot.copy(values = snapshot.values + (song.id to published))
+            mutableSnapshot.update { it.copy(values = it.values + (song.id to published)) }
             _revision.value++
         }
     }
 
-    fun apply(song: SongItem): SongItem {
-        val current = synchronized(snapshotLock) { snapshot }
+    @Composable
+    fun displayed(song: SongItem): SongItem = apply(song, snapshot.collectAsState().value)
+
+    fun apply(song: SongItem): SongItem = apply(song, synchronized(snapshotLock) { snapshot.value })
+
+    private fun apply(
+        song: SongItem,
+        current: MetadataSnapshot,
+    ): SongItem {
         val metadata =
             current.values[song.id]
                 ?: song.embeddedMetadata(
@@ -182,8 +191,15 @@ object SongMetadataState {
         return if (displayed.duration == duration) displayed else displayed.copy(duration = duration)
     }
 
-    fun isInLibrary(song: SongItem): Boolean {
-        val current = synchronized(snapshotLock) { snapshot }
+    @Composable
+    fun isInLibraryAsState(song: SongItem): Boolean = isInLibrary(song, snapshot.collectAsState().value)
+
+    fun isInLibrary(song: SongItem): Boolean = isInLibrary(song, synchronized(snapshotLock) { snapshot.value })
+
+    private fun isInLibrary(
+        song: SongItem,
+        current: MetadataSnapshot,
+    ): Boolean {
         // History and playlist caching create rows without inLibrary, so only a saved row adds to the remote token.
         return current.libraryMemberships[song.id] == true || song.libraryRemoveToken != null
     }

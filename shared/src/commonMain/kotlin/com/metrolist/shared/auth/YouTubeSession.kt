@@ -1,8 +1,5 @@
 package com.metrolist.shared.auth
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
@@ -11,18 +8,21 @@ import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.youtube.logging.YtLogger
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 object YouTubeSessionState {
-    var showExpiredSessionNotice by mutableStateOf(false)
-        private set
+    private val _showExpiredSessionNotice = MutableStateFlow<Boolean>(false)
+    val showExpiredSessionNotice: StateFlow<Boolean> = _showExpiredSessionNotice.asStateFlow()
 
     internal fun notifyExpiredSession() {
         YouTubeSyncState.clear()
-        showExpiredSessionNotice = true
+        _showExpiredSessionNotice.value = true
     }
 
     fun dismissExpiredSessionNotice() {
-        showExpiredSessionNotice = false
+        _showExpiredSessionNotice.value = false
     }
 }
 

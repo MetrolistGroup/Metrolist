@@ -38,6 +38,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.menu.MediaMenuPlaybackActions
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.ui.playback.LocalPlaybackController
@@ -291,7 +292,7 @@ private fun rememberStatisticsItemMenu(
             is SongItem -> {
                 SongMenu(
                     song = item,
-                    isLiked = SongLikeState.isLiked(item.id),
+                    isLiked = SongLikeState.isLikedAsState(item.id),
                     onDismiss = { menuItem = null },
                     onStartRadio = player?.let { connection -> { connection.startRadio(item) } },
                     onPlayNext = { player?.addToQueue(item, playNext = true) },

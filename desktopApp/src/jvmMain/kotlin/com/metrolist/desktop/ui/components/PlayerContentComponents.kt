@@ -73,6 +73,7 @@ import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
@@ -80,6 +81,7 @@ import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -254,7 +256,7 @@ fun PlayerCoreContent(
 
                 Box {
                     PlayerLikeShareButtons(
-                        isLiked = currentTrack?.let { PlayerState.isLiked(it.id) } == true,
+                        isLiked = currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true,
                         onLikeClick = { currentTrack?.let { PlayerState.toggleLike(it) } },
                         onShareClick = {
                             currentTrack?.let { track ->

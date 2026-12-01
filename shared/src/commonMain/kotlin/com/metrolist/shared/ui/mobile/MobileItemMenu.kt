@@ -51,6 +51,8 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.storage.trackedDownloadPlaylistId
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ModalBottomSheet
+import com.metrolist.shared.ui.components.isDislikedAsState
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.BuiltinPlaylistMenu
@@ -158,8 +160,8 @@ internal fun MobileItemMenu(
                             song = song,
                             deleteUploadAction = deleteUploadAction,
                             onDismiss = { onDismiss() },
-                            isLiked = SongLikeState.isLiked(song.id),
-                            isDisliked = SongLikeState.isDisliked(song.id),
+                            isLiked = SongLikeState.isLikedAsState(song.id),
+                            isDisliked = SongLikeState.isDislikedAsState(song.id),
                             isPinned = pin.isPinned,
                             isGuest = isGuest,
                             onShowDetails = {

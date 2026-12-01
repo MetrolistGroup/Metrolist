@@ -1300,7 +1300,7 @@ object PlayerState {
     }
 
     val likedSongs: List<SongItem>
-        get() = SongLikeState.likedSongs
+        get() = SongLikeState.likedSongs.value
     private val library = DesktopPlaybackLibrary(scope, database = { database })
     val userPlaylists get() = library.userPlaylists
     val userPlaylistMembership get() = library.userPlaylistMembership

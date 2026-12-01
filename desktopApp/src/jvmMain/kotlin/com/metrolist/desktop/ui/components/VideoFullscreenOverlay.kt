@@ -104,6 +104,7 @@ import com.metrolist.shared.playback.PendingSeekPosition
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
@@ -112,6 +113,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
@@ -756,7 +758,7 @@ private fun FullscreenVideoControls(
                             }
                             if (isWideControls) {
                                 Spacer(Modifier.width(16.dp))
-                                val isLiked = PlayerState.isLiked(track.id)
+                                val isLiked = SongLikeState.isLikedAsState(track.id)
                                 Box {
                                     PlayerLikeShareButtons(
                                         isLiked = isLiked,

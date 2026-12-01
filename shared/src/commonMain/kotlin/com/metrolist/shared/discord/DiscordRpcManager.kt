@@ -171,7 +171,7 @@ object DiscordRpcManager {
                                 refreshBackoff.reset()
                             }
                         },
-                    active = combine(playbackActive, snapshotFlow { discordSettingsVisible }) { playing, visible -> playing || visible },
+                    active = combine(playbackActive, discordSettingsVisible) { playing, visible -> playing || visible },
                     online = PlaybackNetworkStateStore.state.map { it.connected },
                 ).collect { allowed ->
                     gatewayRequested = allowed

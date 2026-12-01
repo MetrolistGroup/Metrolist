@@ -367,6 +367,11 @@ internal fun MobileArtistScreen(
         }
     }
 
+    val likedSongIds by SongLikeState.likedSongIdsForDisplay.collectAsState(
+        remember {
+            SongLikeState.likedSongsForDisplay.mapTo(hashSetOf()) { it.id }
+        },
+    )
     ArtistScreen(
         currentSongId = playbackState.currentSongId,
         isPlaying = playbackState.isPlaying,
@@ -416,7 +421,7 @@ internal fun MobileArtistScreen(
                 onError = { onError(errorText) },
             )
         },
-        isSongLiked = { songId -> SongLikeState.isLiked(songId) },
+        isSongLiked = { songId -> songId.isNotBlank() && songId in likedSongIds },
         onLikeSong = { SongLikeState.toggleLike(it) },
         onBackClick = onBack,
         onAboutClick = { artist?.let { onAbout(it, artistCatalogTitles(artistPage?.sections.orEmpty())) } },

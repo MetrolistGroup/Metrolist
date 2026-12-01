@@ -530,7 +530,7 @@ fun MetrolistApp(
                 else -> Unit
             }
         }
-        PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice) {
+        PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
             AlertDialog(
                 onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,
                 title = { Text(stringResource(Res.string.youtube_session_expired_title)) },
@@ -553,7 +553,11 @@ fun MetrolistApp(
                 },
             )
         }
-        PopupVisibility(visible = ScrobbleSessions.showLastFmExpiredNotice && !YouTubeSessionState.showExpiredSessionNotice) {
+        PopupVisibility(
+            visible =
+                ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
+                    !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
+        ) {
             AlertDialog(
                 onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
                 title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },

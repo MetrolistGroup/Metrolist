@@ -1687,7 +1687,7 @@ private fun ArtistSongListItem(
                 fontWeight = FontWeight.Medium,
                 color = contentColor,
             )
-            if (SongMetadataState.isInLibrary(song)) {
+            if (SongMetadataState.isInLibraryAsState(song)) {
                 Icon(
                     imageVector = SongStatusIcons.Saved,
                     contentDescription = stringResource(Res.string.saved_to_library),

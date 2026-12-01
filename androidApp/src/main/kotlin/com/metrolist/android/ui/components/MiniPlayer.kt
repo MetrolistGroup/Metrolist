@@ -152,6 +152,7 @@ import com.metrolist.shared.ui.components.MiniPlayerActions
 import com.metrolist.shared.ui.components.PlayerSheetSurface
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.components.sliders.progressAtPixel
@@ -439,7 +440,7 @@ fun MiniPlayer(
                 swipeEnabled = false,
                 progress = { progress.value },
                 progressAvailable = !isLive && duration > 0L,
-                isLiked = SongLikeState.isLiked(song.id),
+                isLiked = SongLikeState.isLikedAsState(song.id),
                 isArtistSubscribed = isArtistSubscribed,
                 onLike = { SongLikeState.toggleLike(song) },
                 onSubscribeToggle =
@@ -973,7 +974,7 @@ private fun MiniPlayerContent(
             },
             actions = {
                 MiniPlayerActions(
-                    isLiked = SongLikeState.isLiked(currentSong.id),
+                    isLiked = SongLikeState.isLikedAsState(currentSong.id),
                     isArtistSubscribed = isArtistSubscribed,
                     onAddToPlaylist = onAddToPlaylist,
                     onLike = { onLike(currentSong.id) },
@@ -1066,7 +1067,7 @@ private fun ModernMiniPlayerContent(
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
 
-    val isLiked = SongLikeState.isLiked(currentSong.id)
+    val isLiked = SongLikeState.isLikedAsState(currentSong.id)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,

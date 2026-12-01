@@ -183,6 +183,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.HistoryEntryGroupPosition
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.LocalContentObscured
@@ -396,7 +397,7 @@ fun RecognitionScreen(
                     is RecognitionStatus.Success -> {
                         val effectiveResult = current.result
                         val song = effectiveResult.toSongItem()
-                        val isLiked = song != null && SongLikeState.isLiked(song.id)
+                        val isLiked = song != null && SongLikeState.isLikedAsState(song.id)
                         RecognitionSuccessState(
                             result = effectiveResult,
                             historySaved = current.historySaved,
