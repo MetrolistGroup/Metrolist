@@ -18,7 +18,7 @@ Use the [Opus MP4 mapping](https://www.opus-codec.org/docs/opus_in_isobmff.html)
 
 `IosPlaybackCache` validates trusted URLs, redirects, ranges, lengths and free space. SABR uses InnerTubeX's Googlevideo validation and UMP transport. Whole-file preparation has a two-minute bound and validates byte count and media duration.
 
-Opus needs a complete input before playback, limited to 32 MiB. That bounds input size, not total memory during demux/remux. AVFoundation reads ranges from the remuxed MP4 buffer. Preloads, crossfades and reloads retain capture leases; final release deletes temporary Opus files. Capture-dependent representations cannot fall back directly to native HTTPS when admission fails.
+Opus needs a complete input before playback, limited to 32 MiB. That bounds input size, not total memory during demux/remux. Demuxing retains packet offsets into the input. Remuxing allocates the final MP4 buffer after writing its header, then copies packets directly from the input without a final buffer copy. AVFoundation reads ranges from the remuxed MP4 buffer. Preloads, crossfades and reloads retain capture leases; final release deletes temporary Opus files. Capture-dependent representations cannot fall back directly to native HTTPS when admission fails.
 
 Direct capture or remux failure retries once as AAC while preserving queue, position and playback intent. Later resolutions keep AAC until another song is selected. Failed SABR preparation excludes its profile and uses client recovery. A failed replacement preserves the outgoing stream. See [attestation and SABR](innertube.md#sabr) for token and progress rules.
 

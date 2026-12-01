@@ -3,9 +3,13 @@ package com.metrolist.shared.playback.opus
 import kotlin.math.abs
 
 internal data class OpusPacket(
-    val bytes: ByteArray,
+    val data: ByteArray,
+    val offset: Int,
+    val size: Int,
     val samples: Int,
-)
+) {
+    val bytes: ByteArray get() = data.copyOfRange(offset, offset + size)
+}
 
 internal data class WebmOpusAudio(
     val channels: Int,
@@ -101,9 +105,8 @@ internal object WebmOpusDemuxer {
                                         elapsed >= 0 && abs(elapsed - expected) <= maxOf(scale, 1_000_000L),
                                     ) { "Discontinuous Opus timestamps" }
                                     for (packet in readLaces(reader, data.end, flags)) {
-                                        val samples = opusPacketSamples(packet)
-                                        packets += OpusPacket(packet, samples)
-                                        decodedSamples += samples
+                                        packets += packet
+                                        decodedSamples += packet.samples
                                     }
                                     require(paddingNs >= 0) { "Leading Opus discard padding is unsupported" }
                                     require(paddingNs <= 120_000_000L) { "Invalid Opus discard padding" }
@@ -202,7 +205,7 @@ internal object WebmOpusDemuxer {
         reader: EbmlReader,
         end: Int,
         flags: Int,
-    ): List<ByteArray> {
+    ): List<OpusPacket> {
         val mode = flags and 6
         if (mode == 0) return listOf(reader.remaining(end))
         val count = reader.integer(1, end).toInt() + 1
@@ -340,17 +343,23 @@ internal object WebmOpusDemuxer {
                 else -> error("Invalid WebM float")
             }
 
-        fun remaining(end: Int): ByteArray {
+        fun remaining(end: Int): OpusPacket {
             require(position < end && end <= data.size) { "Empty or truncated Opus packet" }
-            return data.copyOfRange(position, end).also { position = end }
+            val size = end - position
+            return OpusPacket(data, position, size, opusPacketSamples(data, position, size)).also { position = end }
         }
     }
 }
 
 /** RFC 6716 section 3.1 packet duration at the Opus 48 kHz clock. */
-internal fun opusPacketSamples(packet: ByteArray): Int {
-    require(packet.isNotEmpty()) { "Empty Opus packet" }
-    val toc = packet[0].toInt() and 0xff
+internal fun opusPacketSamples(
+    packet: ByteArray,
+    offset: Int = 0,
+    size: Int = packet.size - offset,
+): Int {
+    require(size > 0) { "Empty Opus packet" }
+    require(offset >= 0 && offset <= packet.size - size) { "Truncated Opus packet" }
+    val toc = packet[offset].toInt() and 0xff
     val frameSamples =
         when {
             toc and 0x80 != 0 -> 120 shl ((toc shr 3) and 3)
@@ -369,8 +378,8 @@ internal fun opusPacketSamples(packet: ByteArray): Int {
             }
 
             else -> {
-                require(packet.size > 1) { "Truncated Opus frame count" }
-                packet[1].toInt() and 0x3f
+                require(size > 1) { "Truncated Opus frame count" }
+                packet[offset + 1].toInt() and 0x3f
             }
         }
     return (frameSamples * frames).also { require(frames > 0 && it <= 5760) { "Invalid Opus packet duration" } }
