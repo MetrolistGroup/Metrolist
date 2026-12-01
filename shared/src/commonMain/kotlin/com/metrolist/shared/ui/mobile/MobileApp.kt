@@ -1132,7 +1132,7 @@ fun MobileApp(
                                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                                             ) {
-                                                                Text(text.homeUnavailable)
+                                                                Text(homeState.error ?: text.homeUnavailable)
                                                                 Button(
                                                                     onClick = { homeViewModel.refresh {} },
                                                                     shapes = ButtonDefaults.shapes(),

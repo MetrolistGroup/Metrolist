@@ -102,8 +102,8 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.saved
 import com.metrolist.shared.generated.resources.search_load_more_failed
-import com.metrolist.shared.generated.resources.search_online_failed
 import com.metrolist.shared.generated.resources.song_type
+import com.metrolist.shared.generated.resources.youtube_request_failed
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -1077,7 +1077,9 @@ private fun SearchResultsList(
         if (uiState.searchFailed) {
             item(key = "search_failed") {
                 Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(Res.string.search_online_failed))
+                    val searchError =
+                        if (selectedFilter == null) uiState.searchSummary?.onlineSearchError else uiState.filteredResults?.onlineSearchError
+                    Text(searchError ?: stringResource(Res.string.youtube_request_failed))
                     TextButton(onClick = { onFilterSelected(selectedFilter) }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.retry))
                     }

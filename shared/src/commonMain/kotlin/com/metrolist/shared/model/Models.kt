@@ -365,6 +365,7 @@ data class SearchSummary(
 data class SearchSummaryPage(
     val summaries: List<SearchSummary>,
     val onlineSearchFailed: Boolean = false,
+    @Transient val onlineSearchError: String? = null,
 )
 
 @Serializable
@@ -404,6 +405,7 @@ data class SearchResultPage(
     val items: List<YTItem>,
     val continuation: String? = null,
     val onlineSearchFailed: Boolean = false,
+    @Transient val onlineSearchError: String? = null,
 )
 
 @Serializable

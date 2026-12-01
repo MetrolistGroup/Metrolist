@@ -327,7 +327,7 @@ fun HomeScreen(
                                 modifier = Modifier.padding(16.dp),
                             ) {
                                 Text(stringResource(Res.string.error_occurred))
-                                ErrorBox(stringResource(Res.string.home_load_failed))
+                                ErrorBox(uiState.error ?: stringResource(Res.string.home_load_failed))
                                 TextButton(onClick = { viewModel.shared.refresh {} }, shapes = ButtonDefaults.shapes()) {
                                     Text(stringResource(Res.string.try_again))
                                 }

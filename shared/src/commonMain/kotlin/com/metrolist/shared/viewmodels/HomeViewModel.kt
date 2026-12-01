@@ -11,6 +11,8 @@ import com.metrolist.shared.db.entities.withoutHistoryArtistPlaceholder
 import com.metrolist.shared.db.historyChanges
 import com.metrolist.shared.db.refreshSpeedDialArtwork
 import com.metrolist.shared.deviceconnect.DeviceCrypto
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -44,6 +46,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AUTO_PLAYLIST_ICON_LIKED
+import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.screens.HomeShelfCache
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.getCurrentTimeMillis
@@ -1068,6 +1071,7 @@ class HomeViewModel(
                             )
                         }
                     } catch (e: Exception) {
+                        val errorMessage = e.localizedYouTubeRequestError(Res.string.home_load_failed)
                         quickPicksRebuildMutex.withLock {
                             if (generation != contentLoadGeneration ||
                                 sessionKey != GlobalYouTube.innerTube.sessionSnapshot().homeCacheSessionKey()
@@ -1102,7 +1106,7 @@ class HomeViewModel(
                                             primaryContinuation = primaryContinuation,
                                             primaryContentPublished = true,
                                         ),
-                                    error = e.message.orEmpty(),
+                                    error = errorMessage,
                                 )
                             val failedState =
                                 currentState.copy(
@@ -1122,7 +1126,7 @@ class HomeViewModel(
                                                 primaryContentPublished = primaryContentPublished,
                                             )
                                         },
-                                    error = e.message.orEmpty(),
+                                    error = errorMessage,
                                 )
                             _uiState.value = failedState
                             if (!isFiltered) {
