@@ -191,6 +191,7 @@ class LibraryViewModel(
     private val localReloads = Channel<Unit>(Channel.CONFLATED)
     private val pendingLocalCollections = MutableStateFlow<Set<LocalLibraryCollection>>(emptySet())
     private var localItems = emptyMap<LocalLibraryCollection, List<YTItem>>()
+    private var localItemsAccountKey: String? = null
 
     private fun requestLocalReload(collections: Set<LocalLibraryCollection> = LocalLibraryCollection.entries.toSet()) {
         pendingLocalCollections.update { it + collections }
@@ -680,9 +681,11 @@ class LibraryViewModel(
         return true
     }
 
-    private suspend fun loadLocal(collections: Set<LocalLibraryCollection>) {
+    private suspend fun loadLocal(requested: Set<LocalLibraryCollection>) {
         val deletionVersion = playlistDeletionVersion
         val accountKey = currentLibraryAccountKey()
+        // Some collections depend on the account, so a partial reload must not keep another account's cache.
+        val collections = if (accountKey == localItemsAccountKey) requested else LocalLibraryCollection.entries.toSet()
         val localReadSnapshot = LibraryBookmarkMutations.capture()
         val loaded = database?.let { loadLocalItemsWithHistory(it, collections) }.orEmpty()
         if (deletionVersion != playlistDeletionVersion || currentLibraryAccountKey() != accountKey) {
@@ -703,6 +706,7 @@ class LibraryViewModel(
                 }
             }
         localItems = localItems + collections.associateWith { grouped[it].orEmpty() }
+        localItemsAccountKey = accountKey
         val loadedLocal = LocalLibraryCollection.entries.flatMap { localItems[it].orEmpty() }.let(LibraryDeletionTracker::filterDeleted)
         val accountRemoteItems =
             LibraryBookmarkMutations.filterRemoved(
