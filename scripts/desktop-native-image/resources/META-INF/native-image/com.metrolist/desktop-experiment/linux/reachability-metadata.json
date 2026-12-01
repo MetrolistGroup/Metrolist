@@ -157,6 +157,13 @@
       "allDeclaredConstructors": true
     },
     {
+      "type": "com.metrolist.shared.settings.LinuxSecretServiceWriter$BackendCallback",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
       "type": "com.metrolist.desktop.web.GtkTask",
       "jniAccessible": true,
       "allDeclaredFields": true,
