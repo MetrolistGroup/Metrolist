@@ -35,6 +35,7 @@ import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
+import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.MacMenuBarTemplateHelper
 import com.metrolist.desktop.utils.ThemeUtils
 import com.metrolist.shared.generated.resources.Res
@@ -264,7 +265,10 @@ fun FrameWindowScope.DesktopMenuBar(
             Item(
                 text = stringResource(Res.string.settings),
                 icon = menuIcon(settingsPainter),
-                onClick = { UiState.showSettings = true },
+                onClick = {
+                    PlayerState.showMiniplayer = false
+                    UiState.showSettings = true
+                },
                 shortcut = KeyShortcut(Key.Comma, meta = true),
             )
             Separator()
@@ -319,6 +323,7 @@ fun FrameWindowScope.DesktopMenuBar(
                 text = stringResource(Res.string.menu_add_to_playlist),
                 icon = menuIcon(newPlaylistPainter),
                 onClick = {
+                    PlayerState.showMiniplayer = false
                     currentTrack?.let { PlayerState.showAddToPlaylistSong = it }
                 },
                 enabled = isTrackActive,
@@ -362,6 +367,7 @@ fun FrameWindowScope.DesktopMenuBar(
                 text = stringResource(Res.string.menu_show_artist_in_library),
                 icon = menuIcon(personPainter),
                 onClick = {
+                    PlayerState.showMiniplayer = false
                     currentTrack?.artists?.firstOrNull { it.id != null }?.let {
                         ArtistState.fetchArtistData(it.id!!)
                     }
@@ -372,6 +378,7 @@ fun FrameWindowScope.DesktopMenuBar(
                 text = stringResource(Res.string.menu_show_album_in_library),
                 icon = menuIcon(albumPainter),
                 onClick = {
+                    PlayerState.showMiniplayer = false
                     currentTrack?.album?.id?.let {
                         PlaylistAlbumState.fetchAlbumData(it)
                     }
@@ -435,7 +442,10 @@ fun FrameWindowScope.DesktopMenuBar(
                         stringResource(Res.string.menu_show_lyrics)
                     },
                 icon = menuIcon(lyricsPainter),
-                onClick = { LyricsState.toggleLyricsDrawer() },
+                onClick = {
+                    PlayerState.showMiniplayer = false
+                    LyricsState.toggleLyricsDrawer()
+                },
             )
             Item(
                 text =
@@ -445,12 +455,18 @@ fun FrameWindowScope.DesktopMenuBar(
                         stringResource(Res.string.menu_show_playing_next)
                     },
                 icon = menuIcon(queuePainter),
-                onClick = UiState::togglePersistentPlayerDrawer,
+                onClick = {
+                    PlayerState.showMiniplayer = false
+                    UiState.togglePersistentPlayerDrawer()
+                },
             )
             Item(
                 text = stringResource(Res.string.menu_fullscreen_player),
                 icon = menuIcon(fullscreenPainter),
-                onClick = { PlayerState.toggleExpandedMode() },
+                onClick = {
+                    PlayerState.showMiniplayer = false
+                    PlayerState.toggleExpandedMode()
+                },
             )
             Separator()
             Item(
@@ -618,14 +634,20 @@ fun FrameWindowScope.DesktopMenuBar(
             Item(
                 text = stringResource(Res.string.menu_back),
                 icon = menuIcon(backPainter),
-                onClick = { navigator.goBack() },
+                onClick = {
+                    PlayerState.showMiniplayer = false
+                    navigator.goBack()
+                },
                 shortcut = KeyShortcut(Key.LeftBracket, meta = true),
                 enabled = navigator.canGoBack,
             )
             Item(
                 text = stringResource(Res.string.menu_forward),
                 icon = menuIcon(forwardPainter),
-                onClick = { navigator.goForward() },
+                onClick = {
+                    PlayerState.showMiniplayer = false
+                    navigator.goForward()
+                },
                 shortcut = KeyShortcut(Key.RightBracket, meta = true),
                 enabled = navigator.canGoForward,
             )
@@ -659,12 +681,16 @@ fun FrameWindowScope.DesktopMenuBar(
                 Separator()
                 Item(
                     text = stringResource(Res.string.menu_switch_account),
-                    onClick = { UiState.showSwitchChannel = true },
+                    onClick = {
+                        PlayerState.showMiniplayer = false
+                        UiState.showSwitchChannel = true
+                    },
                 )
                 Item(
                     text = stringResource(Res.string.settings),
                     icon = menuIcon(settingsPainter),
                     onClick = {
+                        PlayerState.showMiniplayer = false
                         UiState.showSettings = true
                     },
                 )
@@ -681,7 +707,10 @@ fun FrameWindowScope.DesktopMenuBar(
                 Item(
                     text = stringResource(Res.string.menu_sign_in),
                     icon = menuIcon(personPainter),
-                    onClick = { UiState.showSignIn = true },
+                    onClick = {
+                        PlayerState.showMiniplayer = false
+                        UiState.showSignIn = true
+                    },
                 )
             }
         }
@@ -694,6 +723,7 @@ fun FrameWindowScope.DesktopMenuBar(
             )
             Item(
                 text = stringResource(Res.string.menu_zoom),
+                enabled = !PlayerState.showMiniplayer,
                 onClick = {
                     windowState.placement =
                         if (windowState.placement == WindowPlacement.Maximized) {
@@ -707,7 +737,7 @@ fun FrameWindowScope.DesktopMenuBar(
             Item(
                 text = stringResource(Res.string.menu_miniplayer),
                 icon = menuIcon(miniplayerPainter),
-                onClick = { PlayerState.showMiniplayer = !PlayerState.showMiniplayer },
+                onClick = { ComposeTrayManager.toggleMiniplayer() },
                 shortcut = KeyShortcut(Key.M, meta = true, shift = true),
             )
         }
@@ -715,12 +745,18 @@ fun FrameWindowScope.DesktopMenuBar(
         Menu(stringResource(Res.string.menu_help)) {
             Item(
                 text = stringResource(Res.string.menu_keyboard_shortcuts),
-                onClick = { UiState.showShortcutsDialog = true },
+                onClick = {
+                    PlayerState.showMiniplayer = false
+                    UiState.showShortcutsDialog = true
+                },
                 shortcut = KeyShortcut(Key.Slash, meta = true),
             )
             Item(
                 text = stringResource(Res.string.menu_application_logs),
-                onClick = { UiState.showLogViewer = true },
+                onClick = {
+                    PlayerState.showMiniplayer = false
+                    UiState.showLogViewer = true
+                },
                 shortcut = KeyShortcut(Key.L, meta = true, shift = true),
             )
             Separator()
@@ -737,6 +773,7 @@ fun FrameWindowScope.DesktopMenuBar(
                 text = stringResource(Res.string.menu_about_metrolist),
                 icon = menuIcon(infoPainter),
                 onClick = {
+                    PlayerState.showMiniplayer = false
                     UiState.showSettings = true
                     UiState.showAboutSettings = true
                 },
@@ -749,5 +786,6 @@ private fun navigateToMainTab(
     navId: String,
     navigator: Navigator,
 ) {
+    PlayerState.showMiniplayer = false
     screenForNavigationId(navId)?.let(navigator::navigate)
 }

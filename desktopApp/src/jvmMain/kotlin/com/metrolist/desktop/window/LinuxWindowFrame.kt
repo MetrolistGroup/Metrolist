@@ -17,6 +17,7 @@ internal fun LinuxWindowFrame(
     onCloseRequest: () -> Unit,
     darkTheme: Boolean,
     state: WindowState,
+    miniplayer: Boolean = false,
     content: @Composable (onMaximized: () -> Unit) -> Unit,
 ) {
     Box {
@@ -31,7 +32,7 @@ internal fun LinuxWindowFrame(
                 state.placement == WindowPlacement.Maximized || state.placement == WindowPlacement.Fullscreen
         }
         content { onMaximized() }
-        if (state.placement != WindowPlacement.Fullscreen && !Settings.shared.enableSystemWindowFrame) {
+        if (!miniplayer && state.placement != WindowPlacement.Fullscreen && !Settings.shared.enableSystemWindowFrame) {
             Row(modifier = Modifier.fillMaxWidth().height(32.dp)) {
                 Box(Modifier.weight(1f))
                 CaptionButton(

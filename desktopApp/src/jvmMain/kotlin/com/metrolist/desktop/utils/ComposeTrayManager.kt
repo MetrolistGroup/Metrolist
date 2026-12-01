@@ -105,7 +105,7 @@ object ComposeTrayManager {
     }
 
     fun toggleWindow() {
-        if (isWindowVisible.value) {
+        if (isWindowVisible.value && !PlayerState.showMiniplayer) {
             hideWindow()
         } else {
             showWindow()
@@ -113,7 +113,16 @@ object ComposeTrayManager {
     }
 
     fun showWindow() {
+        showWindow(miniplayer = false)
+    }
+
+    fun toggleMiniplayer() {
+        showWindow(miniplayer = !PlayerState.showMiniplayer || !isWindowVisible.value)
+    }
+
+    private fun showWindow(miniplayer: Boolean) {
         runOnDesktopUiThread {
+            PlayerState.showMiniplayer = miniplayer
             val tao = mainTaoWindow
             if (tao != null) {
                 windowState?.isMinimized = false
@@ -207,15 +216,11 @@ object ComposeTrayManager {
         val currentArtistId = currentTrack?.artists?.firstOrNull { !it.id.isNullOrBlank() }?.id
         val currentTitleLabel = currentTrack?.title?.takeIf { it.isNotBlank() } ?: strUnknownTitle
         val playPauseLabel = if (isPlaying) strPause else strPlay
-        val windowToggleLabel = if (isWindowVisible.value) strHideWindow else strShowWindow
-        val miniplayerToggleLabel = if (PlayerState.showMiniplayer) strHideMiniplayer else strShowMiniplayer
+        val windowToggleLabel = if (isWindowVisible.value && !PlayerState.showMiniplayer) strHideWindow else strShowWindow
+        val miniplayerToggleLabel = if (PlayerState.showMiniplayer && isWindowVisible.value) strHideMiniplayer else strShowMiniplayer
         val onTrayAction: () -> Unit = {
             if (Settings.shared.desktopTrayToggleOnClick) {
-                if (isWindowVisible.value) {
-                    hideWindow()
-                } else {
-                    showWindow()
-                }
+                if (isWindowVisible.value) hideWindow() else showWindow(miniplayer = PlayerState.showMiniplayer)
             }
         }
 
@@ -269,15 +274,13 @@ object ComposeTrayManager {
                         }
 
                         Item(text = windowToggleLabel, onClick = { toggleWindow() })
-                        Item(text = miniplayerToggleLabel, onClick = { PlayerState.showMiniplayer = !PlayerState.showMiniplayer })
+                        Item(text = miniplayerToggleLabel, onClick = { toggleMiniplayer() })
                         Separator()
                         Item(
                             text = strSettings,
                             onClick = {
                                 UiState.showSettings = true
-                                if (!isWindowVisible.value) {
-                                    showWindow()
-                                }
+                                showWindow()
                             },
                         )
                         Separator()
@@ -333,13 +336,11 @@ object ComposeTrayManager {
                     }
 
                     Item(label = windowToggleLabel) { toggleWindow() }
-                    Item(label = miniplayerToggleLabel) { PlayerState.showMiniplayer = !PlayerState.showMiniplayer }
+                    Item(label = miniplayerToggleLabel) { toggleMiniplayer() }
                     Divider()
                     Item(label = strSettings) {
                         UiState.showSettings = true
-                        if (!isWindowVisible.value) {
-                            showWindow()
-                        }
+                        showWindow()
                     }
                     Divider()
                     Item(label = strQuitMetrolist) { onQuit?.invoke() }

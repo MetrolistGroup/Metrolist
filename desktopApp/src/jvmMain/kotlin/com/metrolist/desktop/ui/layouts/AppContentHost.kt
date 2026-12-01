@@ -32,6 +32,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -114,39 +115,14 @@ fun AppContentHost(
         }
     }
     val navigator = LocalNavigator.current
-    val usingLegacyAudio by LinuxAudioOutput.usingLegacyOutput.collectAsState()
-    LaunchedEffect(usingLegacyAudio) {
-        if (usingLegacyAudio && LinuxAudioOutput.claimFallbackNotice()) {
-            AppState.snackbarHostState.showSnackbar(getString(Res.string.linux_audio_legacy_fallback))
+    // Saved across compact mode, so returning to the same route keeps overlays opened meanwhile.
+    var syncedRoute by rememberSaveable { mutableStateOf<Screen?>(null) }
+    LaunchedEffect(route) {
+        if (syncedRoute != route) {
+            syncedRoute = route
+            LayoutUtils.syncContentState(route)
         }
     }
-    HiddenHomeItemsSnackbar(AppState.snackbarHostState)
-    UnavailableSongSnackbar(AppState.snackbarHostState)
-    ContentUndoHintsSnackbar(AppState.snackbarHostState) { page ->
-        PlayerState.closeFullscreenPlayer()
-        val settingsPage = page.settingsPage
-        if (settingsPage == null) {
-            UiState.showSettings = false
-            navigator.navigate(Screen.ListenTogetherBlockedUsers)
-        } else {
-            UiState.selectedSettingsPage = settingsPage
-            UiState.showSettings = true
-        }
-    }
-    LyricsTranslationSnackbar(AppState.snackbarHostState, LyricsState.lyricsTranslationFailures)
-    ListenTogetherGlobalEvents(ListenTogetherState.listenTogetherManager) { AppState.snackbarHostState.showSnackbar(it) }
-    val deviceConnectState by DesktopDeviceConnect.manager.state.collectAsState()
-    DeviceConnectPairingHost(
-        state = deviceConnectState,
-        onApprovePairing = DesktopDeviceConnect.manager::approvePairing,
-        onRejectPairing = DesktopDeviceConnect.manager::rejectPairing,
-    )
-    var pendingPlaybackRequest by remember { mutableStateOf<ListenTogetherPlaybackRequest?>(null) }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) {
-        PlayerState.listenTogetherPlaybackRequests.collect { pendingPlaybackRequest = it }
-    }
-    LaunchedEffect(route) { LayoutUtils.syncContentState(route) }
     val contentShape = RoundedCornerShape(16.dp)
     Box(
         modifier = modifier.background(colorScheme.surface, contentShape).clip(contentShape),
@@ -260,56 +236,94 @@ fun AppContentHost(
                 }
             }
         }
-        PopupContent(pendingPlaybackRequest) { request ->
-            AlertDialog(
-                onDismissRequest = { pendingPlaybackRequest = null },
-                icon = {
-                    Icon(
-                        imageVector = MetrolistIcons.Filled.Groups,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                title = { Text(stringResource(Res.string.listen_together_guest_choice_title)) },
-                text = { Text(stringResource(Res.string.listen_together_guest_choice_message)) },
-                confirmButton = {
-                    Button(
+    }
+}
+
+@Composable
+internal fun DesktopPlaybackHosts() {
+    val navigator = LocalNavigator.current
+    val usingLegacyAudio by LinuxAudioOutput.usingLegacyOutput.collectAsState()
+    LaunchedEffect(usingLegacyAudio) {
+        if (usingLegacyAudio && LinuxAudioOutput.claimFallbackNotice()) {
+            AppState.snackbarHostState.showSnackbar(getString(Res.string.linux_audio_legacy_fallback))
+        }
+    }
+    HiddenHomeItemsSnackbar(AppState.snackbarHostState)
+    UnavailableSongSnackbar(AppState.snackbarHostState)
+    ContentUndoHintsSnackbar(AppState.snackbarHostState) { page ->
+        PlayerState.showMiniplayer = false
+        PlayerState.closeFullscreenPlayer()
+        val settingsPage = page.settingsPage
+        if (settingsPage == null) {
+            UiState.showSettings = false
+            navigator.navigate(Screen.ListenTogetherBlockedUsers)
+        } else {
+            UiState.selectedSettingsPage = settingsPage
+            UiState.showSettings = true
+        }
+    }
+    LyricsTranslationSnackbar(AppState.snackbarHostState, LyricsState.lyricsTranslationFailures)
+    ListenTogetherGlobalEvents(ListenTogetherState.listenTogetherManager) { AppState.snackbarHostState.showSnackbar(it) }
+    val deviceConnectState by DesktopDeviceConnect.manager.state.collectAsState()
+    DeviceConnectPairingHost(
+        state = deviceConnectState,
+        onApprovePairing = DesktopDeviceConnect.manager::approvePairing,
+        onRejectPairing = DesktopDeviceConnect.manager::rejectPairing,
+    )
+    var pendingPlaybackRequest by remember { mutableStateOf<ListenTogetherPlaybackRequest?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        PlayerState.listenTogetherPlaybackRequests.collect { pendingPlaybackRequest = it }
+    }
+    PopupContent(pendingPlaybackRequest) { request ->
+        AlertDialog(
+            onDismissRequest = { pendingPlaybackRequest = null },
+            icon = {
+                Icon(
+                    imageVector = MetrolistIcons.Filled.Groups,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            title = { Text(stringResource(Res.string.listen_together_guest_choice_title)) },
+            text = { Text(stringResource(Res.string.listen_together_guest_choice_message)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        ListenTogetherState.listenTogetherManager.suggestTrack(request.song)
+                        pendingPlaybackRequest = null
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(Res.string.listen_together_guest_queue))
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { pendingPlaybackRequest = null }, shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(Res.string.cancel))
+                    }
+                    TextButton(
                         onClick = {
-                            ListenTogetherState.listenTogetherManager.suggestTrack(request.song)
                             pendingPlaybackRequest = null
+                            scope.launch {
+                                ListenTogetherState.listenTogetherManager.leaveRoom()
+                                withTimeoutOrNull(3000.milliseconds) {
+                                    ListenTogetherState.listenTogetherManager.isInRoom.first { !it }
+                                }
+                                if (request.queue.isNotEmpty()) {
+                                    PlayerState.playTrack(request.song, request.queue)
+                                } else {
+                                    PlayerState.playTrack(request.song)
+                                }
+                            }
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) {
-                        Text(stringResource(Res.string.listen_together_guest_queue))
+                        Text(stringResource(Res.string.listen_together_guest_solo))
                     }
-                },
-                dismissButton = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { pendingPlaybackRequest = null }, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(Res.string.cancel))
-                        }
-                        TextButton(
-                            onClick = {
-                                pendingPlaybackRequest = null
-                                scope.launch {
-                                    ListenTogetherState.listenTogetherManager.leaveRoom()
-                                    withTimeoutOrNull(3000.milliseconds) {
-                                        ListenTogetherState.listenTogetherManager.isInRoom.first { !it }
-                                    }
-                                    if (request.queue.isNotEmpty()) {
-                                        PlayerState.playTrack(request.song, request.queue)
-                                    } else {
-                                        PlayerState.playTrack(request.song)
-                                    }
-                                }
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(Res.string.listen_together_guest_solo))
-                        }
-                    }
-                },
-            )
-        }
+                }
+            },
+        )
     }
 }

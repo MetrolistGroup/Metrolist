@@ -56,13 +56,15 @@ import javax.swing.text.JTextComponent
 import java.awt.event.KeyEvent as AwtKeyEvent
 
 internal fun triggerSearchShortcut() {
+    val wasMiniplayer = PlayerState.showMiniplayer
+    PlayerState.showMiniplayer = false
     if (Settings.shared.floatingSearch) {
-        UiState.showFloatingSearch = !UiState.showFloatingSearch
+        UiState.showFloatingSearch = wasMiniplayer || !UiState.showFloatingSearch
     } else {
         if (UiState.isInlineSearchAvailable && !PlayerState.isExpanded) {
             UiState.focusInlineSearchTrigger++
         } else {
-            UiState.showFloatingSearch = !UiState.showFloatingSearch
+            UiState.showFloatingSearch = wasMiniplayer || !UiState.showFloatingSearch
         }
     }
 }
@@ -168,7 +170,8 @@ fun DesktopShortcutLayer(
                     ) {
                         keyFocus.keyboardNavigation = true
                     }
-                    val editableInputActive = keyFocus.textInputActive || UiState.isTextInputFocused || UiState.isSearchFocused
+                    val editableInputActive =
+                        !PlayerState.showMiniplayer && (keyFocus.textInputActive || UiState.isTextInputFocused || UiState.isSearchFocused)
                     val modalActive = isComposeModalActive()
                     if (event.key == Key.F5 && modalActive) return@onPreviewKeyEvent false
                     val pairingApprovalPending =
@@ -423,12 +426,19 @@ private fun handleAwtKeyEvent(
 }
 
 private fun editableInputActive(owner: Component?): Boolean =
-    (owner as? JTextComponent)?.isEditable == true || owner?.inputMethodRequests != null ||
-        UiState.isTextInputFocused || UiState.isSearchFocused
+    !PlayerState.showMiniplayer && (
+        (owner as? JTextComponent)?.isEditable == true || owner?.inputMethodRequests != null ||
+            UiState.isTextInputFocused || UiState.isSearchFocused
+    )
 
 private fun isPlaybackModalActive(): Boolean {
     val window = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
-    return window is Dialog || window?.type == Window.Type.POPUP || UiState.showFloatingSearch || UiState.showShortcutsDialog ||
+    if (window is Dialog || window?.type == Window.Type.POPUP) return true
+    if (PlayerState.showMiniplayer) {
+        return PlayerState.showPlayerError || UiState.showSignIn || UiState.showSwitchChannel ||
+            UiState.showTokenLogin || UiState.showCrashLogs
+    }
+    return UiState.showFloatingSearch || UiState.showShortcutsDialog ||
         UiState.showSignIn || UiState.showSwitchChannel || UiState.showTokenLogin || UiState.showLogViewer ||
         (UiState.showDeviceConnectPanel && UiState.isDeviceConnectPanelModal) || PlayerState.showAddToPlaylistSong != null ||
         PlayerState.showPlayerError || PlayerState.showContinuePlaybackPrompt
@@ -454,6 +464,17 @@ internal fun handleShortcut(
     cancelLyricsSelection: (() -> Unit)? = null,
     modalActive: Boolean = isComposeModalActive(),
 ): Boolean {
+    if (PlayerState.showMiniplayer && !modalActive && !pairingApprovalPending) {
+        if (keyCodeMatches(keyCode, Key.Escape, AwtKeyEvent.VK_ESCAPE) ||
+            (
+                !ctrl && !meta && !alt && !shift &&
+                    (keyCodeMatches(keyCode, Key.F, AwtKeyEvent.VK_F) || keyCodeMatches(keyCode, Key.T, AwtKeyEvent.VK_T))
+            )
+        ) {
+            PlayerState.showMiniplayer = false
+            return true
+        }
+    }
     if (pairingApprovalPending) return false
     val primary = isPrimaryModifier(ctrl, meta)
     if (modalActive && !keyCodeMatches(keyCode, Key.Escape, AwtKeyEvent.VK_ESCAPE)) {
@@ -483,16 +504,19 @@ internal fun handleShortcut(
     }
 
     if (primary && !alt && keyCodeMatches(keyCode, Key.Slash, AwtKeyEvent.VK_SLASH)) {
+        PlayerState.showMiniplayer = false
         UiState.showShortcutsDialog = true
         return true
     }
 
     if (primary && shift && keyCodeMatches(keyCode, Key.L, AwtKeyEvent.VK_L)) {
+        PlayerState.showMiniplayer = false
         UiState.showLogViewer = true
         return true
     }
 
     if (primary && keyCodeMatches(keyCode, Key.Comma, AwtKeyEvent.VK_COMMA)) {
+        PlayerState.showMiniplayer = false
         UiState.showSettings = true
         return true
     }
@@ -500,6 +524,7 @@ internal fun handleShortcut(
     if (primary &&
         (keyCodeMatches(keyCode, Key.Grave, AwtKeyEvent.VK_BACK_QUOTE) || keyCode.isAwtCode(AwtKeyEvent.VK_DEAD_GRAVE))
     ) {
+        PlayerState.showMiniplayer = false
         UiState.showShortcutsDialog = !UiState.showShortcutsDialog
         return true
     }
@@ -567,6 +592,7 @@ internal fun handleShortcut(
     }
 
     if (!ctrl && !meta && !shift && keyCodeMatches(keyCode, Key.F5, AwtKeyEvent.VK_F5)) {
+        PlayerState.showMiniplayer = false
         onRefresh()
         return true
     }
@@ -609,6 +635,7 @@ internal fun handleShortcut(
 
     return when {
         !ctrl && !meta && !shift && keyCodeMatches(keyCode, Key.D, AwtKeyEvent.VK_D) -> {
+            PlayerState.showMiniplayer = false
             UiState.toggleDeviceConnectPanel()
             true
         }
@@ -663,6 +690,7 @@ internal fun handleShortcut(
 
         keyCodeMatches(keyCode, Key.V, AwtKeyEvent.VK_V) -> {
             if (!Settings.shared.musicVideoPlaybackEnabled) return true
+            PlayerState.showMiniplayer = false
             if (PlayerState.isVideoActive) {
                 PlayerState.closeVideoViewer()
             } else {
@@ -686,6 +714,7 @@ internal fun handleShortcut(
         }
 
         keyCodeMatches(keyCode, Key.L, AwtKeyEvent.VK_L) -> {
+            PlayerState.showMiniplayer = false
             if (UiState.showVideoFullscreen) {
                 val showLyrics = !UiState.showVideoFullscreenLyrics
                 UiState.showVideoFullscreenLyrics = showLyrics
@@ -699,6 +728,7 @@ internal fun handleShortcut(
         }
 
         keyCodeMatches(keyCode, Key.Q, AwtKeyEvent.VK_Q) -> {
+            PlayerState.showMiniplayer = false
             if (UiState.showVideoFullscreen) {
                 val showQueue = !UiState.showVideoFullscreenQueue
                 UiState.showVideoFullscreenQueue = showQueue
@@ -851,13 +881,16 @@ internal fun handleShortcut(
 
 private class DesktopTextInputSession
 
-private fun isComposeModalActive(): Boolean =
-    UiState.showShortcutsDialog ||
+private fun isComposeModalActive(): Boolean {
+    if (PlayerState.showPlayerError || PlayerState.showContinuePlaybackPrompt || UiState.showSignIn || UiState.showSwitchChannel ||
+        UiState.showTokenLogin || UiState.showCrashLogs
+    ) {
+        return true
+    }
+    if (PlayerState.showMiniplayer) return false
+    return UiState.showShortcutsDialog ||
         UiState.showSettings ||
-        UiState.showSignIn ||
-        UiState.showSwitchChannel ||
         UiState.showLogViewer ||
-        UiState.showTokenLogin ||
         UiState.showFloatingSearch ||
         (UiState.showDeviceConnectPanel && UiState.isDeviceConnectPanelModal) ||
         UiState.showAppearanceSettings ||
@@ -869,9 +902,8 @@ private fun isComposeModalActive(): Boolean =
         UiState.showContentSettings ||
         UiState.showLyricsSettings ||
         UiState.showPrivacySettings ||
-        PlayerState.showAddToPlaylistSong != null ||
-        PlayerState.showPlayerError ||
-        PlayerState.showContinuePlaybackPrompt
+        PlayerState.showAddToPlaylistSong != null
+}
 
 internal fun isVolumeDecreaseShortcut(keyCode: ShortcutKeyCode): Boolean =
     keyCodeMatches(keyCode, Key.Minus, AwtKeyEvent.VK_MINUS) ||

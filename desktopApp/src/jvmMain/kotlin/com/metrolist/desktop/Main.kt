@@ -52,6 +52,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -120,11 +121,12 @@ import com.metrolist.desktop.ui.components.DesktopPlayerVisibility
 import com.metrolist.desktop.ui.components.FloatingSearchOverlay
 import com.metrolist.desktop.ui.components.FullscreenPlayerView
 import com.metrolist.desktop.ui.components.LocalCaptionBarInsets
-import com.metrolist.desktop.ui.components.MiniplayerWindow
+import com.metrolist.desktop.ui.components.Miniplayer
 import com.metrolist.desktop.ui.components.ShortcutsOverlay
 import com.metrolist.desktop.ui.components.TokenLoginDialog
 import com.metrolist.desktop.ui.components.UpdateArtworkTheme
 import com.metrolist.desktop.ui.components.VideoFullscreenOverlay
+import com.metrolist.desktop.ui.layouts.DesktopPlaybackHosts
 import com.metrolist.desktop.ui.layouts.ExpressLayout
 import com.metrolist.desktop.ui.layouts.FocusedLayout
 import com.metrolist.desktop.ui.layouts.LayoutUtils
@@ -165,6 +167,7 @@ import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.LinuxWindowFrame
+import com.metrolist.desktop.window.MiniplayerWindowState
 import com.metrolist.desktop.window.WindowFrame
 import com.metrolist.desktop.window.WindowVisibility
 import com.metrolist.desktop.window.asComposeFrameWindowScope
@@ -299,7 +302,9 @@ fun DesktopWindowScope.App(
     onMaximized: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
     checkDarkMode: (Boolean) -> Unit,
+    onCloseRequest: () -> Unit,
     isLinux: Boolean = false,
+    miniplayer: Boolean = false,
 ) {
     val clipboard = LocalClipboard.current
     DisposableEffect(clipboard) {
@@ -317,7 +322,7 @@ fun DesktopWindowScope.App(
         LocalMouseScrollFactors provides desktopMouseScrollFactors(LocalDensity.current),
         desktopScrollConfig(),
     ) {
-        AppContent(navigator, onMaximized, toggleWindowFullscreen, checkDarkMode, isLinux)
+        AppContent(navigator, onMaximized, toggleWindowFullscreen, checkDarkMode, onCloseRequest, isLinux, miniplayer)
     }
 }
 
@@ -327,12 +332,14 @@ private fun DesktopWindowScope.AppContent(
     onMaximized: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
     checkDarkMode: (Boolean) -> Unit,
+    onCloseRequest: () -> Unit,
     isLinux: Boolean,
+    miniplayer: Boolean,
 ) {
     MetrolistTheme {
         val colorScheme = MaterialTheme.colorScheme
         WindowsWindowBackground(colorScheme.background)
-        val isExpandedPlayerVisible = PlayerState.currentTrack != null && PlayerState.isExpanded
+        val isExpandedPlayerVisible = !miniplayer && PlayerState.currentTrack != null && PlayerState.isExpanded
         val playerVisibility = remember { MutableTransitionState(isExpandedPlayerVisible) }
         playerVisibility.targetState = isExpandedPlayerVisible
         val playerObscuresContent = isExpandedPlayerVisible && playerVisibility.currentState && playerVisibility.isIdle
@@ -364,6 +371,8 @@ private fun DesktopWindowScope.AppContent(
             }
             return@MetrolistTheme
         }
+        UpdateArtworkTheme()
+        val contentState = rememberSaveableStateHolder()
         val rootFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
         var isRootFocused by remember { mutableStateOf(false) }
@@ -372,7 +381,6 @@ private fun DesktopWindowScope.AppContent(
         setSingletonImageLoaderFactory { context ->
             DesktopImageLoader.create(context)
         }
-        UpdateArtworkTheme()
         SupportPrompt()
         val matugenEnabled = Settings.shared.matugenTheme
         LaunchedEffect(matugenEnabled) {
@@ -392,7 +400,8 @@ private fun DesktopWindowScope.AppContent(
             }
         }
         var searchWasOpen by remember { mutableStateOf(false) }
-        LaunchedEffect(UiState.showFloatingSearch) {
+        LaunchedEffect(UiState.showFloatingSearch, miniplayer) {
+            if (miniplayer) return@LaunchedEffect
             if (UiState.showFloatingSearch) {
                 searchWasOpen = true
             } else if (searchWasOpen) {
@@ -400,8 +409,8 @@ private fun DesktopWindowScope.AppContent(
                 searchWasOpen = false
             }
         }
-        LaunchedEffect(isExpandedPlayerVisible) {
-            if (!isExpandedPlayerVisible && !UiState.showFloatingSearch) rootFocusRequester.requestFocus()
+        LaunchedEffect(isExpandedPlayerVisible, miniplayer) {
+            if (!miniplayer && !isExpandedPlayerVisible && !UiState.showFloatingSearch) rootFocusRequester.requestFocus()
         }
         val windowCornerRadius =
             if (OsUtil.isMac && !UiState.isMaximized) {
@@ -425,304 +434,329 @@ private fun DesktopWindowScope.AppContent(
             } else {
                 Color.Transparent
             }
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .focusRequester(contentFocusRequester)
-                    .focusRestorer(rootFocusRequester)
-                    .focusGroup()
-                    .clip(RoundedCornerShape(windowCornerRadius)),
+        DesktopShortcutLayer(
+            clearPointerFocus = { if (!miniplayer) rootFocusRequester.requestFocus() },
+            onForward = { if (!miniplayer) navigator.goForward() },
+            modifier = Modifier.fillMaxSize(),
+            isPlaybackBackgroundFocused = {
+                miniplayer || isRootFocused || (isExpandedPlayerVisible && isPlayerBackgroundFocused)
+            },
+            onRefresh = { LayoutUtils.refreshCurrentPage(navigator.state.currentRoute) },
+            toggleWindowFullscreen = toggleWindowFullscreen,
         ) {
-            LastFmArtistBrowserHost(lastFmBrowser)
-            DesktopPageBoundTokenHost(GlobalContext.get().get<DesktopPageBoundTokenRuntime>())
-            if (UiState.showIntegrationsSettings) {
-                IntegrationsOverlay(colorScheme)
-            }
-            PopupVisibility(visible = UiState.showLogViewer) {
-                ApplicationLogsDialog(onDismiss = { UiState.showLogViewer = false })
-            }
-            if (UiState.showCrashLogs) {
-                LaunchedEffect(Unit) {
-                    recoveryReportId?.let { id -> runCatching { DesktopCrashRecovery.store.acknowledge(id) } }
-                    recoveryReportId = null
-                }
-                Dialog(
-                    onDismissRequest = { UiState.showCrashLogs = false },
-                    properties = DialogProperties(usePlatformDefaultWidth = false),
-                ) {
-                    Surface(Modifier.fillMaxSize(), color = colorScheme.surface) {
-                        CrashLogsScreen(
-                            DesktopCrashRecovery.store,
-                            onClose = { UiState.showCrashLogs = false },
-                            onShare = DesktopCrashRecovery::share,
-                        )
+            Box(Modifier.fillMaxSize()) {
+                LastFmArtistBrowserHost(lastFmBrowser)
+                DesktopPageBoundTokenHost(GlobalContext.get().get<DesktopPageBoundTokenRuntime>())
+                DesktopPlaybackHosts()
+                if (miniplayer) {
+                    val focusRequester = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+                    Box(Modifier.fillMaxSize().focusRequester(focusRequester).focusable()) {
+                        Miniplayer(onCloseRequest)
                     }
-                }
-            }
-            PopupVisibility(visible = UiState.showTokenLogin) {
-                TokenLoginDialog(
-                    onDismiss = { UiState.showTokenLogin = false },
-                    onSaved = {
-                        UiState.showTokenLogin = false
-                        UiState.appRefreshKey++
-                    },
-                )
-            }
-            if (UiState.showSignIn || UiState.showSwitchChannel) {
-                val isSwitchingChannel = UiState.showSwitchChannel
-                LoginDialog(
-                    onDismissRequest = {
-                        UiState.showSignIn = false
-                        UiState.showSwitchChannel = false
-                    },
-                    onAuthDataExtracted = { cookie, visitorData, dataSyncId, authUser ->
-                        AuthState.updateAuth(
-                            cookie,
-                            visitorData,
-                            dataSyncId,
-                            authUser,
-                            accountInfo = GlobalYouTubeRepository.instance.lastAccountInfo,
-                        )
-                        UiState.showSignIn = false
-                        UiState.showSwitchChannel = false
-                        UiState.appRefreshKey++
-                    },
-                    isSwitchingChannel = isSwitchingChannel,
-                )
-            }
-            PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
-                AlertDialog(
-                    onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,
-                    title = { Text(stringResource(Res.string.youtube_session_expired_title)) },
-                    text = {
-                        Text(
-                            stringResource(Res.string.youtube_session_expired_message),
-                        )
-                    },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                YouTubeSessionState.dismissExpiredSessionNotice()
-                                UiState.showSignIn = true
-                                UiState.showSwitchChannel = false
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(Res.string.action_login))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(Res.string.action_not_now))
-                        }
-                    },
-                )
-            }
-            PopupVisibility(
-                visible =
-                    ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
-                        !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
-            ) {
-                AlertDialog(
-                    onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
-                    title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
-                    text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                ScrobbleSessions.dismissLastFmExpiredNotice()
-                                UiState.integrationsInitialPage = SettingsPageId.LAST_FM
-                                UiState.showIntegrationsSettings = true
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(Res.string.action_login))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(Res.string.action_not_now))
-                        }
-                    },
-                )
-            }
-            PopupVisibility(visible = PlayerState.showPlayerError) {
-                AlertDialog(
-                    onDismissRequest = { PlayerState.showPlayerError = false },
-                    title = { Text(stringResource(Res.string.playback_error)) },
-                    text = {
-                        val details = PlayerState.playerErrorDetails
-                        Column(Modifier.heightIn(max = 360.dp).verticalScrollWithDrag(rememberScrollState())) {
-                            Text(PlayerState.playerErrorMessage)
-                            if (details.isNotBlank()) {
-                                Text(
-                                    stringResource(Res.string.technical_information),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
-                                )
-                                SelectionContainer {
-                                    Text(details, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-                                }
-                            }
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { PlayerState.showPlayerError = false }, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(Res.string.ok))
-                        }
-                    },
-                    dismissButton =
-                        PlayerState.playerErrorDetails.takeIf { it.isNotBlank() }?.let { details ->
-                            {
-                                TextButton(
-                                    onClick = { AppState.copyToClipboard("${PlayerState.playerErrorMessage}\n\n$details") },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) {
-                                    Text(stringResource(Res.string.copy))
-                                }
-                            }
-                        },
-                )
-            }
-            PopupVisibility(visible = PlayerState.showContinuePlaybackPrompt) {
-                AlertDialog(
-                    onDismissRequest = { PlayerState.dismissContinuePlaybackPrompt() },
-                    title = { Text(stringResource(Res.string.continue_playback_title)) },
-                    text = {
-                        Text(stringResource(Res.string.continue_playback_message, PlayerState.currentTrack?.title.orEmpty()))
-                    },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                PlayerState.showContinuePlaybackPrompt = false
-                                PlayerState.play()
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(Res.string.play))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(
-                            onClick = { PlayerState.dismissContinuePlaybackPrompt() },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(Res.string.action_not_now))
-                        }
-                    },
-                )
-            }
-            DesktopShortcutLayer(
-                clearPointerFocus = { rootFocusRequester.requestFocus() },
-                onForward = { navigator.goForward() },
-                modifier = Modifier.fillMaxSize(),
-                isPlaybackBackgroundFocused = {
-                    isRootFocused || (isExpandedPlayerVisible && isPlayerBackgroundFocused)
-                },
-                onRefresh = { LayoutUtils.refreshCurrentPage(navigator.state.currentRoute) },
-                toggleWindowFullscreen = toggleWindowFullscreen,
-            ) {
-                // Inside the layer so Compose shortcuts on native Wayland reach it while it holds focus.
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .windowInsetsPadding(LocalCaptionBarInsets.current.only(WindowInsetsSides.Top))
-                        .focusRequester(rootFocusRequester)
-                        .onFocusChanged { isRootFocused = it.isFocused }
-                        .focusable()
-                        .pointerInput(rootFocusRequester) {
-                            detectTapGestures { rootFocusRequester.requestFocus() }
-                        },
-                )
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(windowCornerRadius))
-                            .background(colorScheme.background),
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
+                } else {
+                    contentState.SaveableStateProvider("main") {
                         Box(
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .border(
-                                        if (UiState.isMaximized || Settings.shared.enableSystemWindowFrame) 0.dp else 1.dp,
-                                        outlineColor,
-                                        RoundedCornerShape(windowCornerRadius),
-                                    ),
+                                    .focusRequester(contentFocusRequester)
+                                    .focusRestorer(rootFocusRequester)
+                                    .focusGroup()
+                                    .clip(RoundedCornerShape(windowCornerRadius)),
                         ) {
-                            DesktopContentVisibility(obscured = playerObscuresContent || settingsObscuresContent) {
-                                key(UiState.appRefreshKey) {
-                                    when (Settings.shared.appLayout) {
-                                        AppLayout.COMFORTABLE,
-                                        AppLayout.EXPRESS,
-                                        -> ExpressLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
-
-                                        AppLayout.DYNAMIC,
-                                        AppLayout.FOCUSED,
-                                        -> FocusedLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
+                            if (UiState.showIntegrationsSettings) {
+                                IntegrationsOverlay(colorScheme)
+                            }
+                            PopupVisibility(visible = UiState.showLogViewer) {
+                                ApplicationLogsDialog(onDismiss = { UiState.showLogViewer = false })
+                            }
+                            if (UiState.showCrashLogs) {
+                                LaunchedEffect(Unit) {
+                                    recoveryReportId?.let { id -> runCatching { DesktopCrashRecovery.store.acknowledge(id) } }
+                                    recoveryReportId = null
+                                }
+                                Dialog(
+                                    onDismissRequest = { UiState.showCrashLogs = false },
+                                    properties = DialogProperties(usePlatformDefaultWidth = false),
+                                ) {
+                                    Surface(Modifier.fillMaxSize(), color = colorScheme.surface) {
+                                        CrashLogsScreen(
+                                            DesktopCrashRecovery.store,
+                                            onClose = { UiState.showCrashLogs = false },
+                                            onShare = DesktopCrashRecovery::share,
+                                        )
                                     }
                                 }
                             }
+                            // Inside the layer so Compose shortcuts on native Wayland reach it while it holds focus.
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .windowInsetsPadding(LocalCaptionBarInsets.current.only(WindowInsetsSides.Top))
+                                    .focusRequester(rootFocusRequester)
+                                    .onFocusChanged { isRootFocused = it.isFocused }
+                                    .focusable()
+                                    .pointerInput(rootFocusRequester) {
+                                        detectTapGestures { rootFocusRequester.requestFocus() }
+                                    },
+                            )
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .clip(RoundedCornerShape(windowCornerRadius))
+                                        .background(colorScheme.background),
+                            ) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                ) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxSize()
+                                                .border(
+                                                    if (UiState.isMaximized || Settings.shared.enableSystemWindowFrame) 0.dp else 1.dp,
+                                                    outlineColor,
+                                                    RoundedCornerShape(windowCornerRadius),
+                                                ),
+                                    ) {
+                                        DesktopContentVisibility(obscured = playerObscuresContent || settingsObscuresContent) {
+                                            key(UiState.appRefreshKey) {
+                                                when (Settings.shared.appLayout) {
+                                                    AppLayout.COMFORTABLE,
+                                                    AppLayout.EXPRESS,
+                                                    -> {
+                                                        ExpressLayout(
+                                                            onMaximized,
+                                                            toggleWindowFullscreen,
+                                                        ) { rootFocusRequester.requestFocus() }
+                                                    }
+
+                                                    AppLayout.DYNAMIC,
+                                                    AppLayout.FOCUSED,
+                                                    -> {
+                                                        FocusedLayout(
+                                                            onMaximized,
+                                                            toggleWindowFullscreen,
+                                                        ) { rootFocusRequester.requestFocus() }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            DesktopContentVisibility(obscured = settingsObscuresContent) {
+                                DesktopPlayerVisibility(visible = isExpandedPlayerVisible, visibleState = playerVisibility) {
+                                    FullscreenPlayerView(
+                                        seedColor = UiState.seedColor,
+                                        toggleFullscreen = { toggleWindowFullscreen() },
+                                        onBackgroundFocusChanged = { isPlayerBackgroundFocused = it },
+                                        onFocus = {
+                                            requestFocus()
+                                        },
+                                    )
+                                }
+                            }
+                            VideoFullscreenOverlay(colorScheme, toggleWindowFullscreen)
+                            if (UiState.isRefreshingApp) {
+                                Surface(
+                                    modifier = Modifier.fillMaxSize(),
+                                    color = colorScheme.surface.copy(alpha = 0.94f),
+                                ) {
+                                    LoadingScreen()
+                                }
+                            }
+                            PopupVisibility(visible = UiState.showSettings, onFullyVisible = { settingsFullyVisible = it }) {
+                                SettingsOverlay(colorScheme)
+                            }
+                        }
+
+                        if (UiState.showFloatingSearch) {
+                            FloatingSearchOverlay(
+                                colorScheme = colorScheme,
+                                onDismiss = { UiState.showFloatingSearch = false },
+                            )
+                        }
+
+                        PopupVisibility(visible = UiState.showShortcutsDialog) {
+                            ShortcutsOverlay(
+                                colorScheme = colorScheme,
+                                onDismiss = { UiState.showShortcutsDialog = false },
+                            )
                         }
                     }
                 }
-                DesktopContentVisibility(obscured = settingsObscuresContent) {
-                    DesktopPlayerVisibility(visible = isExpandedPlayerVisible, visibleState = playerVisibility) {
-                        FullscreenPlayerView(
-                            seedColor = UiState.seedColor,
-                            toggleFullscreen = { toggleWindowFullscreen() },
-                            onBackgroundFocusChanged = { isPlayerBackgroundFocused = it },
-                            onFocus = {
-                                requestFocus()
-                            },
-                        )
-                    }
+                PopupVisibility(visible = UiState.showTokenLogin) {
+                    TokenLoginDialog(
+                        onDismiss = { UiState.showTokenLogin = false },
+                        onSaved = {
+                            UiState.showTokenLogin = false
+                            UiState.appRefreshKey++
+                        },
+                    )
                 }
-            }
-            VideoFullscreenOverlay(colorScheme, toggleWindowFullscreen)
-            if (UiState.isRefreshingApp) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = colorScheme.surface.copy(alpha = 0.94f),
+                if (UiState.showSignIn || UiState.showSwitchChannel) {
+                    val isSwitchingChannel = UiState.showSwitchChannel
+                    LoginDialog(
+                        onDismissRequest = {
+                            UiState.showSignIn = false
+                            UiState.showSwitchChannel = false
+                        },
+                        onAuthDataExtracted = { cookie, visitorData, dataSyncId, authUser ->
+                            AuthState.updateAuth(
+                                cookie,
+                                visitorData,
+                                dataSyncId,
+                                authUser,
+                                accountInfo = GlobalYouTubeRepository.instance.lastAccountInfo,
+                            )
+                            UiState.showSignIn = false
+                            UiState.showSwitchChannel = false
+                            UiState.appRefreshKey++
+                        },
+                        isSwitchingChannel = isSwitchingChannel,
+                    )
+                }
+                PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
+                    AlertDialog(
+                        onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,
+                        title = { Text(stringResource(Res.string.youtube_session_expired_title)) },
+                        text = {
+                            Text(
+                                stringResource(Res.string.youtube_session_expired_message),
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    YouTubeSessionState.dismissExpiredSessionNotice()
+                                    PlayerState.showMiniplayer = false
+                                    UiState.showSignIn = true
+                                    UiState.showSwitchChannel = false
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(stringResource(Res.string.action_login))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(Res.string.action_not_now))
+                            }
+                        },
+                    )
+                }
+                PopupVisibility(
+                    visible =
+                        ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
+                            !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
                 ) {
-                    LoadingScreen()
+                    AlertDialog(
+                        onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
+                        title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
+                        text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    ScrobbleSessions.dismissLastFmExpiredNotice()
+                                    PlayerState.showMiniplayer = false
+                                    UiState.integrationsInitialPage = SettingsPageId.LAST_FM
+                                    UiState.showIntegrationsSettings = true
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(stringResource(Res.string.action_login))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(Res.string.action_not_now))
+                            }
+                        },
+                    )
+                }
+                PopupVisibility(visible = PlayerState.showPlayerError) {
+                    AlertDialog(
+                        onDismissRequest = { PlayerState.showPlayerError = false },
+                        title = { Text(stringResource(Res.string.playback_error)) },
+                        text = {
+                            val details = PlayerState.playerErrorDetails
+                            Column(Modifier.heightIn(max = 360.dp).verticalScrollWithDrag(rememberScrollState())) {
+                                Text(PlayerState.playerErrorMessage)
+                                if (details.isNotBlank()) {
+                                    Text(
+                                        stringResource(Res.string.technical_information),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+                                    )
+                                    SelectionContainer {
+                                        Text(details, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { PlayerState.showPlayerError = false }, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(Res.string.ok))
+                            }
+                        },
+                        dismissButton =
+                            PlayerState.playerErrorDetails.takeIf { it.isNotBlank() }?.let { details ->
+                                {
+                                    TextButton(
+                                        onClick = { AppState.copyToClipboard("${PlayerState.playerErrorMessage}\n\n$details") },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) {
+                                        Text(stringResource(Res.string.copy))
+                                    }
+                                }
+                            },
+                    )
+                }
+                PopupVisibility(visible = PlayerState.showContinuePlaybackPrompt) {
+                    AlertDialog(
+                        onDismissRequest = { PlayerState.dismissContinuePlaybackPrompt() },
+                        title = { Text(stringResource(Res.string.continue_playback_title)) },
+                        text = {
+                            Text(stringResource(Res.string.continue_playback_message, PlayerState.currentTrack?.title.orEmpty()))
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    PlayerState.showContinuePlaybackPrompt = false
+                                    PlayerState.play()
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(stringResource(Res.string.play))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { PlayerState.dismissContinuePlaybackPrompt() },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(stringResource(Res.string.action_not_now))
+                            }
+                        },
+                    )
+                }
+                YouTubeSyncSnackbar(AppState.snackbarHostState)
+                val snackbarScheme = rememberUpdatedState(colorScheme)
+                SnackbarHost(AppState.snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter)) { data ->
+                    val scheme = snackbarScheme.value
+                    Snackbar(
+                        snackbarData = data,
+                        containerColor = scheme.inverseSurface,
+                        contentColor = scheme.inverseOnSurface,
+                        actionColor = scheme.inversePrimary,
+                        actionContentColor = scheme.inversePrimary,
+                        dismissActionContentColor = scheme.inverseOnSurface,
+                    )
                 }
             }
-            PopupVisibility(visible = UiState.showSettings, onFullyVisible = { settingsFullyVisible = it }) {
-                SettingsOverlay(colorScheme)
-            }
-            YouTubeSyncSnackbar(AppState.snackbarHostState)
-            val snackbarScheme = rememberUpdatedState(colorScheme)
-            SnackbarHost(AppState.snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter)) { data ->
-                val scheme = snackbarScheme.value
-                Snackbar(
-                    snackbarData = data,
-                    containerColor = scheme.inverseSurface,
-                    contentColor = scheme.inverseOnSurface,
-                    actionColor = scheme.inversePrimary,
-                    actionContentColor = scheme.inversePrimary,
-                    dismissActionContentColor = scheme.inverseOnSurface,
-                )
-            }
-        }
-
-        if (UiState.showFloatingSearch) {
-            FloatingSearchOverlay(
-                colorScheme = colorScheme,
-                onDismiss = { UiState.showFloatingSearch = false },
-            )
-        }
-
-        PopupVisibility(visible = UiState.showShortcutsDialog) {
-            ShortcutsOverlay(
-                colorScheme = colorScheme,
-                onDismiss = { UiState.showShortcutsDialog = false },
-            )
         }
     }
 }
@@ -1337,10 +1371,14 @@ private fun runDesktopApp(args: Array<String>) {
                 size = DpSize(savedWidth.coerceAtLeast(800).dp, savedHeight.coerceAtLeast(500).dp),
             )
 
+        val miniplayer =
+            backendReady && integrationsReady && Settings.shared.desktopOnboardingComplete &&
+                !UiState.showCrashLogs && PlayerState.showMiniplayer
+        val miniplayerState = remember(windowState) { MiniplayerWindowState() }
         var lastFloatingSize by remember { mutableStateOf(windowState.size) }
         var lastFloatingPosition by remember { mutableStateOf(windowState.position) }
         SideEffect {
-            if (windowState.placement == WindowPlacement.Floating) {
+            if (!miniplayer && miniplayerState.previous == null && windowState.placement == WindowPlacement.Floating) {
                 lastFloatingSize = windowState.size
                 lastFloatingPosition = windowState.position
             }
@@ -1352,7 +1390,7 @@ private fun runDesktopApp(args: Array<String>) {
                 (lastFloatingPosition as? WindowPosition.Absolute)?.let {
                     Settings.shared.desktopWindowPosition = "${it.x.value.toInt()},${it.y.value.toInt()}"
                 }
-                Settings.shared.desktopWindowPlacement = windowState.placement.name
+                Settings.shared.desktopWindowPlacement = (miniplayerState.previous?.placement ?: windowState.placement).name
             }
         }
 
@@ -1362,7 +1400,7 @@ private fun runDesktopApp(args: Array<String>) {
             }
 
         LaunchedEffect(windowState.placement) {
-            if (windowState.placement != WindowPlacement.Fullscreen) {
+            if (!miniplayer && miniplayerState.previous == null && windowState.placement != WindowPlacement.Fullscreen) {
                 lastNormalPlacement.value = windowState.placement
             }
             UiState.isMaximized =
@@ -1491,8 +1529,10 @@ private fun runDesktopApp(args: Array<String>) {
             state = windowState,
             undecorated = isLinux && !useSystemWindowFrame,
             transparent = false,
+            resizable = !miniplayer || !WaylandScale.isNativeWaylandActive(),
+            alwaysOnTop = miniplayer && WaylandScale.isNativeWaylandActive(),
             icon = dynamicIcon,
-            minimumSize = DpSize(800.dp, 500.dp),
+            minimumSize = if (miniplayer) DpSize.Zero else DpSize(800.dp, 500.dp),
         ) {
             LaunchedEffect(awtFrame, taoWindow) {
                 val frame = awtFrame
@@ -1568,13 +1608,17 @@ private fun runDesktopApp(args: Array<String>) {
                         navigator = navigator,
                         windowState = windowState,
                         toggleWindowFullscreen = {
-                            val placement =
-                                if (windowState.placement == WindowPlacement.Fullscreen) {
-                                    lastNormalPlacement.value
-                                } else {
-                                    WindowPlacement.Fullscreen
-                                }
-                            setWindowPlacement(windowState, placement) { window.placement = it }
+                            if (miniplayer) {
+                                PlayerState.showMiniplayer = false
+                            } else {
+                                val placement =
+                                    if (windowState.placement == WindowPlacement.Fullscreen) {
+                                        lastNormalPlacement.value
+                                    } else {
+                                        WindowPlacement.Fullscreen
+                                    }
+                                setWindowPlacement(windowState, placement) { window.placement = it }
+                            }
                         },
                         onRefresh = {
                             UiState.isRefreshingApp = true
@@ -1615,12 +1659,12 @@ private fun runDesktopApp(args: Array<String>) {
 
             val placementBeforeMinimize = remember { mutableStateOf<WindowPlacement?>(null) }
 
-            LaunchedEffect(windowState.isMinimized) {
+            LaunchedEffect(windowState.isMinimized, miniplayer) {
                 if (windowState.isMinimized) {
-                    placementBeforeMinimize.value = windowState.placement
+                    placementBeforeMinimize.value = miniplayerState.previous?.placement ?: windowState.placement
                 } else {
                     placementBeforeMinimize.value?.let { saved ->
-                        windowState.placement = saved
+                        if (!miniplayer) windowState.placement = saved
                         placementBeforeMinimize.value = null
                     }
                 }
@@ -1649,7 +1693,7 @@ private fun runDesktopApp(args: Array<String>) {
                             }
 
                             override fun windowIconified(e: WindowEvent?) {
-                                preMinimizePlacement = windowState.placement
+                                preMinimizePlacement = miniplayerState.previous?.placement ?: windowState.placement
                                 ComposeTrayManager.setWindowVisible(false)
                             }
 
@@ -1657,7 +1701,7 @@ private fun runDesktopApp(args: Array<String>) {
                                 ComposeTrayManager.setWindowVisible(true)
                                 preMinimizePlacement?.let { targetPlacement ->
                                     SwingUtilities.invokeLater {
-                                        windowState.placement = targetPlacement
+                                        if (!PlayerState.showMiniplayer) windowState.placement = targetPlacement
                                     }
                                 }
                             }
@@ -1805,7 +1849,15 @@ private fun runDesktopApp(args: Array<String>) {
 
             val areWeInDarkMode = remember { mutableStateOf(false) }
 
+            val windowDensity = LocalDensity.current.density
             DesktopDensityProvider {
+                val scale = LocalDensity.current.density / windowDensity
+                val compactSize =
+                    when {
+                        PlayerState.miniplayerFocusMode -> DpSize(300.dp, 300.dp)
+                        Settings.shared.showLyricsOnPlayer -> DpSize(420.dp, 240.dp)
+                        else -> DpSize(420.dp, 160.dp)
+                    }
                 Box(
                     Modifier.fillMaxSize().drawWithContent {
                         drawContent()
@@ -1814,9 +1866,9 @@ private fun runDesktopApp(args: Array<String>) {
                 ) {
                     WindowVisibility(this@DesktopWindow, windowState, windowShown = ComposeTrayManager.windowVisible) {
                         val mainWindowVisibility = LocalVisualWorkActive.current
-                        LaunchedEffect(mainWindowVisibility) {
+                        LaunchedEffect(mainWindowVisibility, miniplayer) {
                             try {
-                                mainWindowVisibility.collect(PlayerState::setVideoWindowVisible)
+                                mainWindowVisibility.collect { PlayerState.setVideoWindowVisible(it && !miniplayer) }
                             } finally {
                                 PlayerState.setVideoWindowVisible(false)
                             }
@@ -1826,6 +1878,9 @@ private fun runDesktopApp(args: Array<String>) {
                             lastNormalPlacement = lastNormalPlacement.value,
                             darkTheme = areWeInDarkMode.value,
                             state = windowState,
+                            miniplayer = miniplayer,
+                            miniplayerSize = DpSize(compactSize.width * scale, compactSize.height * scale),
+                            miniplayerState = miniplayerState,
                         ) { _, contentInset, onMaximized, toggleFullscreen ->
                             CompositionLocalProvider(LocalCaptionBarInsets provides contentInset) {
                                 App(
@@ -1833,17 +1888,15 @@ private fun runDesktopApp(args: Array<String>) {
                                     onMaximized = { onMaximized() },
                                     toggleWindowFullscreen = toggleFullscreen,
                                     checkDarkMode = { areWeInDarkMode.value = it },
+                                    onCloseRequest = { onClose() },
                                     isLinux = isLinux,
+                                    miniplayer = miniplayer,
                                 )
                             }
                         }
                     }
                 }
             }
-        }
-
-        if (integrationsReady && Settings.shared.desktopOnboardingComplete) {
-            MiniplayerWindow()
         }
 
         // System tray icon (stock Compose Tray on macOS, ComposeNativeTray on Linux/Windows)

@@ -135,6 +135,7 @@ internal class ComposeWindowProcedure(
                     val verticalPadding = frameY
                     hitResult =
                         when {
+                            window is Frame && !window.isResizable -> hitTest(x, y)
                             isMaximized -> hitTest(x, y)
                             x <= horizontalPadding && y > verticalPadding && y < height - verticalPadding -> HTLEFT
                             x <= horizontalPadding && y <= verticalPadding -> HTTOPLEFT
