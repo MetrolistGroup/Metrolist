@@ -117,6 +117,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -204,6 +206,7 @@ import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalPlayerArtworkPrefetchUrls
+import com.metrolist.shared.ui.components.LocalPlayerControlBlendMode
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -1043,6 +1046,16 @@ fun PlayerScreen(
 
             var playerRootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             var playerRootHeightPx by remember { mutableFloatStateOf(0f) }
+            var fullscreenTextBounds by remember { mutableStateOf<Rect?>(null) }
+            var fullscreenTextColor by remember { mutableStateOf(Color.White) }
+            val staticFullscreenArtwork =
+                usesFullscreenThumbnail && currentSong?.displayThumbnail != null && !uiState.isLyricsVisible &&
+                    !showVideoSurface && !(renderAnimatedCover && isArtworkCover) && !usesCanvasThumbnail
+            val metadataColor by animateColorAsState(
+                targetValue = if (staticFullscreenArtwork && !useLandscapeLayout) fullscreenTextColor else textBackgroundColor,
+                animationSpec = if (!playerContentState.isActive) snap() else spring(),
+                label = "MetadataColor",
+            )
             var songTitleTopPx by remember { mutableFloatStateOf(Float.NaN) }
             var artistBottomPx by remember { mutableFloatStateOf(Float.NaN) }
             val fullscreenTransitionBounds =
@@ -1074,6 +1087,7 @@ fun PlayerScreen(
 
             CompositionLocalProvider(
                 LocalPlayerTrackArtwork provides trackPresentation.artwork,
+                LocalPlayerControlBlendMode provides BlendMode.SrcOver.takeIf { staticFullscreenArtwork },
                 LocalPlayerArtworkPrefetchUrls provides if (isScreenVisible) artworkPrefetchUrls else emptyList(),
                 LocalPlayerContentActive provides contentActive,
                 LocalPlayerPositionActive provides (playerContentState.isPositionActive && !queueCoversPlayer),
@@ -1161,6 +1175,8 @@ fun PlayerScreen(
                                             canvasKey = currentCanvasLayer?.key,
                                             canvasTall = currentCanvasLayer?.tall == true,
                                             artworkCrossfade = artworkCrossfade,
+                                            textBounds = fullscreenTextBounds,
+                                            onTextColorChanged = { fullscreenTextColor = it },
                                             canvasContent =
                                                 if (renderAnimatedCover && !uiState.isLyricsVisible && isArtworkCover) {
                                                     { modifier, onFrame ->
@@ -2068,6 +2084,8 @@ fun PlayerScreen(
                                                             playerRootCoordinates?.let { root ->
                                                                 // Exclude the sheet translation from the artwork crop bounds.
                                                                 songTitleTopPx = root.localPositionOf(coordinates, Offset.Zero).y
+                                                                fullscreenTextBounds =
+                                                                    root.localBoundingBoxOf(coordinates, clipBounds = false)
                                                             }
                                                         }
                                                     } else {
@@ -2084,7 +2102,7 @@ fun PlayerScreen(
                                                                 MaterialTheme.typography.titleLarge
                                                             },
                                                         fontWeight = FontWeight.Bold,
-                                                        color = textBackgroundColor,
+                                                        color = metadataColor,
                                                         maxLines = 1,
                                                         softWrap = false,
                                                         overflow = TextOverflow.Ellipsis,
@@ -2113,10 +2131,13 @@ fun PlayerScreen(
                                                                 MaterialTheme.typography.titleMedium
                                                             },
                                                         color =
-                                                            textBackgroundColor.copy(
+                                                            metadataColor.copy(
                                                                 alpha =
-                                                                    if (playerBackground == PlayerBackgroundStyle.LIQUID &&
-                                                                        MaterialTheme.colorScheme.surface.luminance() >= 0.5f
+                                                                    if ((staticFullscreenArtwork && metadataColor.luminance() < 0.5f) ||
+                                                                        (
+                                                                            playerBackground == PlayerBackgroundStyle.LIQUID &&
+                                                                                MaterialTheme.colorScheme.surface.luminance() >= 0.5f
+                                                                        )
                                                                     ) {
                                                                         1f
                                                                     } else {
@@ -2185,8 +2206,8 @@ fun PlayerScreen(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     showPlayerMenu = true
                                                 },
-                                                buttonColor = textBackgroundColor,
-                                                onButtonColor = vintageOnButtonColor(textBackgroundColor),
+                                                buttonColor = metadataColor,
+                                                onButtonColor = vintageOnButtonColor(metadataColor),
                                             )
                                         } else {
                                             PlayerActionRow(

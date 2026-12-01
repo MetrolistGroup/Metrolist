@@ -42,6 +42,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -116,12 +117,16 @@ internal fun playerInactiveControlContainerColor(): Color {
     return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
 }
 
+internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }
+
 @Composable
 fun Modifier.playerControlBlend(): Modifier {
     val playerBackground = Settings.shared.playerBackgroundStyle
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
+    val blendMode = LocalPlayerControlBlendMode.current
     return graphicsLayer {
-        blendMode = if (playerBackground != PlayerBackgroundStyle.SOLID && darkTheme) BlendMode.Screen else BlendMode.SrcOver
+        this.blendMode =
+            blendMode ?: if (playerBackground != PlayerBackgroundStyle.SOLID && darkTheme) BlendMode.Screen else BlendMode.SrcOver
         compositingStrategy = CompositingStrategy.Offscreen
     }
 }

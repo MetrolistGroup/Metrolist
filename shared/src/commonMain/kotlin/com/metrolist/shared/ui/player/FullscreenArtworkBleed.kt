@@ -14,9 +14,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -24,14 +26,17 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import com.metrolist.shared.ui.theme.contrastRatio
 import com.metrolist.shared.ui.utils.pixelsToImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -115,6 +120,8 @@ internal fun FullscreenArtworkBleed(
     url: String,
     artwork: ImageBitmap?,
     viewport: IntSize,
+    textBounds: Rect?,
+    onTextColorChanged: (Color) -> Unit,
 ) {
     if (artwork == null) return
     val coverHeight = viewport.width * artwork.height / artwork.width.toFloat()
@@ -141,6 +148,47 @@ internal fun FullscreenArtworkBleed(
                 bleedCache[key] = it
                 if (bleedCache.size > BLEED_CACHE_SIZE) bleedCache.remove(bleedCache.keys.first())
             }
+    }
+    val preview = bleed?.preview
+    val tone = bleed?.tone
+    val onTextColor by rememberUpdatedState(onTextColorChanged)
+    // The blurred continuation can be bright even when the artwork palette excludes its white border.
+    LaunchedEffect(artwork, preview, textBounds) {
+        if (preview == null || tone == null || textBounds == null || textBounds.isEmpty) return@LaunchedEffect
+        val color =
+            withContext(Dispatchers.Default) {
+                val source = artwork.toPixelMap()
+                val continuation = preview.toPixelMap()
+                var red = 0f
+                var green = 0f
+                var blue = 0f
+                repeat(8) { y ->
+                    repeat(8) { x ->
+                        val px = textBounds.left + textBounds.width * (x + 0.5f) / 8 + (container.width - viewport.width) / 2f
+                        val py = textBounds.top + textBounds.height * (y + 0.5f) / 8
+                        val sourceColor =
+                            source[
+                                (px * source.width / container.width).toInt().coerceIn(0, source.width - 1),
+                                (py * source.height / artHeight).toInt().coerceIn(0, source.height - 1),
+                            ].compositeOver(tone)
+                        val background =
+                            if (py >= detailTop) {
+                                continuation[
+                                    (px / SOFT_DIVISOR).toInt().coerceIn(0, continuation.width - 1),
+                                    ((py - detailTop) / SOFT_DIVISOR).toInt().coerceIn(0, continuation.height - 1),
+                                ].compositeOver(sourceColor)
+                            } else {
+                                sourceColor
+                            }
+                        red += background.red
+                        green += background.green
+                        blue += background.blue
+                    }
+                }
+                val background = Color(red / 64, green / 64, blue / 64)
+                if (contrastRatio(Color.Black, background) > contrastRatio(Color.White, background)) Color.Black else Color.White
+            }
+        onTextColor(color)
     }
     val previewAlpha by animateFloatAsState(if (bleed?.preview != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
     val bleedAlpha by animateFloatAsState(if (bleed?.detail != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))

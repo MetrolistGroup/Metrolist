@@ -50,6 +50,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -266,6 +267,8 @@ internal fun FullscreenThumbnailBackground(
     canvasKey: Pair<String, String>? = null,
     canvasTall: Boolean = false,
     artworkCrossfade: PlayerArtworkCrossfade = PlayerArtworkCrossfade(),
+    textBounds: Rect? = null,
+    onTextColorChanged: (Color) -> Unit = {},
 ) {
     if (isLandscape) {
         LandscapeFullscreenThumbnailBackground(
@@ -377,6 +380,8 @@ internal fun FullscreenThumbnailBackground(
                     url = currentUrl,
                     artwork = artworkBitmap,
                     viewport = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) },
+                    textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
+                    onTextColorChanged = onTextColorChanged,
                 )
                 return@PlayerBackgroundArtwork
             }
