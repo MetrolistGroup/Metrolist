@@ -3841,11 +3841,11 @@ class MusicService :
                 (application as App).startup.await()
                 if (!isForPlayback) {
                     playbackRestoreJob.join()
+                    val state = player.queueState.value
+                    state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
                     return@future MediaSession.MediaItemsWithStartPosition(
-                        listOfNotNull(
-                            player.songQueue.value.getOrNull(player.currentMediaItemIndex.value),
-                        ).map(automotiveLibrary::playableItem),
-                        0,
+                        state.entries.map(::automotiveQueueItem),
+                        state.currentIndex,
                         player.currentPosition.value,
                     )
                 }
