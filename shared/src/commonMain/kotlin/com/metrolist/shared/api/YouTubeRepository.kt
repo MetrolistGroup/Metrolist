@@ -1569,12 +1569,12 @@ class YouTubeRepository(
         applyContentFilters: Boolean = true,
     ): Flow<AlbumPage> =
         flow {
-            val session = innerTube.sessionSnapshot()
+            var session = innerTube.sessionSnapshot()
             val cached =
                 withContext(Dispatchers.Default) {
                     if (PlaybackNetworkStateStore.current.connected) databaseProvider()?.loadCachedAlbum(albumId) else null
                 }
-            requireCurrentSession(session)
+            session = currentPageSession(session)
             if (cached != null) emit(if (applyContentFilters) BlockedContent.filterAlbumPage(cached) else cached)
             val refreshed =
                 withContext(Dispatchers.Default) {
@@ -1586,7 +1586,7 @@ class YouTubeRepository(
                         requestSession = session,
                     )
                 }
-            requireCurrentSession(session)
+            currentPageSession(session)
             emit(refreshed ?: throw IllegalStateException())
         }
 
@@ -1616,7 +1616,6 @@ class YouTubeRepository(
         if (!PlaybackNetworkStateStore.current.connected) return loadLocal()
         loadLocal(requireComplete = true)?.let { return it }
         var stage = "browse"
-        val requestSession = innerTube.sessionSnapshot()
         return try {
             val response =
                 readAccountBrowse(requestSession, albumId) {
@@ -1689,7 +1688,9 @@ class YouTubeRepository(
             database?.storeAlbumPage(page, hasHeaderMetadata = true)
             if (applyContentFilters) BlockedContent.filterAlbumPage(page) else page
         } catch (e: CancellationException) {
-            if (canRetrySessionRead(requestSession)) return getAlbum(albumId, loadAllPages, applyContentFilters)
+            if (canRetrySessionRead(requestSession)) {
+                return loadAlbum(albumId, loadAllPages, applyContentFilters, allowOfflineFallback, innerTube.sessionSnapshot())
+            }
             throw e
         } catch (error: Exception) {
             requireCurrentSession(requestSession)
