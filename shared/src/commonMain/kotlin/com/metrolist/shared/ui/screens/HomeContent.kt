@@ -1029,21 +1029,14 @@ private fun HomeGallery(
                     fontSize = if (isWide) 12.sp else 10.sp,
                     lineHeight = if (isWide) 16.sp else 12.sp,
                 )
-            val episodeIndicatorHeight =
-                if (shelf.items.any { it is EpisodeItem }) {
-                    MaterialTheme.typography.labelSmall.lineHeight.toDp()
-                } else {
-                    0.dp
-                }
-            (titleStyle.lineHeight * 3 + subtitleStyle.lineHeight).toDp() +
-                episodeIndicatorHeight +
+            (titleStyle.lineHeight * 3).toDp() + subtitleStyle.lineHeight.toDp() +
                 4.dp +
                 GridCaptionSafeSpace
         }
     val multilineRowHeight = artworkHeight + multilineCaptionHeight
     val effectiveRowHeight =
         if (Settings.shared.multilineSongTitles &&
-            shelf.items.any { it is EpisodeItem || (it is SongItem && !it.isPodcast) }
+            shelf.items.any { it is SongItem && !it.isPodcast }
         ) {
             rowHeight.coerceAtLeast(multilineRowHeight)
         } else {
