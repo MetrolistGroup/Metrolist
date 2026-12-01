@@ -69,6 +69,11 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: linux-${{ matrix.arch == 'arm64' && 'arm64' || 'x86_64' }}
+
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build the pinned desktop FFmpeg cache; packaging only downloads its JARs."""
+"""Build and probe the minimal desktop FFmpeg natives for the Actions cache."""
 
 import argparse
 import fnmatch
 import hashlib
 import json
 import os
+import platform as host_platform
 from pathlib import Path
 import re
 import shutil
@@ -224,8 +225,28 @@ def build(platform, work, output):
     install.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env['PKG_CONFIG_PATH'] = str(install / 'lib/pkgconfig')
+    meson_cross = []
     if macos:
         env['MACOSX_DEPLOYMENT_TARGET'] = '15.0'
+        arch = 'arm64' if platform == 'macosx-arm64' else 'x86_64'
+        env['CC'] = f'clang -arch {arch}'
+        env['CXX'] = f'clang++ -arch {arch}'
+        if host_platform.machine() != arch:
+            cross = work / 'macos-cross.ini'
+            cross.write_text(f"""[binaries]
+c = ['clang', '-arch', '{arch}']
+cpp = ['clang++', '-arch', '{arch}']
+ar = 'ar'
+strip = 'strip'
+[host_machine]
+system = 'darwin'
+cpu_family = '{'aarch64' if arch == 'arm64' else arch}'
+cpu = '{arch}'
+endian = 'little'
+[properties]
+needs_exe_wrapper = false
+""")
+            meson_cross = ['--cross-file', str(cross)]
     ffmpeg = source(config['sources']['ffmpeg'], work)
     verify_components(ffmpeg, config, platform)
     zlib = source(config['sources']['zlib'], work)
@@ -260,7 +281,7 @@ def build(platform, work, output):
     dav1d_env = dict(env, CC='clang-cl --target=aarch64-pc-windows-msvc') if platform == 'windows-arm64' else env
     run('meson', 'setup', work / 'dav1d-build', dav1d, f'--prefix={install}', '--libdir=lib',
         '--default-library=static', '--buildtype=release', '-Denable_tools=false', '-Denable_tests=false',
-        '-Db_vscrt=md', env=dav1d_env)
+        '-Db_vscrt=md', *meson_cross, env=dav1d_env)
     run('meson', 'compile', '-C', work / 'dav1d-build', '-j', '2', env=dav1d_env)
     run('meson', 'install', '-C', work / 'dav1d-build', env=dav1d_env)
     if windows:
@@ -276,7 +297,10 @@ def build(platform, work, output):
     flags.extend([f'--prefix={install.as_posix()}', f'--extra-cflags=-I{install.as_posix()}/include' + (' -MD' if windows else ''),
                   f'--extra-ldflags={"-libpath:" if windows else "-L"}{install.as_posix()}/lib', '--pkg-config-flags=--static'])
     if macos:
-        flags.append('--install-name-dir=@rpath')
+        # configure ignores CC/CXX from the environment; pass them so x86_64 builds on Apple Silicon target x86_64.
+        flags.extend(['--install-name-dir=@rpath', f'--cc={env["CC"]}', f'--cxx={env["CXX"]}'])
+        if host_platform.machine() != arch:
+            flags.extend(['--enable-cross-compile', '--target-os=darwin'])
     try:
         run(BASH, 'configure', *flags, cwd=ffmpeg, env=env)
     except subprocess.CalledProcessError:
@@ -316,7 +340,6 @@ def build(platform, work, output):
     for evidence in native.glob('*.objdump.txt'):
         evidence.unlink()
     output.mkdir(parents=True, exist_ok=True)
-    tag = f'ffmpeg-{config["version"]}-{config_hash()}'
     jar = output / f'ffmpeg-{config["preset"]}-{platform}-{config_hash()}.jar'
     entries = {'META-INF/MANIFEST.MF': b'Manifest-Version: 1.0\nMulti-Release: true\n\n'}
     entries.update(upstream_notices)
@@ -353,57 +376,17 @@ def build(platform, work, output):
         entries['recipe/' + path.name] = path.read_bytes().replace(b'\r\n', b'\n')
     write_archive(sources, entries, zipfile.ZIP_STORED)
     (output / (sources.name + '.sha256')).write_text(f'{hashlib.sha256(sources.read_bytes()).hexdigest()}  {sources.name}\n')
-    print(f'Cache release {tag}: {jar.name}, SHA-256 {digest}', flush=True)
-
-
-def pin_release(directory, output):
-    config = json.loads(CONFIG.read_text())
-    digest = config_hash()
-    tag = f'ffmpeg-{config["version"]}-{digest}'
-    lines = [f'preset={config["preset"]}', f'configSha256={digest}']
-    for platform in config['platforms']:
-        name = f'ffmpeg-{config["preset"]}-{platform}-{digest}.jar'
-        checksum = (directory / (name + '.sha256')).read_text().split()
-        if len(checksum) != 2 or checksum[1] != name or not re.fullmatch('[0-9a-f]{64}', checksum[0]):
-            raise ValueError(f'Invalid SHA-256 file for {platform}')
-        lines += [f'{platform}.url=https://github.com/MetrolistGroup/Metrolist/releases/download/{tag}/{name}',
-                  f'{platform}.sha256={checksum[0]}']
-    output.write_text('\n'.join(lines) + '\n')
-
-
-def verify_pins():
-    config = json.loads(CONFIG.read_text())
-    pins = dict(line.split('=', 1) for line in (HERE.parent / 'ffmpeg-pins.properties').read_text().splitlines() if '=' in line)
-    digest = config_hash()
-    tag = f'ffmpeg-{config["version"]}-{digest}'
-    missing = [platform for platform in config['platforms'] if not pins.get(f'{platform}.url') or not pins.get(f'{platform}.sha256')]
-    if missing:
-        raise ValueError('FFmpeg cache bootstrap is incomplete: missing pins for ' + ', '.join(missing) +
-                         '. Wait for build-ffmpeg-cache.yml to pass and commit the pins job output before merging.')
-    if pins.get('preset') != config['preset'] or pins.get('configSha256') != digest:
-        raise ValueError('FFmpeg cache pins are stale. Build the final recipe and commit the pins job output.')
-    for platform in config['platforms']:
-        expected = f'https://github.com/MetrolistGroup/Metrolist/releases/download/{tag}/ffmpeg-{config["preset"]}-{platform}-{digest}.jar'
-        if pins[f'{platform}.url'] != expected or not re.fullmatch('[0-9a-f]{64}', pins[f'{platform}.sha256']):
-            raise ValueError(f'Invalid FFmpeg cache pin for {platform}')
-    print('All six FFmpeg pins match the current build recipe')
+    print(f'Built {jar.name}, SHA-256 {digest}', flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('build', 'identity', 'pins', 'check', 'verify-pins'))
+    parser.add_argument('action', choices=('build', 'check'))
     parser.add_argument('--platform', choices=json.loads(CONFIG.read_text())['platforms'])
     parser.add_argument('--work', type=Path)
     parser.add_argument('--output', type=Path, default=ROOT / 'dist/ffmpeg')
-    parser.add_argument('--checksums', type=Path)
     args = parser.parse_args()
-    if args.action == 'identity':
-        print(f'ffmpeg-{json.loads(CONFIG.read_text())["version"]}-{config_hash()}')
-    elif args.action == 'pins':
-        pin_release(args.checksums, args.output)
-    elif args.action == 'verify-pins':
-        verify_pins()
-    elif args.action == 'check':
+    if args.action == 'check':
         config = json.loads(CONFIG.read_text())
         assert config['preset'].split('-')[0] == config['version']
         for pin in (*config['sources'].values(), *config['jars'].values()):
