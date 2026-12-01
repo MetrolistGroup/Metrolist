@@ -1378,6 +1378,7 @@ private fun runDesktopApp(args: Array<String>) {
         var lastFloatingSize by remember { mutableStateOf(windowState.size) }
         var lastFloatingPosition by remember { mutableStateOf(windowState.position) }
         SideEffect {
+            ComposeTrayManager.setMiniplayerActive(miniplayer)
             if (!miniplayer && miniplayerState.previous == null && windowState.placement == WindowPlacement.Floating) {
                 lastFloatingSize = windowState.size
                 lastFloatingPosition = windowState.position

@@ -63,6 +63,7 @@ object ComposeTrayManager {
     private var mainTaoWindow: TaoWindow? = null
     private var onQuit: (() -> Unit)? = null
     private var isWindowVisible = mutableStateOf(true)
+    private val miniplayerActive = mutableStateOf(false)
     internal val windowVisible: Boolean get() = isWindowVisible.value
     private val trayEnabled = mutableStateOf(true)
     private var trayDisposed = CompletableDeferred(Unit)
@@ -105,7 +106,7 @@ object ComposeTrayManager {
     }
 
     fun toggleWindow() {
-        if (isWindowVisible.value && !PlayerState.showMiniplayer) {
+        if (isWindowVisible.value && !miniplayerActive.value) {
             hideWindow()
         } else {
             showWindow()
@@ -117,7 +118,11 @@ object ComposeTrayManager {
     }
 
     fun toggleMiniplayer() {
-        showWindow(miniplayer = !PlayerState.showMiniplayer || !isWindowVisible.value)
+        showWindow(miniplayer = !miniplayerActive.value || !isWindowVisible.value)
+    }
+
+    internal fun setMiniplayerActive(active: Boolean) {
+        miniplayerActive.value = active
     }
 
     private fun showWindow(miniplayer: Boolean) {
@@ -216,8 +221,8 @@ object ComposeTrayManager {
         val currentArtistId = currentTrack?.artists?.firstOrNull { !it.id.isNullOrBlank() }?.id
         val currentTitleLabel = currentTrack?.title?.takeIf { it.isNotBlank() } ?: strUnknownTitle
         val playPauseLabel = if (isPlaying) strPause else strPlay
-        val windowToggleLabel = if (isWindowVisible.value && !PlayerState.showMiniplayer) strHideWindow else strShowWindow
-        val miniplayerToggleLabel = if (PlayerState.showMiniplayer && isWindowVisible.value) strHideMiniplayer else strShowMiniplayer
+        val windowToggleLabel = if (isWindowVisible.value && !miniplayerActive.value) strHideWindow else strShowWindow
+        val miniplayerToggleLabel = if (miniplayerActive.value && isWindowVisible.value) strHideMiniplayer else strShowMiniplayer
         val onTrayAction: () -> Unit = {
             if (Settings.shared.desktopTrayToggleOnClick) {
                 if (isWindowVisible.value) hideWindow() else showWindow(miniplayer = PlayerState.showMiniplayer)
