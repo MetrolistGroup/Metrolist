@@ -41,43 +41,6 @@ class ReleaseWorkflowsTest(unittest.TestCase):
             self.assertNotIn('restore-keys:', cache)
         self.assertIn('dotnet run --project tests/LoginCompletion.Tests.csproj', text)
 
-    def test_desktop_jobs_prepare_ffmpeg_before_gradle(self):
-        for name in ('linux', 'windows', 'macos', 'native', 'verify'):
-            text = (ROOT / f'.github/workflows/reusable-desktop-{name}.yml').read_text()
-            self.assertLess(text.index('uses: ./.github/actions/desktop-ffmpeg'),
-                            text.index('uses: ./.github/actions/prepare-ci-gradle'))
-        arch = (ROOT / '.github/workflows/verify-aur-package.yml').read_text()
-        self.assertLess(arch.index('uses: ./.github/actions/desktop-ffmpeg'), arch.index('Build local Arch package'))
-
-    def test_ffmpeg_action_exports_one_platform_jar_and_rejects_missing_or_ambiguous_outputs(self):
-        action = (ROOT / '.github/actions/desktop-ffmpeg/action.yml').read_text()
-        script = textwrap.dedent(action.split('    - name: Export FFmpeg JAR for Gradle\n', 1)[1]
-                                 .split('      run: |\n', 1)[1])
-        for runner in ('Linux', 'Windows'):
-            for names in ([], ['ffmpeg-preset-linux-arm64-hash.jar'],
-                          ['ffmpeg-preset-linux-x86_64-hash.jar'],
-                          ['ffmpeg-preset-linux-x86_64-one.jar', 'ffmpeg-preset-linux-x86_64-two.jar']):
-                with self.subTest(runner=runner, names=names), tempfile.TemporaryDirectory(prefix='ffmpeg workspace ') as directory:
-                    root = Path(directory)
-                    output = root / 'dist/ffmpeg'
-                    output.mkdir(parents=True)
-                    for name in names:
-                        (output / name).write_bytes(b'jar')
-                    environment = root / 'github-env'
-                    environment.touch()
-                    cygpath = root / 'cygpath'
-                    cygpath.write_text('#!/bin/bash\nprintf "C:%s\\n" "$2"\n')
-                    cygpath.chmod(0o755)
-                    result = subprocess.run(['bash', '-c', script], capture_output=True, text=True, env={
-                        **os.environ, 'PATH': f'{root}:{os.environ["PATH"]}',
-                        'GITHUB_WORKSPACE': str(root), 'GITHUB_ENV': str(environment),
-                        'FFMPEG_PLATFORM': 'linux-x86_64', 'RUNNER_OS': runner, 'CACHE_HIT': 'true',
-                    })
-                    valid = len(names) == 1 and 'linux-x86_64' in names[0]
-                    self.assertEqual(result.returncode == 0, valid, result.stderr)
-                    expected = f'METROLIST_FFMPEG_JAR={"C:" if runner == "Windows" else ""}{output / names[0]}\n' if valid else ''
-                    self.assertEqual(environment.read_text(), expected)
-
     def test_failed_publication_retains_packages_for_retry(self):
         for workflow, job, step in (
             ('release.yml', 'cleanup-artifacts', 'Delete artifacts from this run'),

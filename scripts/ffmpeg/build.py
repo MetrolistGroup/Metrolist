@@ -297,7 +297,10 @@ needs_exe_wrapper = false
     flags.extend([f'--prefix={install.as_posix()}', f'--extra-cflags=-I{install.as_posix()}/include' + (' -MD' if windows else ''),
                   f'--extra-ldflags={"-libpath:" if windows else "-L"}{install.as_posix()}/lib', '--pkg-config-flags=--static'])
     if macos:
-        flags.append('--install-name-dir=@rpath')
+        # configure ignores CC/CXX from the environment; pass them so x86_64 builds on Apple Silicon target x86_64.
+        flags.extend(['--install-name-dir=@rpath', f'--cc={env["CC"]}', f'--cxx={env["CXX"]}'])
+        if host_platform.machine() != arch:
+            flags.extend(['--enable-cross-compile', '--target-os=darwin'])
     try:
         run(BASH, 'configure', *flags, cwd=ffmpeg, env=env)
     except subprocess.CalledProcessError:
