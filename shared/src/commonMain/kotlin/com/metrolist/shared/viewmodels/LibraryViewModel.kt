@@ -685,7 +685,11 @@ class LibraryViewModel(
         val accountKey = currentLibraryAccountKey()
         val localReadSnapshot = LibraryBookmarkMutations.capture()
         val loaded = database?.let { loadLocalItemsWithHistory(it, collections) }.orEmpty()
-        if (deletionVersion != playlistDeletionVersion || currentLibraryAccountKey() != accountKey) return
+        if (deletionVersion != playlistDeletionVersion || currentLibraryAccountKey() != accountKey) {
+            // The discarded read consumed these requests; queue them again so the cached collections do not stay stale.
+            requestLocalReload(collections)
+            return
+        }
         val grouped =
             loaded.groupBy { item ->
                 when (item) {
