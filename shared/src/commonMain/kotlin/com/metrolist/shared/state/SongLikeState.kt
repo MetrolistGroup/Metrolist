@@ -90,7 +90,12 @@ object SongLikeState {
     internal val remotePreview: StateFlow<Map<String, SongItem>?> = mutableRemotePreview.asStateFlow()
     val hasPartialLikes: Boolean get() = remotePreview.value != null
     val likedSongsForDisplay: List<SongItem> get() = currentLikedSongsDisplay.songs
-    val currentLikedSongsDisplay: LikedSongsDisplay get() = toLikedSongsDisplay(likedSongs.value, remotePreview.value)
+    val currentLikedSongsDisplay: LikedSongsDisplay
+        get() {
+            // Preview first: a refresh publishes its songs before clearing the preview, so a race yields partial = true.
+            val preview = remotePreview.value
+            return toLikedSongsDisplay(likedSongs.value, preview)
+        }
 
     private val _isRefreshing = MutableStateFlow<Boolean>(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
