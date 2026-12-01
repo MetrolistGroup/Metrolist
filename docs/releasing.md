@@ -46,7 +46,7 @@ IzzyOnDroid takes `Metrolist-izzy.apk`, built from the `izzy` build type in its 
 4. Publication validates expected assets and checksums in a draft, then publishes. A rerun cannot modify a published release; it succeeds only when all expected assets already exist.
 5. Sentry finalization and intermediate-artifact cleanup run after successful publication. Failures keep artifacts for retry within their retention period.
 
-Android release builds obfuscate class and method names, except exception class names, and optimize line numbers. Use the published `Metrolist-KMP-mapping.txt` with `retrace` to restore names and source lines. The redacted crash trace keeps its R8 map identifier.
+Android release builds preserve class/method names but optimize line numbers. Use the published `Metrolist-KMP-mapping.txt` with `retrace` to restore source lines. The redacted crash trace keeps its R8 map identifier.
 
 After publication, the workflow downloads assets and generates the `distribution-recipes` artifact. External draft PRs require separate configuration; see [distribution](distribution.md#optional-external-proposals).
 
