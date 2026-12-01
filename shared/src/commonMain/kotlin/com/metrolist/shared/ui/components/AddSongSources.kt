@@ -71,7 +71,7 @@ fun AddSongSources(
         } else {
             val selectedSource = source
             val likedSongs by SongLikeState.likedSongsFlow.collectAsState()
-            val likedRecency = SongLikeState.likedSongRecency
+            val likedRecency by SongLikeState.likedSongRecency.collectAsState()
             val songs by produceState<Result<List<SongItem>>?>(null, database, isLocalPlaylist) {
                 value =
                     try {

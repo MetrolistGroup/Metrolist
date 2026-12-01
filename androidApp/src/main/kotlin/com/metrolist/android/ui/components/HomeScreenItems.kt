@@ -38,6 +38,7 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.CollectionPreviews
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import kotlinx.coroutines.CoroutineScope
 import org.jetbrains.compose.resources.stringResource
@@ -146,7 +147,7 @@ private fun SongStatusBadges(
     song: SongItem,
     isDownloaded: Boolean = false,
 ) {
-    val isLiked = SongLikeState.isLiked(song.id)
+    val isLiked = SongLikeState.isLikedAsState(song.id)
     if (!isLiked && song.libraryRemoveToken == null && !isDownloaded && !song.isExplicit) return
 
     Row(

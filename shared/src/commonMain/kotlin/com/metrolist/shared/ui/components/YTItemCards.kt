@@ -262,7 +262,7 @@ fun SongListItem(
     longClickEnabled: Boolean = true,
     enabled: Boolean = !song.isUnavailable,
 ) {
-    val effectiveSong = SongMetadataState.apply(song)
+    val effectiveSong = SongMetadataState.displayed(song)
     val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
     val colors = animateCurrentSongColors(isCurrent)
     val contentColor = colors.content
@@ -646,7 +646,7 @@ fun YTGridItem(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = (item as? SongItem)?.let(SongMetadataState::apply)?.title ?: item.displayTitle,
+                text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: item.displayTitle,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
@@ -660,7 +660,7 @@ fun YTGridItem(
             val subtitle =
                 subtitleOverride ?: when (item) {
                     is SongItem -> {
-                        SongMetadataState.apply(item).artists.joinToString { it.displayName }
+                        SongMetadataState.displayed(item).artists.joinToString { it.displayName }
                     }
 
                     is AlbumItem -> {
@@ -696,7 +696,7 @@ fun YTGridItem(
                     verticalAlignment = Alignment.Top,
                     horizontalArrangement = if (item is ArtistItem) Arrangement.Center else Arrangement.Start,
                 ) {
-                    ItemStatusBadges((item as? SongItem)?.let(SongMetadataState::apply) ?: item)
+                    ItemStatusBadges((item as? SongItem)?.let { SongMetadataState.displayed(it) } ?: item)
                     if (subtitleOverride != null) {
                         Text(
                             text = subtitleOverride,
@@ -710,7 +710,7 @@ fun YTGridItem(
 
                         if (item is SongItem) {
                             SongSubtitle(
-                                SongMetadataState.apply(item),
+                                SongMetadataState.displayed(item),
                                 onArtistClick,
                                 clickableMetadata,
                                 subtitleStyle,
@@ -854,7 +854,7 @@ fun YTListItem(
 
         Column(modifier = Modifier.weight(1f)) {
             ListItemTitle(
-                text = (item as? SongItem)?.let(SongMetadataState::apply)?.title ?: item.displayTitle,
+                text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: item.displayTitle,
                 isExplicit = isDesktop && (item as? SongItem)?.isExplicit == true,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
@@ -864,13 +864,13 @@ fun YTListItem(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ItemStatusBadges((item as? SongItem)?.let(SongMetadataState::apply) ?: item, showExplicit = !isDesktop)
+                ItemStatusBadges((item as? SongItem)?.let { SongMetadataState.displayed(it) } ?: item, showExplicit = !isDesktop)
 
                 if (item is SongItem || item is AlbumItem) {
                     val subtitleStyle = MaterialTheme.typography.labelSmall
                     if (item is SongItem) {
                         SongSubtitle(
-                            SongMetadataState.apply(item),
+                            SongMetadataState.displayed(item),
                             onArtistClick,
                             clickableMetadata,
                             subtitleStyle,

@@ -26,6 +26,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.metrolist.shared.ui.screens.DeleteHistoryDialog
@@ -100,7 +101,7 @@ fun HistoryScreen(
         val song = entry.toSongItem()
         SongMenu(
             song = song,
-            isLiked = SongLikeState.isLiked(song.id),
+            isLiked = SongLikeState.isLikedAsState(song.id),
             onDismiss = { menuEntry = null },
             onStartRadio = { playerConnection.startRadio(song) },
             onPlayNext = { playerConnection.addToQueue(song, playNext = true) },

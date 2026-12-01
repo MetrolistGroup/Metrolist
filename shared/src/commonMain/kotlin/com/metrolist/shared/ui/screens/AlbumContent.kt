@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -170,8 +171,9 @@ fun AlbumContent(
         remember(songs, sortAvailable, sort, sortDirection, listeningTimes) {
             if (sortAvailable) songs.sortedForPlaylist(sort, sortDirection, listeningTimes = listeningTimes) else songs
         }
+    val songMetadataRevision by SongMetadataState.revision.collectAsState()
     val displayedSongs =
-        remember(sortedSongs, effectiveQuery) {
+        remember(sortedSongs, effectiveQuery, songMetadataRevision) {
             sortedSongs.filterForPlaylistSearch(effectiveQuery)
         }
     val orderText =

@@ -147,6 +147,7 @@ import com.metrolist.shared.ui.components.PlaylistDeleteConfirmation
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingAddButton
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
@@ -343,7 +344,7 @@ fun LibraryScreen(
         val songs =
             when (type) {
                 "liked" -> {
-                    SongLikeState.likedSongs.ifEmpty {
+                    SongLikeState.likedSongs.value.ifEmpty {
                         database
                             .dao()
                             .likedSongsByCreateDateAsc()
@@ -617,7 +618,7 @@ fun LibraryScreen(
             item is SongItem -> {
                 SongMenu(
                     song = item,
-                    isLiked = SongLikeState.isLiked(item.id),
+                    isLiked = SongLikeState.isLikedAsState(item.id),
                     onDismiss = { menuItem = null },
                     onPlay = { playSong(item, playerConnection, scope) },
                     onStartRadio = { playerConnection?.startRadio(item) },

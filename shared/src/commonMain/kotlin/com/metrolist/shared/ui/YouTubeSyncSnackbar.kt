@@ -29,7 +29,7 @@ fun YouTubeSyncSnackbar(snackbarHostState: SnackbarHostState) {
             }.distinctUntilChanged()
             .collectLatest { current ->
                 val failure = current ?: return@collectLatest
-                if (failure === dismissedFailure || YouTubeSessionState.showExpiredSessionNotice) return@collectLatest
+                if (failure === dismissedFailure || YouTubeSessionState.showExpiredSessionNotice.value) return@collectLatest
                 val result =
                     snackbarHostState.showSnackbar(
                         message = getString(Res.string.youtube_sync_failed),

@@ -56,6 +56,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.screens.ArtistScreen
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -180,6 +181,7 @@ fun ArtistScreenHost(
         }
     }
 
+    val likedSongs by SongLikeState.likedSongs.collectAsState()
     ArtistScreen(
         listState = listState,
         onItemsVisible = viewModel.shared::loadItemMetadata,
@@ -250,7 +252,7 @@ fun ArtistScreenHost(
                 playerConnection?.playAlbum(item.id, item.title)
             }
         },
-        isSongLiked = { songId -> SongLikeState.likedSongs.any { it.id == songId } },
+        isSongLiked = { songId -> likedSongs.any { it.id == songId } },
         onLikeSong = { SongLikeState.toggleLike(it) },
         onBackClick = onBackClick,
         onMenuClick = { showArtistMenu = true },
@@ -378,7 +380,7 @@ fun ArtistScreenHost(
             PopupContent(selectedMenuSong) { song ->
                 SongMenu(
                     song = song,
-                    isLiked = SongLikeState.isLiked(song.id),
+                    isLiked = SongLikeState.isLikedAsState(song.id),
                     onDismiss = { selectedMenuSong = null },
                     onStartRadio = playerConnection?.let { connection -> { connection.startRadio(song) } },
                     onPlayNext = { playerConnection?.addToQueue(song, true) },

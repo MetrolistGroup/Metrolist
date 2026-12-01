@@ -145,7 +145,9 @@ fun LocalPlaylistScreen(type: String) {
 
 @Composable
 private fun LikedPlaylistScreen() {
-    val songs = SongLikeState.likedSongsForDisplay
+    val songs by SongLikeState.likedSongsForDisplayFlow.collectAsState(SongLikeState.likedSongsForDisplay)
+    val isRefreshing by SongLikeState.isRefreshing.collectAsState()
+    val hasPartialLikes by SongLikeState.hasPartialLikesFlow.collectAsState(SongLikeState.hasPartialLikes)
 
     LaunchedEffect(Unit) {
         if (runCatching { GlobalYouTubeRepository.instance.canManagePlaylists() }.getOrDefault(false)) {
@@ -153,7 +155,7 @@ private fun LikedPlaylistScreen() {
         }
     }
 
-    if (SongLikeState.isRefreshing && songs.isEmpty()) {
+    if (isRefreshing && songs.isEmpty()) {
         val loadingNavigator = LocalNavigator.current
         CollectionHeaderNavigation({ loadingNavigator.goBack() }) { LoadingScreen() }
     } else {
@@ -166,10 +168,10 @@ private fun LikedPlaylistScreen() {
             emptyMessage = stringResource(Res.string.liked_songs_empty),
             emptyHint = stringResource(Res.string.liked_songs_empty_hint),
             onArtistClick = ArtistState::fetchArtistData,
-            hasMoreSongs = SongLikeState.hasPartialLikes,
+            hasMoreSongs = hasPartialLikes,
             loadCompleteSongs = SongLikeState::awaitCompleteLikes,
             onReorderSongs =
-                if (SongLikeState.hasPartialLikes) {
+                if (hasPartialLikes) {
                     null
                 } else {
                     { reordered -> SongLikeState.replaceLikesLocally(reordered, orderCustomized = true) }

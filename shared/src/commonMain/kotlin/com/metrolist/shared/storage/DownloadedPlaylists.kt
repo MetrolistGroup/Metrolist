@@ -66,7 +66,7 @@ object DownloadedPlaylists {
         repository: YouTubeRepository = GlobalYouTubeRepository.instance,
     ): List<SongItem> {
         val normalized = trackedDownloadPlaylistId(id) ?: return emptyList()
-        if (normalized == "LM") return SongLikeState.likedSongs
+        if (normalized == "LM") return SongLikeState.likedSongs.value
         val stored = database.dao().findPlaylistEntity(normalized)
         if (stored == null && normalized.startsWith("LP")) return emptyList()
         if (stored != null && (stored.isLocal || stored.browseId == null)) {

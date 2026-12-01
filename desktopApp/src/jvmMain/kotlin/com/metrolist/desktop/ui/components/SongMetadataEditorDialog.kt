@@ -18,7 +18,7 @@ internal fun SongMetadataEditorDialog(
     onSaved: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val effectiveSong = SongMetadataState.apply(song)
+    val effectiveSong = SongMetadataState.displayed(song)
     EditSongDialog(
         title = effectiveSong.title,
         artist =
