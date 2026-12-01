@@ -31,15 +31,17 @@ object PortableMode {
         }
     }
 
-    /** Maps a saved absolute path inside an earlier location of the portable directory, such as another drive letter, onto the current one. */
+    /** Maps a saved absolute path inside another location or copy of the portable directory, such as another drive letter, onto this one. */
     fun rebase(path: String): String {
         val root = directory ?: return path
         val file = File(path)
-        if (!file.isAbsolute || file.exists()) return path
+        if (!file.isAbsolute) return path
         val names = runCatching { file.toPath() }.getOrNull()?.map(Path::toString) ?: return path
         val index = names.lastIndexOf(root.name)
         if (index < 0) return path
-        return names.drop(index + 1).fold(root) { parent, name -> File(parent, name) }.path
+        val current = names.drop(index + 1).fold(root) { parent, name -> File(parent, name) }
+        // A copied folder must use its own files; an unrelated existing path that only shares the name stays untouched.
+        return if (current.exists() || !file.exists()) current.path else path
     }
 }
 
