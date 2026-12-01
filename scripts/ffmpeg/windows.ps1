@@ -11,7 +11,12 @@ if ($LASTEXITCODE -ne 0) { throw "vcvarsall.bat $arch failed" }
 $gitRoot = Split-Path -Parent (Split-Path -Parent (Get-Command git.exe).Source)
 $env:METROLIST_FFMPEG_BASH = Join-Path $gitRoot 'bin\bash.exe'
 if (-not (Test-Path $env:METROLIST_FFMPEG_BASH)) { throw 'Git Bash is required to build FFmpeg' }
-$env:PATH = "C:\Strawberry\perl\bin;C:\Program Files\LLVM\bin;$env:PATH;$gitRoot\usr\bin"
+$pkgConfig = Get-ChildItem "$env:ChocolateyInstall\lib\pkgconfiglite" -Recurse -Filter pkg-config.exe | Select-Object -First 1
+if (-not $pkgConfig) { throw 'The native pkg-config.exe from pkgconfiglite is required' }
+$env:PATH = "$($pkgConfig.DirectoryName);C:\Strawberry\perl\bin;C:\Program Files\LLVM\bin;$env:PATH;$gitRoot\usr\bin"
+$env:PKG_CONFIG = $pkgConfig.FullName
+& $pkgConfig.FullName --version
+if ($LASTEXITCODE -ne 0) { throw 'Native pkg-config failed' }
 $env:CC = 'cl'
 $env:CXX = 'cl'
 python scripts/ffmpeg/build.py build --platform $Platform --work $Work

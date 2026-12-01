@@ -199,10 +199,13 @@ def build(platform, work, output):
     if windows:
         # FFmpeg's MSVC flag filter maps pkg-config's -ldav1d to dav1d.lib.
         shutil.copy2(install / 'lib/libdav1d.a', install / 'lib/dav1d.lib')
+        run('pkg-config.exe', '--static', '--cflags', '--libs', 'dav1d', env=env)
     if platform.startswith('linux'):
         nvcodec = source(config['sources']['nvcodec'], work)
         run('make', f'PREFIX={install}', 'install', cwd=nvcodec, env=env)
     flags = options(config, platform)
+    if windows:
+        flags.append('--pkg-config=pkg-config.exe')
     flags.extend([f'--prefix={install.as_posix()}', f'--extra-cflags=-I{install.as_posix()}/include',
                   f'--extra-ldflags={"-libpath:" if windows else "-L"}{install.as_posix()}/lib', '--pkg-config-flags=--static'])
     if macos:
