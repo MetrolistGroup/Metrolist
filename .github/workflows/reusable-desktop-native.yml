@@ -78,6 +78,11 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: ${{ fromJSON('{"linux-x64":"linux-x86_64","linux-arm64":"linux-arm64","windows-x64":"windows-x86_64","macos-arm64":"macosx-arm64"}')[inputs.platform] }}
+
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:

@@ -8,7 +8,6 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.OutputDirectory
-import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -24,7 +23,6 @@ import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTes
 import java.io.File
 import java.io.OutputStream
 import java.net.URI
-import java.security.MessageDigest
 import java.util.Base64
 import java.util.Locale
 import java.util.Properties
@@ -59,10 +57,9 @@ val jdkVendor =
     }
 
 val ffmpegVersion = "8.1.2-1.5.14"
-val useBytedecoFfmpeg = providers.gradleProperty("metrolist.ffmpeg.useBytedeco").map(String::toBooleanStrict).getOrElse(false)
-check(!useBytedecoFfmpeg || providers.environmentVariable("CI").orNull != "true") {
-    "CI must use the pinned minimal FFmpeg cache; remove metrolist.ffmpeg.useBytedeco"
-}
+val cachedFfmpegJar = providers.environmentVariable("METROLIST_FFMPEG_JAR").orNull?.let(::File)
+val isCi = providers.environmentVariable("CI").orNull == "true"
+val useBytedecoFfmpeg = cachedFfmpegJar == null && !isCi
 val javacppPlatform =
     System.getProperty("org.bytedeco.javacpp.platform") ?: run {
         val osName = System.getProperty("os.name").lowercase()
@@ -100,90 +97,6 @@ interface ArchiveOps {
 }
 val archiveOps = objects.newInstance<ArchiveOps>().archiveOperations
 
-abstract class DownloadDesktopFfmpeg : DefaultTask() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.NONE)
-    abstract val pinsFile: RegularFileProperty
-
-    @get:Input
-    abstract val platform: Property<String>
-
-    @get:Input
-    abstract val presetVersion: Property<String>
-
-    @get:Input
-    abstract val offline: Property<Boolean>
-
-    @get:OutputFile
-    abstract val archive: RegularFileProperty
-
-    @TaskAction
-    fun download() {
-        val pins =
-            Properties().apply {
-                pinsFile
-                    .get()
-                    .asFile
-                    .inputStream()
-                    .use(::load)
-            }
-        check(pins.getProperty("preset") == presetVersion.get()) { "FFmpeg cache pins do not match the Bytedeco preset" }
-        val url = pins.getProperty("${platform.get()}.url")
-        val checksum = pins.getProperty("${platform.get()}.sha256")
-        check(!url.isNullOrBlank() && checksum?.matches(Regex("[0-9a-f]{64}")) == true) {
-            "Missing minimal FFmpeg pins for ${platform.get()}. Run the FFmpeg cache workflow and commit its pins. " +
-                "Local builds can explicitly use -Pmetrolist.ffmpeg.useBytedeco=true."
-        }
-        check(url.startsWith("https://github.com/MetrolistGroup/Metrolist/releases/download/ffmpeg-")) {
-            "FFmpeg cache URL must point to a pinned Metrolist FFmpeg release"
-        }
-        val target = archive.get().asFile
-
-        fun valid(file: File): Boolean =
-            file.isFile &&
-                file.inputStream().use { input ->
-                    val digest = MessageDigest.getInstance("SHA-256")
-                    val buffer = ByteArray(64 * 1024)
-                    var count = input.read(buffer)
-                    while (count != -1) {
-                        digest.update(buffer, 0, count)
-                        count = input.read(buffer)
-                    }
-                    digest.digest().joinToString("") { "%02x".format(it) } == checksum
-                }
-        if (valid(target)) return
-        check(!offline.get()) { "Minimal FFmpeg is not cached; download it once before building offline" }
-        target.parentFile.mkdirs()
-        val temporary = File(target.parentFile, "${target.name}.part")
-        try {
-            URI(url)
-                .toURL()
-                .openConnection()
-                .apply {
-                    connectTimeout = 30_000
-                    readTimeout = 120_000
-                }.getInputStream()
-                .use { input -> temporary.outputStream().use { input.copyTo(it) } }
-            check(valid(temporary)) { "FFmpeg cache checksum mismatch for ${platform.get()}" }
-            temporary.copyTo(target, overwrite = true)
-        } finally {
-            temporary.delete()
-        }
-    }
-}
-
-val ffmpegPins =
-    providers.fileContents(rootProject.layout.projectDirectory.file("scripts/ffmpeg-pins.properties")).asText.map { text ->
-        Properties().apply { text.reader().use(::load) }
-    }
-val downloadDesktopFfmpeg =
-    tasks.register<DownloadDesktopFfmpeg>("downloadDesktopFfmpeg") {
-        pinsFile.set(rootProject.layout.projectDirectory.file("scripts/ffmpeg-pins.properties"))
-        platform.set(javacppPlatform)
-        presetVersion.set(ffmpegVersion)
-        offline.set(gradle.startParameter.isOffline)
-        archive.set(layout.buildDirectory.file("downloads/ffmpeg-$ffmpegVersion-$javacppPlatform.jar"))
-    }
 val windowsArm64FfmpegNatives =
     windowsArm64FfmpegClasspath?.incoming?.files?.let { classpath ->
         val java =
@@ -230,14 +143,26 @@ val desktopFfmpegNatives =
     tasks.register<Jar>("desktopFfmpegNatives") {
         // JavaCPP caches natives by JAR name; keep old cached audio libraries out of the new extraction directory.
         val audioSuffix = if (javacppPlatform.startsWith("linux-")) "-system-audio" else ""
-        val cacheSuffix = if (useBytedecoFfmpeg) "" else "-minimal-${ffmpegPins.get().getProperty("configSha256")}"
+        check(cachedFfmpegJar != null || !isCi) {
+            "CI desktop jobs must run the .github/actions/desktop-ffmpeg action before Gradle to set METROLIST_FFMPEG_JAR"
+        }
+        if (cachedFfmpegJar != null) {
+            check(cachedFfmpegJar.isFile) { "METROLIST_FFMPEG_JAR does not point to a file: $cachedFfmpegJar" }
+        }
+        val cacheSuffix =
+            cachedFfmpegJar
+                ?.nameWithoutExtension
+                ?.substringAfter("ffmpeg-$ffmpegVersion-$javacppPlatform-")
+                ?.let {
+                    "-minimal-$it"
+                }.orEmpty()
         archiveFileName.set("ffmpeg-$ffmpegVersion-$javacppPlatform$cacheSuffix$audioSuffix.jar")
         destinationDirectory.set(layout.buildDirectory.dir("platform-libs"))
         isPreserveFileTimestamps = false
         isReproducibleFileOrder = true
         manifest.attributes["Multi-Release"] = "true"
-        if (!useBytedecoFfmpeg) {
-            from(downloadDesktopFfmpeg.flatMap { it.archive }.map { it.asFile }.map(archiveOps::zipTree)) {
+        if (cachedFfmpegJar != null) {
+            from(archiveOps.zipTree(cachedFfmpegJar)) {
                 exclude("META-INF/MANIFEST.MF")
                 if (javacppPlatform.startsWith("linux-")) {
                     exclude("**/libasound.so*", "**/libpulse*.so*", "**/libjack*.so*", "**/libpipewire-*.so*", "**/libspa-*.so*")

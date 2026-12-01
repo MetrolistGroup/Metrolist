@@ -18,7 +18,7 @@ jobs:
       GRADLE_USER_HOME: /home/builder/.gradle
     steps:
       - name: Install Arch build tools
-        run: pacman -Syu --needed --noconfirm git jdk21-openjdk
+        run: pacman -Syu --needed --noconfirm git jdk21-openjdk docker python
 
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -33,6 +33,11 @@ jobs:
           distribution: temurin
           java-version: '25'
           check-latest: true
+
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: linux-x86_64
 
       - name: Prepare unprivileged package builder
         run: |

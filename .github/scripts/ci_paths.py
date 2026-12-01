@@ -11,7 +11,7 @@ PLATFORMS = ("android", "desktop", "ios", "repository")
 ALL_CHECKS = PLATFORMS
 WORKFLOWS = {
     "android": ("build-android.yml", "reusable-android-build.yml"),
-    "desktop": ("build-desktop-native.yml", "build-desktop.yml", "reusable-desktop-", "reusable-windows-manager.yml"),
+    "desktop": ("build-desktop-native.yml", "build-desktop.yml", "build-ffmpeg-cache.yml", "reusable-desktop-", "reusable-windows-manager.yml"),
     "ios": ("build-ios.yml", "reusable-ios-build.yml"),
     "repository": ("verify-repository-checks.yml", "verify-aur-package.yml"),
 }
@@ -50,7 +50,7 @@ def classify(paths):
         ):
             selected.update(("ios", "repository"))
         elif path.startswith(("desktopApp/", "metro-wv2-helper/", "shared/src/desktop")) or path.startswith((
-            "scripts/desktop-native-image/", "scripts/graalvm-pins.json", "scripts/build_appimage", "scripts/test_build_appimage", "scripts/build_linux_webview",
+            "scripts/ffmpeg/", "scripts/desktop-native-image/", "scripts/graalvm-pins.json", "scripts/build_appimage", "scripts/test_build_appimage", "scripts/build_linux_webview",
             "scripts/build_windows_", "scripts/desktop_smoke", "scripts/test_desktop_smoke", "scripts/test_dmg_packaging",
         )) or path == "scripts/gen_icons.py":
             selected.update(("desktop", "repository"))

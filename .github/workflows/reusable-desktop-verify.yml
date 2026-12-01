@@ -60,6 +60,11 @@ jobs:
       - name: Validate Compose resources
         run: python3 scripts/check_compose_resource_escapes.py
 
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: linux-${{ matrix.arch == 'arm64' && 'arm64' || 'x86_64' }}
+
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:
