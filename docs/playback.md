@@ -48,9 +48,23 @@ The shared dialog accepts one minute through 23 hours and 59 minutes. Saved defa
 
 Finish current song arms an end-of-song stop when the countdown expires and cancels crossfade. Fade applies to the final song. Unknown duration keeps full gain until a duration or end event is available. Desktop uses a wall-clock countdown, including suspension time.
 
+## Network monitoring and casting
+
+Desktop samples interface addresses, JVM proxy properties and the playback host every two seconds while the main window is shown or network playback is requested. These samples do no DNS lookup or route probing. A changed sample triggers a full DNS and UDP route snapshot; otherwise it runs after 20 seconds. Interface and explicit JVM proxy switches trigger a probe on the next sample. Routing-only VPN changes reach a full probe within 22 seconds plus snapshot execution time. DNS resolution retains the JVM cache policy.
+
+Hidden, idle windows sample and probe every 60 seconds. Leaving the hidden, idle state triggers a full snapshot. Android keeps its connectivity callbacks.
+
+Google Cast uses [receiver-pushed media status](https://developers.google.com/cast/docs/media/messages) and receiver volume status, with media and receiver status requests every 15 seconds as a fallback. Local position estimates update once per second only while playing without buffering; they never mark playback ended. Socket EOF and the existing 30-second read timeout still detect connection loss. Missing pushed state changes are recovered by the next fallback request.
+
+DLNA and Sonos poll position and transport every second while playing or transitioning, and every five seconds while paused or stopped. External pause, resume and stop are reflected on the next poll, within five seconds plus request time. Volume is fetched every 15 seconds and immediately after a local volume command. Five consecutive failed state polls still disconnect the session, so idle failure detection takes longer than during playback. FCast continues to use receiver events.
+
+Desktop cast discovery runs only while the device picker and its window are visible, including workspace and minimized state. Hiding or closing the picker stops discovery; showing it again starts a fresh pass. Explicit discovery calls remain available. Android's picker retains its lifecycle-based discovery control.
+
 ## Verification
 
 Run affected [platform checks](checks.md#platform-checks). Check both error-setting values, repeat modes, pause, local audio, synchronized playback and retry. For timers, check cancellation, unknown duration, crossfade and background/suspend behavior on each affected platform.
+
+For network monitoring, switch Wi-Fi, VPN routes and JVM proxies during playback and while hidden and idle. On Google Cast and DLNA/Sonos receivers, pause and resume with the TV remote, change volume locally and externally, seek, skip tracks, reach EOF and disconnect the receiver while playing and paused. Confirm playback position advances between Cast status messages. Keep the desktop picker open while hiding, minimizing and restoring its window; discovery must stop and restart without interrupting playback.
 
 FCast v3 subscribes to media-end events and matches their media URL to the loaded item before advancing the queue. Older receivers retain playback-update completion detection. Stop keeps late playback updates from reactivating the item; Play reloads stopped media at the latest requested seek position. Verify end-to-next, Stop then Play, and seeking before replay on a receiver.
 
