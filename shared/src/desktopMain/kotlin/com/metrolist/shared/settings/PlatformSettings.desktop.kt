@@ -1008,16 +1008,22 @@ internal class MacOsKeychainSecretStore(
             }
         }
 
+        // The legacy entry belongs to the installed copy; a portable copy must not import or delete it.
+        val ownsLegacyEntry = PortableMode.directory == null
         val legacyPayload =
-            runSecurity(
-                "find-generic-password",
-                "-a",
-                "desktop-secrets",
-                "-s",
-                MAC_LEGACY_KEYCHAIN_SERVICE,
-                "-w",
-                allowMissing = true,
-            )
+            if (ownsLegacyEntry) {
+                runSecurity(
+                    "find-generic-password",
+                    "-a",
+                    "desktop-secrets",
+                    "-s",
+                    MAC_LEGACY_KEYCHAIN_SERVICE,
+                    "-w",
+                    allowMissing = true,
+                )
+            } else {
+                null
+            }
         if (!legacyPayload.isNullOrBlank()) {
             val legacy = Properties()
             parseKeychainPayload(legacyPayload).byteInputStream().use { legacy.load(it) }
@@ -1027,14 +1033,16 @@ internal class MacOsKeychainSecretStore(
 
         if (shouldMigrate) {
             flush()
-            runSecurity(
-                "delete-generic-password",
-                "-a",
-                "desktop-secrets",
-                "-s",
-                MAC_LEGACY_KEYCHAIN_SERVICE,
-                allowMissing = true,
-            )
+            if (ownsLegacyEntry) {
+                runSecurity(
+                    "delete-generic-password",
+                    "-a",
+                    "desktop-secrets",
+                    "-s",
+                    MAC_LEGACY_KEYCHAIN_SERVICE,
+                    allowMissing = true,
+                )
+            }
         }
     }
 
