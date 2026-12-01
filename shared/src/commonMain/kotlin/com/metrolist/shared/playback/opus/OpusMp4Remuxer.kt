@@ -10,7 +10,10 @@ internal object OpusMp4Remuxer {
         var chunkOffset = 0
         require(mediaDuration <= UInt.MAX_VALUE.toLong()) { "Opus presentation is too long" }
         val roll = -((3840 + packets.minOf { it.samples } - 1) / packets.minOf { it.samples })
-        val output = Mp4Writer()
+        // stts and stsz use twelve bytes per packet; the fixed header fits in 1 KiB.
+        val headerCapacity = 1024L + 12L * packets.size
+        require(headerCapacity <= Int.MAX_VALUE) { "MP4 size overflow" }
+        val output = Mp4Writer(headerCapacity.toInt())
         output.box("ftyp") {
             text("iso6")
             u32(0)
@@ -114,7 +117,7 @@ internal object OpusMp4Remuxer {
                             fullBox("stsz") {
                                 u32(0)
                                 u32(packets.size)
-                                packets.forEach { u32(it.bytes.size) }
+                                packets.forEach { u32(it.size) }
                             }
                             fullBox("stco") {
                                 u32(1)
@@ -138,39 +141,67 @@ internal object OpusMp4Remuxer {
                 }
             }
         }
-        output.patch32(chunkOffset, (output.size + 8).toLong())
-        output.box("mdat") { packets.forEach { bytes(it.bytes) } }
+        output.reserve(8L + packets.sumOf { it.size.toLong() })
+        output.patch32(chunkOffset, output.size.toLong() + 8)
+        output.box("mdat") { packets.forEach { bytes(it.data, it.offset, it.size) } }
         return output.toByteArray()
     }
 
-    private class Mp4Writer {
-        private var data = ByteArray(1024)
+    private class Mp4Writer(
+        capacity: Int,
+    ) {
+        private var data = ByteArray(capacity)
         var size = 0
             private set
 
-        fun bytes(value: ByteArray) {
-            require(size <= Int.MAX_VALUE - value.size) { "MP4 size overflow" }
-            if (size + value.size > data.size) data = data.copyOf(maxOf(size + value.size, data.size * 2))
-            value.copyInto(data, size)
-            size += value.size
+        private fun ensureCapacity(count: Int) {
+            require(count >= 0 && size <= Int.MAX_VALUE - count) { "MP4 size overflow" }
+            if (size + count > data.size) {
+                data = data.copyOf(maxOf(size + count, (data.size.toLong() * 2).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()))
+            }
         }
 
-        fun u8(value: Int) = bytes(byteArrayOf(value.toByte()))
+        fun reserve(additionalBytes: Long) {
+            require(additionalBytes >= 0 && additionalBytes <= Int.MAX_VALUE - size) { "MP4 size overflow" }
+            data = data.copyOf(size + additionalBytes.toInt())
+        }
+
+        fun bytes(
+            value: ByteArray,
+            offset: Int = 0,
+            count: Int = value.size - offset,
+        ) {
+            require(offset >= 0 && count >= 0 && offset <= value.size - count) { "Invalid MP4 source range" }
+            ensureCapacity(count)
+            value.copyInto(data, size, offset, offset + count)
+            size += count
+        }
+
+        fun u8(value: Int) {
+            ensureCapacity(1)
+            data[size++] = value.toByte()
+        }
 
         fun u16(value: Int) {
-            u8(value ushr 8)
-            u8(value)
+            ensureCapacity(2)
+            data[size++] = (value ushr 8).toByte()
+            data[size++] = value.toByte()
         }
 
         fun u32(value: Int) = u32(value.toLong())
 
         fun u32(value: Long) {
-            for (shift in 24 downTo 0 step 8) u8((value ushr shift).toInt())
+            ensureCapacity(4)
+            for (shift in 24 downTo 0 step 8) data[size++] = (value ushr shift).toByte()
         }
 
         fun text(value: String) = bytes(value.encodeToByteArray())
 
-        fun zeros(count: Int) = bytes(ByteArray(count))
+        fun zeros(count: Int) {
+            ensureCapacity(count)
+            data.fill(0, size, size + count)
+            size += count
+        }
 
         fun matrix() {
             u32(0x10000)
@@ -212,6 +243,6 @@ internal object OpusMp4Remuxer {
             body()
         }
 
-        fun toByteArray(): ByteArray = data.copyOf(size)
+        fun toByteArray(): ByteArray = if (size == data.size) data else data.copyOf(size)
     }
 }
