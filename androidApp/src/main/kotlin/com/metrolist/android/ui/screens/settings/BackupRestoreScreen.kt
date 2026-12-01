@@ -80,6 +80,7 @@ import com.metrolist.android.spotifyimport.SpotifyPlaylistPickerSheet
 import com.metrolist.android.spotifyimport.SpotifyPlaylistPreviewSheet
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
+import com.metrolist.android.utils.launchSafely
 import com.metrolist.shared.amazonmusicimport.AmazonMusicImportManager
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.backup.defaultBackupFilename
@@ -548,7 +549,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
 
     fun openPlaylistFile() {
         returnToImportInput = ::openPlaylistFile
-        filePickerLauncher.launch(playlistFileTypes)
+        filePickerLauncher.launchSafely(context, playlistFileTypes)
     }
 
     fun startUnifiedImport(
@@ -802,7 +803,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     enabled = warningSeconds == 0,
                     onClick = {
                         showBackupWarning = false
-                        runCatching { createBackupLauncher.launch("${defaultBackupFilename(backupFilenamePrefix)}.zip") }
+                        createBackupLauncher.launchSafely(context, "${defaultBackupFilename(backupFilenamePrefix)}.zip")
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -883,9 +884,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 TextButton(
                     onClick = {
                         showAutomaticBackupPicker = false
-                        runCatching {
-                            restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
-                        }
+                        restoreLauncher.launchSafely(context, arrayOf("application/zip", "application/octet-stream", "*/*"))
                     },
                 ) {
                     Text(stringResource(Res.string.restore_backup))
@@ -1930,11 +1929,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                 if (automaticBackups.isNotEmpty()) {
                                     showAutomaticBackupPicker = true
                                 } else {
-                                    runCatching {
-                                        restoreLauncher.launch(
-                                            arrayOf("application/zip", "application/octet-stream", "*/*"),
-                                        )
-                                    }
+                                    restoreLauncher.launchSafely(
+                                        context,
+                                        arrayOf("application/zip", "application/octet-stream", "*/*"),
+                                    )
                                 }
                             }
                         },
@@ -1945,7 +1943,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             description = stringResource(Res.string.legacy_recovery_export_desc),
                             enabled = controlsEnabled,
                             onClick = {
-                                runCatching { exportRecoveryLauncher.launch("${defaultBackupFilename(backupFilenamePrefix)}-v13.zip") }
+                                exportRecoveryLauncher.launchSafely(context, "${defaultBackupFilename(backupFilenamePrefix)}-v13.zip")
                             },
                         )
                     },
@@ -1959,11 +1957,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             },
                         enabled = controlsEnabled,
                         onClick = {
-                            runCatching {
-                                foreignImportLauncher.launch(
-                                    arrayOf("application/zip", "application/octet-stream", "*/*"),
-                                )
-                            }
+                            foreignImportLauncher.launchSafely(
+                                context,
+                                arrayOf("application/zip", "application/octet-stream", "*/*"),
+                            )
                         },
                     ),
                 ),

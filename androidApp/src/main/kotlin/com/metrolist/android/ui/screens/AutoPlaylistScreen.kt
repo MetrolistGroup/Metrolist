@@ -94,6 +94,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.viewmodels.AutoPlaylistPresentationInput
 import com.metrolist.android.viewmodels.prepareAutoPlaylistSongs
 import com.metrolist.android.viewmodels.withSongSorting
@@ -763,8 +764,18 @@ fun AutoPlaylistScreen(
                         val action =
                             when (currentType) {
                                 "liked" -> ({ showCollectionMenu = true })
+
                                 "downloaded", "cached" -> ({ showClearConfirmation = true })
-                                "uploaded" -> ({ uploadLauncher.launch(arrayOf("audio/*", "application/ogg", "application/octet-stream")) })
+
+                                "uploaded" -> (
+                                    {
+                                        uploadLauncher.launchSafely(
+                                            context,
+                                            arrayOf("audio/*", "application/ogg", "application/octet-stream"),
+                                        )
+                                    }
+                                )
+
                                 else -> null
                             }
                         if (currentType != "liked") {

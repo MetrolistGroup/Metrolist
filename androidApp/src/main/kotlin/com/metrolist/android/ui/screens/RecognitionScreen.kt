@@ -132,6 +132,7 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.recognition.MusicRecognitionService
 import com.metrolist.android.recognition.RecognitionWidgetService
 import com.metrolist.android.ui.screens.settings.SettingsSubScreen
+import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.RecognitionHistory
 import com.metrolist.shared.db.entities.toSongItem
@@ -271,7 +272,7 @@ fun RecognitionScreen(
                     if (canRequestAgain) {
                         permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     } else {
-                        context.startActivity(
+                        context.startActivitySafely(
                             Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()),
                         )
                     }

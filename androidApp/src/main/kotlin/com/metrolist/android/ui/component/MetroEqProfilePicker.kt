@@ -13,6 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readBoundedText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +32,7 @@ internal fun rememberMetroEqProfilePicker(onPicked: (fileName: String, content: 
                 onPicked(name, content)
             }
         }
-    return { launcher.launch(arrayOf("text/*")) }
+    return { launcher.launchSafely(context, arrayOf("text/*")) }
 }
 
 internal fun readMetroEqProfile(
