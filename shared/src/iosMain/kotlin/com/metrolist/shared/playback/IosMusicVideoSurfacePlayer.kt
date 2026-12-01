@@ -54,6 +54,8 @@ internal class IosMusicVideoSurfacePlayer(
         private set
     private var latestTargetPositionMs = 0L
     private var latestTargetUpdatedAt: TimeMark? = null
+    private var lastApplicationSeekTargetMs: Long? = null
+    private var lastApplicationSeekAt: TimeMark? = null
     private var userSeekPending = false
     private var forceSeekPending = false
     val positionSynchronized: Boolean
@@ -119,16 +121,24 @@ internal class IosMusicVideoSurfacePlayer(
     internal val reachedEnd: Boolean
         get() = didEnd
 
+    internal fun isApplicationSeekPosition(positionMs: Long): Boolean {
+        val targetPositionMs = lastApplicationSeekTargetMs ?: return false
+        val seekStartedAt = lastApplicationSeekAt ?: return false
+        return seekStartedAt.elapsedNow().inWholeMilliseconds <= APPLICATION_SEEK_OBSERVATION_WINDOW_MS &&
+            abs(positionMs - targetPositionMs) <= APPLICATION_SEEK_POSITION_TOLERANCE_MS
+    }
+
     internal fun shouldIgnorePastEndTransportTick(positionMs: Long): Boolean {
         if (pastEndSeekPending) {
             if (abs(positionMs - latestTargetPositionMs) <= SEEK_POST_SEEK_DRIFT_TOLERANCE_MS) {
                 ignoreNextPastEndTransportTick = false
+                return true
             }
-            return true
+            return false
         }
         if (!ignoreNextPastEndTransportTick) return false
         ignoreNextPastEndTransportTick = false
-        return true
+        return abs(positionMs - latestTargetPositionMs) <= SEEK_POST_SEEK_DRIFT_TOLERANCE_MS
     }
 
     internal fun clearAutomaticStop() {
@@ -299,6 +309,8 @@ internal class IosMusicVideoSurfacePlayer(
         val target = CMTimeMakeWithSeconds(targetPositionMs / 1000.0, 600)
         val zero = CMTimeMakeWithSeconds(0.0, 600)
         val seekStartedAt = TimeSource.Monotonic.markNow()
+        lastApplicationSeekTargetMs = targetPositionMs
+        lastApplicationSeekAt = seekStartedAt
         didEnd = false
         player.seekToTime(target, toleranceBefore = zero, toleranceAfter = zero) { finished ->
             if (!seekLifecycle.isCurrentSeek(currentSeekGeneration)) return@seekToTime
@@ -425,6 +437,8 @@ internal class IosMusicVideoSurfacePlayer(
         const val SEEK_RETRY_COOLDOWN_MS = 2_000L
         const val MAX_SLOW_SEEK_CORRECTIONS = 2
         const val OUTRO_TRANSPORT_MARGIN_MS = 2_000L
+        const val APPLICATION_SEEK_OBSERVATION_WINDOW_MS = 2_000L
+        const val APPLICATION_SEEK_POSITION_TOLERANCE_MS = 500L
     }
 
     private fun cancelPendingSeek() {

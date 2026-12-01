@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback
 
+import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,6 +13,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import platform.AVFoundation.AVPlayer
 import platform.AVFoundation.AVPlayerLayer
+import platform.AVFoundation.AVPlayerItemTimeJumpedNotification
 import platform.AVFoundation.addPeriodicTimeObserverForInterval
 import platform.AVFoundation.currentTime
 import platform.AVFoundation.rate
@@ -21,6 +23,8 @@ import platform.AVKit.AVPictureInPictureControllerDelegateProtocol
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
 import platform.Foundation.NSError
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperationQueue
 import platform.darwin.NSObject
 import kotlin.math.abs
 
@@ -51,12 +55,14 @@ private object IosPictureInPictureBridge : NSObject(), AVPictureInPictureControl
     private var transportObservation: IosKeyValueObservation? = null
     private var observedPlayer: AVPlayer? = null
     private var timeObserver: Any? = null
+    private var timeJumpObserver: Any? = null
     private var syncJob: Job? = null
     private var pendingRequest = false
     private var forwardingPlayPause = false
     private var forwardingSeek = false
     private var ignoredTransportRate: Float? = null
     private var lastSurfacePositionMs: Long? = null
+    private var pendingPiPTransportJumpPositionMs: Long? = null
 
     fun request(
         playbackController: IosPlaybackController,
@@ -158,13 +164,21 @@ private object IosPictureInPictureBridge : NSObject(), AVPictureInPictureControl
             player.addPeriodicTimeObserverForInterval(CMTimeMakeWithSeconds(1.0, 600), null) {
                 onTransportTick(playbackController, surfacePlayer)
             }
+        timeJumpObserver =
+            NSNotificationCenter.defaultCenter.addObserverForName(
+                AVPlayerItemTimeJumpedNotification,
+                player.currentItem,
+                NSOperationQueue.mainQueue,
+            ) {
+                onTransportJumped(surfacePlayer)
+            }
         syncJob =
             scope.launch {
                 launch {
                     playbackController.state.collect { state ->
                         val surfacePositionMs = surfacePlayer.player.positionMs()
                         val previousSurfacePositionMs = lastSurfacePositionMs
-                        if (forwardingSeek ||
+                        if (forwardingSeek || pendingPiPTransportJumpPositionMs != null ||
                             (
                                 previousSurfacePositionMs != null &&
                                     abs(surfacePositionMs - previousSurfacePositionMs) >= SEEK_JUMP_TOLERANCE_MS
@@ -223,11 +237,14 @@ private object IosPictureInPictureBridge : NSObject(), AVPictureInPictureControl
         transportObservation = null
         timeObserver?.let { observedPlayer?.removeTimeObserver(it) }
         timeObserver = null
+        timeJumpObserver?.let { NSNotificationCenter.defaultCenter.removeObserver(it) }
+        timeJumpObserver = null
         observedPlayer = null
         forwardingPlayPause = false
         forwardingSeek = false
         ignoredTransportRate = null
         lastSurfacePositionMs = null
+        pendingPiPTransportJumpPositionMs = null
     }
 
     private fun onRateChanged(
@@ -262,11 +279,35 @@ private object IosPictureInPictureBridge : NSObject(), AVPictureInPictureControl
         val previousPositionMs = lastSurfacePositionMs
         lastSurfacePositionMs = surfacePositionMs
         if (surfacePlayer.shouldIgnorePastEndTransportTick(surfacePositionMs)) return
+        val pendingJumpPositionMs = pendingPiPTransportJumpPositionMs
+        if (pendingJumpPositionMs != null) {
+            pendingPiPTransportJumpPositionMs = null
+            forwardTransportSeek(playbackController, pendingJumpPositionMs, snapshot.videoPositionMap)
+            return
+        }
         if (abs(surfacePositionMs - expectedSurfacePositionMs) <= SEEK_TOLERANCE_MS) return
         val jumpMs = previousPositionMs?.let { abs(surfacePositionMs - it) } ?: 0L
         if (jumpMs < SEEK_JUMP_TOLERANCE_MS) return
-        val sourcePositionMs =
-            snapshot.videoPositionMap?.reversed()?.mapPosition(surfacePositionMs) ?: surfacePositionMs
+        forwardTransportSeek(playbackController, surfacePositionMs, snapshot.videoPositionMap)
+    }
+
+    private fun onTransportJumped(surfacePlayer: IosMusicVideoSurfacePlayer) {
+        if (!surfacePlayer.pictureInPictureActive.value || forwardingSeek) return
+        val surfacePositionMs = surfacePlayer.player.positionMs()
+        if (surfacePlayer.shouldIgnorePastEndTransportTick(surfacePositionMs) ||
+            surfacePlayer.isApplicationSeekPosition(surfacePositionMs)
+        ) {
+            return
+        }
+        pendingPiPTransportJumpPositionMs = surfacePositionMs
+    }
+
+    private fun forwardTransportSeek(
+        playbackController: IosPlaybackController,
+        surfacePositionMs: Long,
+        positionMap: CounterpartPositionMap?,
+    ) {
+        val sourcePositionMs = positionMap?.reversed()?.mapPosition(surfacePositionMs) ?: surfacePositionMs
         val sourceTargetMs = sourcePositionMs.coerceAtLeast(0L)
         forwardingSeek = true
         playbackController.seekTo(sourceTargetMs)
