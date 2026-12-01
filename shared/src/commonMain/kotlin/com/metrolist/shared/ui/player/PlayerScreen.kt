@@ -647,6 +647,8 @@ fun PlayerScreen(
             )
 
     val playerType = Settings.shared.playerType
+    // Opt-in layout that moves the top bar actions into the bottom controls.
+    val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
     val prefersTallCover = usesFullscreenThumbnail && !isLandscape
     val playbackNetwork by PlaybackNetworkStateStore.state.collectAsState()
@@ -904,7 +906,14 @@ fun PlayerScreen(
                     if (displayCutoutTopPadding > 0.dp) displayCutoutTopPadding + 4.dp else 0.dp,
                     if (isImmersive) 16.dp else 0.dp,
                 )
-            val queuePeekHeight = if (useLandscapeLayout) 0.dp else QueuePeekHeight + 16.dp + navigationBarBottomPadding
+            // Without the TV drag handle, the bottom controls with the moved actions fit the plain peek height.
+            val usesCompactQueuePeek = playerActionsAtBottom && !isTv
+            val queuePeekHeight =
+                when {
+                    useLandscapeLayout -> 0.dp
+                    usesCompactQueuePeek -> QueuePeekHeight + navigationBarBottomPadding
+                    else -> QueuePeekHeight + 16.dp + navigationBarBottomPadding
+                }
             val queueSheetState =
                 rememberBottomSheetState(
                     dismissedBound = 0.dp,
@@ -1002,11 +1011,13 @@ fun PlayerScreen(
             val queueSlideDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
             val queueCoversPlayer = !useLandscapeLayout && queueSheetState.isSettledExpanded
             val contentActive = playerContentState.isActive && !queueCoversPlayer
+            val isPlayerLoading =
+                isPlaybackLoading || (!useLandscapeLayout && playerActionsAtBottom && isVideoModeResolving)
             val hasVisibleVideoTransitionIndicator =
                 isVideoModeResolving &&
                     showVideoButton &&
                     !isFullscreen &&
-                    (useLandscapeLayout || !uiState.isLyricsVisible) &&
+                    (useLandscapeLayout || (!uiState.isLyricsVisible && !playerActionsAtBottom)) &&
                     !canvasMinimalUi
             val artworkCrossfade = if (contentActive) platform.artworkCrossfade(currentSong?.id) else PlayerArtworkCrossfade()
             val crossfadeNextArtworkUrl = artworkCrossfade.nextArtworkUrl
@@ -1437,7 +1448,7 @@ fun PlayerScreen(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                         ) {
                                             AnimatedVisibility(
-                                                visible = !canvasMinimalUi,
+                                                visible = !canvasMinimalUi && !playerActionsAtBottom,
                                                 enter = canvasControlsEnter,
                                                 exit = canvasControlsExit,
                                             ) {
@@ -2259,7 +2270,7 @@ fun PlayerScreen(
                                                                 unlike = stringResource(Res.string.unlike),
                                                             ),
                                                         isPlaying = isPlaying,
-                                                        isLoading = isPlaybackLoading && contentActive,
+                                                        isLoading = isPlayerLoading && contentActive,
                                                         showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
                                                         repeatMode = repeatMode,
                                                         isLiked = isLiked,
@@ -2304,7 +2315,7 @@ fun PlayerScreen(
                                                         buttonSize = primaryControlSize,
                                                         iconSize = 54.dp,
                                                         isPlaying = isPlaying,
-                                                        isLoading = isPlaybackLoading && contentActive,
+                                                        isLoading = isPlayerLoading && contentActive,
                                                         showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
                                                         onSkipPrevious = {
                                                             Logger.d("Haptics", "Trigger PlayerScreen previous click")
@@ -2331,7 +2342,7 @@ fun PlayerScreen(
                                                 PlayerType.MODERN -> {
                                                     PlayerPrimaryControls(
                                                         isPlaying = isPlaying,
-                                                        isLoading = isPlaybackLoading && contentActive,
+                                                        isLoading = isPlayerLoading && contentActive,
                                                         showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
                                                         playText = stringResource(Res.string.play),
                                                         pauseText = stringResource(Res.string.pause),
@@ -2371,7 +2382,12 @@ fun PlayerScreen(
                                     enter = canvasControlsEnter,
                                     exit = canvasControlsExit,
                                 ) {
-                                    Spacer(modifier = Modifier.height(QueuePeekHeight + 32.dp))
+                                    Spacer(
+                                        modifier =
+                                            Modifier.height(
+                                                if (usesCompactQueuePeek) QueuePeekHeight else QueuePeekHeight + 32.dp,
+                                            ),
+                                    )
                                 }
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, minimalUi) ->
@@ -2472,6 +2488,39 @@ fun PlayerScreen(
                                             onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
                                             isVideoAvailable = uiState.isVideoAvailable,
                                             isListenTogetherGuest = isListenTogetherGuest,
+                                            onCastClick =
+                                                if (playerActionsAtBottom &&
+                                                    !isTv &&
+                                                    !isListenTogetherGuest &&
+                                                    platform.supportsCasting &&
+                                                    Settings.shared.isPlayerCastButtonVisible
+                                                ) {
+                                                    {
+                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                        openCastDialog()
+                                                    }
+                                                } else {
+                                                    null
+                                                },
+                                            isCasting = castState.isConnected,
+                                            onVideoClick =
+                                                if (playerActionsAtBottom && showVideoButton) {
+                                                    {
+                                                        // A repeated request while the switch resolves would cancel and restart it.
+                                                        if (!isVideoModeResolving) {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            playerConnection?.setVideoMode(!isVideoModeActive)
+                                                        }
+                                                    }
+                                                } else {
+                                                    null
+                                                },
+                                            isVideoActive = isVideoModeActive,
+                                            isVideoEnabled = !isVideoModeResolving,
+                                            onCollapse = onClose.takeIf { playerActionsAtBottom },
+                                            // The player menu also opens the sleep timer.
+                                            showSleepTimerButton = !playerActionsAtBottom,
+                                            compactHandleSpace = usesCompactQueuePeek,
                                         )
                                     }
                                 },
@@ -2538,7 +2587,7 @@ fun PlayerScreen(
                     if (
                         contentActive &&
                         shouldShowPlayerLoadingScreen(
-                            isPlaybackLoading && !isReconnecting,
+                            isPlayerLoading && !isReconnecting,
                             hasVisibleVideoTransitionIndicator || hasVisibleControlsLoadingIndicator,
                         )
                     ) {

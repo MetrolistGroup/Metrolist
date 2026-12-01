@@ -116,6 +116,7 @@ fun DesktopPlayerConnectedButtonGroup(
     sleepTimerContentDescription: String? = null,
     onVideoClick: (() -> Unit)? = null,
     isVideoActive: Boolean = false,
+    isVideoEnabled: Boolean = true,
     onSubtitleClick: (() -> Unit)? = null,
     isSubtitleActive: Boolean = false,
     onCastClick: (() -> Unit)? = null,
@@ -196,6 +197,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.video_viewer),
                     it,
                     isVideoActive,
+                    enabled = isVideoEnabled,
                 )
             },
             onSubtitleClick?.let {
