@@ -228,7 +228,8 @@ fun PodcastContent(
                         IconButton(
                             onClick = onBackClick,
                             // The list starts behind this bar, so D-pad focus search never treats it as below.
-                            modifier = Modifier.focusProperties { if (isTv) down = contentFocusRequester },
+                            // The loading placeholder has nothing to focus, so Down keeps the default search until the page arrives.
+                            modifier = Modifier.focusProperties { if (isTv && !(isLoading && page == null)) down = contentFocusRequester },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))

@@ -125,6 +125,10 @@ fun BrowseContent(
     val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
     // Phones keep two columns; wider windows fit more tiles instead of stretching two past the screen height.
     val sectionGridCells = GridCells.Adaptive(SpeedDialTargetItemSize)
+    // Phones keep two category cards per row; desktop and TV fit as many as the width allows.
+    val fitCategories = isDesktop || isTv
+    // Loading and empty states have nothing to focus, so Down keeps the default search (for example to the mini player).
+    val hasFocusableContent = page.sections.any { it.items.isNotEmpty() } || (error != null && page.sections.isEmpty())
     val categoriesOnly =
         page.sections.any { it.items.isNotEmpty() } && page.sections.all { section -> section.items.all { it is BrowseItem } }
     Scaffold(
@@ -158,7 +162,7 @@ fun BrowseContent(
                         IconButton(
                             onClick = onBackClick,
                             // The grid starts behind this bar, so D-pad focus search never treats it as below.
-                            modifier = Modifier.focusProperties { if (isTv) down = contentFocusRequester },
+                            modifier = Modifier.focusProperties { if (isTv && hasFocusableContent) down = contentFocusRequester },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
@@ -260,7 +264,7 @@ fun BrowseContent(
                         maxWidth - padding.calculateLeftPadding(layoutDirection) - padding.calculateRightPadding(layoutDirection) -
                             categoryInset * 2
                     val categoryColumns =
-                        if (isDesktop) ((categoryWidth + GridTileSpacing) / (240.dp + GridTileSpacing)).toInt().coerceAtLeast(1) else 2
+                        if (fitCategories) ((categoryWidth + GridTileSpacing) / (240.dp + GridTileSpacing)).toInt().coerceAtLeast(1) else 2
                     val gridState = rememberLazyGridState()
                     DragScrollableGrid(
                         state = gridState,
