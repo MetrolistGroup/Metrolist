@@ -64,6 +64,8 @@ The browse IDs are `VLPLPFNXelFU5pPeamFpCnM6plwdHA1fJ27V` for Hann's public WOOF
 
 To refresh, POST to `https://music.youtube.com/youtubei/v1/browse` with the browse ID and a signed-out `WEB_REMIX` client context. The fixtures use client version `1.20260615.03.00`, `hl=en` and `gl=PL` as explicit probe parameters. Keep only the header renderer and its containing path before committing a fixture. The album supplies a real strapline shape for comparison; it does not change album parsing.
 
+`playlist-header-visitor.json` reduces signed-out responses captured on 2026-12-01 for `VLRDCLAK5uy_kJWGcrtTC_zrbD6rKkBvOcht_vzijhX1A`, using `WEB_REMIX` version `1.20260707.12.00` and explicit `hl=fr-FR`, `gl=FR`. The first page lists 100 of 138 tracks. Its continuation returns the remaining 38 when the request retains `responseContext.visitorData`. Omitting that visitor returns overlapping tracks and eventually repeats the token. The fixture retains the header, track and continuation paths, reduces each page to one track, and replaces visitor IDs, tokens, song IDs and titles with test values. It includes the terminal response with the matching visitor and the repeated-token response without it. No cookies or telemetry are retained.
+
 ## Artist audience counts
 
 `shared/src/jvmSharedTest/resources/youtube/artist-counts/*.json` contains 27 signed-out WEB_REMIX artist header captures from 2026-11-15. They retain only `subscriberCountText`, `longSubscriberCountText` and `monthlyListenerCount` under their original header paths, including text runs and accessibility labels. No cookies, account data, visitor data, menus or track bodies were saved.

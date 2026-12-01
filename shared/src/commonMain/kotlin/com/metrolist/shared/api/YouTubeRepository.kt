@@ -975,6 +975,7 @@ class YouTubeRepository(
                 parsed.continuationBranches.toList(),
                 emptySet(),
                 requestSession,
+                continuation = PlaylistContinuation(response.responseContext?.get("visitorData").primitiveText()),
                 membershipSnapshot = membershipSnapshot,
             )
         } catch (e: CancellationException) {
@@ -1177,7 +1178,12 @@ class YouTubeRepository(
         requireCurrentSession(page.session)
         val response =
             try {
-                innerTube.browse(YouTubeClient.WEB_REMIX, continuation = branch.token, setLogin = true)
+                innerTube.browse(
+                    YouTubeClient.WEB_REMIX,
+                    continuation = branch.token,
+                    setLogin = true,
+                    requestVisitorData = page.continuation.visitorData,
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -1216,7 +1222,7 @@ class YouTubeRepository(
             sections = sections,
             pending = pending,
             seen = seen,
-            continuation = PlaylistContinuation(),
+            continuation = PlaylistContinuation(page.continuation.visitorData),
         )
     }
 
@@ -1608,6 +1614,7 @@ class YouTubeRepository(
                         seen = emptySet(),
                         session = requestSession,
                         album = albumItem,
+                        continuation = PlaylistContinuation(response.responseContext?.get("visitorData").primitiveText()),
                     )
                 } else {
                     getPlaylistPlaybackPage(albumItem.playlistId ?: return loadLocal()).copy(album = albumItem)
