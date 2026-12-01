@@ -7,7 +7,6 @@ package com.metrolist.shared.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -19,7 +18,10 @@ import com.metrolist.shared.settings.resolveAppLanguageTag
 import com.metrolist.shared.state.GlobalYouTube
 
 @Composable
-fun currentAppLocaleList(): LocaleList = resolveAppLocaleList(Settings.shared.appLanguage, LocalLocaleList.current)
+fun currentAppLocaleList(): LocaleList = resolveAppLocaleList(Settings.shared.appLanguage, systemLocaleList())
+
+@Composable
+internal expect fun systemLocaleList(): LocaleList
 
 internal fun resolveAppLocaleList(
     configuredLanguage: String,
