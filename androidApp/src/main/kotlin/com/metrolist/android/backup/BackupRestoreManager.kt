@@ -363,11 +363,19 @@ class BackupRestoreManager(
 
                     if (foundDb) {
                         restoreStage = RestoreStage.VALIDATING_DATABASE
-                        val backupMetadata = readDatabaseMetadata(stagedDb)
                         if (stagedWal.exists()) {
+                            // Writable so SQLite before 3.22 can recover the WAL; without localized collators,
+                            // nothing writes android_metadata before the trigger check.
+                            SQLiteDatabase
+                                .openDatabase(
+                                    stagedDb.path,
+                                    null,
+                                    SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
+                                ).use(::checkBackupTriggers)
                             AndroidSQLiteDriver().open(stagedDb.path).use(::checkpointBackupDatabase)
                             requireBackupSize(stagedDb.length(), BackupArchiveLimits.DATABASE_BYTES)
                         }
+                        val backupMetadata = readDatabaseMetadata(stagedDb)
                         check(backupMetadata.version > 0) { "Backup database version is missing or invalid" }
                         if (backupMetadata.version > currentDbVersion) {
                             throw IncompatibleBackupException(backupMetadata.version, currentDbVersion)
@@ -515,12 +523,7 @@ class BackupRestoreManager(
 
     private fun readDatabaseMetadata(file: File): DatabaseMetadata =
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
-            // A writable framework open can update android_metadata before our Room validation.
-            database.rawQuery("SELECT name, sql FROM sqlite_master WHERE type = 'trigger'", null).use { cursor ->
-                while (cursor.moveToNext()) {
-                    check(isAppTrigger(cursor.getString(0), cursor.getString(1))) { "Backup database contains unexpected triggers" }
-                }
-            }
+            checkBackupTriggers(database)
             val integrityCheck =
                 database.rawQuery("PRAGMA integrity_check", null).use { cursor ->
                     cursor.moveToFirst() && cursor.getString(0) == "ok"
@@ -528,6 +531,14 @@ class BackupRestoreManager(
             check(integrityCheck) { "Backup database failed integrity check" }
             DatabaseMetadata(database.version, database.readRoomIdentityHash())
         }
+
+    private fun checkBackupTriggers(database: SQLiteDatabase) {
+        database.rawQuery("SELECT name, sql FROM sqlite_master WHERE type = 'trigger'", null).use { cursor ->
+            while (cursor.moveToNext()) {
+                check(isAppTrigger(cursor.getString(0), cursor.getString(1))) { "Backup database contains unexpected triggers" }
+            }
+        }
+    }
 
     private fun readRoomIdentityHash(file: File): String? =
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
