@@ -549,7 +549,11 @@ class PlayerConnection(
 
     fun clearPendingContinuePlayback(consumePersistedState: Boolean = true) {
         Settings.shared.pendingContinuePlayback = false
-        if (consumePersistedState && musicService == null && !bindingRequested && !MusicService.running.value) {
+        if (!consumePersistedState) return
+        val service = musicService
+        if (service != null) {
+            service.savePlaybackState()
+        } else if (!bindingRequested && !MusicService.running.value) {
             val writerRevision = previewWriterRevision ?: return
             consumePersistedPlayWhenReady(writerRevision, previewStateRevision)
         }

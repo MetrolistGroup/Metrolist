@@ -809,7 +809,10 @@ class MusicService :
     }
 
     private suspend fun stopPlaybackService(stillUnneeded: () -> Boolean = { true }) {
-        playingAtStop = queueCoordinator.buildPersistPlayerState()?.playWhenReady
+        playingAtStop =
+            queueCoordinator.buildPersistPlayerState()?.playWhenReady?.let {
+                it || Settings.shared.pendingContinuePlayback
+            }
         saveFinalPlaybackState()?.join()
         if (!stillUnneeded()) {
             playingAtStop = null
@@ -2904,11 +2907,13 @@ class MusicService :
             null
         } else {
             queueCoordinator.buildPersistPlayerState()?.let { state ->
-                playingAtStop?.let { state.copy(playWhenReady = it, playbackState = if (it) 3 else 1) } ?: state
+                val preservedPlayWhenReady =
+                    playingAtStop ?: if (Settings.shared.pendingContinuePlayback) true else null
+                preservedPlayWhenReady?.let { state.copy(playWhenReady = it, playbackState = if (it) 3 else 1) } ?: state
             }
         }
 
-    private fun savePlaybackState() {
+    internal fun savePlaybackState() {
         if (!playbackPersistenceLifecycle.restoring) queueCoordinator.saveShuffleMode()
         val decision =
             decidePlaybackCheckpoint(
