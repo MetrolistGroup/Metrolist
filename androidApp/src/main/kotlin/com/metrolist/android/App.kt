@@ -438,7 +438,9 @@ class App :
                 try {
                     TileService.requestListeningState(this@App, ComponentName(this@App, MusicRecognizerTileService::class.java))
                 } catch (_: IllegalArgumentException) {
-                    // Secondary profiles such as MIUI's Dual Apps (user 999) cannot host Quick Settings tiles.
+                    // Android rejects tile refreshes from a profile that is not the current user.
+                } catch (error: SecurityException) {
+                    Timber.tag(TAG).w(error, "Quick Settings tile refresh denied for this app or profile")
                 }
             }
         }
