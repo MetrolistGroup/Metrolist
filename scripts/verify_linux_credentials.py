@@ -27,6 +27,90 @@ call("org.gnome.keyring.InternalUnsupportedGuiltRiddenInterface", "UnlockWithMas
 """
 
 
+def serve_secret_portal():
+    from gi.repository import Gio, GLib
+    connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    interface = Gio.DBusNodeInfo.new_for_xml('''<node>
+      <interface name="org.freedesktop.portal.Secret">
+        <property name="version" type="u" access="read"/>
+        <method name="RetrieveSecret">
+          <arg name="fd" type="h" direction="in"/>
+          <arg name="options" type="a{sv}" direction="in"/>
+          <arg name="handle" type="o" direction="out"/>
+        </method>
+      </interface>
+    </node>''').interfaces[0]
+
+    def retrieve(connection, sender, path, interface, method, parameters, invocation):
+        assert method == "RetrieveSecret"
+        descriptor, options = parameters.unpack()
+        fd = invocation.get_message().get_unix_fd_list().get(descriptor)
+        try:
+            os.write(fd, b"isolated-metrolist-portal-secret!".ljust(64, b"x"))
+        finally:
+            os.close(fd)
+        handle = "/org/freedesktop/portal/desktop/request/" + sender[1:].replace(".", "_") + "/" + options["handle_token"]
+        invocation.return_value(GLib.Variant("(o)", (handle,)))
+
+        def respond():
+            denied = (Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"]) / "deny-portal").exists()
+            connection.emit_signal(sender, handle, "org.freedesktop.portal.Request", "Response",
+                                   GLib.Variant("(ua{sv})", (2 if denied else 0, {})))
+            return False
+        GLib.idle_add(respond)
+
+    connection.register_object("/org/freedesktop/portal/desktop", interface, retrieve,
+                               lambda *_: GLib.Variant("u", 1), None)
+    connection.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
+                         GLib.Variant("(su)", ("org.freedesktop.portal.Desktop", 0)), None,
+                         Gio.DBusCallFlags.NONE, 5000, None)
+    print("READY", flush=True)
+    GLib.MainLoop().run()
+
+
+def run_portal_session(classpath, java, root):
+    from gi.repository import Gio, GLib
+    connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    # libsecret uses the same portal-selection condition for Flatpak and Snap.
+    env = dict(os.environ, SNAP_NAME="metrolist-credential-probe", SECRET_BACKEND="service")
+
+    def probe(mode, *values):
+        subprocess.run([java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
+                        "com.metrolist.shared.settings.LinuxSecretServiceProbe", mode, *values],
+                       env=env, check=True, timeout=45)
+
+    with subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--secret-portal"],
+                          stdout=subprocess.PIPE, text=True) as portal:
+        try:
+            assert portal.stdout.readline().strip() == "READY"
+            probe("cleared")
+            probe("seed")
+            probe("recovered", "innerTubeCookie=SAPISID=fake-cookie", "lastFmSession=fake-lastfm")
+            denied = root / "deny-portal"
+            denied.touch()
+            probe("pending", "lyricsAiApiKey=fake-denied-portal")
+            denied.unlink()
+            probe("recovered", "innerTubeCookie=SAPISID=fake-cookie", "lyricsAiApiKey=fake-denied-portal")
+            probe("duplicate-write", "fake-portal-update")
+            probe("recovered", "lyricsDeepLApiKey=fake-portal-update")
+            probe("portal-remove")
+            probe("portal-removed")
+            probe("interrupted-save")
+            probe("recovered", "visitorData=visitor-before-halt", "lastFmSession=fake-lastfm")
+            probe("clear-duplicates")
+            probe("cleared")
+            assert (root / "data/keyrings/default.keyring").is_file()
+            present = connection.call_sync(
+                "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner",
+                GLib.Variant("(s)", ("org.freedesktop.secrets",)), None, Gio.DBusCallFlags.NONE, 5000, None,
+            ).unpack()[0]
+            assert not present, "The file backend must not require a host Secret Service"
+        finally:
+            portal.terminate()
+            portal.wait(timeout=5)
+    print("PASS isolated Secret portal: encrypted file backend, empty lookup, save, denial recovery, update, removal, clear, interrupted save and restarts without a host keyring")
+
+
 def run_session(classpath, java, root):
     def run(*args, input=None, env=None):
         result = subprocess.run(args, input=input, text=True, env=env, timeout=45)
@@ -253,16 +337,26 @@ def run_session(classpath, java, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--classpath-file", required=True, type=Path)
+    parser.add_argument("--classpath-file", type=Path)
     parser.add_argument("--java", default=shutil.which("java"))
     parser.add_argument("--inside-session", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--portal-session", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--secret-portal", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.secret_portal:
+        serve_secret_portal()
+        return
+    if args.classpath_file is None:
+        parser.error("--classpath-file is required")
     classpath = args.classpath_file.resolve().read_text().strip()
     java = str(Path(args.java).resolve())
     if args.inside_session:
         root = Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"])
         assert Path(os.environ["HOME"]) == root
-        run_session(classpath, java, root)
+        if args.portal_session:
+            run_portal_session(classpath, java, root)
+        else:
+            run_session(classpath, java, root)
         return
 
     with tempfile.TemporaryDirectory(prefix="metrolist-credential-verification-") as directory:
@@ -284,6 +378,13 @@ def main():
             ["dbus-run-session", "--config-file=" + str(config), "--", sys.executable,
              str(Path(__file__).resolve()), "--classpath-file", str(args.classpath_file.resolve()),
              "--java", java, "--inside-session"], env=env, check=True, timeout=240,
+        )
+        shutil.rmtree(root / "profile")
+        shutil.rmtree(root / "data")
+        subprocess.run(
+            ["dbus-run-session", "--config-file=" + str(config), "--", sys.executable,
+             str(Path(__file__).resolve()), "--classpath-file", str(args.classpath_file.resolve()),
+             "--java", java, "--inside-session", "--portal-session"], env=env, check=True, timeout=120,
         )
 
 

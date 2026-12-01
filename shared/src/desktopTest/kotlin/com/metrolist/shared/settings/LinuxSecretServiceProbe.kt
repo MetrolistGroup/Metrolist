@@ -164,6 +164,20 @@ object LinuxSecretServiceProbe {
                 assertFalse(file.exists())
             }
 
+            "portal-remove" -> {
+                assertFalse(store.isPending)
+                store.remove("innerTubeCookie")
+                assertTrue(store.recover())
+                assertFalse(file.exists())
+            }
+
+            "portal-removed" -> {
+                assertFalse(store.isPending)
+                assertFalse(store.hasKey("innerTubeCookie"))
+                assertEquals("fake-lastfm", store.get("lastFmSession"))
+                assertFalse(file.exists())
+            }
+
             "native-timeout" -> {
                 val started = System.nanoTime()
                 val result =

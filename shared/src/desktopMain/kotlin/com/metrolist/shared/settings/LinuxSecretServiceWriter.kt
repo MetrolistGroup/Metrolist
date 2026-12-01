@@ -2,12 +2,14 @@
 
 package com.metrolist.shared.settings
 
+import com.sun.jna.Callback
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.NativeLibrary
 import com.sun.jna.NativeLong
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.PointerByReference
+import java.lang.ref.Reference
 import java.nio.charset.StandardCharsets
 import java.util.Base64
 import java.util.Properties
@@ -114,7 +116,38 @@ private object LinuxSecretServiceWriter {
     private const val SEARCH_UNLOCK = 1 shl 2
     private const val SEARCH_LOAD_SECRETS = 1 shl 3
 
+    private fun interface BackendCallback : Callback {
+        fun invoke(
+            source: Pointer?,
+            result: Pointer,
+            userData: Pointer?,
+        )
+    }
+
     private interface Secret : Library {
+        fun secret_backend_get(
+            flags: Int,
+            cancellable: Pointer,
+            callback: BackendCallback,
+            userData: Pointer?,
+        )
+
+        fun secret_backend_get_finish(
+            result: Pointer,
+            error: PointerByReference,
+        ): Pointer?
+
+        fun secret_service_get_type(): NativeLong
+
+        fun secret_password_lookupv_sync(
+            schema: Pointer?,
+            attributes: Pointer,
+            cancellable: Pointer,
+            error: PointerByReference,
+        ): Pointer?
+
+        fun secret_password_free(password: Pointer)
+
         fun secret_service_search_sync(
             service: Pointer?,
             schema: Pointer?,
@@ -159,6 +192,19 @@ private object LinuxSecretServiceWriter {
     }
 
     private interface Glib : Library {
+        fun g_main_context_new(): Pointer
+
+        fun g_main_context_push_thread_default(context: Pointer)
+
+        fun g_main_context_pop_thread_default(context: Pointer)
+
+        fun g_main_context_iteration(
+            context: Pointer,
+            mayBlock: Int,
+        ): Int
+
+        fun g_main_context_unref(context: Pointer)
+
         fun g_hash_table_new_full(
             hash: Pointer,
             equal: Pointer,
@@ -190,7 +236,14 @@ private object LinuxSecretServiceWriter {
     }
 
     private interface Gobject : Library {
+        fun g_object_ref(value: Pointer): Pointer
+
         fun g_object_unref(value: Pointer)
+
+        fun g_type_check_instance_is_a(
+            instance: Pointer,
+            type: NativeLong,
+        ): Int
     }
 
     private val secret = Native.load("secret-1", Secret::class.java)
@@ -198,6 +251,8 @@ private object LinuxSecretServiceWriter {
     private val gio = Native.load("gio-2.0", Gio::class.java)
     private val gobject = Native.load("gobject-2.0", Gobject::class.java)
     private val glibFunctions = NativeLibrary.getInstance("glib-2.0")
+    private val backendLock = Any()
+    private var backend: Pointer? = null
     private val timeouts =
         Executors.newSingleThreadScheduledExecutor { task ->
             Thread(task, "DesktopCredentialTimeout").apply { isDaemon = true }
@@ -233,6 +288,12 @@ private object LinuxSecretServiceWriter {
             attributes.chunked(2).forEach { (key, value) ->
                 glib.g_hash_table_insert(table, glib.g_strdup(key), glib.g_strdup(value))
             }
+            val selectedBackend =
+                loadBackend(cancellable, error) ?: return CredentialCommandResult(1, "", "Credential backend is unavailable")
+            // Flatpak's portal can select an encrypted file backend instead of the host Secret Service.
+            if (gobject.g_type_check_instance_is_a(selectedBackend, secret.secret_service_get_type()) == 0) {
+                return executePassword(table, payload, cancellable, error)
+            }
             var readable = emptyMap<LinuxCredentialRecord, Pointer>()
             var selection: LinuxCredentialSelection = LinuxCredentialSelection.Unreadable
             for (flags in listOf(SEARCH_ALL or SEARCH_LOAD_SECRETS, SEARCH_ALL or SEARCH_UNLOCK or SEARCH_LOAD_SECRETS)) {
@@ -240,7 +301,7 @@ private object LinuxSecretServiceWriter {
                 itemPointers.clear()
                 items?.let(glib::g_list_free)
                 items = null
-                items = secret.secret_service_search_sync(null, null, table, flags, cancellable, error)
+                items = secret.secret_service_search_sync(selectedBackend, null, table, flags, cancellable, error)
                 var node = items
                 while (node != null) {
                     itemPointers += node.getPointer(0)
@@ -307,6 +368,65 @@ private object LinuxSecretServiceWriter {
                 gobject.g_object_unref(cancellable)
             }
             glib.g_hash_table_unref(table)
+        }
+    }
+
+    private fun loadBackend(
+        cancellable: Pointer,
+        error: PointerByReference,
+    ): Pointer? =
+        synchronized(backendLock) {
+            backend?.let { return it }
+            val context = glib.g_main_context_new()
+            var result: Pointer? = null
+            val callback = BackendCallback { _, value, _ -> result = gobject.g_object_ref(value) }
+            glib.g_main_context_push_thread_default(context)
+            try {
+                secret.secret_backend_get(0, cancellable, callback, null)
+                while (result == null) glib.g_main_context_iteration(context, 1)
+                // Keep libsecret's cached backend alive across retries after a service failure.
+                secret.secret_backend_get_finish(requireNotNull(result), error).also { backend = it }
+            } finally {
+                Reference.reachabilityFence(callback)
+                result?.let(gobject::g_object_unref)
+                glib.g_main_context_pop_thread_default(context)
+                glib.g_main_context_unref(context)
+            }
+        }
+
+    private fun executePassword(
+        attributes: Pointer,
+        payload: String?,
+        cancellable: Pointer,
+        error: PointerByReference,
+    ): CredentialCommandResult {
+        if (payload != null) {
+            val saved =
+                secret.secret_password_storev_sync(
+                    null,
+                    attributes,
+                    null,
+                    "Metrolist Desktop Secrets",
+                    encodeLinuxCredentialPayload(payload),
+                    cancellable,
+                    error,
+                )
+            return CredentialCommandResult(if (saved != 0) 0 else 1, "", "")
+        }
+        val password = secret.secret_password_lookupv_sync(null, attributes, cancellable, error)
+        return try {
+            if (error.value != null) {
+                CredentialCommandResult(1, "", "Credential backend lookup failed")
+            } else {
+                // A successful backend lookup also confirms absence without querying a different store.
+                CredentialCommandResult(
+                    0,
+                    password?.getString(0, StandardCharsets.UTF_8.name())?.let(::decodeLinuxCredentialPayload).orEmpty(),
+                    "",
+                )
+            }
+        } finally {
+            password?.let(secret::secret_password_free)
         }
     }
 }
