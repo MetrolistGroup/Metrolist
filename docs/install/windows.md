@@ -11,7 +11,7 @@ Use Windows 10 or later on x64. Choose the stable installer when available, or t
 3. Launch Metrolist and check playback and login.
 4. Restart and confirm that saved credentials return.
 
-Keep the extracted runtime and helper files with the executable. A portable ZIP does not register an installed application or Start Menu entry.
+Keep the extracted runtime and helper files with the executable. A portable ZIP does not register an installed application or Start Menu entry. To keep settings, the library and caches in a `.metrolist` folder beside `Metrolist.exe`, create an empty `portable.txt` next to it before launching. See [portable mode](../desktop.md#portable-mode).
 
 ## Scoop
 

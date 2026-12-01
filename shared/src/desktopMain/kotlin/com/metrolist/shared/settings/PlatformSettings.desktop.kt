@@ -11,6 +11,7 @@ import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
@@ -957,7 +958,17 @@ internal class LinuxSecretServiceStore(
     private companion object {
         const val REMOVED_PREFIX = "__metrolist_removed__."
         const val CLEAR_KEY = "__metrolist_clear__"
-        val attributes = listOf("service", "com.metrolist.desktop", "schema", "metrolist-settings", "account", "desktop-secrets")
+
+        // Portable copies keep their own keyring entry so they never share sign-ins with an installed copy.
+        val attributes =
+            listOf(
+                "service",
+                "com.metrolist.desktop",
+                "schema",
+                "metrolist-settings",
+                "account",
+                PortableMode.directory?.let { "desktop-secrets-portable-" + Integer.toHexString(it.path.hashCode()) } ?: "desktop-secrets",
+            )
     }
 }
 
