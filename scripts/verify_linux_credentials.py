@@ -2,7 +2,7 @@
 """Opt-in real Secret Service regression probe; never opens Metrolist or the user's keyring.
 
 Compile desktop tests and supply their runtime classpath via --classpath-file.
-Each probe invocation starts a fresh JVM, with only synthetic credentials.
+Probes use synthetic credentials, including one JVM kept alive across a service restart.
 """
 
 import argparse
@@ -142,23 +142,42 @@ def run_session(classpath, java, root):
 
     from gi.repository import Gio, GLib
     connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
-    pid = connection.call_sync(
-        "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetConnectionUnixProcessID",
-        GLib.Variant("(s)", ("org.freedesktop.secrets",)), None, Gio.DBusCallFlags.NONE, 5000, None,
-    ).unpack()[0]
-    os.kill(pid, signal.SIGTERM)
-    for _ in range(100):
-        present = connection.call_sync(
-            "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner",
+    restart = subprocess.Popen(
+        [java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
+         "com.metrolist.shared.settings.LinuxSecretServiceProbe", "service-restart"],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+    )
+    try:
+        assert restart.stdout.readline().strip() == "READY service-restart"
+        pid = connection.call_sync(
+            "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetConnectionUnixProcessID",
             GLib.Variant("(s)", ("org.freedesktop.secrets",)), None, Gio.DBusCallFlags.NONE, 5000, None,
         ).unpack()[0]
-        if not present:
-            break
-        time.sleep(0.02)
-    assert not present
-    probe("pending", "lastFmSession=lastfm-while-service-absent")
-    probe("pending")
-    unlock()
+        os.kill(pid, signal.SIGTERM)
+        for _ in range(100):
+            present = connection.call_sync(
+                "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner",
+                GLib.Variant("(s)", ("org.freedesktop.secrets",)), None, Gio.DBusCallFlags.NONE, 5000, None,
+            ).unpack()[0]
+            if not present:
+                break
+            time.sleep(0.02)
+        assert not present
+        restart.stdin.write("service-stopped\n")
+        restart.stdin.flush()
+        assert restart.stdout.readline().strip() == "PENDING service-restart"
+        probe("pending")
+        unlock()
+        restart.stdin.write("service-restarted\n")
+        restart.stdin.flush()
+        assert restart.stdout.readline().strip() == "PASS service-restart"
+        assert restart.wait(timeout=45) == 0
+    finally:
+        if restart.poll() is None:
+            restart.kill()
+            restart.wait(timeout=5)
+        restart.stdin.close()
+        restart.stdout.close()
     probe("recovered", "innerTubeCookie=SAPISID=fake-cookie", "lastFmSession=lastfm-while-service-absent")
 
     lock()

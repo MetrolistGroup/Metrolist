@@ -139,6 +139,25 @@ private object LinuxSecretServiceWriter {
 
         fun secret_service_get_type(): NativeLong
 
+        fun secret_service_open_sync(
+            type: NativeLong,
+            busName: String?,
+            flags: Int,
+            cancellable: Pointer,
+            error: PointerByReference,
+        ): Pointer?
+
+        fun secret_service_store_sync(
+            service: Pointer,
+            schema: Pointer?,
+            attributes: Pointer,
+            collection: String?,
+            label: String,
+            value: Pointer,
+            cancellable: Pointer,
+            error: PointerByReference,
+        ): Int
+
         fun secret_password_lookupv_sync(
             schema: Pointer?,
             attributes: Pointer,
@@ -284,6 +303,7 @@ private object LinuxSecretServiceWriter {
         var items: Pointer? = null
         val itemPointers = mutableListOf<Pointer>()
         var value: Pointer? = null
+        var service: Pointer? = null
         return try {
             attributes.chunked(2).forEach { (key, value) ->
                 glib.g_hash_table_insert(table, glib.g_strdup(key), glib.g_strdup(value))
@@ -294,6 +314,11 @@ private object LinuxSecretServiceWriter {
             if (gobject.g_type_check_instance_is_a(selectedBackend, secret.secret_service_get_type()) == 0) {
                 return executePassword(table, payload, cancellable, error)
             }
+            // A fresh proxy avoids keeping a session from a keyring daemon that has restarted.
+            val currentService =
+                secret.secret_service_open_sync(secret.secret_service_get_type(), null, 0, cancellable, error)
+                    ?: return CredentialCommandResult(1, "", "Credential service is unavailable")
+            service = currentService
             var readable = emptyMap<LinuxCredentialRecord, Pointer>()
             var selection: LinuxCredentialSelection = LinuxCredentialSelection.Unreadable
             for (flags in listOf(SEARCH_ALL or SEARCH_LOAD_SECRETS, SEARCH_ALL or SEARCH_UNLOCK or SEARCH_LOAD_SECRETS)) {
@@ -301,7 +326,7 @@ private object LinuxSecretServiceWriter {
                 itemPointers.clear()
                 items?.let(glib::g_list_free)
                 items = null
-                items = secret.secret_service_search_sync(selectedBackend, null, table, flags, cancellable, error)
+                items = secret.secret_service_search_sync(currentService, null, table, flags, cancellable, error)
                 var node = items
                 while (node != null) {
                     itemPointers += node.getPointer(0)
@@ -348,19 +373,29 @@ private object LinuxSecretServiceWriter {
                 }
             if (payload == null) return CredentialCommandResult(if (record == null) 1 else 0, record?.payload.orEmpty(), "")
             val encoded = encodeLinuxCredentialPayload(payload)
+            val replacement = secret.secret_value_new(encoded, NativeLong(-1), "text/plain")
+            value = replacement
             val saved =
                 if (record != null) {
-                    val replacement = secret.secret_value_new(encoded, NativeLong(-1), "text/plain")
-                    value = replacement
                     secret.secret_item_set_secret_sync(readable.getValue(record), replacement, cancellable, error)
                 } else {
-                    secret.secret_password_storev_sync(null, table, null, "Metrolist Desktop Secrets", encoded, cancellable, error)
+                    secret.secret_service_store_sync(
+                        currentService,
+                        null,
+                        table,
+                        null,
+                        "Metrolist Desktop Secrets",
+                        replacement,
+                        cancellable,
+                        error,
+                    )
                 }
             CredentialCommandResult(if (saved != 0) 0 else 1, "", "")
         } finally {
             value?.let(secret::secret_value_unref)
             itemPointers.forEach(gobject::g_object_unref)
             items?.let(glib::g_list_free)
+            service?.let(gobject::g_object_unref)
             error.value?.let(glib::g_error_free)
             synchronized(cancellationLock) {
                 finished = true

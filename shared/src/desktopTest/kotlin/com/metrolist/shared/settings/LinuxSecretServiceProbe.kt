@@ -56,6 +56,25 @@ object LinuxSecretServiceProbe {
                 assertFalse(file.exists())
             }
 
+            "service-restart" -> {
+                assertFalse(store.isPending)
+                assertEquals("SAPISID=fake-cookie", store.get("innerTubeCookie"))
+                println("READY service-restart")
+                System.out.flush()
+                check(readln() == "service-stopped")
+                settings.putString("lastFmSession", "lastfm-while-service-absent")
+                assertFalse(store.recover())
+                assertTrue(file.exists())
+                println("PENDING service-restart")
+                System.out.flush()
+                check(readln() == "service-restarted")
+                assertTrue(store.recover())
+                assertFalse(store.isPending)
+                assertEquals("SAPISID=fake-cookie", store.get("innerTubeCookie"))
+                assertEquals("lastfm-while-service-absent", store.get("lastFmSession"))
+                assertFalse(file.exists())
+            }
+
             "tool-recovery" -> {
                 assertTrue(store.isPending)
                 settings.putString("lyricsDeepLApiKey", "fake-tool-recovery")
