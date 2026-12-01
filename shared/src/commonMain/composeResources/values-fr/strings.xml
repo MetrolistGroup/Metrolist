@@ -982,7 +982,7 @@
     <string name="lyrics_romanize_title">Transcription</string>
     <string name="lyrics_romanization_languages_description">Les paroles en caractères chinois (hànzì) requièrent l'IA pour une transcription précise</string>
     <string name="lyrics_romanization_syllable_title">Transcription par syllabes sous chaque mots</string>
-    <string name="lyrics_romanization_syllable_description">Affiche la romanisation sous chaque mot pour les paroles synchronisées mot par mot</string>
+    <string name="lyrics_romanization_syllable_description">Affiche la transcription des syllabes sous chaque mot pour les paroles synchronisées mot par mot (style Apple Music)</string>
     <string name="add_romanization_below_lyrics">Affiche la romanisation sous les paroles</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Utile pour les titres mélangeant différentes langues qui utilisent l\u0027alphabet cyrillique</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Améliorer la détection du cyrillique</string>
