@@ -265,7 +265,8 @@ object AppUpdateManager {
         withContext(Dispatchers.IO) {
             operationMutex.withLock {
                 if (!BuildConfig.UPDATER_ENABLED) return@withLock null
-                when (val active = mutableState.value) {
+                val active = mutableState.value
+                when (active) {
                     is AppUpdateState.Downloading -> {
                         return@withLock active.release
                     }
@@ -284,7 +285,13 @@ object AppUpdateManager {
                     else -> {
                     }
                 }
-                mutableState.value = AppUpdateState.Checking
+                if (preserveInstallError) {
+                    if (!mutableState.compareAndSet(active, AppUpdateState.Checking)) {
+                        return@withLock (mutableState.value as? AppUpdateState.Error)?.release
+                    }
+                } else {
+                    mutableState.value = AppUpdateState.Checking
+                }
                 if (!crashRecovery) Settings.shared.lastUpdateCheckAttemptTimestamp = System.currentTimeMillis()
                 runCatching {
                     val request =
