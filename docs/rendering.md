@@ -10,6 +10,8 @@ Apple Music animated covers match versioned tracks against their full catalog ti
 
 Spotify Canvas tries tracks from the requested album first, then other releases that pass the same title, artist and duration checks. This lets an EP or album track use a Canvas available on its single. Each Spotify track ID is queried at most once per lookup.
 
+Desktop tries enabled Spotify Canvas and Apple Music providers in the configured source order and stops at the first result. A miss or provider failure starts the next lookup; cancellation stops the request. This avoids unused fallback requests on a preferred-provider hit, while misses wait for the preferred lookup before trying the fallback. Desktop asks Apple Music for the square result without resolving a separate tall variant. Existing complete Apple cache entries remain reusable; square-only results use separate cache keys so they cannot suppress tall artwork for other callers. Android keeps its existing lookup flow and square/tall resolution.
+
 Artwork lookups reject title, artist or album fields longer than 4,096 characters before normalization. Album suffix parsing is iterative and does not use recursive regular-expression matching.
 
 The portrait full-screen artwork continuation starts before a wide thumbnail's bottom edge. Its preview and detailed blur keep their fades, with no uncovered band between the image and continuation.

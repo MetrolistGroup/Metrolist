@@ -456,6 +456,7 @@ class AnimatedArtworkService internal constructor(
         artist: String,
         album: String? = null,
         explicit: Boolean? = null,
+        includeTallVariant: Boolean = true,
     ): AnimatedCoverResult? {
         if (title.length > MAX_METADATA_CHARS || artist.length > MAX_METADATA_CHARS || (album?.length ?: 0) > MAX_METADATA_CHARS) {
             return null
@@ -465,14 +466,15 @@ class AnimatedArtworkService internal constructor(
         cacheLoadJob.join()
 
         val artworkExplicitness = resolveArtworkExplicitness(album, explicit)
-        val cacheKey = buildCacheKey(title, artist, album, artworkExplicitness)
+        val fullCacheKey = buildCacheKey(title, artist, album, artworkExplicitness)
+        val cacheKey = if (includeTallVariant) fullCacheKey else "$fullCacheKey|square"
         val now = currentTimeSeconds()
         val generation =
             cacheMutex.withLock {
-                val entry = cache[cacheKey]
-                if (entry != null) {
+                for (key in if (includeTallVariant) listOf(fullCacheKey) else listOf(fullCacheKey, cacheKey)) {
+                    val entry = cache[key] ?: continue
                     if (now - entry.cachedAt > if (entry.url == null) CACHE_MISS_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS) {
-                        cache.remove(cacheKey)
+                        cache.remove(key)
                     } else {
                         val url = entry.url
                         if (url != null && isTrustedArtworkUrl(url)) {
@@ -535,7 +537,11 @@ class AnimatedArtworkService internal constructor(
                 if (mp4Url != null && isTrustedArtworkUrl(mp4Url)) {
                     YtLogger.d(TAG, "[OK] Resolved animated artwork")
                     val tall =
-                        if (motionVideo.tallUrl == motionVideo.url) Result.success(mp4Url) else resolveTallVariant(motionVideo.tallUrl)
+                        when {
+                            !includeTallVariant -> Result.success(null)
+                            motionVideo.tallUrl == motionVideo.url -> Result.success(mp4Url)
+                            else -> resolveTallVariant(motionVideo.tallUrl)
+                        }
                     val tallUrl = tall.getOrNull()
                     if (tall.isSuccess) {
                         cacheResult(
