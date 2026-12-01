@@ -298,6 +298,8 @@
         <item quantity="one">%1$d artist</item>
         <item quantity="other">%1$d artists</item>
     </plurals>
+    <!-- Translators: Numeric count used when a library label does not fit, or beside a podcast section title. -->
+    <string name="library_item_count">%1$d</string>
     <!-- Translators: Pluralized playlist count shown next to the sort control in the Library. %1$d is the playlist count. -->
     <plurals name="n_playlist">
         <item quantity="one">%1$d playlist</item>

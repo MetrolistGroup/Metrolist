@@ -17,6 +17,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -74,6 +75,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -92,6 +94,7 @@ import com.metrolist.shared.generated.resources.display_density
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.library_albums_liked_empty
+import com.metrolist.shared.generated.resources.library_item_count
 import com.metrolist.shared.generated.resources.library_load_failed
 import com.metrolist.shared.generated.resources.liked
 import com.metrolist.shared.generated.resources.n_album
@@ -873,15 +876,10 @@ private fun LibraryHeader(
                     null -> null
                 }
             if (countPlural != null) {
-                var numberOnly by remember(countPlural, itemCount) { mutableStateOf(false) }
-                Text(
-                    text = if (numberOnly) "$itemCount" else pluralStringResource(countPlural, itemCount, itemCount),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { if (it.hasVisualOverflow) numberOnly = true },
+                val countLabel = pluralStringResource(countPlural, itemCount, itemCount)
+                val countStyle = MaterialTheme.typography.titleSmall
+                val textMeasurer = rememberTextMeasurer()
+                BoxWithConstraints(
                     // Row measures this text before the weighted sort and search controls, so cap its share of the width.
                     modifier =
                         Modifier.layout { measurable, constraints ->
@@ -894,7 +892,25 @@ private fun LibraryHeader(
                             val placeable = measurable.measure(constraints.copy(maxWidth = maxWidth))
                             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                         },
-                )
+                ) {
+                    val numberOnly =
+                        textMeasurer
+                            .measure(
+                                text = countLabel,
+                                style = countStyle,
+                                maxLines = 1,
+                                softWrap = false,
+                                constraints = constraints,
+                            ).hasVisualOverflow
+                    Text(
+                        text = if (numberOnly) stringResource(Res.string.library_item_count, itemCount) else countLabel,
+                        style = countStyle,
+                        color = MaterialTheme.colorScheme.secondary,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             if (isDesktop && isGridView) {
                 Box(Modifier.trackPressPosition { gridSizeMenuOffset = it.round() }) {

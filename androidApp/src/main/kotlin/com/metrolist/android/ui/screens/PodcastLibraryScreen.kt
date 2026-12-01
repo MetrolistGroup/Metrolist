@@ -73,6 +73,7 @@ import com.metrolist.shared.generated.resources.filter_channels
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.filter_episodes
 import com.metrolist.shared.generated.resources.library_empty
+import com.metrolist.shared.generated.resources.library_item_count
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.new_episodes
 import com.metrolist.shared.generated.resources.no_downloaded_episodes
@@ -418,7 +419,12 @@ private fun SectionLabel(
             modifier = Modifier.weight(1f),
         )
         if (count != null) {
-            Text("$count", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary, maxLines = 1)
+            Text(
+                stringResource(Res.string.library_item_count, count),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.secondary,
+                maxLines = 1,
+            )
         }
     }
 }
