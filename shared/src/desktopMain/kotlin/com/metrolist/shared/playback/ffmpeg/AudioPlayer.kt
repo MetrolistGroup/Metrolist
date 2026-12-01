@@ -119,6 +119,7 @@ class AudioPlayer(
     private var currentVolume = 1.0f
     private var normalizationGain = 1f
     private var audioOutputEnabled = true
+    private var preferredDevice: Any? = null
     private var currentPlaybackPitch = 1f
     private var currentPlaybackSpeed = 1f
     private val playbackFailed = AtomicBoolean(false)
@@ -232,6 +233,7 @@ class AudioPlayer(
             synchronized(preparationLock) {
                 it.setVolume(effectiveVolume())
                 it.normalizationGain = normalizationGain
+                it.setPreferredDevice(preferredDevice)
             }
             it.setPlaybackSpeed(currentPlaybackSpeed)
             it.setPlaybackPitch(currentPlaybackPitch)
@@ -620,7 +622,10 @@ class AudioPlayer(
     private fun effectiveVolume(): Float = if (audioOutputEnabled) currentVolume else 0f
 
     fun setPreferredDevice(device: Any?) {
-        renderer?.setPreferredDevice(device)
+        synchronized(preparationLock) {
+            preferredDevice = device
+            renderer?.setPreferredDevice(device)
+        }
     }
 
     fun getAudioSessionId(): Int = renderer?.getAudioSessionId() ?: 0

@@ -161,6 +161,9 @@ class MusicPlayer(
     @Volatile
     private var audioOutputEnabled = true
 
+    @Volatile
+    private var preferredDevice: Any? = null
+
     var videoFrameListener: ((Any) -> Unit)? = null
         @Suppress("UNCHECKED_CAST")
         set(value) {
@@ -1153,6 +1156,7 @@ class MusicPlayer(
     }
 
     fun setPreferredDevice(device: Any?) {
+        preferredDevice = device
         audioPlayer.setPreferredDevice(device)
         nextPlayer?.setPreferredDevice(device)
     }
@@ -1774,6 +1778,7 @@ class MusicPlayer(
             it.setPlaybackSpeed(_playbackSpeed.value)
             it.setPlaybackPitch(_playbackPitch.value)
             it.setAudioOutputEnabled(audioOutputEnabled)
+            it.setPreferredDevice(preferredDevice)
         }
 
     private fun replacePrimaryPlayer(
