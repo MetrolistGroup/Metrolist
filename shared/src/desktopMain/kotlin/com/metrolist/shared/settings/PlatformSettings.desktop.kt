@@ -874,6 +874,8 @@ internal class LinuxSecretServiceStore(
                 true
             } catch (error: Exception) {
                 credentialWarning("Credential $operation failed type=${error.javaClass.simpleName}; retaining pending changes for retry")
+                // Keeps a failed cleanup on the retry backoff instead of an immediately satisfied change wait.
+                synchronized(lock) { needsSync = true }
                 false
             }
         }

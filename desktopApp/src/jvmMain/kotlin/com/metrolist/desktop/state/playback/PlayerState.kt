@@ -1916,7 +1916,13 @@ object PlayerState {
         }
         scope.launch {
             // Native state changes include seek requests and completion, including automatic silence skips.
-            combine(player.playbackSpeed, player.duration, player.playbackStateChanges) { _, _, _ -> Unit }.collect {
+            // A receiver's play state reaches presence only through the cast session.
+            combine(
+                player.playbackSpeed,
+                player.duration,
+                player.playbackStateChanges,
+                castManager.state.map { it.isConnected && it.isPlaying }.distinctUntilChanged(),
+            ) { _, _, _, _ -> Unit }.collect {
                 DiscordRpcState.updateDiscordRpc()
             }
         }
