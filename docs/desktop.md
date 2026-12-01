@@ -291,7 +291,7 @@ Set `GRADLE` to the Gradle command, such as `./gradlew`, then run:
 python3 scripts/verify_linux_credentials.py --classpath-file /tmp/credential-probe.classpath --java "$JAVA_HOME/bin/java"
 ```
 
-A successful run prints `PASS isolated Secret Service` and `PASS isolated Secret portal`. The portal probe uses libsecret's shared Snap/Flatpak backend selection with a synthetic portal and no host keyring. It checks persistence through the file backend, updates, removal, clear, interrupted saves, session cleanup, stalled portal discovery and restarts. Packaged Flatpak, KDE Wallet, macOS Keychain and Windows DPAPI need checks on their platforms.
+A successful run prints `PASS isolated Secret Service` and `PASS isolated Secret portal`. The Secret Service probe monitors `Session.Close` calls for session cleanup and checks credential recovery in a JVM kept alive across a daemon restart. The portal probe uses libsecret's shared Snap/Flatpak backend selection with a synthetic portal and no host keyring. It checks persistence through the file backend, updates, removal, clear, interrupted saves, stalled portal discovery and JVM restarts. Packaged Flatpak and Native Image remain unverified. KDE Wallet, macOS Keychain and Windows DPAPI need checks on their platforms.
 
 ## Render backend
 
