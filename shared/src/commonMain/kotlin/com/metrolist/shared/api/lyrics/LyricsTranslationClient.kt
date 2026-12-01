@@ -377,6 +377,7 @@ class LyricsTranslationClient(
 
             AiProtocol.GEMINI -> {
                 requestGeminiCompatible(
+                    provider,
                     apiKey,
                     baseUrl,
                     model,
@@ -686,6 +687,7 @@ class LyricsTranslationClient(
         }
 
     private suspend fun requestGeminiCompatible(
+        provider: String,
         apiKey: String,
         baseUrl: String,
         model: String,
@@ -724,6 +726,7 @@ class LyricsTranslationClient(
                 contentType(ContentType.Application.Json)
                 aiTimeout()
                 if (!url.contains("key=")) header("x-goog-api-key", apiKey.trim())
+                applyOpenCodeGoHeaders(provider, url)
                 setBody(body.toString())
             }
         val text = response.bodyAsText()
