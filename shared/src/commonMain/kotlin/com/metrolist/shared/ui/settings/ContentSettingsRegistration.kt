@@ -261,7 +261,7 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
         group(
             "autoPlaylists",
             stringResource(Res.string.appearance_auto_playlists),
-            footer = stringResource(Res.string.settings_auto_playlist_summary),
+            description = stringResource(Res.string.settings_auto_playlist_summary),
         ) {
             switch(
                 "showLiked",
