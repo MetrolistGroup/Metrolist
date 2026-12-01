@@ -105,6 +105,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.playlistimport.PlaylistImportProgressIndicator
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.RefreshIndicator
@@ -283,6 +284,9 @@ internal fun SharedSettingsRegistryScreen(
                                     modifier = Modifier.singleLineMarquee(),
                                 )
                             }
+                            if (host.platform == SettingsPlatform.DESKTOP) {
+                                PlaylistImportProgressIndicator()
+                            }
                             IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                             }
@@ -342,6 +346,7 @@ internal fun SharedSettingsRegistryScreen(
                             onNavigate = { openPage(it, parentPageId = page.id) },
                             onSettingValueChanged = { settingsRevision++ },
                             onRefresh = host.pageRefresh(page.id),
+                            platform = host.platform,
                         )
                     }
                 }
@@ -422,6 +427,7 @@ private fun CompactSettingsHome(
                 },
                 actions = {
                     if (host.platform == SettingsPlatform.DESKTOP) {
+                        PlaylistImportProgressIndicator()
                         IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                             Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                         }
@@ -483,6 +489,7 @@ private fun CompactSettingsDetail(
     onNavigate: (SettingsPageId) -> Unit,
     onSettingValueChanged: () -> Unit,
     onRefresh: (() -> Unit)? = null,
+    platform: SettingsPlatform? = null,
 ) {
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
@@ -503,6 +510,11 @@ private fun CompactSettingsDetail(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                    }
+                },
+                actions = {
+                    if (platform == SettingsPlatform.DESKTOP) {
+                        PlaylistImportProgressIndicator()
                     }
                 },
                 colors =
