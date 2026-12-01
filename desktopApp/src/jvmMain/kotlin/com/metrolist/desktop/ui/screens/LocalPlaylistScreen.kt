@@ -103,6 +103,7 @@ import com.metrolist.shared.settings.HiddenLibraryItemType
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.state.LikedSongsDisplay
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.LoadingScreen
@@ -145,9 +146,11 @@ fun LocalPlaylistScreen(type: String) {
 
 @Composable
 private fun LikedPlaylistScreen() {
-    val songs by SongLikeState.likedSongsForDisplayFlow.collectAsState(SongLikeState.likedSongsForDisplay)
+    val (songs, hasPartialLikes) =
+        SongLikeState.likedSongsDisplay
+            .collectAsState(LikedSongsDisplay(SongLikeState.likedSongsForDisplay, SongLikeState.hasPartialLikes))
+            .value
     val isRefreshing by SongLikeState.isRefreshing.collectAsState()
-    val hasPartialLikes by SongLikeState.hasPartialLikesFlow.collectAsState(SongLikeState.hasPartialLikes)
 
     LaunchedEffect(Unit) {
         if (runCatching { GlobalYouTubeRepository.instance.canManagePlaylists() }.getOrDefault(false)) {

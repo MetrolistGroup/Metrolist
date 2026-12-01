@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -88,9 +87,8 @@ object SongLikeState {
 
     private var successfulRefresh: SuccessfulRefresh? = null
     private val mutableRemotePreview = MutableStateFlow<Map<String, SongItem>?>(null)
-    private val remotePreview: StateFlow<Map<String, SongItem>?> = mutableRemotePreview.asStateFlow()
+    internal val remotePreview: StateFlow<Map<String, SongItem>?> = mutableRemotePreview.asStateFlow()
     val hasPartialLikes: Boolean get() = remotePreview.value != null
-    val hasPartialLikesFlow: Flow<Boolean> = remotePreview.map { it != null }.distinctUntilChanged()
     val likedSongsForDisplay: List<SongItem>
         get() = remotePreview.value?.let { (likedSongs.value + it.values).distinctBy(SongItem::id) } ?: likedSongs.value
 
@@ -118,9 +116,9 @@ object SongLikeState {
 
     val likedSongIdsForDisplay: Flow<Set<String>> =
         combine(likedSongIds, remotePreview) { ids, preview -> ids + preview.orEmpty().keys }.distinctUntilChanged()
-    val likedSongsForDisplayFlow: Flow<List<SongItem>> =
+    val likedSongsDisplay: Flow<LikedSongsDisplay> =
         combine(likedSongs, remotePreview) { songs, preview ->
-            preview?.let { (songs + it.values).distinctBy(SongItem::id) } ?: songs
+            LikedSongsDisplay(preview?.let { (songs + it.values).distinctBy(SongItem::id) } ?: songs, preview != null)
         }.distinctUntilChanged()
 
     private val _dislikedSongIds = MutableStateFlow<Set<String>>(loadDislikedSongIds())
@@ -876,6 +874,11 @@ internal suspend fun loadLikedSongPages(
     check(last?.hasMore != true) { "Liked songs are incomplete" }
     return songs.values.toList().takeIf { hasSections }
 }
+
+data class LikedSongsDisplay(
+    val songs: List<SongItem>,
+    val partial: Boolean,
+)
 
 internal data class SongLikeSnapshot(
     val settings: Settings,
