@@ -75,6 +75,8 @@ import com.metrolist.shared.ui.components.lyrics.LyricsShareDialog
 import com.metrolist.shared.ui.components.lyrics.LyricsView
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -262,7 +264,14 @@ internal fun DesktopLyricsContent(
     val currentSongId = PlayerState.currentTrack?.id
     val isMatchingTrack = currentSongId != null && currentSongId == LyricsState.currentLyricsSongId
     val lyricsRaw = if (isMatchingTrack) LyricsState.currentLyrics ?: "" else ""
-    val castState by PlayerState.castManager.state.collectAsState()
+    val castFlags =
+        remember {
+            PlayerState.castManager.state
+                .map { it.isConnected to it.isBuffering }
+                .distinctUntilChanged()
+        }
+    val castState = PlayerState.castManager.state.value
+    val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
     val lyricsDoc = remember(lyricsRaw) { LyricsUtils.parseMlxDocument(lyricsRaw) }
     val enrichedLyrics = if (isMatchingTrack) LyricsState.currentLyricsEntries else emptyList()
     val lyrics =
@@ -358,8 +367,8 @@ internal fun DesktopLyricsContent(
             onLyricsClosed = { SkiaCacheCleaner.schedulePurge() },
             textSizeMultiplier = textSizeMultiplier,
             songId = PlayerState.currentTrack?.id,
-            isCasting = castState.isConnected,
-            isBuffering = castState.isBuffering,
+            isCasting = castStatus.first,
+            isBuffering = castStatus.second,
             selectionState = selection,
             onShareSelection = { selectedText = it },
             textColor = textColor,

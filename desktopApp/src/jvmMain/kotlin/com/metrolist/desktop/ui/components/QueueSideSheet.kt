@@ -64,12 +64,13 @@ internal fun DesktopQueueContent(
     modifier: Modifier = Modifier,
 ) {
     val queueState by PlayerState.queue.state.collectAsState()
-    val downloadStates by DownloadManager.downloadStates.collectAsState()
+    val metadataRevision by SongMetadataState.revision.collectAsState()
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val relatedSongs = PlayerState.relatedSongs
     val suggestionKeys = remember { SuggestedSongKeys() }
     val keyedSuggestions = remember(relatedSongs) { suggestionKeys.update(relatedSongs) }
     val isQueueLocked = Settings.shared.isQueueLocked
+    val artistAliases = Settings.shared.artistNameAliases
     var selectedEntryKeys by remember { mutableStateOf(setOf<Long>()) }
     var menuSong by remember { mutableStateOf<Pair<Long, SongItem>?>(null) }
     var menuExpanded by remember { mutableStateOf(false) }
@@ -113,27 +114,55 @@ internal fun DesktopQueueContent(
         thumbnailUrl = thumbnail,
         duration = duration?.times(1000L),
         isExplicit = isExplicit,
-        isLiked = PlayerState.isLiked(id),
+        isLiked = false,
         isSaved = false,
-        isDownloaded = downloadStates[id] == DownloadState.DOWNLOADED,
+        isDownloaded = false,
         isSuggested = isSuggested,
-        canRemove = !isSuggested && !isQueueLocked,
+        canRemove = !isSuggested,
         queueIndex = queueIndex,
         entryKey = entryKey,
         uniqueKey = if (isSuggested) "rec_$entryKey" else entryKey.toString(),
         thumbnailAspectRatio = previewAspectRatio,
     )
 
-    val queueSongs = queueState.entries.map { SongMetadataState.apply(it.song) }
-    val tracks =
-        queueState.entries.mapIndexed { index, entry ->
-            queueSongs[index].toQueueTrack(entry.key, index, isSuggested = false)
+    val queueSongs = remember(queueState.entries, metadataRevision) { queueState.entries.map { SongMetadataState.apply(it.song) } }
+    val baseTracks =
+        remember(queueState.entries, queueSongs, artistAliases) {
+            queueState.entries.mapIndexed { index, entry ->
+                queueSongs[index].toQueueTrack(entry.key, index, isSuggested = false)
+            }
         }
+    val baseSuggestedTracks =
+        remember(keyedSuggestions, metadataRevision, artistAliases) {
+            keyedSuggestions.map { (key, song) ->
+                SongMetadataState.apply(song).toQueueTrack(key, -1, isSuggested = true)
+            }
+        }
+    val songIds = remember(baseTracks, baseSuggestedTracks) { (baseTracks + baseSuggestedTracks).mapTo(hashSetOf()) { it.id } }
+    var likedIds by remember(songIds) { mutableStateOf<Set<String>>(songIds.filterTo(hashSetOf(), SongLikeState::isLiked)) }
+    LaunchedEffect(songIds) {
+        SongLikeState.likedSongIdsForDisplay.collect { likedIds = it.intersect(songIds) }
+    }
+    var downloadedIds by remember(songIds) {
+        mutableStateOf<Set<String>>(songIds.filterTo(hashSetOf()) { DownloadManager.downloadStates.value[it] == DownloadState.DOWNLOADED })
+    }
+    LaunchedEffect(songIds) {
+        DownloadManager.downloadStates.collect { states ->
+            downloadedIds = songIds.filterTo(hashSetOf()) { states[it] == DownloadState.DOWNLOADED }
+        }
+    }
+    val trackFlags = remember(baseTracks) { QueueTrackFlags(baseTracks) }
+    val tracks = remember(trackFlags, likedIds, downloadedIds, isQueueLocked) { trackFlags.update(likedIds, downloadedIds, isQueueLocked) }
+    val suggestedTrackFlags = remember(baseSuggestedTracks) { QueueTrackFlags(baseSuggestedTracks) }
     val suggestedTracks =
-        keyedSuggestions.map { (key, song) ->
-            SongMetadataState.apply(song).toQueueTrack(key, -1, isSuggested = true)
+        remember(suggestedTrackFlags, likedIds, downloadedIds, isQueueLocked) {
+            suggestedTrackFlags.update(likedIds, downloadedIds, isQueueLocked)
         }
-    val totalDuration = queueSongs.sumOf { it.duration ?: 0L }.takeIf { queueSongs.all { song -> song.duration != null } }
+    val totalDuration =
+        remember(queueSongs) {
+            val duration = queueSongs.sumOf { it.duration ?: 0L }.takeIf { queueSongs.all { song -> song.duration != null } }
+            formatQueueDuration(duration?.times(1000L))
+        }
 
     fun songFor(entryKey: Long): SongItem? =
         if (entryKey < 0) {
@@ -160,7 +189,7 @@ internal fun DesktopQueueContent(
                             PlaylistInfo(
                                 name = stringResource(Res.string.queue),
                                 trackCount = queueSongs.size,
-                                totalDuration = formatQueueDuration(totalDuration?.times(1000L)),
+                                totalDuration = totalDuration,
                             ),
                         tracks = tracks,
                         suggestedTracks = suggestedTracks,
@@ -317,5 +346,31 @@ internal fun DesktopQueueContent(
 
     PopupVisibility(visible = showSleepDialog) {
         SleepTimerDialog(onDismiss = { showSleepDialog = false })
+    }
+}
+
+private class QueueTrackFlags(
+    private var tracks: List<QueueTrack>,
+) {
+    fun update(
+        likedIds: Set<String>,
+        downloadedIds: Set<String>,
+        isLocked: Boolean,
+    ): List<QueueTrack> {
+        var changed = false
+        val updated =
+            tracks.map { track ->
+                val liked = track.id in likedIds
+                val downloaded = track.id in downloadedIds
+                val canRemove = !track.isSuggested && !isLocked
+                if (track.isLiked == liked && track.isDownloaded == downloaded && track.canRemove == canRemove) {
+                    track
+                } else {
+                    changed = true
+                    track.copy(isLiked = liked, isDownloaded = downloaded, canRemove = canRemove)
+                }
+            }
+        if (changed) tracks = updated
+        return tracks
     }
 }
