@@ -28,6 +28,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.automatic_backup
 import com.metrolist.shared.generated.resources.automatic_backup_notification
 import com.metrolist.shared.generated.resources.automatic_backup_notification_channel
+import com.metrolist.shared.generated.resources.google_drive_backup_folder
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
@@ -100,6 +101,7 @@ class AutomaticBackupWorker(
                         session,
                         destination.name,
                         destination.length(),
+                        folderName = getString(Res.string.google_drive_backup_folder),
                     ) { SystemFileSystem.source(Path(destination.absolutePath)) }
                 } catch (_: DriveCleanupException) {
                     scheduleCleanupRetry()

@@ -10,6 +10,8 @@ import com.metrolist.shared.backup.DriveReauthorizationRequiredException
 import com.metrolist.shared.backup.GoogleDriveBackupClient
 import com.metrolist.shared.backup.defaultBackupFilename
 import com.metrolist.shared.backup.isAutoBackupDue
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.google_drive_backup_folder
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.XdgUtils
 import kotlinx.coroutines.CancellationException
@@ -23,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import org.jetbrains.compose.resources.getString
 import java.io.File
 import kotlin.concurrent.withLock
 
@@ -120,6 +123,7 @@ object DesktopAutomaticBackupScheduler {
                                                 checkNotNull(driveSession),
                                                 backupFile.name,
                                                 backupFile.length(),
+                                                folderName = getString(Res.string.google_drive_backup_folder),
                                             ) { SystemFileSystem.source(Path(backupFile.absolutePath)) }
                                         } catch (_: DriveCleanupException) {
                                             // The accepted upload is complete; the common client persisted the cleanup retry.

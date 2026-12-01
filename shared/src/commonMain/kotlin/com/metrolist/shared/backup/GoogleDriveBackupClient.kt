@@ -1,8 +1,6 @@
 package com.metrolist.shared.backup
 
 import com.metrolist.shared.api.parseRetryAfter
-import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.google_drive_backup_folder
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
@@ -33,7 +31,6 @@ import kotlinx.io.RawSource
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 
 class GoogleDriveBackupClient(
@@ -48,12 +45,14 @@ class GoogleDriveBackupClient(
         sessionToken: String,
         filename: String,
         archiveSize: Long,
+        folderName: String,
         archiveSource: () -> RawSource,
     ): DriveBackupFile {
         require(filename.isNotBlank() && filename.none { it == '/' || it == '\\' })
         require(archiveSize > 0)
+        require(folderName.isNotBlank())
         val tokens = DriveAccessTokenProvider(broker, sessionToken)
-        val folderIds = getOrCreateBackupFolders(tokens)
+        val folderIds = getOrCreateBackupFolders(tokens, folderName)
         val metadata =
             DriveCreateMetadata(
                 name = filename,
@@ -290,10 +289,12 @@ class GoogleDriveBackupClient(
         return folderIds.distinct()
     }
 
-    private suspend fun getOrCreateBackupFolders(tokens: DriveAccessTokenProvider): List<String> {
+    private suspend fun getOrCreateBackupFolders(
+        tokens: DriveAccessTokenProvider,
+        folderName: String,
+    ): List<String> {
         val existing = findBackupFolders(tokens)
         if (existing.isNotEmpty()) return existing
-        val folderName = getString(Res.string.google_drive_backup_folder)
         val created =
             authenticatedRequest(tokens) { token ->
                 httpClient

@@ -6,6 +6,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -15,6 +16,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.Buffer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -66,6 +69,8 @@ class GoogleDriveBackupClientTest {
                             }
 
                             request.url.encodedPath == "/drive/v3/files" && request.method.value == "POST" -> {
+                                val metadata = Json.parseToJsonElement(request.body.toByteArray().decodeToString()).jsonObject
+                                assertEquals("Fixture backups", metadata.getValue("name").jsonPrimitive.content)
                                 jsonResponse("""{"id":"folder-id"}""")
                             }
 
@@ -108,7 +113,7 @@ class GoogleDriveBackupClientTest {
             val backup = byteArrayOf(1, 2, 3)
             val result =
                 GoogleDriveBackupClient("https://broker.example", client)
-                    .uploadBackup("opaque-session", "backup.zip", backup.size.toLong()) {
+                    .uploadBackup("opaque-session", "backup.zip", backup.size.toLong(), folderName = "Fixture backups") {
                         Buffer().apply { write(backup, 0, backup.size) }
                     }
 
@@ -171,7 +176,7 @@ class GoogleDriveBackupClientTest {
                 val backup = byteArrayOf(1, 2, 3)
                 val result =
                     GoogleDriveBackupClient("https://broker.example", client)
-                        .uploadBackup("opaque-session", "backup.zip", backup.size.toLong()) {
+                        .uploadBackup("opaque-session", "backup.zip", backup.size.toLong(), folderName = "Fixture backups") {
                             Buffer().apply { write(backup, 0, backup.size) }
                         }
 
@@ -256,7 +261,7 @@ class GoogleDriveBackupClientTest {
             val backup = byteArrayOf(1, 2, 3)
             val result =
                 GoogleDriveBackupClient("https://broker.example", client)
-                    .uploadBackup("opaque-session", "backup.zip", backup.size.toLong()) {
+                    .uploadBackup("opaque-session", "backup.zip", backup.size.toLong(), folderName = "Fixture backups") {
                         Buffer().apply { write(backup, 0, backup.size) }
                     }
 
@@ -349,7 +354,7 @@ class GoogleDriveBackupClientTest {
             val backup = byteArrayOf(1, 2, 3)
             val result =
                 GoogleDriveBackupClient("https://broker.example", client)
-                    .uploadBackup("opaque-session", "backup.zip", backup.size.toLong()) {
+                    .uploadBackup("opaque-session", "backup.zip", backup.size.toLong(), folderName = "Fixture backups") {
                         Buffer().apply { write(backup, 0, backup.size) }
                     }
 
