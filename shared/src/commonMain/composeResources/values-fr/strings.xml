@@ -513,10 +513,10 @@
     <string name="scrobble_connecting">Connexion…</string>
     <string name="scrobble_connection_failed">Échec de la connexion</string>
     <string name="scrobble_delay">Délai du scrobble</string>
-    <string name="scrobble_delay_description">Taux de lecture du titre à atteindre pour scrobbler</string>
-    <string name="scrobble_min_duration_description">Durée minimale de lecture en seconde avant de scrobbler</string>
+    <string name="scrobble_delay_description">Les titres sont scrobblés seulement une fois ce taux de lecture atteint</string>
+    <string name="scrobble_min_duration_description">Les titres d'une durée inférieure à ce seuil ne sont jamais scrobblés</string>
     <string name="scrobble_max_delay">Délai maximum</string>
-    <string name="scrobble_max_delay_description">Durée maximum en secondes avant de forcer le scrobble</string>
+    <string name="scrobble_max_delay_description">Les titres sont scrobblés de force si leur durée de lecture dépasse ce seuil</string>
     <string name="lastfm_connect_account">Se connecter à Last.fm</string>
     <string name="lastfm_enable_description">Partagez vos écoutes sur Last.fm</string>
     <string name="lastfm_now_playing_description">Affiche le titre en cours de lecture sur Last.fm</string>
@@ -979,7 +979,7 @@
     <string name="lyrics_romanization_display">Affichage</string>
     <string name="lyrics_romanization_enable">Afficher les paroles dans l'alphabet latin</string>
     <string name="lyrics_romanization_enable_description">Affiche la transcription des paroles dans l\u0027alphabet latin pour les langues qui utilisent un alphabet différent</string>
-    <string name="lyrics_romanize_title">Romanisation</string>
+    <string name="lyrics_romanize_title">Transcription</string>
     <string name="lyrics_romanization_languages_description">Les paroles en caractères chinois requièrent la romanisation par IA pour une transcription précise</string>
     <string name="lyrics_romanization_syllable_title">Romanisation par syllabes sous les mots</string>
     <string name="lyrics_romanization_syllable_description">Affiche la romanisation sous chaque mot pour les paroles synchronisées mot par mot</string>
