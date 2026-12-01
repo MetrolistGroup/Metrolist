@@ -2355,8 +2355,14 @@ fun PlayerScreen(
                                                             },
                                                         favoriteModifier =
                                                             Modifier
-                                                                .background(favoriteScrimColor, CircleShape)
-                                                                .onGloballyPositioned { coordinates ->
+                                                                .background(
+                                                                    if (currentArtworkContrast != null) {
+                                                                        favoriteScrimColor
+                                                                    } else {
+                                                                        Color.Transparent
+                                                                    },
+                                                                    CircleShape,
+                                                                ).onGloballyPositioned { coordinates ->
                                                                     playerRootCoordinates?.let { root ->
                                                                         fullscreenFavoriteBounds =
                                                                             root.localBoundingBoxOf(coordinates, clipBounds = false)
