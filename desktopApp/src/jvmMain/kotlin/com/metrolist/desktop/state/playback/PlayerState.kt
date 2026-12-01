@@ -1870,6 +1870,9 @@ object PlayerState {
                         (castState.error != null || !Settings.shared.castEnabled) &&
                         castPlayback.shouldResumeAfterDisconnect(castState)
                 if (castState.isConnected && !wasConnected && sleepTimerGain < 1f) applySleepTimerGain(sleepTimerGain)
+                // Presence reads the mirrored isPlaying, so it refreshes only after the write below.
+                val presenceChanged =
+                    castState.isConnected != wasConnected || (castState.isConnected && castState.isPlaying != isPlaying)
                 wasConnected = castState.isConnected
                 if (!castState.isConnected) {
                     handledEndGeneration = null
@@ -1891,6 +1894,7 @@ object PlayerState {
                 } else if (connectionLost) {
                     resumeLocalAfterCast(castState.positionMs, castState.isPlaying)
                 }
+                if (presenceChanged) DiscordRpcState.updateDiscordRpc()
                 val checkpoint = castState.forQueueEntry(queue.state.value)
                 if (checkpoint != null && (!checkpoint.isPlaying || checkpoint.seekGeneration != checkpointSeekGeneration)) {
                     persistPlaybackState(flushPodcast = false)
@@ -1919,13 +1923,12 @@ object PlayerState {
         }
         scope.launch {
             // Native state changes include seek requests and completion, including automatic silence skips.
-            // A receiver's play state reaches presence only through the cast session.
+            // The cast collector refreshes presence for receiver play state changes.
             combine(
                 player.playbackSpeed,
                 player.duration,
                 player.playbackStateChanges,
-                castManager.state.map { it.isConnected && it.isPlaying }.distinctUntilChanged(),
-            ) { _, _, _, _ -> Unit }.collect {
+            ) { _, _, _ -> Unit }.collect {
                 DiscordRpcState.updateDiscordRpc()
             }
         }
