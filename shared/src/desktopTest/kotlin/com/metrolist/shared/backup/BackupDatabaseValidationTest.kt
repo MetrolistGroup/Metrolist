@@ -33,8 +33,8 @@ class BackupDatabaseValidationTest {
                     source.copyTo(staged)
                     directory.resolve("source.db-wal").copyTo(directory.resolve("staged.db-wal"))
                     driver.open(staged.path).use { stagedConnection ->
-                        checkpointBackupDatabase(stagedConnection)
                         invalidateRestoredDataRepairs(stagedConnection)
+                        checkpointBackupDatabase(stagedConnection)
                         val installed = directory.resolve("installed.db")
                         staged.copyTo(installed)
                         driver.open(installed.path).use { installedConnection ->
