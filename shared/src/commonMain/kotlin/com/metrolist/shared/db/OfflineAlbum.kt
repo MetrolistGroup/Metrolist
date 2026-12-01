@@ -14,11 +14,21 @@ suspend fun MusicDatabase.loadOfflineAlbum(
     albumId: String,
     availableSongIds: Set<String>? = null,
     requireComplete: Boolean = false,
+): AlbumPage? = loadStoredAlbum(albumId, availableSongIds, requireComplete, offlineOnly = true)
+
+suspend fun MusicDatabase.loadCachedAlbum(albumId: String): AlbumPage? =
+    loadStoredAlbum(albumId, availableSongIds = null, requireComplete = true, offlineOnly = false)
+
+private suspend fun MusicDatabase.loadStoredAlbum(
+    albumId: String,
+    availableSongIds: Set<String>?,
+    requireComplete: Boolean,
+    offlineOnly: Boolean,
 ): AlbumPage? {
     val dao = dao()
     val stored = dao.album(albumId).first()
     val storedSongs = dao.storedAlbumSongs(albumId).first()
-    val songs = storedSongs.filter { it.isAvailableOffline(availableSongIds) }
+    val songs = if (offlineOnly) storedSongs.filter { it.isAvailableOffline(availableSongIds) } else storedSongs
     // Partial saves merge pages, so only a save that finished pagination proves the track list; null otherVersions predates header caching.
     if (requireComplete &&
         (

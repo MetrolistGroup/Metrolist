@@ -153,12 +153,16 @@ internal fun MobileAlbumScreen(
 
     val loadError = errorText.takeIf { loader.failed }
 
+    LaunchedEffect(loader.failed) {
+        if (loader.failed && albumPage != null) onSwipeFeedback(errorText)
+    }
+
     when {
-        isLoading -> {
+        isLoading && albumPage == null -> {
             LoadingScreen(modifier.fillMaxSize())
         }
 
-        loadError != null || albumPage == null -> {
+        albumPage == null -> {
             Column(
                 modifier = modifier.fillMaxSize().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

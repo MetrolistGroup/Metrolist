@@ -468,29 +468,29 @@ object PlaylistAlbumState {
             AppState.scope.launch {
                 var firstPage: AlbumPage? = null
                 try {
-                    val result =
-                        withContext(Dispatchers.IO) {
-                            GlobalYouTubeRepository.instance.getAlbum(id, loadAllPages = false, applyContentFilters = false)
-                        }
-                    if (!retainSession()) return@launch
-                    albumLoadFailed = result == null
-                    firstPage = result
-                    val cursor = result?.playlistPage
-                    val page =
-                        if (cursor?.hasMore == true) {
-                            val complete =
-                                withContext(Dispatchers.IO) {
-                                    GlobalYouTubeRepository.instance.completePlaylistPage(cursor, applyContentFilters = false)
+                    GlobalYouTubeRepository.instance
+                        .getAlbumPages(id, loadAllPages = false, applyContentFilters = false)
+                        .collect { result ->
+                            if (!retainSession()) return@collect
+                            firstPage = result
+                            val cursor = result.playlistPage
+                            val page =
+                                if (cursor?.hasMore == true) {
+                                    val complete =
+                                        withContext(Dispatchers.IO) {
+                                            GlobalYouTubeRepository.instance.completePlaylistPage(cursor, applyContentFilters = false)
+                                        }
+                                    result.copy(songs = complete.songs, playlistPage = complete)
+                                } else {
+                                    result
                                 }
-                            result.copy(songs = complete.songs, playlistPage = complete)
-                        } else {
-                            result
+                            if (retainSession()) {
+                                unfilteredAlbumPageData = page
+                                albumSession = session
+                                albumPageData = BlockedContent.filterAlbumPage(page)
+                                isAlbumLoading = false
+                            }
                         }
-                    if (retainSession()) {
-                        unfilteredAlbumPageData = page
-                        albumSession = session
-                        albumPageData = page?.let(BlockedContent::filterAlbumPage)
-                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (error: Exception) {

@@ -142,6 +142,9 @@ fun AlbumScreen(
     val favoriteFailed by viewModel.favoriteFailed.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val saveError = stringResource(Res.string.error_occurred)
+    LaunchedEffect(error) {
+        if (error != null && albumInfo != null) snackbarHostState.showSnackbar(saveError)
+    }
     LaunchedEffect(favoriteFailed) {
         if (favoriteFailed) {
             snackbarHostState.showSnackbar(saveError)
