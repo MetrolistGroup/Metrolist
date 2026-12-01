@@ -40,6 +40,7 @@ fun main(args: Array<String>) {
     if (System.getProperty("metrolist.native.backendSmoke").toBoolean()) {
         nativeBackendSmoke()
     } else {
+        startNativeImageTraining()
         desktopMain(args)
     }
 }

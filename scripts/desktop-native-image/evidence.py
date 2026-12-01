@@ -14,7 +14,8 @@ from package import archive
 def collect(work, target):
     evidence = work / 'evidence'
     evidence.mkdir(parents=True, exist_ok=True)
-    for name in ('build.log', 'java-glue.log', 'builder-time.json', 'dependencies.txt'):
+    for name in ('build.log', 'build-pgo.log', 'native-image.args', 'native-image-pgo.args',
+                 'pgo-info.json', 'java-glue.log', 'builder-time.json', 'dependencies.txt'):
         if (work / name).is_file():
             shutil.copy2(work / name, evidence / name)
     artifacts = {}
@@ -25,9 +26,12 @@ def collect(work, target):
             artifacts[path.name] = {'bytes': path.stat().st_size, 'sha256': digest}
     pins = json.loads((Path(__file__).resolve().parents[2] / 'scripts/graalvm-pins.json').read_text())
     info = {'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
-            'platform': target, 'graalvm': pins['version'], 'collector': 'serial', 'optimization': '-Os',
+            'platform': target, 'graalvm': pins['version'], 'collector': 'serial',
             'heap_min_mib': 32, 'heap_max_percent': 25, 'strict_registration': True,
             'artifacts': artifacts, 'run_url': os.environ.get('GITHUB_SERVER_URL', '') + '/' + os.environ.get('GITHUB_REPOSITORY', '') + '/actions/runs/' + os.environ.get('GITHUB_RUN_ID', '')}
+    pgo = work / 'pgo-info.json'
+    info['pgo'] = json.loads(pgo.read_text()) if pgo.is_file() else {'applied': False}
+    info['optimization'] = '-O3' if info['pgo']['applied'] or info['pgo'].get('instrumented') else '-Os'
     result = evidence / 'smoke/result.txt'
     info['smoke_result'] = result.read_text() if result.is_file() else 'Smoke did not complete'
     info['gui_verified'] = info['smoke_result'].strip() == 'Desktop launch smoke test passed'

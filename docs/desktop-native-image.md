@@ -2,7 +2,7 @@
 
 ## Native builds
 
-The supported path keeps Serial GC, `-Os` and a 32 MiB initial heap. Its maximum heap is 25% of physical RAM, using GraalVM's [`MaximumHeapSizePercent`](https://www.graalvm.org/jdk25/reference-manual/native-image/optimizations-and-performance/MemoryManagement/#serial-garbage-collector). This replaces the fixed 384 MiB ceiling that exhausted the heap in reported Windows crashes. The limit allows growth as needed; it does not reserve that much memory at startup or limit memory allocated outside the Java heap. The measurements below retain their original heap settings.
+The supported path keeps Serial GC and a 32 MiB initial heap. It uses `-Os` without a profile, or `-O3` with the optional [PGO profile](#profile-guided-optimization). Its maximum heap is 25% of physical RAM, using GraalVM's [`MaximumHeapSizePercent`](https://www.graalvm.org/jdk25/reference-manual/native-image/optimizations-and-performance/MemoryManagement/#serial-garbage-collector). This replaces the fixed 384 MiB ceiling that exhausted the heap in reported Windows crashes. The limit allows growth as needed; it does not reserve that much memory at startup or limit memory allocated outside the Java heap. The measurements below retain their original heap settings.
 
 It compiles with `-march=compatibility`, because GraalVM's default x86-64-v3 target exits on x64 CPUs without AVX2, FMA or BMI2 and its default ARM target excludes Raspberry Pi 4 class cores. The measurements below used the default target. GraalVM 25.0.5.1 downloads and SHA-256 hashes live in [graalvm-pins.json](../scripts/graalvm-pins.json). The URLs and hashes come from [Oracle's release metadata](https://www.oracle.com/a/tech/docs/graalvm-25.0.5.1.json). This updates the builder JVM for CVE-2026-114938. Native builder overrides must meet the pinned Java update level. Local Linux builds use `/mnt/work/tools/graalvm-25`; install the pinned builder there with `toolchain.py`, or pass its installed location through `GRAALVM_HOME` or `--graalvm`. Do not download or unpack a builder under RAM-backed `/tmp`.
 
@@ -79,6 +79,35 @@ The same scan writes `metrolist-serialization-types.tsv`, a resource listing eac
 Windows loads pinned Nucleus Windows, AWT, font, graphics and JNA/COM metadata alongside Skiko's Direct3D entries. Wry metadata is adapted to the app's current `io.github.kdroidfilter` namespace, with class names checked against `wrywebview:1.0.0-beta-02`. Metrolist's own window procedures, User32 interface, MENUITEMINFO, JNA's callback exception handler and the JDK's DirectSound mixer/control types have additional Windows metadata. Windows DLL resources and JavaCPP's platform natives are retained. When an interactive desktop exists, the CI tracing agent merges a Windows JVM startup trace before compilation. On service runners without a desktop, the code-derived metadata remains the input. Every target includes its platform metadata in both supported and experiment builds so native shortcut capture has the same registrations.
 
 The JDK's clipboard flavor comparator resolves `java.rmi.MarshalledObject` reflectively in `sun.datatransfer.DataFlavorUtil`. Native Image exposes only registered members, so the image registers that class' constructor and its `get` method. Without the registration the first clipboard paste fails with `AssertionError: NoSuchMethodException: java.rmi.MarshalledObject.<init>(java.lang.Object)` on every platform, because the JDK's static initializer turns the missing constructor into an `Error`.
+
+### Profile-guided optimization
+
+PGO records which methods and branches a training run uses. GraalVM uses those counts when it compiles the final executable, without the instrumentation overhead in the shipped app.
+
+The builder automatically reads `scripts/desktop-native-image/pgo/default.iprof.gz` when present and passes its decompressed contents as `--pgo=<file>`. The accompanying `profile.json` records its source revision, GraalVM pin, checksum, workload and CI run. A missing, corrupt or toolchain-mismatched profile warns and leaves the build on `-Os`. A different source revision warns but reuses the profile, as [GraalVM permits profiles across code changes](https://www.graalvm.org/jdk25/reference-manual/native-image/optimizations-and-performance/PGO/faq/). Refresh it after changes to frequently used paths. If the compiler rejects a profile, the builder preserves `build-pgo.log` and retries without it. Build evidence records whether PGO actually applied. Use `--no-pgo` to build the control or `--pgo-profile <file.iprof.gz>` to select a candidate explicitly.
+
+[GraalVM's PGO FAQ](https://www.graalvm.org/jdk25/reference-manual/native-image/optimizations-and-performance/PGO/faq/#are-pgo-profiles-sufficiently-cross-platform-or-should-each-target-be-instrumented-separately) permits profiles collected on another platform. Every supported native target therefore uses the Linux x64 profile. Platform-specific methods can lack counts; Windows, macOS and ARM64 still need their own runtime and performance checks. PGO selects `-O3`, as described in [GraalVM's optimization levels](https://www.graalvm.org/jdk25/reference-manual/native-image/optimizations-and-performance/). The comparison measures this whole change against the shipped `-Os` build, rather than isolating profile use from optimization level.
+
+Dispatch the existing native workflow on the working branch:
+
+```sh
+gh workflow run build-desktop-native.yml --ref perf/native-image-pgo \
+  -f platform=linux-x64 -f train-pgo=true
+```
+
+Training is manual and Linux x64 only. It uses the pinned Oracle GraalVM, finishes Gradle first, then builds an instrumented image with `--pgo-instrument`. The existing runner supplies a private headless Weston/Xwayland display with software rendering and an isolated PipeWire null sink. It generates a 180-second stereo 48 kHz Opus fixture with FFmpeg. A property-gated entry point under `scripts/desktop-native-image/kotlin/native` plays that file through `PlayerState.playTrack` and the normal FFmpeg/Java Sound pipeline. It opens Home, Library, Search, the expanded player and lyrics on the UI thread, with three seconds between page changes. This hook is needed because the app's URL handler accepts online media only; using the navigation calls also avoids coordinate-dependent Compose controls. It runs only when `metrolist.native.training.media` and its trigger property are supplied. Ordinary launches do not start its thread. Home recommendations and remote lyrics may fail without invalidating local playback.
+
+Normal shutdown writes `default.iprof` through GraalVM's [`-XX:ProfilesDumpFile`](https://www.graalvm.org/jdk25/reference-manual/native-image/optimizations-and-performance/PGO/basic-usage/). The runner rejects failed playback, incomplete navigation, missing first paint or forced shutdown. It uploads `desktop-native-pgo-profile` immediately, before the next builds. Download that artifact into `scripts/desktop-native-image/pgo/` and commit the gzip profile and provenance together.
+
+The workflow then builds an unprofiled `-Os` control and the candidate `-O3` PGO image from the same prepared inputs. It reuses `run.py` for two alternating cold/warm startup pairs and two local-playback pairs per image. Measurements use the existing 32/384 MiB heap, private profiles, 2 GiB scopes without swap, first-paint polling and one-second process-tree sampling. Idle samples cover seconds 15-35 and playback covers 40-70 after a 15-second playback trigger. CPU time is normalized to a 30-second window from the actual observed interval; raw intervals and CPU seconds remain in the JSON. RSS is the mean process-tree RSS over that window. The binary size is the executable's byte length. Cold clears application caches but does not flush the OS page cache. No live YouTube playback is required.
+
+The `desktop-native-pgo-measurements` artifact contains results, screenshots and updated copies of this document and `desktop-native-image-results.json` for review. The job summary also shows the comparison. Copy the reviewed documentation into the PR with the profile. A failed PGO build may fall back for packaging, but the measurement refuses to report the fallback as PGO. Software rendering can dominate playback CPU, and runner variation limits small differences. Physical GPU/audio and signed-in paths remain unverified.
+
+<!-- pgo-results:start -->
+
+The initial CI training and comparison have not completed. No PGO profile or measured benefit is recorded yet. Native builds continue with `-Os` until a real profile is committed. The earlier tables and JSON configurations below are non-PGO measurements and do not establish a PGO improvement.
+
+<!-- pgo-results:end -->
 
 ### Test and inspect
 

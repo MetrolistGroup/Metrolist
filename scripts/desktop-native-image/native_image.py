@@ -1,6 +1,8 @@
 """Build an opt-in native application image on its target OS and architecture."""
 
 import argparse
+import gzip
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+import zlib
 
 from serialization_metadata import generate
 from package import macos_minimum_version
@@ -19,6 +22,34 @@ from toolchain import require_patched
 
 ROOT = Path(__file__).resolve().parents[2]
 METADATA = Path(__file__).parent / 'resources/META-INF/native-image/com.metrolist/desktop-experiment'
+
+
+def pgo_profile(work, profile=None):
+    profile = profile or Path(__file__).parent / 'pgo/default.iprof.gz'
+    try:
+        data = gzip.decompress(profile.read_bytes()) if profile.suffix == '.gz' else profile.read_bytes()
+        document = json.loads(data)
+        if not document.get('methods') or not document.get('types') or not document.get('version'):
+            raise ValueError('profile contains no instrumented methods or types')
+        metadata = profile.parent / 'profile.json'
+        if metadata.is_file():
+            provenance = json.loads(metadata.read_text())
+            pin = json.loads((ROOT / 'scripts/graalvm-pins.json').read_text())['version']
+            if provenance.get('graalvm') != pin:
+                raise ValueError('profile predates the pinned GraalVM; regenerate it')
+            if provenance.get('sha256') != hashlib.sha256(data).hexdigest():
+                raise ValueError('profile checksum does not match its provenance')
+            revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+            if provenance.get('source_revision') != revision:
+                print('Warning: PGO profile comes from an earlier revision; refresh after hot-path changes', file=sys.stderr)
+        else:
+            print('Warning: PGO profile has no provenance; its age is unknown', file=sys.stderr)
+        destination = work / 'default.iprof'
+        destination.write_bytes(data)
+        return destination
+    except (OSError, EOFError, ValueError, AttributeError, zlib.error) as error:
+        print(f'Warning: PGO profile unavailable ({error}); building without PGO', file=sys.stderr)
+        return None
 
 
 def host_platform():
@@ -170,7 +201,7 @@ def macos_deployment_target(graal):
     return os.environ.get('MACOSX_DEPLOYMENT_TARGET') or macos_minimum_version([graal / 'lib/libawt.dylib'])
 
 
-def arguments(graal, work, output, target, experiment=False, agent=None, macos_version=None):
+def arguments(graal, work, output, target, experiment=False, agent=None, macos_version=None, pgo=None, instrument=False):
     windows = target.startswith('windows-')
     compiler = graal / 'bin' / ('native-image.cmd' if windows else 'native-image')
     options = [str(compiler), '-J-Xmx12g', '-J-XX:ActiveProcessorCount=4',
@@ -181,6 +212,10 @@ def arguments(graal, work, output, target, experiment=False, agent=None, macos_v
                '--enable-native-access=ALL-UNNAMED', '-Djava.awt.headless=false',
                '-H:+AddAllCharsets', '-H:+IncludeAllLocales',
                '-H:ConfigurationFileDirectories=' + ','.join(str(p.resolve()) for p in [*configurations(target, agent, experiment), work / 'serialization-config', platform_natives(work, target)])]
+    if pgo or instrument:
+        # Oracle's PGO build uses O3. Keep the unprofiled release's size optimization as the control.
+        options.remove(os.environ.get('NATIVE_IMAGE_OPTIMIZATION', '-Os') if experiment else '-Os')
+        options += ['-O3', '--pgo-instrument' if instrument else f'--pgo={pgo}']
     if target.startswith('linux-'):
         # Module opens are fixed at build time; the JVM's runtime flag does not reach the image.
         options += ['--add-opens=java.desktop/sun.awt=ALL-UNNAMED', '--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED']
@@ -207,7 +242,7 @@ def arguments(graal, work, output, target, experiment=False, agent=None, macos_v
     return [*options, '-cp', classpath, '-o', str(output.with_suffix('') if windows else output), main]
 
 
-def build(graal, work, target, experiment=False, agent=None):
+def build(graal, work, target, experiment=False, agent=None, profile=None, instrument=False, no_pgo=False):
     if target != host_platform() or target not in ('linux-x64', 'linux-arm64', 'windows-x64', 'macos-arm64'):
         raise ValueError('Native Image must build on its supported target OS and architecture')
     if target.startswith('linux-'):
@@ -217,6 +252,9 @@ def build(graal, work, target, experiment=False, agent=None):
     (work / 'native-tmp').mkdir(parents=True, exist_ok=True)
     macos_version = macos_deployment_target(graal) if target == 'macos-arm64' and not experiment else None
     run_options = {'env': dict(os.environ, MACOSX_DEPLOYMENT_TARGET=macos_version)} if macos_version else {}
+    pgo = pgo_profile(work, profile) if not instrument and not no_pgo and not experiment else None
+    pgo_info = {'instrumented': instrument, 'applied': False, 'profile_sha256': hashlib.sha256(pgo.read_bytes()).hexdigest() if pgo else None}
+    (work / 'pgo-info.json').write_text(json.dumps(pgo_info, indent=2) + '\n')
     with tempfile.TemporaryDirectory(prefix='image-build.', dir=work) as directory:
         image = Path(directory)
         name = 'metrolist' if experiment else 'Metrolist'
@@ -247,13 +285,30 @@ def build(graal, work, target, experiment=False, agent=None):
         if target.startswith('windows') and not experiment:
             windows_resources(work, os.environ.get('ORG_GRADLE_PROJECT_appVersion') or next(
                 line.split('=', 1)[1] for line in (ROOT / 'gradle.properties').read_text().splitlines() if line.startswith('appVersion=')))
-        command = arguments(graal, work, output, target, experiment, agent, macos_version)
+        command = arguments(graal, work, output, target, experiment, agent, macos_version, pgo, instrument)
         argfile = work / 'native-image.args'
         argfile.write_text('\n'.join(json.dumps(arg, ensure_ascii=False) for arg in command[1:]) + '\n', encoding='utf-8')
-        command = [command[0], '@' + str(argfile)]
-        with (work / 'build.log').open('w') as log:
-            subprocess.run([sys.executable, str(Path(__file__).with_name('measure-build.py')),
-                            str(work / 'builder-time.json'), *command], check=True, stdout=log, stderr=subprocess.STDOUT, **run_options)
+        invocation = [sys.executable, str(Path(__file__).with_name('measure-build.py')),
+                      str(work / 'builder-time.json'), command[0], '@' + str(argfile)]
+        try:
+            with (work / 'build.log').open('w') as log:
+                subprocess.run(invocation, check=True, stdout=log, stderr=subprocess.STDOUT, **run_options)
+        except subprocess.CalledProcessError:
+            if pgo is None:
+                raise
+            print('Warning: PGO build failed; retrying without the optional profile. See build-pgo.log', file=sys.stderr)
+            shutil.copy2(work / 'build.log', work / 'build-pgo.log')
+            shutil.copy2(argfile, work / 'native-image-pgo.args')
+            # A failed compiler may leave partial output in its destination.
+            for path in image.iterdir():
+                shutil.rmtree(path) if path.is_dir() else path.unlink()
+            command = arguments(graal, work, output, target, experiment, agent, macos_version)
+            argfile.write_text('\n'.join(json.dumps(arg, ensure_ascii=False) for arg in command[1:]) + '\n', encoding='utf-8')
+            with (work / 'build.log').open('w') as log:
+                subprocess.run(invocation, check=True, stdout=log, stderr=subprocess.STDOUT, **run_options)
+            pgo = None
+        pgo_info['applied'] = pgo is not None
+        (work / 'pgo-info.json').write_text(json.dumps(pgo_info, indent=2) + '\n')
         if not output.is_file():
             raise RuntimeError('Native Image returned success without an executable')
         # Native Image emits small JVM shims. Full JDK libraries must never overwrite them.
@@ -309,6 +364,10 @@ def main():
     parser.add_argument('--platform', default=host_platform())
     parser.add_argument('--experiment', action='store_true')
     parser.add_argument('--agent', type=Path)
+    pgo = parser.add_mutually_exclusive_group()
+    pgo.add_argument('--pgo-profile', type=Path, help='Use this .iprof or .iprof.gz instead of the checked-in profile')
+    pgo.add_argument('--pgo-instrument', action='store_true', help='Build an instrumented image for CI training')
+    pgo.add_argument('--no-pgo', action='store_true', help='Build the unprofiled Os control')
     parser.add_argument('--inside-scope', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     args.work = args.work.resolve(); args.graalvm = args.graalvm.resolve()
@@ -317,6 +376,8 @@ def main():
     (args.work / 'builder-time.json').unlink(missing_ok=True)
     (args.work / 'build.log').write_text('')
     (args.work / 'java-glue.log').unlink(missing_ok=True)
+    (args.work / 'build-pgo.log').unlink(missing_ok=True)
+    (args.work / 'native-image-pgo.args').unlink(missing_ok=True)
     if sys.platform == 'linux' and not args.inside_scope:
         import fcntl
         with open('/tmp/metrolist-gradle.lock', 'w') as lock:
@@ -326,7 +387,8 @@ def main():
                        str(Path(__file__).resolve()), *sys.argv[1:], '--inside-scope']
             subprocess.run(command, check=True)
     else:
-        build(args.graalvm, args.work, args.platform, args.experiment, args.agent)
+        build(args.graalvm, args.work, args.platform, args.experiment, args.agent,
+              args.pgo_profile.resolve() if args.pgo_profile else None, args.pgo_instrument, args.no_pgo)
 
 
 if __name__ == '__main__':

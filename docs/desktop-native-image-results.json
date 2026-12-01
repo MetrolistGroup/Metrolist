@@ -3759,5 +3759,15 @@
       "history_snapshot": 2
     }
   },
-  "measurement_date": "2026-11-13"
+  "measurement_date": "2026-11-13",
+  "pgo": {
+    "status": "awaiting_ci_training_and_measurement",
+    "profile_committed": false,
+    "workflow": "build-desktop-native.yml",
+    "inputs": {
+      "platform": "linux-x64",
+      "train-pgo": true
+    },
+    "summary": null
+  }
 }

@@ -183,19 +183,24 @@ def playback_summary(output):
             "valid": healthy >= 25 and progress >= 20_000 and 750 <= rate <= 1250}
 
 
-def command(args, profile):
+def command(args, profile, native_image=None, pgo_dump=None, train_navigation=False):
     options = [f"-Duser.home={profile}", f"-Djava.io.tmpdir={profile / 'tmp'}",
                "-Djava.awt.headless=false", "-Dskiko.renderApi=SOFTWARE_COMPAT"]
     if args.media is not None:
-        options += [f"-Dmetrolist.experiment.media={args.media}",
-                    f"-Dmetrolist.experiment.trigger={args.work / args.name / 'playback.trigger'}"]
+        prefix = 'metrolist.native.training' if native_image else 'metrolist.experiment'
+        options += [f"-D{prefix}.media={args.media}",
+                    f"-D{prefix}.trigger={args.work / args.name / 'playback.trigger'}"]
+    if train_navigation:
+        options += ['-Dmetrolist.native.training.navigation=true']
     text = (ROOT / "desktopApp/build.gradle.kts").read_text()
     block = text.split("val desktopMemoryJvmArgs =", 1)[1].split("interface ArchiveOps", 1)[0]
     memory_options = re.findall(r'"([^"\n]+)"', block)
     if args.mode == "native":
         heap = [option for option in memory_options if option.startswith(("-Xms", "-Xmx"))]
-        return [str(args.work / "image/metrolist"), f"-XX:MissingRegistrationReportingMode={args.registration_mode}",
-                f"-Djava.home={args.work / 'image'}", *heap, *options]
+        executable = native_image or args.work / "image/metrolist"
+        dump = [f'-XX:ProfilesDumpFile={pgo_dump}'] if pgo_dump else []
+        return [str(executable), f"-XX:MissingRegistrationReportingMode={args.registration_mode}",
+                f"-Djava.home={executable.parent}", *heap, *dump, *options]
     if args.jvm_config:
         packaged, classpath = release_options(args.jvm_config, profile)
         options = packaged + options
@@ -224,7 +229,7 @@ def run(args):
     with private_display(work, env) as (env, connection), \
             (private_audio(work, env) if args.media else contextlib.nullcontext(env)) as env, \
             (work / "stdout.log").open("w") as log:
-        invocation = command(args, profile)
+        invocation = command(args, profile, args.native_image, args.pgo_dump, args.train_navigation)
         (work / "command.json").write_text(json.dumps(invocation, indent=2) + "\n")
         start = time.monotonic()
         result["launch_monotonic"] = start
@@ -283,10 +288,15 @@ def run(args):
                 result["audio_linked"] = " -> r6-null:playback_" in (work / "audio/links.log").read_text()
                 if not result["playback"]["valid"] or not result["audio_linked"]:
                     result["phase"] = "playback-failed"
+            if args.train_navigation:
+                output = (work / 'stdout.log').read_text()
+                result['training_steps'] = [step for step in ('home', 'library', 'search', 'expanded-player', 'lyrics')
+                                            if f'[NativeImageTraining] {step}\n' in output]
             (work / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
     return int(result["exit_code"] != 0 or result["first_paint_seconds"] is None or
-               result.get("forced_shutdown", False) or result["phase"] == "playback-failed")
+               result.get("forced_shutdown", False) or result["phase"] == "playback-failed" or
+               (args.train_navigation and len(result.get('training_steps', [])) != 5))
 
 
 if __name__ == "__main__":
@@ -300,6 +310,9 @@ if __name__ == "__main__":
     parser.add_argument("--registration-mode", choices=("Exit", "Warn"), default="Exit")
     parser.add_argument("--media", help="Local audio file or YouTube URL; starts after a 15-second warmup")
     parser.add_argument("--jvm-config", type=Path, help="Use release package classpath, CDS and JVM options")
+    parser.add_argument('--native-image', type=Path, help='Use the supported native entry point at this executable')
+    parser.add_argument('--pgo-dump', type=Path, help='Write the instrumented image profile here on normal exit')
+    parser.add_argument('--train-navigation', action='store_true', help='Exercise guest navigation, expanded player and lyrics')
     args = parser.parse_args()
     args.work = args.work.resolve()
     if args.work == Path("/tmp") or not args.work.is_relative_to("/tmp"):
@@ -314,4 +327,10 @@ if __name__ == "__main__":
         parser.error("--media requires --seconds of at least 60")
     if args.jvm_config and args.mode != "jvm":
         parser.error("--jvm-config applies only to the JVM control")
+    if args.native_image:
+        args.native_image = args.native_image.resolve()
+        if args.mode != 'native' or not args.native_image.is_file():
+            parser.error('--native-image requires native mode and an existing executable')
+    if (args.pgo_dump or args.train_navigation) and not (args.native_image and args.media):
+        parser.error('PGO training requires --native-image and --media')
     sys.exit(run(args))

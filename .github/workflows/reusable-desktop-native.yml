@@ -26,6 +26,11 @@ on:
         required: false
         default: false
         type: boolean
+      train-pgo:
+        description: Build, train and measure Linux x64 PGO images on manual dispatch only
+        required: false
+        default: false
+        type: boolean
     secrets:
       SENTRY_AUTH_TOKEN:
         required: false
@@ -50,7 +55,7 @@ jobs:
       inputs.platform == 'macos-arm64' || inputs.platform == 'linux-arm64')
     name: ${{ inputs.platform }} native
     runs-on: ${{ fromJSON('{"linux-x64":"blacksmith-8vcpu-ubuntu-2404","windows-x64":"blacksmith-8vcpu-windows-2025","macos-arm64":"blacksmith-6vcpu-macos-15","linux-arm64":"blacksmith-8vcpu-ubuntu-2404-arm"}')[inputs.platform] }}
-    timeout-minutes: 45
+    timeout-minutes: ${{ inputs.train-pgo && 90 || 45 }}
     env:
       NATIVE_PLATFORM: ${{ inputs.platform }}
       NATIVE_WORK: ''
@@ -66,8 +71,17 @@ jobs:
         shell: bash
         env:
           APP_VERSION_OVERRIDE: ${{ inputs.app-version }}
+          TRAIN_PGO: ${{ inputs.train-pgo }}
         run: |
-          echo "NATIVE_WORK=$RUNNER_TEMP/r6-native-image" >> "$GITHUB_ENV"
+          if [[ "$TRAIN_PGO" == true ]]; then
+            [[ "$NATIVE_PLATFORM" == linux-x64 && "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || {
+              echo 'PGO training requires a manual Linux x64 dispatch' >&2
+              exit 1
+            }
+            echo "NATIVE_WORK=/tmp/metrolist-native-pgo-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+          else
+            echo "NATIVE_WORK=$RUNNER_TEMP/r6-native-image" >> "$GITHUB_ENV"
+          fi
           if [[ -n "$APP_VERSION_OVERRIDE" ]]; then
             echo "ORG_GRADLE_PROJECT_appVersion=$APP_VERSION_OVERRIDE" >> "$GITHUB_ENV"
           fi
@@ -122,6 +136,15 @@ jobs:
         with:
           cache-read-only: 'true'
 
+      - name: Prepare isolated PGO training and measurement dependencies
+        if: inputs.train-pgo
+        shell: bash
+        run: |
+          sudo apt-get install -y weston xwayland python3-pil python3-xlib \
+            ffmpeg pipewire pipewire-bin libasound2-plugins
+          ffmpeg -y -v error -f lavfi -i 'sine=frequency=440:sample_rate=48000:duration=180' \
+            -ac 2 -c:a libopus -b:a 96k "$NATIVE_WORK/tone.opus"
+
       - name: Set up Windows login helper SDK
         if: runner.os == 'Windows'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
@@ -156,11 +179,70 @@ jobs:
             --trace-agent "$NATIVE_WORK/agent" --resources "$NATIVE_WORK/resources" \
             --output "$NATIVE_WORK/evidence/trace"
 
-      - name: Build native image with Serial GC and Os
+      - name: Build an instrumented image
+        if: inputs.train-pgo
         shell: bash
         run: |
           python scripts/desktop-native-image/native_image.py --platform "$NATIVE_PLATFORM" \
-            --work "$NATIVE_WORK" --graalvm "$GRAALVM_HOME" --agent "$NATIVE_WORK/agent"
+            --work "$NATIVE_WORK" --graalvm "$GRAALVM_HOME" --pgo-instrument
+          for file in build.log builder-time.json native-image.args; do
+            cp "$NATIVE_WORK/$file" "$NATIVE_WORK/evidence/instrumented-$file"
+          done
+
+      - name: Train startup, navigation and local FFmpeg playback
+        if: inputs.train-pgo
+        shell: bash
+        run: |
+          /usr/bin/python3 scripts/desktop-native-image/pgo.py train \
+            --work "$NATIVE_WORK" --media "$NATIVE_WORK/tone.opus"
+
+      - name: Upload the trained profile and provenance
+        if: inputs.train-pgo
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-native-pgo-profile
+          path: ${{ env.NATIVE_WORK }}/pgo/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Build the unprofiled Os control
+        if: inputs.train-pgo
+        shell: bash
+        run: |
+          python scripts/desktop-native-image/native_image.py --platform "$NATIVE_PLATFORM" \
+            --work "$NATIVE_WORK" --graalvm "$GRAALVM_HOME" --no-pgo
+          mv "$NATIVE_WORK/image" "$NATIVE_WORK/baseline-image"
+          for file in build.log builder-time.json native-image.args pgo-info.json; do
+            cp "$NATIVE_WORK/$file" "$NATIVE_WORK/evidence/baseline-$file"
+          done
+
+      - name: Build native image with the optional PGO profile
+        shell: bash
+        env:
+          TRAIN_PGO: ${{ inputs.train-pgo }}
+        run: |
+          options=()
+          if [[ "$TRAIN_PGO" == true ]]; then
+            options+=(--pgo-profile "$NATIVE_WORK/pgo/default.iprof.gz")
+          fi
+          python scripts/desktop-native-image/native_image.py --platform "$NATIVE_PLATFORM" \
+            --work "$NATIVE_WORK" --graalvm "$GRAALVM_HOME" --agent "$NATIVE_WORK/agent" "${options[@]}"
+
+      - name: Compare cold and warm startup, playback CPU, RSS and executable size
+        if: inputs.train-pgo
+        shell: bash
+        run: |
+          /usr/bin/python3 scripts/desktop-native-image/pgo.py measure \
+            --work "$NATIVE_WORK" --media "$NATIVE_WORK/tone.opus"
+
+      - name: Upload PGO measurements and updated documentation for review
+        if: always() && inputs.train-pgo
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-native-pgo-measurements
+          path: ${{ env.NATIVE_WORK }}/evidence/pgo/
+          if-no-files-found: warn
+          retention-days: 90
 
       - name: Package native tester
         id: package
