@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
   </ItemGroup>
 
   <!-- WebView2 injects its unused WPF assembly into WinForms projects, causing a false

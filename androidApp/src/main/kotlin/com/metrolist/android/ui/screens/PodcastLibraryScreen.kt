@@ -123,12 +123,15 @@ fun PodcastLibraryScreen(
     val listState = rememberLazyListState()
     val bottomInset = LocalMiniPlayerBottomInset.current
 
-    val subscribedPodcasts by database.dao().subscribedPodcasts().collectAsStateWithLifecycle(initialValue = emptyList())
-    val savedEpisodes by database.dao().savedPodcastEpisodesByCreateDateAsc().collectAsStateWithLifecycle(initialValue = emptyList())
-    val downloadedEpisodes by database.dao().downloadedPodcastEpisodesByCreateDateAsc().collectAsStateWithLifecycle(
+    val subscribedPodcasts by remember(database) { database.dao().subscribedPodcasts() }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val savedEpisodes by remember(database) { database.dao().savedPodcastEpisodesByCreateDateAsc() }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val downloadedEpisodes by remember(database) { database.dao().downloadedPodcastEpisodesByCreateDateAsc() }.collectAsStateWithLifecycle(
         initialValue = emptyList(),
     )
-    val bookmarkedChannels by database.dao().bookmarkedPodcastChannels().collectAsStateWithLifecycle(initialValue = emptyList())
+    val bookmarkedChannels by remember(database) { database.dao().bookmarkedPodcastChannels() }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
 
     var selectedTab by remember { mutableStateOf<PodcastLibraryTab?>(null) }
     var downloadSort by remember { mutableStateOf(DownloadSort.CREATE_DATE) }

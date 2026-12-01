@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.settings
 
+import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.russhwolf.settings.Settings as KmpSettings
 
 internal expect fun defaultKmpSettings(): KmpSettings
@@ -21,6 +22,7 @@ internal val largeSettingKeys =
         "persistentPlaybackPosition",
         "playbackClientHealthJson",
         "likedSongsJson",
+        DownloadQueueJsonKey,
     )
 
 internal interface FlushableSettings {

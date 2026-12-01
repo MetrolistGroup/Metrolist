@@ -53,7 +53,7 @@ suspend fun setStoredPlaylistBookmarked(
                     dao.upsert(
                         (current ?: PlaylistEntity(name = playlist.title, browseId = remoteId, isLocal = remoteId == null)).copy(
                             name = playlist.title,
-                            thumbnailUrl = playlist.thumbnail ?: current?.thumbnailUrl,
+                            thumbnailUrl = playlist.thumbnail.takeUnless { it == playlist.customThumbnail } ?: current?.thumbnailUrl,
                             remoteSongCount = songCount ?: current?.remoteSongCount,
                             isAutoSync = current?.isAutoSync ?: (remoteId != null),
                             playEndpointParams = playlist.playEndpointParams ?: current?.playEndpointParams,
@@ -285,14 +285,14 @@ suspend fun updateStoredPlaylist(
         val normalizedDescription = description.trim()
         if (remoteId == null && entity == null) throw NoSuchElementException()
         if (remoteId != null) {
-            if (normalizedName != currentName) {
+            if (normalizedName != currentName.trim()) {
                 repository.renamePlaylist(remoteId, normalizedName).getOrThrow()
                 updateLocalPlaylist(database, entity, normalizedName, entity?.description)
             }
-            if (normalizedDescription != currentDescription.orEmpty()) {
+            if (normalizedDescription != currentDescription.orEmpty().trim()) {
                 val result = repository.setPlaylistDescription(remoteId, normalizedDescription)
                 val error = result.exceptionOrNull()
-                if (error != null && normalizedName != currentName) {
+                if (error != null && normalizedName != currentName.trim()) {
                     PlaylistChanges.notifyChanged(remoteId)
                     throw PlaylistPartiallyUpdatedException(normalizedName, error)
                 }
@@ -346,7 +346,7 @@ suspend fun uploadStoredPlaylistCover(
             val current = database.dao().findPlaylistEntity(entity.id) ?: entity
             database.dao().upsert(
                 current.copy(
-                    customThumbnailUrl = effective ?: current.customThumbnailUrl,
+                    customThumbnailUrl = effective,
                     thumbnailUrl = effective ?: current.thumbnailUrl,
                     isEditable = isEditable,
                     lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
@@ -378,32 +378,38 @@ suspend fun removeStoredPlaylistCover(
     repository: YouTubeRepository,
     id: String,
     playlist: PlaylistItem? = null,
+    removeFromYouTube: Boolean = true,
 ): Result<String?> =
     playlistMutation {
         val stored = database.dao().findPlaylistEntity(id)
         val entity = stored ?: unsavedRemotePlaylistEntity(id, playlist)
         val isEditable = playlist?.canEdit ?: entity.isEditable
         val remoteId = remotePlaylistId(entity, id)
-        val removeRemoteCover = remoteId != null && isEditable && repository.canManagePlaylists()
-        val fallback =
+        val removeRemoteCover = removeFromYouTube && remoteId != null
+        val remoteFallback =
             if (removeRemoteCover) {
+                check(isEditable) { "A read-only playlist cover cannot be removed from YouTube Music" }
                 repository.removePlaylistThumbnail(remoteId).getOrThrow()?.takeIf { it.isNotBlank() }
             } else {
                 null
             }
         // Upload can store the same custom image in both thumbnail fields.
         val removedCover = entity.customThumbnailUrl.takeIf { removeRemoteCover }
-        database.withDatabaseTransaction {
-            val current = database.dao().findPlaylistEntity(entity.id) ?: entity.takeIf { stored == null } ?: throw NoSuchElementException()
-            database.dao().upsert(
-                current.copy(
-                    customThumbnailUrl = null,
-                    thumbnailUrl = fallback ?: current.thumbnailUrl.takeUnless { it == removedCover },
-                    isEditable = isEditable,
-                    lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
-                ),
-            )
-        }
+        val fallback =
+            database.withDatabaseTransaction {
+                val current =
+                    database.dao().findPlaylistEntity(entity.id) ?: entity.takeIf { stored == null } ?: throw NoSuchElementException()
+                val thumbnail = remoteFallback ?: current.thumbnailUrl.takeUnless { it == removedCover }
+                database.dao().upsert(
+                    current.copy(
+                        customThumbnailUrl = null,
+                        thumbnailUrl = thumbnail,
+                        isEditable = isEditable,
+                        lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
+                    ),
+                )
+                thumbnail
+            }
         PlaylistChanges.notifyChanged(remoteId ?: entity.id)
         fallback
     }

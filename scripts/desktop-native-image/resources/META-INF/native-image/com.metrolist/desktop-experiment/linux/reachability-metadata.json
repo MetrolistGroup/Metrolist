@@ -1,6 +1,32 @@
 {
   "reflection": [
     {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireLibrary",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.shared.playback.ffmpeg.PipeWireLibrary"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireProcessCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireStateCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireDrainedCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
       "type": "com.metrolist.desktop.input.LinuxPhysicalKeyCapture$callback$1",
       "methods": [
         {
@@ -647,6 +673,93 @@
           "org.freedesktop.dbus.interfaces.Properties"
         ]
       }
+    },
+    {
+      "type": "org.freedesktop.dbus.connections.base.GlobalHandler",
+      "allDeclaredMethods": true,
+      "allDeclaredClasses": true
+    },
+    {
+      "type": "org.freedesktop.dbus.interfaces.Peer",
+      "allDeclaredMethods": true,
+      "allDeclaredClasses": true
+    },
+    {
+      "type": "org.freedesktop.dbus.interfaces.Introspectable",
+      "allDeclaredMethods": true,
+      "allDeclaredClasses": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "org.freedesktop.dbus.interfaces.DBus"
+        ]
+      }
+    },
+    {
+      "type": "org.freedesktop.dbus.exceptions.DBusExecutionException",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.freedesktop.dbus.connections.impl.DBusConnection",
+      "allPublicMethods": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "org.freedesktop.dbus.connections.AbstractConnection",
+      "allPublicMethods": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "io.github.vinceglb.filekit.dialogs.platform.xdg.FileChooserDbusInterface",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "io.github.vinceglb.filekit.dialogs.platform.xdg.FileChooserDbusInterface"
+        ]
+      }
+    },
+    {
+      "type": "io.github.vinceglb.filekit.dialogs.platform.xdg.Pair",
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": "sun.awt.shell.ShellFolderManager",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "glob": "META-INF/services/org.freedesktop.dbus.spi.message.ISocketProvider"
+    },
+    {
+      "module": "java.desktop",
+      "glob": "javax/swing/plaf/metal/icons/ocean/*.gif"
+    },
+    {
+      "glob": "libpipewire-0.3.so.0"
+    },
+    {
+      "glob": "linux-x86-64/libpipewire-0.3.so.0"
+    },
+    {
+      "glob": "linux-aarch64/libpipewire-0.3.so.0"
     }
   ]
 }

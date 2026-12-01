@@ -92,10 +92,6 @@ object AiSlopBlocklist {
             .filter { it.startsWith("@") || it.matches(channelIdPattern) }
             .map(String::lowercase)
             .toSet()
-
-    internal fun replaceForTest(values: Set<String>) {
-        entries = values.map(String::lowercase).toSet()
-    }
 }
 
 internal data class AiSlopBlockSnapshot(

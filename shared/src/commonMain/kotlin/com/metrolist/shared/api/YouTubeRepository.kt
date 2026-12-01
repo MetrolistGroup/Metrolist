@@ -31,6 +31,7 @@ import com.metrolist.shared.api.YouTubeResponseParser.parseUploadedSongRenderer
 import com.metrolist.shared.api.YouTubeResponseParser.playlistSuggestionReloadToken
 import com.metrolist.shared.api.YouTubeResponseParser.primitiveText
 import com.metrolist.shared.api.YouTubeResponseParser.runText
+import com.metrolist.shared.api.YouTubeResponseParser.secondarySectionList
 import com.metrolist.shared.api.YouTubeResponseParser.sectionListRenderer
 import com.metrolist.shared.api.YouTubeResponseParser.textContent
 import com.metrolist.shared.api.YouTubeResponseParser.uploadShelfObjects
@@ -563,23 +564,6 @@ class YouTubeRepository(
         token: String,
         setLogin: Boolean = innerTube.useLoginForBrowse,
     ): YouTubeDataPage<YTItem> = browseOperations.getBrowseShelfContinuation(token, setLogin)
-
-    suspend fun getLibrary(): YouTubeDataPage<YTItem> =
-        try {
-            val response =
-                innerTube
-                    .browse(
-                        YouTubeClient.WEB_REMIX,
-                        browseId = "FEmusic_library_landing",
-                        setLogin = true,
-                    ).bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
-            val parsed = parseBrowseResponse(response)
-            YouTubeDataPage(parsed.sections.values.flatten(), parsed.continuation)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            YouTubeDataPage(emptyList())
-        }
 
     suspend fun getCompleteLibraryItemsResult(force: Boolean = true): LibraryItemsResult {
         val requestSession = innerTube.sessionSnapshot()
@@ -1527,12 +1511,8 @@ class YouTubeRepository(
             val albumItem = albumHeader.item
 
             val secondaryContents =
-                response.contents
-                    ?.twoColumnBrowseResultsRenderer
-                    ?.get("secondaryContents")
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
+                response
+                    .secondarySectionList()
                     ?.get("contents")
                     ?.jsonArray ?: JsonArray(emptyList())
 
@@ -1625,12 +1605,8 @@ class YouTubeRepository(
                     ).bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
 
             val secondaryContents =
-                response.contents
-                    ?.twoColumnBrowseResultsRenderer
-                    ?.get("secondaryContents")
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
+                response
+                    .secondarySectionList()
                     ?.get("contents")
                     ?.jsonArray ?: JsonArray(emptyList())
 

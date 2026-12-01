@@ -61,6 +61,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -71,9 +72,11 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.DpSize
@@ -181,6 +184,8 @@ import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.close
+import com.metrolist.shared.generated.resources.continue_playback_message
+import com.metrolist.shared.generated.resources.continue_playback_title
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.desktop_display_unavailable
 import com.metrolist.shared.generated.resources.desktop_omarchy_unsupported
@@ -188,8 +193,8 @@ import com.metrolist.shared.generated.resources.desktop_platform_unsupported
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.learn_more
-import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.ok
+import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.playback_error
 import com.metrolist.shared.generated.resources.technical_information
 import com.metrolist.shared.generated.resources.window_title_now_playing
@@ -238,6 +243,7 @@ import com.metrolist.shared.ui.utils.desktopMouseScrollFactors
 import com.metrolist.shared.ui.utils.softwareRendering
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.youtube.di.sharedModule
@@ -264,6 +270,7 @@ import sun.misc.SignalHandler
 import java.awt.Desktop
 import java.awt.Frame
 import java.awt.GraphicsEnvironment
+import java.awt.Taskbar
 import java.awt.Toolkit
 import java.awt.desktop.AppReopenedListener
 import java.awt.event.WindowAdapter
@@ -561,6 +568,34 @@ private fun DesktopWindowScope.AppContent(
                                 }
                             }
                         },
+                )
+            }
+            PopupVisibility(visible = PlayerState.showContinuePlaybackPrompt) {
+                AlertDialog(
+                    onDismissRequest = { PlayerState.dismissContinuePlaybackPrompt() },
+                    title = { Text(stringResource(Res.string.continue_playback_title)) },
+                    text = {
+                        Text(stringResource(Res.string.continue_playback_message, PlayerState.currentTrack?.title.orEmpty()))
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                PlayerState.showContinuePlaybackPrompt = false
+                                PlayerState.play()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.play))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { PlayerState.dismissContinuePlaybackPrompt() },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.action_not_now))
+                        }
+                    },
                 )
             }
             DesktopShortcutLayer(
@@ -904,6 +939,50 @@ private fun exitOnOmarchy(): Nothing {
     exitProcess(1)
 }
 
+private fun iconGradient(
+    iconColor: Color,
+    start: Offset,
+    end: Offset,
+): Brush =
+    Brush.linearGradient(
+        colors = listOf(iconColor.copy(alpha = 0.8f), iconColor, iconColor.copy(alpha = 0.6f)),
+        start = start,
+        end = end,
+    )
+
+private fun DrawScope.drawIconForeground(
+    logoPainter: Painter,
+    iconColor: Color,
+    contentTopLeft: Offset,
+    contentSize: Size,
+) {
+    val center = contentTopLeft + Offset(contentSize.width / 2f, contentSize.height / 2f)
+    drawCircle(color = iconColor, radius = contentSize.minDimension / 2.5f, center = center)
+
+    with(logoPainter) {
+        val logoSize = contentSize * 0.75f
+        val offset = contentTopLeft + Offset((contentSize.width - logoSize.width) / 2f, (contentSize.height - logoSize.height) / 2f)
+        translate(offset.x, offset.y) {
+            draw(
+                logoSize,
+                colorFilter =
+                    ColorFilter.tint(
+                        color =
+                            if (ColorUtils.calculateLuminance(iconColor.toArgb()) > 0.4) {
+                                Color(
+                                    red = (iconColor.red / 255) * (32 / 255),
+                                    green = (iconColor.green / 255) * (32 / 255),
+                                    blue = (iconColor.blue / 255) * (32 / 255),
+                                )
+                            } else {
+                                Color.White
+                            },
+                    ),
+            )
+        }
+    }
+}
+
 private fun runDesktopApp(args: Array<String>) {
     if (OsUtil.isLinux && isOmarchy()) exitOnOmarchy()
     if (!isDesktopPlatformSupported()) {
@@ -922,6 +1001,9 @@ private fun runDesktopApp(args: Array<String>) {
     }
     System.setProperty("org.bytedeco.javacpp.maxPhysicalBytes", "0")
     System.setProperty("org.bytedeco.javacpp.maxBytes", "0")
+    if (PortableMode.directory != null) {
+        System.setProperty("org.bytedeco.javacpp.cachedir", File(XdgUtils.getXdgCacheHome(), "javacpp").path)
+    }
     if (!DesktopSingleInstance.acquire(args)) return
     installGracefulShutdownSignals()
     DesktopBackupRestoreManager
@@ -1074,7 +1156,7 @@ private fun runDesktopApp(args: Array<String>) {
             // composition reads them for the first time, Compose rejects states newer than its snapshot and crashes.
             SongLikeState.likedSongIds
             LyricsState.currentLyricsEntries
-            HomeState.setLikedSongsName(runBlocking { getString(Res.string.liked_songs) })
+            HomeState.uiState
             ListenTogetherState.initialize()
             if (OsUtil.isWindows) {
                 listOf("previous.ico", "play.ico", "pause.ico", "next.ico").forEach { IconResources.toTempFile(it) }
@@ -1111,12 +1193,19 @@ private fun runDesktopApp(args: Array<String>) {
         fetchAnonymousVisitorData()
 
         AuthState.loadSession()
+        PlayerState.onDependenciesReady()
+        if (!settings.credentialsPending || (!isLinux && !OsUtil.isMac)) {
+            PlayerState.onSessionReady()
+        }
         if (isLinux || OsUtil.isMac) {
             applicationScope.launch(Dispatchers.IO) {
                 var retryDelayMs = 1_000L
                 while (true) {
                     when (recoverDesktopCredentials()) {
                         null -> {
+                            if (!settings.credentialsPending) {
+                                withContext(Dispatchers.Main) { PlayerState.onSessionReady() }
+                            }
                             if (!isLinux) break
                             retryDelayMs = 1_000L
                         }
@@ -1136,6 +1225,9 @@ private fun runDesktopApp(args: Array<String>) {
                                 )
                                 AuthState.loadSession()
                                 fetchAnonymousVisitorData()
+                                if (!settings.credentialsPending) {
+                                    PlayerState.onSessionReady()
+                                }
                             }
                             applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
                             retryDelayMs = 1_000L
@@ -1261,54 +1353,54 @@ private fun runDesktopApp(args: Array<String>) {
 
                     override fun DrawScope.onDraw() {
                         drawCircle(
-                            brush =
-                                Brush.linearGradient(
-                                    colors =
-                                        listOf(
-                                            iconColor.copy(alpha = 0.8f),
-                                            iconColor,
-                                            iconColor.copy(alpha = 0.6f),
-                                        ),
-                                    start = Offset(0f, 0f),
-                                    end = Offset(size.width, size.height),
-                                ),
+                            brush = iconGradient(iconColor, Offset.Zero, Offset(size.width, size.height)),
                             radius = size.minDimension / 2,
                             center = center,
                         )
-
-                        drawCircle(
-                            color = iconColor,
-                            radius = size.minDimension / 2.5f,
-                            center = center,
-                        )
-
-                        with(logoPainter) {
-                            val logoSize = size * 0.75f
-                            val offset =
-                                Offset((size.width - logoSize.width) / 2f, (size.height - logoSize.height) / 2f)
-                            translate(offset.x, offset.y) {
-                                draw(
-                                    logoSize,
-                                    colorFilter =
-                                        ColorFilter
-                                            .tint(
-                                                color =
-                                                    if (ColorUtils.calculateLuminance(iconColor.toArgb()) > 0.4) {
-                                                        Color(
-                                                            red = (iconColor.red / 255) * (32 / 255),
-                                                            green = (iconColor.green / 255) * (32 / 255),
-                                                            blue = (iconColor.blue / 255) * (32 / 255),
-                                                        )
-                                                    } else {
-                                                        Color.White
-                                                    },
-                                            ),
-                                )
-                            }
-                        }
+                        drawIconForeground(logoPainter, iconColor, Offset.Zero, size)
                     }
                 }
             }
+
+        // macOS icons sit inside a "squircle" (rounded-square) inset from the full canvas,
+        // unlike the plain circle used elsewhere. Taskbar.setIconImage() doesn't mask this
+        // automatically, so the shape has to be baked in to match other Dock icons.
+        val macDockIcon =
+            remember(iconColor) {
+                object : Painter() {
+                    override val intrinsicSize: Size = Size(256f, 256f)
+
+                    override fun DrawScope.onDraw() {
+                        val inset = size.minDimension * 0.1f
+                        val contentTopLeft = Offset(inset, inset)
+                        val contentSize = Size(size.width - inset * 2, size.height - inset * 2)
+                        drawRoundRect(
+                            brush = iconGradient(iconColor, contentTopLeft, contentTopLeft + Offset(contentSize.width, contentSize.height)),
+                            topLeft = contentTopLeft,
+                            size = contentSize,
+                            cornerRadius = CornerRadius(contentSize.minDimension * 0.22f),
+                        )
+                        drawIconForeground(logoPainter, iconColor, contentTopLeft, contentSize)
+                    }
+                }
+            }
+
+        if (OsUtil.isMac) {
+            val density = LocalDensity.current
+            val layoutDirection = LocalLayoutDirection.current
+            LaunchedEffect(macDockIcon, density, layoutDirection) {
+                runCatching {
+                    if (Taskbar.isTaskbarSupported()) {
+                        val taskbar = Taskbar.getTaskbar()
+                        if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+                            taskbar.setIconImage(macDockIcon.toAwtImage(density, layoutDirection))
+                        }
+                    }
+                }.onFailure {
+                    AppLogger.warning("Main", "Failed to update macOS Dock icon", it)
+                }
+            }
+        }
 
         val startRoute =
             remember {

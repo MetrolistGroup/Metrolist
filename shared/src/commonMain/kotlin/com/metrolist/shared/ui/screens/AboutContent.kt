@@ -163,10 +163,6 @@ object AboutContributors {
                 avatarShape = AboutAvatarShape.COOKIE_4_SIDED,
                 favoriteSongVideoId = "m2zUrruKjDQ",
             ),
-        )
-
-    val collaborators: List<AboutContributor> =
-        listOf(
             AboutContributor(
                 name = "Lamp",
                 role = AboutContributorRole.DESKTOP_DEVELOPMENT,
@@ -175,6 +171,10 @@ object AboutContributors {
                 sponsorUrl = "https://github.com/sponsors/l6t9",
                 avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
             ),
+        )
+
+    val collaborators: List<AboutContributor> =
+        listOf(
             AboutContributor(
                 name = "Show",
                 role = AboutContributorRole.ANDROID_DESIGNER,

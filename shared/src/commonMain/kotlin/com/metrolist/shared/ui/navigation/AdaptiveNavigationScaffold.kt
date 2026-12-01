@@ -126,13 +126,46 @@ enum class AdaptiveWidthBreakpoint {
     EXPANDED,
     LARGE,
     EXTRA_LARGE,
+    ;
+
+    companion object {
+        fun of(width: Dp): AdaptiveWidthBreakpoint =
+            when {
+                width.value >= WindowSizeClass.WIDTH_DP_EXTRA_LARGE_LOWER_BOUND -> EXTRA_LARGE
+                width.value >= WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND -> LARGE
+                width.value >= WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND -> EXPANDED
+                width.value >= WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND -> MEDIUM
+                else -> COMPACT
+            }
+    }
 }
 
 enum class AdaptiveHeightBreakpoint {
     COMPACT,
     MEDIUM,
     EXPANDED,
+    ;
+
+    companion object {
+        fun of(height: Dp): AdaptiveHeightBreakpoint =
+            when {
+                height.value >= WindowSizeClass.HEIGHT_DP_EXPANDED_LOWER_BOUND -> EXPANDED
+                height.value >= WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND -> MEDIUM
+                else -> COMPACT
+            }
+    }
 }
+
+/** Breakpoint of a container, for layouts that live inside a pane rather than filling the window. */
+val Dp.widthBreakpoint: AdaptiveWidthBreakpoint get() = AdaptiveWidthBreakpoint.of(this)
+
+val Dp.heightBreakpoint: AdaptiveHeightBreakpoint get() = AdaptiveHeightBreakpoint.of(this)
+
+/** Horizontally scrolling shelves fit every container except a compact-width portrait one, where grids fill the width. */
+fun prefersHorizontalShelves(
+    width: Dp,
+    height: Dp,
+): Boolean = width.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM || height.heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT
 
 @Immutable
 data class AdaptiveLayout(
@@ -159,6 +192,7 @@ val NavigationSuiteType.isShortNavigationBar: Boolean
 fun currentAdaptiveLayout(
     formFactor: AdaptiveFormFactor,
     forceBottomNavBar: Boolean = false,
+    slimNavBar: Boolean = true,
 ): AdaptiveLayout {
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
     return calculateAdaptiveLayout(
@@ -166,6 +200,7 @@ fun currentAdaptiveLayout(
         windowSizeClass = adaptiveInfo.windowSizeClass,
         isTabletop = adaptiveInfo.windowPosture.isTabletop,
         forceBottomNavBar = forceBottomNavBar,
+        slimNavBar = slimNavBar,
     )
 }
 
@@ -175,12 +210,14 @@ internal fun calculateAdaptiveLayout(
     minHeightDp: Int,
     isTabletop: Boolean = false,
     forceBottomNavBar: Boolean = false,
+    slimNavBar: Boolean = true,
 ): AdaptiveLayout =
     calculateAdaptiveLayout(
         formFactor = formFactor,
         windowSizeClass = WindowSizeClass(minWidthDp, minHeightDp),
         isTabletop = isTabletop,
         forceBottomNavBar = forceBottomNavBar,
+        slimNavBar = slimNavBar,
     )
 
 internal fun calculateAdaptiveLayout(
@@ -188,43 +225,10 @@ internal fun calculateAdaptiveLayout(
     windowSizeClass: WindowSizeClass,
     isTabletop: Boolean = false,
     forceBottomNavBar: Boolean = false,
+    slimNavBar: Boolean = true,
 ): AdaptiveLayout {
-    val widthBreakpoint =
-        when {
-            windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXTRA_LARGE_LOWER_BOUND) -> {
-                AdaptiveWidthBreakpoint.EXTRA_LARGE
-            }
-
-            windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_LARGE_LOWER_BOUND) -> {
-                AdaptiveWidthBreakpoint.LARGE
-            }
-
-            windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> {
-                AdaptiveWidthBreakpoint.EXPANDED
-            }
-
-            windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) -> {
-                AdaptiveWidthBreakpoint.MEDIUM
-            }
-
-            else -> {
-                AdaptiveWidthBreakpoint.COMPACT
-            }
-        }
-    val heightBreakpoint =
-        when {
-            windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_EXPANDED_LOWER_BOUND) -> {
-                AdaptiveHeightBreakpoint.EXPANDED
-            }
-
-            windowSizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND) -> {
-                AdaptiveHeightBreakpoint.MEDIUM
-            }
-
-            else -> {
-                AdaptiveHeightBreakpoint.COMPACT
-            }
-        }
+    val widthBreakpoint = AdaptiveWidthBreakpoint.of(windowSizeClass.minWidthDp.dp)
+    val heightBreakpoint = AdaptiveHeightBreakpoint.of(windowSizeClass.minHeightDp.dp)
     val hasRoomForMultiplePanes =
         (heightBreakpoint != AdaptiveHeightBreakpoint.COMPACT) &&
             (widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED)
@@ -236,24 +240,34 @@ internal fun calculateAdaptiveLayout(
             widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM -> 2
             else -> 1
         }
+    // A rail keeps short landscape windows from losing height to a bar; tabletop keeps the bar on the flat half.
     val automaticNavigationType =
         when {
             widthBreakpoint == AdaptiveWidthBreakpoint.COMPACT -> NavigationSuiteType.ShortNavigationBarCompact
-            heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT || isTabletop -> NavigationSuiteType.ShortNavigationBarMedium
+            isTabletop -> NavigationSuiteType.ShortNavigationBarMedium
             else -> NavigationSuiteType.WideNavigationRailCollapsed
         }
     val navigationSuiteType =
-        when (formFactor) {
-            AdaptiveFormFactor.TELEVISION -> {
+        when {
+            forceBottomNavBar && widthBreakpoint == AdaptiveWidthBreakpoint.COMPACT -> {
+                NavigationSuiteType.ShortNavigationBarCompact
+            }
+
+            forceBottomNavBar -> {
+                NavigationSuiteType.ShortNavigationBarMedium
+            }
+
+            formFactor == AdaptiveFormFactor.TELEVISION -> {
                 NavigationSuiteType.WideNavigationRailCollapsed
             }
 
-            AdaptiveFormFactor.AUTOMOTIVE -> {
-                if (!automaticNavigationType.isNavigationBar) {
-                    NavigationSuiteType.WideNavigationRailExpanded
-                } else {
-                    automaticNavigationType
-                }
+            // Car screens are often short and wide, and an expanded rail would clip its items there.
+            formFactor == AdaptiveFormFactor.AUTOMOTIVE && heightBreakpoint == AdaptiveHeightBreakpoint.COMPACT -> {
+                NavigationSuiteType.ShortNavigationBarMedium
+            }
+
+            formFactor == AdaptiveFormFactor.AUTOMOTIVE && !automaticNavigationType.isNavigationBar -> {
+                NavigationSuiteType.WideNavigationRailExpanded
             }
 
             else -> {
@@ -268,12 +282,8 @@ internal fun calculateAdaptiveLayout(
         recommendedPaneCount = recommendedPaneCount,
         maximumPaneCount = maximumPaneCount,
         navigationSuiteType =
-            if (forceBottomNavBar) {
-                if (widthBreakpoint == AdaptiveWidthBreakpoint.COMPACT) {
-                    NavigationSuiteType.ShortNavigationBarCompact
-                } else {
-                    NavigationSuiteType.ShortNavigationBarMedium
-                }
+            if (navigationSuiteType.isNavigationBar && !slimNavBar) {
+                NavigationSuiteType.NavigationBar
             } else {
                 navigationSuiteType
             },

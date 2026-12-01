@@ -4,37 +4,10 @@ import com.metrolist.shared.db.entities.AlbumArtistMap
 import com.metrolist.shared.db.entities.AlbumEntity
 import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.entities.SongAlbumMap
-import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
-import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.flow.first
-
-suspend fun MusicDatabase.loadStoredAlbum(albumId: String): AlbumPage? {
-    val stored = dao().album(albumId).first()
-    val songs = dao().storedAlbumSongs(albumId).first()
-    if (songs.isEmpty()) return null
-    val album = stored?.album
-    val title = album?.title ?: songs.first().song.albumName ?: return null
-    return AlbumPage(
-        album =
-            AlbumItem(
-                id = albumId,
-                title = title,
-                thumbnail = album?.thumbnailUrl ?: songs.first().thumbnailUrl,
-                artists =
-                    (stored?.artists?.takeIf { it.isNotEmpty() } ?: songs.first().orderedArtists).map { artist ->
-                        ArtistTiny(artist.id.takeUnless { artist.isLocal }, artist.name, artist.thumbnailUrl)
-                    },
-                year = album?.year?.toString(),
-                playlistId = album?.playlistId,
-                isExplicit = album?.explicit ?: songs.any { it.song.explicit },
-                songCount = album?.songCount,
-            ),
-        songs = songs.map { it.toSongItem() },
-    )
-}
 
 suspend fun MusicDatabase.storeAlbumPage(
     page: AlbumPage,

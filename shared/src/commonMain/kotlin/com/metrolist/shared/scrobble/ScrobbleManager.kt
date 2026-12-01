@@ -656,6 +656,4 @@ class ScrobbleManager internal constructor(
         const val BASE_RETRY_MS = 30_000L
         const val MAX_RETRY_MS = 6 * 60 * 60 * 1000L
     }
-
-    internal suspend fun retryPendingScrobblesForTest() = retryPendingScrobbles()
 }

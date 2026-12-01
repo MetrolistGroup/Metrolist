@@ -10,6 +10,12 @@ Desktop account buttons keep their avatar visible while the popup transforms. Po
 
 Linux backup, restore and playlist-file imports keep FileKit when the XDG file-chooser portal is available, so Flatpak can grant access to files outside its sandbox. When the portal is unavailable, Swing and AWT fallback dialogs run on the Swing event dispatch thread. Onboarding restore uses the same picker. Other platforms keep FileKit. File reads and backup work run off the UI thread.
 
+## Player state
+
+The desktop queue caches metadata, row labels and total duration until queue entries, metadata or artist aliases change. Like and download selectors publish only IDs in the queue or its suggestions. Flag updates reuse unchanged rows; skipping and selecting tracks reuse the cached presentation.
+
+`DesktopPlaybackController.position` exposes backend position samples separately from `presentationState`. The full `state` combines them only for active collectors, and its synchronous `value` and `replayCache` reads attach the latest position. Callers that need `positionMs` or `canSkipPrevious` must keep using the full state or the position flow. Wrapped uses presentation updates while its soundtrack is disabled and the full state while it needs to detect changes to paused playback. Player and lyrics cast selectors observe connection and buffering flags without observing cast position.
+
 ## Fullscreen player
 
 The fullscreen player's exit button restores the previous window placement and closes the expanded player. F and Escape keep the expanded player open when leaving native fullscreen. Artwork and video use the same expanded-player state, so switching between them keeps the window fullscreen. The video controls include a video button to return to artwork.
@@ -42,6 +48,10 @@ The [Nucleus JNI implementation](https://github.com/NucleusFramework/Nucleus/blo
 
 With logging enabled, `WindowsWindow` records native minimize and restore sizes and whether restore reaches the EDT.
 
+## System media controls
+
+Linux MPRIS publishes position anchors once per second while playing. Playback, seek, rate and track changes still publish immediately. [MPRIS clients extrapolate position from Rate](https://specifications.freedesktop.org/mpris/latest/Player_Interface.html#Signal:Seeked), so paused playback needs no periodic anchors.
+
 ## System tray
 
 On Linux and Windows, Metrolist uses `ComposeNativeTray` to integrate with native system notification areas (StatusNotifierItem/D-Bus on Linux and Shell_NotifyIcon on Windows). Left-clicking the tray icon toggles window visibility when `desktopTrayToggleOnClick` is enabled, and right-clicking opens the tray context menu.
@@ -52,15 +62,23 @@ The tray menu toggles miniplayer visibility independently of the main window. Cl
 
 ## Linux audio setup
 
-Desktop uses bundled FFmpeg to decode audio and Java Sound to send PCM through ALSA. Automatic output selection tries named `default`, `pipewire` and `pulse` mixers when the host exposes them. Java Sound's default line is used only when none of those system routes is listed, which supports ALSA devices with other mixer names without bypassing an available system route through a hardware or loopback output.
+Desktop uses bundled FFmpeg to decode audio. On Linux, both JVM and native builds send PCM16 directly to the host's `libpipewire-0.3.so.0` through JNA, requiring PipeWire 0.3.50 or newer. Each player owns a PipeWire stream and thread loop, including both players during crossfade. A bounded 150 ms PCM ring wakes the renderer when PipeWire consumes data. Java callbacks run on the PipeWire thread loop, outside its real-time data thread. Windows and macOS continue to use Java Sound.
+
+PipeWire uses the system's default sink unless `PIPEWIRE_NODE` names a target node or object serial. The desktop player's `setPreferredDevice` accepts the same identifiers and switches output while retaining unplayed audio. The selected device reaches preloads and replacement players. PipeWire session managers can also move an existing stream between sinks.
 
 Linux FFmpeg JARs exclude ALSA, PulseAudio, JACK and PipeWire libraries. JVM distributions, AppImages and native-image builds use the host's audio libraries, configuration and plugins. No Linux target keeps a bundled ALSA fallback. `verifyLinuxAudioLibraries` checks JVM package directories and JARs after packaging, including when other packaging checks are disabled. Native builds check their input classpath before compilation and their output directory before packaging. To check a directory, JAR or tarball directly, run `python3 scripts/desktop-native-image/verify_linux_audio.py <path>`.
 
-PipeWire and PulseAudio hosts need their distribution's ALSA integration. On Arch with PipeWire, install `pipewire-alsa`. If playback progresses silently, check the default ALSA route and restart Metrolist after changing it. An explicit `javax.sound.sampled.SourceDataLine` property delegates selection to Java Sound.
+When the PipeWire library or daemon is unavailable, Metrolist uses Java Sound for the rest of the session and shows one non-blocking notice. Pure PulseAudio and bare ALSA systems keep this legacy output. A disconnected or stalled PipeWire stream also switches to Java Sound and replays retained unplayed PCM. A failed replacement or drain reports an audio-output error. Restart Metrolist to retry PipeWire.
+
+The legacy path tries named `default`, `pipewire` and `pulse` ALSA mixers. Java Sound's default line is used only when none of those system routes is listed. An explicit `javax.sound.sampled.SourceDataLine` property controls only this legacy path. PulseAudio fallback requires the distribution's ALSA integration; PipeWire's native path does not require `pipewire-alsa`.
+
+Flatpak grants access to `xdg-run/pipewire-0` for native output and retains `--socket=pulseaudio` for fallback. The host or sandbox runtime must supply libpipewire and its SPA plugins; packages do not bundle them. Check the socket and actual output inside the sandbox, including after device changes.
 
 For microcuts, export the playback event log immediately. Output-underrun records describe the buffer and time between writes; they do not identify the cause by themselves.
 
-At the end of a track, desktop waits for the remaining PCM buffer duration plus 250 ms. Pausing suspends this wait. If a mixer never reports an empty buffer, the track still completes so normal and gapless playback can advance.
+At the end of a track, PipeWire drains the PCM ring and waits for the stream's drained event. A five-second timeout reports an output error; pause suspends that timeout. Position accounting subtracts PipeWire's queued frames, resampler buffering and device delay. The Java Sound path retains its wait for the remaining PCM buffer duration plus 250 ms, so mixers that never report an empty buffer can still advance.
+
+Music-video buffering follows audio-buffer changes and decoded frame timestamps, sampled at whole media seconds, without a polling timer. Hidden video clears the buffer indicator. The stall watchdog arms only while visible video expects frames and audio is playing, after loading or seeking completes. Pausing cancels its deadline; resuming or completing a seek starts a fresh deadline. It waits until the last frame's eight-second deadline, or sixteen seconds before the first frame, before checking for recovery.
 
 Crossfade starts the prepared next player muted while the outgoing track keeps playing. Both gains follow the outgoing playback clock, with user volume, normalization and sleep-timer gain applied to each track. Pausing stops both players and holds the fade. The next track becomes current when the fade completes or the outgoing track ends; promotion then closes the outgoing player. Cancelling the fade stops the incoming player and restores the outgoing gain. Same-album gapless playback skips the fade.
 
@@ -102,7 +120,7 @@ The output path follows `XDG_CONFIG_HOME` on every platform, like `settings.prop
 
 ## Display density
 
-Linux JVM and native launchers preserve `XCURSOR_THEME` and `XCURSOR_SIZE`. In KDE sessions they read Plasma's `kcminputrc` through `kreadconfig6` or `kreadconfig5`, without applying GNOME cursor defaults. Missing or automatic cursor sizes stay unset for the toolkit to resolve.
+Linux JVM and native launchers preserve `XCURSOR_THEME` and `XCURSOR_SIZE`. They prefer a positive `Xcursor.size` X resource before querying the desktop's cursor size. In KDE sessions they read Plasma's `kcminputrc` through `kreadconfig6` or `kreadconfig5`, without applying GNOME cursor defaults. Missing or automatic cursor sizes stay unset for the toolkit to resolve.
 
 Appearance's Display density scales text, icons and controls on top of the system scale. Desktop uses the same 55% to 200% presets and saved preference as Android. Changes apply live to the main window, mini player, Compose dialogs and popups. Library grid columns controls only the library column count.
 
@@ -110,7 +128,9 @@ Linux uses X11 or Xwayland when `DISPLAY` is set. When `WAYLAND_DISPLAY` or `$XD
 
 Scale setup runs before AWT window identity, URL-handler registration and Swing dispatcher initialization. In Wayland sessions under Xwayland, scale detection checks the compositor before toolkit environment variables, so a neutral `GDK_SCALE=1` cannot hide KDE's fractional output scale. Without compositor tools, detection uses `QT_SCALE_FACTOR`, the product of `GDK_SCALE` and `GDK_DPI_SCALE`, `XDG_SCALE`, Xft DPI from `xrdb -query`, or `[KScreen] ScaleFactor` in `kdeglobals`. Configuration follows `XDG_CONFIG_HOME`. X11 sessions also use these fallbacks.
 
-KDE's Xwayland clients use one global scale, the largest output scale. When `[KScreen] XwaylandClientsScale=false`, KWin scales legacy windows itself, so Metrolist leaves client density at 100% before applying the user's preset. See [KWin's Xwayland scale selection](https://github.com/KDE/kwin/blob/master/src/workspace.cpp). GNOME, Hyprland and Sway use per-monitor correction and monitor refresh. Native Wayland (Tao), Windows and macOS use the toolkit's density before applying the user's preset.
+KDE's Xwayland clients use one global scale, the largest output scale. When `[KScreen] XwaylandClientsScale=false`, KWin scales legacy windows itself, so Metrolist leaves client density at 100% before applying the user's preset. See [KWin's Xwayland scale selection](https://github.com/KDE/kwin/blob/master/src/workspace.cpp). GNOME uses per-monitor correction in physical layout, and one shared integer Xwayland scale in logical layout: on Mutter 50+, the rounded positive `org.gnome.mutter.wayland` `xwayland-scaling-factor` or `ceil(maxScale)` when automatic (`0`); on older Mutter without that key, `ceil(maxScale)` when both `xwayland-native-scaling` and `scale-monitor-framebuffer` are enabled in `org.gnome.mutter` `experimental-features`, or `1` otherwise. Hyprland and Sway use per-monitor correction and monitor refresh. Native Wayland (Tao), Windows and macOS use the toolkit's density before applying the user's preset.
+
+Visible Xwayland windows check the cached monitor scale every 200 ms during a move or resize and for one second after the last bounds change. Settled windows check every three seconds to catch compositor changes without AWT events. Existing monitor refresh requests and the thirty-second monitor-probe fallback remain active while a window is visible; hidden windows stop both scale checks and monitor probes.
 
 Disable Wayland scale fix bypasses Linux's automatic scale probes and per-window correction in Wayland sessions. It requires a restart because startup also configures the JVM and Skiko scale. It does not disable the user's Display density preset. X11 system-scale changes require a restart; Wayland monitor changes refresh while the app runs.
 
@@ -236,6 +256,10 @@ After that frame, consent-controlled Sentry on stable releases, enabled Discord 
 
 `METROLIST_STARTUP_TRACE=1` with detailed logging enabled writes process ID and JVM uptime for `main`, `settings`, `shell-frame`, `runtime`, `database`, `backend` and `app-frame` to stdout/app.log. Frame markers mean Compose draw completion, not display presentation. Leave this variable unset for normal launches.
 
+## Portable mode
+
+At startup, `PortableMode` looks for `portable.txt` next to the launcher: the AppImage file, `Metrolist.app` bundle or executable. When it exists, `XdgUtils` maps the data, cache, state and config homes to `data`, `cache`, `state` and `config` under a `.metrolist` directory beside that file. The animated artwork cache and the JavaCPP cache follow the same root on every OS. WebView profiles stay in the user profile because the login WebView keeps Google cookies there. The directory must be writable. Download, custom download directory, song cache and custom cover paths saved under another location or copy of `.metrolist`, such as another drive letter, are remapped to the current one when read. The Discord callback desktop entry, URI handler registration, Windows app identity, the JVM CDS cache and OS credential protection stay with the system and user account. Portable copies keep their secrets file in the user's `$XDG_STATE_HOME/metrolist`, defaulting to `~/.local/state/metrolist`, as `secrets-portable-<digest>.properties`, where the digest is the SHA-256 of the `.metrolist` path. The Linux journal and the fallback stores used while a keyring is unavailable hold plaintext, and portable media may not enforce owner-only access. On Linux the keyring entry uses the same digest. Moving the directory requires signing in again. On every OS, credentials do not carry over to another computer or user account.
+
 ## Credentials and settings files
 
 `shared/src/desktopMain/kotlin/com/metrolist/shared/settings/PlatformSettings.desktop.kt` owns settings persistence. Public preferences use `$XDG_CONFIG_HOME/metrolist/settings.properties`, defaulting to `~/.config/metrolist/settings.properties`. A complete pending snapshot takes precedence after failed replacement. See [corrupt-file recovery](crash-recovery.md#settings-recovery).
@@ -280,6 +304,10 @@ A successful run prints `PASS isolated Secret Service`. KDE Wallet, macOS Keycha
 The hidden desktop Devtools page has a Render backend setting and a Restart app action. Auto keeps the platform defaults, including OpenGL on Linux and Metal on macOS. Launchers and Gradle run tasks leave `SKIKO_RENDER_API` unset unless the user supplies it, so their defaults do not block the preference. Direct3D appears only on Windows, Metal only on macOS, and OpenGL is hidden on Windows ARM64. Software is available on each desktop platform. Skiko maps `SOFTWARE` to `SOFTWARE_COMPAT` on macOS and `SOFTWARE_FAST` elsewhere. In Linux playback measurements, COMPAT costs about three times the CPU per frame because it copies each frame through Java2D.
 
 The preference takes effect on restart, before AWT and Skiko initialize. An explicit `SKIKO_RENDER_API` or `-Dskiko.renderApi` takes priority. Skiko uses its own fallback when a selected renderer cannot initialize. With logging enabled, the first painted window logs the requested and actual APIs as `Skiko render API: requested=... actual=...`. Include that line when reporting backend comparisons.
+
+Skiko's GPU resource-cache budget defaults to 64 MiB per context (`skiko.gpu.resourceCacheLimit=64m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
+
+Native Wayland uses Nucleus's separate cache policy. The pinned `3.0.0-dev-202611222143` hardcodes `GPU_RESOURCE_CACHE_LIMIT_BYTES` to 256 MiB per context in `GpuResourceCache.kt`; context creation, resize purges and idle purges restore that value independently of Skiko's property. Nucleus has no persistent budget setting. Its public borrowed-context API exposes Skia's setter, but registering a consumer disables idle purging and resize purges still restore 256 MiB. Upstream must expose a configurable budget and use it for context creation and every purge restoration before Metrolist can apply 64 MiB there.
 
 ## Logs and profiling
 

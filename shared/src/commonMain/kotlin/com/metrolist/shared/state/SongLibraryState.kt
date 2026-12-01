@@ -1,9 +1,13 @@
 package com.metrolist.shared.state
 
 import com.metrolist.innertubex.models.YouTubeClient
+import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.syncRemoteLibraryItems
+import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlist.LibraryBookmarkMutations
+import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.youtube.logging.YtLogger
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
@@ -23,30 +27,69 @@ object SongLibraryState {
     private const val TAG = "SongLibraryState"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    // Songs from lists keep their YouTube tokens until the list reloads, so this session's choice wins over them.
-    private val choices = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    private val inFlight = MutableStateFlow<Set<String>>(emptySet())
 
     fun canToggle(song: SongItem): Boolean = !song.isLocal && !song.isUploaded && song.podcastId == null
 
-    fun isInLibrary(song: SongItem): Boolean = choices.value[song.id] ?: SongMetadataState.isInLibrary(song)
+    fun isInLibrary(song: SongItem): Boolean = LibraryBookmarkMutations.choice("song:${song.id}") ?: SongMetadataState.isInLibrary(song)
 
     fun toggle(song: SongItem) {
-        val saved = !isInLibrary(song)
-        choices.update { it + (song.id to saved) }
+        setInLibrary(song, !isInLibrary(song), LibraryBookmarkMutations.capture())
+    }
+
+    private fun setInLibrary(
+        song: SongItem,
+        saved: Boolean,
+        snapshot: LibraryBookmarkSnapshot,
+    ) {
+        while (true) {
+            val current = inFlight.value
+            if (song.id in current) return
+            if (inFlight.compareAndSet(current, current + song.id)) break
+        }
+        val innerTube = GlobalInnerTube.instance
+
+        fun requireCurrentSession() {
+            if (LibraryBookmarkMutations.capture().accountKey != snapshot.accountKey || innerTube.sessionSnapshot() != snapshot.session) {
+                throw CancellationException("YouTube session changed")
+            }
+        }
         scope.launch {
             try {
-                val database = KoinPlatform.getKoin().get<MusicDatabase>()
-                database.setSongInLibrary(song, saved, Clock.System.now().toLocalDateTime(TimeZone.UTC))
-                val token = if (saved) song.libraryAddToken else song.libraryRemoveToken
-                val innerTube = GlobalInnerTube.instance
-                if (token != null && innerTube.hasSapCookieAuth()) {
-                    val response = innerTube.feedback(YouTubeClient.WEB_REMIX, listOf(token))
-                    check(response.status.isSuccess()) { "Library feedback failed with HTTP ${response.status.value}" }
+                LibraryBookmarkMutations.withLock {
+                    requireCurrentSession()
+                    val token = if (saved) song.libraryAddToken else song.libraryRemoveToken
+                    if (innerTube.hasSapCookieAuth(snapshot.session)) {
+                        val response =
+                            innerTube.feedback(
+                                YouTubeClient.WEB_REMIX,
+                                listOf(checkNotNull(token) { "Missing library feedback token" }),
+                            )
+                        check(response.status.isSuccess()) { "Library feedback failed with HTTP ${response.status.value}" }
+                    }
+                    requireCurrentSession()
+                    val database = KoinPlatform.getKoin().get<MusicDatabase>()
+                    database.withDatabaseTransaction {
+                        requireCurrentSession()
+                        database.setSongInLibrary(song, saved, Clock.System.now().toLocalDateTime(TimeZone.UTC))
+                        requireCurrentSession()
+                    }
+                    requireCurrentSession()
+                    LibraryBookmarkMutations.record(snapshot.accountKey, "song:${song.id}", saved)
+                    YouTubeSyncState.succeeded("song-library:${song.id}")
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 YtLogger.e(TAG, "Could not update the library", e)
+                if (innerTube.sessionSnapshot() == snapshot.session) {
+                    YouTubeSyncState.failed("song-library:${song.id}") {
+                        requireCurrentSession()
+                        setInLibrary(song, saved, snapshot)
+                    }
+                }
+            } finally {
+                inFlight.update { it - song.id }
             }
         }
     }

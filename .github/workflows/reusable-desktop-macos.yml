@@ -86,8 +86,9 @@ jobs:
       - name: Set up x64 packaging JDK
         if: matrix.arch == 'x64'
         id: packaging-jdk
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
+          problem-matcher: true
           distribution: temurin
           java-version: '25'
           check-latest: true

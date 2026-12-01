@@ -27,6 +27,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -52,6 +55,7 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -156,6 +160,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.ExpressiveSwitch
+import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -163,6 +168,7 @@ import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.settings.LocalSettingsPageBottomPadding
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -171,6 +177,8 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
@@ -232,6 +240,10 @@ private fun ProfilesPage(
     onImportFile: (() -> Unit)?,
     onSearchAutoEq: (() -> Unit)?,
 ) {
+    val visible by LocalVisualWorkActive.current.collectAsState()
+    val playback = LocalPlaybackController.current
+    val isPlaying by remember(playback) { playback.state.map { it.isPlaying }.distinctUntilChanged() }
+        .collectAsState(playback.state.value.isPlaying)
     var meter by remember {
         mutableStateOf(
             MeterReadout(
@@ -241,19 +253,24 @@ private fun ProfilesPage(
             ),
         )
     }
-    DisposableEffect(Unit) {
-        AudioSpectrumMeter.addConsumer()
-        onDispose { AudioSpectrumMeter.removeConsumer() }
+    DisposableEffect(visible) {
+        if (visible) AudioSpectrumMeter.addConsumer()
+        onDispose { if (visible) AudioSpectrumMeter.removeConsumer() }
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(visible, isPlaying) {
+        if (!visible) {
+            meter = MeterReadout(AudioSpectrumMeter.sampleRate, FloatArray(AudioSpectrumMeter.frequencies.size), 0f)
+            return@LaunchedEffect
+        }
         while (true) {
-            val reduction = AudioSpectrumMeter.gainReductionDb
+            val reduction = if (isPlaying) AudioSpectrumMeter.gainReductionDb else 0f
             meter =
                 MeterReadout(
                     AudioSpectrumMeter.sampleRate,
                     withContext(Dispatchers.Default) { AudioSpectrumMeter.levels() },
-                    maxOf(reduction, meter.gainReductionDb - 0.3f),
+                    maxOf(reduction, meter.gainReductionDb - 0.3f).coerceAtLeast(0f),
                 )
+            if (!isPlaying && meter.levels.all { it == 0f } && meter.gainReductionDb == 0f) break
             delay(100)
         }
     }
@@ -268,7 +285,7 @@ private fun ProfilesPage(
     var namingProfile by remember { mutableStateOf(false) }
     var confirmingProfileDelete by remember { mutableStateOf(false) }
     var saveAs by remember { mutableStateOf(false) }
-    var profileName by remember(activeId, currentTitle) { mutableStateOf(currentTitle ?: customProfileName) }
+    val profileName = remember(activeId, currentTitle) { TextFieldState(currentTitle ?: customProfileName) }
     var pendingProfileChange by remember { mutableStateOf<(() -> Unit)?>(null) }
     val hasUnsavedChanges = EqualizerProfiles.hasUnsavedChanges
 
@@ -281,7 +298,7 @@ private fun ProfilesPage(
             EqualizerProfiles.saveCurrent(checkNotNull(activeProfile).name)
         } else {
             saveAs = asCopy
-            profileName = currentTitle ?: customProfileName
+            profileName.setTextAndPlaceCursorAtEnd(currentTitle ?: customProfileName)
             namingProfile = true
         }
     }
@@ -473,7 +490,7 @@ private fun ProfilesPage(
                                 onClick = {
                                     actionsExpanded = false
                                     saveAs = false
-                                    profileName = activeProfile.name
+                                    profileName.setTextAndPlaceCursorAtEnd(activeProfile.name)
                                     namingProfile = true
                                 },
                             )
@@ -495,19 +512,18 @@ private fun ProfilesPage(
             title = { Text(stringResource(if (saveAs) Res.string.metroeq_save_as else Res.string.save)) },
             text = {
                 OutlinedTextField(
-                    value = profileName,
-                    onValueChange = { profileName = it },
+                    state = profileName,
                     label = { Text(stringResource(Res.string.metroeq_profile_name)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
                 TextButton(
-                    enabled = profileName.isNotBlank(),
+                    enabled = profileName.text.isNotBlank(),
                     onClick = {
-                        EqualizerProfiles.saveCurrent(profileName, saveAs = saveAs)
+                        EqualizerProfiles.saveCurrent(profileName.text.toString(), saveAs = saveAs)
                         namingProfile = false
                     },
                     shapes = ButtonDefaults.shapes(),
@@ -1107,7 +1123,7 @@ private fun AutoEqPage(
     var models by remember { mutableStateOf<List<AutoEqModel>?>(null) }
     var failed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
-    var query by remember { mutableStateOf("") }
+    val query = remember { TextFieldState() }
     var model by remember { mutableStateOf<AutoEqModel?>(null) }
     var loadingEntry by remember { mutableStateOf<AutoEqEntry?>(null) }
     val scope = rememberCoroutineScope()
@@ -1122,7 +1138,8 @@ private fun AutoEqPage(
             failed = true
         }
     }
-    val results = remember(models, query) { models?.let { searchAutoEqModels(it, query) } }
+    val queryText = query.text.toString()
+    val results = remember(models, queryText) { models?.let { searchAutoEqModels(it, queryText) } }
     val goBack = { if (model != null) model = null else onBack() }
     NavigationBackHandler(onBack = goBack)
 
@@ -1159,18 +1176,17 @@ private fun AutoEqPage(
         )
         if (shownModel == null) {
             TextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
+                state = query,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 enabled = models != null,
                 placeholder = { Text(stringResource(Res.string.search)) },
                 leadingIcon = { Icon(MetrolistIcons.Outlined.Search, contentDescription = null) },
                 trailingIcon =
-                    if (query.isEmpty()) {
+                    if (query.text.isEmpty()) {
                         null
                     } else {
                         {
-                            IconButton(onClick = { query = "" }, shapes = IconButtonDefaults.shapes()) {
+                            IconButton(onClick = { query.setTextAndPlaceCursorAtEnd("") }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Outlined.Close, contentDescription = stringResource(Res.string.close))
                             }
                         }

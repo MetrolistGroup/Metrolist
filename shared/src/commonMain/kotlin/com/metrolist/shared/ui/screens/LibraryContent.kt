@@ -74,11 +74,13 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.constants.GridRowSpacing
 import com.metrolist.shared.constants.GridScreenPadding
 import com.metrolist.shared.constants.GridTileSpacing
@@ -87,11 +89,15 @@ import com.metrolist.shared.constants.gridTileColumns
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.display_density
 import com.metrolist.shared.generated.resources.filter_downloaded
+import com.metrolist.shared.generated.resources.filter_library
+import com.metrolist.shared.generated.resources.library_albums_liked_empty
 import com.metrolist.shared.generated.resources.library_load_failed
+import com.metrolist.shared.generated.resources.liked
 import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.generated.resources.try_again
+import com.metrolist.shared.generated.resources.you
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.EpisodeItem
@@ -139,9 +145,11 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
 import com.metrolist.shared.ui.navigation.blockInput
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -235,7 +243,6 @@ fun LibraryContent(
     selectedFilter: LibraryFilter?,
     manualOrder: String,
     topPadding: Dp,
-    compactGrid: Boolean,
     useGridItemSize: Boolean = true,
     onFilterChange: (LibraryFilter?) -> Unit,
     onGridViewChange: (Boolean) -> Unit,
@@ -260,6 +267,7 @@ fun LibraryContent(
     onSearchDescendingChange: (Boolean) -> Unit = {},
     onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     presentation: LibraryPresentation = remember { LibraryPresentation() },
+    albumItems: List<AlbumItem>? = null,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -275,10 +283,15 @@ fun LibraryContent(
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
     val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val effectiveSortType = sortType.takeIf { it.isAvailableFor(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
+    val contentItems = albumItems?.takeIf { effectiveFilter == LibraryFilter.ALBUMS } ?: items
+    val showsLikedAlbums = effectiveFilter == LibraryFilter.ALBUMS && Settings.shared.albumFilter == AlbumFilter.LIKED
     val orderableItems =
-        remember(items, effectiveSortType) {
+        remember(items, contentItems, effectiveSortType) {
             if (effectiveSortType == LibrarySortType.MANUAL) {
-                items.filterNot { it is EpisodeItem || (it is SongItem && it.isPodcast) }
+                // Keep every library key available so moving an album preserves the other items' saved positions.
+                (items + contentItems)
+                    .distinctBy { HiddenLibraryItem.from(it).key }
+                    .filterNot { it is EpisodeItem || (it is SongItem && it.isPodcast) }
             } else {
                 emptyList()
             }
@@ -293,7 +306,7 @@ fun LibraryContent(
         }
     val presentationInput =
         remember(
-            items,
+            contentItems,
             effectiveFilter,
             hiddenItemKeys,
             effectiveSortType,
@@ -305,7 +318,7 @@ fun LibraryContent(
             artistAliases,
         ) {
             LibraryPresentationInput(
-                items,
+                contentItems,
                 effectiveFilter,
                 hiddenItemKeys,
                 effectiveSortType,
@@ -411,10 +424,8 @@ fun LibraryContent(
                     GridCells.Fixed(1)
                 } else if (useGridItemSize) {
                     pinchColumns.takeIf { it > 0 }?.let { GridCells.Fixed(it) } ?: currentGridCells()
-                } else if (compactGrid) {
-                    GridCells.Fixed(gridColumns)
                 } else {
-                    GridCells.Adaptive((360f / gridColumns).dp)
+                    LibraryGridCells(gridColumns)
                 },
                 horizontalGap = if (sizedGrid) GridTileSpacing else gridGap,
                 verticalGap = if (sizedGrid) GridRowSpacing else gridGap,
@@ -548,7 +559,19 @@ fun LibraryContent(
                                         }
                                     } else {
                                         Text(
-                                            if (searchQuery.isNotBlank()) text.searchNoResults else text.empty,
+                                            when {
+                                                searchQuery.isNotBlank() -> {
+                                                    text.searchNoResults
+                                                }
+
+                                                showsLikedAlbums -> {
+                                                    stringResource(Res.string.library_albums_liked_empty)
+                                                }
+
+                                                else -> {
+                                                    text.empty
+                                                }
+                                            },
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                         )
@@ -687,6 +710,23 @@ private fun LibraryHeader(
             modifier = Modifier.padding(top = 1.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
         )
+        if (selectedFilter == LibraryFilter.ALBUMS) {
+            ChipShelf(
+                options = AlbumFilter.entries,
+                selectedOption = Settings.shared.albumFilter,
+                onSelectionChange = { filter -> filter?.let { Settings.shared.albumFilter = it } },
+                label = {
+                    stringResource(
+                        when (it) {
+                            AlbumFilter.LIKED -> Res.string.liked
+                            AlbumFilter.LIBRARY -> Res.string.filter_library
+                        },
+                    )
+                },
+                selectionRequired = true,
+                contentPadding = PaddingValues(horizontal = 2.dp),
+            )
+        }
         Row(
             // LazyVerticalGrid supplies unbounded height, which can inflate expressive buttons under release optimizations.
             Modifier.fillMaxWidth().height(SplitButtonDefaults.MediumContainerHeight),
@@ -987,7 +1027,11 @@ private fun LibraryItem(
             is PlaylistItem -> {
                 listOfNotNull(
                     parseDisplayCount(item.songCount)?.let { pluralStringResource(Res.plurals.song_count, it, it) },
-                    item.author?.let { ArtistNameAliases.resolve(null, it) }?.takeIf(String::isNotBlank),
+                    if (item.isLocal) {
+                        stringResource(Res.string.you)
+                    } else {
+                        item.author?.let { ArtistNameAliases.resolve(null, it) }?.takeIf(String::isNotBlank)
+                    },
                 ).joinToString(" • ")
             }
 
@@ -1253,5 +1297,23 @@ internal fun dispatchLibraryItemClick(
     } else {
         CollectionPreviews.record(item)
         onOpenItem(item)
+    }
+}
+
+/** Fixed columns fill a compact-width grid; wider grids keep the same cell size and add columns instead. */
+private data class LibraryGridCells(
+    private val columns: Int,
+) : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(
+        availableSize: Int,
+        spacing: Int,
+    ): List<Int> {
+        val cells =
+            if (availableSize.toDp().widthBreakpoint == AdaptiveWidthBreakpoint.COMPACT) {
+                GridCells.Fixed(columns)
+            } else {
+                GridCells.Adaptive((360f / columns).dp)
+            }
+        return with(cells) { calculateCrossAxisCellSizes(availableSize, spacing) }
     }
 }

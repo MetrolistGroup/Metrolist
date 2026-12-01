@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,7 +54,6 @@ val LocalFloatingNavBar = compositionLocalOf { false }
 private val FloatingBarHeight = 64.dp
 private val FloatingItemHeight = 48.dp
 private val FloatingBarShadow = 6.dp
-private val NavSpring = spring<Float>(dampingRatio = 0.9f, stiffness = 700f)
 
 @Composable
 internal fun <T> FloatingNavigation(

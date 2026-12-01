@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -114,7 +115,9 @@ import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.SongSelectionMenuSheet
 import com.metrolist.shared.ui.menu.historySelectionMenuModel
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.selection.SelectionTopBar
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -289,7 +292,7 @@ fun HistoryContent(
 
                 else -> {
                     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                        val isWide = maxWidth >= 600.dp
+                        val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
                         val listState = rememberLazyListState()
                         val listModifier = if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth()
                         DragScrollableColumn(
@@ -545,9 +548,9 @@ fun EditHistoryDialog(
     onDismiss: () -> Unit,
     onSave: (String, String, String?) -> Unit,
 ) {
-    var title by remember { mutableStateOf(entry.title) }
-    var artists by remember { mutableStateOf(entry.artists) }
-    var album by remember { mutableStateOf(entry.album.orEmpty()) }
+    val title = remember { TextFieldState(entry.title) }
+    val artists = remember { TextFieldState(entry.artists) }
+    val album = remember { TextFieldState(entry.album.orEmpty()) }
     var showValidationErrors by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -555,22 +558,26 @@ fun EditHistoryDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(MdSpacing.xs)) {
                 OutlinedTextField(
-                    value = title,
-                    onValueChange = { title = it },
+                    state = title,
                     label = { Text(stringResource(Res.string.title)) },
-                    isError = showValidationErrors && title.isBlank(),
-                    supportingText = if (showValidationErrors && title.isBlank()) ({ Text(stringResource(Res.string.required)) }) else null,
+                    isError = showValidationErrors && title.text.isBlank(),
+                    supportingText =
+                        if (showValidationErrors &&
+                            title.text.isBlank()
+                        ) {
+                            ({ Text(stringResource(Res.string.required)) })
+                        } else {
+                            null
+                        },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = artists,
-                    onValueChange = { artists = it },
+                    state = artists,
                     label = { Text(stringResource(Res.string.artists)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = album,
-                    onValueChange = { album = it },
+                    state = album,
                     label = { Text(stringResource(Res.string.album)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -579,10 +586,17 @@ fun EditHistoryDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (title.isBlank()) {
+                    if (title.text.isBlank()) {
                         showValidationErrors = true
                     } else {
-                        onSave(title.trim(), artists.trim(), album.trim().takeIf(String::isNotBlank))
+                        onSave(
+                            title.text.toString().trim(),
+                            artists.text.toString().trim(),
+                            album.text
+                                .toString()
+                                .trim()
+                                .takeIf(String::isNotBlank),
+                        )
                     }
                 },
                 shapes = ButtonDefaults.shapes(),

@@ -524,6 +524,11 @@ enum class LyricsProvider {
 
         val afterUserLyricsFallbacks: List<LyricsProvider> = listOf(YOUTUBESUBTITLE, YOUTUBE)
 
+        val lyprioFallbacks: List<LyricsProvider> = listOf(LRCRED, LRCLIB)
+
+        fun automaticFetchOrder(providers: List<LyricsProvider>): List<LyricsProvider> =
+            ((listOf(LYPRIO) + lyprioFallbacks).filter { it in providers } + providers).distinct()
+
         fun parseTokenFromSettings(token: String): LyricsProvider? {
             val t = token.trim()
             if (t.isEmpty()) return null

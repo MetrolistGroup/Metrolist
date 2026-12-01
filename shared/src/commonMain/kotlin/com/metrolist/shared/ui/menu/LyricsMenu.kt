@@ -1,3 +1,8 @@
+/**
+ * Metrolist Project (C) 2026
+ * Licensed under GPL-3.0 | See git history for contributors
+ */
+
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.metrolist.shared.ui.menu
@@ -10,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -24,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
@@ -33,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.ai_translation_for_track
+import com.metrolist.shared.generated.resources.ai_translation_new_desc
+import com.metrolist.shared.generated.resources.ai_translation_new_title
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.copy
@@ -56,13 +65,12 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.Material3MenuGroup
 import com.metrolist.shared.ui.components.Material3MenuItemData
-import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.lyrics.LyricsEditorScreen
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.viewmodels.LyricsUiState
@@ -81,18 +89,23 @@ fun LyricsMenu(
     onShowLyricsOffset: () -> Unit,
     onLyricsChanged: () -> Unit,
     onManualAiTranslationChange: ((Boolean) -> Unit)? = null,
+    onWebSearch: ((String) -> Boolean)? = null,
+    onNewAiTranslation: (() -> Unit)? = null,
+    onCopied: (() -> Unit)? = null,
 ) {
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
 
     var editorSong by remember { mutableStateOf(song.id to song.title) }
-    var showEditDialog by remember { mutableStateOf(false) }
-    var showProviderDialog by remember { mutableStateOf(false) }
-    var showSearchDialog by remember { mutableStateOf(false) }
+    var showEditDialog by rememberSaveable { mutableStateOf(false) }
+    var showProviderDialog by rememberSaveable { mutableStateOf(false) }
+    var showSearchDialog by rememberSaveable { mutableStateOf(false) }
 
     val queryTitle = lyricsUiState.queryTitle ?: song.title
     val queryArtist = lyricsUiState.queryArtist ?: song.artists.joinToString { it.name }
-    var editText by remember(lyricsUiState.rawLyrics) { mutableStateOf(TextFieldValue(lyricsUiState.rawLyrics.orEmpty())) }
+    var editText by rememberSaveable(
+        stateSaver = TextFieldValue.Saver,
+    ) { mutableStateOf(TextFieldValue(lyricsUiState.rawLyrics.orEmpty())) }
     val snackbarHostState = remember { SnackbarHostState() }
     val copiedMessage = stringResource(Res.string.copied)
     val romanizeAsMain = Settings.shared.isLyricsRomanizationActive && Settings.shared.lyricsRomanizeAsMain
@@ -129,6 +142,15 @@ fun LyricsMenu(
                 showSearchDialog = false
                 showProviderDialog = true
             },
+            onSearchOnline =
+                onWebSearch?.let { search ->
+                    { query ->
+                        if (search(query)) {
+                            showSearchDialog = false
+                            onDismiss()
+                        }
+                    }
+                },
         )
     }
 
@@ -145,9 +167,10 @@ fun LyricsMenu(
         )
     }
 
-    ModalBottomSheet(
+    LocalPlayerPlatform.current.ModalSheet(
         onDismissRequest = onDismiss,
-        shape = ComponentShapes.BottomSheetShape,
+        sheetMaxWidth = BottomSheetDefaults.SheetMaxWidth,
+        dragHandle = { BottomSheetDefaults.DragHandle() },
     ) {
         Column(
             modifier =
@@ -197,7 +220,7 @@ fun LyricsMenu(
             Material3MenuGroup(
                 items =
                     listOfNotNull(
-                        if (Settings.shared.lyricsAiTranslationEnabled) {
+                        if (Settings.shared.lyricsAiTranslationEnabled || onNewAiTranslation != null) {
                             Material3MenuItemData(
                                 title = { Text(stringResource(Res.string.ai_translation_for_track)) },
                                 icon = {
@@ -207,12 +230,15 @@ fun LyricsMenu(
                                     )
                                 },
                                 onClick = {
-                                    manualAiTranslationChecked = !manualAiTranslationChecked
-                                    onManualAiTranslationChange?.invoke(manualAiTranslationChecked)
+                                    if (Settings.shared.lyricsAiTranslationEnabled) {
+                                        manualAiTranslationChecked = !manualAiTranslationChecked
+                                        onManualAiTranslationChange?.invoke(manualAiTranslationChecked)
+                                    }
                                 },
                                 trailingContent = {
                                     ExpressiveSwitch(
                                         checked = manualAiTranslationChecked,
+                                        enabled = Settings.shared.lyricsAiTranslationEnabled,
                                         onCheckedChange = {
                                             manualAiTranslationChecked = it
                                             onManualAiTranslationChange?.invoke(it)
@@ -222,6 +248,19 @@ fun LyricsMenu(
                             )
                         } else {
                             null
+                        },
+                        onNewAiTranslation?.takeIf { manualAiTranslationChecked }?.let { translate ->
+                            Material3MenuItemData(
+                                title = { Text(stringResource(Res.string.ai_translation_new_title)) },
+                                description = { Text(stringResource(Res.string.ai_translation_new_desc)) },
+                                icon = {
+                                    Icon(
+                                        imageVector = MetrolistIcons.Outlined.Cached,
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = translate,
+                            )
                         },
                         if (lyricsUiState.lyrics.any {
                                 !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank()
@@ -330,7 +369,11 @@ fun LyricsMenu(
                                     LyricsUtils.toPlainText(lyricsUiState.lyrics)
                                 coroutineScope.launch {
                                     clipboard.setText(textToCopy)
-                                    snackbarHostState.showSnackbar(copiedMessage)
+                                    if (onCopied != null) {
+                                        onCopied()
+                                    } else {
+                                        snackbarHostState.showSnackbar(copiedMessage)
+                                    }
                                 }
                             },
                         ),

@@ -24,7 +24,7 @@ The same identity handshake, pairing proofs and encryption apply. A default play
 
 Pairing is mutual and non-transitive. Each new pair needs approval, even within one account. Code-capable peers compare and approve the same code on both devices within a monotonic five-minute deadline. The account fingerprint is a discovery filter, not authorization.
 
-Before transferring to a new target, release existing controllers. They retain paused queues and must connect directly to that target. Release messages apply only to their matching session.
+Before transferring to a new target, release existing controllers. They retain paused queues and must connect directly to that target. Release messages apply only to their matching session. Pull-back replies must match the controller's current session in both the message and playback snapshot, so delayed replies cannot end a newer transfer to the same target.
 
 Controllers stop local audio, video and preloads. Only the audible target records history/scrobbles and publishes external presence. Received state uses `setControllerPlayback` without loading media. Null exits controller mode paused and is a no-op on the target. Disconnect and rejected pull-back cannot start local audio.
 
@@ -45,6 +45,8 @@ Legacy peers receive full state on track/scrobble-session changes and one-second
 REMOVE may carry `advanceCurrentToSuccessor`, `successorIndex` and `expectedTrackRevision`. A removal with a stale expected track revision is rejected so an intervening track change cannot apply an obsolete successor. RESTORE_QUEUE accepts `startPlaying` to restore the playback intent captured when removing entries.
 
 Radio replacement can set `preserveCurrentTrack`. A matching ready seed retains its instance and position; otherwise it starts at zero. Older targets ignore the flag and may reload using the supplied position. Queue replacement requires complete snapshots. Partial queues need negotiated continuation ownership, cancellation and acknowledgement before use.
+
+A `REPLACE_QUEUE` command carries `recommendationsLocked` to keep a selected-song-only queue from expanding on targets that read the field. Those targets apply it before any bootstrap or auto-load and report it in snapshots; a later replacement clears it. Peers that predate the field ignore it and may expand the queue depending on the command's `finite` value and their auto-load setting. Android Auto Radio replacements send repeat OFF so the target and its controllers expand the seed instead of repeating it; a replacement without a repeat override preserves the target's repeat mode. A transient Radio seed lock stays local and is never persisted.
 
 ## Transport and account identity
 

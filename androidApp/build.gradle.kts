@@ -138,7 +138,7 @@ abstract class VerifyComposeResourcesTask : DefaultTask() {
     }
 }
 
-// navigation3-ui 1.3.0-alpha04 drops z-indices of settled scenes that AnimatedContent can still build
+// navigation3-ui 1.3.0-alpha05 drops z-indices of settled scenes that AnimatedContent can still build
 // transitions for, so NavDisplay's zIndices[key] throws NoSuchElementException. A missing z-index reads as 0.
 abstract class NavDisplayZIndexFallback : AsmClassVisitorFactory<InstrumentationParameters.None> {
     override fun createClassVisitor(
@@ -250,7 +250,7 @@ sentry {
 android {
     namespace = "com.metrolist.android"
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) { minorApiLevel = 2 }
     }
     ndkVersion = libs.versions.androidNdk.get()
 
@@ -446,6 +446,7 @@ dependencies {
     implementation(project(":shared"))
 
     implementation(libs.activity)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.lifecycle.process)
     implementation(libs.androidx.work.runtime)
     implementation(libs.shizuku.api)

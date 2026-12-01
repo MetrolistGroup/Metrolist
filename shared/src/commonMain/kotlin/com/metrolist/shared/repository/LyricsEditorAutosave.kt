@@ -2,6 +2,7 @@ package com.metrolist.shared.repository
 
 import com.metrolist.shared.api.lyrics.LyricsEditorSnapshot
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -41,7 +42,11 @@ class LyricsEditorAutosave(
                 val snapshot = pending ?: return@withLock true
                 if (reverted) return@withLock true
                 try {
-                    repository.saveCustomLyrics(songId, snapshot.recoveryJson, snapshot.text.takeIf { !snapshot.isValid })
+                    val (lyrics, draft) =
+                        withContext(Dispatchers.Default) {
+                            snapshot.recoveryJson to snapshot.text.takeIf { !snapshot.isValid }
+                        }
+                    repository.saveCustomLyrics(songId, lyrics, draft)
                     if (pending === snapshot) pending = null
                     _failed.value = false
                     onChanged()

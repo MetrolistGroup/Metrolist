@@ -12,19 +12,14 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInParent
-import com.metrolist.shared.ui.components.lyrics.words.FixedMotionDurationScale
+import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +27,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -44,9 +38,7 @@ import kotlin.time.TimeSource
 
 internal val LyPlusScrollEasing = CubicBezierEasing(0.41f, 0f, 0.12f, 0.99f)
 
-internal const val LYRICS_SCROLL_LOCK_MS = 400L
 internal const val LYRICS_FORCED_SCROLL_MS = 500
-internal const val LYRICS_FAR_JUMP_VIEWPORTS = 2f
 
 private const val MAX_STAGGER_STEPS = 12
 private const val SUPPRESS_TAIL_MS = 250L
@@ -213,7 +205,7 @@ internal class LyricsItemFlip {
         layer.job =
             scope.launch {
                 try {
-                    withContext(FixedMotionDurationScale) {
+                    withLyricsMotion {
                         layer.progress.animateTo(
                             1f,
                             tween(duration, wait.roundToInt(), easing),
@@ -504,17 +496,4 @@ internal class LyricsScrollShifter {
             }
         }
     }
-}
-
-@Composable
-internal fun Modifier.lyricsInnerFlip(
-    shifter: LyricsScrollShifter?,
-    index: Int,
-    enabled: Boolean,
-): Modifier {
-    if (shifter == null) return this
-    val flip = remember(shifter, index) { LyricsItemFlip() }
-    return this
-        .onPlaced { shifter.onPlaced(flip, index, it.positionInParent().y, enabled) }
-        .graphicsLayer { translationY = if (enabled) shifter.translationFor(flip) else 0f }
 }

@@ -432,7 +432,7 @@ fun MiniPlayer(
                     },
                 playbackActionIcon =
                     if (isListenTogetherGuest) {
-                        if (isMuted) MetrolistIcons.AutoMirrored.Filled.VolumeUp else MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                        if (isMuted) MetrolistIcons.AutoMirrored.Filled.VolumeOff else MetrolistIcons.AutoMirrored.Filled.VolumeUp
                     } else {
                         null
                     },
@@ -605,8 +605,8 @@ private fun onHorizontalDragEnd(
 internal fun MiniPlayerCard(
     useDesktopLayout: Boolean,
     currentSong: SongItem,
-    isLive: Boolean = false,
     modifier: Modifier = Modifier,
+    isLive: Boolean = false,
     marqueeModifier: Modifier,
     nextArtworkUrl: String? = null,
     artworkCrossfadeProgress: () -> Float = { 0f },
@@ -908,8 +908,8 @@ internal fun MiniPlayerCard(
 private fun MiniPlayerContent(
     useDesktopLayout: Boolean,
     active: Boolean,
-    isLive: Boolean = false,
     modifier: Modifier = Modifier,
+    isLive: Boolean = false,
     metadataModifier: Modifier,
     currentSong: SongItem,
     marqueeModifier: Modifier,
@@ -1247,8 +1247,8 @@ private fun VintageMiniPlayerContent(
                 Icon(
                     imageVector =
                         when {
-                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
                             isPlaying -> MetrolistIcons.Rounded.Pause
                             else -> MetrolistIcons.Rounded.PlayArrow
                         },
@@ -1396,9 +1396,9 @@ private fun PlayButtonWithProgress(
                     imageVector =
                         if (isListenTogetherGuest) {
                             if (isMuted) {
-                                MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            } else {
                                 MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                            } else {
+                                MetrolistIcons.AutoMirrored.Filled.VolumeUp
                             }
                         } else {
                             MetrolistIcons.Outlined.PlayArrow

@@ -111,6 +111,10 @@ import com.metrolist.shared.ui.components.YTGridItem
 import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.carouselArtworkShape
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
+import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -210,9 +214,8 @@ fun HomeContent(
     onShowSurpriseMenu: (() -> Unit)? = null,
     onShowSurpriseSecondaryMenu: (() -> Unit)? = null,
     onLoadMore: (() -> Unit)? = null,
-    isLandscape: Boolean = false,
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
-    header: (LazyListScope.() -> Unit)? = null,
+    header: (LazyListScope.(horizontalShelves: Boolean) -> Unit)? = null,
     shelfCache: HomeShelfCache? = null,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
@@ -223,7 +226,8 @@ fun HomeContent(
     val localShelfCache = remember { HomeShelfCache() }
     val paginationScrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        val isWide = maxWidth > 840.dp
+        val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
+        val horizontalShelves = prefersHorizontalShelves(maxWidth, maxHeight)
         val effectiveShelves =
             shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
 
@@ -233,7 +237,7 @@ fun HomeContent(
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
         ) {
-            header?.invoke(this)
+            header?.invoke(this, horizontalShelves)
 
             renderHomeShelves(
                 shelves = effectiveShelves,
@@ -256,7 +260,7 @@ fun HomeContent(
                 isItemEnabled = isItemEnabled,
                 onShowSurpriseMenu = onShowSurpriseMenu,
                 onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
-                isLandscape = isLandscape,
+                isLandscape = horizontalShelves,
                 speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
                 isWide = isWide,
             )
@@ -426,7 +430,7 @@ fun LazyListScope.renderHomeShelves(
                 ) {
                     Column(
                         Modifier
-                            .widthIn(max = 1400.dp)
+                            .widthIn(max = ContentMaxWidth)
                             .fillMaxWidth()
                             .padding(horizontal = if (isWide) 24.dp else 16.dp)
                             .padding(top = 16.dp, bottom = 8.dp),
@@ -452,7 +456,7 @@ fun LazyListScope.renderHomeShelves(
                     ),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                         HomeShelfHeader(
                             shelf,
                             shuffleLabel,
@@ -482,7 +486,7 @@ fun LazyListScope.renderHomeShelves(
                         ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(Modifier.widthIn(max = 1400.dp).fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp)) {
+                    Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = if (isWide) 24.dp else 16.dp)) {
                         HomeListItem(
                             item,
                             onItemClick,
@@ -512,7 +516,7 @@ fun LazyListScope.renderHomeShelves(
                         .padding(bottom = if (isWide) 24.dp else 16.dp),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                Box(modifier = if (isWide) Modifier.widthIn(max = 1400.dp).fillMaxWidth() else Modifier.fillMaxWidth()) {
+                Box(modifier = if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth()) {
                     HomeShelfTransition(shelf) { current ->
                         DefaultHomeShelf(
                             shelf = current,

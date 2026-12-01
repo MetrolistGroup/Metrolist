@@ -200,8 +200,6 @@ class SongDownloadManager(
             added
         }
 
-    internal fun trackedPlaylistIds(): Set<String> = synchronized(queueLock) { readTrackedPlaylistIds() }
-
     fun isTrackingPlaylist(playlistId: String): Boolean = DownloadedPlaylists.contains(playlistId)
 
     private fun readTrackedPlaylistIds(): Set<String> = DownloadedPlaylists.ids()
@@ -650,8 +648,6 @@ internal suspend fun <T : Any> downloadWithResourceRefresh(
     }
     throw checkNotNull(lastFailure)
 }
-
-internal fun trackablePlaylistId(playlistId: String): String? = trackedDownloadPlaylistId(playlistId)
 
 private const val DOWNLOAD_RESOURCE_ATTEMPTS = 2
 

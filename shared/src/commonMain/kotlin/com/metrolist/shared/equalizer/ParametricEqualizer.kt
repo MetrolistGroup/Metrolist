@@ -124,11 +124,17 @@ class ParametricEqualizer(
         return db
     }
 
+    /** PCM16 cannot overshoot full scale, but an existing limiter hold or release must finish. */
+    fun canBypassPcm16(outputGainDb: Double = 0.0): Boolean =
+        activeFilters.isEmpty() && preampGain == 1.0 && outputGainDb == 0.0 &&
+            peakEnvelope <= LIMITER_CEILING && sustainedOverloadRatio == 0.0
+
     fun processPcm16(
         samples: ShortArray,
         count: Int = samples.size,
         outputGainDb: Double = 0.0,
     ) {
+        if (canBypassPcm16(outputGainDb)) return
         val outputGain = 10.0.pow(outputGainDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB) / 20.0)
         val identityConfig = activeFilters.isEmpty() && preampGain == 1.0 && outputGain == 1.0
         if (processingBuffer.size < count) processingBuffer = DoubleArray(count)
@@ -215,6 +221,7 @@ class ParametricEqualizer(
             val overloadTarget =
                 if (rawPeak > 1.0 || (!identityConfig && rawPeak > LIMITER_CEILING)) 1.0 else 0.0
             sustainedOverloadRatio += (overloadTarget - sustainedOverloadRatio) * sustainedOverloadAlpha
+            if (overloadTarget == 0.0 && sustainedOverloadRatio < LIMITER_STATE_EPSILON) sustainedOverloadRatio = 0.0
             val sustained = sustainedOverloadRatio >= SUSTAINED_OVERLOAD_RATIO
             val peak = if (sustained) rawPeak else saturatedPeak
             // Unity EQ absorbs isolated overshoot continuously. Only sustained overload or a release
@@ -264,6 +271,8 @@ class ParametricEqualizer(
             peakHoldFrames--
         } else {
             peakEnvelope = peak + (peakEnvelope - peak) * releaseDecay
+            // End the asymptotic release below PCM16 precision so unity processing can sleep.
+            if (abs(peakEnvelope - peak) < LIMITER_STATE_EPSILON) peakEnvelope = peak
         }
         // Hold the detected peak across waveform cycles instead of reshaping each sample.
         return if (peakEnvelope > LIMITER_CEILING) LIMITER_CEILING / peakEnvelope else 1.0
@@ -325,5 +334,6 @@ class ParametricEqualizer(
         const val SUSTAINED_OVERLOAD_RATIO = 0.1
         const val PEAK_HOLD_SECONDS = 0.03
         const val LIMITER_RELEASE_SECONDS = 0.10
+        const val LIMITER_STATE_EPSILON = 1e-9
     }
 }

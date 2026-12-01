@@ -198,11 +198,8 @@ interface SongDao {
     @Query("DELETE FROM album_artist_map WHERE albumId = :albumId")
     suspend fun clearAlbumArtists(albumId: String)
 
-    @Transaction
-    @Query(
-        "SELECT song.* FROM song_artist_map JOIN song ON song_artist_map.songId = song.id WHERE artistId = :artistId AND inLibrary IS NOT NULL ORDER BY inLibrary",
-    )
-    fun artistSongsByCreateDateAsc(artistId: String): Flow<List<Song>>
+    @Query("DELETE FROM song_artist_map WHERE songId IN (:songIds)")
+    suspend fun clearSongArtists(songIds: List<String>)
 
     @Transaction
     @Query(
@@ -418,7 +415,24 @@ interface SongDao {
 
     @Transaction
     @Query(
-        "SELECT * FROM album WHERE EXISTS(SELECT * FROM song WHERE song.albumId = album.id AND song.inLibrary IS NOT NULL) ORDER BY rowId",
+        """
+        SELECT album.*,
+               (SELECT MIN(song.inLibrary)
+                FROM song
+                WHERE song.id IN (
+                    SELECT direct.id FROM song AS direct WHERE direct.albumId = album.id
+                    UNION
+                    SELECT songId FROM song_album_map WHERE albumId = album.id
+                )) AS firstSongAddedAt,
+               (SELECT SUM(song.totalPlayTime)
+                FROM song
+                WHERE song.albumId = album.id) AS timeListened
+        FROM album
+        WHERE album.inLibrary IS NOT NULL OR EXISTS (
+            SELECT 1 FROM song WHERE song.albumId = album.id AND song.inLibrary IS NOT NULL
+        )
+        ORDER BY rowId
+        """,
     )
     fun albumsByCreateDateAsc(): Flow<List<Album>>
 

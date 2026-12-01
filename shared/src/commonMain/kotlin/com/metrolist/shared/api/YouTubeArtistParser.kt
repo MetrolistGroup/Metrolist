@@ -7,6 +7,7 @@ import com.metrolist.shared.api.YouTubeResponseParser.descriptionRunsToTextWithU
 import com.metrolist.shared.api.YouTubeResponseParser.pageTitle
 import com.metrolist.shared.api.YouTubeResponseParser.parseBrowseResponse
 import com.metrolist.shared.api.YouTubeResponseParser.runText
+import com.metrolist.shared.api.YouTubeResponseParser.tabSectionList
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
@@ -39,16 +40,7 @@ internal object YouTubeArtistParser {
         val responsiveHeader =
             response.contents
                 ?.twoColumnBrowseResultsRenderer
-                ?.get("tabs")
-                ?.jsonArray
-                ?.getOrNull(0)
-                ?.jsonObject
-                ?.get("tabRenderer")
-                ?.jsonObject
-                ?.get("content")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
+                ?.tabSectionList()
                 ?.get("contents")
                 ?.jsonArray
                 ?.firstNotNullOfOrNull { section ->
@@ -226,16 +218,7 @@ internal object YouTubeArtistParser {
         val viewCount =
             response.contents
                 ?.singleColumnBrowseResultsRenderer
-                ?.get("tabs")
-                ?.jsonArray
-                ?.getOrNull(0)
-                ?.jsonObject
-                ?.get("tabRenderer")
-                ?.jsonObject
-                ?.get("content")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
+                ?.tabSectionList()
                 ?.get("contents")
                 ?.jsonArray
                 ?.firstNotNullOfOrNull { element ->

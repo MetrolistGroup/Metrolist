@@ -30,10 +30,6 @@ data class LyricsEntry(
     val translationMode: String = "Literal",
 ) : Comparable<LyricsEntry> {
     override fun compareTo(other: LyricsEntry): Int = (time - other.time).toInt()
-
-    companion object {
-        val HEAD_LYRICS_ENTRY = LyricsEntry(0L, "")
-    }
 }
 
 enum class AgentType {

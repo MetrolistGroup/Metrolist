@@ -15,6 +15,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -97,6 +98,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -151,6 +153,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.artwork.CanvasContentSource
+import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.constants.QueuePeekHeight
 import com.metrolist.shared.generated.resources.Res
@@ -644,6 +647,8 @@ fun PlayerScreen(
             )
 
     val playerType = Settings.shared.playerType
+    // Opt-in layout that moves the top bar actions into the bottom controls.
+    val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
     val prefersTallCover = usesFullscreenThumbnail && !isLandscape
     val playbackNetwork by PlaybackNetworkStateStore.state.collectAsState()
@@ -901,7 +906,14 @@ fun PlayerScreen(
                     if (displayCutoutTopPadding > 0.dp) displayCutoutTopPadding + 4.dp else 0.dp,
                     if (isImmersive) 16.dp else 0.dp,
                 )
-            val queuePeekHeight = if (useLandscapeLayout) 0.dp else QueuePeekHeight + 16.dp + navigationBarBottomPadding
+            // Without the TV drag handle, the bottom controls with the moved actions fit the plain peek height.
+            val usesCompactQueuePeek = playerActionsAtBottom && !isTv
+            val queuePeekHeight =
+                when {
+                    useLandscapeLayout -> 0.dp
+                    usesCompactQueuePeek -> QueuePeekHeight + navigationBarBottomPadding
+                    else -> QueuePeekHeight + 16.dp + navigationBarBottomPadding
+                }
             val queueSheetState =
                 rememberBottomSheetState(
                     dismissedBound = 0.dp,
@@ -999,11 +1011,13 @@ fun PlayerScreen(
             val queueSlideDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
             val queueCoversPlayer = !useLandscapeLayout && queueSheetState.isSettledExpanded
             val contentActive = playerContentState.isActive && !queueCoversPlayer
+            val isPlayerLoading =
+                isPlaybackLoading || (!useLandscapeLayout && playerActionsAtBottom && isVideoModeResolving)
             val hasVisibleVideoTransitionIndicator =
                 isVideoModeResolving &&
                     showVideoButton &&
                     !isFullscreen &&
-                    (useLandscapeLayout || !uiState.isLyricsVisible) &&
+                    (useLandscapeLayout || (!uiState.isLyricsVisible && !playerActionsAtBottom)) &&
                     !canvasMinimalUi
             val artworkCrossfade = if (contentActive) platform.artworkCrossfade(currentSong?.id) else PlayerArtworkCrossfade()
             val crossfadeNextArtworkUrl = artworkCrossfade.nextArtworkUrl
@@ -1434,7 +1448,7 @@ fun PlayerScreen(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                         ) {
                                             AnimatedVisibility(
-                                                visible = !canvasMinimalUi,
+                                                visible = !canvasMinimalUi && !playerActionsAtBottom,
                                                 enter = canvasControlsEnter,
                                                 exit = canvasControlsExit,
                                             ) {
@@ -1760,13 +1774,107 @@ fun PlayerScreen(
                                                         Arrangement.Center
                                                     },
                                             ) {
+                                                // Only the artwork card has an above; canvas and fullscreen artwork fill this area.
+                                                val activeLyricsAboveArtwork =
+                                                    Settings.shared.activeLyricsAboveArtwork &&
+                                                        !usesCanvasThumbnail &&
+                                                        !usesFullscreenThumbnail
+                                                val showActiveLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi
+                                                val hasTimedLyrics =
+                                                    remember(uiState.lyrics) { LyricsUtils.hasPlaybackTiming(uiState.lyrics) }
+                                                // Beside the artwork card, synced lyrics take all the height the artwork leaves.
+                                                val activeLyricsFillHeight =
+                                                    showActiveLyrics &&
+                                                        hasTimedLyrics &&
+                                                        !usesCanvasThumbnail &&
+                                                        !usesFullscreenThumbnail &&
+                                                        !artworkBesideTitle &&
+                                                        !showVideoSurface
+                                                val minActiveLyricsHeight = activeLyricsMinHeight()
+                                                var activeLyricsHeight by remember { mutableIntStateOf(0) }
+                                                var activeLyricsVisible by remember { mutableStateOf(false) }
+                                                var activeLyricsBlockHeight by remember { mutableIntStateOf(0) }
+                                                // While no lyric line shows, the artwork slides to the middle of the lyrics block's space.
+                                                // It leaves only after the lines have faded out, and returns before they fade back in.
+                                                val activeLyricsSpace by animateFloatAsState(
+                                                    targetValue = if (activeLyricsFillHeight && activeLyricsVisible) 1f else 0f,
+                                                    animationSpec =
+                                                        tween(
+                                                            durationMillis = 450,
+                                                            delayMillis = if (activeLyricsVisible) 0 else 200,
+                                                            easing = FastOutSlowInEasing,
+                                                        ),
+                                                    label = "activeLyricsSpace",
+                                                )
+                                                val activeLyricsLine = @Composable { lineModifier: Modifier ->
+                                                    ActiveLyricsLine(
+                                                        viewModel = viewModel,
+                                                        lyrics = uiState.lyrics,
+                                                        songId = currentSong?.id,
+                                                        timingOffsetMs = uiState.lyricsOffsetMs,
+                                                        isPlaying = isPlaying,
+                                                        showLyrics = showActiveLyrics,
+                                                        textColor =
+                                                            if (usesFullscreenThumbnail || canvasMinimalUi) {
+                                                                Color.White
+                                                            } else {
+                                                                textBackgroundColor
+                                                            },
+                                                        isCasting = castState.isConnected,
+                                                        isBuffering = castState.isBuffering,
+                                                        hasBackground = usesFullscreenThumbnail || canvasMinimalUi,
+                                                        aboveArtwork = activeLyricsAboveArtwork,
+                                                        fillHeight = activeLyricsFillHeight,
+                                                        onVisibleChange = { activeLyricsVisible = it },
+                                                        onActiveHeightChanged = { activeLyricsHeight = it },
+                                                        modifier = lineModifier,
+                                                    )
+                                                }
+                                                val placeActiveLyrics = @Composable {
+                                                    if (activeLyricsFillHeight) {
+                                                        Box(
+                                                            modifier =
+                                                                Modifier
+                                                                    .fillMaxWidth()
+                                                                    .weight(1f)
+                                                                    .onSizeChanged { activeLyricsBlockHeight = it.height },
+                                                        ) {
+                                                            activeLyricsLine(Modifier.fillMaxSize())
+                                                        }
+                                                    } else {
+                                                        activeLyricsLine(Modifier.fillMaxWidth())
+                                                    }
+                                                }
+
+                                                if (activeLyricsAboveArtwork) placeActiveLyrics()
+
                                                 Box(
                                                     contentAlignment = Alignment.Center,
                                                     modifier =
                                                         Modifier
                                                             .fillMaxWidth()
-                                                            .weight(1f, fill = usesCanvasThumbnail || usesFullscreenThumbnail)
-                                                            .artworkSwipe(
+                                                            .then(
+                                                                if (activeLyricsFillHeight) {
+                                                                    val measuredHeight =
+                                                                        with(LocalDensity.current) {
+                                                                            activeLyricsHeight.toDp()
+                                                                        }
+                                                                    Modifier.leaveVerticalSpace(
+                                                                        maxOf(minActiveLyricsHeight, measuredHeight + 16.dp),
+                                                                    )
+                                                                } else {
+                                                                    Modifier.weight(
+                                                                        1f,
+                                                                        fill = usesCanvasThumbnail || usesFullscreenThumbnail,
+                                                                    )
+                                                                },
+                                                            ).graphicsLayer {
+                                                                if (activeLyricsFillHeight) {
+                                                                    val direction = if (activeLyricsAboveArtwork) -1f else 1f
+                                                                    val centeringOffset = activeLyricsBlockHeight / 2f
+                                                                    translationY = direction * (1f - activeLyricsSpace) * centeringOffset
+                                                                }
+                                                            }.artworkSwipe(
                                                                 enabled = artworkSwipeEnabled,
                                                                 sensitivity = Settings.shared.swipeSensitivity,
                                                                 onPrevious = viewModel::previous,
@@ -1853,24 +1961,7 @@ fun PlayerScreen(
                                                     )
                                                 }
 
-                                                ActiveLyricsLine(
-                                                    viewModel = viewModel,
-                                                    lyrics = uiState.lyrics,
-                                                    songId = currentSong?.id,
-                                                    timingOffsetMs = uiState.lyricsOffsetMs,
-                                                    isPlaying = isPlaying,
-                                                    showLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi,
-                                                    textColor =
-                                                        if (usesFullscreenThumbnail || canvasMinimalUi) {
-                                                            Color.White
-                                                        } else {
-                                                            textBackgroundColor
-                                                        },
-                                                    isCasting = castState.isConnected,
-                                                    isBuffering = castState.isBuffering,
-                                                    hasBackground = usesFullscreenThumbnail || canvasMinimalUi,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                )
+                                                if (!activeLyricsAboveArtwork) placeActiveLyrics()
                                             }
                                         }
                                     }
@@ -2179,7 +2270,7 @@ fun PlayerScreen(
                                                                 unlike = stringResource(Res.string.unlike),
                                                             ),
                                                         isPlaying = isPlaying,
-                                                        isLoading = isPlaybackLoading && contentActive,
+                                                        isLoading = isPlayerLoading && contentActive,
                                                         showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
                                                         repeatMode = repeatMode,
                                                         isLiked = isLiked,
@@ -2224,7 +2315,7 @@ fun PlayerScreen(
                                                         buttonSize = primaryControlSize,
                                                         iconSize = 54.dp,
                                                         isPlaying = isPlaying,
-                                                        isLoading = isPlaybackLoading && contentActive,
+                                                        isLoading = isPlayerLoading && contentActive,
                                                         showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
                                                         onSkipPrevious = {
                                                             Logger.d("Haptics", "Trigger PlayerScreen previous click")
@@ -2251,7 +2342,7 @@ fun PlayerScreen(
                                                 PlayerType.MODERN -> {
                                                     PlayerPrimaryControls(
                                                         isPlaying = isPlaying,
-                                                        isLoading = isPlaybackLoading && contentActive,
+                                                        isLoading = isPlayerLoading && contentActive,
                                                         showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
                                                         playText = stringResource(Res.string.play),
                                                         pauseText = stringResource(Res.string.pause),
@@ -2291,7 +2382,12 @@ fun PlayerScreen(
                                     enter = canvasControlsEnter,
                                     exit = canvasControlsExit,
                                 ) {
-                                    Spacer(modifier = Modifier.height(QueuePeekHeight + 32.dp))
+                                    Spacer(
+                                        modifier =
+                                            Modifier.height(
+                                                if (usesCompactQueuePeek) QueuePeekHeight else QueuePeekHeight + 32.dp,
+                                            ),
+                                    )
                                 }
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, minimalUi) ->
@@ -2392,6 +2488,39 @@ fun PlayerScreen(
                                             onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
                                             isVideoAvailable = uiState.isVideoAvailable,
                                             isListenTogetherGuest = isListenTogetherGuest,
+                                            onCastClick =
+                                                if (playerActionsAtBottom &&
+                                                    !isTv &&
+                                                    !isListenTogetherGuest &&
+                                                    platform.supportsCasting &&
+                                                    Settings.shared.isPlayerCastButtonVisible
+                                                ) {
+                                                    {
+                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                        openCastDialog()
+                                                    }
+                                                } else {
+                                                    null
+                                                },
+                                            isCasting = castState.isConnected,
+                                            onVideoClick =
+                                                if (playerActionsAtBottom && showVideoButton) {
+                                                    {
+                                                        // A repeated request while the switch resolves would cancel and restart it.
+                                                        if (!isVideoModeResolving) {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            playerConnection?.setVideoMode(!isVideoModeActive)
+                                                        }
+                                                    }
+                                                } else {
+                                                    null
+                                                },
+                                            isVideoActive = isVideoModeActive,
+                                            isVideoEnabled = !isVideoModeResolving,
+                                            onCollapse = onClose.takeIf { playerActionsAtBottom },
+                                            // The player menu also opens the sleep timer.
+                                            showSleepTimerButton = !playerActionsAtBottom,
+                                            compactHandleSpace = usesCompactQueuePeek,
                                         )
                                     }
                                 },
@@ -2458,7 +2587,7 @@ fun PlayerScreen(
                     if (
                         contentActive &&
                         shouldShowPlayerLoadingScreen(
-                            isPlaybackLoading && !isReconnecting,
+                            isPlayerLoading && !isReconnecting,
                             hasVisibleVideoTransitionIndicator || hasVisibleControlsLoadingIndicator,
                         )
                     ) {

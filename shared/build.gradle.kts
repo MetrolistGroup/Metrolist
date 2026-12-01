@@ -280,7 +280,7 @@ kotlin {
     android {
         namespace = "com.metrolist.shared"
         compileSdk {
-            version = release(37) { minorApiLevel = 1 }
+            version = release(37) { minorApiLevel = 2 }
         }
         minSdk = 24
         androidResources.enable = true
@@ -325,7 +325,7 @@ kotlin {
         }
         getByName("commonMain") {
             dependencies {
-                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.1.0")
+                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.1.1")
                 api("com.github.MetrolistGroup.innertubex:innertubex:$innerTubeXVersion")
                 api(libs.runtime)
                 api(libs.foundation)
@@ -389,7 +389,7 @@ kotlin {
         getByName("androidHostTest") {
             dependsOn(jvmSharedTest)
             dependencies {
-                implementation("org.robolectric:robolectric:4.18")
+                implementation(libs.robolectric)
             }
         }
         getByName("androidDeviceTest") {
@@ -402,6 +402,7 @@ kotlin {
                 dependsOn(getByName("commonMain"))
                 dependencies {
                     implementation(project(":listenTogetherProto"))
+                    compileOnly(libs.sentry)
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
                     implementation(libs.okhttp)
@@ -410,6 +411,7 @@ kotlin {
         getByName("androidMain") {
             dependsOn(jvmSharedMain)
             dependencies {
+                api(project.dependencies.platform(libs.androidx.compose.bom))
                 implementation(libs.multiplatform.settings.coroutines)
                 implementation(libs.androidx.core.ktx)
                 implementation(libs.browser)
@@ -425,8 +427,14 @@ kotlin {
                 implementation(libs.media3.datasource)
             }
         }
+        // Desktop and iOS both render through Skia.
+        val skikoMain =
+            create("skikoMain") {
+                dependsOn(getByName("commonMain"))
+            }
         getByName("desktopMain") {
             dependsOn(jvmSharedMain)
+            dependsOn(skikoMain)
             dependencies {
                 implementation(libs.compose.desktop)
                 implementation(files(desktopIcu4j))
@@ -451,6 +459,7 @@ kotlin {
             }
         }
         getByName("iosMain") {
+            dependsOn(skikoMain)
             dependencies {
                 implementation("io.coil-kt.coil3:coil-network-ktor3:${libs.versions.coil.get()}") {
                     exclude(group = "org.jetbrains.skiko", module = "skiko")

@@ -34,46 +34,6 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 @Composable
-fun rememberSmoothLyricsPosition(
-    currentPosition: Long,
-    isPlaying: Boolean,
-    songId: String? = null,
-    playbackSpeed: Float = Settings.shared.playbackSpeed,
-    maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
-    isBuffering: Boolean = false,
-): Long =
-    rememberSmoothLyricsPositionState(
-        currentPosition,
-        isPlaying,
-        songId,
-        playbackSpeed = playbackSpeed,
-        maxPosition = maxPosition,
-        isCasting = isCasting,
-        isBuffering = isBuffering,
-    ).longValue
-
-@Composable
-fun rememberSmoothLyricsPosition(
-    positionFlow: StateFlow<Long>,
-    isPlaying: Boolean,
-    songId: String? = null,
-    playbackSpeed: Float = Settings.shared.playbackSpeed,
-    maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
-    isBuffering: Boolean = false,
-): Long =
-    rememberSmoothLyricsPositionState(
-        positionFlow = positionFlow,
-        isPlaying = isPlaying,
-        songId = songId,
-        playbackSpeed = playbackSpeed,
-        maxPosition = maxPosition,
-        isCasting = isCasting,
-        isBuffering = isBuffering,
-    ).longValue
-
-@Composable
 fun rememberSmoothLyricsPositionState(
     positionFlow: StateFlow<Long>,
     isPlaying: Boolean,

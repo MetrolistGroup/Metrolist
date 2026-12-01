@@ -36,13 +36,16 @@
             android:tint="@color/widget_on_surface" />
     </FrameLayout>
 
+    <!-- Weights split height between rows and width between the transport buttons. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
         android:layout_weight="1"
+        android:baselineAligned="false"
         android:layoutDirection="ltr"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        tools:ignore="NestedWeights">
 
         <FrameLayout
             android:id="@+id/widget_prev_container"

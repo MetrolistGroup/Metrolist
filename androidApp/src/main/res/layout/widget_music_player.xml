@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- RemoteViews needs a concrete root for responsive padding and the open-app action. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:theme="@style/Theme.Widget.Metrolist"
-    tools:ignore="UseAppTint"
+    tools:ignore="UseAppTint,MergeRootFrame"
     tools:targetApi="s">
 
+    <!-- The root receives responsive padding; this layer keeps the clipped background inset. -->
     <FrameLayout
         android:id="@+id/widget_player_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/widget_background"
-        android:clipToOutline="true">
+        android:clipToOutline="true"
+        tools:ignore="UselessParent">
 
         <ImageView
             android:id="@+id/widget_surface_background"
@@ -45,13 +48,15 @@
                     android:scaleType="fitCenter"
                     android:src="@mipmap/ic_launcher" />
 
+                <!-- This weight fills the row width; the parent weight fills the remaining height. -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_marginEnd="10dp"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    tools:ignore="NestedWeights">
 
                     <TextView
                         android:id="@+id/widget_song_title"
@@ -110,6 +115,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
                 android:layout_marginTop="10dp"
+                android:baselineAligned="false"
                 android:gravity="center_vertical"
                 android:layoutDirection="ltr"
                 android:orientation="horizontal">
@@ -161,6 +167,7 @@
                         android:src="@drawable/widget_play_pill_bg"
                         android:tint="@color/widget_primary" />
 
+                    <!-- RemoteViews updates the play icon and label independently by their view IDs. -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -168,12 +175,15 @@
                         android:importantForAccessibility="noHideDescendants"
                         android:orientation="horizontal"
                         android:paddingStart="8dp"
-                        android:paddingEnd="8dp">
+                        android:paddingEnd="8dp"
+                        tools:ignore="UseCompoundDrawables">
 
                         <ImageView
                             android:id="@+id/widget_play_pause"
                             android:layout_width="22dp"
                             android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/ic_widget_play"
                             android:tint="@color/widget_on_primary" />
 

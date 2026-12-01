@@ -24,7 +24,9 @@ import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.storage.DownloadedPlaylists
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -52,6 +54,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -255,7 +258,7 @@ object DownloadManager {
     fun getDownloadDir(): File =
         Settings.shared.customDownloadPath
             .takeIf(String::isNotBlank)
-            ?.let(::File) ?: getDefaultDownloadDir()
+            ?.let { File(PortableMode.rebase(it)) } ?: getDefaultDownloadDir()
 
     private val directories by lazy {
         DownloadDirectories(getDefaultDownloadDir(), File(downloadMetadataFile.parentFile, "download-directories.json"))
@@ -288,6 +291,11 @@ object DownloadManager {
                 .filter { entry ->
                     isValidSongId(entry.songId) && availableDownloadAudio(entry) != null
                 }.associate { it.songId to DownloadState.DOWNLOADED }
+        scope.launch {
+            SongLikeState.newLikes.collect { song ->
+                if (Settings.shared.autoDownloadOnLike) download(song)
+            }
+        }
         scope.launch {
             database?.let {
                 restoreDownloadedSongs(it, loaded.filter { entry -> isDownloaded(entry.songId) })
@@ -485,8 +493,14 @@ object DownloadManager {
             if (totalBytes <= 0L || totalBytes > MAX_AUDIO_BYTES) return@coroutineScope null
             if (downloadBaseDir.usableSpace <= totalBytes + 1024 * 1024L) return@coroutineScope null
 
-            val destination = fileInDownloadDir(baseName + mimeToExtension(headHeaders["Content-Type"], false))
-            val temp = fileInDownloadDir(destination.name + ".${System.nanoTime()}.tmp")
+            val temp =
+                Files
+                    .createTempFile(
+                        downloadBaseDir.toPath(),
+                        "$baseName.",
+                        mimeToExtension(headHeaders["Content-Type"], false),
+                    ).toFile()
+            var completed = false
 
             try {
                 RandomAccessFile(temp, "rw").use { it.setLength(totalBytes) }
@@ -537,10 +551,11 @@ object DownloadManager {
                 jobs.awaitAll()
                 onProgress?.invoke(totalBytes, totalBytes)
 
-                if (!promoteTempFile(temp, destination, MIN_AUDIO_BYTES)) return@coroutineScope null
-                destination.absolutePath
+                if (!temp.isFile || temp.length() < MIN_AUDIO_BYTES) return@coroutineScope null
+                completed = true
+                temp.absolutePath
             } finally {
-                temp.delete()
+                if (!completed) temp.delete()
             }
         }
 
@@ -584,15 +599,9 @@ object DownloadManager {
                         val limit = if (isImage) MAX_THUMBNAIL_BYTES else MAX_AUDIO_BYTES
                         val totalBytes = range?.total ?: response.headers["Content-Length"]?.toLongOrNull()?.takeIf { it > 0 }
                         totalBytes?.let { if (it > limit) return@execute null }
-                        val destination =
-                            fileInDownloadDir(
-                                baseName + mimeToExtension(response.headers["Content-Type"], isImage),
-                                isImage = isImage,
-                            )
-                        val pendingFile =
-                            fileInDownloadDir(destination.name + ".${System.nanoTime()}.tmp", isImage = isImage)
-                        temp = pendingFile
                         val targetBaseDir = if (isImage) getDefaultDownloadDir() else downloadBaseDir
+                        val pendingFile = Files.createTempFile(targetBaseDir.toPath(), "$baseName.", ".tmp").toFile()
+                        temp = pendingFile
                         if (targetBaseDir.usableSpace <= (totalBytes ?: MIN_AUDIO_BYTES) + 1024 * 1024) {
                             return@execute null
                         }
@@ -616,8 +625,15 @@ object DownloadManager {
                         }
                         val minimum = if (isImage) MIN_THUMBNAIL_BYTES else MIN_AUDIO_BYTES
                         if (written < minimum || (totalBytes != null && written != totalBytes)) return@execute null
-                        if (!promoteTempFile(pendingFile, destination, minimum)) return@execute null
-                        destination.absolutePath
+                        if (isImage) {
+                            val destination =
+                                fileInDownloadDir(baseName + mimeToExtension(response.headers["Content-Type"], true), isImage = true)
+                            if (!promoteTempFile(pendingFile, destination, minimum)) return@execute null
+                            destination.absolutePath
+                        } else {
+                            temp = null
+                            pendingFile.absolutePath
+                        }
                     }
             } catch (e: CancellationException) {
                 throw e
@@ -901,6 +917,8 @@ object DownloadManager {
                                 files.add(entry)
                             }
                             updateProgress(song.id, 1f)
+                            updateState(song.id, DownloadState.DOWNLOADED)
+                            _sessionCompletedCount.update { it + 1 }
                         }
 
                         val targetSongId = song.id
@@ -955,9 +973,6 @@ object DownloadManager {
                                 enrichmentJob.cancel()
                             }
                         }
-
-                        updateState(song.id, DownloadState.DOWNLOADED)
-                        _sessionCompletedCount.update { it + 1 }
                     }
                     lyricsEnricher.enqueue(song)
                 } catch (e: CancellationException) {

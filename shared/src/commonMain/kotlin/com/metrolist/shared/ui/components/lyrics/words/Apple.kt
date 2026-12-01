@@ -34,17 +34,14 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Constraints
 import com.metrolist.shared.model.WordTimestamp
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.lyrics.LYRICS_LINE_HORIZONTAL_PADDING
 import com.metrolist.shared.ui.components.lyrics.nextLyricsDeadlineIndex
-import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
@@ -263,8 +260,8 @@ internal fun AppleWordAnimation(
         val widthPx = constraints.maxWidth
         if (widthPx <= 0) return@BoxWithConstraints
 
-        val formattedMainText =
-            rememberFormattedMainText(
+        val lineLayout =
+            rememberWordLineLayout(
                 mainText = mainText,
                 words = words,
                 romanizedWords = romanizedWords,
@@ -273,71 +270,28 @@ internal fun AppleWordAnimation(
                 lyricStyle = lyricStyle,
                 textMeasurer = textMeasurer,
                 widthPx = widthPx,
-            )
-
-        val textLayoutResult =
-            remember(formattedMainText, lyricStyle, widthPx) {
-                textMeasurer.measure(
-                    text = AnnotatedString(formattedMainText),
-                    style = lyricStyle,
-                    softWrap = true,
-                    constraints = Constraints(minWidth = widthPx, maxWidth = widthPx),
-                )
-            }
-
-        val metrics = remember(textLayoutResult) { WordLineMetrics(textLayoutResult) }
-        val lineCount = metrics.lineCount
-        val lineLefts = metrics.lineLefts
-        val lineRights = metrics.lineRights
-        val lineStarts = metrics.lineStarts
-        val lineWidths = metrics.lineWidths
-        val totalWidth = metrics.totalWidth
-        val lineIsRtl = metrics.lineIsRtl
-        val lineBaselines = metrics.lineBaselines
-        val lineBottoms = metrics.lineBottoms
-
-        val alignedSyllables =
-            remember(words, formattedMainText) { alignSyllablesForFormatting(words, formattedMainText) }
-
-        val romanClusters =
-            rememberRomanClusters(
-                showSyllableRomanization = showSyllableRomanization,
-                alignedSyllables = alignedSyllables,
-                romanizedWords = romanizedWords,
-                romanizedText = romanizedText,
-                mainText = formattedMainText,
-                textLayoutResult = textLayoutResult,
-                textMeasurer = textMeasurer,
-                lyricStyle = lyricStyle,
                 expressiveAccent = expressiveAccent,
-            )
-
-        val hasSyllableRomanization =
-            showSyllableRomanization && romanClusters.isNotEmpty()
-
-        val lineExtraHeight =
-            remember(hasSyllableRomanization, fontSizePx) {
-                if (hasSyllableRomanization) (fontSizePx * 1.05f) else 0f
-            }
-
-        val reconstructedWords =
-            remember(alignedSyllables, formattedMainText) {
-                reconstructWords(alignedSyllables, formattedMainText)
-            }
-
-        val charPositionMaps =
-            rememberCharXMap(
-                mainText = formattedMainText,
-                textLayoutResult = textLayoutResult,
-                lineCount = lineCount,
-                lineIsRtl = lineIsRtl,
-                lineStarts = lineStarts,
-                alignedSyllables = alignedSyllables,
-                romanClusters = romanClusters,
+                fontSizePx = fontSizePx,
                 alignment = alignment,
             )
-        val charXMap = charPositionMaps.charXMap
-        val romanStartShift = charPositionMaps.romanStartShift
+        val formattedMainText = lineLayout.formattedMainText
+        val textLayoutResult = lineLayout.textLayoutResult
+        val lineCount = lineLayout.metrics.lineCount
+        val lineLefts = lineLayout.metrics.lineLefts
+        val lineRights = lineLayout.metrics.lineRights
+        val lineStarts = lineLayout.metrics.lineStarts
+        val lineWidths = lineLayout.metrics.lineWidths
+        val totalWidth = lineLayout.metrics.totalWidth
+        val lineIsRtl = lineLayout.metrics.lineIsRtl
+        val lineBaselines = lineLayout.metrics.lineBaselines
+        val lineBottoms = lineLayout.metrics.lineBottoms
+        val alignedSyllables = lineLayout.alignedSyllables
+        val romanClusters = lineLayout.romanClusters
+        val hasSyllableRomanization = lineLayout.hasSyllableRomanization
+        val lineExtraHeight = lineLayout.lineExtraHeight
+        val reconstructedWords = lineLayout.reconstructedWords
+        val charXMap = lineLayout.charPositionMaps.charXMap
+        val romanStartShift = lineLayout.charPositionMaps.romanStartShift
 
         fun globalX(offset: Int): Float {
             if (offset < 0) return 0f
@@ -492,7 +446,7 @@ internal fun AppleWordAnimation(
                 remember(clusterIdx) { animState.elevationFor(packElevationKey(true, clusterIdx.toLong())) }
             LaunchedEffect(isActiveLine) {
                 val hc = clusters[clusterIdx]
-                withContext(FixedMotionDurationScale) {
+                withLyricsMotion {
                     if (isActiveLine) {
                         releaseAnim.snapTo(0f)
                     } else {
@@ -558,7 +512,7 @@ internal fun AppleWordAnimation(
             val elevAnim = remember(sIdx) { animState.elevationFor(packElevationKey(false, sIdx.toLong())) }
             LaunchedEffect(targetElev) {
                 if (elevAnim.targetValue != targetElev || elevAnim.isRunning) {
-                    withContext(FixedMotionDurationScale) {
+                    withLyricsMotion {
                         elevAnim.animateTo(targetElev, tween(durationMillis = 1000, easing = FastOutSlowInEasing))
                     }
                 }
@@ -612,7 +566,7 @@ internal fun AppleWordAnimation(
                         return@LaunchedEffect
                     }
                     val currentPosition = currentPositionProvider()
-                    withContext(FixedMotionDurationScale) {
+                    withLyricsMotion {
                         val elapsedSinceOwnStart = currentPosition - vc.wordStartMs - charDelayMs
                         if (elapsedSinceOwnStart < 0L) {
                             growAnim.snapTo(0f)

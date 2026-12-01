@@ -40,7 +40,7 @@ class LegacyPlaylistCoverRecoveryTest {
             }
             recoverLegacyPlaylistCovers(connection, files, cache, packageName)
             assertEquals(saved, thumbnail(connection))
-            assertEquals(1, destination.parentFile.listFiles()!!.size)
+            assertEquals(1, checkNotNull(destination.parentFile).listFiles()!!.size)
             assertTrue(source.exists())
         }
 

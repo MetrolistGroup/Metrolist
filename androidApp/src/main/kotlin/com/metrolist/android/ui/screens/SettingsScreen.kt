@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.StatFs
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -314,7 +315,7 @@ fun SettingsScreen(
                     }
                 val animatedCoverCacheSize = withContext(Dispatchers.IO) { CanvasCache.get(context).sizeBytes() }
                 totalCacheSize = songCacheSize + imageCacheSize + downloadSize + animatedCoverCacheSize
-                freeStorageSize = withContext(Dispatchers.IO) { context.filesDir.usableSpace }
+                freeStorageSize = withContext(Dispatchers.IO) { StatFs(context.filesDir.path).availableBytes }
             } finally {
                 isCalculatingCacheSize = false
             }

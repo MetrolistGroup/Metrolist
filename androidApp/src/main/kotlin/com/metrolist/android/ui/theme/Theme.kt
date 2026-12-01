@@ -8,7 +8,6 @@ package com.metrolist.android.ui.theme
 import android.app.UiModeManager
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -33,6 +32,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.utils.isAndroidTv
@@ -129,7 +129,7 @@ fun MetrolistTheme(
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()
     DisposableEffect(context, background) {
-        context.findActivity()?.window?.setBackgroundDrawable(ColorDrawable(background))
+        context.findActivity()?.window?.setBackgroundDrawable(background.toDrawable())
         onDispose { }
     }
 

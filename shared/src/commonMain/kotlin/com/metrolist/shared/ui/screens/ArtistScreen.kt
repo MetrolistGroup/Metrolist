@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -83,6 +84,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -158,6 +162,7 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExpandableText
@@ -183,10 +188,13 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.AlbumArtworkSource
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalNavSharedTransitionScope
 import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -442,12 +450,16 @@ private fun ArtistScreenContent(
     val topTracksSection = remember(page) { page.topTracksSection }
     val videoSections = remember(page) { page.videoSections }
     val librarySection = remember(page) { page.librarySection }
+    val isTv = LocalIsTv.current
+    val contentFocusRequester = remember { FocusRequester() }
+    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
     BoxWithConstraints(
         modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.TopCenter,
     ) {
-        val isWide = maxWidth >= 960.dp
-        val isMedium = maxWidth >= 600.dp && !isWide
+        val widthBreakpoint = maxWidth.widthBreakpoint
+        val isWide = widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
+        val isMedium = widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM
         // Phones show the whole square profile picture; wider layouts keep the banner strip.
         val squareHeader = !isWide && !isMedium
         val headerImageHeight =
@@ -458,8 +470,8 @@ private fun ArtistScreenContent(
             }
         val actionSize =
             when {
-                maxWidth >= 840.dp -> ArtistActionSize.Expanded
-                maxWidth >= 600.dp -> ArtistActionSize.Medium
+                widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED -> ArtistActionSize.Expanded
+                widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM -> ArtistActionSize.Medium
                 else -> ArtistActionSize.Compact
             }
 
@@ -503,6 +515,7 @@ private fun ArtistScreenContent(
                             cornerRadius = CornerRadius(radius),
                         )
                     }.desktopArrowScroll(listState)
+                    .then(contentFocus)
                     .then(
                         if (isPlaceholder) {
                             Modifier.semantics {
@@ -596,7 +609,11 @@ private fun ArtistScreenContent(
             val progress by animateFloatAsState(if (showAppBar) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
             val surface = MaterialTheme.colorScheme.surface
             val iconColor = lerp(Color.White, MaterialTheme.colorScheme.onSurface, progress)
-            val buttonModifier = Modifier.drawBehind { drawCircle(Color.Black, alpha = 0.4f * (1f - progress)) }
+            // The list starts behind this bar, so D-pad focus search never treats it as below.
+            val buttonModifier =
+                Modifier
+                    .drawBehind { drawCircle(Color.Black, alpha = 0.4f * (1f - progress)) }
+                    .focusProperties { if (isTv) down = contentFocusRequester }
             TopAppBar(
                 title = {
                     Text(
@@ -682,7 +699,7 @@ private fun ArtistLoadingSections(
     val horizontalPadding = if (isWide) 24.dp else 16.dp
     val imageSize = if (isSpacious) 180.dp else 135.dp
     Box(Modifier.fillMaxWidth().clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 1400.dp).fillMaxWidth().loadingShimmer()) {
+        Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().loadingShimmer()) {
             Column(Modifier.padding(top = 15.dp)) {
                 SectionTitle(
                     title = stringResource(Res.string.artist_latest_release),
@@ -776,7 +793,7 @@ private fun LazyListScope.renderArtistSections(
             val onBrowse = if (items.isVideoShelf(allowUntypedSongs = title in videoSections)) onVideoSectionClick else onSectionClick
             item(key = "section_$title", contentType = "section") {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Column(modifier = Modifier.widthIn(max = 1400.dp).fillMaxWidth().padding(top = 15.dp)) {
+                    Column(modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(top = 15.dp)) {
                         val sectionTitle =
                             when {
                                 title == "latest_release" -> stringResource(Res.string.artist_latest_release)
@@ -860,7 +877,7 @@ private fun ArtistHeader(
     ) {
         // Leaves the pinned picture behind the list visible until the content scrolls over it.
         Spacer(Modifier.fillMaxWidth().height(imageHeight))
-        Column(Modifier.widthIn(max = 1400.dp).fillMaxWidth()) {
+        Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
             ArtistHeaderDetails(
                 artist = artist,
                 isPlaceholder = isPlaceholder,
@@ -885,7 +902,7 @@ private fun ArtistHeader(
                 description = description,
                 modifier =
                     Modifier
-                        .widthIn(max = 1400.dp)
+                        .widthIn(max = ContentMaxWidth)
                         .fillMaxWidth()
                         .padding(horizontal = if (isWide) 32.dp else 20.dp, vertical = 8.dp),
             )
@@ -924,7 +941,7 @@ private fun ArtistHeaderImage(
             modifier =
                 Modifier
                     .align(Alignment.Center)
-                    .widthIn(max = 1400.dp)
+                    .widthIn(max = ContentMaxWidth)
                     .fillMaxHeight()
                     .then(if (square) Modifier else Modifier.bannerEdgeMask()),
         ) {
@@ -1764,7 +1781,7 @@ private fun ArtistAboutCard(
     }
     val photoUrl = displayedUrl
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Column(modifier = Modifier.widthIn(max = 1400.dp).fillMaxWidth().padding(top = 15.dp)) {
+        Column(modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(top = 15.dp)) {
             SectionTitle(
                 title = stringResource(Res.string.about),
                 modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),

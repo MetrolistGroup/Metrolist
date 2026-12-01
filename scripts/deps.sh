@@ -60,6 +60,6 @@ yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 
     "platform-tools" \
     "build-tools;36.0.0" \
     "platforms;android-35" \
-    "platforms;android-37"
+    "platforms;android-37.2"
 
 printf '%s\n' "Dependencies installed."

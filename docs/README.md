@@ -31,6 +31,7 @@ Read these when working on the corresponding feature. They are not prerequisites
 
 - [Releasing](releasing.md) covers version changes, stable releases and [nightly prereleases](releasing.md#nightly-prereleases).
 - [Build performance](build-performance.md) covers release build bottlenecks, caching and compiler settings.
+- [Dependency updates](dependencies.md) records compatibility holds and upstream build warnings.
 - [Running without kotlin-reflect](kotlin-reflect.md) lists restrictions on the embedded server.
 - [Test fixtures](test-fixtures.md) records provenance and regeneration commands.
 - [Romanization and language detection](romanization.md) covers glyphmind, dictionary downloads and local translation decisions.

@@ -43,6 +43,10 @@ import com.metrolist.shared.constants.thumbnailHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
+import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.uiEnhanced
 import org.jetbrains.compose.resources.stringResource
 
@@ -51,7 +55,7 @@ private val ChipWidths = listOf(72.dp, 96.dp, 64.dp, 88.dp, 76.dp, 104.dp, 68.dp
 @Composable
 fun HomeLoadingPlaceholder(
     modifier: Modifier = Modifier,
-    isLandscape: Boolean = false,
+    horizontalShelves: Boolean? = null,
 ) {
     val label = stringResource(Res.string.loading)
     BoxWithConstraints(
@@ -62,11 +66,13 @@ fun HomeLoadingPlaceholder(
             },
         contentAlignment = Alignment.TopCenter,
     ) {
-        val isWide = maxWidth > 840.dp
+        val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
+        // Inside Home's list the height is unbounded, so Home passes its own choice.
+        val isLandscape = horizontalShelves ?: prefersHorizontalShelves(maxWidth, maxHeight)
         val horizontalPadding = if (isWide) 24.dp else 16.dp
         val tile = currentGridThumbnailHeight()
         val tileShape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
-        val availableWidth = maxWidth.coerceAtMost(1400.dp) - horizontalPadding * 2
+        val availableWidth = maxWidth.coerceAtMost(ContentMaxWidth) - horizontalPadding * 2
         val speedDial = speedDialLayout(availableWidth, Settings.shared.gridItemSize)
         val landscapeTile = (if (isWide) 170.dp else 136.dp) * (Settings.shared.gridItemSize.thumbnailHeight / GridThumbnailHeight)
         val speedDialColumns = if (isLandscape) (availableWidth / (landscapeTile + GridTileSpacing)).toInt() + 1 else speedDial.columns
@@ -75,7 +81,7 @@ fun HomeLoadingPlaceholder(
         Column(
             modifier =
                 Modifier
-                    .then(if (isWide) Modifier.widthIn(max = 1400.dp) else Modifier)
+                    .then(if (isWide) Modifier.widthIn(max = ContentMaxWidth) else Modifier)
                     .fillMaxWidth()
                     .loadingShimmer(),
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),

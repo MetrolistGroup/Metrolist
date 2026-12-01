@@ -132,6 +132,16 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                 description = stringResource(Res.string.lyrics_show_on_player_desc),
                 checked = settings.showLyricsOnPlayer,
             ) { settings.showLyricsOnPlayer = it }
+            // The desktop player has its own layout and does not place the line by this setting.
+            if (host.platform != SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "activeLyricsAboveArtwork",
+                    title = stringResource(Res.string.lyrics_active_line_above_artwork),
+                    description = stringResource(Res.string.lyrics_active_line_above_artwork_desc),
+                    checked = settings.activeLyricsAboveArtwork,
+                    enabled = settings.showLyricsOnPlayer,
+                ) { settings.activeLyricsAboveArtwork = it }
+            }
             switch(
                 id = "hideStatusBar",
                 title = stringResource(Res.string.lyrics_hide_status_bar_fullscreen),
@@ -169,6 +179,12 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                 range = LyricsTextSizeRange,
                 steps = 29,
             ) { settings.lyricsTextSize = it.roundToInt().toFloat() }
+            switch(
+                id = "lyricsAlwaysShowBackgroundLines",
+                title = stringResource(Res.string.lyrics_always_show_background_lines),
+                description = stringResource(Res.string.lyrics_always_show_background_lines_description),
+                checked = settings.lyricsAlwaysShowBackgroundLines,
+            ) { settings.lyricsAlwaysShowBackgroundLines = it }
             inlineSlider(
                 id = "lyricsLineSpacing",
                 title = stringResource(Res.string.lyrics_line_spacing),

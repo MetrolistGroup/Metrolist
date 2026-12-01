@@ -28,6 +28,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -103,15 +106,13 @@ import com.metrolist.shared.generated.resources.description
 import com.metrolist.shared.generated.resources.done
 import com.metrolist.shared.generated.resources.edit_playlist
 import com.metrolist.shared.generated.resources.edit_playlist_cover
-import com.metrolist.shared.generated.resources.edit_playlist_cover_note
-import com.metrolist.shared.generated.resources.edit_playlist_cover_note_wait
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.more
 import com.metrolist.shared.generated.resources.no_new_playlist_suggestions
-import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.playlist_cover_update_failed
+import com.metrolist.shared.generated.resources.playlist_cover_updated
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.playlist_update_partially_failed
@@ -140,6 +141,7 @@ import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AddSongSheetContent
@@ -148,7 +150,9 @@ import com.metrolist.shared.ui.components.CollectionLoadingPlaceholder
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlaylistCoverImage
+import com.metrolist.shared.ui.components.PlaylistCoverMethodDialog
 import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -213,6 +217,7 @@ fun PlaylistScreen(
     val operationState by viewModel.operationState
     val playerConnection = LocalPlayerConnection.current
     val coverUpdateFailedText = stringResource(Res.string.playlist_cover_update_failed)
+    val coverUpdatedText = stringResource(Res.string.playlist_cover_updated)
     val partialUpdateText = stringResource(Res.string.playlist_update_partially_failed)
     val updateFailedText = stringResource(Res.string.playlist_update_failed)
     val deleteFailedText = stringResource(Res.string.delete_failed)
@@ -235,12 +240,27 @@ fun PlaylistScreen(
     var showAddSongSheet by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var draftName by remember(playlistId) { mutableStateOf<String?>(null) }
-    var draftDescription by remember(playlistId) { mutableStateOf<String?>(null) }
-
-    fun editName() = draftName ?: playlistInfo?.title.orEmpty()
-
-    fun editDescription() = draftDescription ?: playlistInfo?.description.orEmpty()
+    val draftName = remember(playlistId) { TextFieldState() }
+    val draftDescription = remember(playlistId) { TextFieldState() }
+    var defaultName by remember(playlistId) { mutableStateOf("") }
+    var defaultDescription by remember(playlistId) { mutableStateOf("") }
+    var nameEdited by remember(playlistId) { mutableStateOf(false) }
+    var descriptionEdited by remember(playlistId) { mutableStateOf(false) }
+    LaunchedEffect(playlistId, showRenameDialog) {
+        if (!showRenameDialog) return@LaunchedEffect
+        // Follow playlist updates until the user edits each field.
+        snapshotFlow { Triple(playlistInfo, draftName.text.toString(), draftDescription.text.toString()) }
+            .collect { (info, name, description) ->
+                nameEdited = nameEdited || name != defaultName
+                descriptionEdited = descriptionEdited || description != defaultDescription
+                val nextName = info?.title.orEmpty()
+                val nextDescription = info?.description.orEmpty()
+                if (!nameEdited && name != nextName) draftName.setTextAndPlaceCursorAtEnd(nextName)
+                if (!descriptionEdited && description != nextDescription) draftDescription.setTextAndPlaceCursorAtEnd(nextDescription)
+                defaultName = nextName
+                defaultDescription = nextDescription
+            }
+    }
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val sorting =
         Settings.shared.playlistSongSorting(
@@ -300,8 +320,8 @@ fun PlaylistScreen(
     }
     val isLocalPlaylist = playlistInfo?.isLocal == true || playlistId.startsWith("LP")
     val canRemoveFromLibrary = !isLocalPlaylist && (isFavorite || isEditablePlaylist)
-    val canEditSingle = playlistInfo?.canEdit == true
-    var showCoverNoteDialog by remember { mutableStateOf(false) }
+    val canEditSingle = playlistInfo?.canEdit == true && (isLocalPlaylist || GlobalYouTubeRepository.instance.canManagePlaylists())
+    var showCoverMethodDialog by remember { mutableStateOf(false) }
     var isCoverUploading by remember { mutableStateOf(false) }
 
     fun coverFiles(id: String): List<File> {
@@ -321,7 +341,6 @@ fun PlaylistScreen(
             val coversDir = File(context.filesDir, "playlist_covers").apply { mkdirs() }
             val dest = File(coversDir, "${id}_${System.currentTimeMillis()}.jpg")
             dest.outputStream().use { output -> output.write(bytes) }
-            coverFiles(id).filter { it.absolutePath != dest.absolutePath }.forEach { runCatching { it.delete() } }
             dest.absolutePath
         }.getOrNull()
 
@@ -330,10 +349,14 @@ fun PlaylistScreen(
     var stagedCoverRemove by remember { mutableStateOf(false) }
     var coverReadJob by remember { mutableStateOf<Job?>(null) }
 
-    fun handleRemoveCover() {
+    fun handleRemoveCover(uploadToYouTube: Boolean) {
         val info = playlistInfo ?: return
-        viewModel.removePlaylistCover { result ->
-            result.onSuccess { coverFiles(info.id).forEach { runCatching { it.delete() } } }
+        val previousCovers = coverFiles(info.id)
+        viewModel.removePlaylistCover(uploadToYouTube) { result ->
+            result.onSuccess {
+                Toast.makeText(context, coverUpdatedText, Toast.LENGTH_SHORT).show()
+                coroutineScope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
+            }
             result.onFailure {
                 Toast.makeText(context, coverUpdateFailedText, Toast.LENGTH_SHORT).show()
             }
@@ -353,24 +376,32 @@ fun PlaylistScreen(
         stagedCoverRemove = true
     }
 
-    fun applyStagedCover() {
+    fun applyStagedCover(uploadToYouTube: Boolean) {
         val info = playlistInfo ?: return
         if (stagedCoverRemove) {
-            handleRemoveCover()
+            handleRemoveCover(uploadToYouTube)
             return
         }
         val bytes = stagedCoverBytes ?: return
         if (isCoverUploading) return
+        val previousCovers = coverFiles(info.id)
         isCoverUploading = true
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                if (info.isLocal || !info.isEditable) {
+                if (!uploadToYouTube) {
                     val path = persistLocalCoverBytes(bytes, info.id)
                     if (path != null) {
                         withContext(Dispatchers.Main) {
                             viewModel.setPlaylistCover(path) { result ->
+                                result.onSuccess {
+                                    Toast.makeText(context, coverUpdatedText, Toast.LENGTH_SHORT).show()
+                                    coroutineScope.launch(Dispatchers.IO) {
+                                        previousCovers.forEach { it.delete() }
+                                    }
+                                }
                                 result.onFailure {
                                     Toast.makeText(context, coverUpdateFailedText, Toast.LENGTH_SHORT).show()
+                                    coroutineScope.launch(Dispatchers.IO) { File(path).delete() }
                                 }
                             }
                         }
@@ -382,6 +413,10 @@ fun PlaylistScreen(
                 } else {
                     withContext(Dispatchers.Main) {
                         viewModel.uploadPlaylistCover(bytes) { result ->
+                            result.onSuccess {
+                                Toast.makeText(context, coverUpdatedText, Toast.LENGTH_SHORT).show()
+                                coroutineScope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
+                            }
                             result.onFailure {
                                 Toast.makeText(context, coverUpdateFailedText, Toast.LENGTH_SHORT).show()
                             }
@@ -424,27 +459,38 @@ fun PlaylistScreen(
         }
 
     fun launchCoverPicker() {
-        val info = playlistInfo ?: return
-        if (info.isLocal || !info.isEditable) {
-            coverPicker.launch(arrayOf("image/*"))
-        } else {
-            showCoverNoteDialog = true
-        }
+        coverPicker.launch(arrayOf("image/*"))
     }
 
     fun openFullEdit() {
-        draftName = null
-        draftDescription = null
+        defaultName = playlistInfo?.title.orEmpty()
+        defaultDescription = playlistInfo?.description.orEmpty()
+        nameEdited = false
+        descriptionEdited = false
+        draftName.setTextAndPlaceCursorAtEnd(defaultName)
+        draftDescription.setTextAndPlaceCursorAtEnd(defaultDescription)
         clearStagedCover()
         showRenameDialog = true
     }
 
-    fun saveFullEdit() {
+    fun saveFullEdit(uploadToYouTube: Boolean? = null) {
         if (coverReadJob != null) return
-        applyStagedCover()
-        val name = editName()
-        if (isEditablePlaylist && name.isNotBlank()) {
-            viewModel.updatePlaylist(name, editDescription()) { result ->
+        val info = playlistInfo ?: return
+        if (uploadToYouTube == null && (stagedCoverBytes != null || stagedCoverRemove) &&
+            !info.isLocal && info.canEdit && GlobalYouTubeRepository.instance.canManagePlaylists()
+        ) {
+            showCoverMethodDialog = true
+            return
+        }
+        applyStagedCover(uploadToYouTube == true)
+        val nameText = draftName.text.toString()
+        val descriptionText = draftDescription.text.toString()
+        nameEdited = nameEdited || nameText != defaultName
+        descriptionEdited = descriptionEdited || descriptionText != defaultDescription
+        val name = if (nameEdited) nameText else playlistInfo?.title.orEmpty()
+        val description = if (descriptionEdited) descriptionText else playlistInfo?.description.orEmpty()
+        if (canEditSingle && name.isNotBlank() && (name != info.title || description != info.description.orEmpty())) {
+            viewModel.updatePlaylist(name, description) { result ->
                 result.onFailure {
                     Toast
                         .makeText(
@@ -464,6 +510,7 @@ fun PlaylistScreen(
     }
 
     fun cancelFullEdit() {
+        showCoverMethodDialog = false
         clearStagedCover()
         showRenameDialog = false
     }
@@ -629,7 +676,12 @@ fun PlaylistScreen(
     Scaffold(
         modifier = Modifier.imePadding().nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = miniPlayerInset),
+            )
+        },
         topBar = {
             if (selection.active) {
                 selectionBar()
@@ -779,7 +831,7 @@ fun PlaylistScreen(
                     },
                     onTrackMenuClick = { song, _ -> selectedSongForMenu = song },
                     onTrackLongClick = { song ->
-                        if (!reorderMode) selection.begin(occurrenceKey(song))
+                        if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
                     },
                     listState = listState,
                     contentPadding =
@@ -1035,6 +1087,18 @@ fun PlaylistScreen(
                         } else {
                             null
                         },
+                    additionalActions =
+                        if (!canEditSingle) {
+                            listOf(
+                                PlayerMenuAction(
+                                    icon = MetrolistIcons.Outlined.Edit,
+                                    title = stringResource(Res.string.edit_playlist_cover),
+                                    onClick = { openFullEdit() },
+                                ),
+                            )
+                        } else {
+                            emptyList()
+                        },
                     onDelete =
                         if ((isEditablePlaylist && isLocalPlaylist) || canRemoveFromLibrary) {
                             { showDeleteDialog = true }
@@ -1066,7 +1130,7 @@ fun PlaylistScreen(
             val hasStagedCustom = !playlistInfo?.customThumbnail.isNullOrBlank() && !stagedCoverRemove
             AlertDialog(
                 onDismissRequest = { cancelFullEdit() },
-                title = { Text(stringResource(Res.string.edit_playlist)) },
+                title = { Text(stringResource(if (canEditSingle) Res.string.edit_playlist else Res.string.edit_playlist_cover)) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(
@@ -1112,27 +1176,24 @@ fun PlaylistScreen(
                                 }
                             }
                         }
-                        if (isEditablePlaylist) {
+                        if (canEditSingle) {
                             OutlinedTextField(
-                                value = editName(),
-                                onValueChange = { draftName = it },
+                                state = draftName,
                                 label = { Text(stringResource(Res.string.playlist_name)) },
-                                singleLine = true,
+                                lineLimits = TextFieldLineLimits.SingleLine,
                             )
                             OutlinedTextField(
-                                value = editDescription(),
-                                onValueChange = { draftDescription = it },
+                                state = draftDescription,
                                 label = { Text(stringResource(Res.string.description)) },
-                                minLines = 3,
-                                maxLines = 6,
+                                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6),
                             )
                         }
                     }
                 },
                 confirmButton = {
-                    if (isEditablePlaylist) {
+                    if (canEditSingle) {
                         TextButton(
-                            enabled = editName().isNotBlank() && coverReadJob == null,
+                            enabled = draftName.text.isNotBlank() && coverReadJob == null,
                             onClick = { saveFullEdit() },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(Res.string.save)) }
@@ -1214,34 +1275,12 @@ fun PlaylistScreen(
             )
         }
 
-        PopupVisibility(visible = showCoverNoteDialog) {
-            AlertDialog(
-                onDismissRequest = { showCoverNoteDialog = false },
-                title = { Text(stringResource(Res.string.edit_playlist_cover)) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(Res.string.edit_playlist_cover_note))
-                        Text(
-                            stringResource(Res.string.edit_playlist_cover_note_wait),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            showCoverNoteDialog = false
-                            coverPicker.launch(arrayOf("image/*"))
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.ok)) }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = { showCoverNoteDialog = false },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.cancel)) }
+        PopupVisibility(visible = showCoverMethodDialog) {
+            PlaylistCoverMethodDialog(
+                onDismiss = { showCoverMethodDialog = false },
+                onSelect = { uploadToYouTube ->
+                    showCoverMethodDialog = false
+                    saveFullEdit(uploadToYouTube)
                 },
             )
         }

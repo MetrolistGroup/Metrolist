@@ -7,7 +7,6 @@
 
 package com.metrolist.android.ui.screens
 
-import android.content.res.Configuration
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -62,7 +61,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -206,7 +204,6 @@ fun HomeScreen(
     val selectedChip = uiState.selectedChip
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
-    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val enablePullToRefresh = !isTv
     val topPadding = tabContentTopPadding()
 
@@ -277,7 +274,6 @@ fun HomeScreen(
             onShowSurpriseMenu = { showSpeedDialSurpriseMenu = true },
             currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } },
             isPlaying = isPlaying,
-            isLandscape = isLandscape,
             speedDialSurpriseAtEndOfFirstPage = true,
             listState = listState,
             contentPadding =
@@ -292,7 +288,7 @@ fun HomeScreen(
                         startupPresentation?.homeLaidOut = true
                     }.focusGroup()
                     .focusRestorer(),
-            header = {
+            header = { horizontalShelves ->
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
@@ -315,7 +311,7 @@ fun HomeScreen(
                 when {
                     uiState.showLoadingPlaceholder -> {
                         item(key = "home_loading") {
-                            HomeLoadingPlaceholder(isLandscape = isLandscape)
+                            HomeLoadingPlaceholder(horizontalShelves = horizontalShelves)
                         }
                     }
 

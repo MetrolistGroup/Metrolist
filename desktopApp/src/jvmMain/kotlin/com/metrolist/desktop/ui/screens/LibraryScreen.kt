@@ -198,6 +198,7 @@ fun LibraryScreen(
                 presentation = LibraryContentState.presentation,
                 text = libraryContentText(),
                 items = items,
+                albumItems = LibraryContentState.libraryAlbums,
                 autoPlaylists = autoPlaylists,
                 hiddenItemKeys = hiddenItemKeys,
                 isLoading = LibraryContentState.isLibraryLoading,
@@ -207,7 +208,6 @@ fun LibraryScreen(
                 selectedFilter = selectedFilter,
                 manualOrder = manualOrder,
                 topPadding = MdSpacing.sm,
-                compactGrid = false,
                 useGridItemSize = false,
                 onFilterChange = {
                     selectedFilter = it

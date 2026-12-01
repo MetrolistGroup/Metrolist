@@ -26,7 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.haptics.HapticEvent
+import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
+import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.tv.tvFocusHighlight
 
 @Composable
 fun Material3MenuGroup(
@@ -78,14 +82,19 @@ private fun Material3MenuItemRow(
     item: Material3MenuItemData,
     shape: Shape,
 ) {
+    val haptics = rememberMetrolistHaptics()
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .focusOutline(shape)
+                .tvFocusHighlight(shape)
+                .navigationPopupSource(shape)
                 .clickable(
                     enabled = item.onClick != null,
-                    onClick = { item.onClick?.invoke() },
+                    onClick = {
+                        haptics.perform(HapticEvent.PRESS)
+                        item.onClick?.invoke()
+                    },
                 ).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

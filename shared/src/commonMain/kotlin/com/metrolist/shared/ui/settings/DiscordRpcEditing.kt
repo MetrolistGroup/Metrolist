@@ -27,6 +27,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,10 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,11 +51,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.discord.DiscordActivity
@@ -235,12 +234,11 @@ private val TEMPLATE_TOKEN_REGEX = Regex("\\{[^{}]*\\}")
 private val TEMPLATE_OPEN_TOKEN_REGEX = Regex("\\{[^{}]*$")
 
 /** Highlights {placeholder} tokens; an unclosed opening brace is tinted as an error. */
-private fun highlightDiscordTemplate(
-    text: String,
+private fun TextFieldBuffer.highlightDiscordTemplate(
     tokenColor: Color,
     openColor: Color,
-) = buildAnnotatedString {
-    append(text)
+) {
+    val text = asCharSequence()
     TEMPLATE_TOKEN_REGEX.findAll(text).forEach { match ->
         addStyle(
             SpanStyle(color = tokenColor, fontWeight = FontWeight.SemiBold),
@@ -270,13 +268,13 @@ private fun urlTokens(): List<String> =
         stringResource(Res.string.discord_token_album_url),
     )
 
-private fun TextFieldValue.insert(token: String): TextFieldValue {
-    val start = selection.min.coerceIn(0, text.length)
-    val end = selection.max.coerceIn(0, text.length)
-    return TextFieldValue(
-        text = text.replaceRange(start, end, token),
-        selection = TextRange(start + token.length),
-    )
+private fun TextFieldState.insert(token: String) {
+    edit {
+        val start = selection.min.coerceIn(0, length)
+        val end = selection.max.coerceIn(0, length)
+        replace(start, end, token)
+        selection = TextRange(start + token.length)
+    }
 }
 
 @Composable
@@ -689,14 +687,14 @@ internal fun DiscordTemplateEditorDialog(
     val initialUrl1 = settings.discordButton1Url
     val initialLabel2 = settings.discordButton2Text
     val initialUrl2 = settings.discordButton2Url
-    var nameDraft by remember(target) { mutableStateOf(TextFieldValue(initialName)) }
-    var stateDraft by remember(target) { mutableStateOf(TextFieldValue(initialState)) }
-    var detailsDraft by remember(target) { mutableStateOf(TextFieldValue(initialDetails)) }
-    var albumDraft by remember(target) { mutableStateOf(TextFieldValue(initialAlbum)) }
-    var label1Draft by remember(target) { mutableStateOf(TextFieldValue(initialLabel1)) }
-    var url1Draft by remember(target) { mutableStateOf(TextFieldValue(initialUrl1)) }
-    var label2Draft by remember(target) { mutableStateOf(TextFieldValue(initialLabel2)) }
-    var url2Draft by remember(target) { mutableStateOf(TextFieldValue(initialUrl2)) }
+    val nameDraft = remember(target) { TextFieldState(initialName, TextRange.Zero) }
+    val stateDraft = remember(target) { TextFieldState(initialState, TextRange.Zero) }
+    val detailsDraft = remember(target) { TextFieldState(initialDetails, TextRange.Zero) }
+    val albumDraft = remember(target) { TextFieldState(initialAlbum, TextRange.Zero) }
+    val label1Draft = remember(target) { TextFieldState(initialLabel1, TextRange.Zero) }
+    val url1Draft = remember(target) { TextFieldState(initialUrl1, TextRange.Zero) }
+    val label2Draft = remember(target) { TextFieldState(initialLabel2, TextRange.Zero) }
+    val url2Draft = remember(target) { TextFieldState(initialUrl2, TextRange.Zero) }
     val buttonLabelTitle =
         stringResource(if (target == DiscordEditTarget.BUTTON1) Res.string.discord_button1_label else Res.string.discord_button2_label)
     val buttonUrlTitle =
@@ -717,50 +715,43 @@ internal fun DiscordTemplateEditorDialog(
         ) {
             Text(fieldTitle, style = MaterialTheme.typography.headlineSmall)
             if (button) {
+                val labelDraft = if (target == DiscordEditTarget.BUTTON1) label1Draft else label2Draft
+                val urlDraft = if (target == DiscordEditTarget.BUTTON1) url1Draft else url2Draft
                 Text(buttonLabelTitle, style = MaterialTheme.typography.titleSmall)
                 DiscordTemplateTextField(
-                    value = if (target == DiscordEditTarget.BUTTON1) label1Draft else label2Draft,
+                    state = labelDraft,
                     placeholder = null,
-                ) { if (target == DiscordEditTarget.BUTTON1) label1Draft = it else label2Draft = it }
-                DiscordTemplateChips(nameTokens()) { token ->
-                    if (target == DiscordEditTarget.BUTTON1) {
-                        label1Draft = label1Draft.insert(token)
-                    } else {
-                        label2Draft = label2Draft.insert(token)
-                    }
-                }
+                )
+                DiscordTemplateChips(nameTokens(), labelDraft::insert)
                 DiscordTemplatePreview(
                     context.renderDiscordTemplate(
                         target,
-                        (if (target == DiscordEditTarget.BUTTON1) label1Draft else label2Draft).text,
+                        labelDraft.text.toString(),
                         button1Default,
                         button2Default,
                     ),
                 )
                 Text(buttonUrlTitle, style = MaterialTheme.typography.titleSmall)
                 DiscordTemplateTextField(
-                    value = if (target == DiscordEditTarget.BUTTON1) url1Draft else url2Draft,
+                    state = urlDraft,
                     placeholder = DiscordDefaults.BUTTON1_URL_TEMPLATE,
                     keyboardUrl = true,
-                ) { if (target == DiscordEditTarget.BUTTON1) url1Draft = it else url2Draft = it }
-                DiscordTemplateChips(urlTokens()) { token ->
-                    if (target == DiscordEditTarget.BUTTON1) url1Draft = url1Draft.insert(token) else url2Draft = url2Draft.insert(token)
-                }
+                )
+                DiscordTemplateChips(urlTokens(), urlDraft::insert)
                 DiscordTemplatePreview(
                     context.renderDiscordButtonUrl(
                         target,
-                        (
-                            if (target ==
-                                DiscordEditTarget.BUTTON1
-                            ) {
-                                url1Draft
-                            } else {
-                                url2Draft
-                            }
-                        ).text,
+                        urlDraft.text.toString(),
                     ),
                 )
             } else {
+                val draft =
+                    when (target) {
+                        DiscordEditTarget.ACTIVITY_NAME -> nameDraft
+                        DiscordEditTarget.STATE -> stateDraft
+                        DiscordEditTarget.ALBUM -> albumDraft
+                        else -> detailsDraft
+                    }
                 val placeholder =
                     when (target) {
                         DiscordEditTarget.ACTIVITY_NAME -> stringResource(Res.string.discord_listen_to_metrolist)
@@ -769,39 +760,14 @@ internal fun DiscordTemplateEditorDialog(
                         else -> DiscordDefaults.DETAILS_TEMPLATE
                     }
                 DiscordTemplateTextField(
-                    value =
-                        when (target) {
-                            DiscordEditTarget.ACTIVITY_NAME -> nameDraft
-                            DiscordEditTarget.STATE -> stateDraft
-                            DiscordEditTarget.ALBUM -> albumDraft
-                            else -> detailsDraft
-                        },
+                    state = draft,
                     placeholder = placeholder,
-                ) {
-                    when (target) {
-                        DiscordEditTarget.ACTIVITY_NAME -> nameDraft = it
-                        DiscordEditTarget.STATE -> stateDraft = it
-                        DiscordEditTarget.ALBUM -> albumDraft = it
-                        else -> detailsDraft = it
-                    }
-                }
-                DiscordTemplateChips(nameTokens()) { token ->
-                    when (target) {
-                        DiscordEditTarget.ACTIVITY_NAME -> nameDraft = nameDraft.insert(token)
-                        DiscordEditTarget.STATE -> stateDraft = stateDraft.insert(token)
-                        DiscordEditTarget.ALBUM -> albumDraft = albumDraft.insert(token)
-                        else -> detailsDraft = detailsDraft.insert(token)
-                    }
-                }
+                )
+                DiscordTemplateChips(nameTokens(), draft::insert)
                 DiscordTemplatePreview(
                     context.renderDiscordTemplate(
                         target,
-                        when (target) {
-                            DiscordEditTarget.ACTIVITY_NAME -> nameDraft.text
-                            DiscordEditTarget.STATE -> stateDraft.text
-                            DiscordEditTarget.ALBUM -> albumDraft.text
-                            else -> detailsDraft.text
-                        },
+                        draft.text.toString(),
                         button1Default,
                         button2Default,
                     ),
@@ -813,17 +779,17 @@ internal fun DiscordTemplateEditorDialog(
                 }
                 TextButton(
                     onClick = {
-                        if (target == DiscordEditTarget.ACTIVITY_NAME) settings.discordActivityName = nameDraft.text
-                        if (target == DiscordEditTarget.STATE) settings.discordStateTemplate = stateDraft.text
-                        if (target == DiscordEditTarget.DETAILS) settings.discordDetailsTemplate = detailsDraft.text
-                        if (target == DiscordEditTarget.ALBUM) settings.discordAlbumTemplate = albumDraft.text
+                        if (target == DiscordEditTarget.ACTIVITY_NAME) settings.discordActivityName = nameDraft.text.toString()
+                        if (target == DiscordEditTarget.STATE) settings.discordStateTemplate = stateDraft.text.toString()
+                        if (target == DiscordEditTarget.DETAILS) settings.discordDetailsTemplate = detailsDraft.text.toString()
+                        if (target == DiscordEditTarget.ALBUM) settings.discordAlbumTemplate = albumDraft.text.toString()
                         if (target == DiscordEditTarget.BUTTON1) {
-                            settings.discordButton1Text = label1Draft.text
-                            settings.discordButton1Url = url1Draft.text
+                            settings.discordButton1Text = label1Draft.text.toString()
+                            settings.discordButton1Url = url1Draft.text.toString()
                         }
                         if (target == DiscordEditTarget.BUTTON2) {
-                            settings.discordButton2Text = label2Draft.text
-                            settings.discordButton2Url = url2Draft.text
+                            settings.discordButton2Text = label2Draft.text.toString()
+                            settings.discordButton2Url = url2Draft.text.toString()
                         }
                         onSaved()
                         onDismiss()
@@ -855,18 +821,20 @@ private fun DiscordTemplatePreview(rendered: String) {
 
 @Composable
 private fun DiscordTemplateTextField(
-    value: TextFieldValue,
+    state: TextFieldState,
     placeholder: String?,
     keyboardUrl: Boolean = false,
-    onValueChange: (TextFieldValue) -> Unit,
 ) {
     val tokenColor = MaterialTheme.colorScheme.primary
     val openColor = MaterialTheme.colorScheme.error
-    val annotated = remember(value.text, tokenColor, openColor) { highlightDiscordTemplate(value.text, tokenColor, openColor) }
+    val outputTransformation =
+        remember(tokenColor, openColor) {
+            OutputTransformation { highlightDiscordTemplate(tokenColor, openColor) }
+        }
     BasicTextField(
-        value = value.copy(annotatedString = annotated),
-        onValueChange = { onValueChange(TextFieldValue(it.text, it.selection, it.composition)) },
-        singleLine = true,
+        state = state,
+        outputTransformation = outputTransformation,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
         keyboardOptions =
             KeyboardOptions(
@@ -875,7 +843,7 @@ private fun DiscordTemplateTextField(
             ),
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         modifier = Modifier.fillMaxWidth(),
-        decorationBox = { innerTextField ->
+        decorator = { innerTextField ->
             Box(
                 modifier =
                     Modifier
@@ -884,7 +852,7 @@ private fun DiscordTemplateTextField(
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .padding(horizontal = 12.dp, vertical = 12.dp),
             ) {
-                if (value.text.isEmpty() && placeholder != null) {
+                if (state.text.isEmpty() && placeholder != null) {
                     Text(
                         placeholder,
                         style = MaterialTheme.typography.bodyLarge,

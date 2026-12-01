@@ -7,8 +7,6 @@ expect object DiscordTokenStore {
         expiresInSec: Long,
     )
 
-    fun storeAccessToken(accessToken: String)
-
     fun retrieve(): String?
 
     fun getRefreshToken(): String?

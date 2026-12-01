@@ -18,6 +18,7 @@ import coil3.request.CachePolicy
 import coil3.request.ImageResult
 import coil3.request.SuccessResult
 import com.metrolist.android.playback.DownloadedArtwork
+import com.metrolist.shared.network.ArtworkResponseSizeLimitInterceptor
 import com.metrolist.shared.network.PublicArtworkDns
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
@@ -25,16 +26,8 @@ import com.metrolist.shared.storage.ResizableImageDiskCache
 import com.metrolist.shared.utils.ArtworkSizingInterceptor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.ResponseBody.Companion.asResponseBody
-import okio.Buffer
-import okio.ForwardingSource
 import okio.Path.Companion.toPath
-import okio.buffer
-import java.io.IOException
 import java.util.concurrent.TimeUnit
-import okhttp3.Interceptor as OkHttpInterceptor
-
-private const val MAX_REMOTE_ARTWORK_BYTES = 12L * 1024 * 1024
 
 fun createAppImageLoader(context: Context): ImageLoader {
     val appContext = context.applicationContext
@@ -47,7 +40,7 @@ fun createAppImageLoader(context: Context): ImageLoader {
             .readTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .dns(PublicArtworkDns)
-            .addNetworkInterceptor(ResponseSizeLimitInterceptor)
+            .addNetworkInterceptor(ArtworkResponseSizeLimitInterceptor)
             .build()
 
     lateinit var imageLoader: ImageLoader
@@ -106,42 +99,5 @@ private class DownloadedArtworkFallbackInterceptor(
                         .build(),
                 ).proceed()
         return if (fallback is SuccessResult) fallback.copy(request = request) else result
-    }
-}
-
-private object ResponseSizeLimitInterceptor : OkHttpInterceptor {
-    override fun intercept(chain: OkHttpInterceptor.Chain): okhttp3.Response {
-        val request = chain.request()
-        val url = request.url
-        if (!url.isHttps || url.port != 443 || url.username.isNotEmpty() || url.password.isNotEmpty()) {
-            throw IOException("Remote artwork URL is not trusted")
-        }
-        val response = chain.proceed(request)
-        val body = response.body
-        if (body.contentLength() > MAX_REMOTE_ARTWORK_BYTES) {
-            response.close()
-            throw IOException("Remote artwork exceeds the response size limit")
-        }
-
-        var bytesRead = 0L
-        val limitedSource =
-            object : ForwardingSource(body.source()) {
-                override fun read(
-                    sink: Buffer,
-                    byteCount: Long,
-                ): Long {
-                    val read = super.read(sink, minOf(byteCount, MAX_REMOTE_ARTWORK_BYTES + 1 - bytesRead))
-                    if (read > 0L) bytesRead += read
-                    if (bytesRead > MAX_REMOTE_ARTWORK_BYTES) {
-                        response.close()
-                        throw IOException("Remote artwork exceeds the response size limit")
-                    }
-                    return read
-                }
-            }.buffer()
-        return response
-            .newBuilder()
-            .body(limitedSource.asResponseBody(body.contentType(), body.contentLength()))
-            .build()
     }
 }

@@ -229,16 +229,6 @@ internal fun buildLyricsTimelineItems(
     return out
 }
 
-internal fun findLyricsLinesActiveAtTime(
-    items: List<LyricsTimelineItem>,
-    currentTimeMs: Long,
-): List<Int> =
-    items
-        .asSequence()
-        .filter { !it.isGap && currentTimeMs >= it.startTimeMs && currentTimeMs < it.endTimeMs }
-        .map { it.lineIndex }
-        .toList()
-
 internal fun buildLineLyricsDeadlines(
     items: List<LyricsTimelineItem>,
     lyrics: List<LyricsEntry>,

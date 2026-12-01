@@ -129,25 +129,36 @@ class CastProtocolTest {
     }
 
     @Test
-    fun rejectedUpstreamRangeLogsStatusAndRangesWithoutTheMediaUrl() {
-        PlaybackEventLog.clear()
+    fun proxyValidatesUpstreamRangesAndLengthsBeforeSuccessHeaders() {
+        data class Case(
+            val status: Int,
+            val contentRange: String?,
+            val body: String,
+            val requestRange: String? = "bytes=3-7",
+            val expectedStatus: Int = 502,
+            val expectedBody: String = "",
+        )
+
+        val cases =
+            listOf(
+                Case(416, "bytes */10", ""),
+                Case(206, "bytes 2-6/10", "23456"),
+                Case(206, "bytes 3-6/10", "3456"),
+                Case(206, "bytes 3-7/11", "34567"),
+                Case(206, "bytes 3-7/*", "34567"),
+                Case(206, null, "34567"),
+                Case(206, "invalid", "34567"),
+                Case(206, "bytes 3-7/10", "3456"),
+                Case(206, "bytes 3-7/10", "345678"),
+                Case(200, null, "0123456789"),
+                Case(200, null, "0123", requestRange = "bytes=0-4"),
+                Case(206, "bytes 3-7/10", "34567", expectedStatus = 206, expectedBody = "34567"),
+                Case(206, " BYTES 3-7/10 ", "34567", expectedStatus = 206, expectedBody = "34567"),
+                Case(200, null, "0123456789", requestRange = "bytes=0-4", expectedStatus = 206, expectedBody = "01234"),
+                Case(200, null, "0123456789", requestRange = null, expectedStatus = 200, expectedBody = "0123456789"),
+                Case(206, "bytes 0-9/10", "0123456789", requestRange = null, expectedStatus = 200, expectedBody = "0123456789"),
+            )
         val address = InetAddress.getLoopbackAddress()
-        val upstreamRequests = mutableListOf<Request>()
-        val upstream =
-            OkHttpClient
-                .Builder()
-                .addInterceptor { chain ->
-                    upstreamRequests += chain.request()
-                    Response
-                        .Builder()
-                        .request(chain.request())
-                        .protocol(Protocol.HTTP_1_1)
-                        .code(416)
-                        .message("Range Not Satisfiable")
-                        .header("Content-Range", "bytes */10")
-                        .body("".toResponseBody())
-                        .build()
-                }.build()
         val media =
             CastMedia(
                 SongItem("id", "Title", null, emptyList(), null),
@@ -163,36 +174,59 @@ class CastProtocolTest {
                 ),
                 0L,
             )
-        val proxy = CastProxyServer(address, address, media)
-        CastProxyServer::class.java
-            .getDeclaredField("client")
-            .apply { isAccessible = true }
-            .set(proxy, upstream)
+        for (case in cases) {
+            PlaybackEventLog.clear()
+            val upstreamRequests = mutableListOf<Request>()
+            val upstream =
+                OkHttpClient
+                    .Builder()
+                    .addInterceptor { chain ->
+                        upstreamRequests += chain.request()
+                        Response
+                            .Builder()
+                            .request(chain.request())
+                            .protocol(Protocol.HTTP_1_1)
+                            .code(case.status)
+                            .message("Upstream")
+                            .apply { case.contentRange?.let { header("Content-Range", it) } }
+                            .body(case.body.toResponseBody())
+                            .build()
+                    }.build()
+            val proxy = CastProxyServer(address, address, media)
+            CastProxyServer::class.java
+                .getDeclaredField("client")
+                .apply { isAccessible = true }
+                .set(proxy, upstream)
 
-        try {
-            val path = URI(proxy.mediaUrl()).rawPath
-            Socket(address, proxy.port).use { receiver ->
-                receiver.soTimeout = 5_000
-                receiver.getOutputStream().write(
-                    "GET $path HTTP/1.1\r\nHost: localhost\r\nRange: bytes=3-7\r\n\r\n".toByteArray(),
-                )
-                assertTrue(
-                    receiver
-                        .getInputStream()
-                        .bufferedReader()
-                        .readText()
-                        .startsWith("HTTP/1.1 502"),
-                )
+            try {
+                val path = URI(proxy.mediaUrl()).rawPath
+                Socket(address, proxy.port).use { receiver ->
+                    receiver.soTimeout = 5_000
+                    receiver.getOutputStream().write(
+                        buildString {
+                            append("GET $path HTTP/1.1\r\nHost: localhost\r\n")
+                            case.requestRange?.let { append("Range: $it\r\n") }
+                            append("\r\n")
+                        }.toByteArray(),
+                    )
+                    val response = receiver.getInputStream().bufferedReader().readText()
+                    assertTrue(response.startsWith("HTTP/1.1 ${case.expectedStatus}"), case.toString())
+                    assertEquals(case.expectedBody, response.substringAfter("\r\n\r\n"), case.toString())
+                }
+
+                val requestedRange = case.requestRange ?: "bytes=0-9"
+                assertEquals(requestedRange, upstreamRequests.single().header("Range"))
+                if (case.expectedStatus == 502) {
+                    val event = PlaybackEventLog.events.value.last()
+                    assertEquals(case.status.toString(), event.details["upstreamHttpStatus"])
+                    assertEquals(requestedRange, event.details["requestedRange"])
+                    assertEquals(case.contentRange, event.details["upstreamContentRange"])
+                    assertEquals(case.body.length.toString(), event.details["upstreamContentLength"])
+                }
+                assertFalse(PlaybackEventLog.exportText().contains("sig=secret"))
+            } finally {
+                proxy.close()
             }
-
-            val event = PlaybackEventLog.events.value.last()
-            assertEquals("416", event.details["upstreamHttpStatus"])
-            assertEquals("bytes=3-7", event.details["requestedRange"])
-            assertEquals("bytes */10", event.details["upstreamContentRange"])
-            assertEquals("bytes=3-7", upstreamRequests.single().header("Range"))
-            assertFalse(PlaybackEventLog.exportText().contains("sig=secret"))
-        } finally {
-            proxy.close()
         }
     }
 
@@ -227,6 +261,7 @@ class CastProtocolTest {
                         .protocol(Protocol.HTTP_1_1)
                         .code(206)
                         .message("Partial Content")
+                        .header("Content-Range", "bytes 0-${bytes.lastIndex}/${bytes.size}")
                         .body(bytes.toResponseBody())
                         .build()
                 }.build()

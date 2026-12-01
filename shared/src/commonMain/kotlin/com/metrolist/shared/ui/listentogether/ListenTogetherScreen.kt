@@ -46,6 +46,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.byValue
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -257,7 +258,10 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.AdaptivePanes
+import com.metrolist.shared.ui.navigation.hasRoomForTwoPanes
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.settings.SettingsChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPageRegistration
@@ -280,11 +284,6 @@ private val GroupShape = RoundedCornerShape(20.dp)
 private val ListenTogetherScreenPadding = 16.dp
 private const val ROOM_CODE_LENGTH = 8
 private val CompactWidth = 360.dp
-
-private fun isTwoPane(
-    width: Dp,
-    height: Dp,
-): Boolean = width >= 840.dp || (width >= 480.dp && width > height)
 
 @Composable
 fun ListenTogetherScreen(
@@ -685,32 +684,33 @@ fun ListenTogetherServerScreen(
         )
     }
     editingServer?.let { server ->
-        var name by remember(server.url) { mutableStateOf(server.name.orEmpty()) }
-        var operator by remember(server.url) { mutableStateOf(server.operator.orEmpty()) }
+        val name = remember(server.url) { TextFieldState(server.name.orEmpty()) }
+        val operator = remember(server.url) { TextFieldState(server.operator.orEmpty()) }
         AlertDialog(
             onDismissRequest = { editingServer = null },
             title = { Text(stringResource(Res.string.listen_together_edit_server)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
+                        state = name,
                         label = { Text(stringResource(Res.string.listen_together_server_name)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                     )
                     OutlinedTextField(
-                        value = operator,
-                        onValueChange = { operator = it },
+                        state = operator,
                         label = { Text(stringResource(Res.string.listen_together_server_maintainer)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                     )
                 }
             },
             confirmButton = {
                 TextButton(
-                    enabled = name.isNotBlank() && operator.isNotBlank(),
+                    enabled = name.text.isNotBlank() && operator.text.isNotBlank(),
                     onClick = {
-                        if (manager.updateCustomServerMetadata(server.url, name, operator)) editingServer = null
+                        if (manager.updateCustomServerMetadata(server.url, name.text.toString(), operator.text.toString())) {
+                            editingServer =
+                                null
+                        }
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.save)) }
@@ -921,14 +921,16 @@ private fun ListenTogetherCreateJoinScreen(
         onNavigateBack = onNavigateBack,
         title = "",
     ) { paddingValues ->
+        val hingeSplit = rememberHingeSplitState()
         BoxWithConstraints(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .then(hingeSplit.modifier),
         ) {
-            val twoPane = isTwoPane(maxWidth, maxHeight)
+            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || hingeSplit.splitsPanes
             val paneWidth = if (twoPane) maxWidth / 2 else maxWidth
             val compact = paneWidth < CompactWidth
             val listPadding =
@@ -1023,18 +1025,25 @@ private fun ListenTogetherCreateJoinScreen(
             }
 
             if (twoPane) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    DragScrollableColumn(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = listPadding,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) { headerItems() }
-                    DragScrollableColumn(
-                        modifier = Modifier.weight(1f).fillMaxHeight().imePadding(),
-                        contentPadding = listPadding,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) { formItems() }
-                }
+                AdaptivePanes(
+                    firstPane = {
+                        DragScrollableColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = listPadding,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) { headerItems() }
+                    },
+                    secondPane = {
+                        DragScrollableColumn(
+                            modifier = Modifier.fillMaxSize().imePadding(),
+                            contentPadding = listPadding,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) { formItems() }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    firstPaneWidth = null,
+                    spacing = 0.dp,
+                )
             } else {
                 DragScrollableColumn(
                     modifier = Modifier.fillMaxSize().imePadding(),
@@ -1559,14 +1568,16 @@ private fun ListenTogetherRoomScreen(
             }
         },
     ) { paddingValues ->
+        val hingeSplit = rememberHingeSplitState()
         BoxWithConstraints(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .then(hingeSplit.modifier),
         ) {
-            val twoPane = isTwoPane(maxWidth, maxHeight)
+            val twoPane = hasRoomForTwoPanes(maxWidth, maxHeight) || hingeSplit.splitsPanes
             val listPadding =
                 PaddingValues(
                     start = ListenTogetherScreenPadding,
@@ -1696,24 +1707,31 @@ private fun ListenTogetherRoomScreen(
             }
 
             if (twoPane) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    DragScrollableColumn(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = listPadding,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        codeItems()
-                        playerItems()
-                    }
-                    DragScrollableColumn(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = listPadding,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        peopleItems()
-                        settingsItems()
-                    }
-                }
+                AdaptivePanes(
+                    firstPane = {
+                        DragScrollableColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = listPadding,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            codeItems()
+                            playerItems()
+                        }
+                    },
+                    secondPane = {
+                        DragScrollableColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = listPadding,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            peopleItems()
+                            settingsItems()
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    firstPaneWidth = null,
+                    spacing = 0.dp,
+                )
             } else {
                 DragScrollableColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -2336,9 +2354,15 @@ private fun ListenTogetherTextDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var text by remember(value) { mutableStateOf(value) }
-    var error by remember(value) { mutableStateOf<String?>(null) }
+    val text = remember(value) { TextFieldState(value) }
+    var rejectedText by remember(value) { mutableStateOf<String?>(null) }
     val requiredError = stringResource(Res.string.required)
+    val error = if (rejectedText != null) requiredError else null
+    LaunchedEffect(text) {
+        snapshotFlow { text.text.toString() }.collect {
+            if (text.text.toString() != rejectedText) rejectedText = null
+        }
+    }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -2351,11 +2375,7 @@ private fun ListenTogetherTextDialog(
             ) {
                 Text(title, style = MaterialTheme.typography.headlineSmall)
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = {
-                        text = it
-                        error = null
-                    },
+                    state = text,
                     label = { Text(label) },
                     isError = error != null,
                     supportingText =
@@ -2368,7 +2388,7 @@ private fun ListenTogetherTextDialog(
                             }
                         },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -2377,10 +2397,11 @@ private fun ListenTogetherTextDialog(
                     TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
                     Button(
                         onClick = {
-                            if (text.isBlank()) {
-                                error = requiredError
+                            val submitted = text.text.toString()
+                            if (submitted.isBlank()) {
+                                rejectedText = submitted
                             } else {
-                                onConfirm(text.trim())
+                                onConfirm(submitted.trim())
                             }
                         },
                         shapes = ButtonDefaults.shapes(),

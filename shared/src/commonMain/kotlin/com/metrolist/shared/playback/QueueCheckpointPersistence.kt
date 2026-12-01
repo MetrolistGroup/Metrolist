@@ -17,6 +17,7 @@ internal data class QueuePlaybackState(
     val radioParams: String? = null,
     val radioQueueFinite: Boolean = queue.displayedItems.size > 1,
     val revision: String? = null,
+    val wasPlaying: Boolean = false,
 )
 
 @Serializable
@@ -25,6 +26,7 @@ internal data class QueuePositionCheckpoint(
     val positionMs: Long,
     val currentIndex: Int,
     val repeatMode: RepeatMode,
+    val wasPlaying: Boolean = false,
 )
 
 internal class QueueCheckpointPersistence(
@@ -54,6 +56,7 @@ internal class QueueCheckpointPersistence(
                     queue = previous.queue,
                     positionMs = previous.positionMs,
                     repeatMode = previous.repeatMode,
+                    wasPlaying = previous.wasPlaying,
                     revision = previous.revision,
                 ) ==
                 previous
@@ -67,27 +70,16 @@ internal class QueueCheckpointPersistence(
                 next
             }
         val position =
-            QueuePositionCheckpoint(checkNotNull(committed.revision), state.positionMs, state.queue.currentIndex, state.repeatMode)
+            QueuePositionCheckpoint(
+                checkNotNull(committed.revision),
+                state.positionMs,
+                state.queue.currentIndex,
+                state.repeatMode,
+                state.wasPlaying,
+            )
         if (position != lastPosition) {
             writePosition(json.encodeToString(QueuePositionCheckpoint.serializer(), position))
             lastPosition = position
         }
     }
-}
-
-internal fun decodeQueuePlaybackState(
-    raw: String,
-    position: String,
-): QueuePlaybackState {
-    val json = Json { ignoreUnknownKeys = true }
-    val state = json.decodeFromString(QueuePlaybackState.serializer(), raw)
-    val checkpoint =
-        runCatching { json.decodeFromString(QueuePositionCheckpoint.serializer(), position) }
-            .getOrNull()
-            ?.takeIf { it.revision == state.revision && it.currentIndex in state.queue.displayedItems.indices } ?: return state
-    return state.copy(
-        queue = state.queue.copy(currentIndex = checkpoint.currentIndex),
-        positionMs = checkpoint.positionMs,
-        repeatMode = checkpoint.repeatMode,
-    )
 }

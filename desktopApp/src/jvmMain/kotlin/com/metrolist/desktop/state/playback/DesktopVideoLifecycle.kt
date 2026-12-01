@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.utils.NativeMemoryTrimmer
@@ -35,6 +36,9 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -459,9 +463,11 @@ internal class DesktopVideoLifecycle(
     private var pendingVideoUrl: String? = null
     private var videoRecoveryStartMs: Long? = null
     private var videoStallWatchdogJob: Job? = null
+
+    @Volatile
     private var lastVideoFrameMs = 0L
-    private var hasRenderedFirstFrame = false
-    private var videoRecoveryActive = false
+    private var hasRenderedFirstFrame by mutableStateOf(false)
+    private var videoRecoveryActive by mutableStateOf(false)
     private var videoRecoveryJob: Job? = null
     private var videoRecoveryAttempts = 0
     private val videoLoadMutex = Mutex()
@@ -674,25 +680,41 @@ internal class DesktopVideoLifecycle(
         videoStallWatchdogJob?.cancel()
         videoStallWatchdogJob =
             scope.launch {
-                while (videoStallWatchdogJob?.isActive == true) {
-                    delay(1000.milliseconds)
-                    if (!canPlayVideo) return@launch
-                    val timeout = if (hasRenderedFirstFrame) VIDEO_STALL_TIMEOUT_MS else VIDEO_STALL_TIMEOUT_MS * 2
-                    if (
-                        shouldRecoverStalledVideo(
-                            isVideoActive = isVideoActive,
-                            isAudioPlaying = player.isPlaying.value,
-                            isVideoResolving = isVideoResolving,
-                            recoveryActive = videoRecoveryActive,
-                            lastVideoFrameMs = lastVideoFrameMs,
-                            nowMs = System.currentTimeMillis(),
-                            timeoutMs = timeout,
-                        )
-                    ) {
-                        Logger.w("PlayerState", "Video stall watchdog triggered (no frame for ${timeout}ms)")
-                        recoverVideo(player.currentPlaybackPositionMs())
+                combine(
+                    player.isPlaying,
+                    snapshotFlow {
+                        if (canPlayVideo && isVideoActive && !isVideoResolving && !videoRecoveryActive) {
+                            if (hasRenderedFirstFrame) VIDEO_STALL_TIMEOUT_MS else VIDEO_STALL_TIMEOUT_MS * 2
+                        } else {
+                            null
+                        }
+                    },
+                ) { playing, timeout -> timeout.takeIf { playing } }
+                    .distinctUntilChanged()
+                    .collectLatest { timeout ->
+                        if (timeout == null) return@collectLatest
+                        // Resume and completed seeks get a fresh deadline after time spent paused or resolving.
+                        val framesExpectedSinceMs = System.currentTimeMillis()
+                        while (isActive) {
+                            val elapsed = System.currentTimeMillis() - maxOf(lastVideoFrameMs, framesExpectedSinceMs)
+                            delay((timeout - elapsed + 1L).coerceAtLeast(1L).milliseconds)
+                            if (
+                                shouldRecoverStalledVideo(
+                                    isVideoActive = canPlayVideo && isVideoActive,
+                                    isAudioPlaying = player.isPlaying.value,
+                                    isVideoResolving = isVideoResolving,
+                                    recoveryActive = videoRecoveryActive,
+                                    lastVideoFrameMs = maxOf(lastVideoFrameMs, framesExpectedSinceMs),
+                                    nowMs = System.currentTimeMillis(),
+                                    timeoutMs = timeout,
+                                )
+                            ) {
+                                Logger.w("PlayerState", "Video stall watchdog triggered (no frame for ${timeout}ms)")
+                                recoverVideo(player.currentPlaybackPositionMs())
+                                return@collectLatest
+                            }
+                        }
                     }
-                }
             }
     }
 

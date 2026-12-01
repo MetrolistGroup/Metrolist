@@ -1419,6 +1419,58 @@ class DeviceConnectManagerIntegrationTest {
         }
 
     @Test
+    fun delayedTransferBackCannotEndANewerSessionWithTheSameTarget() =
+        runTest {
+            val initial = playingState()
+            val port = MemoryPlaybackPort(initial)
+            val sent = mutableListOf<DcSyncMessage>()
+            val remote =
+                DeviceConnectRemote(
+                    backgroundScope,
+                    localDeviceId = { LEFT_ID },
+                    send = { _, message ->
+                        sent += message
+                        true
+                    },
+                )
+            try {
+                remote.attach(port)
+                remote.onPeerConnected(RIGHT_ID)
+                remote.transferTo(RIGHT_ID)
+                testScheduler.runCurrent()
+                val oldTransfer = sent.single { it.type == DcSyncMessageType.TRANSFER }
+
+                remote.transferTo(RIGHT_ID)
+                testScheduler.runCurrent()
+                val currentTransfer = sent.last { it.type == DcSyncMessageType.TRANSFER }
+                assertNotEquals(oldTransfer.sessionId, currentTransfer.sessionId)
+
+                val staleTransfers =
+                    listOf(
+                        oldTransfer,
+                        oldTransfer.copy(snapshot = currentTransfer.snapshot),
+                        currentTransfer.copy(snapshot = oldTransfer.snapshot),
+                    )
+                for (stale in staleTransfers) {
+                    remote.onMessage(RIGHT_ID, stale)
+                    testScheduler.runCurrent()
+                    assertEquals(currentTransfer.sessionId, remote.state.value.sessionId)
+                    assertTrue(remote.isFollowing)
+                    assertFalse(port.audioOutputEnabled.value)
+                }
+
+                remote.onMessage(RIGHT_ID, currentTransfer)
+                testScheduler.runCurrent()
+                assertFalse(remote.isActive)
+                assertTrue(port.audioOutputEnabled.value)
+                assertTrue(port.state.value.playing)
+                assertEquals(initial.queue, port.state.value.queue)
+            } finally {
+                remote.close()
+            }
+        }
+
+    @Test
     fun pullingBackReturnsPlaybackToThisDeviceAndEndsTheSession() =
         runBlocking<Unit> {
             val initial = playingState()

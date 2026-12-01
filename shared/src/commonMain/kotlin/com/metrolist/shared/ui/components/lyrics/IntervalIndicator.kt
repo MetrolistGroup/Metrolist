@@ -27,11 +27,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
-import com.metrolist.shared.ui.components.lyrics.words.FixedMotionDurationScale
+import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 private val GapEase = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
@@ -63,7 +62,7 @@ internal fun IntervalIndicator(
     var open by remember { mutableStateOf(visible) }
 
     LaunchedEffect(visible, animateClose) {
-        withContext(FixedMotionDurationScale) {
+        withLyricsMotion {
             if (visible) {
                 open = true
                 animScale.snapTo(1f)

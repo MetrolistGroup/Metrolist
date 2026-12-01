@@ -283,6 +283,7 @@ internal fun MobileLibrary(
                 presentation = viewModel.presentation,
                 text = libraryContentText(),
                 items = uiState.items,
+                albumItems = uiState.albums,
                 searchQuery = searchQuery,
                 isSearchOpen = isSearchOpen,
                 onSearchQueryChange = { searchQuery = it },
@@ -302,7 +303,6 @@ internal fun MobileLibrary(
                 manualOrder = manualOrder,
                 topPadding = MdSpacing.xs + MdSpacing.xxs,
                 bottomPadding = bottomContentPadding,
-                compactGrid = true,
                 onFilterChange = { filter ->
                     selectedFilter = filter
                     Settings.shared.libraryFilter =
@@ -846,7 +846,9 @@ internal fun MobileSongCollectionScreen(
                         if (target >= 0) playbackController.playQueue(songs, target)
                     }
                 },
-                onTrackLongClick = { song -> selection.begin(key(song)) },
+                onTrackLongClick = { song ->
+                    selection.selectRange(key(song), displayedRows.map { it.second })
+                },
                 selectionActive = selection.active,
                 selectionControls = {
                     SongSelectionControls(

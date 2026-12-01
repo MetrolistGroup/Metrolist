@@ -10,9 +10,7 @@ import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.model.SongItem
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.booleanOrNull
@@ -22,23 +20,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 internal object YouTubePodcastParser {
-    suspend fun loadContinuations(
-        initial: PodcastPage,
-        savedEpisodes: List<EpisodeItem>,
-        load: suspend (String) -> BrowseResponse,
-    ): PodcastPage {
-        val episodes = mutableListOf<EpisodeItem>()
-        var last = initial
-        pages(initial, savedEpisodes, load)
-            .catch { error ->
-                if (error is CancellationException || error !is Exception) throw error
-            }.collect { page ->
-                episodes.addAll(page.episodes)
-                last = page
-            }
-        return last.copy(episodes = episodes.toList())
-    }
-
     fun pages(
         initial: PodcastPage,
         savedEpisodes: List<EpisodeItem>,
