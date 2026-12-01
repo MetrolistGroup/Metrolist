@@ -86,6 +86,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readPlaylistCover
 import com.metrolist.android.viewmodels.PlaylistViewModel
 import com.metrolist.shared.api.PlaylistRemovalFailedException
@@ -459,7 +460,7 @@ fun PlaylistScreen(
         }
 
     fun launchCoverPicker() {
-        coverPicker.launch(arrayOf("image/*"))
+        coverPicker.launchSafely(context, arrayOf("image/*"))
     }
 
     fun openFullEdit() {

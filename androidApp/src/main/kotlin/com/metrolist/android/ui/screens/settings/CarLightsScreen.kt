@@ -24,6 +24,8 @@ import com.metrolist.android.carlights.CarLightDevice
 import com.metrolist.android.carlights.CarLights
 import com.metrolist.android.carlights.CarLightsController
 import com.metrolist.android.carlights.CarLightsLink
+import com.metrolist.android.utils.launchSafely
+import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.car_lights_auto_connect
 import com.metrolist.shared.generated.resources.car_lights_auto_connect_description
@@ -113,7 +115,7 @@ fun CarLightsScreen(onNavigateBack: () -> Unit) {
 
     fun requestPermissions() {
         if (permissionBlocked) {
-            context.startActivity(
+            context.startActivitySafely(
                 Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
             )
         } else {
@@ -170,14 +172,19 @@ fun CarLightsScreen(onNavigateBack: () -> Unit) {
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.car_lights_turn_on_bluetooth),
                         description = stringResource(Res.string.car_lights_bluetooth_off),
-                        onClick = { enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) },
+                        onClick = { enableBluetoothLauncher.launchSafely(context, Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) },
                     )
             } else if (!locationOn) {
                 masterItems +=
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.car_lights_turn_on_location),
                         description = stringResource(Res.string.car_lights_location_off),
-                        onClick = { enableBluetoothLauncher.launch(Intent(AndroidSettings.ACTION_LOCATION_SOURCE_SETTINGS)) },
+                        onClick = {
+                            enableBluetoothLauncher.launchSafely(
+                                context,
+                                Intent(AndroidSettings.ACTION_LOCATION_SOURCE_SETTINGS),
+                            )
+                        },
                     )
             }
         }

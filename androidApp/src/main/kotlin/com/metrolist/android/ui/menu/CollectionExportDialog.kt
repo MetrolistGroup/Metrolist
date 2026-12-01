@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.metrolist.android.utils.launchSafely
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.export_as_format
@@ -137,7 +138,10 @@ fun CollectionExportDialog(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    saveLaunchers.getValue(format).launch("${title.toSafeFilename(format.extension)}.${format.extension}")
+                                    saveLaunchers.getValue(format).launchSafely(
+                                        context,
+                                        "${title.toSafeFilename(format.extension)}.${format.extension}",
+                                    )
                                 }.padding(vertical = 12.dp),
                     )
                 }

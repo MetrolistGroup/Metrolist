@@ -66,6 +66,7 @@ import com.metrolist.android.update.PrivilegedAccess
 import com.metrolist.android.update.UpdateFailure
 import com.metrolist.android.update.UpdateInstallMethod
 import com.metrolist.android.update.formatReleaseAge
+import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.back
@@ -292,7 +293,7 @@ fun UpdatesScreen(
                                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             } else if (enabled && !notificationsAllowed) {
                                 AppSettings.shared.updateNotifications = true
-                                context.startActivity(appNotificationSettingsIntent(context))
+                                context.startActivitySafely(appNotificationSettingsIntent(context))
                             } else {
                                 AppSettings.shared.updateNotifications = enabled
                             }
@@ -301,7 +302,7 @@ fun UpdatesScreen(
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.updates_notification_settings),
                         onClick = {
-                            context.startActivity(appNotificationSettingsIntent(context))
+                            context.startActivitySafely(appNotificationSettingsIntent(context))
                         },
                         description = stringResource(Res.string.settings_notification_access_summary),
                     ),

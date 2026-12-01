@@ -344,6 +344,7 @@
     <string name="sleep_timer_set_default">Set as default</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Unknown error</string>
+    <string name="external_activity_unavailable">No available app can open this action, or access was denied.</string>
     <!-- Translators: Heading for benchmark in the playback benchmark settings. -->
     <string name="devtools_playback_benchmark_title" translatable="false">Playback client benchmark</string>
     <!-- Translators: Supporting text beneath the benchmark option in the playback benchmark settings. -->
