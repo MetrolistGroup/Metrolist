@@ -170,7 +170,7 @@ jobs:
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
         run: |
           set -euo pipefail
-          rm -rf dist
+          rm -f "$PACKAGE_ZIP" dist/Metrolist-Desktop-Windows.zip
           verification=()
           if [[ '${{ inputs.run-verification }}' == 'true' ]]; then
             verification+=(:desktopApp:jvmTest)
