@@ -42,6 +42,10 @@ The [Nucleus JNI implementation](https://github.com/NucleusFramework/Nucleus/blo
 
 With logging enabled, `WindowsWindow` records native minimize and restore sizes and whether restore reaches the EDT.
 
+## System media controls
+
+Linux MPRIS publishes position anchors once per second while playing. Playback, seek, rate and track changes still publish immediately. [MPRIS clients extrapolate position from Rate](https://specifications.freedesktop.org/mpris/latest/Player_Interface.html#Signal:Seeked), so paused playback needs no periodic anchors.
+
 ## System tray
 
 On Linux and Windows, Metrolist uses `ComposeNativeTray` to integrate with native system notification areas (StatusNotifierItem/D-Bus on Linux and Shell_NotifyIcon on Windows). Left-clicking the tray icon toggles window visibility when `desktopTrayToggleOnClick` is enabled, and right-clicking opens the tray context menu.
@@ -61,6 +65,8 @@ PipeWire and PulseAudio hosts need their distribution's ALSA integration. On Arc
 For microcuts, export the playback event log immediately. Output-underrun records describe the buffer and time between writes; they do not identify the cause by themselves.
 
 At the end of a track, desktop waits for the remaining PCM buffer duration plus 250 ms. Pausing suspends this wait. If a mixer never reports an empty buffer, the track still completes so normal and gapless playback can advance.
+
+Music-video buffering follows audio-buffer changes and decoded frame timestamps, sampled at whole media seconds, without a polling timer. Hidden video clears the buffer indicator. The stall watchdog arms only while visible video expects frames and audio is playing, after loading or seeking completes. Pausing cancels its deadline; resuming or completing a seek starts a fresh deadline. It waits until the last frame's eight-second deadline, or sixteen seconds before the first frame, before checking for recovery.
 
 Crossfade starts the prepared next player muted while the outgoing track keeps playing. Both gains follow the outgoing playback clock, with user volume, normalization and sleep-timer gain applied to each track. Pausing stops both players and holds the fade. The next track becomes current when the fade completes or the outgoing track ends; promotion then closes the outgoing player. Cancelling the fade stops the incoming player and restores the outgoing gain. Same-album gapless playback skips the fade.
 
@@ -111,6 +117,8 @@ Linux uses X11 or Xwayland when `DISPLAY` is set. When `WAYLAND_DISPLAY` or `$XD
 Scale setup runs before AWT window identity, URL-handler registration and Swing dispatcher initialization. In Wayland sessions under Xwayland, scale detection checks the compositor before toolkit environment variables, so a neutral `GDK_SCALE=1` cannot hide KDE's fractional output scale. Without compositor tools, detection uses `QT_SCALE_FACTOR`, the product of `GDK_SCALE` and `GDK_DPI_SCALE`, `XDG_SCALE`, Xft DPI from `xrdb -query`, or `[KScreen] ScaleFactor` in `kdeglobals`. Configuration follows `XDG_CONFIG_HOME`. X11 sessions also use these fallbacks.
 
 KDE's Xwayland clients use one global scale, the largest output scale. When `[KScreen] XwaylandClientsScale=false`, KWin scales legacy windows itself, so Metrolist leaves client density at 100% before applying the user's preset. See [KWin's Xwayland scale selection](https://github.com/KDE/kwin/blob/master/src/workspace.cpp). GNOME, Hyprland and Sway use per-monitor correction and monitor refresh. Native Wayland (Tao), Windows and macOS use the toolkit's density before applying the user's preset.
+
+Visible Xwayland windows check the cached monitor scale every 200 ms during a move or resize and for one second after the last bounds change. Settled windows check every three seconds to catch compositor changes without AWT events. Existing monitor refresh requests and the thirty-second monitor-probe fallback remain active while a window is visible; hidden windows stop both scale checks and monitor probes.
 
 Disable Wayland scale fix bypasses Linux's automatic scale probes and per-window correction in Wayland sessions. It requires a restart because startup also configures the JVM and Skiko scale. It does not disable the user's Display density preset. X11 system-scale changes require a restart; Wayland monitor changes refresh while the app runs.
 

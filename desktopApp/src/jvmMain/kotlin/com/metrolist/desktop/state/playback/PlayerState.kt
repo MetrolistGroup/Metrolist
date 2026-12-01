@@ -1867,29 +1867,14 @@ object PlayerState {
             }
         }
         scope.launch {
-            combine(player.currentPosition, player.bufferedPosition, player.duration) { position, buffered, duration ->
-                Triple(position, buffered, duration)
-            }.collect { (playerPosition, buffered, playerDuration) ->
+            combine(player.currentPosition, player.duration) { position, duration ->
+                position to duration
+            }.collect { (playerPosition, playerDuration) ->
                 if (!castManager.state.value.isConnected) {
                     val position = pendingResumePosition?.second ?: playerPosition
                     val duration = if (pendingResumePosition != null) (queue.currentItem()?.duration ?: 0L) * 1000L else playerDuration
                     playbackPosition.value = position
                     progress = if (duration > 0L) position.toFloat() / duration else 0f
-                    val inVideoMode = isVideoPresented
-                    val activeBuf =
-                        if (inVideoMode) {
-                            val videoBuf = video.bufferedPositionMs(duration)
-                            if (buffered > 0L && videoBuf > 0L) {
-                                minOf(buffered, videoBuf)
-                            } else {
-                                maxOf(buffered, videoBuf)
-                            }
-                        } else {
-                            0L
-                        }
-                    playbackBufferedPosition.value = activeBuf
-                    // Whole buffered seconds: the bar cannot show finer steps, and each change recomposes its readers.
-                    bufferedProgress = if (duration > 0L) ((activeBuf / 1000L * 1000L).toFloat() / duration).coerceIn(0f, 1f) else 0f
                     playbackDuration.value = duration
                 }
             }
@@ -2079,32 +2064,24 @@ object PlayerState {
             }
         }
         scope.launch {
-            snapshotFlow {
-                isVideoPresented
-            }.collectLatest { active ->
-                if (!active) {
-                    playbackBufferedPosition.value = 0L
-                    bufferedProgress = 0f
-                    return@collectLatest
-                }
-                while (isActive) {
-                    val dur = playbackDuration.value
-                    if (dur > 0L) {
-                        val videoBuf = video.bufferedPositionMs(dur)
-                        val audioBuf = player.bufferedPosition.value
-                        val combinedBuf =
-                            if (audioBuf > 0L && videoBuf > 0L) {
-                                minOf(audioBuf, videoBuf)
-                            } else {
-                                maxOf(audioBuf, videoBuf)
-                            }
-                        if (playbackBufferedPosition.value != combinedBuf) {
-                            playbackBufferedPosition.value = combinedBuf
-                        }
-                        bufferedProgress = ((combinedBuf / 1000L * 1000L).toFloat() / dur.toFloat()).coerceIn(0f, 1f)
+            combine(
+                player.bufferedPosition,
+                playbackDuration,
+                snapshotFlow { isVideoPresented to video.videoFrame?.timestampMs?.div(1000L) },
+            ) { audioBuf, duration, (presented, _) ->
+                val videoBuf = if (presented && duration > 0L) video.bufferedPositionMs(duration) else 0L
+                val combinedBuf =
+                    when {
+                        !presented || duration <= 0L -> 0L
+                        audioBuf > 0L && videoBuf > 0L -> minOf(audioBuf, videoBuf)
+                        else -> maxOf(audioBuf, videoBuf)
                     }
-                    delay(100.milliseconds)
-                }
+                combinedBuf to duration
+            }.collect { (buffered, duration) ->
+                playbackBufferedPosition.value = buffered
+                // Whole buffered seconds: the bar cannot show finer steps, and each change recomposes its readers.
+                bufferedProgress =
+                    if (duration > 0L) ((buffered / 1000L * 1000L).toFloat() / duration).coerceIn(0f, 1f) else 0f
             }
         }
 
