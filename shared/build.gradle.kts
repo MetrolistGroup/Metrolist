@@ -237,7 +237,7 @@ val desktopFfmpegNatives =
         isReproducibleFileOrder = true
         manifest.attributes["Multi-Release"] = "true"
         if (!useBytedecoFfmpeg) {
-            from(downloadDesktopFfmpeg.flatMap { it.archive }.map { archiveOps.zipTree(it.asFile) }) {
+            from(downloadDesktopFfmpeg.flatMap { it.archive }.map { it.asFile }.map(archiveOps::zipTree)) {
                 exclude("META-INF/MANIFEST.MF")
                 if (javacppPlatform.startsWith("linux-")) {
                     exclude("**/libasound.so*", "**/libpulse*.so*", "**/libjack*.so*", "**/libpipewire-*.so*", "**/libspa-*.so*")
