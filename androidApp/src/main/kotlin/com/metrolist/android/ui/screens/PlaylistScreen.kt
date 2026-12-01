@@ -676,7 +676,12 @@ fun PlaylistScreen(
     Scaffold(
         modifier = Modifier.imePadding().nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = miniPlayerInset),
+            )
+        },
         topBar = {
             if (selection.active) {
                 selectionBar()

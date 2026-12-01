@@ -248,7 +248,12 @@ fun AlbumScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = miniPlayerInset),
+            )
+        },
         modifier = Modifier.imePadding().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0),

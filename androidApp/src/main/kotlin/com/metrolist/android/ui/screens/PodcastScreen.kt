@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -172,7 +173,13 @@ fun PodcastScreen(
             },
             contentPadding = PaddingValues(bottom = LocalMiniPlayerBottomInset.current),
         )
-        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = LocalMiniPlayerBottomInset.current),
+        )
 
         PopupContent(currentPage.takeIf { showPodcastMenu }) { currentPage ->
             PodcastMenu(
