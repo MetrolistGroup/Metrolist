@@ -11,6 +11,9 @@ import com.metrolist.shared.db.entities.withoutHistoryArtistPlaceholder
 import com.metrolist.shared.db.historyChanges
 import com.metrolist.shared.db.refreshSpeedDialArtwork
 import com.metrolist.shared.deviceconnect.DeviceCrypto
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.keep_listening
+import com.metrolist.shared.generated.resources.quick_picks
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -79,6 +82,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.getString
 import kotlin.concurrent.Volatile
 import kotlin.io.encoding.Base64
 import kotlin.time.TimeSource
@@ -953,8 +957,9 @@ class HomeViewModel(
                             } else {
                                 // Hidden shelves and blocked items are dropped from Speed Dial after the limit is applied,
                                 // so leave them out here or they take slots and leave gaps.
-                                val showKeepListening = Settings.shared.shouldShowHomeSection("keep_listening")
-                                val showQuickPicks = Settings.shared.shouldShowHomeSection("quick_picks")
+                                val showKeepListening =
+                                    Settings.shared.shouldShowHomeSection("keep_listening", getString(Res.string.keep_listening))
+                                val showQuickPicks = Settings.shared.shouldShowHomeSection("quick_picks", getString(Res.string.quick_picks))
                                 val visibleSpeedDialSections =
                                     speedDialSections.filter {
                                         Settings.shared.shouldShowHomeSection(it.visibilityKey, it.title, it.legacyVisibilityKey)

@@ -31,6 +31,7 @@ internal fun speedDialRecommendations(
         }
     // General home shelves (seasonal, genre, podcast) only fill the slots the listener's own items leave free.
     return (listenAgain + quickPicks + localHistory + balancedHomeItems)
+        .filterNot { it is SongItem && it.isUnavailable }
         .filterNot { it is PlaylistItem && (it.isEditable || canonicalHomeItemId(it) in excludedPlaylistIds) }
         .distinctBy(::canonicalHomeItemId)
 }
