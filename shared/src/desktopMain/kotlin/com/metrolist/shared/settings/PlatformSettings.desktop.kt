@@ -27,6 +27,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.PosixFilePermission
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.Properties
@@ -967,7 +968,10 @@ internal class LinuxSecretServiceStore(
                 "schema",
                 "metrolist-settings",
                 "account",
-                PortableMode.directory?.let { "desktop-secrets-portable-" + Integer.toHexString(it.path.hashCode()) } ?: "desktop-secrets",
+                PortableMode.directory?.let { directory ->
+                    val digest = MessageDigest.getInstance("SHA-256").digest(directory.path.toByteArray(StandardCharsets.UTF_8))
+                    "desktop-secrets-portable-" + digest.joinToString("") { "%02x".format(it) }
+                } ?: "desktop-secrets",
             )
     }
 }

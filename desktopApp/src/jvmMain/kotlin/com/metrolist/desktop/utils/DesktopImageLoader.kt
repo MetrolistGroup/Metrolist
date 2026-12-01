@@ -5,6 +5,7 @@ package com.metrolist.desktop.utils
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.annotation.ExperimentalCoilApi
+import coil3.map.Mapper
 import coil3.memory.MemoryCache
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
@@ -15,6 +16,7 @@ import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.ResizableImageDiskCache
 import com.metrolist.shared.utils.ArtworkSizingInterceptor
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.evictArtworkCache
 import okio.Path.Companion.toPath
@@ -42,6 +44,8 @@ object DesktopImageLoader {
             ImageLoader
                 .Builder(context)
                 .components {
+                    // Custom covers keep absolute paths; follow a moved portable directory.
+                    add(Mapper<String, String> { data, _ -> PortableMode.rebase(data).takeIf { it != data } })
                     add(ArtworkSizingInterceptor { loader })
                     add(
                         OkHttpNetworkFetcherFactory(
