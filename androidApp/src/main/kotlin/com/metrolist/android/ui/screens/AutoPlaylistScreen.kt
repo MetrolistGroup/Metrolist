@@ -164,6 +164,7 @@ import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.reconcileCachedCustomOrder
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
@@ -488,10 +489,12 @@ fun AutoPlaylistScreen(
         }
 
     val downloadSongGroupBy = Settings.shared.downloadedSongGroupBy
+    val groupingArtistAliases =
+        if (currentType == "downloaded" && downloadSongGroupBy == SongGroupBy.ARTIST) ArtistNameAliases.aliases else emptyMap()
     val songGroups =
-        remember(ungroupedDisplayedSongs, downloadSongGroupBy, currentType) {
+        remember(ungroupedDisplayedSongs, downloadSongGroupBy, currentType, groupingArtistAliases) {
             if (currentType == "downloaded" && downloadSongGroupBy != SongGroupBy.NONE) {
-                ungroupedDisplayedSongs.groupedBy(downloadSongGroupBy)
+                ungroupedDisplayedSongs.groupedBy(downloadSongGroupBy, groupingArtistAliases)
             } else {
                 null
             }
@@ -964,7 +967,7 @@ fun AutoPlaylistScreen(
                                 val prepared = prepareAutoPlaylistSongs(input)
                                 val queue =
                                     if (currentType == "downloaded" && downloadSongGroupBy != SongGroupBy.NONE) {
-                                        prepared.groupedBy(downloadSongGroupBy).flatMap { it.songs }
+                                        prepared.groupedBy(downloadSongGroupBy, groupingArtistAliases).flatMap { it.songs }
                                     } else {
                                         prepared
                                     }

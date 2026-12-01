@@ -5,6 +5,8 @@
 
 package com.metrolist.shared.model
 
+import com.metrolist.shared.settings.ArtistNameAliases
+
 enum class SongGroupBy {
     NONE,
     ARTIST,
@@ -26,12 +28,15 @@ data class SongGroup(
  * Named groups are sorted alphabetically and unknown groups go last. Songs keep their
  * original order inside each group.
  */
-fun List<SongItem>.groupedBy(by: SongGroupBy): List<SongGroup> {
+fun List<SongItem>.groupedBy(
+    by: SongGroupBy,
+    artistAliases: Map<String, String> = if (by == SongGroupBy.ARTIST) ArtistNameAliases.aliases else emptyMap(),
+): List<SongGroup> {
     if (by == SongGroupBy.NONE) return listOf(SongGroup(key = null, songs = this))
 
     fun nameFor(song: SongItem): String? =
         when (by) {
-            SongGroupBy.ARTIST -> song.artists.firstOrNull()?.name
+            SongGroupBy.ARTIST -> song.artists.firstOrNull()?.let { ArtistNameAliases.resolve(artistAliases, it.id, it.name) }
             SongGroupBy.ALBUM -> song.album?.name
             SongGroupBy.NONE -> null
         }?.trim()?.takeIf { it.isNotEmpty() }
