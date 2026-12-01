@@ -1024,20 +1024,28 @@
     <string name="theme_palette_neutral">Neutral</string>
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
     <string name="app_icon_original">Original</string>
-    <!-- Translators: Label for app icon arctic haze in the Android app. -->
-    <string name="app_icon_arctic_haze">Arctic Haze</string>
-    <!-- Translators: Label for app icon lavender leap in the Android app. -->
-    <string name="app_icon_lavender_leap">Lavender Leap</string>
-    <!-- Translators: Label for app icon metromallow in the Android app. -->
-    <string name="app_icon_metromallow">Metromallow</string>
-    <!-- Translators: Label for app icon pride special in the Android app. -->
-    <string name="app_icon_pride_special">Pride Special</string>
-    <!-- Translators: Label for app icon static in the Android app. -->
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_aurum_dark">Aurum Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_aurum_light">Aurum Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_haze_dark">Haze Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_haze_light">Haze Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_leap_dark">Leap Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_leap_light">Leap Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_pride_aurora">Pride Aurora</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_static">Static</string>
-    <!-- Translators: Label for app icon zenith black in the Android app. -->
-    <string name="app_icon_zenith_black">Zenith Black</string>
-    <!-- Translators: Label for app icon zenith white in the Android app. -->
-    <string name="app_icon_zenith_white">Zenith White</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_zenith_dark">Zenith Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_zenith_light">Zenith Light</string>
     <string name="app_icon_gradient">Gradient</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
