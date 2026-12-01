@@ -5,6 +5,7 @@ package com.metrolist.shared.ui.screens
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +64,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -103,6 +107,7 @@ import com.metrolist.shared.generated.resources.unable_to_load_podcast
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.EpisodePlayedIndicator
@@ -203,6 +208,9 @@ fun PodcastContent(
             },
         )
     }
+    val isTv = LocalIsTv.current
+    val contentFocusRequester = remember { FocusRequester() }
+    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -217,7 +225,12 @@ fun PodcastContent(
                 },
                 navigationIcon = {
                     if (onBackClick != null) {
-                        IconButton(onClick = onBackClick, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(
+                            onClick = onBackClick,
+                            // The list starts behind this bar, so D-pad focus search never treats it as below.
+                            modifier = Modifier.focusProperties { if (isTv) down = contentFocusRequester },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                         }
                     }
@@ -237,7 +250,11 @@ fun PodcastContent(
 
             page == null -> {
                 Column(
-                    Modifier.fillMaxSize().padding(scaffoldPadding).padding(24.dp),
+                    Modifier
+                        .fillMaxSize()
+                        .padding(scaffoldPadding)
+                        .padding(24.dp)
+                        .then(contentFocus),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -250,7 +267,7 @@ fun PodcastContent(
             else -> {
                 DragScrollableColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
+                    modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).then(contentFocus),
                     contentPadding =
                         PaddingValues(
                             start = 16.dp,
