@@ -27,6 +27,7 @@ jobs:
       contents: write
     outputs:
       tag: ${{ steps.release.outputs.tag }}
+      linux-image: ${{ steps.release.outputs.linux-image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -40,6 +41,7 @@ jobs:
           python3 scripts/ffmpeg/build.py check
           tag="$(python3 scripts/ffmpeg/build.py identity)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "linux-image=$(jq -r .linuxImage scripts/ffmpeg/config.json)" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName > /dev/null 2>&1; then
             exit 0
           fi
@@ -52,6 +54,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ${{ matrix.runner }}
+    container: ${{ startsWith(matrix.platform, 'linux-') && needs.prepare.outputs.linux-image || '' }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -76,6 +79,12 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Prepare the Linux build container
+        if: runner.os == 'Linux'
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git gh jq
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
@@ -89,12 +98,12 @@ jobs:
           hash="${CACHE_TAG##*-}"
           name="ffmpeg-$preset-$FFMPEG_PLATFORM-$hash.jar"
           echo "name=$name" >> "$GITHUB_OUTPUT"
-          gh release view "$CACHE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > cache-assets.txt
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$CACHE_TAG" --jq '.assets[].name' > cache-assets.txt
           if grep -Fxq "$name" cache-assets.txt; then
             echo 'hit=true' >> "$GITHUB_OUTPUT"
           fi
       - name: Set up Python
-        if: steps.cached.outputs.hit != 'true'
+        if: steps.cached.outputs.hit != 'true' && runner.os != 'Linux'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
@@ -107,8 +116,9 @@ jobs:
       - name: Install Linux build tools and hardware headers
         if: steps.cached.outputs.hit != 'true' && runner.os == 'Linux'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build nasm pkg-config perl python3-pip libva-dev libdrm-dev
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y build-essential cmake ninja-build nasm pkg-config perl python3-pip python-is-python3 libva-dev libdrm-dev
       - name: Install macOS build tools
         if: steps.cached.outputs.hit != 'true' && runner.os == 'macOS'
         run: brew install nasm pkg-config cmake ninja

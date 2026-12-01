@@ -141,6 +141,10 @@ def verify_linux_dependencies(native, upstream, platform, work):
         output = subprocess.check_output(['readelf', '-d', str(path)], text=True)
         return set(re.findall(r'Shared library: \[([^\]]+)\]', output))
 
+    def glibc_floor(path):
+        output = subprocess.check_output(['readelf', '--version-info', str(path)], text=True)
+        return max((tuple(map(int, version.split('.'))) for version in re.findall(r'GLIBC_([0-9.]+)', output)), default=(0,))
+
     baseline = work / 'upstream-needed'
     baseline.mkdir(exist_ok=True)
     with zipfile.ZipFile(upstream) as original:
@@ -159,6 +163,8 @@ def verify_linux_dependencies(native, upstream, platform, work):
             extra = actual - expected
             if extra:
                 raise ValueError(f'Linux DT_NEEDED expanded for {library.name}: ' + ', '.join(sorted(extra)))
+            if glibc_floor(library) > glibc_floor(path):
+                raise ValueError(f'Linux GLIBC floor expanded for {library.name}')
             print(f'{library.name} DT_NEEDED matches upstream: ' + ', '.join(sorted(actual)), flush=True)
 
 
@@ -403,6 +409,7 @@ def main():
             assert pin['url'].startswith('https://') and re.fullmatch('[0-9a-f]{64}', pin['sha256']), pin
         assert '--disable-everything' in config['configure']
         assert '--disable-avcodec' not in config['configure']
+        assert re.fullmatch(r'ubuntu:22\.04@sha256:[0-9a-f]{64}', config['linuxImage'])
         print('FFmpeg source pins and build configuration are valid')
     else:
         if not args.platform or not args.work:
