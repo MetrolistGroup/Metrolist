@@ -282,6 +282,7 @@ class MusicPlayer internal constructor(
             sampleChanges.trySend(Unit)
         }
     private var wasPlayingBeforeInterruption = false
+    private var pendingInterruptionRecovery = false
     private val pauseOnMute = PauseOnMuteController()
     private val itemStateObserverTokens = mutableListOf<NSObjectProtocol>()
     private var endObserverToken: NSObjectProtocol? = null
@@ -714,6 +715,7 @@ class MusicPlayer internal constructor(
                         wasPlayingBeforeInterruption = true
                     } else if (pausedPending) {
                         wasPlayingBeforeInterruption = true
+                        pendingInterruptionRecovery = true
                     }
                 } else if (typeNumber.unsignedLongValue == AVAudioSessionInterruptionTypeEnded) {
                     val optionsNumber = userInfo[AVAudioSessionInterruptionOptionKey] as? NSNumber
@@ -721,6 +723,7 @@ class MusicPlayer internal constructor(
                     val shouldResume = (options and AVAudioSessionInterruptionOptionShouldResume) != 0UL
                     if (wasPlayingBeforeInterruption) {
                         wasPlayingBeforeInterruption = false
+                        pendingInterruptionRecovery = false
                         if (shouldResume && onRemotePlay?.invoke() != true) {
                             resume()
                         }
@@ -739,6 +742,7 @@ class MusicPlayer internal constructor(
                 logAudioSession("iOS audio route changed", reasonNumber.unsignedLongValue.toString())
                 if (reasonNumber.unsignedLongValue == AVAudioSessionRouteChangeReasonOldDeviceUnavailable) {
                     wasPlayingBeforeInterruption = false
+                    pendingInterruptionRecovery = false
                     onRemotePause?.invoke()
                     if (wantsPlayback) {
                         pause()
@@ -834,7 +838,9 @@ class MusicPlayer internal constructor(
         didEmitEof = false
         pendingEofPlaybackInstanceId = null
         if (!preservePlaybackInstance) {
-            wasPlayingBeforeInterruption = false
+            val preserveInterruption = pendingInterruptionRecovery && !startPlaying && isQueueTransitionPending
+            pendingInterruptionRecovery = false
+            if (!preserveInterruption) wasPlayingBeforeInterruption = false
             loadNowPlayingArtwork(song)
         }
 
@@ -1096,6 +1102,7 @@ class MusicPlayer internal constructor(
         _currentPosition.value = currentPositionMs()
         pauseOnMute.cancelResume()
         wasPlayingBeforeInterruption = false
+        pendingInterruptionRecovery = false
         cancelActiveCrossfade()
         player.pause()
         wantsPlayback = false
@@ -1124,6 +1131,7 @@ class MusicPlayer internal constructor(
 
     internal fun cancelQueueTransition() {
         isQueueTransitionPending = false
+        pendingInterruptionRecovery = false
     }
 
     fun resume() {
@@ -2119,6 +2127,7 @@ class MusicPlayer internal constructor(
         register(center.playCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             Settings.shared.pendingContinuePlayback = false
+            pendingInterruptionRecovery = false
             if (onRemotePlay?.invoke() != true) resume()
             MPRemoteCommandHandlerStatusSuccess
         }
@@ -2126,6 +2135,7 @@ class MusicPlayer internal constructor(
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             Settings.shared.pendingContinuePlayback = false
             wasPlayingBeforeInterruption = false
+            pendingInterruptionRecovery = false
             onRemotePause?.invoke()
             pause()
             MPRemoteCommandHandlerStatusSuccess
@@ -2135,12 +2145,15 @@ class MusicPlayer internal constructor(
             Settings.shared.pendingContinuePlayback = false
             if (_isPlaying.value) {
                 wasPlayingBeforeInterruption = false
+                pendingInterruptionRecovery = false
                 onRemotePause?.invoke()
                 pause()
             } else if (onRemotePause?.invoke() == true) {
                 wasPlayingBeforeInterruption = false
-            } else if (onRemotePlay?.invoke() != true) {
-                resume()
+                pendingInterruptionRecovery = false
+            } else {
+                pendingInterruptionRecovery = false
+                if (onRemotePlay?.invoke() != true) resume()
             }
             MPRemoteCommandHandlerStatusSuccess
         }

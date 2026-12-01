@@ -431,7 +431,7 @@ internal class IosPlaybackController(
         player.onRemotePlay = {
             Settings.shared.pendingContinuePlayback = false
             val pending = pendingPlayback.value
-            if (pending != null) {
+            if (pending != null && pending.isLoading) {
                 if (!pending.startPlaying) {
                     pendingPlayback.value = pending.copy(startPlaying = true)
                     savePlaybackState()
@@ -439,7 +439,7 @@ internal class IosPlaybackController(
                 true
             } else if (queuedContinuePlayback?.isActive == true) {
                 true
-            } else if (player.currentPlaybackResource.value == null && activeSong != null) {
+            } else if (pending != null || (player.currentPlaybackResource.value == null && activeSong != null)) {
                 togglePlayPause()
                 true
             } else {
