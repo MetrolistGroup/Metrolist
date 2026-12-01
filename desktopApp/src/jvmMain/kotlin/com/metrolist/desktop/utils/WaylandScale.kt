@@ -239,9 +239,21 @@ object WaylandScale {
             val processEnvClass = Class.forName("java.lang.ProcessEnvironment")
             val theEnvironmentField = processEnvClass.getDeclaredField("theEnvironment")
             theEnvironmentField.isAccessible = true
-            @Suppress("UNCHECKED_CAST")
-            val env = theEnvironmentField.get(null) as MutableMap<String, String>
-            env[name] = value
+            val rawEnv = theEnvironmentField.get(null)
+
+            val stringEnvClass =
+                runCatching { Class.forName("java.lang.ProcessEnvironment\$StringEnvironment") }.getOrNull()
+            if (stringEnvClass != null && rawEnv is MutableMap<*, *>) {
+                val ctor = stringEnvClass.getDeclaredConstructor(MutableMap::class.java)
+                ctor.isAccessible = true
+                @Suppress("UNCHECKED_CAST")
+                val stringEnv = ctor.newInstance(rawEnv) as MutableMap<String, String>
+                stringEnv[name] = value
+            } else {
+                @Suppress("UNCHECKED_CAST")
+                val env = rawEnv as MutableMap<String, String>
+                env[name] = value
+            }
 
             val theCaseInsensitiveEnvironmentField =
                 runCatching { processEnvClass.getDeclaredField("theCaseInsensitiveEnvironment") }.getOrNull()
