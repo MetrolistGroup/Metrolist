@@ -57,6 +57,7 @@ import com.metrolist.shared.generated.resources.partial_song_count
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.song_count_with_hidden
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.SongGroup
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.playlistLazyItemKeys
@@ -102,9 +103,6 @@ import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import com.metrolist.shared.model.SongGroup
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 
 data class PlaylistContentText(
     val play: String,
@@ -495,7 +493,7 @@ fun PlaylistContent(
                                             emptyContent()
                                         }
                                     } else {
-                                        val songRow: @Composable (Int, SongItem) -> Unit = { index, song ->
+                                        val songRow: @Composable LazyItemScope.(Int, SongItem) -> Unit = { index, song ->
                                             PlaylistSongItemRow(
                                                 song = song,
                                                 index = index,
@@ -538,7 +536,9 @@ fun PlaylistContent(
                                                 groupByControl?.let { control ->
                                                     item(key = "group_by_control") { control() }
                                                 }
-                                                if (songGroups == null || reorderMode || displayedIndices != null || songGroups.sumOf { it.songs.size } != displayedSongs.size) {
+                                                if (songGroups == null || reorderMode || isSearchOpen || effectiveQuery.isNotBlank() ||
+                                                    songGroups.sumOf { it.songs.size } != displayedSongs.size
+                                                ) {
                                                     itemsIndexed(displayedSongs, key = {
                                                         index,
                                                         _,
@@ -556,12 +556,20 @@ fun PlaylistContent(
                                                                 text = group.key ?: unknownGroupTitle,
                                                                 style = MaterialTheme.typography.titleSmall,
                                                                 color = MaterialTheme.colorScheme.primary,
-                                                                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp, vertical = 8.dp),
+                                                                modifier =
+                                                                    Modifier
+                                                                        .fillMaxWidth()
+                                                                        .background(
+                                                                            MaterialTheme.colorScheme.surface,
+                                                                        ).padding(horizontal = 16.dp, vertical = 8.dp),
                                                             )
                                                         }
                                                         group.songs.indices.forEach { offset ->
                                                             val index = start + offset
-                                                            item(key = songKeys[index], contentType = "song") { songRow(index, displayedSongs[index]) }
+                                                            item(
+                                                                key = songKeys[index],
+                                                                contentType = "song",
+                                                            ) { songRow(index, displayedSongs[index]) }
                                                         }
                                                         groupStart += group.songs.size
                                                     }
