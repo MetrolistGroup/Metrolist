@@ -21,12 +21,12 @@ runs:
           *) echo "Unsupported FFmpeg platform: $FFMPEG_PLATFORM" >&2; exit 1 ;;
         esac
 
-    - name: Cache minimal FFmpeg natives
+    - name: Restore minimal FFmpeg natives
       id: cache
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: dist/ffmpeg
-        key: desktop-ffmpeg-v1-${{ inputs.platform }}-${{ hashFiles('scripts/ffmpeg/**', '.github/actions/desktop-ffmpeg/**', 'scripts/desktop-native-image/verify_linux_audio.py') }}
+        key: desktop-ffmpeg-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.platform }}-${{ hashFiles('scripts/ffmpeg/**', '.github/actions/desktop-ffmpeg/**', 'scripts/desktop-native-image/verify_linux_audio.py') }}
 
     - name: Set up Python
       if: steps.cache.outputs.cache-hit != 'true' && runner.os != 'Linux'
@@ -115,6 +115,14 @@ runs:
       env:
         FFMPEG_PLATFORM: ${{ inputs.platform }}
       run: python3 scripts/ffmpeg/build.py build --platform "$FFMPEG_PLATFORM" --work "$RUNNER_TEMP/ffmpeg-build"
+
+    # Pull requests may restore caches but must not save them.
+    - name: Save minimal FFmpeg natives
+      if: steps.cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request' && github.event_name != 'pull_request_target'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: dist/ffmpeg
+        key: ${{ steps.cache.outputs.cache-primary-key }}
 
     - name: Export FFmpeg JAR for Gradle
       shell: bash
