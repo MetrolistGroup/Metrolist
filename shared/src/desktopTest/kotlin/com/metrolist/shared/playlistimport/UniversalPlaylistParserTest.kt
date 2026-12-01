@@ -9,6 +9,19 @@ import java.io.ByteArrayInputStream
 
 class UniversalPlaylistParserTest {
     @Test
+    fun savedTracksShortcutRequiresOneSpotifyCollectionUrl() {
+        assertTrue(UnifiedPlaylistImporter.isSpotifySavedTracksUrl("https://open.spotify.com/collection/tracks?si=fixture"))
+        for (input in listOf(
+            "#EXTM3U\n#EXTINF:-1,collection/tracks\nhttps://youtu.be/abcdefghijk",
+            "https://open.spotify.com/collection/tracks\nhttps://youtu.be/abcdefghijk",
+            "https://example.com/collection/tracks",
+            "https://open.spotify.com/playlist/collection/tracks",
+        )) {
+            assertEquals(false, UnifiedPlaylistImporter.isSpotifySavedTracksUrl(input))
+        }
+    }
+
+    @Test
     fun onlyExplicitFileTitlesBecomeCustomMetadata() {
         val inputs =
             listOf(

@@ -522,7 +522,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         val trimmed = rawInput.trim()
         if (trimmed.isBlank()) return
 
-        if (trimmed.contains("collection/tracks")) {
+        if (UnifiedPlaylistImporter.isSpotifySavedTracksUrl(trimmed)) {
             showSpotifyAccountFlow = true
             return
         }

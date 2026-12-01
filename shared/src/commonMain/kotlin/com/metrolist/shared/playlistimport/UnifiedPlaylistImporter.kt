@@ -5,6 +5,8 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
 import com.metrolist.shared.generated.resources.import_source_text_file
 import com.metrolist.shared.model.SongItem
+import io.ktor.http.URLProtocol
+import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.getString
 
@@ -109,6 +111,13 @@ enum class ImportSourceType(
 }
 
 object UnifiedPlaylistImporter {
+    fun isSpotifySavedTracksUrl(input: String): Boolean {
+        if (input.any(Char::isWhitespace)) return false
+        val url = runCatching { Url(input) }.getOrNull() ?: return false
+        return (url.protocol == URLProtocol.HTTPS || url.protocol == URLProtocol.HTTP) &&
+            url.host.equals("open.spotify.com", ignoreCase = true) && url.encodedPath.trimEnd('/') == "/collection/tracks"
+    }
+
     private val bareYouTubePlaylistId =
         Regex("""(?:(?:VL)?(?:PL|UU|LL|FL|WL|HL|RD|TL)|OLAK5uy_)[A-Za-z0-9_-]{8,}""", RegexOption.IGNORE_CASE)
 

@@ -657,7 +657,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         val trimmed = rawInput.trim()
         if (trimmed.isBlank()) return
 
-        if (trimmed.contains("collection/tracks")) {
+        if (UnifiedPlaylistImporter.isSpotifySavedTracksUrl(trimmed)) {
             if (spotifyImportManager.isAuthenticated) {
                 loadSpotifyLibrary()
             } else {

@@ -2426,9 +2426,10 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
     // A list of videos or an M3U body is a playlist, so the whole text goes to the importer instead of its first link.
     if (action == Intent.ACTION_SEND && urls.isPlaylistShapedText()) {
         incomingPlaylistText()?.let { request ->
+            val videos = urls.mapNotNull { incomingUrlDestination(it) as? IncomingDestination.PlayVideo }
             val text =
-                if (urls.all { incomingUrlDestination(it) is IncomingDestination.PlayVideo }) {
-                    urls.joinToString("\n")
+                if (videos.size == urls.size) {
+                    videos.joinToString("\n") { "https://www.youtube.com/watch?v=${it.videoId}" }
                 } else {
                     request.text
                 }
