@@ -69,7 +69,9 @@ The cache applies Compose's `BlurEffect` filter, including its radius-to-sigma c
 
 On GPU backends the raster path can differ from the GPU filter by one channel step from rounding.
 
-Wavy, Squiggly and Now Playing bars advance their phase from monotonic time at 30 updates per second. A phase write schedules its own rendering; waiting on the frame clock first schedules another render of the previous phase. The animated gradient background steps on the same clock's 50 ms grid, like Liquid, so its repaints can share frames with other ticks on that clock. Lifecycle and window visibility suspend hidden work. Visible unfocused windows keep animating.
+Wavy, Squiggly and Now Playing bars advance their phase from monotonic time at 30 updates per second. A phase write schedules its own rendering; waiting on the frame clock first schedules another render of the previous phase. Liquid, artwork-shape rotation and animated gradients write their drawing state after a monotonic delay, without requesting an intermediate frame. Their repaints share the playback clock's grid. Lifecycle and window visibility suspend hidden work.
+
+Desktop live-badge pulses and Wrapped's decorative loops step at 20 updates per second. Visible unfocused windows reduce these loops, artwork-shape rotation and Liquid to 5 updates per second; each detached mini player uses its own window's focus. Playback progress, lyrics timing and user-driven transitions retain their cadence. Other platforms keep their existing decorative animation cadence.
 
 ## Desktop software rendering
 

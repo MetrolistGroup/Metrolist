@@ -30,7 +30,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -124,7 +123,8 @@ internal fun rememberArtworkShapeRotation(
     val angle = remember { Animatable(0f) }
     val motionScheme = MaterialTheme.motionScheme
     val visualWork = LocalVisualWorkActive.current
-    LaunchedEffect(spinning, motionEnabled, motionScheme, visualWork) {
+    val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
+    LaunchedEffect(spinning, motionEnabled, motionScheme, visualWork, frameInterval) {
         if (!motionEnabled) {
             angle.snapTo(0f)
             return@LaunchedEffect
@@ -143,10 +143,12 @@ internal fun rememberArtworkShapeRotation(
             if (!visible) return@collectLatest
             // Stepped on the shared playback clock: a display-rate spin repaints the whole queue
             // list, including its shader blur, on every frame.
-            val origin = withFrameMillis { it } - (angle.value % 360f / 360f * CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS).toLong()
+            val origin =
+                playbackAnimationOrigin.elapsedNow().inWholeMilliseconds -
+                    (angle.value % 360f / 360f * CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS).toLong()
             var frameMillis = 0L
             while (true) {
-                withPlaybackAnimationFrame(50.milliseconds) { frameMillis = it }
+                withPlaybackAnimationFrame(frameInterval) { frameMillis = it }
                 angle.snapTo(
                     (frameMillis - origin).mod(CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS) * 360f /
                         CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS,

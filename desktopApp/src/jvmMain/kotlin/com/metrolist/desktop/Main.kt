@@ -14,6 +14,7 @@
 
 package com.metrolist.desktop
 
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -158,6 +159,7 @@ import com.metrolist.desktop.utils.desktopRenderApiOverride
 import com.metrolist.desktop.utils.isDesktopPlatformSupported
 import com.metrolist.desktop.utils.isOmarchy
 import com.metrolist.desktop.utils.openStopOmarchy
+import com.metrolist.desktop.window.DesktopContentVisibility
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.desktop.window.IconResources
@@ -330,6 +332,11 @@ private fun DesktopWindowScope.AppContent(
         val colorScheme = MaterialTheme.colorScheme
         WindowsWindowBackground(colorScheme.background)
         val isExpandedPlayerVisible = PlayerState.currentTrack != null && PlayerState.isExpanded
+        val playerVisibility = remember { MutableTransitionState(isExpandedPlayerVisible) }
+        playerVisibility.targetState = isExpandedPlayerVisible
+        val playerObscuresContent = isExpandedPlayerVisible && playerVisibility.currentState && playerVisibility.isIdle
+        var settingsFullyVisible by remember { mutableStateOf(false) }
+        val settingsObscuresContent = UiState.showSettings && settingsFullyVisible
         checkDarkMode(
             if (isExpandedPlayerVisible && !UiState.showSettings && !UiState.isRefreshingApp) {
                 Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID || !colorScheme.surfaceContainer.isLight()
@@ -647,29 +654,33 @@ private fun DesktopWindowScope.AppContent(
                                         RoundedCornerShape(windowCornerRadius),
                                     ),
                         ) {
-                            key(UiState.appRefreshKey) {
-                                when (Settings.shared.appLayout) {
-                                    AppLayout.COMFORTABLE,
-                                    AppLayout.EXPRESS,
-                                    -> ExpressLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
+                            DesktopContentVisibility(obscured = playerObscuresContent || settingsObscuresContent) {
+                                key(UiState.appRefreshKey) {
+                                    when (Settings.shared.appLayout) {
+                                        AppLayout.COMFORTABLE,
+                                        AppLayout.EXPRESS,
+                                        -> ExpressLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
 
-                                    AppLayout.DYNAMIC,
-                                    AppLayout.FOCUSED,
-                                    -> FocusedLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
+                                        AppLayout.DYNAMIC,
+                                        AppLayout.FOCUSED,
+                                        -> FocusedLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
+                                    }
                                 }
                             }
                         }
                     }
                 }
-                DesktopPlayerVisibility(visible = isExpandedPlayerVisible) {
-                    FullscreenPlayerView(
-                        seedColor = UiState.seedColor,
-                        toggleFullscreen = { toggleWindowFullscreen() },
-                        onBackgroundFocusChanged = { isPlayerBackgroundFocused = it },
-                        onFocus = {
-                            requestFocus()
-                        },
-                    )
+                DesktopContentVisibility(obscured = settingsObscuresContent) {
+                    DesktopPlayerVisibility(visible = isExpandedPlayerVisible, visibleState = playerVisibility) {
+                        FullscreenPlayerView(
+                            seedColor = UiState.seedColor,
+                            toggleFullscreen = { toggleWindowFullscreen() },
+                            onBackgroundFocusChanged = { isPlayerBackgroundFocused = it },
+                            onFocus = {
+                                requestFocus()
+                            },
+                        )
+                    }
                 }
             }
             VideoFullscreenOverlay(colorScheme, toggleWindowFullscreen)
@@ -681,7 +692,7 @@ private fun DesktopWindowScope.AppContent(
                     LoadingScreen()
                 }
             }
-            PopupVisibility(visible = UiState.showSettings) {
+            PopupVisibility(visible = UiState.showSettings, onFullyVisible = { settingsFullyVisible = it }) {
                 SettingsOverlay(colorScheme)
             }
             YouTubeSyncSnackbar(AppState.snackbarHostState)

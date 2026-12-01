@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
@@ -147,14 +146,15 @@ fun LiquidBackground(
 
     val rotationTimeMs = remember { mutableLongStateOf(globalLiquidRotationTimeMs) }
     val visibility = LocalVisualWorkActive.current
+    val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
     val rotationEnabled = animate && isPlaying && visible
-    LaunchedEffect(rotationEnabled, visibility) {
+    LaunchedEffect(rotationEnabled, visibility, frameInterval) {
         if (!rotationEnabled) return@LaunchedEffect
         visibility.collectLatest { shown ->
             if (!shown) return@collectLatest
-            val origin = withFrameMillis { it } - rotationTimeMs.longValue
+            val origin = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds - rotationTimeMs.longValue
             while (true) {
-                withPlaybackAnimationFrame(50.milliseconds) {
+                withPlaybackAnimationFrame(frameInterval) {
                     val cur = it - origin
                     rotationTimeMs.longValue = cur
                     globalLiquidRotationTimeMs = cur

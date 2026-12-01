@@ -398,7 +398,7 @@ fun LiveProgressBar(
         onValueChange = {},
         onValueChangeFinished = {},
         style = style,
-        isPlaying = true,
+        isPlaying = PlayerState.isPlaying,
         color = color,
         bufferedValue = 1f,
         enabled = false,
