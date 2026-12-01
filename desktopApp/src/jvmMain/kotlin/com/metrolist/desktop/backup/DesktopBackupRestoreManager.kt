@@ -1,6 +1,7 @@
 package com.metrolist.desktop.backup
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.room3.Room
 import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.utils.desktopRestartCommand
 import com.metrolist.desktop.utils.prepareDesktopRelaunch
@@ -19,9 +20,12 @@ import com.metrolist.shared.backup.requireBackupSize
 import com.metrolist.shared.backup.requireSupportedBackupDatabaseVersion
 import com.metrolist.shared.backup.requireSupportedFormat
 import com.metrolist.shared.backup.shouldConvertRestoredDatabase
+import com.metrolist.shared.backup.validateAndMigrateBackupDatabase
+import com.metrolist.shared.backup.validateBackupDatabaseTriggers
 import com.metrolist.shared.backup.withLegacyArtistNameAliases
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.JdbcSQLiteDriver
+import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.generated.resources.Res
@@ -205,6 +209,7 @@ object DesktopBackupRestoreManager {
                     requireBackupSize(staged.length(), BackupArchiveLimits.DATABASE_BYTES)
                 }
                 val version = validateDatabase(staged)
+                JdbcSQLiteDriver().open(staged.absolutePath).use(::validateBackupDatabaseTriggers)
                 manifest?.databaseVersion?.let { declared ->
                     check(declared == version) { "Backup database version does not match its manifest" }
                 }
@@ -217,6 +222,7 @@ object DesktopBackupRestoreManager {
                         currentIdentityHash = databaseIdentityHash(databaseFile),
                     )
                 if (requiresConversion) convertLegacyDatabase(staged)
+                validateRestoredDatabase(staged)
                 DriverManager.getConnection("jdbc:sqlite:${staged.absolutePath}").use { connection ->
                     connection.createStatement().use {
                         it.execute("INSERT OR REPLACE INTO history_import_policy (id, enabled) VALUES (1, 0)")
@@ -441,6 +447,21 @@ object DesktopBackupRestoreManager {
             connection.createStatement().use { it.execute("VACUUM main INTO '${destinationPath.path.sqliteLiteral()}'") }
         }
         validateDatabase(destinationPath)
+    }
+
+    private fun validateRestoredDatabase(file: File) {
+        val reference = File.createTempFile("restore-schema-", ".db", restoreDir)
+        try {
+            runBlocking {
+                validateAndMigrateBackupDatabase(file.absolutePath, reference.absolutePath, JdbcSQLiteDriver()) { path ->
+                    Room.databaseBuilder<MusicDatabase>(name = path)
+                }
+            }
+        } finally {
+            reference.delete()
+            File("${reference.path}-wal").delete()
+            File("${reference.path}-shm").delete()
+        }
     }
 
     private fun validateDatabase(file: File): Int {
