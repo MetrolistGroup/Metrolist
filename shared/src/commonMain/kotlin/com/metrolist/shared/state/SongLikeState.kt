@@ -89,8 +89,8 @@ object SongLikeState {
     private val mutableRemotePreview = MutableStateFlow<Map<String, SongItem>?>(null)
     internal val remotePreview: StateFlow<Map<String, SongItem>?> = mutableRemotePreview.asStateFlow()
     val hasPartialLikes: Boolean get() = remotePreview.value != null
-    val likedSongsForDisplay: List<SongItem>
-        get() = remotePreview.value?.let { (likedSongs.value + it.values).distinctBy(SongItem::id) } ?: likedSongs.value
+    val likedSongsForDisplay: List<SongItem> get() = currentLikedSongsDisplay.songs
+    val currentLikedSongsDisplay: LikedSongsDisplay get() = toLikedSongsDisplay(likedSongs.value, remotePreview.value)
 
     private val _isRefreshing = MutableStateFlow<Boolean>(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
@@ -117,9 +117,12 @@ object SongLikeState {
     val likedSongIdsForDisplay: Flow<Set<String>> =
         combine(likedSongIds, remotePreview) { ids, preview -> ids + preview.orEmpty().keys }.distinctUntilChanged()
     val likedSongsDisplay: Flow<LikedSongsDisplay> =
-        combine(likedSongs, remotePreview) { songs, preview ->
-            LikedSongsDisplay(preview?.let { (songs + it.values).distinctBy(SongItem::id) } ?: songs, preview != null)
-        }.distinctUntilChanged()
+        combine(likedSongs, remotePreview, ::toLikedSongsDisplay).distinctUntilChanged()
+
+    private fun toLikedSongsDisplay(
+        songs: List<SongItem>,
+        preview: Map<String, SongItem>?,
+    ) = LikedSongsDisplay(preview?.let { (songs + it.values).distinctBy(SongItem::id) } ?: songs, preview != null)
 
     private val _dislikedSongIds = MutableStateFlow<Set<String>>(loadDislikedSongIds())
     val dislikedSongIds: StateFlow<Set<String>> = _dislikedSongIds.asStateFlow()
