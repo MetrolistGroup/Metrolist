@@ -188,10 +188,14 @@ internal class MobilePlaylistEditor(
                     failed = true
                 } else if (coverChanged) {
                     val updated =
-                        selected.copy(
-                            title = requestedName,
-                            description = if (selected.isLocal) selected.description else requestedDescription,
-                        )
+                        if (metadataChanged) {
+                            selected.copy(
+                                title = requestedName,
+                                description = if (selected.isLocal) selected.description else requestedDescription,
+                            )
+                        } else {
+                            selected
+                        }
                     playlist = updated
                     val coverResult = checkNotNull(saveCover).invoke(updated, coverBytes, uploadToYouTube == true)
                     if (coverResult.isSuccess) {

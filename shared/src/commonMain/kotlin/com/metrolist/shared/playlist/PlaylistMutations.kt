@@ -386,26 +386,30 @@ suspend fun removeStoredPlaylistCover(
         val isEditable = playlist?.canEdit ?: entity.isEditable
         val remoteId = remotePlaylistId(entity, id)
         val removeRemoteCover = removeFromYouTube && remoteId != null
-        val fallback =
+        val remoteFallback =
             if (removeRemoteCover) {
                 check(isEditable) { "A read-only playlist cover cannot be removed from YouTube Music" }
                 repository.removePlaylistThumbnail(remoteId).getOrThrow()?.takeIf { it.isNotBlank() }
             } else {
-                entity.thumbnailUrl
+                null
             }
         // Upload can store the same custom image in both thumbnail fields.
         val removedCover = entity.customThumbnailUrl.takeIf { removeRemoteCover }
-        database.withDatabaseTransaction {
-            val current = database.dao().findPlaylistEntity(entity.id) ?: entity.takeIf { stored == null } ?: throw NoSuchElementException()
-            database.dao().upsert(
-                current.copy(
-                    customThumbnailUrl = null,
-                    thumbnailUrl = fallback ?: current.thumbnailUrl.takeUnless { it == removedCover },
-                    isEditable = isEditable,
-                    lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
-                ),
-            )
-        }
+        val fallback =
+            database.withDatabaseTransaction {
+                val current =
+                    database.dao().findPlaylistEntity(entity.id) ?: entity.takeIf { stored == null } ?: throw NoSuchElementException()
+                val thumbnail = remoteFallback ?: current.thumbnailUrl.takeUnless { it == removedCover }
+                database.dao().upsert(
+                    current.copy(
+                        customThumbnailUrl = null,
+                        thumbnailUrl = thumbnail,
+                        isEditable = isEditable,
+                        lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
+                    ),
+                )
+                thumbnail
+            }
         PlaylistChanges.notifyChanged(remoteId ?: entity.id)
         fallback
     }
