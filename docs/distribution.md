@@ -1,5 +1,11 @@
 # Distribution packaging
 
+## FFmpeg dependency releases
+
+The [FFmpeg cache](build-performance.md#ffmpeg-cache) publishes only build dependencies under `ffmpeg-*` prerelease tags and sets `--latest=false`. The desktop updater parses only semantic application versions or the exact rolling nightly tag, so it rejects these tags even when prerelease updates are enabled. `release.yml` accepts only stable `vMAJOR.MINOR.PATCH` tags, and `generate_distribution.py` also rejects drafts, prereleases and other tag formats.
+
+The [Homebrew updater](https://github.com/MetrolistGroup/homebrew-tap/blob/main/scripts/update.py) reads GitHub's `/releases/latest` endpoint and validates a stable version. FlatPark's [Metrolist resolver](https://github.com/flatpark/flatpark/blob/main/registry/com.metrolist.desktop/resolve-update.sh) uses the same endpoint, requires a stable `v` tag and selects exact AppImage names. The source AUR and Flatpak recipes build the selected checkout; binary AUR and Nix metadata pin stable asset URLs. These paths do not select FFmpeg dependency releases. Rebuild and pin the cache through the linked workflow before changing desktop FFmpeg, rather than adding FFmpeg compilation to package jobs.
+
 ## Generate recipes
 
 `release.yml` generates recipes after stable publication. The asset names and checksums come from the published release, not a latest-version placeholder. Run locally with an authenticated GitHub CLI and an existing stable `tag`:

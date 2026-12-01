@@ -172,11 +172,15 @@ Ubuntu build prerequisites include `build-essential`, `pkg-config`, `libgtk-3-de
 
 Build on Windows ARM64 with Microsoft Build of OpenJDK 25 for ARM64, Visual Studio's MSVC ARM64 build tools and the Rust toolchain pinned by `scripts/build_windows_webview.ps1`. CI uses GitHub's `windows-11-arm` runner; cross-building from x64 cannot produce the jpackage launcher or the base CDS archive. Adoptium publishes no Windows ARM64 JDK 25, so the Gradle toolchains select Microsoft's build on that host only, and the daemon JVM criteria accept any JDK 25 vendor.
 
-Bytedeco publishes no `windows-arm64` FFmpeg natives. `scripts/build_windows_arm64_ffmpeg.ps1` downloads a pinned BtbN FFmpeg 8.1 LGPL shared build and compiles the JNI libraries with JavaCPP from the same preset classes the app loads. When the preset version changes, pin a BtbN monthly build of the matching FFmpeg branch. Gradle also builds the Compose WebView DLL for `win32-aarch64`. The PO token sidecar has no Windows ARM64 binary, so tokens come from the WebView minter only.
+Bytedeco publishes no `windows-arm64` FFmpeg natives. The [FFmpeg cache workflow](../.github/workflows/build-ffmpeg-cache.yml) builds FFmpeg 8.1.2 and generates its ARM64 JNI libraries from the pinned Bytedeco preset. Packaging downloads that verified artifact. The old BtbN/JNI build runs only with the explicit local fallback described below. Gradle also builds the Compose WebView DLL for `win32-aarch64`. The PO token sidecar has no Windows ARM64 binary, so tokens come from the WebView minter only.
 
 `metro-wv2-helper/build_helper.bat` builds x64 only. For ARM64, publish the helper with `--runtime win-arm64` as the Windows workflow does.
 
 ## Native packages
+
+Desktop JVM and Native Image packages use the minimal FFmpeg JAR pinned in [ffmpeg-pins.properties](../scripts/ffmpeg-pins.properties). Gradle verifies its SHA-256 before repackaging it and includes the configuration hash in the JAR name, so JavaCPP cannot reuse an older extracted FFmpeg. Linux continues to use host audio libraries. A missing platform pin or checksum mismatch fails the build.
+
+For a local build without the cache, pass `-Pmetrolist.ffmpeg.useBytedeco=true`. This explicitly restores the previous Bytedeco natives and the previous Windows ARM64 BtbN/JNI build. CI rejects that property. After one successful cached download, `--offline` can reuse the downloaded JAR in the same build directory. See [rebuilding the FFmpeg cache](build-performance.md#ffmpeg-cache) before changing its version or components.
 
 ```sh
 ./scripts/build_appimage.sh

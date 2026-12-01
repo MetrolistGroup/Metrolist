@@ -1,0 +1,212 @@
+name: Build minimal FFmpeg cache
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - scripts/ffmpeg/**
+      - scripts/ffmpeg-pins.properties
+      - scripts/publish_ffmpeg_cache.py
+      - .github/workflows/build-ffmpeg-cache.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ffmpeg-cache
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: blacksmith-2vcpu-ubuntu-2604
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      linux-image: ${{ steps.release.outputs.linux-image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Validate inputs and create the cache release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ffmpeg/build.py check
+          tag="$(python3 scripts/ffmpeg/build.py identity)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "linux-image=$(jq -r .linuxImage scripts/ffmpeg/config.json)" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName > /dev/null 2>&1; then
+            exit 0
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Desktop FFmpeg cache $tag" --prerelease --latest=false \
+            --notes 'Build dependency for desktop packages. This is not a Metrolist application update. Each JAR has its own SHA-256 file and exact source bundle.'
+
+  build:
+    needs: prepare
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.runner }}
+    container: ${{ startsWith(matrix.platform, 'linux-') && needs.prepare.outputs.linux-image || '' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: blacksmith-4vcpu-ubuntu-2404
+          - platform: linux-arm64
+            runner: blacksmith-8vcpu-ubuntu-2404-arm
+          - platform: windows-x86_64
+            runner: blacksmith-4vcpu-windows-2025
+          - platform: windows-arm64
+            runner: windows-11-arm
+          - platform: macosx-arm64
+            runner: blacksmith-6vcpu-macos-15
+          - platform: macosx-x86_64
+            runner: macos-15-intel
+    env:
+      CACHE_TAG: ${{ needs.prepare.outputs.tag }}
+      FFMPEG_PLATFORM: ${{ matrix.platform }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Prepare the Linux build container
+        if: runner.os == 'Linux'
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git gh jq
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Skip an existing platform asset
+        id: cached
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          preset="$(jq -r .preset scripts/ffmpeg/config.json)"
+          hash="${CACHE_TAG##*-}"
+          name="ffmpeg-$preset-$FFMPEG_PLATFORM-$hash.jar"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$CACHE_TAG" --jq '.assets[] | select(.state == "uploaded") | .name' > cache-assets.txt
+          if grep -Fxq "$name" cache-assets.txt; then
+            echo 'hit=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Python
+        if: steps.cached.outputs.hit != 'true' && runner.os != 'Linux'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Set up Java for JNI generation
+        if: steps.cached.outputs.hit != 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: ${{ matrix.platform == 'windows-arm64' && 'microsoft' || 'temurin' }}
+          java-version: '25'
+      - name: Install Linux build tools and hardware headers
+        if: steps.cached.outputs.hit != 'true' && runner.os == 'Linux'
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y build-essential cmake ninja-build nasm pkg-config perl python3-pip python-is-python3 libva-dev libdrm-dev
+      - name: Install macOS build tools
+        if: steps.cached.outputs.hit != 'true' && runner.os == 'macOS'
+        run: brew install nasm pkg-config cmake ninja
+      - name: Install Windows build tools
+        if: steps.cached.outputs.hit != 'true' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install nasm ninja pkgconfiglite llvm -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Windows build tool installation failed' }
+      - name: Set up the MSYS2 build shell
+        if: steps.cached.outputs.hit != 'true' && runner.os == 'Windows'
+        id: msys2
+        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
+        with:
+          msystem: MSYS
+          path-type: inherit
+          install: make diffutils perl
+      - name: Install Meson
+        if: steps.cached.outputs.hit != 'true'
+        run: python -m pip install meson==1.8.2
+      - name: Build Windows FFmpeg and JNI
+        if: steps.cached.outputs.hit != 'true' && runner.os == 'Windows'
+        shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+        run: ./scripts/ffmpeg/windows.ps1 -Platform $env:FFMPEG_PLATFORM -Work "$env:RUNNER_TEMP/ffmpeg-build"
+      - name: Build Unix FFmpeg and preserve JNI
+        if: steps.cached.outputs.hit != 'true' && runner.os != 'Windows'
+        run: python3 scripts/ffmpeg/build.py build --platform "$FFMPEG_PLATFORM" --work "$RUNNER_TEMP/ffmpeg-build"
+      - name: Verify Linux system audio exclusion
+        if: steps.cached.outputs.hit != 'true' && runner.os == 'Linux'
+        run: python3 scripts/desktop-native-image/verify_linux_audio.py dist/ffmpeg
+      - name: Record the platform receipt
+        run: |
+          set -euo pipefail
+          mkdir -p dist/ffmpeg
+          printf '%s\n' "$CACHE_TAG" > "dist/ffmpeg/$FFMPEG_PLATFORM.ready"
+      - name: Upload the platform build output
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ffmpeg-cache-${{ matrix.platform }}
+          path: dist/ffmpeg/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+
+  publish:
+    needs: [prepare, build]
+    # GitHub-hosted jobs start on a fresh VM, isolated from the native tool installers.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: ffmpeg-cache-*
+          path: ffmpeg-artifacts
+          merge-multiple: true
+      - name: Verify and publish immutable cache assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: python3 scripts/publish_ffmpeg_cache.py --tag "$CACHE_TAG" --artifacts ffmpeg-artifacts
+
+  pins:
+    needs: [prepare, publish]
+    runs-on: blacksmith-2vcpu-ubuntu-2604
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Generate the pins for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release download "$CACHE_TAG" --pattern '*.sha256' --dir checksums --repo "$GITHUB_REPOSITORY"
+          python3 scripts/ffmpeg/build.py pins --checksums checksums --output scripts/ffmpeg-pins.properties
+          cat scripts/ffmpeg-pins.properties
+          {
+            echo 'Commit the following pins to the implementation PR before merging:'
+            echo '```properties'
+            cat scripts/ffmpeg-pins.properties
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
