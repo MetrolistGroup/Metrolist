@@ -33,6 +33,9 @@ class McpAdapter(
             }
         val request = message as? JsonObject ?: return errorResponse(JsonNull, INVALID_REQUEST, "Invalid request").toString()
         val id = request["id"]
+        if (request["jsonrpc"] != JsonPrimitive("2.0")) {
+            return errorResponse(id ?: JsonNull, INVALID_REQUEST, "Invalid request").toString()
+        }
         val method = (request["method"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         if (method == null) {
             // Responses to server requests are never expected because this server sends none. Anything else

@@ -222,7 +222,12 @@ class RemoteApi(
     }
 
     private suspend fun listPlaylists(): JsonElement {
-        val playlists = database.dao().allPlaylists().first()
+        val playlists =
+            database
+                .dao()
+                .allPlaylists()
+                .first()
+                .filter { it.bookmarkedAt != null || it.isLocal }
         return buildJsonArray {
             playlists.forEach { entity ->
                 val songCount =
@@ -355,11 +360,13 @@ class RemoteApi(
 
     private suspend fun nowPlaying(): JsonElement {
         val state = currentPlaybackState()
+        val cast = state.castState.takeIf { it.isConnected }
+        val durationMs = cast?.durationMs ?: state.durationMs
         return buildJsonObject {
             state.currentSong?.let { put("song", it.toJson()) }
-            put("is_playing", state.isPlaying)
-            put("position_seconds", state.positionMs / 1000)
-            if (state.durationMs > 0) put("duration_seconds", state.durationMs / 1000)
+            put("is_playing", cast?.isPlaying ?: state.isPlaying)
+            put("position_seconds", (cast?.positionMs ?: state.positionMs) / 1000)
+            if (durationMs > 0) put("duration_seconds", durationMs / 1000)
             put("queue_length", state.queue.size)
             put("queue_index", state.currentQueueIndex)
             state.queueTitle?.let { put("queue_title", it) }
@@ -378,6 +385,7 @@ class RemoteApi(
             .playlist(id)
             .first()
             ?.playlist
+            ?.takeIf { it.bookmarkedAt != null || it.isLocal }
             ?: throw ApiException("No playlist with ID $id. Use list_playlists to find one.")
 
     private suspend fun playlistSongs(playlistId: String): List<SongItem> =
