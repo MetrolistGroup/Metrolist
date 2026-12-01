@@ -237,6 +237,7 @@ import com.metrolist.shared.ui.utils.desktopMouseScrollFactors
 import com.metrolist.shared.ui.utils.softwareRendering
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.youtube.di.sharedModule
@@ -921,6 +922,9 @@ private fun runDesktopApp(args: Array<String>) {
     }
     System.setProperty("org.bytedeco.javacpp.maxPhysicalBytes", "0")
     System.setProperty("org.bytedeco.javacpp.maxBytes", "0")
+    if (PortableMode.directory != null) {
+        System.setProperty("org.bytedeco.javacpp.cachedir", File(XdgUtils.getXdgCacheHome(), "javacpp").path)
+    }
     if (!DesktopSingleInstance.acquire(args)) return
     installGracefulShutdownSignals()
     DesktopBackupRestoreManager

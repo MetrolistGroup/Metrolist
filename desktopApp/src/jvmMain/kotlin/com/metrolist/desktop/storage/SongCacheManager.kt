@@ -27,6 +27,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.audioCacheBudget
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -201,11 +202,18 @@ object SongCacheManager {
                 emptyList()
             } else {
                 runCatching {
-                    json.decodeFromString<List<CachedSongEntry>>(indexFile.readText()).filter {
-                        DownloadManager.isValidSongId(it.songId) &&
-                            safeFile(it.filePath) != null &&
-                            (it.thumbnailPath == null || safeFile(it.thumbnailPath) != null)
-                    }
+                    json
+                        .decodeFromString<List<CachedSongEntry>>(indexFile.readText())
+                        .map {
+                            it.copy(
+                                filePath = PortableMode.rebase(it.filePath),
+                                thumbnailPath = it.thumbnailPath?.let(PortableMode::rebase),
+                            )
+                        }.filter {
+                            DownloadManager.isValidSongId(it.songId) &&
+                                safeFile(it.filePath) != null &&
+                                (it.thumbnailPath == null || safeFile(it.thumbnailPath) != null)
+                        }
                 }.getOrDefault(emptyList())
             }
         }

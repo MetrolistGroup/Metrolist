@@ -26,6 +26,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.storage.DownloadedPlaylists
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -257,7 +258,7 @@ object DownloadManager {
     fun getDownloadDir(): File =
         Settings.shared.customDownloadPath
             .takeIf(String::isNotBlank)
-            ?.let(::File) ?: getDefaultDownloadDir()
+            ?.let { File(PortableMode.rebase(it)) } ?: getDefaultDownloadDir()
 
     private val directories by lazy {
         DownloadDirectories(getDefaultDownloadDir(), File(downloadMetadataFile.parentFile, "download-directories.json"))
