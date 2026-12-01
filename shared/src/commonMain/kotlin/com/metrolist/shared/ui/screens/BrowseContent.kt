@@ -335,7 +335,9 @@ fun BrowseContent(
                                                 modifier = Modifier.weight(1f),
                                             )
                                         }
-                                        if (!isDesktop && items.size == 1) Spacer(Modifier.weight(1f))
+                                        // Hold the empty columns of a short last row so its cards keep the grid width.
+                                        val emptyColumns = categoryColumns - items.size
+                                        if (!isDesktop && emptyColumns > 0) Spacer(Modifier.weight(emptyColumns.toFloat()))
                                     }
                                 }
                             } else {
