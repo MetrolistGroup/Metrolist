@@ -3558,7 +3558,7 @@
     <string name="account_menu_title" translatable="false">Metrolist-KMP (%1$s)</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Confirmation prompt for logout in the account menu. -->
+    <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Discord, Last.fm, and ListenBrainz). -->
     <string name="account_logout_confirm">Log out?</string>
     <!-- Translators: Confirmation message shown when logging out of YouTube Music in the account menu. -->
     <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
