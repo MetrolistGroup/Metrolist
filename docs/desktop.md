@@ -120,7 +120,7 @@ The output path follows `XDG_CONFIG_HOME` on every platform, like `settings.prop
 
 ## Display density
 
-Linux JVM and native launchers preserve `XCURSOR_THEME` and `XCURSOR_SIZE`. In KDE sessions they read Plasma's `kcminputrc` through `kreadconfig6` or `kreadconfig5`, without applying GNOME cursor defaults. Missing or automatic cursor sizes stay unset for the toolkit to resolve.
+Linux JVM and native launchers preserve `XCURSOR_THEME` and `XCURSOR_SIZE`. They prefer a positive `Xcursor.size` X resource before querying the desktop's cursor size. In KDE sessions they read Plasma's `kcminputrc` through `kreadconfig6` or `kreadconfig5`, without applying GNOME cursor defaults. Missing or automatic cursor sizes stay unset for the toolkit to resolve.
 
 Appearance's Display density scales text, icons and controls on top of the system scale. Desktop uses the same 55% to 200% presets and saved preference as Android. Changes apply live to the main window, mini player, Compose dialogs and popups. Library grid columns controls only the library column count.
 

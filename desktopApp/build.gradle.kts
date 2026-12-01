@@ -505,7 +505,10 @@ tasks.withType<JavaExec>().configureEach {
         }
 
         // Skiko caches cursor settings during JNI_OnLoad, before Kotlin can set them.
-        fun probeCursor(vararg command: String): String? {
+        fun probeCursor(
+            vararg command: String,
+            maxChars: Int = 4_096,
+        ): String? {
             val process = runCatching { ProcessBuilder(*command).redirectErrorStream(true).start() }.getOrNull() ?: return null
             val output = StringBuilder()
             val reader =
@@ -516,7 +519,7 @@ tasks.withType<JavaExec>().configureEach {
                             while (true) {
                                 val count = stream.read(buffer)
                                 if (count < 0) break
-                                val remaining = 4_096 - output.length
+                                val remaining = maxChars - output.length
                                 if (remaining > 0) output.appendRange(buffer, 0, minOf(count, remaining))
                             }
                         }
@@ -548,21 +551,36 @@ tasks.withType<JavaExec>().configureEach {
                         ?.takeIf(String::isNotBlank)
                 }
 
-        fun detectCursorSize(): String? =
-            System.getenv("XCURSOR_SIZE")?.takeIf(String::isNotBlank)
-                ?: probeCursor("gsettings", "get", "org.gnome.desktop.interface", "cursor-size")
+        fun detectCursorSize(): String? {
+            System.getenv("XCURSOR_SIZE")?.takeIf(String::isNotBlank)?.let { return it }
+            probeCursor("xrdb", "-query", maxChars = 65_536)?.let { text ->
+                Regex("""(?m)^Xcursor\.size:\s*(\d+)\s*$""")
+                    .find(text)
+                    ?.groupValues
+                    ?.get(1)
                     ?.toIntOrNull()
                     ?.takeIf { it > 0 }
                     ?.toString()
-                ?: probeCursor("hyprctl", "getoption", "cursor:size")?.let { text ->
-                    Regex("""int:\s*(\d+)""")
-                        .find(text)
-                        ?.groupValues
-                        ?.get(1)
-                        ?.toIntOrNull()
-                        ?.takeIf { it > 0 }
-                        ?.toString()
-                }
+                    ?.let { return it }
+            }
+            val isWayland = System.getenv("XDG_SESSION_TYPE") == "wayland" || !System.getenv("WAYLAND_DISPLAY").isNullOrBlank()
+            if (!isWayland) {
+                probeCursor("gsettings", "get", "org.gnome.desktop.interface", "cursor-size")
+                    ?.toIntOrNull()
+                    ?.takeIf { it > 0 }
+                    ?.toString()
+                    ?.let { return it }
+            }
+            return probeCursor("hyprctl", "getoption", "cursor:size")?.let { text ->
+                Regex("""int:\s*(\d+)""")
+                    .find(text)
+                    ?.groupValues
+                    ?.get(1)
+                    ?.toIntOrNull()
+                    ?.takeIf { it > 0 }
+                    ?.toString()
+            }
+        }
 
         doFirst {
             systemProperty("java.awt.headless", "false")
@@ -581,8 +599,8 @@ tasks.withType<JavaExec>().configureEach {
             }
             detectCursorSize()?.let { size ->
                 environment("XCURSOR_SIZE", size)
+                environment("METROLIST_CURSOR_CONFIGURED", "1")
             }
-            environment("METROLIST_CURSOR_CONFIGURED", "1")
         }
     }
 

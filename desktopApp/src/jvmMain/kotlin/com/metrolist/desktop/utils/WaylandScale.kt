@@ -83,7 +83,7 @@ object WaylandScale {
         val scale =
             withProbeBudget {
                 val detectedScale = forceScale ?: detectScale()
-                if (isWayland()) applyCursorTheme()
+                if (isWayland()) applyCursorTheme(detectedScale)
                 detectedScale
             }
         if (scale != null && scale in 0.1f..10.0f) {
@@ -240,9 +240,21 @@ object WaylandScale {
             val processEnvClass = Class.forName("java.lang.ProcessEnvironment")
             val theEnvironmentField = processEnvClass.getDeclaredField("theEnvironment")
             theEnvironmentField.isAccessible = true
-            @Suppress("UNCHECKED_CAST")
-            val env = theEnvironmentField.get(null) as MutableMap<String, String>
-            env[name] = value
+            val rawEnv = theEnvironmentField.get(null)
+
+            val stringEnvClass =
+                runCatching { Class.forName("java.lang.ProcessEnvironment\$StringEnvironment") }.getOrNull()
+            if (stringEnvClass != null && rawEnv is MutableMap<*, *>) {
+                val ctor = stringEnvClass.getDeclaredConstructor(MutableMap::class.java)
+                ctor.isAccessible = true
+                @Suppress("UNCHECKED_CAST")
+                val stringEnv = ctor.newInstance(rawEnv) as MutableMap<String, String>
+                stringEnv[name] = value
+            } else {
+                @Suppress("UNCHECKED_CAST")
+                val env = rawEnv as MutableMap<String, String>
+                env[name] = value
+            }
 
             val theCaseInsensitiveEnvironmentField =
                 runCatching { processEnvClass.getDeclaredField("theCaseInsensitiveEnvironment") }.getOrNull()
@@ -427,13 +439,35 @@ object WaylandScale {
         environment: Map<String, String>,
         query: (String) -> String?,
         readConfig: () -> String?,
+        scale: Float? = null,
+        xrdbQuery: (() -> String?)? = null,
     ): Pair<String?, Int?> {
         val needsTheme = environment["XCURSOR_THEME"].isNullOrBlank()
         val needsSize = environment["XCURSOR_SIZE"].isNullOrBlank()
         if (!needsTheme && !needsSize) return null to null
         val alreadyProbed = environment["METROLIST_CURSOR_CONFIGURED"] == "1"
         var theme = if (needsTheme && !alreadyProbed) query("cursor-theme")?.trim()?.removeSurrounding("'") else null
-        var size = if (needsSize && !alreadyProbed) query("cursor-size")?.trim()?.toIntOrNull()?.takeIf { it > 0 } else null
+        var size =
+            if (needsSize && !alreadyProbed) {
+                xrdbQuery?.invoke()?.let { xrdbOutput ->
+                    Regex("""(?m)^Xcursor\.size:\s*(\d+)\s*$""")
+                        .find(xrdbOutput)
+                        ?.groupValues
+                        ?.get(1)
+                        ?.toIntOrNull()
+                        ?.takeIf { it > 0 }
+                }
+            } else {
+                null
+            }
+        if (needsSize && size == null && !alreadyProbed) {
+            val rawSize = query("cursor-size")?.trim()?.toIntOrNull()?.takeIf { it > 0 }
+            size =
+                rawSize?.let { baseSize ->
+                    val effectiveScale = scale?.takeIf { it > 0f } ?: 1f
+                    (baseSize * effectiveScale).roundToInt().coerceAtLeast(1)
+                }
+        }
         if ((needsTheme && theme.isNullOrBlank()) || (needsSize && size == null)) {
             val config = readConfig().orEmpty()
             if (needsTheme && theme.isNullOrBlank()) {
@@ -464,22 +498,31 @@ object WaylandScale {
     internal fun readKdeCursorConfig(environment: Map<String, String> = System.getenv()): String? =
         File(kdeConfigHome(environment), "kcminputrc").takeIf(File::isFile)?.readText()
 
-    private fun applyCursorTheme() {
+    private fun applyCursorTheme(scale: Float? = null) {
         try {
             val (theme, size) =
                 resolveCursorSettings(
                     environment = System.getenv(),
                     query = { runCommand("gsettings", "get", "org.gnome.desktop.interface", it) },
                     readConfig = { readKdeCursorConfig() },
+                    scale = scale,
+                    xrdbQuery = { runCommand("xrdb", "-query") },
                 )
+            log("Resolved cursor settings: theme=$theme, size=$size, scale=$scale")
             if (theme == null && size == null) return
             val libc = Native.load("c", LibC::class.java) as LibC
             if (theme != null) {
                 libc.setenv("XCURSOR_THEME", theme, 1)
                 libc.setenv("GDK_CURSOR_THEME", theme, 1)
+                updateJavaEnv("XCURSOR_THEME", theme)
+                updateJavaEnv("GDK_CURSOR_THEME", theme)
             }
-            if (size != null) libc.setenv("XCURSOR_SIZE", size.toString(), 1)
-        } catch (_: Throwable) {
+            if (size != null) {
+                libc.setenv("XCURSOR_SIZE", size.toString(), 1)
+                updateJavaEnv("XCURSOR_SIZE", size.toString())
+            }
+        } catch (e: Throwable) {
+            log("Failed to apply cursor theme: ${e.message}")
         }
     }
 
