@@ -157,10 +157,10 @@ actual fun Modifier.artworkHorizontalProgressiveBlur(
 
 @Composable
 actual fun Modifier.artworkVerticalProgressiveBlur(
-    topStartFraction: Float,
-    topEndFraction: Float,
-    bottomStartFraction: Float,
-    bottomEndFraction: Float,
+    topStartFraction: () -> Float,
+    topEndFraction: () -> Float,
+    bottomStartFraction: () -> Float,
+    bottomEndFraction: () -> Float,
     maxRadius: Dp,
     enabled: Boolean,
 ): Modifier {
@@ -174,10 +174,10 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
         val h = size.height
         if (w > 0f && h > 0f) {
             val maxRadiusPx = with(density) { maxRadius.toPx() }
-            val topStartY = h * topStartFraction
-            val topEndY = h * topEndFraction
-            val bottomStartY = h * bottomStartFraction
-            val bottomEndY = h * bottomEndFraction
+            val topStartY = h * topStartFraction()
+            val topEndY = h * topEndFraction()
+            val bottomStartY = h * bottomStartFraction()
+            val bottomEndY = h * bottomEndFraction()
 
             val builderH =
                 RuntimeShaderBuilder(effectH).apply {

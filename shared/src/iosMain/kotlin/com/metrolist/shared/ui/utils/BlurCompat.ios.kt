@@ -79,10 +79,10 @@ actual fun Modifier.artworkHorizontalProgressiveBlur(
 
 @Composable
 actual fun Modifier.artworkVerticalProgressiveBlur(
-    topStartFraction: Float,
-    topEndFraction: Float,
-    bottomStartFraction: Float,
-    bottomEndFraction: Float,
+    topStartFraction: () -> Float,
+    topEndFraction: () -> Float,
+    bottomStartFraction: () -> Float,
+    bottomEndFraction: () -> Float,
     maxRadius: Dp,
     enabled: Boolean,
 ): Modifier =
@@ -90,6 +90,10 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
         this.blur {
             val h = size.height
             if (h > 0.dp) {
+                val topStartFraction = topStartFraction()
+                val topEndFraction = topEndFraction()
+                val bottomStartFraction = bottomStartFraction()
+                val bottomEndFraction = bottomEndFraction()
                 val stops = mutableListOf<BlurStop>()
                 if (topEndFraction > topStartFraction) {
                     val topMid = (topStartFraction + topEndFraction) / 2f

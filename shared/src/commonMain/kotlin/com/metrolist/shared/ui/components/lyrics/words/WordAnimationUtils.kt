@@ -871,7 +871,10 @@ internal class RomanLineStatics(
     val lastRomEnd: Float,
     val y: Float,
     val hasWordIndex: BooleanArray,
-)
+    val maskCache: ClusterMaskCache,
+) {
+    val wipe = WipeResult()
+}
 
 internal class RomanStatics(
     val lines: Array<RomanLineStatics?>,
@@ -996,6 +999,7 @@ internal fun buildRomanStatics(
                 lastRomEnd = localEnd[n - 1],
                 y = baseLineBottom + li * lineExtraHeight + fontSizePx * 0.08f,
                 hasWordIndex = hasWordIndex,
+                maskCache = ClusterMaskCache(n, extraPaddingPx),
             )
         }
     return RomanStatics(lines, extraPaddingPx)
@@ -1121,16 +1125,21 @@ internal fun DrawScope.drawRomanizedWordClusters(
                     bandStartRel = relWiperX - halfGradientWidth
                     bandEndRel = relWiperX + halfGradientWidth
                 }
-                val brush =
-                    Brush.linearGradient(
-                        0.0f to litColor,
-                        0.1f to litColor,
-                        0.9f to unlitColor,
-                        1.0f to unlitColor,
-                        start = Offset(bandStartRel, 0f),
-                        end = Offset(bandEndRel, 0f),
+                val maskCache = line.maskCache
+                val mask = maskCache.obtain(i, cs[i].subLayout, this)
+                val maskScale = maskCache.scaleOf(i)
+                line.wipe.bandStart = bandStartRel
+                line.wipe.bandEnd = bandEndRel
+                translate(topLeft.x, topLeft.y) {
+                    drawMaskBand(
+                        mask = mask,
+                        maskScale = maskScale,
+                        padPx = maskCache.padPx,
+                        wipe = line.wipe,
+                        brush = maskCache.bandBrush(litColor, unlitColor, (bandEndRel - bandStartRel) * maskScale),
+                        layerPaint = maskCache.layerPaint,
                     )
-                drawText(textLayoutResult = cs[i].subLayout, topLeft = topLeft, brush = brush, shadow = clearShadow)
+                }
             }
         }
     }
