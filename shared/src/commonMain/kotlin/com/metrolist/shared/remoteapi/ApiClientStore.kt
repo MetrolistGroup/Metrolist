@@ -39,8 +39,6 @@ class ApiClientStore(
     private val settings: Settings = Settings.shared,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) {
-    private val lock = SynchronizedObject()
-
     fun clients(): List<ApiClient> = read(settings.remoteApiClients)
 
     /** Returns null when the name is blank or the client limit is reached. */
@@ -113,6 +111,8 @@ class ApiClientStore(
     }
 
     companion object {
+        private val lock = SynchronizedObject()
+
         const val BEARER_PREFIX = "Bearer "
         const val MAX_CLIENTS = 20
         const val MAX_NAME_LENGTH = 40

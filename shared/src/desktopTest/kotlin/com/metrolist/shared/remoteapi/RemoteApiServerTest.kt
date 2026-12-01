@@ -153,6 +153,8 @@ class RemoteApiServerTest {
             mcpEnabled = true
             assertEquals(HttpStatusCode.Unauthorized, post("/mcp", "{}").status)
             assertTrue(post("/mcp", "{}", added.token).bodyAsText().contains("-32600"))
+            assertTrue(post("/mcp", """{"method":"ping"}""", added.token).bodyAsText().contains("-32600"))
+            assertTrue(post("/mcp", """{"jsonrpc":"1.0","id":1,"method":"ping"}""", added.token).bodyAsText().contains("-32600"))
             assertEquals(
                 HttpStatusCode.Accepted,
                 post("/mcp", """{"jsonrpc":"2.0","method":"notifications/initialized"}""", added.token).status,
