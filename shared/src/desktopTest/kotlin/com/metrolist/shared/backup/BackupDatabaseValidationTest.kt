@@ -53,6 +53,24 @@ class BackupDatabaseValidationTest {
         }
 
     @Test
+    fun refusesToClearTheRepairMarkerThroughABackupTrigger() =
+        runBlocking<Unit> {
+            JdbcSQLiteDriver().open(":memory:").use { connection ->
+                listOf(
+                    "CREATE TABLE metrolist_data_repairs (name TEXT NOT NULL PRIMARY KEY, version INTEGER NOT NULL)",
+                    "CREATE TABLE filler (value BLOB)",
+                    "CREATE TRIGGER grow AFTER DELETE ON metrolist_data_repairs BEGIN INSERT INTO filler VALUES (zeroblob(1024)); END",
+                    "INSERT INTO metrolist_data_repairs VALUES ('song_play_time', 1)",
+                ).forEach { sql -> connection.prepare(sql).use { it.step() } }
+                assertFailsWith<IllegalStateException> { invalidateRestoredDataRepairs(connection) }
+                connection.prepare("SELECT COUNT(*) FROM filler").use {
+                    assertTrue(it.step())
+                    assertEquals(0L, it.getLong(0))
+                }
+            }
+        }
+
+    @Test
     fun acceptsBackupsFromBeforeTheRepairMarkerWithoutIgnoringUnexpectedObjects() =
         runBlocking<Unit> {
             val driver = JdbcSQLiteDriver()
