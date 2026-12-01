@@ -56,6 +56,9 @@ fi
 
 if [ -z "$XCURSOR_SIZE" ]; then
     CURSOR_SIZE="$(probe_cursor xrdb -query | sed -n 's/^Xcursor\.size:[[:space:]]*//p')"
+    if ! [ "$CURSOR_SIZE" -gt 0 ] 2>/dev/null; then
+        CURSOR_SIZE=""
+    fi
     if [ -z "$CURSOR_SIZE" ]; then
         case "$XDG_CURRENT_DESKTOP:$KDE_FULL_SESSION" in
             *KDE*|*:true)
