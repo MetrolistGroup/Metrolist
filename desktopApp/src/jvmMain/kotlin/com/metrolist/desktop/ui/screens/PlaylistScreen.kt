@@ -174,7 +174,7 @@ fun PlaylistScreen(
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val selection = rememberSelectionState(playlistInfo?.id)
     val metadataRevision by SongMetadataState.revision.collectAsState()
-    val listeningTimes = if (sortMode == PlaylistSongSort.LISTENING_TIME) SongMetadataState.listeningTimes else emptyMap()
+    val listeningTimes = SongMetadataState.listeningTimes(sortMode == PlaylistSongSort.LISTENING_TIME)
     val displayedSongs =
         remember(
             songs,

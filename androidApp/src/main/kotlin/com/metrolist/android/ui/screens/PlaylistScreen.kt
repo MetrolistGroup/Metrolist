@@ -515,14 +515,7 @@ fun PlaylistScreen(
         showRenameDialog = false
     }
     // Observe options during composition so control changes also schedule this effect.
-    val listeningTimes =
-        if (sortType == PlaylistSongSort.LISTENING_TIME &&
-            page?.hasMore != true
-        ) {
-            SongMetadataState.listeningTimes
-        } else {
-            emptyMap()
-        }
+    val listeningTimes = SongMetadataState.listeningTimes(sortType == PlaylistSongSort.LISTENING_TIME && page?.hasMore != true)
     val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, listeningTimes)
     SideEffect {
         viewModel.presentationOptions.value = presentationOptions
@@ -541,7 +534,15 @@ fun PlaylistScreen(
             val queue =
                 withContext(
                     Dispatchers.Default,
-                ) { preparePlaylistPresentation(all, options.copy(listeningTimes = SongMetadataState.listeningTimes)).songs }
+                ) {
+                    preparePlaylistPresentation(
+                        all,
+                        options.copy(
+                            listeningTimes =
+                                SongMetadataState.listeningTimesSnapshot(options.sort == PlaylistSongSort.LISTENING_TIME),
+                        ),
+                    ).songs
+                }
             if (queue.isNotEmpty()) playerConnection?.shuffleQueue(queue, title, finite = true)
         }
     }
@@ -811,7 +812,12 @@ fun PlaylistScreen(
                                     ) {
                                         preparePlaylistPresentation(
                                             all,
-                                            options.copy(listeningTimes = SongMetadataState.listeningTimes),
+                                            options.copy(
+                                                listeningTimes =
+                                                    SongMetadataState.listeningTimesSnapshot(
+                                                        options.sort == PlaylistSongSort.LISTENING_TIME,
+                                                    ),
+                                            ),
                                         ).songs
                                     }
                                 val startIndex = queue.indexOfPlaylistOccurrence(song)
@@ -1068,16 +1074,24 @@ fun PlaylistScreen(
                     onPlayNext = {
                         viewModel.withAllSongs { all ->
                             all
-                                .sortedForPlaylist(sortType, sortDirection, listeningTimes = SongMetadataState.listeningTimes)
-                                .filterForPlaylistSearch(searchQuery)
+                                .sortedForPlaylist(
+                                    sortType,
+                                    sortDirection,
+                                    listeningTimes =
+                                        SongMetadataState.listeningTimesSnapshot(sortType == PlaylistSongSort.LISTENING_TIME),
+                                ).filterForPlaylistSearch(searchQuery)
                                 .let { playerConnection?.addToQueue(it, playNext = true) }
                         }
                     },
                     onAddToQueue = {
                         viewModel.withAllSongs { all ->
                             all
-                                .sortedForPlaylist(sortType, sortDirection, listeningTimes = SongMetadataState.listeningTimes)
-                                .filterForPlaylistSearch(searchQuery)
+                                .sortedForPlaylist(
+                                    sortType,
+                                    sortDirection,
+                                    listeningTimes =
+                                        SongMetadataState.listeningTimesSnapshot(sortType == PlaylistSongSort.LISTENING_TIME),
+                                ).filterForPlaylistSearch(searchQuery)
                                 .let { playerConnection?.addToQueue(it) }
                         }
                     },

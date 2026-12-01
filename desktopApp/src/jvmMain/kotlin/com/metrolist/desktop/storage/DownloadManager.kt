@@ -194,16 +194,19 @@ object DownloadManager {
     private val RETRYABLE_STREAM_FAILURE_STATUS_CODES =
         setOf(HttpStatusCode.Forbidden.value, HttpStatusCode.Gone.value)
 
-    private val client =
-        HttpClient(sharedHttpEngine) {
-            install(HttpFailureLog) { transportHandledByEngine = sharedHttpTransportHandlesFailures }
-            install(HttpTimeout) {
-                connectTimeoutMillis = 15_000
-                requestTimeoutMillis = 10 * 60_000
-                socketTimeoutMillis = 30_000
+    private val clientDelegate =
+        lazy {
+            HttpClient(sharedHttpEngine) {
+                install(HttpFailureLog) { transportHandledByEngine = sharedHttpTransportHandlesFailures }
+                install(HttpTimeout) {
+                    connectTimeoutMillis = 15_000
+                    requestTimeoutMillis = 10 * 60_000
+                    socketTimeoutMillis = 30_000
+                }
+                expectSuccess = false
             }
-            expectSuccess = false
         }
+    private val client by clientDelegate
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val downloadSemaphore = Semaphore(6)
     private val transcodeSemaphore = Semaphore(2)
@@ -1113,7 +1116,7 @@ object DownloadManager {
         enrichmentJobs.values.forEach { it.cancel() }
         enrichmentJobs.clear()
         scope.cancel()
-        client.close()
+        if (clientDelegate.isInitialized()) client.close()
     }
 
     private const val MAX_AUDIO_BASE_NAME_BYTES = 180

@@ -12,6 +12,7 @@ import androidx.room3.Upsert
 import com.metrolist.shared.constants.AlbumSortType
 import com.metrolist.shared.constants.ArtistSortType
 import com.metrolist.shared.constants.SongSortType
+import com.metrolist.shared.db.REPAIR_SONG_PLAY_TIMES_SQL
 import com.metrolist.shared.db.entities.Album
 import com.metrolist.shared.db.entities.AlbumArtistMap
 import com.metrolist.shared.db.entities.AlbumEntity
@@ -40,19 +41,22 @@ data class SongCustomMetadata(
     val customArtist: String?,
 )
 
-data class SongLibraryMembership(
+data class SongMetadataValues(
     val id: String,
+    val title: String,
+    val customTitle: String?,
+    val customArtist: String?,
+    val duration: Long,
     val inLibrary: Boolean,
+    val artistId: String?,
+    val artistName: String?,
+    val artistThumbnail: String?,
+    val artistIsLocal: Boolean?,
 )
 
 data class SongPlayTime(
     val id: String,
     val totalPlayTime: Long,
-)
-
-data class SongDuration(
-    val id: String,
-    val duration: Long,
 )
 
 private const val SQLITE_MAX_BIND_PARAMETERS = 999
@@ -702,18 +706,26 @@ interface SongDao {
     @Query("SELECT customTitle, customArtist FROM song WHERE id = :songId")
     suspend fun songCustomMetadata(songId: String): SongCustomMetadata?
 
-    @Transaction
-    @Query("SELECT * FROM song WHERE customTitle IS NOT NULL OR customArtist IS NOT NULL")
-    fun allSongsWithCustomMetadata(): Flow<List<Song>>
-
-    @Query("SELECT id, duration FROM song WHERE duration > 0")
-    fun knownSongDurations(): Flow<List<SongDuration>>
-
-    @Query("SELECT id, inLibrary IS NOT NULL AS inLibrary FROM song")
-    fun songLibraryMemberships(): Flow<List<SongLibraryMembership>>
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist, song.duration,
+               song.inLibrary IS NOT NULL AS inLibrary,
+               artist.id AS artistId, artist.name AS artistName,
+               artist.thumbnailUrl AS artistThumbnail, artist.isLocal AS artistIsLocal
+        FROM song
+        LEFT JOIN song_artist_map ON song_artist_map.songId = song.id
+            AND (song.customTitle IS NOT NULL OR song.customArtist IS NOT NULL)
+        LEFT JOIN artist ON artist.id = song_artist_map.artistId
+        ORDER BY song.id, song_artist_map.position
+        """,
+    )
+    fun songMetadataValues(): Flow<List<SongMetadataValues>>
 
     @Query("SELECT id, totalPlayTime FROM song WHERE totalPlayTime > 0")
     fun songPlayTimes(): Flow<List<SongPlayTime>>
+
+    @Query(REPAIR_SONG_PLAY_TIMES_SQL)
+    suspend fun repairSongPlayTimes()
 
     @Transaction
     suspend fun upsert(song: SongEntity) {
