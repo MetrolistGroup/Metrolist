@@ -8,7 +8,9 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import kotlinx.coroutines.sync.Mutex
 
-internal class PlaylistContinuation {
+internal class PlaylistContinuation(
+    val visitorData: String? = null,
+) {
     val mutex = Mutex()
     var delta: PlaylistPage? = null
 }
