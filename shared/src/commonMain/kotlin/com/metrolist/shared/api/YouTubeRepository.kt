@@ -1606,13 +1606,13 @@ class YouTubeRepository(
         val database = databaseProvider()
 
         suspend fun loadLocal(requireComplete: Boolean = false): AlbumPage? {
-            requireCurrentSession(requestSession)
+            currentPageSession(requestSession)
             check(allowOfflineFallback || requireComplete)
             return database
                 ?.loadOfflineAlbum(albumId, offlineSongAvailabilityProvider()?.songIds(), requireComplete)
                 ?.let { if (applyContentFilters) BlockedContent.filterAlbumPage(it) else it }
         }
-        requireCurrentSession(requestSession)
+        currentPageSession(requestSession)
         if (!PlaybackNetworkStateStore.current.connected) return loadLocal()
         loadLocal(requireComplete = true)?.let { return it }
         var stage = "browse"
