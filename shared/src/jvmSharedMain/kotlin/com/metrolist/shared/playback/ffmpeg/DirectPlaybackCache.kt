@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback.ffmpeg
 
+import com.metrolist.shared.storage.AUDIO_RANGE_BYTES
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -344,24 +345,22 @@ object DirectPlaybackCache {
             httpClient: OkHttpClient,
             awaitReady: suspend () -> Unit,
         ): Boolean {
-            val gaps =
-                synchronized(this) {
-                    if (discarded || complete) return isComplete
-                    completing = true
-                    missingRanges()
-                }
-            if (gaps.isEmpty()) {
-                synchronized(this) { completing = false }
-                return isComplete
+            synchronized(this) {
+                if (discarded || complete) return isComplete
+                completing = true
             }
+            // Requests stay within the stream's range chunk, as playback's and downloads' do: some clients' streams only
+            // take ranges of that size.
+            val chunkSize = resource.rangeChunkSizeBytes.coerceIn(1L, AUDIO_RANGE_BYTES)
             try {
-                for (gap in gaps) {
+                while (true) {
                     currentCoroutineContext().ensureActive()
-                    if (!fetchRange(resource, gap.first, gap.last, httpClient, awaitReady)) {
+                    // Looked up for each request, so what playback captured meanwhile is not fetched again.
+                    val gap = missingRanges().firstOrNull() ?: return isComplete
+                    if (!fetchRange(resource, gap.first, minOf(gap.last, gap.first + chunkSize - 1L), httpClient, awaitReady)) {
                         return isComplete
                     }
                 }
-                return isComplete
             } finally {
                 synchronized(this) {
                     completing = false
