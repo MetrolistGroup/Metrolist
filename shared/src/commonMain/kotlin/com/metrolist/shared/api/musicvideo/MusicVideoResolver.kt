@@ -110,7 +110,7 @@ class MusicVideoResolver(
         val session: List<String>,
     )
 
-    private val trackCache = mutableMapOf<TrackLookupKey, Pair<Long, MusicTrackResult.Found>>()
+    private val trackCache = mutableMapOf<TrackLookupKey, Pair<Long, MusicTrackResult>>()
     private val trackInFlight = mutableMapOf<TrackLookupKey, CompletableDeferred<MusicTrackResult>>()
     private var cacheGeneration = 0L
     private val inFlight = mutableMapOf<String, CompletableDeferred<MusicVideoResult>>()
@@ -273,7 +273,10 @@ class MusicVideoResolver(
             val (cached, pending, generation) =
                 cacheMutex.withLock {
                     val now = clock.nowMs()
-                    trackCache.entries.removeAll { now - it.value.first >= TRACK_CACHE_TTL_MS || it.key.session != key.session }
+                    trackCache.entries.removeAll { entry ->
+                        val ttlMs = entry.value.second.trackCacheTtlMs()
+                        ttlMs == null || now - entry.value.first >= ttlMs || entry.key.session != key.session
+                    }
                     val cached = trackCache[key]?.second
                     Triple(cached, if (cached != null) request else trackInFlight.getOrPut(key) { request }, cacheGeneration)
                 }
@@ -291,11 +294,13 @@ class MusicVideoResolver(
                 val current =
                     cacheMutex.withLock {
                         val current = if (generation == cacheGeneration && key.session == trackSession()) result else MusicTrackResult.Error
-                        if (current is MusicTrackResult.Found) {
-                            if (cached == null) trackCache[key] = clock.nowMs() to current
+                        if (cached == null && current.trackCacheTtlMs() != null) {
+                            trackCache[key] = clock.nowMs() to current
                             while (trackCache.size > CACHE_MAX_ENTRIES) {
                                 trackCache.minByOrNull { it.value.first }?.key?.let(trackCache::remove)
                             }
+                        }
+                        if (current is MusicTrackResult.Found) {
                             if (current.song.canSwitchToMusicVideo) {
                                 // The audio search need not return this video when searched in reverse.
                                 cache[buildCacheKey(current.song)] = CacheEntry(video.id, clock.nowMs(), current.positionMap?.reversed())
@@ -377,7 +382,9 @@ class MusicVideoResolver(
             cacheGeneration++
             cache.entries.removeAll { it.key == buildCacheKey(song) || it.value.videoId == song.id }
             authoritativeCache.remove(song.id)
-            trackCache.entries.removeAll { it.key.videoId == song.id || it.value.second.song.id == song.id }
+            trackCache.entries.removeAll {
+                it.key.videoId == song.id || (it.value.second as? MusicTrackResult.Found)?.song?.id == song.id
+            }
             trackInFlight.keys.filter { it.videoId == song.id }.forEach { key ->
                 trackInFlight.remove(key)?.complete(MusicTrackResult.Error)
             }
@@ -619,12 +626,21 @@ class MusicVideoResolver(
 
     private fun Clock.nowMs(): Long = now().toEpochMilliseconds()
 
+    // A missing counterpart is stable long enough to cache, a failed lookup is not.
+    private fun MusicTrackResult.trackCacheTtlMs(): Long? =
+        when (this) {
+            is MusicTrackResult.Found -> TRACK_CACHE_TTL_MS
+            MusicTrackResult.NotFound -> TRACK_NOT_FOUND_TTL_MS
+            MusicTrackResult.Error -> null
+        }
+
     companion object {
         private const val TAG = "MusicVideoResolver"
         private const val CACHE_FOUND_TTL_MS = 30L * 24 * 60 * 60 * 1000
         private const val CACHE_NEGATIVE_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val CACHE_MAX_ENTRIES = 200
         private const val TRACK_CACHE_TTL_MS = 5L * 60 * 1000
+        private const val TRACK_NOT_FOUND_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val CACHE_SCHEMA_KEY = "_schema"
         private const val CACHE_SCHEMA_VERSION = "3"
     }
