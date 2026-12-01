@@ -246,6 +246,10 @@ object DownloadManager {
     private val queueStore by lazy { DownloadQueueStore(File(downloadMetadataFile.parentFile, "download-queue.json")) }
     private var released = false
     private var downloadRequestGeneration = 0L
+    private var downloadRemovalRevision = 0L
+
+    // Keep removal history after fresh requests so earlier deferred batches stay invalid.
+    private val downloadRemovalRevisions = mutableMapOf<String, Long>()
 
     private val _downloadStates = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
     val downloadStates: StateFlow<Map<String, DownloadState>> = _downloadStates.asStateFlow()
@@ -816,7 +820,7 @@ object DownloadManager {
         songs: List<SongItem>,
         playlistId: String? = null,
     ) {
-        val generation = synchronized(metadataLock) { downloadRequestGeneration }
+        val (generation, removalRevision) = synchronized(metadataLock) { downloadRequestGeneration to downloadRemovalRevision }
         scope.launch {
             synchronized(metadataLock) {
                 if (released || generation != downloadRequestGeneration ||
@@ -828,6 +832,7 @@ object DownloadManager {
                     songs
                         .filter { song ->
                             isDownloadableSong(song) && !isDownloaded(song.id) && !activeJobs.containsKey(song.id) &&
+                                (downloadRemovalRevisions[song.id] ?: 0L) <= removalRevision &&
                                 (
                                     playlistId == null ||
                                         (
@@ -1121,6 +1126,7 @@ object DownloadManager {
                 AppLogger.error("DownloadManager", "Could not dismiss failed download", it)
                 return
             }
+            downloadRemovalRevisions[songId] = ++downloadRemovalRevision
             if (stoppedDownloadIds.add(songId)) saveStoppedDownloadIds()
             _downloadStates.update { it - songId }
             _downloadTitles.update { it - songId }
@@ -1151,6 +1157,8 @@ object DownloadManager {
         synchronized(metadataLock) {
             _downloadedFiles.value = metadataStore.load().filter { isValidSongId(it.songId) }
             if (ids.any { it in pendingSongs }) savePendingSongs(pendingSongs - ids)
+            val removalRevision = ++downloadRemovalRevision
+            ids.forEach { downloadRemovalRevisions[it] = removalRevision }
             removedDownloadIds.addAll(ids)
             cancelDownloadJobs(ids, activeJobs)
             cancelDownloadJobs(ids, enrichmentJobs)
@@ -1201,6 +1209,7 @@ object DownloadManager {
 
     fun clearAllDownloads() {
         synchronized(metadataLock) {
+            downloadRequestGeneration++
             val ids = _downloadStates.value.keys + _downloadedFiles.value.map { it.songId } + activeJobs.keys + enrichmentJobs.keys
             deleteStoredDownloads(ids)
             check(_downloadedFiles.value.isEmpty()) { "Some downloads could not be deleted" }
