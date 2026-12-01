@@ -55,6 +55,7 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -159,6 +160,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.ExpressiveSwitch
+import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -166,6 +168,7 @@ import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.settings.LocalSettingsPageBottomPadding
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -174,6 +177,8 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
@@ -235,6 +240,10 @@ private fun ProfilesPage(
     onImportFile: (() -> Unit)?,
     onSearchAutoEq: (() -> Unit)?,
 ) {
+    val visible by LocalVisualWorkActive.current.collectAsState()
+    val playback = LocalPlaybackController.current
+    val isPlaying by remember(playback) { playback.state.map { it.isPlaying }.distinctUntilChanged() }
+        .collectAsState(playback.state.value.isPlaying)
     var meter by remember {
         mutableStateOf(
             MeterReadout(
@@ -244,19 +253,24 @@ private fun ProfilesPage(
             ),
         )
     }
-    DisposableEffect(Unit) {
-        AudioSpectrumMeter.addConsumer()
-        onDispose { AudioSpectrumMeter.removeConsumer() }
+    DisposableEffect(visible) {
+        if (visible) AudioSpectrumMeter.addConsumer()
+        onDispose { if (visible) AudioSpectrumMeter.removeConsumer() }
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(visible, isPlaying) {
+        if (!visible) {
+            meter = MeterReadout(AudioSpectrumMeter.sampleRate, FloatArray(AudioSpectrumMeter.frequencies.size), 0f)
+            return@LaunchedEffect
+        }
         while (true) {
-            val reduction = AudioSpectrumMeter.gainReductionDb
+            val reduction = if (isPlaying) AudioSpectrumMeter.gainReductionDb else 0f
             meter =
                 MeterReadout(
                     AudioSpectrumMeter.sampleRate,
                     withContext(Dispatchers.Default) { AudioSpectrumMeter.levels() },
-                    maxOf(reduction, meter.gainReductionDb - 0.3f),
+                    maxOf(reduction, meter.gainReductionDb - 0.3f).coerceAtLeast(0f),
                 )
+            if (!isPlaying && meter.levels.all { it == 0f } && meter.gainReductionDb == 0f) break
             delay(100)
         }
     }
