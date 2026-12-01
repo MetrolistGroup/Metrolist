@@ -33,7 +33,7 @@ internal data class SongDisplayMetadata(
 )
 
 object SongMetadataState {
-    internal data class MetadataSnapshot(
+    private data class MetadataSnapshot(
         val loaded: Boolean = false,
         val values: Map<String, SongDisplayMetadata> = emptyMap(),
         val durations: Map<String, Long> = emptyMap(),
@@ -41,7 +41,7 @@ object SongMetadataState {
     )
 
     private val mutableSnapshot = MutableStateFlow(MetadataSnapshot())
-    internal val snapshot: StateFlow<MetadataSnapshot> = mutableSnapshot.asStateFlow()
+    private val snapshot: StateFlow<MetadataSnapshot> = mutableSnapshot.asStateFlow()
     private val boundDatabase = MutableStateFlow<MusicDatabase?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)

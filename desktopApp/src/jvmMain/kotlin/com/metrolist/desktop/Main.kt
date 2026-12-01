@@ -1159,8 +1159,7 @@ private fun runDesktopApp(args: Array<String>) {
             SongCacheManager.cacheDir
             PlayerState.player
             LibraryState.downloadStates
-            // Create these snapshot states before the full UI composes: if a background coroutine creates them while a
-            // composition reads them for the first time, Compose rejects states newer than its snapshot and crashes.
+            // Initialize state before composition; Compose rejects snapshot state created after a composition starts.
             SongLikeState.likedSongIds.value
             LyricsState.currentLyricsEntries
             HomeState.uiState
