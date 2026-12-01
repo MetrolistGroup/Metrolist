@@ -518,20 +518,8 @@ class TokenRepository(
             }
 
     private fun cleanupStaleRevocations(connection: Connection) {
-        connection
-            .prepareStatement(
-                """UPDATE google_drive_sessions SET google_revoked_at = COALESCE(google_revoked_at, clock_timestamp())
-                   WHERE google_subject IN (
-                     SELECT google_subject FROM google_drive_revocations
-                     WHERE finished_at IS NULL AND started_at < clock_timestamp() - INTERVAL '10 minutes'
-                   )""",
-            ).use { statement -> statement.executeUpdate() }
-        connection
-            .prepareStatement(
-                """UPDATE google_drive_revocations
-                   SET finished_at = clock_timestamp(), operation_id = NULL, lease_expires_at = NULL
-                   WHERE finished_at IS NULL AND started_at < clock_timestamp() - INTERVAL '10 minutes'""",
-            ).use { statement -> statement.executeUpdate() }
+        // A pending marker is durable revocation intent. Expired leases may be claimed by a retry,
+        // but elapsed time alone cannot establish Google's revocation outcome.
         connection
             .prepareStatement(
                 "DELETE FROM google_drive_revocations WHERE finished_at < clock_timestamp() - INTERVAL '10 minutes'",
