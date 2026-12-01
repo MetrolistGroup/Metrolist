@@ -388,7 +388,9 @@ def main():
         import fcntl
         with open('/tmp/metrolist-gradle.lock', 'w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            command = ['systemd-run', '--user', '--scope', '--quiet', '-p', 'MemoryMax=16G',
+            # The cap protects shared hosts; dedicated CI runners give PGO builds their full memory.
+            memory_max = 'infinity' if os.environ.get('GITHUB_ACTIONS') == 'true' else '16G'
+            command = ['systemd-run', '--user', '--scope', '--quiet', '-p', f'MemoryMax={memory_max}',
                        '-p', 'MemorySwapMax=2G', '-p', 'CPUWeight=50', sys.executable,
                        str(Path(__file__).resolve()), *sys.argv[1:], '--inside-scope']
             subprocess.run(command, check=True)
