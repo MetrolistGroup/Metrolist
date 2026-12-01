@@ -1131,43 +1131,6 @@ fun PlayerScreen(
             !uiState.isLyricsVisible &&
             ((isVideoModeResolving && !isVideoModeActive) || shouldPresentMusicVideo)
 
-    val textBackgroundColor by animateColorAsState(
-        targetValue =
-            if (
-                isCanvasBackdropVisible ||
-                (
-                    usesFullscreenThumbnail && currentSong?.displayThumbnail != null && !uiState.isLyricsVisible &&
-                        !(
-                            isLandscape && !showVideoSurface && playerBackground == PlayerBackgroundStyle.LIQUID &&
-                                playerColorScheme.surface.luminance() >= 0.5f
-                        )
-                )
-            ) {
-                Color.White
-            } else {
-                when (playerBackground) {
-                    PlayerBackgroundStyle.BLURRED_ARTWORK,
-                    -> if (currentSong?.displayThumbnail != null) Color.White else playerColorScheme.onSurface
-
-                    PlayerBackgroundStyle.LIQUID -> if (playerColorScheme.surface.luminance() >= 0.5f) Color.Black else Color.White
-
-                    PlayerBackgroundStyle.GRADIENT,
-                    PlayerBackgroundStyle.ANIMATED_GRADIENT,
-                    -> Color.White
-
-                    PlayerBackgroundStyle.SOLID -> playerColorScheme.onSurface
-                }
-            },
-        animationSpec = if (!playerContentState.isActive) snap() else spring(),
-        label = "TextBackgroundColor",
-    )
-    platform.PlayerWindowEffects(
-        hideSystemBars = shouldHideSystemBars,
-        lockLandscape =
-            !isTv && isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed && !isInPipMode,
-        lightStatusBars = (textBackgroundColor.luminance() < 0.5f).takeIf { playerContentState.isVisible },
-    )
-
     var canvasMinimalUi by rememberSaveable { mutableStateOf(false) }
     if (!isCanvasBackdropVisible || !allowArtworkExpansion) canvasMinimalUi = false
     val shouldFetchLyrics = playerContentState.isActive && (uiState.isLyricsVisible || uiState.isSubtitleActive)
@@ -1284,6 +1247,43 @@ fun PlayerScreen(
                     playerLayoutMode(screenWidth, maxHeight, useTwoPanesOnLargePortrait, uiState.isLyricsVisible) ==
                         PlayerLayoutMode.LANDSCAPE
                 }
+            val textBackgroundColor by animateColorAsState(
+                targetValue =
+                    if (
+                        isCanvasBackdropVisible ||
+                        (
+                            usesFullscreenThumbnail && currentSong?.displayThumbnail != null && !uiState.isLyricsVisible &&
+                                !(
+                                    useLandscapeLayout && !showVideoSurface && playerBackground == PlayerBackgroundStyle.LIQUID &&
+                                        playerColorScheme.surface.luminance() >= 0.5f
+                                )
+                        )
+                    ) {
+                        Color.White
+                    } else {
+                        when (playerBackground) {
+                            PlayerBackgroundStyle.BLURRED_ARTWORK,
+                            -> if (currentSong?.displayThumbnail != null) Color.White else playerColorScheme.onSurface
+
+                            PlayerBackgroundStyle.LIQUID -> if (playerColorScheme.surface.luminance() >= 0.5f) Color.Black else Color.White
+
+                            PlayerBackgroundStyle.GRADIENT,
+                            PlayerBackgroundStyle.ANIMATED_GRADIENT,
+                            -> Color.White
+
+                            PlayerBackgroundStyle.SOLID -> playerColorScheme.onSurface
+                        }
+                    },
+                animationSpec = if (!playerContentState.isActive) snap() else spring(),
+                label = "TextBackgroundColor",
+            )
+            platform.PlayerWindowEffects(
+                hideSystemBars = shouldHideSystemBars,
+                lockLandscape =
+                    !isTv && isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed && !isInPipMode,
+                lightStatusBars = (textBackgroundColor.luminance() < 0.5f).takeIf { playerContentState.isVisible },
+            )
+
             val useTabletLayout = isTv && useLandscapeLayout && minOf(screenWidth, maxHeight) >= 600.dp
             val compactPortraitHeight = !useLandscapeLayout && maxHeight < 560.dp
             // Short split-screen windows shrink the centred artwork to a sliver; show it beside the title as lyrics do.
