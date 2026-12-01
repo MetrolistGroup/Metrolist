@@ -160,8 +160,8 @@ internal class IosPlaybackController(
                 if (active) {
                     preResolveJob?.cancel()
                     preResolveKey = null
-                    revokePromotedSuggestion()
                     player.cancelCrossfadeTransition()
+                    revokePromotedSuggestion()
                     sleepTimerController.cancel()
                 } else if (pendingPlayback.value == null && player.loadError.value == null) {
                     playbackError.value = null
@@ -367,7 +367,10 @@ internal class IosPlaybackController(
             }
 
             override fun cancelCrossfadeTransition() {
+                preResolveJob?.cancel()
+                preResolveKey = null
                 player.cancelCrossfadeTransition()
+                revokePromotedSuggestion()
             }
 
             override fun setSleepTimerGain(gain: Float) {
@@ -831,13 +834,17 @@ internal class IosPlaybackController(
         }
         scope.launch {
             combine(
-                snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
+                snapshotFlow {
+                    Triple(Settings.shared.autoLoadMore, Settings.shared.disableLoadMoreWhenRepeatAll, Settings.shared.crossfadeEnabled)
+                },
                 repeatMode,
-            ) { _, mode -> mode != RepeatMode.OFF || (isFiniteQueue && !canAutoLoadMore) }
-                .distinctUntilChanged()
-                .collect { disallowed ->
+                player.isCrossfadeReportingActive,
+            ) { _, mode, overlapping ->
+                (!Settings.shared.crossfadeEnabled || mode != RepeatMode.OFF || (isFiniteQueue && !canAutoLoadMore)) to overlapping
+            }.distinctUntilChanged()
+                .collect { (disallowed, overlapping) ->
                     if (disallowed) {
-                        revokePromotedSuggestion()
+                        if (!overlapping) revokePromotedSuggestion()
                     } else {
                         preResolveJob?.cancel()
                         preResolveKey = null
@@ -850,10 +857,13 @@ internal class IosPlaybackController(
             }.collect { (instance, position, duration) ->
                 val promoted = promotedSuggestion ?: return@collect
                 val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
-                // A backward seek moves the promoting song out of the fade window; the extra lead keeps
-                // small duration updates from demoting it. Pre-resolution promotes it again when it returns.
-                if (instance == promoted.playbackInstanceId && duration > 0L &&
-                    duration - position > leadMs + SUGGESTION_PREPARE_LEAD_MS &&
+                // Replaying an earlier entry or seeking back leaves the preparation window.
+                // The extra lead allows small duration corrections before demoting the suggestion.
+                if (instance != null &&
+                    (
+                        instance != promoted.playbackInstanceId ||
+                            (duration > 0L && duration - position > leadMs + SUGGESTION_PREPARE_LEAD_MS)
+                    ) &&
                     pendingPlayback.value == null && !player.isCrossfadeReportingActive.value
                 ) {
                     revokePromotedSuggestion()
@@ -1486,15 +1496,20 @@ internal class IosPlaybackController(
 
     private fun revokePromotedSuggestion(restoreToSuggestions: Boolean = true) {
         val promoted = promotedSuggestion ?: return
-        promotedSuggestion = null
-        if (guestLocked) return
         val pending = pendingPlayback.value
         val queue = pending?.queueSnapshot ?: player.queueSnapshot()
         val index = queue.displayedEntryKeys?.indexOf(promoted.entryKey) ?: -1
-        // A replaced queue, a consumed entry, the selected item or the entry already fading in is not an unused promotion.
+        // Keep ownership while a fade can still be canceled back to the outgoing track.
+        if (pending == null && queue.undoIdentity === promoted.queueIdentity &&
+            index == queue.currentIndex + 1 && player.isCrossfadeReportingActive.value
+        ) {
+            return
+        }
+        promotedSuggestion = null
+        if (guestLocked) return
+        // A replaced queue, a consumed entry or the selected item is not an unused promotion.
         if (queue.undoIdentity !== promoted.queueIdentity || index <= queue.currentIndex ||
-            queue.displayedItems.getOrNull(index)?.id != promoted.song.id ||
-            (pending == null && index == queue.currentIndex + 1 && player.isCrossfadeReportingActive.value)
+            queue.displayedItems.getOrNull(index)?.id != promoted.song.id
         ) {
             return
         }
@@ -1574,10 +1589,6 @@ internal class IosPlaybackController(
 
     override fun stopSleepTimerAfterCurrentSong(fadeOut: Boolean) {
         if (guestLocked) return
-        preResolveJob?.cancel()
-        preResolveKey = null
-        revokePromotedSuggestion()
-        player.cancelCrossfadeTransition()
         sleepTimerController.stopAfterCurrentSong(fadeOut)
     }
 
