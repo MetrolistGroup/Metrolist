@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import com.metrolist.shared.ui.components.lyrics.lyricsContrastScrimAlpha
 import com.metrolist.shared.ui.theme.contrastRatio
 import com.metrolist.shared.ui.utils.pixelsToImageBitmap
 import kotlinx.coroutines.Dispatchers
@@ -110,6 +111,12 @@ private val grainBrush: ShaderBrush by lazy {
     ShaderBrush(ImageShader(pixelsToImageBitmap(pixels, GRAIN_TILE, GRAIN_TILE), TileMode.Repeated, TileMode.Repeated))
 }
 
+internal data class FullscreenArtworkContrast(
+    val textColor: Color,
+    val scrimColor: Color,
+    val favoriteColor: Color?,
+)
+
 /**
  * Static artwork for the portrait Full screen style: the cover pinned to the top and zoomed so it fills most of the
  * player, continuing below into a stretched copy of its bottom rows under a progressive blur, so no sharp layer ghosts
@@ -121,9 +128,14 @@ internal fun FullscreenArtworkBleed(
     artwork: ImageBitmap?,
     viewport: IntSize,
     textBounds: Rect?,
-    onTextColorChanged: (Color) -> Unit,
+    favoriteBounds: Rect?,
+    onContrastChanged: (String, FullscreenArtworkContrast?) -> Unit,
 ) {
-    if (artwork == null) return
+    val onContrast by rememberUpdatedState(onContrastChanged)
+    if (artwork == null) {
+        LaunchedEffect(url) { onContrast(url, null) }
+        return
+    }
     val coverHeight = viewport.width * artwork.height / artwork.width.toFloat()
     val zoom = (viewport.height * COVER_HEIGHT_FRACTION / coverHeight).coerceIn(1f, MAX_COVER_ZOOM)
     val container = IntSize((viewport.width * zoom).roundToInt(), viewport.height)
@@ -151,44 +163,63 @@ internal fun FullscreenArtworkBleed(
     }
     val preview = bleed?.preview
     val tone = bleed?.tone
-    val onTextColor by rememberUpdatedState(onTextColorChanged)
     // The blurred continuation can be bright even when the artwork palette excludes its white border.
-    LaunchedEffect(artwork, preview, textBounds) {
-        if (preview == null || tone == null || textBounds == null || textBounds.isEmpty) return@LaunchedEffect
-        val color =
+    LaunchedEffect(url, artwork, preview, textBounds, favoriteBounds) {
+        if (preview == null || tone == null || textBounds == null || textBounds.isEmpty) {
+            onContrast(url, null)
+            return@LaunchedEffect
+        }
+        val contrast =
             withContext(Dispatchers.Default) {
                 val source = artwork.toPixelMap()
                 val continuation = preview.toPixelMap()
-                var red = 0f
-                var green = 0f
-                var blue = 0f
-                repeat(8) { y ->
-                    repeat(8) { x ->
-                        val px = textBounds.left + textBounds.width * (x + 0.5f) / 8 + (container.width - viewport.width) / 2f
-                        val py = textBounds.top + textBounds.height * (y + 0.5f) / 8
-                        val sourceColor =
-                            source[
-                                (px * source.width / container.width).toInt().coerceIn(0, source.width - 1),
-                                (py * source.height / artHeight).toInt().coerceIn(0, source.height - 1),
-                            ].compositeOver(tone)
-                        val background =
-                            if (py >= detailTop) {
-                                continuation[
-                                    (px / SOFT_DIVISOR).toInt().coerceIn(0, continuation.width - 1),
-                                    ((py - detailTop) / SOFT_DIVISOR).toInt().coerceIn(0, continuation.height - 1),
-                                ].compositeOver(sourceColor)
-                            } else {
-                                sourceColor
+
+                fun samples(bounds: Rect): List<Color> =
+                    buildList {
+                        repeat(8) { y ->
+                            repeat(8) { x ->
+                                val px = bounds.left + bounds.width * (x + 0.5f) / 8 + (container.width - viewport.width) / 2f
+                                val py = bounds.top + bounds.height * (y + 0.5f) / 8
+                                val sourceColor =
+                                    source[
+                                        (px * source.width / container.width).toInt().coerceIn(0, source.width - 1),
+                                        (py * source.height / artHeight).toInt().coerceIn(0, source.height - 1),
+                                    ].compositeOver(tone)
+                                add(
+                                    if (py >= detailTop) {
+                                        continuation[
+                                            (px / SOFT_DIVISOR).toInt().coerceIn(0, continuation.width - 1),
+                                            ((py - detailTop) / SOFT_DIVISOR).toInt().coerceIn(0, continuation.height - 1),
+                                        ].compositeOver(sourceColor)
+                                    } else {
+                                        sourceColor
+                                    },
+                                )
                             }
-                        red += background.red
-                        green += background.green
-                        blue += background.blue
+                        }
                     }
-                }
-                val background = Color(red / 64, green / 64, blue / 64)
-                if (contrastRatio(Color.Black, background) > contrastRatio(Color.White, background)) Color.Black else Color.White
+                val backgrounds = samples(textBounds)
+                val darkAlpha = lyricsContrastScrimAlpha(Color.Black, backgrounds)
+                val lightAlpha = lyricsContrastScrimAlpha(Color.White, backgrounds)
+                val lightText = lightAlpha <= darkAlpha
+                val favoriteColor =
+                    favoriteBounds?.takeUnless { it.isEmpty }?.let { bounds ->
+                        val favoriteBackgrounds = samples(bounds)
+                        if (favoriteBackgrounds.minOf { contrastRatio(Color.Black, it) } >
+                            favoriteBackgrounds.minOf { contrastRatio(Color.White, it) }
+                        ) {
+                            Color.Black
+                        } else {
+                            Color.White
+                        }
+                    }
+                FullscreenArtworkContrast(
+                    textColor = if (lightText) Color.White else Color.Black,
+                    scrimColor = if (lightText) Color.Black.copy(alpha = lightAlpha) else Color.White.copy(alpha = darkAlpha),
+                    favoriteColor = favoriteColor,
+                )
             }
-        onTextColor(color)
+        onContrast(url, contrast)
     }
     val previewAlpha by animateFloatAsState(if (bleed?.preview != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
     val bleedAlpha by animateFloatAsState(if (bleed?.detail != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))

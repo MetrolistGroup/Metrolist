@@ -1047,14 +1047,30 @@ fun PlayerScreen(
             var playerRootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             var playerRootHeightPx by remember { mutableFloatStateOf(0f) }
             var fullscreenTextBounds by remember { mutableStateOf<Rect?>(null) }
-            var fullscreenTextColor by remember { mutableStateOf(Color.White) }
+            var fullscreenFavoriteBounds by remember { mutableStateOf<Rect?>(null) }
+            var fullscreenContrast by remember { mutableStateOf<Pair<String, FullscreenArtworkContrast>?>(null) }
             val staticFullscreenArtwork =
                 usesFullscreenThumbnail && currentSong?.displayThumbnail != null && !uiState.isLyricsVisible &&
                     !showVideoSurface && !(renderAnimatedCover && isArtworkCover) && !usesCanvasThumbnail
+            val currentArtworkContrast =
+                fullscreenContrast
+                    ?.takeIf {
+                        staticFullscreenArtwork && !useLandscapeLayout && it.first == currentSong?.displayThumbnail
+                    }?.second
             val metadataColor by animateColorAsState(
-                targetValue = if (staticFullscreenArtwork && !useLandscapeLayout) fullscreenTextColor else textBackgroundColor,
+                targetValue = currentArtworkContrast?.textColor ?: textBackgroundColor,
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
                 label = "MetadataColor",
+            )
+            val metadataScrimColor by animateColorAsState(
+                targetValue = currentArtworkContrast?.scrimColor ?: Color.Transparent,
+                animationSpec = if (!playerContentState.isActive) snap() else spring(),
+                label = "MetadataScrimColor",
+            )
+            val favoriteColor by animateColorAsState(
+                targetValue = currentArtworkContrast?.favoriteColor ?: textBackgroundColor,
+                animationSpec = if (!playerContentState.isActive) snap() else spring(),
+                label = "FavoriteColor",
             )
             var songTitleTopPx by remember { mutableFloatStateOf(Float.NaN) }
             var artistBottomPx by remember { mutableFloatStateOf(Float.NaN) }
@@ -1176,7 +1192,10 @@ fun PlayerScreen(
                                             canvasTall = currentCanvasLayer?.tall == true,
                                             artworkCrossfade = artworkCrossfade,
                                             textBounds = fullscreenTextBounds,
-                                            onTextColorChanged = { fullscreenTextColor = it },
+                                            favoriteBounds = fullscreenFavoriteBounds.takeIf { playerType == PlayerType.CLASSIC },
+                                            onContrastChanged = { url, contrast ->
+                                                if (url == currentSong?.displayThumbnail) fullscreenContrast = contrast?.let { url to it }
+                                            },
                                             canvasContent =
                                                 if (renderAnimatedCover && !uiState.isLyricsVisible && isArtworkCover) {
                                                     { modifier, onFrame ->
@@ -2092,7 +2111,10 @@ fun PlayerScreen(
                                                         Modifier
                                                     },
                                             ) { displayedSong ->
-                                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                Column(
+                                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                                    modifier = Modifier.background(metadataScrimColor),
+                                                ) {
                                                     Text(
                                                         text = displayedSong?.title ?: stringResource(Res.string.unknown),
                                                         style =
@@ -2133,7 +2155,7 @@ fun PlayerScreen(
                                                         color =
                                                             metadataColor.copy(
                                                                 alpha =
-                                                                    if ((staticFullscreenArtwork && metadataColor.luminance() < 0.5f) ||
+                                                                    if ((currentArtworkContrast != null) ||
                                                                         (
                                                                             playerBackground == PlayerBackgroundStyle.LIQUID &&
                                                                                 MaterialTheme.colorScheme.surface.luminance() >= 0.5f
@@ -2321,6 +2343,18 @@ fun PlayerScreen(
                                                             hapticManager.toggle(!isLiked)
                                                             toggleDisplayedLike()
                                                         },
+                                                        favoriteContentColor =
+                                                            favoriteColor.takeIf {
+                                                                currentArtworkContrast?.favoriteColor !=
+                                                                    null
+                                                            },
+                                                        favoriteModifier =
+                                                            Modifier.onGloballyPositioned { coordinates ->
+                                                                playerRootCoordinates?.let { root ->
+                                                                    fullscreenFavoriteBounds =
+                                                                        root.localBoundingBoxOf(coordinates, clipBounds = false)
+                                                                }
+                                                            },
                                                         contentColor = textBackgroundColor,
                                                         buttonColor = textBackgroundColor,
                                                         onButtonColor = vintageOnButtonColor(textBackgroundColor),

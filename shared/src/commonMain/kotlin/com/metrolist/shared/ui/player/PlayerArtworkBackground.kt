@@ -268,7 +268,8 @@ internal fun FullscreenThumbnailBackground(
     canvasTall: Boolean = false,
     artworkCrossfade: PlayerArtworkCrossfade = PlayerArtworkCrossfade(),
     textBounds: Rect? = null,
-    onTextColorChanged: (Color) -> Unit = {},
+    favoriteBounds: Rect? = null,
+    onContrastChanged: (String, FullscreenArtworkContrast?) -> Unit = { _, _ -> },
 ) {
     if (isLandscape) {
         LandscapeFullscreenThumbnailBackground(
@@ -381,7 +382,8 @@ internal fun FullscreenThumbnailBackground(
                     artwork = artworkBitmap,
                     viewport = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) },
                     textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
-                    onTextColorChanged = onTextColorChanged,
+                    favoriteBounds = favoriteBounds.takeIf { currentUrl == thumbnailUrl },
+                    onContrastChanged = onContrastChanged,
                 )
                 return@PlayerBackgroundArtwork
             }
@@ -778,7 +780,7 @@ private fun rememberFullscreenArtworkBitmap(
 ): ImageBitmap? {
     LocalPlayerTrackArtwork.current?.takeIf { it.url == thumbnailUrl }?.let { return it.bitmap }
     val context = LocalPlatformContext.current
-    var artwork by remember { mutableStateOf<ImageBitmap?>(null) }
+    var artwork by remember(thumbnailUrl) { mutableStateOf<ImageBitmap?>(null) }
 
     val request =
         remember(context, thumbnailUrl, targetSize) {
