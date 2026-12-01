@@ -838,9 +838,10 @@ class MusicPlayer internal constructor(
         didEmitEof = false
         pendingEofPlaybackInstanceId = null
         if (!preservePlaybackInstance) {
-            val preserveInterruption = pendingInterruptionRecovery && !startPlaying && isQueueTransitionPending
-            pendingInterruptionRecovery = false
-            if (!preserveInterruption) wasPlayingBeforeInterruption = false
+            if (!(pendingInterruptionRecovery && !startPlaying && isQueueTransitionPending)) {
+                pendingInterruptionRecovery = false
+                wasPlayingBeforeInterruption = false
+            }
             loadNowPlayingArtwork(song)
         }
 
@@ -922,7 +923,10 @@ class MusicPlayer internal constructor(
                 format = resource?.itag,
             )
         }
-        if (!preservePlaybackInstance) isQueueTransitionPending = false
+        if (!preservePlaybackInstance) {
+            isQueueTransitionPending = false
+            pendingInterruptionRecovery = false
+        }
         applyPlaybackVolume()
         if (!preservePlaybackInstance) {
             wantsPlayback = startPlaying
@@ -1138,6 +1142,8 @@ class MusicPlayer internal constructor(
         playbackCommandEvents.update { it + 1 }
         pauseOnMute.cancelResume()
         if (isQueueTransitionPending) return
+        wasPlayingBeforeInterruption = false
+        pendingInterruptionRecovery = false
         if (_currentPlaybackResource.value == null || _loadError.value != null) {
             _currentSong.value?.let { emitQueuePlayback(it) }
             return
@@ -1176,6 +1182,8 @@ class MusicPlayer internal constructor(
         pauseOnMute.cancelResume()
         readinessFlow.value = PlaybackReadiness.IDLE
         isQueueTransitionPending = false
+        wasPlayingBeforeInterruption = false
+        pendingInterruptionRecovery = false
         cancelPreparedPlayback()
         silenceAnalysisJob?.cancel()
         silenceAnalysisJob = null
