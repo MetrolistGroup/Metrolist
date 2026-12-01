@@ -285,14 +285,14 @@ suspend fun updateStoredPlaylist(
         val normalizedDescription = description.trim()
         if (remoteId == null && entity == null) throw NoSuchElementException()
         if (remoteId != null) {
-            if (normalizedName != currentName) {
+            if (normalizedName != currentName.trim()) {
                 repository.renamePlaylist(remoteId, normalizedName).getOrThrow()
                 updateLocalPlaylist(database, entity, normalizedName, entity?.description)
             }
-            if (normalizedDescription != currentDescription.orEmpty()) {
+            if (normalizedDescription != currentDescription.orEmpty().trim()) {
                 val result = repository.setPlaylistDescription(remoteId, normalizedDescription)
                 val error = result.exceptionOrNull()
-                if (error != null && normalizedName != currentName) {
+                if (error != null && normalizedName != currentName.trim()) {
                     PlaylistChanges.notifyChanged(remoteId)
                     throw PlaylistPartiallyUpdatedException(normalizedName, error)
                 }

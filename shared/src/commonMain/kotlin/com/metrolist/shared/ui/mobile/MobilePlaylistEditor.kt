@@ -166,7 +166,10 @@ internal class MobilePlaylistEditor(
         }
         val metadataChanged =
             canEditMetadata &&
-                (requestedName != selected.title || (!selected.isLocal && requestedDescription != selected.description.orEmpty()))
+                (
+                    requestedName != selected.title.trim() ||
+                        (!selected.isLocal && requestedDescription != selected.description.orEmpty().trim())
+                )
         busy = true
         failed = false
         coverFailed = false
