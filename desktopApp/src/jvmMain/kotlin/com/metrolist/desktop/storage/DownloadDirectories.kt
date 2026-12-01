@@ -1,5 +1,6 @@
 package com.metrolist.desktop.storage
 
+import com.metrolist.shared.utils.PortableMode
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
@@ -13,8 +14,16 @@ internal class DownloadDirectories(
     private var approved: Set<String>? = null
 
     private fun approvedDirectories(): Set<String> =
-        approved ?: (if (Files.notExists(file.toPath())) emptySet() else Json.decodeFromString<Set<String>>(file.readText()))
-            .also { approved = it }
+        approved ?: (
+            if (Files.notExists(file.toPath())) {
+                emptySet()
+            } else {
+                Json
+                    .decodeFromString<Set<String>>(file.readText())
+                    .map { path -> PortableMode.rebase(path).let { if (it == path) path else File(it).canonicalPath } }
+                    .toSet()
+            }
+        ).also { approved = it }
 
     @Synchronized
     fun rememberChange(

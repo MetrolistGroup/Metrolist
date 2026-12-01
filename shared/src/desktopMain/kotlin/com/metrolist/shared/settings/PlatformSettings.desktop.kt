@@ -111,7 +111,15 @@ internal actual fun defaultKmpSettings(): KmpSettings {
         }
 
     val settingsFile = File(configDir, SETTINGS_FILE_NAME)
-    val secretsFile = File(stateDir, SECRETS_FILE_NAME)
+    // Fallback stores keep plaintext, and portable media may not enforce owner-only access, so portable copies keep secrets in the user's state.
+    val secretsFile =
+        PortableMode.id?.let { id ->
+            File(XdgUtils.getSystemXdgStateHome(), APP_DIR_NAME).run {
+                mkdirs()
+                restrictToOwner(this, true)
+                File(this, "secrets-portable-$id.properties")
+            }
+        } ?: File(stateDir, SECRETS_FILE_NAME)
 
     ensureFileExists(settingsFile)
 
@@ -124,16 +132,7 @@ internal actual fun defaultKmpSettings(): KmpSettings {
                 }
 
                 OsUtil.isLinux -> {
-                    // The journal holds plaintext until the keyring accepts it, and portable media may not enforce owner-only access.
-                    val journal =
-                        PortableMode.id?.let { id ->
-                            File(XdgUtils.getSystemXdgStateHome(), APP_DIR_NAME).run {
-                                mkdirs()
-                                restrictToOwner(this, true)
-                                File(this, "secrets-portable-$id.properties")
-                            }
-                        } ?: secretsFile
-                    LinuxSecretServiceStore(journal)
+                    LinuxSecretServiceStore(secretsFile)
                 }
 
                 OsUtil.isMac -> {
