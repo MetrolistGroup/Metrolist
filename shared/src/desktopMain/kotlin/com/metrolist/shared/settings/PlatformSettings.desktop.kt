@@ -5,6 +5,8 @@
 
 package com.metrolist.shared.settings
 
+import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
+import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
@@ -67,6 +69,8 @@ private val secretKeys =
         "innerTubeCookie",
         "visitorData",
         "dataSyncId",
+        DelegatedSessionIdKey,
+        DelegatedSessionDataSyncIdKey,
         "innerTubeAuthUser",
         "lastFmSession",
         "spotifySession",

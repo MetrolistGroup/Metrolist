@@ -2,6 +2,8 @@ package com.metrolist.shared.viewmodels
 
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.api.YouTubeRepository
+import com.metrolist.shared.auth.isDelegationInstallationOf
+import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SearchResultPage
 import com.metrolist.shared.model.SearchSuggestions
@@ -429,6 +431,11 @@ class SearchViewModel(
         historySyncJob?.cancel()
         val session = repository.sessionSnapshot()
         val state = _uiState.value
+
+        fun isCurrentSession(): Boolean {
+            val current = repository.sessionSnapshot()
+            return current == session || current.isDelegationInstallationOf(session) || current.isVisitorPublicationOf(session)
+        }
         val clearGeneration = state.searchHistoryClearGeneration
         val remoteTokens = state.remoteSearchHistoryFeedbackTokens.values.toList()
         val revisions =
@@ -445,16 +452,16 @@ class SearchViewModel(
                 .launch {
                     historyMutationMutex.withLock {
                         try {
-                            if (repository.sessionSnapshot() != session) return@withLock
+                            if (!isCurrentSession()) return@withLock
                             repository.clearSearchHistory(remoteTokens)
-                            if (repository.sessionSnapshot() != session) return@withLock
+                            if (!isCurrentSession()) return@withLock
                             val unchangedQueries = revisions.filter { (query, revision) -> searchHistoryRevisions[query] == revision }.keys
                             removeLocalSearchHistory(unchangedQueries)
                             removedRemoteSearchQueries.addAll(unchangedQueries.map(String::lowercase))
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
-                            if (repository.sessionSnapshot() != session) return@withLock
+                            if (!isCurrentSession()) return@withLock
                             val unchangedQueries = revisions.filter { (query, revision) -> searchHistoryRevisions[query] == revision }.keys
                             removedRemoteSearchQueries.removeAll(
                                 newlyRemovedQueries.intersect(unchangedQueries.map(String::lowercase).toSet()),

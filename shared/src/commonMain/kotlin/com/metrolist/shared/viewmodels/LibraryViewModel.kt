@@ -32,6 +32,7 @@ import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.youtube.logging.YtLogger
@@ -55,6 +56,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -325,7 +327,14 @@ class LibraryViewModel(
                 _uiState.update { it.copy(isLoading = true, items = emptyList()) }
             }
             if (cachedAccount.isBlank()) Settings.shared.lastLibraryRefreshAccount = accountKey
-            refresh(force = accountChanged)
+            var initialSession = true
+            GlobalYouTube.innerTube.sessionFlow
+                .map { it.delegatedSessionId }
+                .distinctUntilChanged()
+                .collect { pageId ->
+                    refresh(force = !initialSession || accountChanged || pageId != null)
+                    initialSession = false
+                }
         }
     }
 
@@ -437,6 +446,11 @@ class LibraryViewModel(
         }
         refreshInProgress = true
         val generation = ++refreshGeneration
+        // Installing a brand page keeps the account key, so results fetched before it must also match the page.
+        val pageId = currentLibraryPageId()
+
+        fun isCurrentRefresh() =
+            generation == refreshGeneration && currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId
         countResolutionJob?.cancel()
         val deletionVersion = playlistDeletionVersion
         val scanStartedAt = Clock.System.now().toEpochMilliseconds()
@@ -460,7 +474,7 @@ class LibraryViewModel(
                 }
                 val podcasts = podcastsResult.getOrDefault(emptyList())
                 val episodes = episodesResult.getOrDefault(emptyList())
-                if (generation != refreshGeneration || currentLibraryAccountKey() != accountKey) {
+                if (!isCurrentRefresh()) {
                     pendingRefresh = true
                     return@launch
                 }
@@ -473,7 +487,7 @@ class LibraryViewModel(
                     (musicItems + podcasts + episodes)
                         .let(LibraryDeletionTracker::filterDeleted)
                         .distinctBy(::libraryItemKey)
-                if (generation != refreshGeneration || currentLibraryAccountKey() != accountKey) {
+                if (!isCurrentRefresh()) {
                     pendingRefresh = true
                     return@launch
                 }
@@ -493,14 +507,12 @@ class LibraryViewModel(
                         bookmarkSnapshot = bookmarkSnapshot,
                     )
                 }
-                if (generation != refreshGeneration || currentLibraryAccountKey() != accountKey) {
+                if (!isCurrentRefresh()) {
                     pendingRefresh = true
                     return@launch
                 }
                 val hydratedRemote = database?.let { hydrateSongLibraryTimestamps(it, remote) } ?: remote
-                if (deletionVersion != playlistDeletionVersion || generation != refreshGeneration ||
-                    currentLibraryAccountKey() != accountKey
-                ) {
+                if (deletionVersion != playlistDeletionVersion || !isCurrentRefresh()) {
                     pendingRefresh = true
                     return@launch
                 }
@@ -549,9 +561,7 @@ class LibraryViewModel(
                     scope.launch {
                         try {
                             repository.resolveMissingPlaylistCounts(musicItems) { resolved ->
-                                if (generation != refreshGeneration ||
-                                    currentLibraryAccountKey() != accountKey
-                                ) {
+                                if (!isCurrentRefresh()) {
                                     return@resolveMissingPlaylistCounts
                                 }
 
@@ -559,14 +569,12 @@ class LibraryViewModel(
                                     val count = parseDisplayCount(resolved.songCount) ?: return@let
                                     db.withDatabaseTransaction {
                                         val existing = db.dao().findPlaylistEntity(resolved.id) ?: return@withDatabaseTransaction
-                                        if (generation == refreshGeneration && currentLibraryAccountKey() == accountKey &&
-                                            !LibraryDeletionTracker.isDeleted(resolved)
-                                        ) {
+                                        if (isCurrentRefresh() && !LibraryDeletionTracker.isDeleted(resolved)) {
                                             db.dao().update(existing.copy(remoteSongCount = count))
                                         }
                                     }
                                 }
-                                if (generation != refreshGeneration || currentLibraryAccountKey() != accountKey) {
+                                if (!isCurrentRefresh()) {
                                     return@resolveMissingPlaylistCounts
                                 }
 
@@ -596,7 +604,7 @@ class LibraryViewModel(
                                         .isNotEmpty()
                             if (hasDownloads) {
                                 db.repairRemotePlaylistMembership(repository, musicItems.filterIsInstance<PlaylistItem>()) {
-                                    generation == refreshGeneration && currentLibraryAccountKey() == accountKey
+                                    isCurrentRefresh()
                                 }
                             }
                         }
@@ -605,13 +613,13 @@ class LibraryViewModel(
                 if (generation == refreshGeneration) _uiState.update { it.copy(isLoading = false, isRefreshing = false) }
                 throw e
             } catch (e: Exception) {
-                if (generation == refreshGeneration && currentLibraryAccountKey() == accountKey) {
+                if (isCurrentRefresh()) {
                     YtLogger.e("LibrarySync", "Refresh failed type=${e::class.simpleName}")
                     onRefreshFailed(accountKey, retryAttempt, e.isHttpTransportException())
                 }
             } finally {
                 refreshInProgress = false
-                if (pendingRefresh || currentLibraryAccountKey() != accountKey) {
+                if (pendingRefresh || currentLibraryAccountKey() != accountKey || currentLibraryPageId() != pageId) {
                     pendingRefresh = false
                     refresh(force = true)
                 }
@@ -1114,6 +1122,8 @@ internal fun currentLibraryAccountKey(): String =
         Settings.shared.accountEmail,
         Settings.shared.innerTubeAuthUser,
     )
+
+private fun currentLibraryPageId(): String? = GlobalYouTube.innerTube.sessionSnapshot().delegatedSessionId
 
 internal class LibraryReconciliationFilter(
     private val accountKey: String,

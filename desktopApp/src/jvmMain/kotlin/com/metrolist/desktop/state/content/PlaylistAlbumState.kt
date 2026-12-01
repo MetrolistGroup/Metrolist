@@ -17,6 +17,8 @@ import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistSongs
+import com.metrolist.shared.auth.isDelegationInstallationOf
+import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.emptyHistoryPlaylist
 import com.metrolist.shared.db.entities.toPlaylistItem
@@ -55,6 +57,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
@@ -415,7 +418,13 @@ object PlaylistAlbumState {
         val session = GlobalYouTube.innerTube.sessionSnapshot()
         AppState.scope.launch {
             val album = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.resolveSongAlbum(song) }
-            if (GlobalYouTube.innerTube.sessionSnapshot() != session || PlayerState.currentTrack?.id != song.id) return@launch
+            currentCoroutineContext().ensureActive()
+            val current = GlobalYouTube.innerTube.sessionSnapshot()
+            if ((current != session && !current.isDelegationInstallationOf(session) && !current.isVisitorPublicationOf(session)) ||
+                PlayerState.currentTrack?.id != song.id
+            ) {
+                return@launch
+            }
             val id = album?.id
             if (id == null) {
                 AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
@@ -434,7 +443,18 @@ object PlaylistAlbumState {
         if (addToHistory) DesktopNavigation.navigate(Screen.Album(id, artworkSource = artworkSource))
         PlayerState.exitExpanded()
         selectedAlbumId = id
-        val session = GlobalYouTube.innerTube.sessionSnapshot()
+        var session = GlobalYouTube.innerTube.sessionSnapshot()
+
+        fun retainSession(): Boolean {
+            val current = GlobalYouTube.innerTube.sessionSnapshot()
+            if (selectedAlbumId != id ||
+                (current != session && !current.isDelegationInstallationOf(session) && !current.isVisitorPublicationOf(session))
+            ) {
+                return false
+            }
+            session = current
+            return true
+        }
         albumSession = null
         albumPageData = null
         unfilteredAlbumPageData = null
@@ -452,7 +472,7 @@ object PlaylistAlbumState {
                         withContext(Dispatchers.IO) {
                             GlobalYouTubeRepository.instance.getAlbum(id, loadAllPages = false, applyContentFilters = false)
                         }
-                    if (selectedAlbumId != id || GlobalYouTube.innerTube.sessionSnapshot() != session) return@launch
+                    if (!retainSession()) return@launch
                     albumLoadFailed = result == null
                     firstPage = result
                     val cursor = result?.playlistPage
@@ -466,7 +486,7 @@ object PlaylistAlbumState {
                         } else {
                             result
                         }
-                    if (selectedAlbumId == id && GlobalYouTube.innerTube.sessionSnapshot() == session) {
+                    if (retainSession()) {
                         unfilteredAlbumPageData = page
                         albumSession = session
                         albumPageData = page?.let(BlockedContent::filterAlbumPage)
@@ -479,7 +499,7 @@ object PlaylistAlbumState {
                         "Album browse id=$id continuation=${firstPage != null} " +
                             "status=${(error as? InnerTubeHttpException)?.status?.value} type=${error::class.simpleName}",
                     )
-                    if (selectedAlbumId == id && GlobalYouTube.innerTube.sessionSnapshot() == session) {
+                    if (retainSession()) {
                         albumLoadFailed = true
                         unfilteredAlbumPageData = firstPage
                         albumSession = session

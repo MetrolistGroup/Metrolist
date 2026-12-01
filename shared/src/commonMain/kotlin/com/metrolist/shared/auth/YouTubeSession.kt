@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
+import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.playback.PendingYouTubePlaybackReportStore
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.settings.Settings
@@ -32,6 +34,21 @@ internal fun isExpiredYouTubeSessionResponse(
     hasAuthenticatedSession &&
         (statusCode == 401 || (forbiddenExpiresSession && statusCode == 403))
 
+fun InnerTube.SessionSnapshot.isDelegationInstallationOf(previous: InnerTube.SessionSnapshot): Boolean {
+    val visitorPublished = previous.visitorData == null && visitorData != null
+    return previous.delegatedSessionId == null && delegatedSessionId != null &&
+        generation in (previous.generation + 1)..(previous.generation + if (visitorPublished) 2 else 1) &&
+        previous.copy(
+            delegatedSessionId = delegatedSessionId,
+            visitorData = if (visitorPublished) visitorData else previous.visitorData,
+            generation = generation,
+        ) == this
+}
+
+fun InnerTube.SessionSnapshot.isVisitorPublicationOf(previous: InnerTube.SessionSnapshot): Boolean =
+    previous.visitorData == null && visitorData != null && generation == previous.generation + 1 &&
+        previous.copy(visitorData = visitorData, generation = generation) == this
+
 internal fun invalidateYouTubeSession(innerTube: InnerTube) {
     YouTubeSyncState.clear()
     clearStoredYouTubeSession()
@@ -59,6 +76,8 @@ private fun clearStoredYouTubeSession() {
             "innerTubeCookie" to "",
             "visitorData" to "",
             "dataSyncId" to "",
+            DelegatedSessionIdKey to "",
+            DelegatedSessionDataSyncIdKey to "",
             "innerTubeAuthUser" to "0",
             "accountName" to "",
             "accountEmail" to "",
@@ -66,6 +85,7 @@ private fun clearStoredYouTubeSession() {
             "accountThumbnail" to "",
         ),
     )
+    resetDelegatedSessionLookup()
     runCatching { Settings.shared.lastLibraryRefreshEpoch = 0L }
     runCatching { Settings.shared.lastLibraryRefreshAccount = "" }
     runCatching { Settings.shared.lastRemoteLibraryItemKeysJson = "[]" }

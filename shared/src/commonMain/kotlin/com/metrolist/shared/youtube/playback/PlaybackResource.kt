@@ -48,6 +48,7 @@ data class PlaybackResource(
     val sabrTokenSupplier: (suspend () -> ByteArray?)? = null,
     val onSabrAttestationPending: (() -> Unit)? = null,
     val isLive: Boolean = false,
+    val playbackTrackingSessionFingerprint: String? = null,
 ) {
     val networkUrl: String?
         get() =

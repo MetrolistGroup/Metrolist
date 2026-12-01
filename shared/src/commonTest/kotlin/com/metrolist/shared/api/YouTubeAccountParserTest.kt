@@ -1,15 +1,162 @@
 package com.metrolist.shared.api
 
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.model.SearchFilter
+import com.metrolist.shared.settings.Settings
+import com.russhwolf.settings.MapSettings
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class YouTubeAccountParserTest {
     private val json = Json
+    private var previousSettings: Settings? = null
+
+    @BeforeTest
+    fun setUp() {
+        previousSettings = Settings.sharedOverrideForTest()
+        Settings.replaceSharedForTest(Settings(MapSettings()))
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Settings.replaceSharedForTest(previousSettings)
+    }
+
+    private val songRow =
+        """{"musicResponsiveListItemRenderer":{
+          "playlistItemData":{"videoId":"fixture-song"},
+          "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Fixture song"}]}}}],
+          "navigationEndpoint":{"watchEndpoint":{"videoId":"fixture-song"}}
+        }}"""
+
+    @Test
+    fun searchResultsSurviveBrandDiscoveryButRejectAnAccountSwitch() =
+        runTest {
+            for (recordHistory in listOf(false, true)) {
+                for (switchAccount in listOf(false, true)) {
+                    for (operation in 0..2) {
+                        lateinit var tube: InnerTube
+                        var changed = false
+                        val client =
+                            HttpClient(
+                                MockEngine {
+                                    if (!changed) {
+                                        changed = true
+                                        tube.replaceSession(
+                                            "SAPISID=test",
+                                            "visitor",
+                                            if (switchAccount) "other" else "brand",
+                                            "0",
+                                            true,
+                                            "page",
+                                        )
+                                    }
+                                    respond(
+                                        """{"contents":{"sectionListRenderer":{"contents":[
+                              {"musicShelfRenderer":{"title":{"runs":[{"text":"Songs"}]},"contents":[$songRow]}}
+                            ]}}}""",
+                                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                    )
+                                },
+                            ) { install(ContentNegotiation) { json() } }
+                        tube = InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=test", "visitor", "brand", "0", true) }
+                        try {
+                            val repository = YouTubeRepository(tube)
+
+                            suspend fun results() =
+                                when (operation) {
+                                    0 -> {
+                                        repository.search("fixture", recordSearchHistory = recordHistory)
+                                    }
+
+                                    1 -> {
+                                        repository
+                                            .getSearchSummary(
+                                                "fixture",
+                                                recordSearchHistory = recordHistory,
+                                            ).summaries
+                                            .flatMap { it.items }
+                                    }
+
+                                    else -> {
+                                        repository.searchFiltered("fixture", SearchFilter.SONG, recordSearchHistory = recordHistory).items
+                                    }
+                                }
+                            if (switchAccount && recordHistory) {
+                                assertFailsWith<CancellationException> { results() }
+                            } else {
+                                assertEquals(listOf("fixture-song"), results().map { it.id })
+                            }
+                        } finally {
+                            tube.close()
+                            client.close()
+                        }
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun playlistSuggestionReloadSurvivesDiscoveryBeforeAndDuringTheRequest() =
+        runTest {
+            for (discoverDuringReload in listOf(false, true)) {
+                lateinit var tube: InnerTube
+                var reload = false
+                val shelf = """{"contents":[$songRow],"continuations":[{"reloadContinuationData":{"continuation":"reload"}}]}"""
+                val client =
+                    HttpClient(
+                        MockEngine {
+                            if (reload && discoverDuringReload && tube.sessionSnapshot().delegatedSessionId == null) {
+                                tube.replaceSession("SAPISID=test", "visitor", "brand", "0", true, "page")
+                            }
+                            respond(
+                                if (reload) {
+                                    """{"continuationContents":{"musicShelfContinuation":$shelf}}"""
+                                } else {
+                                    """{"contents":{"sectionListRenderer":{"contents":[{"musicShelfRenderer":$shelf}]}}}"""
+                                },
+                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                            )
+                        },
+                    ) { install(ContentNegotiation) { json() } }
+                tube = InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=test", "visitor", "brand", "0", true) }
+                try {
+                    val repository = YouTubeRepository(tube)
+                    val previous = assertNotNull(repository.getPlaylistSuggestions("PLfixture"))
+                    assertEquals(listOf("fixture-song"), previous.songs.map { it.id })
+                    assertTrue(previous.canReload)
+                    reload = true
+                    if (!discoverDuringReload) tube.replaceSession("SAPISID=test", "visitor", "brand", "0", true, "page")
+                    val next = assertNotNull(repository.getPlaylistSuggestions("PLfixture", previous))
+                    assertEquals(listOf("fixture-song"), next.songs.map { it.id })
+                    assertTrue(next.canReload)
+                    tube.replaceSession("SAPISID=test", "visitor", "other", "0", true, "other-page")
+                    assertFailsWith<CancellationException> { repository.getPlaylistSuggestions("PLfixture", next) }
+                } finally {
+                    tube.close()
+                    client.close()
+                }
+            }
+        }
 
     @Test
     fun musicResponsesReportAuthenticationWithoutMainAppWebContext() {
@@ -36,30 +183,74 @@ class YouTubeAccountParserTest {
     }
 
     @Test
-    fun blankOptionalTokensDoNotMergeDifferentChannels() {
-        val response =
-            """
-            {"actions":[{"updateChannelSwitcherPageAction":{"page":{"channelSwitcherPageRenderer":{"contents":[
-              {"accountItemRenderer":{
-                "accountName":{"runs":[{"text":"Personal"}]},"isSelected":true,
-                "serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[
-                  {"pageIdToken":{"pageId":""}},{"datasyncIdToken":{"datasyncIdToken":"||personal"}}
-                ]}}
-              }},
-              {"accountItemRenderer":{
-                "accountName":{"runs":[{"text":"Brand"}]},
-                "serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[
-                  {"pageIdToken":{"pageId":""}},{"datasyncIdToken":{"datasyncIdToken":"brand||personal"}}
-                ]}}
-              }}
-            ]}}}}]}
-            """.trimIndent()
+    fun blankOptionalTokensDoNotMergeDifferentChannels() =
+        runTest {
+            val response =
+                """
+                {"actions":[{"updateChannelSwitcherPageAction":{"page":{"channelSwitcherPageRenderer":{"contents":[
+                  {"accountItemRenderer":{
+                    "accountName":{"runs":[{"text":"Personal"}]},"isSelected":true,
+                    "serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[
+                      {"pageIdToken":{"pageId":""}},{"datasyncIdToken":{"datasyncIdToken":"||personal"}}
+                    ]}}
+                  }},
+                  {"accountItemRenderer":{
+                    "accountName":{"runs":[{"text":"Brand"}]},
+                    "serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[
+                      {"pageIdToken":{"pageId":""}},{"datasyncIdToken":{"datasyncIdToken":"brand||personal"}}
+                    ]}}
+                  }}
+                ]}}}}]}
+                """.trimIndent()
 
-        val accounts = parseAccountsListResponse(response)
+            val accounts = parseAccountsListResponse(response)
 
-        assertEquals(listOf("Personal", "Brand"), accounts.map { it.name })
-        assertEquals(listOf("||personal", "brand||personal"), accounts.map { it.dataSyncId })
-    }
+            assertEquals(listOf("Personal", "Brand"), accounts.map { it.name })
+            assertEquals(listOf("||personal", "brand||personal"), accounts.map { it.dataSyncId })
+
+            for ((switchAccount, status) in listOf(
+                false to HttpStatusCode.OK,
+                true to HttpStatusCode.OK,
+                false to HttpStatusCode.Unauthorized,
+                true to HttpStatusCode.Unauthorized,
+            )) {
+                lateinit var tube: InnerTube
+                val client =
+                    HttpClient(
+                        MockEngine {
+                            tube.visitorData = "published-visitor"
+                            if (switchAccount) tube.dataSyncId = "other-account"
+                            respond(
+                                if (status == HttpStatusCode.OK) response else "",
+                                status = status,
+                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                            )
+                        },
+                    ) { install(ContentNegotiation) { json() } }
+                tube = InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=test", null, "personal", "0", true) }
+                try {
+                    val repository = YouTubeRepository(tube)
+                    if (switchAccount) {
+                        assertFailsWith<CancellationException> {
+                            repository.getAccountsList(publishExpiredSessionNotice = false)
+                        }
+                        assertEquals("other-account", tube.dataSyncId)
+                        assertEquals("SAPISID=test", tube.cookie)
+                    } else if (status == HttpStatusCode.Unauthorized) {
+                        assertTrue(repository.getAccountsList(publishExpiredSessionNotice = false).isEmpty())
+                        assertNull(tube.cookie)
+                        assertNull(tube.dataSyncId)
+                    } else {
+                        val listed = repository.getAccountsList(publishExpiredSessionNotice = false)
+                        assertEquals(listOf("Personal", "Brand"), listed.map { it.name })
+                        assertEquals(listOf("||personal", "brand||personal"), listed.map { it.dataSyncId })
+                    }
+                } finally {
+                    tube.close()
+                    client.close()
+                }
+            }
+        }
 
     @Test
     fun nullOrMalformedOptionalFieldsDoNotDiscardTheOtherChannels() {

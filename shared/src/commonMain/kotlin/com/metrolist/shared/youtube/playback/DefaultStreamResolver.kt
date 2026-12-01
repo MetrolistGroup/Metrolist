@@ -23,6 +23,7 @@ import com.metrolist.shared.api.isLivePlayerResponse
 import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.api.musicvideo.MusicVideoResult
+import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
@@ -373,10 +374,14 @@ class DefaultStreamResolver(
             var invalidations = 0
             var resource: PlaybackResource? = null
             while (resource == null) {
+                val session = innerTube.sessionSnapshot()
                 try {
                     resource = resolveAttempt(videoId, requestedHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
-                } catch (error: ResolutionInvalidatedException) {
+                } catch (error: CancellationException) {
                     currentCoroutineContext().ensureActive()
+                    val current = innerTube.sessionSnapshot()
+                    val delegationResolved = current.isDelegationInstallationOf(session)
+                    if (error !is ResolutionInvalidatedException && !delegationResolved) throw error
                     stateMutex.withLock { if (closed) throw error }
                     if (++invalidations >= MAX_INVALIDATION_RETRIES) {
                         throw StreamResolveException(
@@ -407,8 +412,9 @@ class DefaultStreamResolver(
         if (preferLocal && (!hints.wantVideo || !networkState().connected) && hints.playbackClientOverrideId == null) {
             localAudioSource?.resolve(videoId, sourceSong)?.let { return it }
         }
-        val sessionFingerprint = playbackSessionFingerprint()
-        val sessionIdentityFingerprint = playbackSessionIdentityFingerprint()
+        val session = innerTube.sessionSnapshot()
+        val sessionFingerprint = playbackSessionFingerprint(session)
+        val sessionIdentityFingerprint = session.playbackSessionIdentityFingerprint()
         val scope = networkState()
         invalidateNetworkScope(scope)
         val key =
@@ -524,19 +530,20 @@ class DefaultStreamResolver(
     ) {
         try {
             val resource =
-                currentExtractionCooldown().run {
-                    try {
-                        withTimeout(resolveTimeoutMs.milliseconds) {
-                            resolveUncached(videoId, hints, audioQuality, sourceSong, sessionFingerprint, key.excludedProfiles)
+                currentExtractionCooldown()
+                    .run {
+                        try {
+                            withTimeout(resolveTimeoutMs.milliseconds) {
+                                resolveUncached(videoId, hints, audioQuality, sourceSong, sessionFingerprint, key.excludedProfiles)
+                            }
+                        } catch (error: TimeoutCancellationException) {
+                            throw StreamResolveException(
+                                reason = StreamResolveException.Reason.NETWORK,
+                                message = "Unable to fetch stream data from YouTube.",
+                                cause = error,
+                            )
                         }
-                    } catch (error: TimeoutCancellationException) {
-                        throw StreamResolveException(
-                            reason = StreamResolveException.Reason.NETWORK,
-                            message = "Unable to fetch stream data from YouTube.",
-                            cause = error,
-                        )
-                    }
-                }
+                    }.copy(playbackTrackingSessionFingerprint = sessionIdentityFingerprint)
             val expiryMs = resource.expiresAt?.toEpochMilliseconds() ?: (nowMs + FALLBACK_RESOURCE_TTL_MS)
             stateMutex.withLock {
                 val currentSessionFingerprint = playbackSessionFingerprint()
@@ -546,7 +553,7 @@ class DefaultStreamResolver(
                             key
                         }
 
-                        playbackSessionIdentityFingerprint() == sessionIdentityFingerprint -> {
+                        innerTube.sessionSnapshot().playbackSessionIdentityFingerprint() == sessionIdentityFingerprint -> {
                             key.copy(sessionFingerprint = currentSessionFingerprint)
                         }
 
@@ -1056,7 +1063,7 @@ class DefaultStreamResolver(
     private suspend fun currentExtractionCooldown(): ExtractionCooldown {
         invalidateNetworkScope(networkState())
         return stateMutex.withLock {
-            val scope = playbackSessionIdentityFingerprint() to networkGeneration
+            val scope = innerTube.sessionSnapshot().playbackSessionIdentityFingerprint() to networkGeneration
             if (cooldownScope != scope) {
                 cooldownScope = scope
                 extractionCooldown = ExtractionCooldown(elapsedMs)
@@ -1065,26 +1072,13 @@ class DefaultStreamResolver(
         }
     }
 
-    private fun playbackSessionFingerprint(): String {
-        val session = innerTube.sessionSnapshot()
+    private fun playbackSessionFingerprint(session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot()): String {
         val values =
             listOf(
                 session.cookie.orEmpty(),
                 session.visitorData.orEmpty(),
                 session.dataSyncId.orEmpty(),
-                session.authUser,
-                session.locale.hl,
-                session.locale.gl,
-            )
-        return values.joinToString("|") { "${it.length}:$it" }.fingerprint()
-    }
-
-    private fun playbackSessionIdentityFingerprint(): String {
-        val session = innerTube.sessionSnapshot()
-        val values =
-            listOf(
-                session.cookie.orEmpty(),
-                session.dataSyncId.orEmpty(),
+                session.delegatedSessionId.orEmpty(),
                 session.authUser,
                 session.locale.hl,
                 session.locale.gl,
@@ -1363,6 +1357,19 @@ private fun readProtoVarint(
 }
 
 private fun PlaybackNetworkState.cacheScope(): String = "$scope:${if (connected) "validated" else "offline"}"
+
+internal fun InnerTube.SessionSnapshot.playbackSessionIdentityFingerprint(): String {
+    val values =
+        listOf(
+            cookie.orEmpty(),
+            dataSyncId.orEmpty(),
+            delegatedSessionId.orEmpty(),
+            authUser,
+            locale.hl,
+            locale.gl,
+        )
+    return values.joinToString("|") { "${it.length}:$it" }.fingerprint()
+}
 
 private fun String.fingerprint(): String =
     DeviceCrypto.sha256(encodeToByteArray()).joinToString("") {

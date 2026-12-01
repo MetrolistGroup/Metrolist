@@ -2465,6 +2465,7 @@ internal data class HomeSessionIdentity(
     val cookie: String?,
     val visitorData: String?,
     val dataSyncId: String?,
+    val delegatedSessionId: String?,
     val authUser: String,
     val useLoginForBrowse: Boolean,
     val regionOverrideActive: Boolean,
@@ -2475,6 +2476,7 @@ internal fun InnerTube.SessionSnapshot.homeSessionIdentity(): HomeSessionIdentit
         cookie = cookie,
         visitorData = visitorData.takeUnless { regionOverrideActive },
         dataSyncId = dataSyncId,
+        delegatedSessionId = delegatedSessionId,
         authUser = authUser,
         useLoginForBrowse = useLoginForBrowse,
         regionOverrideActive = regionOverrideActive,
@@ -2618,6 +2620,7 @@ internal fun InnerTube.SessionSnapshot.homeCacheSessionKey(): String =
                             regionOverrideActive
                         },
                         dataSyncId,
+                        delegatedSessionId,
                         authUser,
                         useLoginForBrowse.toString(),
                         regionOverrideActive.toString(),
