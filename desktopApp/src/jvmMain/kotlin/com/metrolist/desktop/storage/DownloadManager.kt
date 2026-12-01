@@ -1149,8 +1149,7 @@ object DownloadManager {
         synchronized(metadataLock) {
             val stopped = activeJobs.keys + pendingSongs.keys
             runCatching { savePendingSongs(emptyMap()) }.onFailure {
-                AppLogger.error("DownloadManager", "Could not stop downloads", it)
-                return
+                AppLogger.error("DownloadManager", "Could not clear saved download requests", it)
             }
             if (stoppedDownloadIds.addAll(stopped)) saveStoppedDownloadIds()
             activeJobs.values.forEach { it.cancel() }
