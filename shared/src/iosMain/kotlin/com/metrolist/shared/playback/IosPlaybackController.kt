@@ -424,16 +424,38 @@ internal class IosPlaybackController(
     private var listeningSession: ListeningSession? = null
     private var crossfadeOutgoingListeningSession: ListeningSession? = null
     private var crossfadeScrobbleSnapshot: CrossfadeScrobbleSnapshot? = null
+    private var queuedContinuePlayback: Job? = null
 
     init {
         player.playbackCache = audioStorage?.playbackCache
-        player.onRemotePause = {
+        player.onRemotePlay = {
             Settings.shared.pendingContinuePlayback = false
             val pending = pendingPlayback.value
-            if (pending != null && pending.startPlaying) {
-                pendingPlayback.value = pending.copy(startPlaying = false)
-                savePlaybackState()
+            if (pending != null) {
+                if (!pending.startPlaying) {
+                    pendingPlayback.value = pending.copy(startPlaying = true)
+                    savePlaybackState()
+                }
+                true
+            } else if (queuedContinuePlayback?.isActive == true) {
+                true
+            } else if (player.currentPlaybackResource.value == null && activeSong != null) {
+                togglePlayPause()
+                true
+            } else {
+                false
             }
+        }
+        player.onRemotePause = {
+            Settings.shared.pendingContinuePlayback = false
+            val cancelledQueued = queuedContinuePlayback?.isActive == true
+            queuedContinuePlayback?.cancel()
+            queuedContinuePlayback = null
+            val pending = pendingPlayback.value?.takeIf { it.startPlaying }
+            if (pending != null) pendingPlayback.value = pending.copy(startPlaying = false)
+            val handled = cancelledQueued || pending != null
+            if (handled) savePlaybackState()
+            handled
         }
         restorePersistedPlayback()
         scope.launch {
@@ -1868,6 +1890,8 @@ internal class IosPlaybackController(
             clearVideoMode()
         }
         Settings.shared.pendingContinuePlayback = false
+        queuedContinuePlayback?.cancel()
+        queuedContinuePlayback = null
         resolveJob?.cancel()
         audioQualityReloadJob?.cancel()
         preResolveJob?.cancel()
@@ -2268,7 +2292,13 @@ internal class IosPlaybackController(
             }
             val resumeMode = Settings.shared.resumeOnOpenMode
             Settings.shared.pendingContinuePlayback = resumeMode == ResumeOnOpenMode.ASK && wasPlaying
-            if (resumeMode == ResumeOnOpenMode.CONTINUE && wasPlaying) scope.launch { togglePlayPause() }
+            if (resumeMode == ResumeOnOpenMode.CONTINUE && wasPlaying) {
+                queuedContinuePlayback =
+                    scope.launch {
+                        queuedContinuePlayback = null
+                        togglePlayPause()
+                    }
+            }
             if (radioSeed != null) {
                 bootstrapRecommendations(
                     seedSongId = radioSeed,

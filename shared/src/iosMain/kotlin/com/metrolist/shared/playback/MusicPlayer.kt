@@ -202,7 +202,8 @@ class MusicPlayer internal constructor(
 
     private var player: AVPlayer = initialPlayer ?: newPlayer()
     internal var playbackCache: IosPlaybackCache? = null
-    internal var onRemotePause: (() -> Unit)? = null
+    internal var onRemotePlay: (() -> Boolean)? = null
+    internal var onRemotePause: (() -> Boolean)? = null
     internal val sabrPreparationFailures = MutableSharedFlow<IosAudioCaptureFailure>(extraBufferCapacity = 8)
     private val playbackCommandEvents = MutableStateFlow(0L)
     internal val playbackCommands = playbackCommandEvents.asStateFlow()
@@ -707,8 +708,11 @@ class MusicPlayer internal constructor(
                 val userInfo = notification?.userInfo ?: return@addObserverForName
                 val typeNumber = userInfo[AVAudioSessionInterruptionTypeKey] as? NSNumber ?: return@addObserverForName
                 if (typeNumber.unsignedLongValue == AVAudioSessionInterruptionTypeBegan) {
+                    val pausedPending = onRemotePause?.invoke() == true
                     if (wantsPlayback) {
                         pause()
+                        wasPlayingBeforeInterruption = true
+                    } else if (pausedPending) {
                         wasPlayingBeforeInterruption = true
                     }
                 } else if (typeNumber.unsignedLongValue == AVAudioSessionInterruptionTypeEnded) {
@@ -717,7 +721,7 @@ class MusicPlayer internal constructor(
                     val shouldResume = (options and AVAudioSessionInterruptionOptionShouldResume) != 0UL
                     if (wasPlayingBeforeInterruption) {
                         wasPlayingBeforeInterruption = false
-                        if (shouldResume) {
+                        if (shouldResume && onRemotePlay?.invoke() != true) {
                             resume()
                         }
                     }
@@ -735,6 +739,7 @@ class MusicPlayer internal constructor(
                 logAudioSession("iOS audio route changed", reasonNumber.unsignedLongValue.toString())
                 if (reasonNumber.unsignedLongValue == AVAudioSessionRouteChangeReasonOldDeviceUnavailable) {
                     wasPlayingBeforeInterruption = false
+                    onRemotePause?.invoke()
                     if (wantsPlayback) {
                         pause()
                     }
@@ -2114,12 +2119,13 @@ class MusicPlayer internal constructor(
         register(center.playCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             Settings.shared.pendingContinuePlayback = false
-            resume()
+            if (onRemotePlay?.invoke() != true) resume()
             MPRemoteCommandHandlerStatusSuccess
         }
         register(center.pauseCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             Settings.shared.pendingContinuePlayback = false
+            wasPlayingBeforeInterruption = false
             onRemotePause?.invoke()
             pause()
             MPRemoteCommandHandlerStatusSuccess
@@ -2128,9 +2134,12 @@ class MusicPlayer internal constructor(
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
             Settings.shared.pendingContinuePlayback = false
             if (_isPlaying.value) {
+                wasPlayingBeforeInterruption = false
                 onRemotePause?.invoke()
                 pause()
-            } else {
+            } else if (onRemotePause?.invoke() == true) {
+                wasPlayingBeforeInterruption = false
+            } else if (onRemotePlay?.invoke() != true) {
                 resume()
             }
             MPRemoteCommandHandlerStatusSuccess
