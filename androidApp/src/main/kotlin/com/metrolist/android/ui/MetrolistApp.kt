@@ -340,7 +340,6 @@ import com.metrolist.shared.ui.menu.settingsPage
 import com.metrolist.shared.ui.mobile.rememberSongsPlaylistAdder
 import com.metrolist.shared.ui.navigation.AdaptiveFormFactor
 import com.metrolist.shared.ui.navigation.AdaptiveHeightBreakpoint
-import com.metrolist.shared.ui.navigation.AlbumSeed
 import com.metrolist.shared.ui.navigation.DesktopContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalAlbumArtworkSource
 import com.metrolist.shared.ui.navigation.LocalContentObscured
@@ -2712,12 +2711,11 @@ fun getEntryProvider(
                 ArtistScreenHost(
                     artistId = artist.id,
                     onBackClick = { navigator.goBack() },
-                    onNavigateToAlbum = { albumId, albums, token ->
+                    onNavigateToAlbum = { albumId, token ->
                         navigator.navigateFrom(
                             artist,
                             Screen.Album(
                                 id = albumId,
-                                gallery = albums.map { AlbumSeed(it.id, it.title, it.thumbnail) },
                                 artworkSource = token,
                             ),
                         )
