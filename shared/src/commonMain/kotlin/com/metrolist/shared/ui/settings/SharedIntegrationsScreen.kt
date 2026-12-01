@@ -245,8 +245,8 @@ private fun buildIntegrationsRegistry(
     val discordLoggedIn = !accessToken.isNullOrBlank()
     val discordSettingsEnabled = settings.enableDiscordIntegration && discordLoggedIn
     val showAllDiscordSettings = settings.enableDiscordIntegration && !discordLoggedIn
-    val lastFmAccount by ScrobbleSessions.lastFmAccount.collectAsState()
-    val listenBrainzAccount by ScrobbleSessions.listenBrainzAccount.collectAsState()
+    val lastFmAccount = ScrobbleSessions.lastFmAccount.collectAsState().value
+    val listenBrainzAccount = ScrobbleSessions.listenBrainzAccount.collectAsState().value
     val discordStatus =
         when {
             host.discordLoginInProgress || connectionStatus == DiscordRpcManager.Status.Authorizing -> {
