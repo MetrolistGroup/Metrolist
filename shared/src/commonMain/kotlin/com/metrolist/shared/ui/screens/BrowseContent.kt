@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -56,7 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.constants.GridRowSpacing
 import com.metrolist.shared.constants.GridTileSpacing
-import com.metrolist.shared.constants.SpeedDialTargetItemSize
+import com.metrolist.shared.constants.SectionGridCells
 import com.metrolist.shared.constants.currentGridCells
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
@@ -123,8 +122,6 @@ fun BrowseContent(
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
     val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
-    // Phones keep two columns; wider windows fit more tiles instead of stretching two past the screen height.
-    val sectionGridCells = GridCells.Adaptive(SpeedDialTargetItemSize)
     // Phones keep two category cards per row; desktop and TV fit as many as the width allows.
     val fitCategories = isDesktop || isTv
     // Loading and empty states have nothing to focus, so Down keeps the default search (for example to the mini player).
@@ -196,7 +193,7 @@ fun BrowseContent(
                 val loadingLabel = stringResource(Res.string.loading)
                 val isSongList = browseId?.startsWith("VLOL") == true
                 DragScrollableGrid(
-                    columns = if (sectionPage) sectionGridCells else currentGridCells(),
+                    columns = if (sectionPage) SectionGridCells else currentGridCells(),
                     modifier = Modifier.fillMaxSize().semantics { contentDescription = loadingLabel }.then(contentFocus),
                     contentPadding =
                         PaddingValues(
@@ -268,7 +265,7 @@ fun BrowseContent(
                     val gridState = rememberLazyGridState()
                     DragScrollableGrid(
                         state = gridState,
-                        columns = if (sectionPage) sectionGridCells else currentGridCells(),
+                        columns = if (sectionPage) SectionGridCells else currentGridCells(),
                         modifier =
                             Modifier
                                 .fillMaxSize()
