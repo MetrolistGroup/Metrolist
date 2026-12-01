@@ -62,15 +62,21 @@ The tray menu toggles miniplayer visibility independently of the main window. Cl
 
 ## Linux audio setup
 
-Desktop uses bundled FFmpeg to decode audio and Java Sound to send PCM through ALSA. Automatic output selection tries named `default`, `pipewire` and `pulse` mixers when the host exposes them. Java Sound's default line is used only when none of those system routes is listed, which supports ALSA devices with other mixer names without bypassing an available system route through a hardware or loopback output.
+Desktop uses bundled FFmpeg to decode audio. On Linux, both JVM and native builds send PCM16 directly to the host's `libpipewire-0.3.so.0` through JNA, requiring PipeWire 0.3.50 or newer. Each player owns a PipeWire stream and thread loop, including both players during crossfade. A bounded 150 ms PCM ring wakes the renderer when PipeWire consumes data. Java callbacks run on the PipeWire thread loop, outside its real-time data thread. Windows and macOS continue to use Java Sound.
+
+PipeWire uses the system's default sink unless `PIPEWIRE_NODE` names a target node or object serial. The desktop player's `setPreferredDevice` accepts the same identifiers and switches output while retaining unplayed audio. The selected device reaches preloads and replacement players. PipeWire session managers can also move an existing stream between sinks.
 
 Linux FFmpeg JARs exclude ALSA, PulseAudio, JACK and PipeWire libraries. JVM distributions, AppImages and native-image builds use the host's audio libraries, configuration and plugins. No Linux target keeps a bundled ALSA fallback. `verifyLinuxAudioLibraries` checks JVM package directories and JARs after packaging, including when other packaging checks are disabled. Native builds check their input classpath before compilation and their output directory before packaging. To check a directory, JAR or tarball directly, run `python3 scripts/desktop-native-image/verify_linux_audio.py <path>`.
 
-PipeWire and PulseAudio hosts need their distribution's ALSA integration. On Arch with PipeWire, install `pipewire-alsa`. If playback progresses silently, check the default ALSA route and restart Metrolist after changing it. An explicit `javax.sound.sampled.SourceDataLine` property delegates selection to Java Sound.
+When the PipeWire library or daemon is unavailable, Metrolist uses Java Sound for the rest of the session and shows one non-blocking notice. Pure PulseAudio and bare ALSA systems keep this legacy output. A disconnected or stalled PipeWire stream also switches to Java Sound and replays retained unplayed PCM. A failed replacement or drain reports an audio-output error. Restart Metrolist to retry PipeWire.
+
+The legacy path tries named `default`, `pipewire` and `pulse` ALSA mixers. Java Sound's default line is used only when none of those system routes is listed. An explicit `javax.sound.sampled.SourceDataLine` property controls only this legacy path. PulseAudio fallback requires the distribution's ALSA integration; PipeWire's native path does not require `pipewire-alsa`.
+
+Flatpak grants access to `xdg-run/pipewire-0` for native output and retains `--socket=pulseaudio` for fallback. The host or sandbox runtime must supply libpipewire and its SPA plugins; packages do not bundle them. Check the socket and actual output inside the sandbox, including after device changes.
 
 For microcuts, export the playback event log immediately. Output-underrun records describe the buffer and time between writes; they do not identify the cause by themselves.
 
-At the end of a track, desktop waits for the remaining PCM buffer duration plus 250 ms. Pausing suspends this wait. If a mixer never reports an empty buffer, the track still completes so normal and gapless playback can advance.
+At the end of a track, PipeWire drains the PCM ring and waits for the stream's drained event. A five-second timeout reports an output error; pause suspends that timeout. Position accounting subtracts PipeWire's queued frames, resampler buffering and device delay. The Java Sound path retains its wait for the remaining PCM buffer duration plus 250 ms, so mixers that never report an empty buffer can still advance.
 
 Music-video buffering follows audio-buffer changes and decoded frame timestamps, sampled at whole media seconds, without a polling timer. Hidden video clears the buffer indicator. The stall watchdog arms only while visible video expects frames and audio is playing, after loading or seeking completes. Pausing cancels its deadline; resuming or completing a seek starts a fresh deadline. It waits until the last frame's eight-second deadline, or sixteen seconds before the first frame, before checking for recovery.
 

@@ -14,6 +14,7 @@ import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import java.util.ArrayDeque
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.FloatControl
+import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.SourceDataLine
 import kotlin.math.log10
 
@@ -25,15 +26,16 @@ private data class RenderedAudioChunk(
 class AudioRenderer internal constructor(
     private val sampleRate: Int,
     private val channelCount: Int,
-    private val lineFactory: (AudioFormat, Int) -> SourceDataLine,
+    private val lineFactory: ((AudioFormat, Int) -> SourceDataLine)?,
     private val configuration: () -> EqualizerConfiguration,
     private val silenceSettings: () -> Pair<Boolean, Boolean>,
+    initialDevice: Any? = null,
 ) {
-    constructor(sampleRate: Int, channelCount: Int) :
-        this(sampleRate, channelCount, ::openAudioLine, { EqualizerProfiles.configuration }, {
+    constructor(sampleRate: Int, channelCount: Int, preferredDevice: Any? = null) :
+        this(sampleRate, channelCount, null, { EqualizerProfiles.configuration }, {
             Settings.shared.skipSilence to
                 Settings.shared.skipSilenceInstant
-        })
+        }, preferredDevice)
 
     internal constructor(
         sampleRate: Int,
@@ -50,7 +52,13 @@ class AudioRenderer internal constructor(
     )
 
     private val audioFormat = AudioFormat(sampleRate.toFloat(), 16, channelCount, true, false)
-    private var line: SourceDataLine
+    private var line: AudioSink
+    private var preferredDevice: String? =
+        when (initialDevice) {
+            is String -> initialDevice.takeIf { it.isNotBlank() }
+            is Number -> initialDevice.toString()
+            else -> null
+        }
     private var masterGainControl: FloatControl? = null
     private val lineBufferSize = (0.15 * audioFormat.sampleRate * audioFormat.frameSize).toInt()
 
@@ -92,6 +100,8 @@ class AudioRenderer internal constructor(
 
     @Volatile
     private var outputGeneration = 0L
+
+    @Volatile
     private var closed = false
     private var tempoProcessor: AudioTempoProcessor? = null
     private val equalizer = ParametricEqualizer(sampleRate, channelCount)
@@ -189,6 +199,9 @@ class AudioRenderer internal constructor(
                     if (replayOutputChunkIndex < replayOutputChunks.size) {
                         val replayedBytes = writePendingReplayOutput()
                         if (replayedBytes == 0) {
+                            (line as? PipeWireAudioSink)?.let {
+                                return@synchronized OutputWriteResult(inputBytesWritten = 0, waitingSink = it)
+                            }
                             try {
                                 safeLock.wait(10L)
                             } catch (_: InterruptedException) {
@@ -211,6 +224,9 @@ class AudioRenderer internal constructor(
                     val writableBytes =
                         minOf(data.size - offset, availableBytes) / audioFormat.frameSize * audioFormat.frameSize
                     if (writableBytes == 0) {
+                        (line as? PipeWireAudioSink)?.let {
+                            return@synchronized OutputWriteResult(inputBytesWritten = 0, waitingSink = it)
+                        }
                         val bufferedFrames = (line.bufferSize - availableBytes).coerceAtLeast(0) / audioFormat.frameSize
                         val waitMs = (bufferedFrames * 500L / sampleRate).coerceIn(1L, 20L)
                         try {
@@ -254,12 +270,14 @@ class AudioRenderer internal constructor(
             if (result.inputBytesWritten > 0) {
                 offset += result.inputBytesWritten
             }
+            result.waitingSink?.awaitWritable { !closed && generation == outputGeneration && isPlaying && isCurrent() }
         }
         return true
     }
 
     private data class OutputWriteResult(
         val inputBytesWritten: Int,
+        val waitingSink: PipeWireAudioSink? = null,
     )
 
     private fun recordOutputUnderrun(generation: Long) {
@@ -268,6 +286,7 @@ class AudioRenderer internal constructor(
                 if (generation != outputGeneration || !line.isOpen || !isPlaying || !expectingOutput) return
                 val bufferBytes = line.bufferSize
                 if (bufferBytes <= 0 || line.available() < bufferBytes) return
+                if (line is PipeWireAudioSink && currentOutputFrame() < writtenFrameCount) return
                 expectingOutput = false
                 underrunCount++
                 val now = System.nanoTime()
@@ -291,16 +310,30 @@ class AudioRenderer internal constructor(
         PlaybackEventLog.warn(PlaybackEventKind.PLAYER, "Desktop audio output buffer emptied between writes.", details = details)
     }
 
-    private fun createOutputLine(start: Boolean): SourceDataLine =
-        lineFactory(audioFormat, lineBufferSize).apply {
-            if (!isOpen) open(audioFormat, lineBufferSize)
-            if (start) start()
+    private fun createOutputLine(start: Boolean): AudioSink =
+        (
+            lineFactory?.let { factory ->
+                JavaSoundSink(
+                    factory(audioFormat, lineBufferSize).apply {
+                        if (!isOpen) open(audioFormat, lineBufferSize)
+                    },
+                )
+            } ?: LinuxAudioOutput.open(audioFormat, lineBufferSize, preferredDevice)
+        ).apply {
+            try {
+                if (start) start()
+            } catch (error: Throwable) {
+                close()
+                throw error
+            }
         }
 
     private fun reopenOutputLineIfClosed() {
         if (closed || line.isOpen) return
         val playedFrame = currentOutputFrame().coerceIn(0L, writtenFrameCount)
         discardPlayedOutput()
+        (line as? PipeWireAudioSink)?.failure?.let(LinuxAudioOutput::fallBack)
+        runCatching { line.close() }
         val replacement = createOutputLine(start = isPlaying)
         line = replacement
         lineFrameOffset = playedFrame - replacement.longFramePosition
@@ -404,12 +437,7 @@ class AudioRenderer internal constructor(
 
     private fun updateMasterGainControl() {
         synchronized(safeLock) {
-            masterGainControl =
-                if (line.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                    line.getControl(FloatControl.Type.MASTER_GAIN) as? FloatControl
-                } else {
-                    null
-                }
+            masterGainControl = line.masterGainControl
             hardwareVolumeApplied = false
             setHardwareVolume()
         }
@@ -607,18 +635,59 @@ class AudioRenderer internal constructor(
         for (chunk in pending) {
             if (!shouldContinue() || !writeOutput(chunk.data, generation, chunk.playbackSpeed)) return false
         }
+        return drainOutput(generation, shouldContinue)
+    }
+
+    private tailrec fun drainOutput(
+        generation: Long,
+        shouldContinue: () -> Boolean,
+    ): Boolean {
+        var drainingSink: PipeWireAudioSink? = null
         while (true) {
             val replayPending =
                 synchronized(safeLock) {
                     if (closed || generation != outputGeneration || !shouldContinue()) return false
+                    while (!isPlaying && !closed && generation == outputGeneration && shouldContinue()) safeLock.wait()
+                    if (closed || generation != outputGeneration || !shouldContinue()) return false
                     reopenOutputLineIfClosed()
-                    replayOutputChunkIndex < replayOutputChunks.size
+                    if (replayOutputChunkIndex < replayOutputChunks.size) {
+                        true
+                    } else {
+                        (line as? PipeWireAudioSink)?.also {
+                            positionClock.finishSilence(writtenFrameCount, silenceSkipper.outputFrames)
+                            it.beginDrain()
+                            drainingSink = it
+                        }
+                        false
+                    }
                 }
             if (!replayPending) break
             val written = synchronized(safeLock) { writePendingReplayOutput() }
             if (written == 0) {
-                synchronized(safeLock) { safeLock.wait(10L) }
+                val sink = synchronized(safeLock) { line as? PipeWireAudioSink }
+                if (sink != null) {
+                    sink.awaitWritable { !closed && generation == outputGeneration && isPlaying && shouldContinue() }
+                } else {
+                    synchronized(safeLock) { safeLock.wait(10L) }
+                }
             }
+        }
+        val pipeWireDrain = drainingSink
+        if (pipeWireDrain != null) {
+            val drained =
+                try {
+                    pipeWireDrain.awaitDrain { !closed && generation == outputGeneration && shouldContinue() }
+                } catch (error: LineUnavailableException) {
+                    if (pipeWireDrain.failure !== error) throw error
+                    false
+                }
+            val replaced =
+                synchronized(safeLock) {
+                    if (closed || generation != outputGeneration || !shouldContinue()) return false
+                    if (line === pipeWireDrain && !pipeWireDrain.isOpen) reopenOutputLineIfClosed()
+                    line !== pipeWireDrain
+                }
+            return if (replaced) drainOutput(generation, shouldContinue) else drained
         }
         val drainTimeoutMs =
             synchronized(safeLock) {
@@ -663,6 +732,22 @@ class AudioRenderer internal constructor(
     fun getAudioSessionId(): Int = 0
 
     fun setPreferredDevice(device: Any?) {
+        val target =
+            when (device) {
+                null -> null
+                is String -> device.takeIf { it.isNotBlank() }
+                is Number -> device.toString()
+                else -> return
+            }
+        synchronized(safeLock) {
+            if (closed || preferredDevice == target) return
+            preferredDevice = target
+            if (line is PipeWireAudioSink) {
+                discardPlayedOutput()
+                line.close()
+                reopenOutputLineIfClosed()
+            }
+        }
     }
 
     fun close() {
@@ -677,9 +762,12 @@ class AudioRenderer internal constructor(
             hasWrittenAudio = false
             tempoProcessor?.close()
             tempoProcessor = null
-            if (line.isOpen) {
-                line.flush()
-                line.stop()
+            try {
+                if (line.isOpen) {
+                    line.flush()
+                    line.stop()
+                }
+            } finally {
                 line.close()
             }
         }

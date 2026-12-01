@@ -19,6 +19,8 @@ Windows ARM64 and macOS Intel keep their JVM packages, as do Linux ARM64 and mac
 
 Crash reporting follows the JVM build. `SentryManager` treats the native image as a packaged application, the image bundles `sentry-debug-meta.properties`, and the strict smoke initializes Sentry, checks the bundle ID and serializes an event through an in-memory transport. On Windows it also reads the registry through the JNA calls the update manager handoff uses. The native path validates Windows launcher/helper/DLL architecture and helper checksums. Linux packages require ELF64 libraries and executables with the target machine type. macOS packages require ARM64 Mach-O libraries and executables, including loose sidecars under `Contents/Resources`.
 
+Linux's PipeWire output uses the existing JNA binding path. Linux reachability metadata registers the library proxy and concrete process, state and drain callbacks. It also registers absent-library resource probes so a host without libpipewire can reach Java Sound fallback under strict missing-registration checks. No libpipewire or SPA library is bundled. Verify playback and fallback in both JVM and native AppImages; startup smoke alone does not exercise this sink.
+
 ### Build locally
 
 Prepare with the opt-in Gradle init script. This adds native entry points only for that invocation, exports original dependency jars and copies the existing platform sidecars. ProGuard output remains unsuitable for this build because it removes OkHttp's build feature. Use the lane wrapper on this machine.
