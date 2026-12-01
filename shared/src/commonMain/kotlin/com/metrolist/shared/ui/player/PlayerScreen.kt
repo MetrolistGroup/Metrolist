@@ -1072,6 +1072,11 @@ fun PlayerScreen(
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
                 label = "FavoriteColor",
             )
+            val favoriteScrimColor by animateColorAsState(
+                targetValue = currentArtworkContrast?.favoriteScrimColor ?: Color.Transparent,
+                animationSpec = if (!playerContentState.isActive) snap() else spring(),
+                label = "FavoriteScrimColor",
+            )
             var songTitleTopPx by remember { mutableFloatStateOf(Float.NaN) }
             var artistBottomPx by remember { mutableFloatStateOf(Float.NaN) }
             val fullscreenTransitionBounds =
@@ -2349,12 +2354,14 @@ fun PlayerScreen(
                                                                     null
                                                             },
                                                         favoriteModifier =
-                                                            Modifier.onGloballyPositioned { coordinates ->
-                                                                playerRootCoordinates?.let { root ->
-                                                                    fullscreenFavoriteBounds =
-                                                                        root.localBoundingBoxOf(coordinates, clipBounds = false)
-                                                                }
-                                                            },
+                                                            Modifier
+                                                                .background(favoriteScrimColor, CircleShape)
+                                                                .onGloballyPositioned { coordinates ->
+                                                                    playerRootCoordinates?.let { root ->
+                                                                        fullscreenFavoriteBounds =
+                                                                            root.localBoundingBoxOf(coordinates, clipBounds = false)
+                                                                    }
+                                                                },
                                                         contentColor = textBackgroundColor,
                                                         buttonColor = textBackgroundColor,
                                                         onButtonColor = vintageOnButtonColor(textBackgroundColor),

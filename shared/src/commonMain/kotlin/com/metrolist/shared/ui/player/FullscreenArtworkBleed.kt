@@ -115,6 +115,7 @@ internal data class FullscreenArtworkContrast(
     val textColor: Color,
     val scrimColor: Color,
     val favoriteColor: Color?,
+    val favoriteScrimColor: Color?,
 )
 
 /**
@@ -202,21 +203,25 @@ internal fun FullscreenArtworkBleed(
                 val darkAlpha = lyricsContrastScrimAlpha(Color.Black, backgrounds)
                 val lightAlpha = lyricsContrastScrimAlpha(Color.White, backgrounds)
                 val lightText = lightAlpha <= darkAlpha
-                val favoriteColor =
+                val favoriteContrast =
                     favoriteBounds?.takeUnless { it.isEmpty }?.let { bounds ->
                         val favoriteBackgrounds = samples(bounds)
-                        if (favoriteBackgrounds.minOf { contrastRatio(Color.Black, it) } >
-                            favoriteBackgrounds.minOf { contrastRatio(Color.White, it) }
-                        ) {
-                            Color.Black
-                        } else {
-                            Color.White
-                        }
+                        val foreground =
+                            if (favoriteBackgrounds.minOf { contrastRatio(Color.Black, it) } >
+                                favoriteBackgrounds.minOf { contrastRatio(Color.White, it) }
+                            ) {
+                                Color.Black
+                            } else {
+                                Color.White
+                            }
+                        val scrim = if (foreground == Color.Black) Color.White else Color.Black
+                        foreground to scrim.copy(alpha = lyricsContrastScrimAlpha(foreground, favoriteBackgrounds))
                     }
                 FullscreenArtworkContrast(
                     textColor = if (lightText) Color.White else Color.Black,
                     scrimColor = if (lightText) Color.Black.copy(alpha = lightAlpha) else Color.White.copy(alpha = darkAlpha),
-                    favoriteColor = favoriteColor,
+                    favoriteColor = favoriteContrast?.first,
+                    favoriteScrimColor = favoriteContrast?.second,
                 )
             }
         onContrast(url, contrast)
