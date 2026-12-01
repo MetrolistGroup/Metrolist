@@ -61,6 +61,8 @@ runs:
         mounts=(-v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -v "$RUNNER_TEMP:$RUNNER_TEMP" -v "$JAVA_HOME:$JAVA_HOME:ro")
         # Container jobs share the runner's Docker daemon and need the job's existing mounts.
         if [[ -f /.dockerenv ]]; then mounts=(--volumes-from "$HOSTNAME"); fi
+        # The container runs as root; create dist as the runner so later packaging can still write there.
+        mkdir -p dist/ffmpeg
         docker run --rm "${mounts[@]}" -w "$GITHUB_WORKSPACE" \
           -e JAVA_HOME -e FFMPEG_PLATFORM -e RUNNER_TEMP -e DEBIAN_FRONTEND=noninteractive \
           "$image" bash -euo pipefail -c '
