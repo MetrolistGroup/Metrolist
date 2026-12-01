@@ -81,13 +81,10 @@ object WaylandScale {
 
         val scale =
             withProbeBudget {
-                forceScale ?: detectScale()
+                val detectedScale = forceScale ?: detectScale()
+                if (isWayland()) applyCursorTheme(detectedScale)
+                detectedScale
             }
-        if (isWayland()) {
-            withProbeBudget {
-                applyCursorTheme(scale)
-            }
-        }
         if (scale != null && scale in 0.1f..10.0f) {
             applyScaleProperties(scale, forceScale, isWayland())
             fallbackScale.set(scale)

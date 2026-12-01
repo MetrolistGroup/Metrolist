@@ -231,7 +231,7 @@ if [ -z "$XCURSOR_SIZE" ]; then
                 ;;
             *)
                 CURSOR_SIZE="$(probe_cursor hyprctl getoption cursor:size | sed -n 's/.*int: *//p')"
-                if [ -z "$CURSOR_SIZE" ]; then
+                if [ -z "$CURSOR_SIZE" ] && [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_SESSION_TYPE" != "wayland" ]; then
                     CURSOR_SIZE="$(probe_cursor gsettings get org.gnome.desktop.interface cursor-size)"
                 fi
                 ;;
@@ -242,7 +242,9 @@ if [ -z "$XCURSOR_SIZE" ]; then
     fi
 fi
 
-export METROLIST_CURSOR_CONFIGURED=1
+if [ -n "$XCURSOR_SIZE" ]; then
+    export METROLIST_CURSOR_CONFIGURED=1
+fi
 
 # Keep archives outside read-only installations, including AppImage mounts and Flatpak's /app.
 case "$XDG_CACHE_HOME" in
