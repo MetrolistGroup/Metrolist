@@ -23,6 +23,7 @@ actual fun getDatabaseBuilder(context: Any?): RoomDatabase.Builder<MusicDatabase
         ).setDriver(AndroidSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .addCallback(LegacyUserLyricsRecovery)
+        .addCallback(SongPlayTimeRecovery)
         .addCallback(LegacyPlaylistCoverRecovery(appContext))
         .addMigrations(*DATABASE_MIGRATIONS)
 }

@@ -3,13 +3,14 @@ package com.metrolist.shared.backup
 import androidx.room3.util.TableInfo
 import androidx.room3.util.ViewInfo
 import androidx.sqlite.SQLiteConnection
+import com.metrolist.shared.db.DATA_REPAIRS_TABLE
 
 internal suspend fun validateBackupRoomSchema(
     expected: SQLiteConnection,
     actual: SQLiteConnection,
 ) {
-    val expectedObjects = expected.roomSchemaObjects()
     val actualObjects = actual.roomSchemaObjects()
+    val expectedObjects = expected.roomSchemaObjects().filterKeys { it.second != DATA_REPAIRS_TABLE || it in actualObjects }
     check(expectedObjects.keys == actualObjects.keys) { "Backup database schema does not match Room schema" }
 
     expectedObjects.forEach { (objectKey, sql) ->

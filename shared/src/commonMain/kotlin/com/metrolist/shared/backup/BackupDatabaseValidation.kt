@@ -1,6 +1,8 @@
 package com.metrolist.shared.backup
 
 import androidx.sqlite.SQLiteConnection
+import com.metrolist.shared.db.DATA_REPAIRS_TABLE
+import com.metrolist.shared.db.invalidateSongPlayTimeRepair
 
 internal fun validateBackupDatabase(connection: SQLiteConnection) {
     validateBackupDatabaseIntegrity(connection)
@@ -13,6 +15,16 @@ internal fun validateBackupDatabaseIntegrity(connection: SQLiteConnection) {
     connection.prepare("PRAGMA integrity_check").use {
         check(it.step() && it.getText(0) == "ok") { "Backup database failed integrity check" }
     }
+}
+
+// A restored snapshot must recheck totals even if its source already completed the repair.
+// Call only after validating the staged database, since this writes to it.
+fun invalidateRestoredDataRepairs(connection: SQLiteConnection) {
+    // The app never defines triggers here; a backup's own trigger would run arbitrary writes on the DELETE.
+    connection.prepare("SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND tbl_name = '$DATA_REPAIRS_TABLE'").use {
+        check(!it.step()) { "Backup database contains unexpected triggers" }
+    }
+    connection.invalidateSongPlayTimeRepair()
 }
 
 fun checkpointBackupDatabase(connection: SQLiteConnection) {

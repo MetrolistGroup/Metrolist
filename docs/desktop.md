@@ -248,7 +248,7 @@ The CDS directory is created before crash recovery or a JVM relaunch can exit. O
 
 Initial Linux scale detection has a shared 2 s command-probe budget before AWT, including `xrdb`, `gsettings` and compositor queries through `gdbus`. These results configure JVM/Skiko scaling; deferring them would initialize AWT at the wrong scale. The Swing application scope stays lazy until after this step. Monitor refresh runs on a background watcher. Both the loading frame and full window use `DesktopDensityProvider`, so the user's density preset also applies to the first frame. Linux URL-handler registration waits for the full app frame.
 
-The loading window draws the Home shimmer under the saved theme and locale-aware system font. `DesktopStartup` waits for a draw and a visible window before initializing SQLite, Koin, Room and its downgrade check on IO. The same worker binds song metadata, restores scrobble accounts and content region, and constructs playback, download, cache and Home state. This keeps catalog reads, file reconciliation and client construction off the EDT. The normal app frame appears without waiting for Home's network response.
+The loading window draws the Home shimmer under the saved theme and locale-aware system font. `DesktopStartup` waits for a draw and a visible window before initializing SQLite, Koin, Room and its downgrade check on IO. The same worker binds song metadata, restores scrobble accounts and content region, and constructs playback, download, cache and Home state. The song cache loads and validates its index before playback starts. Cache size reconciliation and orphan cleanup wait for the full app frame, then run under the same download mutex and index lock as cache writes. Download HTTP clients initialize on their first request. The normal app frame appears without waiting for Home's network response.
 
 The Linux loading shell and full app share the custom caption controls. Minimize, maximize/restore and close stay available during initialization when system decorations are disabled. The shell frame must not access `PlayerState`. Fullscreen hides the custom controls.
 
@@ -352,6 +352,8 @@ A useful report also includes the app version, the song's YouTube Music URL, the
 ## Updates and restore
 
 Desktop checks the public Metrolist release list and keeps cached notes after failures. Registered Windows installations can download and verify stable installers. Portable installations, other systems and prereleases open the release page.
+
+Song listening-time totals receive a versioned, atomic repair on the first database open on each platform. Later opens read the completion marker without scanning event history. Backup staging and legacy conversion clear the marker so restored totals are checked again; imports of measured history repair totals within the import transaction. Failed repairs leave the marker incomplete and retry on the next open.
 
 Restore accepts `.zip` and `.backup` with the same validation. Preserve original databases, sidecars and settings until installation succeeds or rollback completes. Failed restart-helper launch disarms restore and reports the error. Use disposable profiles for recovery checks.
 

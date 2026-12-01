@@ -47,5 +47,6 @@ internal fun getIosDatabaseBuilder(path: String): RoomDatabase.Builder<MusicData
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .addCallback(LegacyUserLyricsRecovery)
+        .addCallback(SongPlayTimeRecovery)
         .addMigrations(*DATABASE_MIGRATIONS)
 }

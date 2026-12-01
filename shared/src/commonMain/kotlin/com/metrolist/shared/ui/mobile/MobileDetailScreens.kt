@@ -612,7 +612,7 @@ internal fun MobilePlaylistScreen(
             val data = playlistData
             val loadedSongs = remember(data) { data.playlistSongs() }
             val metadataRevision by SongMetadataState.revision.collectAsState()
-            val listeningTimes = if (sorting.sort == PlaylistSongSort.LISTENING_TIME) SongMetadataState.listeningTimes else emptyMap()
+            val listeningTimes = SongMetadataState.listeningTimes(sorting.sort == PlaylistSongSort.LISTENING_TIME)
             val sourceSongs = if (reorder.entries.isNotEmpty()) reorder.entries.map { it.first } else loadedSongs
             val canEdit =
                 (data["header"]?.firstOrNull() as? PlaylistItem)?.canEdit == true &&

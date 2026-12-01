@@ -590,6 +590,7 @@ suspend fun MusicDatabase.importForeignLibrary(
             dao.insert(HistoryProvenance(FOREIGN_HISTORY_SOURCE, key, play.songId, play.playedAt, null, eventId))
             playCount++
         }
+        if (playCount > 0) dao.repairSongPlayTimes()
         library.playlists.forEach { source ->
             val name = source.name.trim()
             if (name.isEmpty() && source.browseId == null) return@forEach

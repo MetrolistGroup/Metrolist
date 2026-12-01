@@ -3,6 +3,7 @@ package com.metrolist.shared.backup
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import com.metrolist.shared.db.PROTECT_LEGACY_LYRICS_SQL
+import com.metrolist.shared.db.invalidateSongPlayTimeRepair
 import com.metrolist.shared.db.recoverLegacyUserLyrics
 
 private val VERSION_ONE_EXPLICIT_TABLES = setOf("song", "artist", "playlist", "song_artist_map", "playlist_song_map")
@@ -35,6 +36,7 @@ fun copyLegacyBackupTables(
             if (legacyVersion < 66) database.execSQL(PROTECT_LEGACY_LYRICS_SQL)
             database.recoverLegacyUserLyrics()
             database.removeLegacyOrphans()
+            database.invalidateSongPlayTimeRepair()
             database.prepare("PRAGMA foreign_key_check").use {
                 check(!it.step()) { "Legacy database contains invalid relationships" }
             }
@@ -127,7 +129,7 @@ private fun SQLiteConnection.copyLegacyTable(
 private fun SQLiteConnection.userTables(schema: String): List<String> =
     prepare(
         "SELECT name FROM $schema.sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' " +
-            "AND name NOT IN ('room_master_table','android_metadata')",
+            "AND name NOT IN ('room_master_table','android_metadata','metrolist_data_repairs')",
     ).use { statement ->
         buildList { while (statement.step()) add(statement.getText(0)) }
     }

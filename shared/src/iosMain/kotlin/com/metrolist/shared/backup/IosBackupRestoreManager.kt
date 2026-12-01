@@ -571,6 +571,7 @@ class IosBackupRestoreManager(
         check(databaseVersion(path) == DATABASE_VERSION) { "Backup database migration failed" }
         validateDatabaseIntegrity(path)
         validateRoomSchema(path)
+        withConnection(path, ::invalidateRestoredDataRepairs)
     }
 
     private suspend fun validateRoomSchema(path: String) {

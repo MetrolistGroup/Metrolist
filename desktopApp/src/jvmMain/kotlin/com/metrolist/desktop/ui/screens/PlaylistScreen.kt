@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -174,7 +175,9 @@ fun PlaylistScreen(
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val selection = rememberSelectionState(playlistInfo?.id)
     val metadataRevision by SongMetadataState.revision.collectAsState()
-    val listeningTimes = if (sortMode == PlaylistSongSort.LISTENING_TIME) SongMetadataState.listeningTimes else emptyMap()
+    val listeningTimes = SongMetadataState.listeningTimes(sortMode == PlaylistSongSort.LISTENING_TIME)
+    // Playback callbacks run after the full playlist loads, so they must read the map from that moment.
+    val latestListeningTimes by rememberUpdatedState(listeningTimes)
     val displayedSongs =
         remember(
             songs,
@@ -509,7 +512,7 @@ fun PlaylistScreen(
                             .sortedForPlaylist(
                                 sortMode,
                                 sortDirection,
-                                listeningTimes = listeningTimes,
+                                listeningTimes = latestListeningTimes,
                             ).filterForPlaylistSearch(searchQuery)
                     queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue) }
                 }
@@ -521,7 +524,7 @@ fun PlaylistScreen(
                             .sortedForPlaylist(
                                 sortMode,
                                 sortDirection,
-                                listeningTimes = listeningTimes,
+                                listeningTimes = latestListeningTimes,
                             ).filterForPlaylistSearch(searchQuery),
                     )
                 }
@@ -541,7 +544,7 @@ fun PlaylistScreen(
                     withCompletePlaylistPlayback { all ->
                         PlayerState.playTrack(
                             song,
-                            if (reorderMode) all else all.sortedForPlaylist(sortMode, sortDirection, listeningTimes = listeningTimes),
+                            if (reorderMode) all else all.sortedForPlaylist(sortMode, sortDirection, listeningTimes = latestListeningTimes),
                         )
                     }
                 }

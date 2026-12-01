@@ -54,6 +54,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -76,6 +77,17 @@ import kotlin.time.Duration.Companion.seconds
 const val LIBRARY_REFRESH_TTL_MILLIS = 5 * 60 * 1000L
 const val LIBRARY_SEARCH_DEBOUNCE_MILLIS = 300L
 internal const val LIBRARY_SEARCH_PAGE_SIZE = 200
+
+internal enum class LocalLibraryCollection(
+    val tables: Set<String>,
+) {
+    PLAYLISTS(setOf("playlist", "playlist_song_map", "song", "album", "song_album_map", "cached_audio")),
+    SONGS(setOf("song", "artist", "song_artist_map", "album", "song_album_map", "format")),
+    EPISODES(setOf("song", "artist", "song_artist_map", "album", "song_album_map", "format")),
+    ARTISTS(setOf("artist", "song_artist_map", "song")),
+    ALBUMS(setOf("album", "album_artist_map", "artist", "song", "song_album_map", "playlist", "playlist_song_map", "cached_audio")),
+    PODCASTS(setOf("podcast")),
+}
 
 // A refresh makes ~100 requests; retry the whole sync quietly before reporting a blip as a failure.
 private val LIBRARY_SYNC_RETRY_DELAYS = listOf(5.seconds, 15.seconds, 45.seconds)
@@ -177,6 +189,15 @@ class LibraryViewModel(
     val presentation = LibraryPresentation()
     private val localActive = MutableStateFlow(false)
     private val localReloads = Channel<Unit>(Channel.CONFLATED)
+    private val pendingLocalCollections = MutableStateFlow<Set<LocalLibraryCollection>>(emptySet())
+    private var localItems = emptyMap<LocalLibraryCollection, List<YTItem>>()
+    private var localItemsAccountKey: String? = null
+
+    private fun requestLocalReload(collections: Set<LocalLibraryCollection> = LocalLibraryCollection.entries.toSet()) {
+        pendingLocalCollections.update { it + collections }
+        localReloads.trySend(Unit)
+    }
+
     private var reconciliationFilter: LibraryReconciliationFilter? = null
 
     private data class SearchRequest(
@@ -311,47 +332,45 @@ class LibraryViewModel(
     private suspend fun observeLocal() =
         coroutineScope {
             launch {
-                localReloads.receiveAsFlow().debounce(100.milliseconds).collect { loadLocal() }
+                localReloads.receiveAsFlow().debounce(100.milliseconds).collect {
+                    loadLocal(pendingLocalCollections.getAndUpdate { emptySet() })
+                }
             }
             launch {
                 PodcastLibrary.libraryChanges.collect {
-                    localReloads.trySend(Unit)
+                    requestLocalReload(setOf(LocalLibraryCollection.PODCASTS, LocalLibraryCollection.EPISODES))
                 }
             }
             launch {
-                database?.dao()?.songsByCreateDateAsc()?.distinctUntilChanged()?.collect {
-                    localReloads.trySend(Unit)
-                }
-            }
-            launch {
-                database?.dao()?.allPlaylists()?.distinctUntilChanged()?.collect {
-                    localReloads.trySend(Unit)
-                }
-            }
-            launch {
-                database
-                    ?.dao()
-                    ?.albumsLikedByCreateDateAsc(includeSaved = !repository.canManagePlaylists())
-                    ?.distinctUntilChanged()
-                    ?.collect { localReloads.trySend(Unit) }
-            }
-            launch {
-                val dao = database?.dao() ?: return@launch
-                if (downloadedSongIds == null) {
-                    dao.downloadedCollectionKeys().distinctUntilChanged().collect { localReloads.trySend(Unit) }
-                } else {
-                    downloadedSongIds.collectLatest { ids ->
-                        dao.downloadedCollectionKeys(ids.toList()).distinctUntilChanged().collect { localReloads.trySend(Unit) }
+                val db = database ?: return@launch
+                db.invalidationTracker
+                    .createFlow(
+                        *LocalLibraryCollection.entries
+                            .flatMap { it.tables }
+                            .distinct()
+                            .toTypedArray(),
+                    ).collect { tables ->
+                        requestLocalReload(
+                            LocalLibraryCollection.entries.filterTo(mutableSetOf()) { collection ->
+                                collection.tables.any { it in tables }
+                            },
+                        )
                     }
+            }
+            launch {
+                downloadedSongIds?.distinctUntilChanged()?.collect {
+                    requestLocalReload(setOf(LocalLibraryCollection.PLAYLISTS, LocalLibraryCollection.ALBUMS))
                 }
             }
             launch {
-                downloadedSongDates?.distinctUntilChanged()?.collect { localReloads.trySend(Unit) }
+                downloadedSongDates?.distinctUntilChanged()?.collect {
+                    requestLocalReload(setOf(LocalLibraryCollection.SONGS))
+                }
             }
             launch {
                 snapshotFlow { Settings.shared.historyPlaylistsEnabled }
                     .drop(1)
-                    .collect { localReloads.trySend(Unit) }
+                    .collect { requestLocalReload(setOf(LocalLibraryCollection.PLAYLISTS)) }
             }
             launch {
                 snapshotFlow { Settings.shared.albumFilter }
@@ -380,7 +399,7 @@ class LibraryViewModel(
                         }
                     }
             }
-            localReloads.trySend(Unit)
+            requestLocalReload()
         }
 
     fun refresh(force: Boolean = true) = refresh(force, retryAttempt = 0)
@@ -525,7 +544,7 @@ class LibraryViewModel(
                         ).any { it.isHttpTransportException() }
                     onRefreshFailed(accountKey, retryAttempt, networkFailure)
                 }
-                localReloads.trySend(Unit)
+                requestLocalReload()
                 countResolutionJob =
                     scope.launch {
                         try {
@@ -662,12 +681,33 @@ class LibraryViewModel(
         return true
     }
 
-    private suspend fun loadLocal() {
+    private suspend fun loadLocal(requested: Set<LocalLibraryCollection>) {
         val deletionVersion = playlistDeletionVersion
         val accountKey = currentLibraryAccountKey()
+        // Some collections depend on the account, so a partial reload must not keep another account's cache.
+        val collections = if (accountKey == localItemsAccountKey) requested else LocalLibraryCollection.entries.toSet()
         val localReadSnapshot = LibraryBookmarkMutations.capture()
-        val loadedLocal = database?.let { loadLocalItemsWithHistory(it) }.orEmpty().let(LibraryDeletionTracker::filterDeleted)
-        if (deletionVersion != playlistDeletionVersion || currentLibraryAccountKey() != accountKey) return
+        val loaded = database?.let { loadLocalItemsWithHistory(it, collections) }.orEmpty()
+        if (deletionVersion != playlistDeletionVersion || currentLibraryAccountKey() != accountKey) {
+            // The discarded read consumed these requests; queue them again so the cached collections do not stay stale.
+            requestLocalReload(collections)
+            return
+        }
+        val grouped =
+            loaded.groupBy { item ->
+                when (item) {
+                    is PlaylistItem -> LocalLibraryCollection.PLAYLISTS
+                    is SongItem -> LocalLibraryCollection.SONGS
+                    is EpisodeItem -> LocalLibraryCollection.EPISODES
+                    is ArtistItem -> LocalLibraryCollection.ARTISTS
+                    is AlbumItem -> LocalLibraryCollection.ALBUMS
+                    is PodcastItem -> LocalLibraryCollection.PODCASTS
+                    else -> error("Unexpected local library item")
+                }
+            }
+        localItems = localItems + collections.associateWith { grouped[it].orEmpty() }
+        localItemsAccountKey = accountKey
+        val loadedLocal = LocalLibraryCollection.entries.flatMap { localItems[it].orEmpty() }.let(LibraryDeletionTracker::filterDeleted)
         val accountRemoteItems =
             LibraryBookmarkMutations.filterRemoved(
                 cachedRemoteItems.takeIf { cachedRemoteAccountKey == accountKey }.orEmpty(),
@@ -735,132 +775,164 @@ class LibraryViewModel(
             }
         }
 
-    private suspend fun loadLocalItemsWithHistory(database: MusicDatabase): List<YTItem> =
+    private suspend fun loadLocalItemsWithHistory(
+        database: MusicDatabase,
+        collections: Set<LocalLibraryCollection>,
+    ): List<YTItem> =
         withContext(Dispatchers.Default) {
-            database.refreshHistoryPlaylists()
-            loadLocalItems(database)
+            if (LocalLibraryCollection.PLAYLISTS in collections) database.refreshHistoryPlaylists()
+            loadLocalItems(database, collections)
         }
 
-    internal suspend fun loadLocalItems(database: MusicDatabase): List<YTItem> {
+    internal suspend fun loadLocalItems(
+        database: MusicDatabase,
+        collections: Set<LocalLibraryCollection> = LocalLibraryCollection.entries.toSet(),
+    ): List<YTItem> {
         val dao = database.dao()
-        val autoPlaylistIds =
-            buildSet {
-                add(PlaylistEntity.LIKED_PLAYLIST_ID)
-                add(PlaylistEntity.DOWNLOADED_PLAYLIST_ID)
-                if (!Settings.shared.historyPlaylistsEnabled) {
-                    add(PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID)
-                    add(PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID)
-                }
-            }
-        val playlistEntities =
-            dao
-                .allPlaylists()
-                .first()
-                .filter { entity ->
-                    entity.id !in autoPlaylistIds && (entity.bookmarkedAt != null || entity.isLocal)
-                }
-        downloadedKeys =
-            (
-                downloadedSongIds?.first()?.let { dao.downloadedCollectionKeys(it.toList()) }
-                    ?: dao.downloadedCollectionKeys()
-            ).first().toSet()
-        val playlistStats =
-            playlistEntities
-                .takeIf { it.isNotEmpty() }
-                ?.let { dao.playlistLibraryStats(it.map(PlaylistEntity::id)) }
-                .orEmpty()
-                .associateBy { it.playlistId }
-        val previews =
-            playlistEntities
-                .filter { it.isLocal || it.browseId == null }
-                .map { it.id }
-                .let { dao.playlistPreviewThumbnails(it) }
-                .groupBy({ it.playlistId }, { it.thumbnailUrl })
+        if (LocalLibraryCollection.PLAYLISTS in collections || LocalLibraryCollection.ALBUMS in collections) {
+            downloadedKeys =
+                (
+                    downloadedSongIds?.first()?.let { dao.downloadedCollectionKeys(it.toList()) }
+                        ?: dao.downloadedCollectionKeys()
+                ).first().toSet()
+        }
         val playlists =
-            playlistEntities.map { entity ->
-                val stats = playlistStats[entity.id]
-                PlaylistItem(
-                    id = entity.browseId ?: entity.id,
-                    isDownloaded = "playlist:${entity.browseId ?: entity.id}" in downloadedKeys,
-                    title = entity.name,
-                    thumbnail = entity.customThumbnailUrl ?: entity.thumbnailUrl,
-                    songCount =
-                        if (entity.isLocal || entity.browseId == null) {
-                            stats?.songCount?.toString()
-                        } else {
-                            (
-                                entity.remoteSongCount?.takeIf { it > 0 }
-                                    ?: stats?.songCount?.takeIf { it > 0 }
-                                    ?: entity.remoteSongCount
-                            )?.toString()
-                        },
-                    playtime = stats?.playtime,
-                    libraryAddedAt = (entity.bookmarkedAt ?: entity.createdAt).toEpochMilliseconds(),
-                    libraryUpdatedAt = entity.lastUpdateTime.toEpochMilliseconds(),
-                    playEndpointParams = entity.playEndpointParams,
-                    radioEndpointParams = entity.radioEndpointParams,
-                    isEditable = entity.isEditable,
-                    description = entity.description,
-                    isLocal = entity.isLocal || entity.browseId == null,
-                    artworkThumbnails =
-                        previews[entity.id].orEmpty(),
-                    customThumbnail = entity.customThumbnailUrl,
-                )
+            if (LocalLibraryCollection.PLAYLISTS in collections) {
+                val autoPlaylistIds =
+                    buildSet {
+                        add(PlaylistEntity.LIKED_PLAYLIST_ID)
+                        add(PlaylistEntity.DOWNLOADED_PLAYLIST_ID)
+                        if (!Settings.shared.historyPlaylistsEnabled) {
+                            add(PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID)
+                            add(PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID)
+                        }
+                    }
+                val playlistEntities =
+                    dao
+                        .allPlaylists()
+                        .first()
+                        .filter { entity ->
+                            entity.id !in autoPlaylistIds && (entity.bookmarkedAt != null || entity.isLocal)
+                        }
+                val playlistStats =
+                    playlistEntities
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { dao.playlistLibraryStats(it.map(PlaylistEntity::id)) }
+                        .orEmpty()
+                        .associateBy { it.playlistId }
+                val previews =
+                    playlistEntities
+                        .filter { it.isLocal || it.browseId == null }
+                        .map { it.id }
+                        .let { dao.playlistPreviewThumbnails(it) }
+                        .groupBy({ it.playlistId }, { it.thumbnailUrl })
+                playlistEntities.map { entity ->
+                    val stats = playlistStats[entity.id]
+                    PlaylistItem(
+                        id = entity.browseId ?: entity.id,
+                        isDownloaded = "playlist:${entity.browseId ?: entity.id}" in downloadedKeys,
+                        title = entity.name,
+                        thumbnail = entity.customThumbnailUrl ?: entity.thumbnailUrl,
+                        songCount =
+                            if (entity.isLocal || entity.browseId == null) {
+                                stats?.songCount?.toString()
+                            } else {
+                                (
+                                    entity.remoteSongCount?.takeIf { it > 0 }
+                                        ?: stats?.songCount?.takeIf { it > 0 }
+                                        ?: entity.remoteSongCount
+                                )?.toString()
+                            },
+                        playtime = stats?.playtime,
+                        libraryAddedAt = (entity.bookmarkedAt ?: entity.createdAt).toEpochMilliseconds(),
+                        libraryUpdatedAt = entity.lastUpdateTime.toEpochMilliseconds(),
+                        playEndpointParams = entity.playEndpointParams,
+                        radioEndpointParams = entity.radioEndpointParams,
+                        isEditable = entity.isEditable,
+                        description = entity.description,
+                        isLocal = entity.isLocal || entity.browseId == null,
+                        artworkThumbnails =
+                            previews[entity.id].orEmpty(),
+                        customThumbnail = entity.customThumbnailUrl,
+                    )
+                }
+            } else {
+                emptyList()
             }
-        val downloadDates = downloadedSongDates?.first()
         val songs =
-            dao.songsByCreateDateAsc().first().filterNot { it.song.isEpisode }.map { song ->
-                val item = song.toSongItem()
-                item.copy(
-                    downloadedAt = if (downloadDates != null) downloadDates[song.id] else item.downloadedAt,
-                    libraryAddedAt = song.song.inLibrary.toEpochMilliseconds(),
-                    libraryUpdatedAt = song.song.inLibrary.toEpochMilliseconds(),
-                )
+            if (LocalLibraryCollection.SONGS in collections) {
+                val downloadDates = downloadedSongDates?.first()
+                dao.songsByCreateDateAsc().first().filterNot { it.song.isEpisode }.map { song ->
+                    val item = song.toSongItem()
+                    item.copy(
+                        downloadedAt = if (downloadDates != null) downloadDates[song.id] else item.downloadedAt,
+                        libraryAddedAt = song.song.inLibrary.toEpochMilliseconds(),
+                        libraryUpdatedAt = song.song.inLibrary.toEpochMilliseconds(),
+                    )
+                }
+            } else {
+                emptyList()
             }
         val episodes =
-            dao.savedPodcastEpisodesByCreateDateAsc().first().asReversed().map { song ->
-                EpisodeItem(
-                    id = song.song.id,
-                    title = song.song.title,
-                    thumbnail = song.song.thumbnailUrl,
-                    author = song.orderedArtists.firstOrNull()?.let { ArtistTiny(it.id, it.name, it.thumbnailUrl) },
-                    duration =
-                        song.song.duration
-                            .takeIf { it > 0 }
-                            ?.toLong(),
-                    podcastId = song.song.albumId,
-                    saved = true,
-                    libraryAddedAt = song.song.inLibrary.toEpochMilliseconds(),
-                    libraryUpdatedAt = song.song.inLibrary.toEpochMilliseconds(),
-                )
+            if (LocalLibraryCollection.EPISODES in collections) {
+                dao.savedPodcastEpisodesByCreateDateAsc().first().asReversed().map { song ->
+                    EpisodeItem(
+                        id = song.song.id,
+                        title = song.song.title,
+                        thumbnail = song.song.thumbnailUrl,
+                        author = song.orderedArtists.firstOrNull()?.let { ArtistTiny(it.id, it.name, it.thumbnailUrl) },
+                        duration =
+                            song.song.duration
+                                .takeIf { it > 0 }
+                                ?.toLong(),
+                        podcastId = song.song.albumId,
+                        saved = true,
+                        libraryAddedAt = song.song.inLibrary.toEpochMilliseconds(),
+                        libraryUpdatedAt = song.song.inLibrary.toEpochMilliseconds(),
+                    )
+                }
+            } else {
+                emptyList()
             }
         val artists =
-            dao.artistsBookmarkedByCreateDateAsc().first().map {
-                ArtistItem(
-                    id = it.artist.id,
-                    title = it.artist.name,
-                    channelId = it.artist.channelId,
-                    thumbnail = it.artist.thumbnailUrl,
-                    isSubscribed = true,
-                    songCount = it.songCount,
-                    playtime = it.timeListened,
-                    libraryAddedAt = it.artist.bookmarkedAt.toEpochMilliseconds(),
-                    libraryUpdatedAt = it.artist.lastUpdateTime.toEpochMilliseconds(),
-                )
+            if (LocalLibraryCollection.ARTISTS in collections) {
+                dao.artistsBookmarkedByCreateDateAsc().first().map {
+                    ArtistItem(
+                        id = it.artist.id,
+                        title = it.artist.name,
+                        channelId = it.artist.channelId,
+                        thumbnail = it.artist.thumbnailUrl,
+                        isSubscribed = true,
+                        songCount = it.songCount,
+                        playtime = it.timeListened,
+                        libraryAddedAt = it.artist.bookmarkedAt.toEpochMilliseconds(),
+                        libraryUpdatedAt = it.artist.lastUpdateTime.toEpochMilliseconds(),
+                    )
+                }
+            } else {
+                emptyList()
             }
         val albums =
-            dao.albumsLikedByCreateDateAsc(includeSaved = !repository.canManagePlaylists()).first().map { it.toLibraryAlbumItem() }
+            if (LocalLibraryCollection.ALBUMS in collections) {
+                dao.albumsLikedByCreateDateAsc(includeSaved = !repository.canManagePlaylists()).first().map { it.toLibraryAlbumItem() }
+            } else {
+                emptyList()
+            }
         val podcasts =
-            dao.subscribedPodcasts().first().map {
-                PodcastItem(
-                    it.id,
-                    it.title,
-                    it.thumbnailUrl,
-                    author = it.author,
-                    channelId = it.channelId,
-                    libraryAddedAt = it.bookmarkedAt.toEpochMilliseconds(),
-                    libraryUpdatedAt = it.lastUpdateTime.toEpochMilliseconds(),
-                )
+            if (LocalLibraryCollection.PODCASTS in collections) {
+                dao.subscribedPodcasts().first().map {
+                    PodcastItem(
+                        it.id,
+                        it.title,
+                        it.thumbnailUrl,
+                        author = it.author,
+                        channelId = it.channelId,
+                        libraryAddedAt = it.bookmarkedAt.toEpochMilliseconds(),
+                        libraryUpdatedAt = it.lastUpdateTime.toEpochMilliseconds(),
+                    )
+                }
+            } else {
+                emptyList()
             }
         return (playlists + songs + episodes + artists + albums + podcasts).distinctBy(::libraryItemKey)
     }
