@@ -116,14 +116,24 @@ jobs:
         if: steps.cached.outputs.hit != 'true' && runner.os == 'Windows'
         shell: pwsh
         run: |
-          choco install make nasm ninja pkgconfiglite llvm -y --no-progress
+          choco install nasm ninja pkgconfiglite llvm -y --no-progress
           if ($LASTEXITCODE -ne 0) { throw 'Windows build tool installation failed' }
+      - name: Set up the MSYS2 build shell
+        if: steps.cached.outputs.hit != 'true' && runner.os == 'Windows'
+        id: msys2
+        uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
+        with:
+          msystem: MSYS
+          path-type: inherit
+          install: make diffutils perl
       - name: Install Meson
         if: steps.cached.outputs.hit != 'true'
         run: python -m pip install meson==1.8.2
       - name: Build Windows FFmpeg and JNI
         if: steps.cached.outputs.hit != 'true' && runner.os == 'Windows'
         shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
         run: ./scripts/ffmpeg/windows.ps1 -Platform $env:FFMPEG_PLATFORM -Work "$env:RUNNER_TEMP/ffmpeg-build"
       - name: Build Unix FFmpeg and preserve JNI
         if: steps.cached.outputs.hit != 'true' && runner.os != 'Windows'
