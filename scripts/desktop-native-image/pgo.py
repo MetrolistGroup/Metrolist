@@ -68,7 +68,7 @@ def train(work, media):
         'generated_at': datetime.now(timezone.utc).isoformat(),
         'sha256': hashlib.sha256(raw).hexdigest(),
         'run_url': (f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-                    if 'GITHUB_RUN_ID' in os.environ else None),
+                    if all(k in os.environ for k in ('GITHUB_SERVER_URL', 'GITHUB_REPOSITORY', 'GITHUB_RUN_ID')) else None),
         'workload': 'guest startup, Home, Library, Search, expanded player, lyrics and local stereo Opus playback',
     }
     (output / 'profile.json').write_text(json.dumps(provenance, indent=2) + '\n')
