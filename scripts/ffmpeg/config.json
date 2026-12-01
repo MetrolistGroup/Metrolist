@@ -283,8 +283,7 @@
       "--enable-hwaccel=vp9_dxva2",
       "--enable-hwaccel=av1_dxva2",
       "--arch=x86_64",
-      "--enable-schannel",
-      "--disable-protocol=udp"
+      "--enable-schannel"
     ],
     "windows-arm64": [
       "--toolchain=msvc",
@@ -304,8 +303,7 @@
       "--enable-hwaccel=vp9_dxva2",
       "--enable-hwaccel=av1_dxva2",
       "--arch=aarch64",
-      "--enable-schannel",
-      "--disable-protocol=udp"
+      "--enable-schannel"
     ],
     "macosx-arm64": [
       "--enable-videotoolbox",

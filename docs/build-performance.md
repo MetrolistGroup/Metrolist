@@ -50,7 +50,7 @@ The retained components follow `FFmpegFrameGrabber`, `VideoPlayer`, `AudioTempoP
 
 | Use | Components |
 | --- | --- |
-| YouTube and cached streams | Matroska/WebM, MOV/MP4/M4A, Ogg, HLS and MPEG-TS demuxers; file, pipe, HTTP, HTTPS, TCP, TLS, crypto and data protocols. UDP supplies the helper symbols required by FFmpeg 8.1.2's OpenSSL backend. Custom AVIO remains part of libavformat's public API. |
+| YouTube and cached streams | Matroska/WebM, MOV/MP4/M4A, Ogg, HLS and MPEG-TS demuxers; file, pipe, HTTP, HTTPS, TCP, TLS, crypto and data protocols. UDP supplies the helper symbols required by FFmpeg 8.1.2's TLS backends. Custom AVIO remains part of libavformat's public API. |
 | Audio and local containers | Opus, AAC, Vorbis, MP3/MP2, FLAC, ALAC, PCM and ADPCM variants, WavPack, APE, TTA, TAK, Windows Media Audio, AMR, AC3/EAC3, DTS, TrueHD/MLP and DSD. WAV, AIFF, ASF and the corresponding standalone audio demuxers remain enabled. The exact parser and demuxer lists are in the configuration. |
 | Video and animated covers | H.264, HEVC, VP8, VP9, AV1 with static dav1d, MPEG-1/2/4, MJPEG, PNG/APNG, GIF, WebP, BMP and raw video; swscale remains enabled. Linux retains VAAPI and CUDA/NVDEC, with VDPAU/Xlib disabled to match the upstream dependency set; Windows retains D3D11VA and DXVA2; macOS retains VideoToolbox. |
 | Audio processing | swresample, atempo, asetrate, aresample and aformat. FFmpeg always includes its public abuffer/abuffersink sources and sinks. |
