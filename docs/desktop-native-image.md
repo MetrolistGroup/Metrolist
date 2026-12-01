@@ -105,7 +105,19 @@ The `desktop-native-pgo-measurements` artifact contains results, screenshots and
 
 <!-- pgo-results:start -->
 
-The initial CI training and comparison have not completed. No PGO profile or measured benefit is recorded yet. Native builds continue with `-Os` until a real profile is committed. The earlier tables and JSON configurations below are non-PGO measurements and do not establish a PGO improvement.
+Measured on Linux x64 in [CI](https://github.com/MetrolistGroup/Metrolist/actions/runs/46708704359) at `9ee631c1de2ef0fb26a5654e974be2568cf63a10`.
+
+| Metric | Os control | O3 with PGO | Change |
+| --- | --- | --- | --- |
+| Cold first paint, s | 0.110 | 0.219 | +99.15% |
+| Warm first paint, s | 0.108 | 0.367 | +239.10% |
+| Playback CPU, seconds per 30 s | 7.875 | 5.528 | -29.81% |
+| Playback RSS, MiB | 412.395 | 397.691 | -3.57% |
+| Executable, bytes | 339347720.000 | 361695496.000 | +6.59% |
+
+Lower is better for every row. This compares the shipped Os control with O3 plus PGO, so it measures both changes together. Software-rendering and hosted-runner noise limit the result.
+
+The committed profile was accepted for the playback CPU and memory reduction. First paint and executable size regressed in this run.
 
 <!-- pgo-results:end -->
 

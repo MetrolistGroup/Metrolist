@@ -1,0 +1,9 @@
+{
+  "source_revision": "9ee631c1de2ef0fb26a5654e974be2568cf63a10",
+  "graalvm": "25.0.5.1",
+  "platform": "linux-x64",
+  "generated_at": "2026-12-01T18:13:32.523719+00:00",
+  "sha256": "711a550a0f250a6d5a8a2152adc2e09705631c9116099752314e6343809e386a",
+  "run_url": "https://github.com/MetrolistGroup/Metrolist/actions/runs/46708704359",
+  "workload": "guest startup, Home, Library, Search, expanded player, lyrics and local stereo Opus playback"
+}

@@ -3761,13 +3761,180 @@
   },
   "measurement_date": "2026-11-13",
   "pgo": {
-    "status": "awaiting_ci_training_and_measurement",
-    "profile_committed": false,
-    "workflow": "build-desktop-native.yml",
-    "inputs": {
+    "status": "measured",
+    "profile": {
+      "source_revision": "9ee631c1de2ef0fb26a5654e974be2568cf63a10",
+      "graalvm": "25.0.5.1",
       "platform": "linux-x64",
-      "train-pgo": true
+      "generated_at": "2026-12-01T18:13:32.523719+00:00",
+      "sha256": "711a550a0f250a6d5a8a2152adc2e09705631c9116099752314e6343809e386a",
+      "run_url": "https://github.com/MetrolistGroup/Metrolist/actions/runs/46708704359",
+      "workload": "guest startup, Home, Library, Search, expanded player, lyrics and local stereo Opus playback"
     },
-    "summary": null
+    "host": {
+      "system": "Linux",
+      "node": "ip-172-31-73-130",
+      "release": "6.6.141",
+      "version": "#1 SMP PREEMPT_DYNAMIC Fri Nov 13 23:04:50 UTC 2026",
+      "machine": "x86_64",
+      "processor": "x86_64"
+    },
+    "baseline_options": [
+      "-Os",
+      "--gc=serial",
+      "-march=compatibility"
+    ],
+    "pgo_options": [
+      "-O3",
+      "--pgo=default.iprof",
+      "--gc=serial",
+      "-march=compatibility"
+    ],
+    "method": "two alternating cold/warm pairs and two local-playback pairs; software rendering; 32/384 MiB heap; 1-second process-tree samples at 15-35s idle and 40-70s playback; CPU normalized to 30 seconds from the observed interval; OS page cache not flushed",
+    "summary": {
+      "baseline": {
+        "cold_first_paint_seconds": 0.1099879504998853,
+        "warm_first_paint_seconds": 0.1082071944999825,
+        "playback_cpu_seconds_per_30s": 7.875068906488632,
+        "playback_rss_mib": 412.39544270833335,
+        "binary_bytes": 339347720
+      },
+      "pgo": {
+        "cold_first_paint_seconds": 0.21904122449996066,
+        "warm_first_paint_seconds": 0.3669308980001915,
+        "playback_cpu_seconds_per_30s": 5.527676709756733,
+        "playback_rss_mib": 397.69108072916663,
+        "binary_bytes": 361695496
+      }
+    },
+    "delta_percent": {
+      "cold_first_paint_seconds": 99.15020100332634,
+      "warm_first_paint_seconds": 239.10027858660624,
+      "playback_cpu_seconds_per_30s": -29.807894059158958,
+      "playback_rss_mib": -3.565597593076797,
+      "binary_bytes": 6.585509400210499
+    },
+    "runs": [
+      {
+        "variant": "baseline",
+        "cache": "cold",
+        "first_paint_seconds": 0.11144382799989216,
+        "observed_seconds": 19.10872514799985,
+        "cpu_seconds": 0.030000000000000027,
+        "cpu_seconds_per_30s": 0.04709890340822689,
+        "rss_mib": 339.1455078125,
+        "pss_mib": 307.541015625
+      },
+      {
+        "variant": "baseline",
+        "cache": "warm",
+        "first_paint_seconds": 0.10739812500014523,
+        "observed_seconds": 19.106874572999914,
+        "cpu_seconds": 0.020000000000000018,
+        "cpu_seconds_per_30s": 0.03140231007994712,
+        "rss_mib": 308.5859375,
+        "pss_mib": 277.1767578125
+      },
+      {
+        "variant": "pgo",
+        "cache": "cold",
+        "first_paint_seconds": 0.33058601199991244,
+        "observed_seconds": 19.105028024999683,
+        "cpu_seconds": 0.020000000000000018,
+        "cpu_seconds_per_30s": 0.031405345190537115,
+        "rss_mib": 307.484765625,
+        "pss_mib": 276.0638671875
+      },
+      {
+        "variant": "pgo",
+        "cache": "warm",
+        "first_paint_seconds": 0.2782096320001983,
+        "observed_seconds": 19.129268682999736,
+        "cpu_seconds": 0.020000000000000018,
+        "cpu_seconds_per_30s": 0.031365548257117806,
+        "rss_mib": 341.6845703125,
+        "pss_mib": 310.26953125
+      },
+      {
+        "variant": "pgo",
+        "cache": "cold",
+        "first_paint_seconds": 0.10749643700000888,
+        "observed_seconds": 19.159314546000132,
+        "cpu_seconds": 0.040000000000000036,
+        "cpu_seconds_per_30s": 0.06263272086894799,
+        "rss_mib": 310.7072265625,
+        "pss_mib": 279.157421875
+      },
+      {
+        "variant": "pgo",
+        "cache": "warm",
+        "first_paint_seconds": 0.4556521640001847,
+        "observed_seconds": 19.13978400499991,
+        "cpu_seconds": 0.040000000000000036,
+        "cpu_seconds_per_30s": 0.06269663229671367,
+        "rss_mib": 325.4541015625,
+        "pss_mib": 293.939453125
+      },
+      {
+        "variant": "baseline",
+        "cache": "cold",
+        "first_paint_seconds": 0.10853207299987844,
+        "observed_seconds": 19.173924744000033,
+        "cpu_seconds": 0.040000000000000036,
+        "cpu_seconds_per_30s": 0.0625849958222825,
+        "rss_mib": 359.154296875,
+        "pss_mib": 327.5634765625
+      },
+      {
+        "variant": "baseline",
+        "cache": "warm",
+        "first_paint_seconds": 0.10901626399981978,
+        "observed_seconds": 19.193905822000033,
+        "cpu_seconds": 0.040000000000000036,
+        "cpu_seconds_per_30s": 0.06251984411763459,
+        "rss_mib": 357.1650390625,
+        "pss_mib": 325.5986328125
+      },
+      {
+        "variant": "pgo",
+        "cache": "playback",
+        "first_paint_seconds": 0.10964844299996912,
+        "observed_seconds": 29.233161366999866,
+        "cpu_seconds": 6.180000000000001,
+        "cpu_seconds_per_30s": 6.342112564304816,
+        "rss_mib": 393.95807291666665,
+        "pss_mib": 361.1621419270833
+      },
+      {
+        "variant": "baseline",
+        "cache": "playback",
+        "first_paint_seconds": 0.10900213599961717,
+        "observed_seconds": 29.2401927599999,
+        "cpu_seconds": 8.299999999999999,
+        "cpu_seconds_per_30s": 8.515675735921544,
+        "rss_mib": 408.50234375,
+        "pss_mib": 375.81875
+      },
+      {
+        "variant": "baseline",
+        "cache": "playback",
+        "first_paint_seconds": 0.10969368799987933,
+        "observed_seconds": 29.19360109299987,
+        "cpu_seconds": 7.039999999999999,
+        "cpu_seconds_per_30s": 7.234462077055721,
+        "rss_mib": 416.2885416666667,
+        "pss_mib": 383.6879557291667
+      },
+      {
+        "variant": "pgo",
+        "cache": "playback",
+        "first_paint_seconds": 0.10794286100008321,
+        "observed_seconds": 29.15191568199998,
+        "cpu_seconds": 4.580000000000001,
+        "cpu_seconds_per_30s": 4.7132408552086495,
+        "rss_mib": 401.42408854166666,
+        "pss_mib": 368.61940104166666
+      }
+    ]
   }
 }
