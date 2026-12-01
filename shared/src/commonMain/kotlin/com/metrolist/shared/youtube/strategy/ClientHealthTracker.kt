@@ -12,7 +12,14 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.math.min
@@ -240,18 +247,30 @@ class ClientHealthTracker(
                 .takeLast(MAX_PERSISTED_ENTRIES)
         // Share unsaved updates so another tracker cannot overwrite them with the older disk snapshot.
         pendingSnapshots[settings] = entries.associate { it.toPair() }
+        persistenceScope.launch {
+            writerMutex.withLock {
+                val snapshot = synchronized(persistenceLock) { pendingSnapshots[settings] } ?: return@withLock
+                persistSnapshot(snapshot)
+            }
+        }
+    }
+
+    private fun persistSnapshot(snapshot: Map<HealthKey, ClientHealth>) {
         try {
+            // Android only acknowledges blob writes off the main thread.
             settings.playbackClientHealthJson =
                 json.encodeToString(
                     HealthSnapshot(
                         entries =
-                            entries.map { entry ->
+                            snapshot.entries.map { entry ->
                                 val key = entry.key
                                 PersistedHealth(key.clientId, key.scope, key.account, key.network, entry.value)
                             },
                     ),
                 )
-            pendingSnapshots.remove(settings)
+            synchronized(persistenceLock) {
+                if (pendingSnapshots[settings] === snapshot) pendingSnapshots.remove(settings)
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -266,6 +285,8 @@ class ClientHealthTracker(
     private companion object {
         val persistenceLock = SynchronizedObject()
         val pendingSnapshots = mutableMapOf<Settings, Map<HealthKey, ClientHealth>>()
+        val persistenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val writerMutex = Mutex()
 
         const val MAX_SUCCESS_BONUS_COUNT = 5
         const val SUCCESS_BONUS = 2
