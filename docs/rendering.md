@@ -113,6 +113,10 @@ Expressive and Braccato active lines request wall-clock frames only while playin
 
 Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. On desktop, it also delays each animation frame to the 16 ms grid that the smooth lyrics position uses. Without it, every word, line and scroll animation steps on each vsync, so a 180 Hz display runs the animation work three times as often as the position changes. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
 
+Progressive lyrics blur creates its boundary animations only while blur is supported, enabled and visible, outside manual scrolling and selection. Its 350 ms transitions use `withLyricsMotion`, and the platform modifiers read the boundaries during layer updates instead of composition.
+
+Romanized word wipes reuse padded glyph masks and cache their gradient by colors and band width. Moving the band translates the mask overlay; it does not rebuild the gradient. Masks are rasterized on first use and retained with the line layout. Main-text wipes keep their existing joining-script rendering.
+
 Player lyric captions have a separate alignment setting, centered by default. They reserve two line heights and center shorter text vertically. Keep the text crossfade without a size transform and measure the full content height so incoming lines, translations and romanization remain visible.
 
 ## Themes

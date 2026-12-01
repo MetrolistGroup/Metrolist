@@ -674,13 +674,14 @@ fun QueueScreen(
                             ),
                     ) {
                         if (queueHeadingCount > 0) {
-                            item(key = "queue-heading") {
+                            item(key = "queue-heading", contentType = "heading") {
                                 QueueSectionHeading(stringResource(Res.string.queue))
                             }
                         }
                         itemsIndexed(
                             items = state.tracks,
                             key = { _, item -> item.uniqueKey },
+                            contentType = { _, _ -> "track" },
                         ) { index, track ->
                             val queueIndex = track.queueIndex
                             val isSelected = track.entryKey in state.selectedEntryKeys
@@ -829,15 +830,16 @@ fun QueueScreen(
                         }
 
                         if (state.suggestedTracks.isNotEmpty()) {
-                            item(key = "suggested-gap") {
+                            item(key = "suggested-gap", contentType = "spacer") {
                                 Spacer(modifier = Modifier.height(3.dp))
                             }
-                            item(key = "suggested-heading") {
+                            item(key = "suggested-heading", contentType = "heading") {
                                 QueueSectionHeading(stringResource(Res.string.suggested_tracks))
                             }
                             items(
                                 items = state.suggestedTracks,
                                 key = { item -> item.uniqueKey },
+                                contentType = { "suggested-track" },
                             ) { track ->
                                 val isActive = track.entryKey == state.currentEntryKey
                                 Box {

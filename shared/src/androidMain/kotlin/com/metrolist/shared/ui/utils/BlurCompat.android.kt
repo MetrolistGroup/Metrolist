@@ -193,10 +193,10 @@ private fun Modifier.artworkHorizontalProgressiveBlurTiramisu(
 
 @Composable
 actual fun Modifier.artworkVerticalProgressiveBlur(
-    topStartFraction: Float,
-    topEndFraction: Float,
-    bottomStartFraction: Float,
-    bottomEndFraction: Float,
+    topStartFraction: () -> Float,
+    topEndFraction: () -> Float,
+    bottomStartFraction: () -> Float,
+    bottomEndFraction: () -> Float,
     maxRadius: Dp,
     enabled: Boolean,
 ): Modifier {
@@ -215,6 +215,10 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
     return this.blur {
         val h = size.height
         if (h > 0.dp) {
+            val topStartFraction = topStartFraction()
+            val topEndFraction = topEndFraction()
+            val bottomStartFraction = bottomStartFraction()
+            val bottomEndFraction = bottomEndFraction()
             val stops = mutableListOf<BlurStop>()
             if (topEndFraction > topStartFraction) {
                 val topMid = (topStartFraction + topEndFraction) / 2f
@@ -240,10 +244,10 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 private fun Modifier.artworkVerticalProgressiveBlurTiramisu(
-    topStartFraction: Float,
-    topEndFraction: Float,
-    bottomStartFraction: Float,
-    bottomEndFraction: Float,
+    topStartFraction: () -> Float,
+    topEndFraction: () -> Float,
+    bottomStartFraction: () -> Float,
+    bottomEndFraction: () -> Float,
     maxRadius: Dp,
 ): Modifier {
     val density = LocalDensity.current
@@ -259,10 +263,10 @@ private fun Modifier.artworkVerticalProgressiveBlurTiramisu(
         val h = size.height
         if (w > 0f && h > 0f) {
             val maxRadiusPx = with(density) { maxRadius.toPx() }
-            val topStartY = h * topStartFraction
-            val topEndY = h * topEndFraction
-            val bottomStartY = h * bottomStartFraction
-            val bottomEndY = h * bottomEndFraction
+            val topStartY = h * topStartFraction()
+            val topEndY = h * topEndFraction()
+            val bottomStartY = h * bottomStartFraction()
+            val bottomEndY = h * bottomEndFraction()
 
             shaderH.setFloatUniform("blurRadius", maxRadiusPx)
             shaderH.setFloatUniform("crop", 0f, 0f, w, h)
