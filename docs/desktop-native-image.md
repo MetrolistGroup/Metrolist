@@ -91,7 +91,7 @@ The builder automatically reads `scripts/desktop-native-image/pgo/default.iprof.
 Dispatch the existing native workflow on the working branch:
 
 ```sh
-gh workflow run build-desktop-native.yml --ref perf/native-image-pgo \
+gh workflow run build-desktop-native.yml --ref "$(git branch --show-current)" \
   -f platform=linux-x64 -f train-pgo=true
 ```
 

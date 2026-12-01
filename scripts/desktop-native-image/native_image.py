@@ -39,8 +39,12 @@ def pgo_profile(work, profile=None):
                 raise ValueError('profile predates the pinned GraalVM; regenerate it')
             if provenance.get('sha256') != hashlib.sha256(data).hexdigest():
                 raise ValueError('profile checksum does not match its provenance')
-            revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-            if provenance.get('source_revision') != revision:
+            try:
+                revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+            except (OSError, subprocess.CalledProcessError):
+                # The revision only feeds a staleness warning; a tree without git still uses the profile.
+                revision = None
+            if revision is not None and provenance.get('source_revision') != revision:
                 print('Warning: PGO profile comes from an earlier revision; refresh after hot-path changes', file=sys.stderr)
         else:
             print('Warning: PGO profile has no provenance; its age is unknown', file=sys.stderr)

@@ -141,7 +141,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get install -y weston xwayland python3-pil python3-xlib \
-            ffmpeg pipewire pipewire-bin libasound2-plugins
+            ffmpeg pipewire pipewire-alsa pipewire-bin libasound2-plugins
           ffmpeg -y -v error -f lavfi -i 'sine=frequency=440:sample_rate=48000:duration=180' \
             -ac 2 -c:a libopus -b:a 96k "$NATIVE_WORK/tone.opus"
 

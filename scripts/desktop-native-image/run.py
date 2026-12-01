@@ -180,7 +180,8 @@ def playback_summary(output):
     rate = progress / (len(points) - 1) if len(points) > 1 else 0
     return {"samples": len(points), "healthy_samples": healthy, "progress_ms": progress,
             "media_ms_per_probe_second": rate,
-            "valid": healthy >= 25 and progress >= 20_000 and 750 <= rate <= 1250}
+            "valid": healthy >= 25 and progress >= 20_000 and 750 <= rate <= 1250
+            and all(error == "null" for *_, error in points)}
 
 
 def command(args, profile, native_image=None, pgo_dump=None, train_navigation=False):

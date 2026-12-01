@@ -67,7 +67,8 @@ def train(work, media):
         'graalvm': pins['version'], 'platform': 'linux-x64',
         'generated_at': datetime.now(timezone.utc).isoformat(),
         'sha256': hashlib.sha256(raw).hexdigest(),
-        'run_url': f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+        'run_url': (f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+                    if 'GITHUB_RUN_ID' in os.environ else None),
         'workload': 'guest startup, Home, Library, Search, expanded player, lyrics and local stereo Opus playback',
     }
     (output / 'profile.json').write_text(json.dumps(provenance, indent=2) + '\n')
@@ -76,8 +77,10 @@ def train(work, media):
 def summarize_run(result, playback):
     start, end = (40, 70) if playback else (15, 35)
     samples = [sample for sample in result['samples'] if start <= sample['time'] - result['launch_monotonic'] <= end]
-    if len(samples) < end - start - 2:
-        raise ValueError('Not enough observations in the fixed measurement window')
+    # Coverage of the window matters, not the count: slow sampling calls stretch the one-second cadence.
+    if len(samples) < 2 or samples[0]['time'] - result['launch_monotonic'] > start + 2 or \
+            samples[-1]['time'] - result['launch_monotonic'] < end - 2:
+        raise ValueError('Observations do not cover the fixed measurement window')
     first, last = samples[0], samples[-1]
     elapsed = last['time'] - first['time']
     cpu = 0
