@@ -244,7 +244,7 @@ AppImage packaging uses `createReleaseRuntimeImage`. A second jpackage runtime l
 
 [JavaCPP caches extracted libraries](https://github.com/bytedeco/javacpp/blob/1.5.14/src/main/java/org/bytedeco/javacpp/Loader.java) under `~/.javacpp/cache`, with JAR/resource subdirectories and size/timestamp checks, so native libraries are not extracted on every launch.
 
-Downloads use the playback loader before installing FFmpeg callbacks, so native-cache loading failures follow the failed-download path while retaining their cause. A failed native class initializer stays unusable until the app restarts.
+Downloads use the playback loader before installing FFmpeg callbacks, so native-cache loading failures follow the failed-download path while retaining their cause. Successful loading is reused without repeating native network initialization. A failed native class initializer stays unusable until the app restarts.
 
 ### Startup
 
