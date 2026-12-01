@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -101,6 +104,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.LifecycleStartEffect
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
@@ -201,6 +205,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.COLLAPSED_ANCHOR
 import com.metrolist.shared.ui.components.ChipShelf
+import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.MiniPlayer
@@ -843,7 +848,14 @@ fun MobileApp(
                     snackbarHost = {
                         Column(Modifier.fillMaxWidth()) {
                             PlaylistImportProgressCard()
-                            if (!playerSheetCoversSnackbars) SnackbarHost(snackbarHostState)
+                            if (!playerSheetCoversSnackbars) {
+                                SnackbarHost(
+                                    hostState = snackbarHostState,
+                                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                                ) { snackbarData ->
+                                    DynamicNotificationPill(snackbarData)
+                                }
+                            }
                         }
                     },
                     // The floating bar already reserves the bottom system inset.
@@ -2200,7 +2212,20 @@ fun MobileApp(
                         }
                     }
                     if (expandedPlayerVisible) {
-                        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+                        SnackbarHost(
+                            hostState = snackbarHostState,
+                            modifier =
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .windowInsetsPadding(
+                                        WindowInsets.statusBars.union(
+                                            WindowInsets.displayCutout.only(WindowInsetsSides.Top),
+                                        ),
+                                    ).padding(top = 12.dp, start = 16.dp, end = 16.dp)
+                                    .zIndex(100f),
+                        ) { snackbarData ->
+                            DynamicNotificationPill(snackbarData)
+                        }
                     }
                 }
             }

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -315,6 +316,7 @@ import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
+import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.PopupContent
@@ -1975,11 +1977,29 @@ fun MetrolistApp(
                         modifier =
                             Modifier
                                 .align(
-                                    Alignment.BottomCenter,
-                                ).windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
-                                .padding(bottom = miniPlayerCollapsedBound + 16.dp)
-                                .zIndex(100f),
-                    )
+                                    if (isPlayerExpandedOrExpanding) {
+                                        Alignment.TopCenter
+                                    } else {
+                                        Alignment.BottomCenter
+                                    },
+                                ).windowInsetsPadding(
+                                    if (isPlayerExpandedOrExpanding) {
+                                        WindowInsets.statusBars
+                                            .union(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
+                                            .union(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
+                                    } else {
+                                        horizontalSystemBars.only(WindowInsetsSides.Horizontal)
+                                    },
+                                ).padding(
+                                    if (isPlayerExpandedOrExpanding) {
+                                        PaddingValues(top = 12.dp, start = 16.dp, end = 16.dp)
+                                    } else {
+                                        PaddingValues(bottom = miniPlayerCollapsedBound + 16.dp)
+                                    },
+                                ).zIndex(100f),
+                    ) { snackbarData ->
+                        DynamicNotificationPill(snackbarData)
+                    }
 
                     PopupVisibility(visible = showContinuePlaybackPrompt) {
                         AlertDialog(
