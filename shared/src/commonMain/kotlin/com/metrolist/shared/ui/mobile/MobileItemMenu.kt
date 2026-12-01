@@ -27,6 +27,7 @@ import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.db.refreshHistoryPlaylist
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.dismiss
+import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.listentogether.ListenTogetherManager
@@ -38,6 +39,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playback.PlayerSession
 import com.metrolist.shared.settings.BlockedContent
@@ -50,10 +52,12 @@ import com.metrolist.shared.storage.trackedDownloadPlaylistId
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.BuiltinPlaylistMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuPlaybackActions
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
+import com.metrolist.shared.ui.menu.action
 import com.metrolist.shared.ui.menu.albumMediaMenuModel
 import com.metrolist.shared.ui.menu.artistMediaMenuModel
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
@@ -238,6 +242,7 @@ internal fun MobileItemMenu(
 
         is PlaylistItem -> {
             val item = localizedBuiltinPlaylist(item)
+            val canEditPlaylist = item.canEdit && (item.isLocal || GlobalYouTubeRepository.instance.canManagePlaylists())
             val errorText = stringResource(Res.string.error_occurred)
             val bookmark = rememberPlaylistBookmark(item, database, scope) { onError(errorText) }
             val pin = rememberSpeedDialToggle(item, database)
@@ -291,17 +296,13 @@ internal fun MobileItemMenu(
                             isFavorite = bookmark.isBookmarked,
                             onFavorite = bookmark.toggle.takeUnless { item.id.startsWith("auto:") },
                             onRename =
-                                if (item.isLocal ||
-                                    (item.isEditable && GlobalYouTubeRepository.instance.canManagePlaylists())
-                                ) {
+                                if (canEditPlaylist) {
                                     ({ onRenamePlaylist(item) })
                                 } else {
                                     null
                                 },
                             onDelete =
-                                if (item.isLocal ||
-                                    (item.isEditable && GlobalYouTubeRepository.instance.canManagePlaylists())
-                                ) {
+                                if (canEditPlaylist) {
                                     ({ onDeletePlaylist(item) })
                                 } else {
                                     null
@@ -329,6 +330,19 @@ internal fun MobileItemMenu(
                                         onDismiss()
                                         onCopyText(ShareUrls.playlist(item.id))
                                     }
+                                },
+                            additionalActions =
+                                if (!canEditPlaylist && !item.id.startsWith("auto:")) {
+                                    listOf(
+                                        action(
+                                            MetrolistIcons.Outlined.Edit,
+                                            stringResource(Res.string.edit_playlist_cover),
+                                            onDismiss,
+                                            { onRenamePlaylist(item) },
+                                        ),
+                                    )
+                                } else {
+                                    emptyList()
                                 },
                         ),
                     )

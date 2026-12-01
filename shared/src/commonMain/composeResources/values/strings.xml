@@ -264,8 +264,11 @@
     <string name="edit_playlist">Edit playlist</string>
     <!-- Translators: Action label for editing the playlist cover image. -->
     <string name="edit_playlist_cover">Edit playlist cover</string>
+    <string name="playlist_cover_local">Only in Metrolist</string>
+    <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
+    <string name="playlist_cover_youtube">Sync with YouTube Music</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
-    <string name="edit_playlist_cover_note">Your account must be linked to a phone number and verified on YouTube Music to change the playlist cover</string>
+    <string name="edit_playlist_cover_note">Syncing a playlist cover with YouTube Music requires a Google account verified with a phone number.</string>
     <!-- Translators: Notice that the new playlist cover takes a moment to appear after selecting an image. -->
     <string name="edit_playlist_cover_note_wait">After selecting an image, wait a moment for the new cover to appear in your playlist</string>
     <!-- Translators: Action label for choosing a replacement image from the device library. -->
