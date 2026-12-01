@@ -2884,4 +2884,8 @@
     <string name="updates_install_status_conflict">Загруженный пакет конфликтует с уже установленным приложением.</string>
     <string name="updates_install_status_incompatible">Этот APK-файл несовместим с вашим устройством.</string>
     <string name="updates_install_status_invalid">Загруженный APK-файл недействителен или повреждён.</string>
+    <string name="updates_install_status_storage">Недостаточно свободного места для установки обновления.</string>
+    <string name="library_albums_liked_empty">Нет понравившихся альбомов. Выберите «Библиотека», чтобы увидеть альбомы из вашей библиотеки.</string>
+    <string name="discord_logout_message">Вы выйдете из аккаунта Discord, и статус Rich Presence перестанет обновляться.</string>
+    <string name="account_logout_message">Вы выйдете из аккаунта YouTube Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
 </resources>
