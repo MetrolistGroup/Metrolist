@@ -245,6 +245,7 @@ object DownloadManager {
     private val metadataStore by lazy { DownloadMetadataStore(downloadMetadataFile) }
     private val queueStore by lazy { DownloadQueueStore(File(downloadMetadataFile.parentFile, "download-queue.json")) }
     private var released = false
+    private var downloadRequestGeneration = 0L
 
     private val _downloadStates = MutableStateFlow<Map<String, DownloadState>>(emptyMap())
     val downloadStates: StateFlow<Map<String, DownloadState>> = _downloadStates.asStateFlow()
@@ -687,10 +688,10 @@ object DownloadManager {
 
     private fun savePendingSongs(
         songs: Map<String, SongItem> = pendingSongs,
-        retryingId: String? = null,
+        retryingIds: Set<String> = emptySet(),
     ) {
         queueStore.save(
-            songs.values.map { PendingDownload(it, it.id != retryingId && _downloadStates.value[it.id] == DownloadState.FAILED) },
+            songs.values.map { PendingDownload(it, it.id !in retryingIds && _downloadStates.value[it.id] == DownloadState.FAILED) },
         )
         if (songs !== pendingSongs) {
             pendingSongs.clear()
@@ -807,17 +808,49 @@ object DownloadManager {
     private fun downloadMissing(
         playlistId: String,
         songs: List<SongItem>,
-    ) {
-        synchronized(metadataLock) {
-            if (!DownloadedPlaylists.contains(playlistId)) return
-            songs.filterNot { it.isLocal || it.id in removedDownloadIds || it.id in stoppedDownloadIds }.forEach(::download)
-        }
-    }
+    ) = enqueueDownloads(songs, playlistId)
 
-    fun downloadAll(songs: List<SongItem>) {
-        val valid = songs.filter { !it.isLocal && isValidSongId(it.id) && !isDownloaded(it.id) }
-        if (valid.isEmpty()) return
-        valid.forEach { download(it) }
+    fun downloadAll(songs: List<SongItem>) = enqueueDownloads(songs)
+
+    private fun enqueueDownloads(
+        songs: List<SongItem>,
+        playlistId: String? = null,
+    ) {
+        val generation = synchronized(metadataLock) { downloadRequestGeneration }
+        scope.launch {
+            synchronized(metadataLock) {
+                if (released || generation != downloadRequestGeneration ||
+                    (playlistId != null && !DownloadedPlaylists.contains(playlistId))
+                ) {
+                    return@launch
+                }
+                val requests =
+                    songs
+                        .filter { song ->
+                            isDownloadableSong(song) && !isDownloaded(song.id) && !activeJobs.containsKey(song.id) &&
+                                (
+                                    playlistId == null ||
+                                        (
+                                            song.id !in removedDownloadIds && song.id !in stoppedDownloadIds &&
+                                                _downloadStates.value[song.id] != DownloadState.FAILED
+                                        )
+                                )
+                        }.associateBy(SongItem::id)
+                if (requests.isEmpty()) return@launch
+                try {
+                    savePendingSongs(pendingSongs + requests, retryingIds = requests.keys)
+                } catch (error: Exception) {
+                    pendingSongs.putAll(requests)
+                    requests.keys.forEach { updateState(it, DownloadState.FAILED) }
+                    _downloadTitles.update { it + requests.mapValues { (_, song) -> song.title } }
+                    if (stoppedDownloadIds.removeAll(requests.keys)) saveStoppedDownloadIds()
+                    AppLogger.error("DownloadManager", "Could not save download requests", error)
+                    return@launch
+                }
+                requests.keys.forEach { updateState(it, DownloadState.QUEUED) }
+                requests.values.forEach(::download)
+            }
+        }
     }
 
     internal fun isDownloadableSong(song: SongItem): Boolean = !song.isUnavailable && !song.isLocal && isValidSongId(song.id)
@@ -1050,11 +1083,12 @@ object DownloadManager {
             }
             try {
                 if (pendingSongs[song.id] != song || _downloadStates.value[song.id] != DownloadState.QUEUED) {
-                    savePendingSongs(pendingSongs + (song.id to song), retryingId = song.id)
+                    savePendingSongs(pendingSongs + (song.id to song), retryingIds = setOf(song.id))
                 }
             } catch (error: Exception) {
                 job.cancel()
                 pendingSongs[song.id] = song
+                if (stoppedDownloadIds.remove(song.id)) saveStoppedDownloadIds()
                 updateState(song.id, DownloadState.FAILED)
                 _downloadTitles.update { it + (song.id to song.title) }
                 AppLogger.error("DownloadManager", "Could not save download request", error)
@@ -1116,7 +1150,7 @@ object DownloadManager {
     private fun deleteStoredDownloads(ids: Set<String>) {
         synchronized(metadataLock) {
             _downloadedFiles.value = metadataStore.load().filter { isValidSongId(it.songId) }
-            savePendingSongs(pendingSongs - ids)
+            if (ids.any { it in pendingSongs }) savePendingSongs(pendingSongs - ids)
             removedDownloadIds.addAll(ids)
             cancelDownloadJobs(ids, activeJobs)
             cancelDownloadJobs(ids, enrichmentJobs)
@@ -1147,6 +1181,7 @@ object DownloadManager {
 
     fun stopActiveDownloads() {
         synchronized(metadataLock) {
+            downloadRequestGeneration++
             val stopped = activeJobs.keys + pendingSongs.keys
             runCatching { savePendingSongs(emptyMap()) }.onFailure {
                 AppLogger.error("DownloadManager", "Could not clear saved download requests", it)
