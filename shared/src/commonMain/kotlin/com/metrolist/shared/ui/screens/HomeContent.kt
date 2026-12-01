@@ -1029,7 +1029,7 @@ private fun HomeGallery(
                     fontSize = if (isWide) 12.sp else 10.sp,
                     lineHeight = if (isWide) 16.sp else 12.sp,
                 )
-            (titleStyle.lineHeight * 3).toDp() + subtitleStyle.lineHeight.toDp() +
+            titleStyle.lineHeight.toDp() * 3 + subtitleStyle.lineHeight.toDp() +
                 4.dp +
                 GridCaptionSafeSpace
         }
