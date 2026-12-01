@@ -375,7 +375,13 @@ fun AlbumScreen(
                                             ContainedLoadingIndicator()
                                         } else if (error != null) {
                                             TextButton(
-                                                onClick = { viewModel.shared.loadMore(Int.MAX_VALUE) },
+                                                onClick = {
+                                                    if (albumPage?.playlistPage?.hasMore == true) {
+                                                        viewModel.shared.loadMore(Int.MAX_VALUE)
+                                                    } else {
+                                                        viewModel.shared.refresh()
+                                                    }
+                                                },
                                                 shapes = ButtonDefaults.shapes(),
                                             ) {
                                                 Text(stringResource(Res.string.retry))
