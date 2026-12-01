@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.window.WindowState
@@ -13,6 +14,7 @@ import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.window.DesktopApplicationScope
+import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.runOnDesktopUiThread
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.tray_by
@@ -283,8 +285,17 @@ object ComposeTrayManager {
                 )
             }
         } else {
+            // The Painter overload queries the native theme detector even for this static icon.
+            val iconPath =
+                remember {
+                    if (OsUtil.isWindows) {
+                        IconResources.toTempFile("logo.ico")
+                    } else {
+                        IconResources.toTempFile("logo.png", ".png")
+                    }
+                }
             NativeTray(
-                icon = icon,
+                iconPath = iconPath,
                 tooltip = tooltip,
                 primaryAction = onTrayAction,
                 menuContent = {
