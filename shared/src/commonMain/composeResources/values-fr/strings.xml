@@ -981,11 +981,11 @@
     <string name="lyrics_romanization_enable_description">Affiche la transcription des paroles dans l\u0027alphabet latin pour les langues qui utilisent un alphabet différent</string>
     <string name="lyrics_romanize_title">Transcription</string>
     <string name="lyrics_romanization_languages_description">Les paroles en caractères chinois requièrent la romanisation par IA pour une transcription précise</string>
-    <string name="lyrics_romanization_syllable_title">Romanisation par syllabes sous les mots</string>
+    <string name="lyrics_romanization_syllable_title">Transcription par syllabes sous chaque mots</string>
     <string name="lyrics_romanization_syllable_description">Affiche la romanisation sous chaque mot pour les paroles synchronisées mot par mot</string>
     <string name="add_romanization_below_lyrics">Affiche la romanisation sous les paroles</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Utile pour les titres mélangeant différentes langues qui utilisent l\u0027alphabet cyrillique</string>
-    <string name="lyrics_romanization_detect_cyrillic_per_line">Détecter le cyrillique ligne par ligne</string>
+    <string name="lyrics_romanization_detect_cyrillic_per_line">Améliorer la détection du cyrillique</string>
     <string name="lyrics_romanization_as_main_description">Affiche les paroles originales au-dessous. Le surlignage mot par mot ne s\u0027applique qu\u0027au texte original.</string>
     <string name="history_duration">Durée minimale pour ajouter à l\u0027historique</string>
     <string name="information">Informations</string>
@@ -1418,7 +1418,7 @@
     <string name="beta_tag">[BÊTA]</string>
     <string name="lyrics_offset">Décalage des paroles</string>
     <string name="update_available_title">Mise à jour disponible</string>
-    <string name="lyrics_romanize_as_main">Afficher d'abord les paroles romanisées</string>
+    <string name="lyrics_romanize_as_main">Afficher d'abord la transcription</string>
     <string name="cache_size_warning_title">Réduire la taille du cache ?</string>
     <string name="cache_size_warning_message">Vous avez sélectionné une taille maximale de cache inférieure à ce que l'application utilise actuellement (%1$s). L'application va vider une partie du %2$s pour se conformer à la nouvelle limite.</string>
     <string name="error_title">Erreur</string>
@@ -1688,7 +1688,7 @@
     <string name="hide_queue">Masquer la file d'attente</string>
     <string name="lyrics_menu">Menu des paroles</string>
     <string name="remove_from_saved_podcasts">Retirer des podcasts sauvegardés</string>
-    <string name="romanize_track">Romanisation</string>
+    <string name="romanize_track">Transcription</string>
     <string name="save_podcast">Sauvegarder le podcast</string>
     <string name="show_lyrics">Afficher les paroles</string>
     <string name="show_queue">Afficher la file d\u0027attente</string>
@@ -2594,9 +2594,9 @@
     <string name="density_huge">175 % – Giga élevée</string>
     <string name="density_extra_large">150 % – Méga élevée</string>
     <string name="lyrics_romanization_show_original">Afficher les paroles originales</string>
-    <string name="lyrics_romanization_show_original_description">Affiche les paroles originales sous les paroles romanisées</string>
-    <string name="lyrics_romanization_show_romanization">Afficher les paroles romanisées</string>
-    <string name="lyrics_romanization_show_romanization_description">Affiche les paroles romanisées sous les paroles originales</string>
+    <string name="lyrics_romanization_show_original_description">Affiche les paroles originales sous la transcription</string>
+    <string name="lyrics_romanization_show_romanization">Afficher la transcription</string>
+    <string name="lyrics_romanization_show_romanization_description">Affiche la transcription sous les paroles originales</string>
     <string name="listen_together_location_poland">Pologne</string>
     <string name="listen_together_location_custom">Personnalisé</string>
     <string name="listen_together_custom_server_name">Serveur personnalisé</string>
