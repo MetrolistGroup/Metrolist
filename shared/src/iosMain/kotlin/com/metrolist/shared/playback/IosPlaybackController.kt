@@ -801,8 +801,10 @@ internal class IosPlaybackController(
                 if (!inListenTogether && !sleepTimerController.isStopAfterCurrentSong && dur > 0L &&
                     (pos >= 15_000L || pos >= dur - 30_000L)
                 ) {
-                    val queue = state.value.queue
-                    val nextIndex = state.value.currentQueueIndex + 1
+                    val queueState = state.value
+                    val queue = queueState.queue
+                    val outgoingIndex = queueState.currentQueueIndex
+                    val nextIndex = outgoingIndex + 1
                     val nextQueuedSong =
                         queue.getOrNull(nextIndex) ?: if (repeatMode.value == RepeatMode.ALL) queue.firstOrNull() else null
                     val nextSong =
@@ -811,7 +813,7 @@ internal class IosPlaybackController(
                         }
                     val nextQueueIndex = if (nextIndex <= queue.lastIndex) nextIndex else 0
                     val playbackInstanceId = instance ?: return@collect
-                    val nextSongKey = nextSong?.let { "$playbackInstanceId:$nextQueueIndex:${it.id}" }
+                    val nextSongKey = nextSong?.let { "$playbackInstanceId:$outgoingIndex:$nextQueueIndex:${it.id}" }
                     if (nextSong != null && (nextQueuedSong == null || nextQueueIndex != state.value.currentQueueIndex) &&
                         nextSongKey != preResolveKey
                     ) {
@@ -823,7 +825,7 @@ internal class IosPlaybackController(
                                 val expectedIndex = player.currentMediaItemIndex.value
                                 var preparedQueueIndex = if (nextIndex <= state.value.queue.lastIndex) nextIndex else 0
                                 try {
-                                    val resource = resolveAudioResource(nextSong)
+                                    var resource = resolveAudioResource(nextSong)
                                     currentCoroutineContext().ensureActive()
                                     if (nextSong.isPodcast && PodcastLibrary.resumePosition(
                                             database,
@@ -840,6 +842,9 @@ internal class IosPlaybackController(
                                             val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
                                             Settings.shared.crossfadeEnabled && duration > 0L && duration - position <= leadMs
                                         }.first { it }
+                                        // Waiting can outlive a signed URL; the resolver reuses only fresh cache entries.
+                                        resource = resolveAudioResource(nextSong)
+                                        currentCoroutineContext().ensureActive()
                                         if (guestLocked || pendingPlayback.value != null || inListenTogether ||
                                             sleepTimerController.isStopAfterCurrentSong ||
                                             !Settings.shared.crossfadeEnabled ||
@@ -863,7 +868,7 @@ internal class IosPlaybackController(
                                                     PromotedSuggestion(playbackInstanceId, promotedQueue.undoIdentity, key, nextSong)
                                                 }
                                         }
-                                        preResolveKey = "$playbackInstanceId:$preparedQueueIndex:${nextSong.id}"
+                                        preResolveKey = "$playbackInstanceId:$expectedIndex:$preparedQueueIndex:${nextSong.id}"
                                     }
                                     val wrapsQueue = preparedQueueIndex == 0 && expectedIndex == player.songQueue.value.lastIndex
                                     if (player.playbackInstance.value?.first == playbackInstanceId &&
