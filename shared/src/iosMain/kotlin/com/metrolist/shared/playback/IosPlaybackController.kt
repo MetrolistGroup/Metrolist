@@ -2206,16 +2206,43 @@ internal class IosPlaybackController(
             }
 
             val revision = jsonElement["revision"]?.jsonPrimitive?.contentOrNull
-            var wasPlaying = jsonElement["wasPlaying"]?.jsonPrimitive?.booleanOrNull ?: false
+            var wasPlaying =
+                jsonElement["wasPlaying"]?.jsonPrimitive?.booleanOrNull
+                    ?: jsonElement["playWhenReady"]?.jsonPrimitive?.booleanOrNull
+                    ?: false
+            val rawCheckpoint = Settings.shared.persistentPlaybackPosition
             val checkpoint =
                 runCatching {
-                    persistenceJson.decodeFromString(QueuePositionCheckpoint.serializer(), Settings.shared.persistentPlaybackPosition)
+                    persistenceJson.decodeFromString(QueuePositionCheckpoint.serializer(), rawCheckpoint)
                 }.getOrNull()?.takeIf { it.revision == revision && it.currentIndex in queueSnapshot.displayedItems.indices }
             if (checkpoint != null) {
                 queueSnapshot = queueSnapshot.copy(currentIndex = checkpoint.currentIndex)
                 posMs = checkpoint.positionMs
                 repMode = checkpoint.repeatMode
                 wasPlaying = checkpoint.wasPlaying
+            } else if (rawCheckpoint.isNotBlank()) {
+                runCatching { persistenceJson.parseToJsonElement(rawCheckpoint).jsonObject }.getOrNull()?.let { androidCheckpoint ->
+                    val checkpointRevision = androidCheckpoint["revision"]?.jsonPrimitive?.contentOrNull
+                    val checkpointIndex = androidCheckpoint["currentIndex"]?.jsonPrimitive?.intOrNull
+                    if (
+                        checkpointRevision != null &&
+                        checkpointRevision == revision &&
+                        checkpointIndex != null &&
+                        checkpointIndex in queueSnapshot.displayedItems.indices
+                    ) {
+                        queueSnapshot = queueSnapshot.copy(currentIndex = checkpointIndex)
+                        androidCheckpoint["positionMs"]?.jsonPrimitive?.longOrNull?.let { posMs = it }
+                        androidCheckpoint["repeatMode"]?.jsonPrimitive?.intOrNull?.let { repeatInt ->
+                            repMode =
+                                when (repeatInt) {
+                                    1 -> RepeatMode.ALL
+                                    2 -> RepeatMode.ONE
+                                    else -> RepeatMode.OFF
+                                }
+                        }
+                        androidCheckpoint["playWhenReady"]?.jsonPrimitive?.booleanOrNull?.let { wasPlaying = it }
+                    }
+                }
             }
             if (queueSnapshot.displayedItems.isEmpty() || queueSnapshot.currentIndex !in queueSnapshot.displayedItems.indices) return
             recommendationsSongsOnly = queueSnapshot.recommendationsSongsOnly

@@ -2112,16 +2112,19 @@ class MusicPlayer internal constructor(
         val center = MPRemoteCommandCenter.sharedCommandCenter()
         register(center.playCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
+            Settings.shared.pendingContinuePlayback = false
             resume()
             MPRemoteCommandHandlerStatusSuccess
         }
         register(center.pauseCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
+            Settings.shared.pendingContinuePlayback = false
             pause()
             MPRemoteCommandHandlerStatusSuccess
         }
         register(center.togglePlayPauseCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
+            Settings.shared.pendingContinuePlayback = false
             if (_isPlaying.value) pause() else resume()
             MPRemoteCommandHandlerStatusSuccess
         }

@@ -397,6 +397,7 @@ class PlayerConnection(
     private var previewJob: Job? = null
     private var previewWriterRevision: Long? = null
     private var previewStateRevision: String? = null
+    private var pendingDismissContinuePlayback = false
     private var observationScope: CoroutineScope? = null
 
     private fun deferUntilConnected(command: () -> Unit): Boolean {
@@ -549,11 +550,17 @@ class PlayerConnection(
 
     fun clearPendingContinuePlayback(consumePersistedState: Boolean = true) {
         Settings.shared.pendingContinuePlayback = false
-        if (!consumePersistedState) return
+        if (!consumePersistedState) {
+            pendingDismissContinuePlayback = false
+            return
+        }
         val service = musicService
         if (service != null) {
+            pendingDismissContinuePlayback = false
             service.savePlaybackState()
-        } else if (!bindingRequested && !MusicService.running.value) {
+        } else if (bindingRequested || MusicService.running.value) {
+            pendingDismissContinuePlayback = true
+        } else {
             val writerRevision = previewWriterRevision ?: return
             consumePersistedPlayWhenReady(writerRevision, previewStateRevision)
         }
@@ -576,6 +583,16 @@ class PlayerConnection(
     private fun observeService(service: MusicService) {
         val scope = checkNotNull(observationScope)
         val player = service.player
+        if (pendingDismissContinuePlayback) {
+            pendingDismissContinuePlayback = false
+            scope.launch {
+                service.awaitPlaybackRestore()
+                if (!player.wantsPlayback) {
+                    Settings.shared.pendingContinuePlayback = false
+                    service.savePlaybackState()
+                }
+            }
+        }
         updatePlaybackState(player.playbackState)
         player.addPlayerListener(readinessListener)
         wantsPlaybackMutableState.value = player.wantsPlayback

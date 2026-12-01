@@ -491,7 +491,7 @@ object PlayerState {
     private val enrichedAlbums = linkedMapOf<String, AlbumTiny>()
     private val enrichedCounterparts = linkedMapOf<String, SongItem>()
     private var pendingResumePosition: Pair<String, Long>? = null
-    private var restoredResumeMode = ResumeOnOpenMode.NOTHING
+    private var restoredWasPlaying = false
     private var pendingAutoResumeJob: Job? = null
 
     private val dependenciesReady = CompletableDeferred<Unit>()
@@ -507,7 +507,7 @@ object PlayerState {
 
     private fun clearPendingResumePrompt() {
         showContinuePlaybackPrompt = false
-        restoredResumeMode = ResumeOnOpenMode.NOTHING
+        restoredWasPlaying = false
         pendingAutoResumeJob?.cancel()
         pendingAutoResumeJob = null
     }
@@ -2264,8 +2264,8 @@ object PlayerState {
                 }
             }
 
-            val pendingResume = restoredResumeMode.also { restoredResumeMode = ResumeOnOpenMode.NOTHING }
-            if (pendingResume != ResumeOnOpenMode.NOTHING) {
+            val hadRestoredPlayback = restoredWasPlaying.also { restoredWasPlaying = false }
+            if (hadRestoredPlayback) {
                 if (Settings.shared.resumeOnOpenMode == ResumeOnOpenMode.NOTHING) {
                     if (!player.wantsPlayback) persistPlaybackState(flushPodcast = false)
                 } else if (sessionReady.isCompleted) {
@@ -2330,8 +2330,10 @@ object PlayerState {
             ?.isPlaying
             ?: (
                 player.wantsPlayback ||
-                    restoredResumeMode != ResumeOnOpenMode.NOTHING ||
-                    (pendingAutoResumeJob?.isActive == true && Settings.shared.resumeOnOpenMode != ResumeOnOpenMode.NOTHING) ||
+                    (
+                        (restoredWasPlaying || pendingAutoResumeJob?.isActive == true) &&
+                            Settings.shared.resumeOnOpenMode != ResumeOnOpenMode.NOTHING
+                    ) ||
                     showContinuePlaybackPrompt
             )
 
@@ -2388,7 +2390,7 @@ object PlayerState {
             deviceRadioBootstrapPending = true
             startPendingExplicitRadioBootstrap(restoredSeed, syncSession.sessionId)
         }
-        if (state.wasPlaying) restoredResumeMode = Settings.shared.resumeOnOpenMode
+        restoredWasPlaying = state.wasPlaying
     }
 
     private fun queueChanged(persist: Boolean = true) {
