@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 object WaylandScale {
@@ -323,7 +324,22 @@ object WaylandScale {
     fun refreshMonitorCache() {
         val desktop = System.getenv("XDG_CURRENT_DESKTOP")?.lowercase() ?: ""
         if (desktop.contains("gnome")) {
-            queryGnomeState()?.let { updateMonitorCache(parseGnomeMonitors(it)) }
+            queryGnomeState()?.let { state ->
+                val monitors = parseGnomeMonitors(state)
+                val adjusted =
+                    if (nativeWaylandActive || !isGnomeLogicalLayout(state)) {
+                        monitors
+                    } else {
+                        val xwaylandScale =
+                            monitors.maxOfOrNull { it.scale }?.let { resolveGnomeXwaylandScale(it) }
+                        if (xwaylandScale != null) {
+                            monitors.map { it.copy(scale = xwaylandScale) }
+                        } else {
+                            monitors
+                        }
+                    }
+                updateMonitorCache(adjusted)
+            }
             return
         }
         if (desktop.contains("kde") || desktop.contains("plasma")) {
@@ -582,7 +598,43 @@ object WaylandScale {
 
     internal fun detectScaleFromGnome(
         query: (String, List<String>) -> String? = { command, arguments -> runCommand(command, *arguments.toTypedArray()) },
-    ): Float? = queryGnomeState(query)?.let(::parseGnomeScale)
+    ): Float? {
+        val state = queryGnomeState(query) ?: return null
+        val gnomeScale = parseGnomeScale(state) ?: return null
+        if (!isGnomeLogicalLayout(state)) return gnomeScale
+        val maxMonitorScale = parseGnomeMonitors(state).maxOfOrNull { it.scale } ?: gnomeScale
+        return resolveGnomeXwaylandScale(maxMonitorScale, query) ?: gnomeScale
+    }
+
+    private fun isGnomeLogicalLayout(output: String): Boolean = Regex("""'layout-mode':\s*<(?:uint32\s+)?1>""").containsMatchIn(output)
+
+    internal fun resolveGnomeXwaylandScale(
+        gnomeScale: Float,
+        query: (String, List<String>) -> String? = { command, arguments -> runCommand(command, *arguments.toTypedArray()) },
+    ): Float? {
+        val xwaylandFactor =
+            query("gsettings", listOf("get", "org.gnome.mutter.wayland", "xwayland-scaling-factor"))
+                ?.trim()
+                ?.toFloatOrNull()
+        if (xwaylandFactor != null) {
+            return if (xwaylandFactor > 0f) {
+                xwaylandFactor.roundToInt().coerceIn(1, 10).toFloat()
+            } else {
+                ceil(gnomeScale.toDouble()).toFloat()
+            }
+        }
+        val experimentalFeatures =
+            query("gsettings", listOf("get", "org.gnome.mutter", "experimental-features"))
+                ?: return null
+        return if (
+            experimentalFeatures.contains("xwayland-native-scaling") &&
+            experimentalFeatures.contains("scale-monitor-framebuffer")
+        ) {
+            ceil(gnomeScale.toDouble()).toFloat()
+        } else {
+            1f
+        }
+    }
 
     private fun queryGnomeState(
         query: (String, List<String>) -> String? = { command, arguments ->
