@@ -21,12 +21,25 @@ runs:
           *) echo "Unsupported FFmpeg platform: $FFMPEG_PLATFORM" >&2; exit 1 ;;
         esac
 
+    - name: Identify FFmpeg compiler
+      id: toolchain
+      shell: bash
+      run: |
+        set -euo pipefail
+        # Linux builds in the container image pinned in config.json, which the key already hashes.
+        case "$RUNNER_OS" in
+          macOS) compiler="$(xcrun clang --version | head -1)" ;;
+          Windows) compiler="msvc-$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property catalog_productDisplayVersion)" ;;
+          *) compiler=container ;;
+        esac
+        echo "id=$(tr -c 'A-Za-z0-9.' '-' <<<"$compiler" | tr -s '-')" >> "$GITHUB_OUTPUT"
+
     - name: Restore minimal FFmpeg natives
       id: cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: dist/ffmpeg
-        key: desktop-ffmpeg-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.platform }}-${{ hashFiles('scripts/ffmpeg/**', '.github/actions/desktop-ffmpeg/**', 'scripts/desktop-native-image/verify_linux_audio.py') }}
+        key: desktop-ffmpeg-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ inputs.platform }}-${{ hashFiles('scripts/ffmpeg/**', '.github/actions/desktop-ffmpeg/**', 'scripts/desktop-native-image/verify_linux_audio.py') }}
 
     - name: Set up Python
       if: steps.cache.outputs.cache-hit != 'true' && runner.os != 'Linux'
