@@ -95,8 +95,12 @@ def summarize_run(result, playback):
 
 
 def measure(work, media):
-    if not json.loads((work / 'pgo-info.json').read_text())['applied']:
+    info = json.loads((work / 'pgo-info.json').read_text())
+    if not info['applied']:
         raise ValueError('The optimized build fell back to Os; refusing to label it PGO')
+    profile_info = json.loads((work / 'pgo/profile.json').read_text())
+    if info['profile_sha256'] != profile_info['sha256']:
+        raise ValueError('The optimized build used a different profile than the one being reported')
     images = {'baseline': work / 'baseline-image/Metrolist', 'pgo': work / 'image/Metrolist'}
     runs = []
     profile_name = 'pgo-comparison'
@@ -129,7 +133,7 @@ def measure(work, media):
         }
     deltas = {key: 100 * (value / summaries['baseline'][key] - 1) if summaries['baseline'][key] else None
               for key, value in summaries['pgo'].items()}
-    result = {'status': 'measured', 'profile': json.loads((work / 'pgo/profile.json').read_text()),
+    result = {'status': 'measured', 'profile': profile_info,
               'host': platform.uname()._asdict(), 'baseline_options': ['-Os', '--gc=serial', '-march=compatibility'],
               'pgo_options': ['-O3', '--pgo=default.iprof', '--gc=serial', '-march=compatibility'],
               'method': 'two alternating cold/warm pairs and two local-playback pairs; software rendering; '
