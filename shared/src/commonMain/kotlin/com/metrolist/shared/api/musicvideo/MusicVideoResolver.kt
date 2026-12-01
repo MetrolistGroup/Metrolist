@@ -13,6 +13,7 @@ import com.metrolist.shared.model.isOfficialVideoType
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.isVideoType
 import com.metrolist.shared.model.parseMusicVideoType
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.logging.YtLogger
@@ -108,6 +109,7 @@ class MusicVideoResolver(
         val duration: Long?,
         val endpointParams: String?,
         val session: List<String>,
+        val contentFilterVersion: Int,
     )
 
     private val trackCache = mutableMapOf<TrackLookupKey, Pair<Long, MusicTrackResult>>()
@@ -171,7 +173,7 @@ class MusicVideoResolver(
         YtLogger.d(TAG, "resolveMusicVideo start")
         val cachedResult = cachedMusicVideoResult(song)
         if (cachedResult is MusicVideoResult.Found) return cachedResult
-        lookupAuthoritative(song, generation)?.let { counterpart ->
+        lookupAuthoritative(song, generation).getOrNull()?.let { counterpart ->
             val type = counterpart.targetMusicVideoType
             if (counterpart.targetVideoId != song.id && acceptsMusicVideoType(type)) {
                 val result =
@@ -268,6 +270,7 @@ class MusicVideoResolver(
                     video.duration,
                     video.endpointParams,
                     trackSession(),
+                    BlockedContent.version.value,
                 )
             val request = CompletableDeferred<MusicTrackResult>()
             val (cached, pending, generation) =
@@ -275,7 +278,8 @@ class MusicVideoResolver(
                     val now = clock.nowMs()
                     trackCache.entries.removeAll { entry ->
                         val ttlMs = entry.value.second.trackCacheTtlMs()
-                        ttlMs == null || now - entry.value.first >= ttlMs || entry.key.session != key.session
+                        ttlMs == null || now - entry.value.first >= ttlMs || entry.key.session != key.session ||
+                            entry.key.contentFilterVersion != key.contentFilterVersion
                     }
                     val cached = trackCache[key]?.second
                     Triple(cached, if (cached != null) request else trackInFlight.getOrPut(key) { request }, cacheGeneration)
@@ -293,7 +297,14 @@ class MusicVideoResolver(
                 val result = cached ?: resolveMusicTrackUncoalesced(video, generation)
                 val current =
                     cacheMutex.withLock {
-                        val current = if (generation == cacheGeneration && key.session == trackSession()) result else MusicTrackResult.Error
+                        val current =
+                            if (generation == cacheGeneration && key.session == trackSession() &&
+                                key.contentFilterVersion == BlockedContent.version.value
+                            ) {
+                                result
+                            } else {
+                                MusicTrackResult.Error
+                            }
                         if (cached == null && current.trackCacheTtlMs() != null) {
                             trackCache[key] = clock.nowMs() to current
                             while (trackCache.size > CACHE_MAX_ENTRIES) {
@@ -342,7 +353,9 @@ class MusicVideoResolver(
         video: SongItem,
         generation: Long,
     ): MusicTrackResult {
-        lookupAuthoritative(video, generation)?.let { counterpart ->
+        val authoritative = lookupAuthoritative(video, generation)
+        var lookupFailed = authoritative.isFailure
+        authoritative.getOrNull()?.let { counterpart ->
             val type = counterpart.targetMusicVideoType
             if (counterpart.targetVideoId != video.id && acceptsMusicTrackType(type)) {
                 val song =
@@ -354,6 +367,7 @@ class MusicVideoResolver(
                         YtLogger.w(TAG, "counterpart track metadata failed type=${e::class.simpleName ?: "unknown"}")
                         null
                     }
+                if (song == null) lookupFailed = true
                 if (song != null && song.id == counterpart.targetVideoId && MusicVideoMatcher.hasSameAudioVariant(video, song)) {
                     return MusicTrackResult.Found(
                         song = song,
@@ -374,7 +388,11 @@ class MusicVideoResolver(
             }
         if (page.onlineSearchFailed) return MusicTrackResult.Error
         val match = MusicVideoMatcher.findBestTrackMatch(video, page.items)
-        return if (match != null && match.id != video.id) MusicTrackResult.Found(match) else MusicTrackResult.NotFound
+        return when {
+            match != null && match.id != video.id -> MusicTrackResult.Found(match)
+            lookupFailed -> MusicTrackResult.Error
+            else -> MusicTrackResult.NotFound
+        }
     }
 
     suspend fun evictMapping(song: SongItem) {
@@ -457,12 +475,12 @@ class MusicVideoResolver(
     private suspend fun lookupAuthoritative(
         item: SongItem,
         generation: Long,
-    ): MusicVideoCounterpart? {
+    ): Result<MusicVideoCounterpart?> {
         cacheMutex
             .withLock {
                 evictExpiredAndOversizedLocked()
                 authoritativeCache[item.id]?.second
-            }?.let { return it }
+            }?.let { return Result.success(it) }
         val counterpart =
             try {
                 counterpartLookup(item)
@@ -470,7 +488,7 @@ class MusicVideoResolver(
                 throw e
             } catch (e: Exception) {
                 YtLogger.w(TAG, "authoritative counterpart lookup unavailable type=${e::class.simpleName ?: "unknown"}")
-                null
+                return Result.failure(e)
             }
         if (counterpart != null) {
             cacheMutex.withLock {
@@ -480,7 +498,7 @@ class MusicVideoResolver(
                 }
             }
         }
-        return counterpart
+        return Result.success(counterpart)
     }
 
     private suspend fun cacheResult(
