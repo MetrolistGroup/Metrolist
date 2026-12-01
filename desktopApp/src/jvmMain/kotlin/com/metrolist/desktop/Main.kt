@@ -568,7 +568,7 @@ private fun DesktopWindowScope.AppContent(
             }
             PopupVisibility(visible = PlayerState.showContinuePlaybackPrompt) {
                 AlertDialog(
-                    onDismissRequest = { PlayerState.showContinuePlaybackPrompt = false },
+                    onDismissRequest = { PlayerState.dismissContinuePlaybackPrompt() },
                     title = { Text(stringResource(Res.string.continue_playback_title)) },
                     text = {
                         Text(stringResource(Res.string.continue_playback_message, PlayerState.currentTrack?.title.orEmpty()))
@@ -586,7 +586,7 @@ private fun DesktopWindowScope.AppContent(
                     },
                     dismissButton = {
                         TextButton(
-                            onClick = { PlayerState.showContinuePlaybackPrompt = false },
+                            onClick = { PlayerState.dismissContinuePlaybackPrompt() },
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.action_not_now))

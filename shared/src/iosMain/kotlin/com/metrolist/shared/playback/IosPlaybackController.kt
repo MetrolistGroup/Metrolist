@@ -64,6 +64,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
@@ -431,6 +432,14 @@ internal class IosPlaybackController(
             player.isPlaying.collect { playing ->
                 if (playing) Settings.shared.pendingContinuePlayback = false
             }
+        }
+        scope.launch {
+            snapshotFlow { Settings.shared.pendingContinuePlayback }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { pending ->
+                    if (!pending) savePlaybackState()
+                }
         }
         scope.launch {
             snapshotFlow { Settings.shared.musicVideoPlaybackEnabled }.distinctUntilChanged().collect { enabled ->
@@ -2113,7 +2122,7 @@ internal class IosPlaybackController(
                 radioPlaylistId = currentRadioPlaylistId,
                 radioParams = currentRadioParams,
                 radioQueueFinite = isFiniteQueue,
-                wasPlaying = pending?.startPlaying ?: player.isPlaying.value,
+                wasPlaying = pending?.startPlaying ?: (player.isPlaying.value || Settings.shared.pendingContinuePlayback),
             )
         return submitCheckpoint(state)
     }

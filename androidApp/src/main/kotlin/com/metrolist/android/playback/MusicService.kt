@@ -685,6 +685,12 @@ class MusicService :
                 onRemoteVolumeChange = ::setCastVolume,
                 onQueueChanged = ::synchronizeMediaSessionQueue,
                 onQueueCleared = ::clearPersistedPlaybackState,
+                onExplicitPause = {
+                    if (Settings.shared.pendingContinuePlayback) {
+                        Settings.shared.pendingContinuePlayback = false
+                        savePlaybackState()
+                    }
+                },
                 extendPlaylistBeforeSkip = ::extendPlaylistBeforeSkip,
                 mediaItemResolver = automotiveLibrary::resolveCachedSong,
                 automotivePlaybackRequestGate = automotivePlaybackRequestGate,

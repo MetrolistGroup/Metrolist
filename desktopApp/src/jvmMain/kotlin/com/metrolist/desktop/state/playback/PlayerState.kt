@@ -512,6 +512,11 @@ object PlayerState {
         pendingAutoResumeJob = null
     }
 
+    fun dismissContinuePlaybackPrompt() {
+        clearPendingResumePrompt()
+        persistPlaybackState(flushPodcast = false)
+    }
+
     private var appliedDeviceQueue: Triple<String, Long, String>? = null
     private val playbackStatePersistence = PlaybackStatePersistence()
     private val playbackStateWrites =
@@ -2236,32 +2241,41 @@ object PlayerState {
             syncSession.setPlaying(player.wantsPlayback)
             desiredPlayback.value = syncSession.desiredPlaying
             syncSession.setReady(player.currentPlaybackInstanceId != 0L)
-            when (restoredResumeMode.also { restoredResumeMode = ResumeOnOpenMode.NOTHING }) {
-                ResumeOnOpenMode.CONTINUE -> {
-                    if (sessionReady.isCompleted) {
-                        play()
-                    } else {
-                        pendingAutoResumeJob?.cancel()
-                        pendingAutoResumeJob =
-                            scope.launch {
-                                sessionReady.await()
-                                pendingAutoResumeJob = null
-                                if (
-                                    Settings.shared.resumeOnOpenMode == ResumeOnOpenMode.CONTINUE &&
-                                    queue.currentItem() != null &&
-                                    !player.wantsPlayback
-                                ) {
-                                    play()
-                                }
+            val pendingResume = restoredResumeMode.also { restoredResumeMode = ResumeOnOpenMode.NOTHING }
+            if (pendingResume != ResumeOnOpenMode.NOTHING) {
+                when (Settings.shared.resumeOnOpenMode) {
+                    ResumeOnOpenMode.CONTINUE -> {
+                        if (sessionReady.isCompleted) {
+                            if (queue.currentItem() != null && !player.wantsPlayback) {
+                                play()
                             }
+                        } else {
+                            pendingAutoResumeJob?.cancel()
+                            pendingAutoResumeJob =
+                                scope.launch {
+                                    sessionReady.await()
+                                    pendingAutoResumeJob = null
+                                    if (
+                                        Settings.shared.resumeOnOpenMode == ResumeOnOpenMode.CONTINUE &&
+                                        queue.currentItem() != null &&
+                                        !player.wantsPlayback
+                                    ) {
+                                        play()
+                                    } else if (!player.wantsPlayback) {
+                                        persistPlaybackState(flushPodcast = false)
+                                    }
+                                }
+                        }
+                    }
+
+                    ResumeOnOpenMode.ASK -> {
+                        showContinuePlaybackPrompt = true
+                    }
+
+                    ResumeOnOpenMode.NOTHING -> {
+                        persistPlaybackState(flushPodcast = false)
                     }
                 }
-
-                ResumeOnOpenMode.ASK -> {
-                    showContinuePlaybackPrompt = true
-                }
-
-                ResumeOnOpenMode.NOTHING -> {}
             }
             deviceConnect.attach(deviceConnectPlayback)
             deviceConnect.state.collectLatest {
@@ -2310,7 +2324,13 @@ object PlayerState {
     private fun persistedWasPlaying(): Boolean =
         castManager.state.value
             .forQueueEntry(queue.state.value)
-            ?.isPlaying ?: player.wantsPlayback
+            ?.isPlaying
+            ?: (
+                player.wantsPlayback ||
+                    restoredResumeMode != ResumeOnOpenMode.NOTHING ||
+                    (pendingAutoResumeJob?.isActive == true && Settings.shared.resumeOnOpenMode == ResumeOnOpenMode.CONTINUE) ||
+                    showContinuePlaybackPrompt
+            )
 
     private fun persistedPlaybackPositionMs(): Long =
         castManager.state.value
