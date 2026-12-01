@@ -1366,8 +1366,13 @@ object PlayerState {
             }
         }
         scope.launch {
-            DiscordRpcManager.accessTokenFlow.map { it != null }.distinctUntilChanged().collect {
+            combine(
+                DiscordRpcManager.accessTokenFlow.map { it != null }.distinctUntilChanged(),
+                DiscordRpcManager.settingsRevision,
+                snapshotFlow { Settings.shared.enableDiscordIntegration to Settings.shared.discordRpcShowArtistIcon },
+            ) { _, _, (enabled, _) -> enabled }.collect { enabled ->
                 DiscordRpcState.onTrackChanged(currentTrack, scope)
+                if (enabled) DiscordRpcState.updateDiscordRpc() else DiscordRpcManager.clear()
             }
         }
         scope.launch {
@@ -1910,7 +1915,8 @@ object PlayerState {
             }
         }
         scope.launch {
-            combine(player.playbackSpeed, player.duration) { _, _ -> Unit }.collect {
+            // Native state changes include seek requests and completion, including automatic silence skips.
+            combine(player.playbackSpeed, player.duration, player.playbackStateChanges) { _, _, _ -> Unit }.collect {
                 DiscordRpcState.updateDiscordRpc()
             }
         }
@@ -2033,7 +2039,6 @@ object PlayerState {
         }
         scope.launch {
             player.currentPosition.map { it / 1000L }.distinctUntilChanged().collect {
-                DiscordRpcState.updateDiscordRpc()
                 updatePodcastProgress()
             }
         }
@@ -2197,12 +2202,6 @@ object PlayerState {
                 }
         }
 
-        scope.launch {
-            while (true) {
-                delay(30000.milliseconds)
-                if (!isPlaying || currentTrack == null) DiscordRpcState.updateDiscordRpc()
-            }
-        }
         scope.launch {
             val playing =
                 combine(player.isPlaying, castManager.state, queue.state) { localPlaying, remote, queueState ->

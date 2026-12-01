@@ -205,6 +205,7 @@ import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.awaitDesktopCredentialChanges
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.defaultOpenTabScreen
 import com.metrolist.shared.settings.desktopDefaultOpenTab
@@ -1208,6 +1209,7 @@ private fun runDesktopApp(args: Array<String>) {
                             }
                             if (!isLinux) break
                             retryDelayMs = 1_000L
+                            awaitDesktopCredentialChanges()
                         }
 
                         true -> {
@@ -1230,14 +1232,15 @@ private fun runDesktopApp(args: Array<String>) {
                                 }
                             }
                             applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
+                            if (!isLinux) break
                             retryDelayMs = 1_000L
                         }
 
                         false -> {
                             retryDelayMs = (retryDelayMs * 2).coerceAtMost(30_000L)
+                            delay(retryDelayMs)
                         }
                     }
-                    delay(retryDelayMs)
                 }
             }
         }

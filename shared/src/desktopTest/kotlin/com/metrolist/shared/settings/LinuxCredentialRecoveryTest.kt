@@ -5,7 +5,10 @@ import com.metrolist.shared.auth.invalidateYouTubeSession
 import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.utils.LogBridge
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import java.io.File
 import java.util.Properties
 import java.util.concurrent.CountDownLatch
@@ -379,27 +382,43 @@ class LinuxCredentialRecoveryTest {
     }
 
     @Test
-    fun serviceFailureAfterSuccessfulStartupRetainsWritesAcrossRestart() {
-        val root = createTempDirectory("metrolist-write-failure").toFile()
-        try {
-            val service = Service().apply { failure = null }
-            val file = File(root, "secrets.properties")
-            val store = service.store(file)
-            service.failWrites = true
-            store.put("innerTubeCookie", "SAPISID=new")
-            assertFalse(store.recover())
-            assertEquals("SAPISID=new", store.get("innerTubeCookie"))
-            val restarted = service.store(file)
-            assertFalse(restarted.isPending)
-            service.failWrites = false
-            assertTrue(restarted.recover())
-            assertEquals("SAPISID=new", restarted.get("innerTubeCookie"))
-            assertEquals("stored-lastfm", restarted.get("lastFmSession"))
-            assertEquals(restarted.snapshot(), service.store(file).snapshot())
-        } finally {
-            root.deleteRecursively()
+    fun serviceFailureAfterSuccessfulStartupRetainsWritesAcrossRestart() =
+        runBlocking {
+            withTimeout(5_000) {
+                val root = createTempDirectory("metrolist-write-failure").toFile()
+                try {
+                    val service = Service().apply { failure = null }
+                    val file = File(root, "secrets.properties")
+                    val store = service.store(file)
+                    service.failWrites = true
+                    val syncing =
+                        async(start = CoroutineStart.UNDISPATCHED) {
+                            store.awaitPendingChanges()
+                            store.recover()
+                        }
+                    store.put("innerTubeCookie", "SAPISID=new")
+                    assertFalse(syncing.await())
+                    assertEquals("SAPISID=new", store.get("innerTubeCookie"))
+                    val restarted = service.store(file)
+                    assertFalse(restarted.isPending)
+                    service.failWrites = false
+                    assertTrue(restarted.recover())
+                    assertEquals("SAPISID=new", restarted.get("innerTubeCookie"))
+                    assertEquals("stored-lastfm", restarted.get("lastFmSession"))
+                    val nextSync =
+                        async(start = CoroutineStart.UNDISPATCHED) {
+                            restarted.awaitPendingChanges()
+                            restarted.recover()
+                        }
+                    restarted.put("lastFmSession", "updated-lastfm")
+                    assertTrue(nextSync.await())
+                    assertEquals(restarted.snapshot(), service.store(file).snapshot())
+                    assertEquals("updated-lastfm", service.store(file).get("lastFmSession"))
+                } finally {
+                    root.deleteRecursively()
+                }
+            }
         }
-    }
 
     @Test
     fun failedLocalCommitKeepsThePersistedAndRuntimeSession() {

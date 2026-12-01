@@ -24,12 +24,10 @@ import androidx.compose.ui.window.DialogProperties
 import com.metrolist.desktop.auth.DesktopDiscordLogin
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
-import com.metrolist.desktop.state.playback.DiscordRpcState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.screens.DiscordLoginDialog
 import com.metrolist.shared.discord.openDiscordUrl
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.settings.IntegrationPlaybackState
@@ -84,10 +82,6 @@ fun IntegrationsOverlay(colorScheme: ColorScheme) {
                             },
                         onStartDiscordLogin = discordLogin::start,
                         discordLoginInProgress = discordLogin.session != null || discordLogin.exchanging,
-                        onDiscordSettingsChanged = {
-                            DiscordRpcState.discordRpcEnabled = Settings.shared.enableDiscordIntegration
-                            DiscordRpcState.updateDiscordRpc()
-                        },
                         deviceConnect = rememberDeviceConnectSettingsHost(),
                         listenTogetherManager = ListenTogetherState.listenTogetherManager,
                         onOpenUrl = { openDiscordUrl(it, null) },
