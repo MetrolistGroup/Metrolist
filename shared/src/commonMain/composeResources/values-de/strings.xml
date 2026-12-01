@@ -1070,7 +1070,7 @@
     <string name="username">Benutzername</string>
     <string name="password">Passwort</string>
     <string name="play_next_desc">An den Anfang der Warteschlange hinzufügen</string>
-    <string name="add_to_queue_desc">An das Ende der Warteschlange hinzufügen</string>
+    <string name="add_to_queue_desc">Am Ende der Warteschlange hinzufügen</string>
     <string name="download_desc">Für die Offline-Wiedergabe verfügbar machen</string>
     <string name="refetch_desc">Neueste Metadaten von YouTube Music abrufen</string>
     <string name="cache_size_warning_title">Cache-Limit reduzieren?</string>
@@ -1857,7 +1857,7 @@
     <string name="density_compact">Kompakt (75%)</string>
     <string name="density_very_compact">Sehr kompakt (65%)</string>
     <string name="density_ultra_compact">Ultra kompakt (55%)</string>
-    <string name="loudness_level">Lautstärkepegel</string>
+    <string name="loudness_level">Lautstärke</string>
     <string name="loudness_level_aggressive">Aggressiv (-7dB)</string>
     <string name="loudness_level_loud">Laut (-11dB)</string>
     <string name="loudness_level_balanced">Ausgewogen (-14 dB)</string>
@@ -2454,7 +2454,7 @@
     <string name="ai_setup_privacy_hint">Ihre OpenRouter-Datenschutzrichtlinie schließt die Endpunkte dieses Modells aus. Überprüfen Sie die Optionen für das kostenlose Modell und die Anbieter in den Datenschutzeinstellungen von OpenRouter und versuchen Sie es anschließend erneut.</string>
     <string name="ai_setup_credit_hint">Überprüfen Sie Ihren Kontostand und das Kreditlimit Ihres OpenRouter-Schlüssels. Ein OAuth-Schlüssel kann ein eigenes Limit haben. Versuchen Sie es erneut, nachdem Sie das Limit behoben haben.</string>
     <string name="ai_setup_model_hint">Wählen Sie ein anderes kostenloses Modell aus oder versuchen Sie es erneut, sobald dieses Modell verfügbar ist.</string>
-    <string name="settings_library_grid_columns"></string>
+    <string name="settings_library_grid_columns">Spalten im Mediatheksraster</string>
     <string name="ai_setup_privacy_settings">Datenschutzeinstellungen öffnen</string>
     <string name="ai_setup_key_limits">Wichtige Grenzwerte überprüfen</string>
     <string name="ai_setup_daily_hint">Versuchen Sie es morgen noch einmal oder laden Sie in OpenRouter Guthaben auf, um Ihr tägliches Gratislimit zu erhöhen. Ein Modellwechsel umgeht dieses Limit nicht.</string>
@@ -2507,7 +2507,7 @@
     <string name="auto_download_saved_collections">Gespeicherte Alben und Playlisten automatisch herunterladen</string>
     <string name="support_prompt_title">Gefällt dir die App?</string>
     <string name="support_prompt_message">Unterstützen Sie die Weiterentwicklung von Metrolist, indem Sie die Entwickler hinter dem Projekt unterstützen. Tippen Sie auf einen Namen, um dessen Unterstützungsseite zu öffnen.</string>
-    <string name="support_prompt_never_show">Dies nie wieder anzeigen</string>
+    <string name="support_prompt_never_show">Nie mehr anzeigen</string>
     <string name="devtools_playback_log_title">Anwendungsereignisprotokoll</string>
     <string name="devtools_playback_log_count">%1$d Ereignisse erfasst</string>
     <string name="devtools_playback_log_cleared">Anwendungsprotokoll gelöscht</string>
@@ -2524,7 +2524,7 @@
     <string name="automatic_backup_restore_empty">Es stehen keine automatischen Sicherungen zur Verfügung.</string>
     <string name="automatic_backup_restore_desc">Wählen Sie eine gespeicherte automatische Sicherung aus, die Sie wiederherstellen möchten.</string>
     <string name="foreign_import_error_generic">Die Sicherung konnte nicht importiert werden</string>
-    <string name="updates_nightly_builds">Nihgtly Builds</string>
+    <string name="updates_nightly_builds">Nightly Builds</string>
     <string name="updates_nightly_builds_desc">Laden Sie nach jeder Änderung einen neuen Build herunter. Nightly-Builds können instabil sein.</string>
     <string name="updates_force_install">Trotzdem installieren</string>
     <string name="ai_api_key_optional">Optionale, kostenlose Modelle funktionieren ohne Schlüssel</string>
@@ -2571,7 +2571,7 @@
     <string name="lyrics_share_story_style">Bild anpassen</string>
     <string name="density_massive">Massiv (200 %)</string>
     <string name="density_huge">Riesig (175 %)</string>
-    <string name="density_extra_large">Extra groß (150 %)</string>
+    <string name="density_extra_large">Extra groß (150%)</string>
     <string name="application_failure_log_raw_description">Hier werden Wiedergabevorgänge und Anwendungsfehler protokolliert. UI-Ereignisse werden dabei nicht berücksichtigt.</string>
     <string name="application_failure_log_raw_empty">Es wurden noch keine Ereignisse erfasst.</string>
     <string name="desktop_omarchy_unsupported">Metrolist läuft nicht unter Omarchy. Verwenden Sie eine andere Linux-Distribution, Windows 10 oder höher oder macOS.</string>
@@ -2659,4 +2659,32 @@
     <string name="appearance_swipe_song_gesture_queue_description">Wische einen Song zum Anfangsrand hin, um ihn aus der Warteschlange zu entfernen – auch im gesperrten Zustand</string>
     <string name="hide_playlist_recommendations">Empfehlungen für Playlisten ausblenden</string>
     <string name="hide_playlist_recommendations_desc">Empfohlene Songs unterhalb der Playlists ausblenden</string>
+    <string name="lyrics_share_story_image">Story bild</string>
+    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="dislikes">Dislikes (geschätzt durch Return YouTube Dislike)</string>
+    <string name="legacy_recovery_export_success">Alte Bibliothek exportiert</string>
+    <string name="legacy_recovery_export_failed">Konnte alte Bibliothek nicht exportieren</string>
+    <string name="fetched_lyrics">Liedtexte heruntergeladen</string>
+    <string name="clear_fetched_lyrics">Heruntergeladene Liedtexte löschen</string>
+    <string name="clear_fetched_lyrics_description">Lade die Liedtexte erneut von deinen aktuellen Anbietern herunter. Deine eigenen Liedtexte, die für einen Song ausgewählten Liedtexte sowie die Liedtext-Versätze bleiben erhalten.</string>
+    <string name="clear_fetched_lyrics_confirm">Alle von Anbietern heruntergeladene Liedtexte löschen? Sie werden beim nächsten Abspielen des jeweiligen Liedes erneut heruntergeladen.</string>
+    <string name="listenbrainz_server_url">Server URL</string>
+    <string name="listenbrainz_server_url_description">Für ListenBrainz leer lassen. Für einen kompatiblen Server, wie etwa Koito, gib dessen API-Adresse ein.</string>
+    <string name="listenbrainz_invalid_server_url">Gebe eine http- oder https-Adresse ein</string>
+    <string name="playlist_cover_local">Nur in Metrolist</string>
+    <string name="playlist_cover_local_description">Ändere das Titelbild auf diesem Gerät, ohne YouTube Music zu verändern.</string>
+    <string name="playlist_cover_youtube">Mit YouTube Music synchronisieren</string>
+    <string name="car_lights_zone_all">Lichtfarbe</string>
+    <string name="car_lights_status">Status</string>
+    <string name="car_lights_status_off">Nicht verbunden</string>
+    <string name="car_lights_status_waiting">Warten auf %1$s</string>
+    <string name="car_lights_status_connected">Verbunden mit %1$s</string>
+    <string name="car_lights_device_details">%1$s, %2$d dBm</string>
+    <string name="car_lights_status_connecting">Verbinden mit %1$s</string>
+    <string name="car_lights_device_section">Lichter</string>
+    <string name="car_lights_search">Autolichter suchen</string>
+    <string name="car_lights_bluetooth_off">Bluetooth ist ausgeschaltet</string>
+    <string name="car_lights_zones_section">Zonen</string>
+    <string name="car_lights_zone_central">Mittelkonsole</string>
+    <string name="car_lights_zone_doors">Türen</string>
 </resources>
