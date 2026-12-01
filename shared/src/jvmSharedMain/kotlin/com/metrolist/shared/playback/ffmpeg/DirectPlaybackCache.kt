@@ -426,21 +426,24 @@ object DirectPlaybackCache {
                                 }
                             }
                         if (!matches) return@withContext false
+                        // A server that ignores the range sends the whole file. The fill keeps all of it, because the check
+                        // above refuses a full response to its next request, which starts past byte 0.
+                        val last = if (response.code == 200) size - 1L else end
                         val stream = response.body.byteStream()
                         val buffer = ByteArray(64 * 1024)
                         var current = start
-                        while (current <= end) {
+                        while (current <= last) {
                             currentCoroutineContext().ensureActive()
                             awaitReady()
                             // Playback can complete the capture meanwhile, and clearing the cache discards it.
                             if (synchronized(this@Capture) { complete || discarded }) break
-                            val toRead = minOf(buffer.size.toLong(), end - current + 1L).toInt()
+                            val toRead = minOf(buffer.size.toLong(), last - current + 1L).toInt()
                             val count = stream.read(buffer, 0, toRead)
                             if (count < 0) break
                             record(current, buffer.copyOf(count), size)
                             current += count
                         }
-                        current > end
+                        current > last
                     }
                 } catch (e: CancellationException) {
                     throw e
