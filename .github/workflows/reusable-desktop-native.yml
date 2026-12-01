@@ -54,7 +54,8 @@ jobs:
       (inputs.platform == 'linux-x64' || inputs.platform == 'windows-x64' ||
       inputs.platform == 'macos-arm64' || inputs.platform == 'linux-arm64')
     name: ${{ inputs.platform }} native
-    runs-on: ${{ fromJSON('{"linux-x64":"blacksmith-8vcpu-ubuntu-2404","windows-x64":"blacksmith-8vcpu-windows-2025","macos-arm64":"blacksmith-6vcpu-macos-15","linux-arm64":"blacksmith-8vcpu-ubuntu-2404-arm"}')[inputs.platform] }}
+    # Instrumented O3 images exhaust the 8 vCPU runner's memory, so training uses a larger runner.
+    runs-on: ${{ inputs.train-pgo && 'blacksmith-16vcpu-ubuntu-2404' || fromJSON('{"linux-x64":"blacksmith-8vcpu-ubuntu-2404","windows-x64":"blacksmith-8vcpu-windows-2025","macos-arm64":"blacksmith-6vcpu-macos-15","linux-arm64":"blacksmith-8vcpu-ubuntu-2404-arm"}')[inputs.platform] }}
     timeout-minutes: ${{ inputs.train-pgo && 90 || 45 }}
     env:
       NATIVE_PLATFORM: ${{ inputs.platform }}

@@ -220,6 +220,8 @@ def arguments(graal, work, output, target, experiment=False, agent=None, macos_v
         # Oracle's PGO build uses O3. Keep the unprofiled release's size optimization as the control.
         options.remove(os.environ.get('NATIVE_IMAGE_OPTIMIZATION', '-Os') if experiment else '-Os')
         options += ['-O3', '--pgo-instrument' if instrument else f'--pgo={pgo}']
+        # O3 needs more than the fixed 12 GB heap; scale with the runner instead.
+        options[options.index('-J-Xmx12g')] = '-J-XX:MaxRAMPercentage=75'
     if target.startswith('linux-'):
         # Module opens are fixed at build time; the JVM's runtime flag does not reach the image.
         options += ['--add-opens=java.desktop/sun.awt=ALL-UNNAMED', '--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED']
