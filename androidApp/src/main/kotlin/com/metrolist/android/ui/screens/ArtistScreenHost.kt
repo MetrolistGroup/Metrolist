@@ -72,7 +72,7 @@ fun ArtistScreenHost(
             key = artistId,
             parameters = { parametersOf(artistId) },
         ),
-    onNavigateToAlbum: (String, List<AlbumItem>, String?) -> Unit = { _, _, _ -> },
+    onNavigateToAlbum: (String, String?) -> Unit = { _, _ -> },
     onNavigateToPlaylist: (String, String?) -> Unit = { _, _ -> },
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToPodcast: (String) -> Unit = {},
@@ -215,7 +215,7 @@ fun ArtistScreenHost(
         errorMessage = uiState.errorMessage,
         onRefresh = ::refresh,
         onAlbumArtworkClick = { album, token ->
-            onNavigateToAlbum(album.id, sections.values.flatten().filterIsInstance<AlbumItem>(), token)
+            onNavigateToAlbum(album.id, token)
         },
         onItemClick = { sectionTitle, item ->
             if (item is SongItem) {
@@ -226,7 +226,7 @@ fun ArtistScreenHost(
             } else {
                 handleItemClick(
                     item,
-                    { id -> onNavigateToAlbum(id, sections.values.flatten().filterIsInstance<AlbumItem>(), null) },
+                    { id -> onNavigateToAlbum(id, null) },
                     onNavigateToArtist,
                     onNavigateToPlaylist,
                     onNavigateToPodcast,
@@ -384,7 +384,7 @@ fun ArtistScreenHost(
                     onPlayNext = { playerConnection?.addToQueue(song, true) },
                     onAddToQueue = { playerConnection?.addToQueue(song) },
                     onLike = { SongLikeState.toggleLike(song) },
-                    onGoToAlbum = { song.album?.id?.let { onNavigateToAlbum(it, emptyList(), null) } },
+                    onGoToAlbum = { song.album?.id?.let { onNavigateToAlbum(it, null) } },
                     onGoToArtist = onNavigateToArtist,
                 )
             }
