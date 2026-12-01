@@ -125,7 +125,11 @@ fun BrowseContent(
     // Phones keep two category cards per row; desktop and TV fit as many as the width allows.
     val fitCategories = isDesktop || isTv
     // Loading and empty states have nothing to focus, so Down keeps the default search (for example to the mini player).
-    val hasFocusableContent = page.sections.any { it.items.isNotEmpty() } || (error != null && page.sections.isEmpty())
+    // Retry buttons for the first page and for a failed next page count as content.
+    val hasFocusableContent =
+        page.sections.any { it.items.isNotEmpty() } ||
+            (error != null && page.sections.isEmpty()) ||
+            (hasMore && !isLoadingMore && loadMoreError != null)
     val categoriesOnly =
         page.sections.any { it.items.isNotEmpty() } && page.sections.all { section -> section.items.all { it is BrowseItem } }
     Scaffold(
