@@ -27,6 +27,7 @@ import com.metrolist.shared.backup.BackupPlatform
 import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.backup.checkpointBackupDatabase
 import com.metrolist.shared.backup.copyLegacyBackupTables
+import com.metrolist.shared.backup.invalidateRestoredDataRepairs
 import com.metrolist.shared.backup.requireBackupSize
 import com.metrolist.shared.backup.requireSupportedFormat
 import com.metrolist.shared.backup.shouldConvertRestoredDatabase
@@ -359,9 +360,10 @@ class BackupRestoreManager(
 
                     if (foundDb) {
                         restoreStage = RestoreStage.VALIDATING_DATABASE
-                        val hadWal = stagedWal.exists()
-                        AndroidSQLiteDriver().open(stagedDb.path).use(::checkpointBackupDatabase)
-                        if (hadWal) requireBackupSize(stagedDb.length(), BackupArchiveLimits.DATABASE_BYTES)
+                        if (stagedWal.exists()) {
+                            AndroidSQLiteDriver().open(stagedDb.path).use(::checkpointBackupDatabase)
+                            requireBackupSize(stagedDb.length(), BackupArchiveLimits.DATABASE_BYTES)
+                        }
                         val backupMetadata = readDatabaseMetadata(stagedDb)
                         check(backupMetadata.version > 0) { "Backup database version is missing or invalid" }
                         if (backupMetadata.version > currentDbVersion) {
@@ -379,6 +381,7 @@ class BackupRestoreManager(
                             restoreStage = RestoreStage.CONVERTING_DATABASE
                             convertLegacyDatabase(stagedDb, File(currentDbPath))
                         }
+                        AndroidSQLiteDriver().open(stagedDb.path).use(::invalidateRestoredDataRepairs)
                     }
 
                     restoreStage = RestoreStage.INSTALLING_DATABASE

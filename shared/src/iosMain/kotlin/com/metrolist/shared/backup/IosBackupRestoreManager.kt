@@ -505,9 +505,7 @@ class IosBackupRestoreManager(
             }
             walEntry?.let {
                 accountExtracted(copyEntry(archive, it, "$stagedDatabase-wal", BackupArchiveLimits.DATABASE_BYTES))
-            }
-            if (databaseEntry != null) withConnection(stagedDatabase, ::checkpointBackupDatabase)
-            walEntry?.let {
+                withConnection(stagedDatabase, ::checkpointBackupDatabase)
                 requireBackupSize(FileSystem.SYSTEM.metadata(stagedDatabase.toPath()).size!!, BackupArchiveLimits.DATABASE_BYTES)
             }
             val portableBytes =
@@ -573,6 +571,7 @@ class IosBackupRestoreManager(
         check(databaseVersion(path) == DATABASE_VERSION) { "Backup database migration failed" }
         validateDatabaseIntegrity(path)
         validateRoomSchema(path)
+        withConnection(path, ::invalidateRestoredDataRepairs)
     }
 
     private suspend fun validateRoomSchema(path: String) {

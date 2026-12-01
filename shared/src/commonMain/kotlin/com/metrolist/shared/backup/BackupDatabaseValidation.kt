@@ -16,9 +16,11 @@ internal fun validateBackupDatabaseIntegrity(connection: SQLiteConnection) {
     }
 }
 
+// A restored snapshot must recheck totals even if its source already completed the repair.
+// Call only after validating the staged database, since this writes to it.
+fun invalidateRestoredDataRepairs(connection: SQLiteConnection) = connection.invalidateSongPlayTimeRepair()
+
 fun checkpointBackupDatabase(connection: SQLiteConnection) {
-    // A restored snapshot must recheck totals even if its source already completed the repair.
-    connection.invalidateSongPlayTimeRepair()
     connection.prepare("PRAGMA wal_checkpoint(TRUNCATE)").use {
         check(it.step() && it.getLong(0) == 0L && it.getLong(1) == it.getLong(2)) {
             "Could not checkpoint backup database"

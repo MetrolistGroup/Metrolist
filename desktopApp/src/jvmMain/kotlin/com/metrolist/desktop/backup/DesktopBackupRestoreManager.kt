@@ -14,6 +14,7 @@ import com.metrolist.shared.backup.BackupPlatform
 import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.backup.checkpointBackupDatabase
 import com.metrolist.shared.backup.copyLegacyBackupTables
+import com.metrolist.shared.backup.invalidateRestoredDataRepairs
 import com.metrolist.shared.backup.requireBackupSize
 import com.metrolist.shared.backup.requireSupportedBackupDatabaseVersion
 import com.metrolist.shared.backup.requireSupportedFormat
@@ -199,9 +200,10 @@ object DesktopBackupRestoreManager {
             }
             File(restoreDir, LEGACY_SETTINGS_ENTRY).delete()
             File(restoreDir, BACKUP_DATABASE_ENTRY).takeIf(File::exists)?.let { staged ->
-                val hadWal = stagedWal.exists()
-                JdbcSQLiteDriver().open(staged.absolutePath).use(::checkpointBackupDatabase)
-                if (hadWal) requireBackupSize(staged.length(), BackupArchiveLimits.DATABASE_BYTES)
+                if (stagedWal.exists()) {
+                    JdbcSQLiteDriver().open(staged.absolutePath).use(::checkpointBackupDatabase)
+                    requireBackupSize(staged.length(), BackupArchiveLimits.DATABASE_BYTES)
+                }
                 val version = validateDatabase(staged)
                 manifest?.databaseVersion?.let { declared ->
                     check(declared == version) { "Backup database version does not match its manifest" }
@@ -220,6 +222,7 @@ object DesktopBackupRestoreManager {
                         it.execute("INSERT OR REPLACE INTO history_import_policy (id, enabled) VALUES (1, 0)")
                     }
                 }
+                JdbcSQLiteDriver().open(staged.absolutePath).use(::invalidateRestoredDataRepairs)
             }
             if (arm) markRestoreReady()
         }.onFailure { restoreDir.deleteRecursively() }
