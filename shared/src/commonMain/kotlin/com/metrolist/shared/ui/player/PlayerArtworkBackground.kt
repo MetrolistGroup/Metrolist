@@ -50,6 +50,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -266,6 +267,9 @@ internal fun FullscreenThumbnailBackground(
     canvasKey: Pair<String, String>? = null,
     canvasTall: Boolean = false,
     artworkCrossfade: PlayerArtworkCrossfade = PlayerArtworkCrossfade(),
+    textBounds: Rect? = null,
+    favoriteBounds: Rect? = null,
+    onContrastChanged: (String, FullscreenArtworkContrast?) -> Unit = { _, _ -> },
 ) {
     if (isLandscape) {
         LandscapeFullscreenThumbnailBackground(
@@ -377,6 +381,9 @@ internal fun FullscreenThumbnailBackground(
                     url = currentUrl,
                     artwork = artworkBitmap,
                     viewport = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) },
+                    textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
+                    favoriteBounds = favoriteBounds.takeIf { currentUrl == thumbnailUrl },
+                    onContrastChanged = onContrastChanged,
                 )
                 return@PlayerBackgroundArtwork
             }
@@ -773,7 +780,7 @@ private fun rememberFullscreenArtworkBitmap(
 ): ImageBitmap? {
     LocalPlayerTrackArtwork.current?.takeIf { it.url == thumbnailUrl }?.let { return it.bitmap }
     val context = LocalPlatformContext.current
-    var artwork by remember { mutableStateOf<ImageBitmap?>(null) }
+    var artwork by remember(thumbnailUrl) { mutableStateOf<ImageBitmap?>(null) }
 
     val request =
         remember(context, thumbnailUrl, targetSize) {
