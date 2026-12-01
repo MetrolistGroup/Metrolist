@@ -13,8 +13,11 @@ import java.lang.ref.Reference
 import java.nio.charset.StandardCharsets
 import java.util.Base64
 import java.util.Properties
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 internal data class LinuxCredentialRecord(
     val payload: String,
@@ -139,6 +142,8 @@ private object LinuxSecretServiceWriter {
 
         fun secret_service_get_type(): NativeLong
 
+        fun secret_service_get_session_dbus_path(service: Pointer): String?
+
         fun secret_service_open_sync(
             type: NativeLong,
             busName: String?,
@@ -241,6 +246,8 @@ private object LinuxSecretServiceWriter {
 
         fun g_strdup(value: String): Pointer
 
+        fun g_free(value: Pointer)
+
         fun g_error_free(error: Pointer)
 
         fun g_list_free(list: Pointer)
@@ -252,6 +259,25 @@ private object LinuxSecretServiceWriter {
         fun g_cancellable_cancel(cancellable: Pointer)
 
         fun g_dbus_proxy_get_object_path(proxy: Pointer): String
+
+        fun g_dbus_proxy_get_name_owner(proxy: Pointer): Pointer?
+
+        fun g_dbus_proxy_get_connection(proxy: Pointer): Pointer
+
+        fun g_dbus_connection_call(
+            connection: Pointer,
+            busName: String,
+            path: String,
+            interfaceName: String,
+            method: String,
+            parameters: Pointer?,
+            replyType: Pointer?,
+            flags: Int,
+            timeoutMs: Int,
+            cancellable: Pointer?,
+            callback: Callback?,
+            userData: Pointer?,
+        )
     }
 
     private interface Gobject : Library {
@@ -272,6 +298,11 @@ private object LinuxSecretServiceWriter {
     private val glibFunctions = NativeLibrary.getInstance("glib-2.0")
     private val backendLock = Any()
     private var backend: Pointer? = null
+    private var backendResolution: Future<Pointer?>? = null
+    private val backendExecutor =
+        Executors.newSingleThreadExecutor { task ->
+            Thread(task, "DesktopCredentialBackend").apply { isDaemon = true }
+        }
     private val timeouts =
         Executors.newSingleThreadScheduledExecutor { task ->
             Thread(task, "DesktopCredentialTimeout").apply { isDaemon = true }
@@ -304,12 +335,13 @@ private object LinuxSecretServiceWriter {
         val itemPointers = mutableListOf<Pointer>()
         var value: Pointer? = null
         var service: Pointer? = null
+        var serviceOwner: String? = null
         return try {
             attributes.chunked(2).forEach { (key, value) ->
                 glib.g_hash_table_insert(table, glib.g_strdup(key), glib.g_strdup(value))
             }
             val selectedBackend =
-                loadBackend(cancellable, error) ?: return CredentialCommandResult(1, "", "Credential backend is unavailable")
+                loadBackend(cancellable, deadline) ?: return CredentialCommandResult(1, "", "Credential backend is unavailable")
             // Flatpak's portal can select an encrypted file backend instead of the host Secret Service.
             if (gobject.g_type_check_instance_is_a(selectedBackend, secret.secret_service_get_type()) == 0) {
                 return executePassword(table, payload, cancellable, error)
@@ -319,6 +351,14 @@ private object LinuxSecretServiceWriter {
                 secret.secret_service_open_sync(secret.secret_service_get_type(), null, 0, cancellable, error)
                     ?: return CredentialCommandResult(1, "", "Credential service is unavailable")
             service = currentService
+            serviceOwner =
+                gio.g_dbus_proxy_get_name_owner(currentService)?.let { owner ->
+                    try {
+                        owner.getString(0, StandardCharsets.UTF_8.name())
+                    } finally {
+                        glib.g_free(owner)
+                    }
+                }
             var readable = emptyMap<LinuxCredentialRecord, Pointer>()
             var selection: LinuxCredentialSelection = LinuxCredentialSelection.Unreadable
             for (flags in listOf(SEARCH_ALL or SEARCH_LOAD_SECRETS, SEARCH_ALL or SEARCH_UNLOCK or SEARCH_LOAD_SECRETS)) {
@@ -395,7 +435,6 @@ private object LinuxSecretServiceWriter {
             value?.let(secret::secret_value_unref)
             itemPointers.forEach(gobject::g_object_unref)
             items?.let(glib::g_list_free)
-            service?.let(gobject::g_object_unref)
             error.value?.let(glib::g_error_free)
             synchronized(cancellationLock) {
                 finished = true
@@ -403,31 +442,98 @@ private object LinuxSecretServiceWriter {
                 gobject.g_object_unref(cancellable)
             }
             glib.g_hash_table_unref(table)
+            service?.let { currentService ->
+                try {
+                    serviceOwner?.let { closeSession(currentService, it, deadline) }
+                } finally {
+                    gobject.g_object_unref(currentService)
+                }
+            }
         }
     }
 
     private fun loadBackend(
         cancellable: Pointer,
-        error: PointerByReference,
-    ): Pointer? =
-        synchronized(backendLock) {
-            backend?.let { return it }
-            val context = glib.g_main_context_new()
-            var result: Pointer? = null
-            val callback = BackendCallback { _, value, _ -> result = gobject.g_object_ref(value) }
-            glib.g_main_context_push_thread_default(context)
-            try {
-                secret.secret_backend_get(0, cancellable, callback, null)
-                while (result == null) glib.g_main_context_iteration(context, 1)
-                // Keep libsecret's cached backend alive across retries after a service failure.
-                secret.secret_backend_get_finish(requireNotNull(result), error).also { backend = it }
-            } finally {
-                Reference.reachabilityFence(callback)
-                result?.let(gobject::g_object_unref)
-                glib.g_main_context_pop_thread_default(context)
-                glib.g_main_context_unref(context)
+        deadline: Long,
+    ): Pointer? {
+        val pending =
+            synchronized(backendLock) {
+                backend?.let { return it }
+                backendResolution?.takeUnless { it.isDone }
+                    ?: run {
+                        val retained = gobject.g_object_ref(cancellable)
+                        backendExecutor
+                            .submit<Pointer?> {
+                                try {
+                                    resolveBackend(retained).also { resolved ->
+                                        synchronized(backendLock) { backend = resolved }
+                                    }
+                                } finally {
+                                    gobject.g_object_unref(retained)
+                                }
+                            }.also { backendResolution = it }
+                    }
             }
+        return try {
+            pending.get((deadline - System.nanoTime()).coerceAtLeast(0L), TimeUnit.NANOSECONDS)
+        } catch (_: TimeoutException) {
+            gio.g_cancellable_cancel(cancellable)
+            null
+        } catch (_: InterruptedException) {
+            gio.g_cancellable_cancel(cancellable)
+            Thread.currentThread().interrupt()
+            null
+        } catch (error: ExecutionException) {
+            throw error.cause ?: error
         }
+    }
+
+    private fun resolveBackend(cancellable: Pointer): Pointer? {
+        // Portal version discovery inside secret_backend_get ignores GCancellable.
+        val error = PointerByReference()
+        val context = glib.g_main_context_new()
+        var result: Pointer? = null
+        val callback = BackendCallback { _, value, _ -> result = gobject.g_object_ref(value) }
+        glib.g_main_context_push_thread_default(context)
+        try {
+            secret.secret_backend_get(0, cancellable, callback, null)
+            while (result == null) glib.g_main_context_iteration(context, 1)
+            // Keep libsecret's cached backend alive across retries after a service failure.
+            return secret.secret_backend_get_finish(requireNotNull(result), error)
+        } finally {
+            Reference.reachabilityFence(callback)
+            result?.let(gobject::g_object_unref)
+            glib.g_main_context_pop_thread_default(context)
+            glib.g_main_context_unref(context)
+            error.value?.let(glib::g_error_free)
+        }
+    }
+
+    private fun closeSession(
+        service: Pointer,
+        owner: String,
+        deadline: Long,
+    ) {
+        val path = secret.secret_service_get_session_dbus_path(service) ?: return
+        // A null callback sends Close without waiting for a reply or extending the caller's deadline.
+        gio.g_dbus_connection_call(
+            gio.g_dbus_proxy_get_connection(service),
+            owner,
+            path,
+            "org.freedesktop.Secret.Session",
+            "Close",
+            null,
+            null,
+            0,
+            TimeUnit.NANOSECONDS
+                .toMillis((deadline - System.nanoTime()).coerceAtLeast(0L))
+                .coerceIn(1L, Int.MAX_VALUE.toLong())
+                .toInt(),
+            null,
+            null,
+            null,
+        )
+    }
 
     private fun executePassword(
         attributes: Pointer,

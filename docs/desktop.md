@@ -268,7 +268,7 @@ Select the newest readable matching keyring item. Unlock a locked match if it co
 
 ### Isolated Linux credential verification
 
-`scripts/verify_linux_credentials.py` runs production settings code in fresh JVMs against a throwaway Secret Service. It uses fake credentials and temporary profile directories. Requirements are `dbus-run-session`, `dbus-send`, `secret-tool`, `gnome-keyring-daemon`, Python with PyGObject and the project JDK.
+`scripts/verify_linux_credentials.py` runs production settings code in isolated JVMs against a throwaway Secret Service and portal. It uses fake credentials and temporary profile directories. Requirements are `dbus-run-session`, `dbus-send`, `dbus-monitor`, `stdbuf`, `secret-tool`, `gnome-keyring-daemon`, Python with PyGObject and the project JDK.
 
 Create `/tmp/credential-probe.init.gradle` to export the test runtime classpath:
 
@@ -291,7 +291,7 @@ Set `GRADLE` to the Gradle command, such as `./gradlew`, then run:
 python3 scripts/verify_linux_credentials.py --classpath-file /tmp/credential-probe.classpath --java "$JAVA_HOME/bin/java"
 ```
 
-A successful run prints `PASS isolated Secret Service` and `PASS isolated Secret portal`. The portal probe uses libsecret's shared Snap/Flatpak backend selection with a synthetic portal and no host keyring. It checks encrypted file storage, updates, removal, clear, interrupted saves and restarts. Packaged Flatpak, KDE Wallet, macOS Keychain and Windows DPAPI need checks on their platforms.
+A successful run prints `PASS isolated Secret Service` and `PASS isolated Secret portal`. The portal probe uses libsecret's shared Snap/Flatpak backend selection with a synthetic portal and no host keyring. It checks persistence through the file backend, updates, removal, clear, interrupted saves, session cleanup, stalled portal discovery and restarts. Packaged Flatpak, KDE Wallet, macOS Keychain and Windows DPAPI need checks on their platforms.
 
 ## Render backend
 

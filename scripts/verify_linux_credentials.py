@@ -8,6 +8,7 @@ Probes use synthetic credentials, including one JVM kept alive across a service 
 import argparse
 import os
 from pathlib import Path
+import select
 import shutil
 import signal
 import subprocess
@@ -83,6 +84,27 @@ def run_portal_session(classpath, java, root):
                           stdout=subprocess.PIPE, text=True) as portal:
         try:
             assert portal.stdout.readline().strip() == "READY"
+            os.kill(portal.pid, signal.SIGSTOP)
+            stalled = subprocess.Popen(
+                [java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
+                 "com.metrolist.shared.settings.LinuxSecretServiceProbe", "portal-version-timeout"],
+                env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+            )
+            try:
+                assert select.select([stalled.stdout], [], [], 5)[0], "Credential startup blocked on portal version discovery"
+                assert stalled.stdout.readline().strip() == "PENDING portal-version-timeout"
+                os.kill(portal.pid, signal.SIGCONT)
+                stalled.stdin.write("portal-resumed\n")
+                stalled.stdin.flush()
+                assert stalled.stdout.readline().strip() == "PASS portal-version-timeout"
+                assert stalled.wait(timeout=45) == 0
+            finally:
+                os.kill(portal.pid, signal.SIGCONT)
+                if stalled.poll() is None:
+                    stalled.kill()
+                    stalled.wait(timeout=5)
+                stalled.stdin.close()
+                stalled.stdout.close()
             probe("cleared")
             probe("seed")
             probe("recovered", "innerTubeCookie=SAPISID=fake-cookie", "lastFmSession=fake-lastfm")
@@ -138,6 +160,20 @@ def run_session(classpath, java, root):
     unlock()
     probe("recovered", "lyricsAiApiKey=fake-late-service")
     probe("seed")
+    with (root / "session-close.log").open("w+") as capture:
+        monitor = subprocess.Popen(
+            ["stdbuf", "-oL", "dbus-monitor", "--session", "--profile",
+             "type='method_call',interface='org.freedesktop.Secret.Session',member='Close'"],
+            stdout=capture, stderr=subprocess.DEVNULL,
+        )
+        try:
+            probe("session-lifecycle")
+        finally:
+            monitor.terminate()
+            monitor.wait(timeout=5)
+        capture.seek(0)
+        closed = sum(line.split()[-2:] == ["org.freedesktop.Secret.Session", "Close"] for line in capture)
+        assert closed >= 8, "Repeated credential synchronization did not close its daemon sessions"
     probe("recovered", "innerTubeCookie=SAPISID=fake-cookie", "lastFmSession=fake-lastfm")
 
     from gi.repository import Gio, GLib

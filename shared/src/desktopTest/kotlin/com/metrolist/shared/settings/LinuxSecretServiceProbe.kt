@@ -75,6 +75,25 @@ object LinuxSecretServiceProbe {
                 assertFalse(file.exists())
             }
 
+            "portal-version-timeout" -> {
+                assertTrue(store.isPending)
+                println("PENDING portal-version-timeout")
+                System.out.flush()
+                check(readln() == "portal-resumed")
+                if (!store.recover()) assertTrue(store.recover())
+                assertFalse(store.isPending)
+                assertFalse(file.exists())
+            }
+
+            "session-lifecycle" -> {
+                repeat(8) { index ->
+                    settings.putString("lastFmSession", "fake-session-$index")
+                    assertTrue(store.recover())
+                }
+                settings.putString("lastFmSession", "fake-lastfm")
+                assertTrue(store.recover())
+            }
+
             "tool-recovery" -> {
                 assertTrue(store.isPending)
                 settings.putString("lyricsDeepLApiKey", "fake-tool-recovery")
