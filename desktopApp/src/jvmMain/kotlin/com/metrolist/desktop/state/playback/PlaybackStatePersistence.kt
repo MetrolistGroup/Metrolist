@@ -190,6 +190,7 @@ internal class PlaybackStatePersistence(
                     explicitRadioQueue,
                     recommendationsLocked,
                     title,
+                    wasPlaying,
                 )
             store.persistentPlaybackState = json.encodeToString(PersistedPlaybackState.serializer(), state)
             lastState = state
@@ -231,7 +232,7 @@ internal class PlaybackStatePersistence(
             }
         return state.copy(
             positionMs = checkpoint?.positionMs ?: state.positionMs,
-            wasPlaying = checkpoint?.wasPlaying ?: false,
+            wasPlaying = checkpoint?.wasPlaying ?: state.wasPlaying,
             queue =
                 state.queue
                     .copy(

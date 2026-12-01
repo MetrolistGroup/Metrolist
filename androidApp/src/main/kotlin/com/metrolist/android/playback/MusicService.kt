@@ -133,6 +133,7 @@ import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AutomotiveSongPlaybackMode
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.MusicVideoQuality
+import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
@@ -2996,6 +2997,11 @@ class MusicService :
             }
             val restored = queueCoordinator.restorePersistedQueue(state, restoredQueue, expectedQueueSessionId, restoreModes)
             if (restored) {
+                val resumeMode = Settings.shared.resumeOnOpenMode
+                Settings.shared.pendingContinuePlayback =
+                    resumeMode != ResumeOnOpenMode.NOTHING &&
+                    state.playWhenReady &&
+                    restoredSongs.getOrNull(restoredQueue.currentIndex) != null
                 updateWidgetsSnapshot()
             }
         } catch (e: CancellationException) {

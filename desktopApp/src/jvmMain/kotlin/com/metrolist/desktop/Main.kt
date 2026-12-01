@@ -1064,7 +1064,6 @@ private fun runDesktopApp(args: Array<String>) {
                     composeStateModule,
                 )
             }
-            PlayerState.onDependenciesReady()
             val database =
                 try {
                     GlobalContext.get().get<MusicDatabase>()
@@ -1143,6 +1142,7 @@ private fun runDesktopApp(args: Array<String>) {
         fetchAnonymousVisitorData()
 
         AuthState.loadSession()
+        PlayerState.onDependenciesReady()
         if (isLinux || OsUtil.isMac) {
             applicationScope.launch(Dispatchers.IO) {
                 var retryDelayMs = 1_000L

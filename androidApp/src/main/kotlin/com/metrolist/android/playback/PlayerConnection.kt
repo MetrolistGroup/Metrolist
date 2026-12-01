@@ -497,7 +497,9 @@ class PlayerConnection(
                 }
             }
         }
-        Settings.shared.pendingContinuePlayback = false
+        if (!MusicService.running.value) {
+            Settings.shared.pendingContinuePlayback = false
+        }
         refreshPersistedPreview()
     }
 
