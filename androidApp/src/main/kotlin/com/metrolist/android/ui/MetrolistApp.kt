@@ -2379,23 +2379,56 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
     urls.firstNotNullOfOrNull(::incomingUrlDestination)?.let { return it }
 
     return when (action) {
-        MainActivity.ACTION_SEARCH -> IncomingDestination.Search(null)
-        MainActivity.ACTION_LIBRARY -> IncomingDestination.Library
-        MainActivity.ACTION_PLAYLIST_IMPORT -> IncomingDestination.PlaylistImport(getStringExtra(MainActivity.EXTRA_IMPORT_RESULT_MESSAGE))
-        MainActivity.ACTION_DOWNLOADS -> IncomingDestination.Downloads
-        MainActivity.ACTION_LISTEN_TOGETHER -> IncomingDestination.ListenTogetherRoom
+        MainActivity.ACTION_SEARCH -> {
+            IncomingDestination.Search(null)
+        }
+
+        MainActivity.ACTION_LIBRARY -> {
+            IncomingDestination.Library
+        }
+
+        MainActivity.ACTION_PLAYLIST_IMPORT -> {
+            IncomingDestination.PlaylistImport(getStringExtra(MainActivity.EXTRA_IMPORT_RESULT_MESSAGE))
+        }
+
+        MainActivity.ACTION_DOWNLOADS -> {
+            IncomingDestination.Downloads
+        }
+
+        MainActivity.ACTION_LISTEN_TOGETHER -> {
+            IncomingDestination.ListenTogetherRoom
+        }
+
         MainActivity.ACTION_UPDATES -> {
             IncomingDestination.Updates(
                 installError = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR),
                 attemptToken = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ATTEMPT),
             )
         }
-        MainActivity.ACTION_LOGIN -> IncomingDestination.Login
-        Intent.ACTION_APPLICATION_PREFERENCES -> IncomingDestination.Settings
-        MainActivity.ACTION_BACKUP_RESTORE -> IncomingDestination.BackupRestore
-        MainActivity.ACTION_RECOGNITION -> IncomingDestination.Recognition
-        MainActivity.ACTION_LASTFM -> IncomingDestination.LastFm
-        else -> null
+
+        MainActivity.ACTION_LOGIN -> {
+            IncomingDestination.Login
+        }
+
+        Intent.ACTION_APPLICATION_PREFERENCES -> {
+            IncomingDestination.Settings
+        }
+
+        MainActivity.ACTION_BACKUP_RESTORE -> {
+            IncomingDestination.BackupRestore
+        }
+
+        MainActivity.ACTION_RECOGNITION -> {
+            IncomingDestination.Recognition
+        }
+
+        MainActivity.ACTION_LASTFM -> {
+            IncomingDestination.LastFm
+        }
+
+        else -> {
+            null
+        }
     }
 }
 
