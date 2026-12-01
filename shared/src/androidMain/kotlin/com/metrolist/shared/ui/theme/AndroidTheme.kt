@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.intl.LocaleList
+import android.os.LocaleList as AndroidLocaleList
 
 @Composable
 internal actual fun systemLocaleList(): LocaleList {
@@ -25,7 +26,7 @@ internal actual fun systemLocaleList(): LocaleList {
             context
                 .getSystemService(LocaleManager::class.java)
                 ?.systemLocales
-                ?.takeUnless(android.os.LocaleList::isEmpty)
+                ?.takeUnless(AndroidLocaleList::isEmpty)
         } else {
             null
         } ?: Resources.getSystem().configuration.locales
