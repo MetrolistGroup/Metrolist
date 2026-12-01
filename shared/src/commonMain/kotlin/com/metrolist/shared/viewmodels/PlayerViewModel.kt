@@ -132,7 +132,7 @@ interface PlayerPlatformServices {
 
     fun shareText(text: String)
 
-    fun copyText(text: String) {}
+    fun copyText(text: String): Boolean = false
 
     /** Returns null on platforms without a Spotify client. */
     suspend fun spotifyCanvas(
@@ -1270,12 +1270,11 @@ class PlayerViewModel(
         return copySongLink(song.id)
     }
 
-    fun copySongLink(song: SongItem): String = copySongLink(song.id)
+    fun copySongLink(song: SongItem): String? = copySongLink(song.id)
 
-    private fun copySongLink(songId: String): String {
+    private fun copySongLink(songId: String): String? {
         val url = ShareUrls.song(songId)
-        platform.copyText(url)
-        return url
+        return url.takeIf { platform.copyText(it) }
     }
 
     fun toggleShuffle() {

@@ -402,7 +402,7 @@ fun PlayerLikeShareButtons(
     iconSize: Dp = 18.dp,
     onMoreClick: (() -> Unit)? = null,
     isMoreActive: Boolean = false,
-    onAltShareClick: (() -> Unit)? = null,
+    onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
@@ -433,12 +433,13 @@ fun PlayerLikeShareButtons(
 
     val handleAltShareClick = {
         hapticFeedback.perform(HapticEvent.LONG_PRESS)
+        copyJob?.cancel()
+        isCopied = false
         if (onAltShareClick != null) {
-            onAltShareClick()
+            onAltShareClick(triggerCopied)
         } else {
             onShareClick()
         }
-        triggerCopied()
     }
 
     val handleShareClick = {

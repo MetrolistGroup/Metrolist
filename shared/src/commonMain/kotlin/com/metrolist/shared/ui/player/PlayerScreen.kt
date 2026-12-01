@@ -516,7 +516,9 @@ fun PlayerScreen(
     val displaysPlayingSong = currentSong?.id == uiState.currentSong?.id
     val toggleDisplayedLike = { if (displaysPlayingSong) viewModel.toggleLike() }
     val shareDisplayedSong = { if (displaysPlayingSong) viewModel.shareSong() }
-    val copyDisplayedSongLink = { if (displaysPlayingSong) viewModel.copySongLink() }
+    val copyDisplayedSongLink: (() -> Unit) -> Unit = { onCopied ->
+        if (displaysPlayingSong && viewModel.copySongLink() != null) onCopied()
+    }
     SideEffect { onLyricsVisibleChange(uiState.isLyricsVisible) }
 
     val platform = LocalPlayerPlatform.current
@@ -1327,7 +1329,7 @@ fun PlayerScreen(
                                 onNavigateToArtist = onNavigateToArtist,
                                 onToggleLike = toggleDisplayedLike,
                                 onShareSong = shareDisplayedSong,
-                                onAltShareSong = { copyDisplayedSongLink() },
+                                onAltShareSong = copyDisplayedSongLink,
                                 onToggleFullscreen = viewModel::toggleFullscreen,
                                 onShowPlayerMenu = { showPlayerMenu = true },
                                 onShowSleepTimer = { showSleepTimerDialog = true },
@@ -1363,7 +1365,7 @@ fun PlayerScreen(
                                     onShowPlayerMenu = { showPlayerMenu = true },
                                     onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
                                     onShareSong = { shareDisplayedSong() },
-                                    onAltShareSong = { copyDisplayedSongLink() },
+                                    onAltShareSong = copyDisplayedSongLink,
                                     onToggleLike = toggleDisplayedLike,
                                     isListenTogetherGuest = isListenTogetherGuest,
                                     artworkSwipeEnabled = artworkSwipeEnabled,
@@ -1410,7 +1412,7 @@ fun PlayerScreen(
                                     onShowPlayerMenu = { showPlayerMenu = true },
                                     onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
                                     onShareSong = { shareDisplayedSong() },
-                                    onAltShareSong = { copyDisplayedSongLink() },
+                                    onAltShareSong = copyDisplayedSongLink,
                                     onToggleLike = toggleDisplayedLike,
                                     isListenTogetherGuest = isListenTogetherGuest,
                                     artworkSwipeEnabled = artworkSwipeEnabled,
@@ -2260,10 +2262,10 @@ fun PlayerScreen(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     shareDisplayedSong()
                                                 },
-                                                onAltShareClick = {
+                                                onAltShareClick = { onCopied ->
                                                     Logger.d("Haptics", "Trigger PlayerScreen alt share click")
                                                     hapticManager.perform(HapticEvent.PRESS)
-                                                    copyDisplayedSongLink()
+                                                    copyDisplayedSongLink(onCopied)
                                                 },
                                             )
                                         }

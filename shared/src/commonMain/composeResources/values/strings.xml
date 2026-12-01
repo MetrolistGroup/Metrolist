@@ -234,6 +234,8 @@
     <string name="unknown">Unknown</string>
     <!-- Translators: Confirmation message about copied in the multiple app screens. -->
     <string name="copied">Copied to clipboard</string>
+    <!-- Translators: Error shown when the clipboard rejects a copy action. -->
+    <string name="clipboard_copy_failed">Could not copy to clipboard</string>
 
     <!-- Translators: Imperative action label for edit lyrics in the player menu and lyrics view. -->
     <string name="edit_lyrics">Edit lyrics</string>

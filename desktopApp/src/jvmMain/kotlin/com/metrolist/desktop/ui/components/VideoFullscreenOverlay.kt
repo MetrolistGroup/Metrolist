@@ -759,9 +759,9 @@ private fun FullscreenVideoControls(
                                             onUserInteract()
                                             AppState.shareLink(ShareUrls.song(track.id), track.title)
                                         },
-                                        onAltShareClick = {
+                                        onAltShareClick = { onCopied ->
                                             onUserInteract()
-                                            AppState.shareLink(ShareUrls.song(track.id), track.title)
+                                            AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
                                         },
                                         onMoreClick = {
                                             onUserInteract()
