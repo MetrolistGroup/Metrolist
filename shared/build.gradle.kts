@@ -325,7 +325,7 @@ kotlin {
         }
         getByName("commonMain") {
             dependencies {
-                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.1.0")
+                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.1.1")
                 api("com.github.MetrolistGroup.innertubex:innertubex:$innerTubeXVersion")
                 api(libs.runtime)
                 api(libs.foundation)
