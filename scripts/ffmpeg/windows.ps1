@@ -13,7 +13,10 @@ $env:METROLIST_FFMPEG_BASH = Join-Path $gitRoot 'bin\bash.exe'
 if (-not (Test-Path $env:METROLIST_FFMPEG_BASH)) { throw 'Git Bash is required to build FFmpeg' }
 $pkgConfig = Get-ChildItem "$env:ChocolateyInstall\lib\pkgconfiglite" -Recurse -Filter pkg-config.exe | Select-Object -First 1
 if (-not $pkgConfig) { throw 'The native pkg-config.exe from pkgconfiglite is required' }
-$env:PATH = "$($pkgConfig.DirectoryName);C:\Strawberry\perl\bin;C:\Program Files\LLVM\bin;$env:PATH;$gitRoot\usr\bin"
+$compilerDirectory = Split-Path -Parent (Get-Command cl.exe).Source
+$env:PATH = "$compilerDirectory;$($pkgConfig.DirectoryName);$gitRoot\usr\bin;C:\Strawberry\perl\bin;C:\Program Files\LLVM\bin;$env:PATH"
+$env:SHELL = $env:METROLIST_FFMPEG_BASH.Replace('\', '/')
+Get-Command cl.exe, link.exe, make.exe, awk.exe | Select-Object Name, Source
 $env:PKG_CONFIG = $pkgConfig.FullName
 & $pkgConfig.FullName --version
 if ($LASTEXITCODE -ne 0) { throw 'Native pkg-config failed' }
