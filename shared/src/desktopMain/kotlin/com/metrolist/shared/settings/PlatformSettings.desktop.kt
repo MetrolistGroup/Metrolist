@@ -166,9 +166,8 @@ internal actual fun defaultKmpSettings(): KmpSettings {
 fun recoverDesktopCredentials(): Boolean? =
     desktopSettings?.recoverSecrets { Settings.shared.finishPendingSecretMigrations() }.also { flushDesktopCredentialWarnings() }
 
-suspend fun awaitDesktopCredentialChanges() {
-    desktopSettings?.awaitPendingSecrets()
-}
+/** Returns false when no Linux keyring journal exists, so no later change can need recovery. */
+suspend fun awaitDesktopCredentialChanges(): Boolean = desktopSettings?.awaitPendingSecrets() ?: false
 
 private val pendingCredentialWarnings = ConcurrentLinkedQueue<String>()
 
@@ -387,8 +386,10 @@ internal class DesktopFileSettings(
         }
     }
 
-    internal suspend fun awaitPendingSecrets() {
-        (secretStore as? LinuxSecretServiceStore)?.awaitPendingChanges()
+    internal suspend fun awaitPendingSecrets(): Boolean {
+        val linux = secretStore as? LinuxSecretServiceStore ?: return false
+        linux.awaitPendingChanges()
+        return true
     }
 
     internal fun recoverSecrets(afterRecovery: () -> Unit = {}): Boolean? {

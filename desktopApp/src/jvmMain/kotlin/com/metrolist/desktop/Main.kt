@@ -1207,9 +1207,8 @@ private fun runDesktopApp(args: Array<String>) {
                             if (!settings.credentialsPending) {
                                 withContext(Dispatchers.Main) { PlayerState.onSessionReady() }
                             }
-                            if (!isLinux) break
+                            if (!isLinux || !awaitDesktopCredentialChanges()) break
                             retryDelayMs = 1_000L
-                            awaitDesktopCredentialChanges()
                         }
 
                         true -> {
