@@ -245,7 +245,7 @@ fun PodcastContent(
     ) { scaffoldPadding ->
         when {
             isLoading && page == null -> {
-                PodcastLoadingPlaceholder(Modifier.padding(scaffoldPadding))
+                PodcastLoadingPlaceholder(Modifier.padding(scaffoldPadding).then(contentFocus))
             }
 
             page == null -> {

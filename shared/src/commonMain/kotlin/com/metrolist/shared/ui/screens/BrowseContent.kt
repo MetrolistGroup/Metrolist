@@ -193,7 +193,7 @@ fun BrowseContent(
                 val isSongList = browseId?.startsWith("VLOL") == true
                 DragScrollableGrid(
                     columns = if (sectionPage) sectionGridCells else currentGridCells(),
-                    modifier = Modifier.fillMaxSize().semantics { contentDescription = loadingLabel },
+                    modifier = Modifier.fillMaxSize().semantics { contentDescription = loadingLabel }.then(contentFocus),
                     contentPadding =
                         PaddingValues(
                             start = padding.calculateLeftPadding(layoutDirection) + 16.dp,
@@ -248,7 +248,7 @@ fun BrowseContent(
             }
 
             page.sections.all { it.items.isEmpty() } && !hasMore && !isLoadingMore -> {
-                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize().padding(padding).then(contentFocus), contentAlignment = Alignment.Center) {
                     Text(stringResource(Res.string.nothing_to_show), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
