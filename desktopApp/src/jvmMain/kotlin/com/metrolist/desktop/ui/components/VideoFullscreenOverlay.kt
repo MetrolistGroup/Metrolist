@@ -125,6 +125,8 @@ import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Point
 import java.awt.Toolkit
@@ -400,7 +402,14 @@ private fun VideoPlayerArea(
             }
 
             if (PlayerState.isSubtitleActive && !showLyrics) {
-                val castState by PlayerState.castManager.state.collectAsState()
+                val castFlags =
+                    remember {
+                        PlayerState.castManager.state
+                            .map { it.isConnected to it.isBuffering }
+                            .distinctUntilChanged()
+                    }
+                val castState = PlayerState.castManager.state.value
+                val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
                 val smoothPosition =
                     rememberCaptionLyricsPositionState(
                         lyrics = LyricsState.currentLyricsEntries,
@@ -413,8 +422,8 @@ private fun VideoPlayerArea(
                         timingOffsetMs = LyricsState.currentLyricsOffsetMs,
                         isPlaying = PlayerState.isPlaying,
                         songId = PlayerState.currentTrack?.id,
-                        isCasting = castState.isConnected,
-                        isBuffering = castState.isBuffering,
+                        isCasting = castStatus.first,
+                        isBuffering = castStatus.second,
                         finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
                     )
                 val animatedBottomPadding by animateDpAsState(

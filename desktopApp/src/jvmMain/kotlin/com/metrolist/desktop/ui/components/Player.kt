@@ -359,6 +359,7 @@ fun PlayerSlider(
     enabled: Boolean = true,
     showThumb: Boolean = true,
     valueProvider: () -> Float = { value },
+    bufferedValueProvider: () -> Float = { bufferedValue },
 ) {
     PlaybackProgressSlider(
         value = value,
@@ -378,7 +379,7 @@ fun PlayerSlider(
                 inactiveTrackColor = color.copy(alpha = 0.24f),
                 disabledInactiveTrackColor = color.copy(alpha = 0.24f),
             ),
-        bufferedFraction = bufferedValue,
+        bufferedFraction = bufferedValueProvider(),
         modifier = modifier,
     )
 }
@@ -409,7 +410,7 @@ fun LiveProgressBar(
 private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     if (UiState.videoFullscreenObscuresPlayer) return
     val playerPosition = rememberPlaybackSecondPosition()
-    val playerBufferedPosition by PlayerState.playbackBufferedPosition.collectAsSecondsState()
+    val playerBufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val playerDuration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
@@ -420,7 +421,6 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     // Read the initial slider value without subscribing this row to position samples.
     val sampledProgress = if (playerDuration > 0L) PlayerState.playbackPosition.value.toFloat() / playerDuration else 0f
     val maxProgress = if (PlayerState.isCrossfading) 0.995f else 1f
-    val bufferedProgress = if (playerDuration > 0L) (playerBufferedPosition.toFloat() / playerDuration.toFloat()).coerceIn(0f, 1f) else 0f
 
     var isDragging by remember { mutableStateOf(false) }
     var pendingSeekTargetMs by remember { mutableStateOf<Long?>(null) }
@@ -513,7 +513,13 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                 isPlaying = isPlaying,
                 color = colorScheme.primary,
                 modifier = Modifier.weight(1f).onSizeChanged { sliderWidthPx = it.width },
-                bufferedValue = bufferedProgress,
+                bufferedValueProvider = {
+                    if (playerDuration > 0L) {
+                        (playerBufferedPosition.value.toFloat() / playerDuration.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
+                },
                 enabled = canSeek,
             )
             Text(
