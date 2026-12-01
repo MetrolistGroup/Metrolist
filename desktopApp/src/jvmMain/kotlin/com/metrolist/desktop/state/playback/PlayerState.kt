@@ -1387,7 +1387,10 @@ object PlayerState {
         }
         scope.launch {
             SongMetadataState.revision.collectLatest {
-                currentTrack?.let { updateCurrentTrack(SongMetadataState.apply(it), startArtworkFetch = false) }
+                currentTrack?.let {
+                    updateCurrentTrack(SongMetadataState.apply(it), startArtworkFetch = false)
+                    DiscordRpcState.updateDiscordRpc()
+                }
             }
         }
         scope.launch {
