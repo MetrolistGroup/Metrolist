@@ -3788,14 +3788,10 @@ class MusicService :
                     playbackRestoreJob.join()
                     val state = player.queueState.value
                     val current = state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
-                    val generation = automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked)
-                    return@future automotivePlaybackRequestGate.resolve(
-                        generation,
-                        listOf(automotiveQueueItem(current)),
-                        0,
+                    return@future MediaSession.MediaItemsWithStartPosition(
+                        state.entries.map(::automotiveQueueItem),
+                        state.currentIndex,
                         player.currentPosition.value,
-                        replacesQueue = false,
-                        canApply = !AndroidListenTogetherManager.isGuestPlaybackLocked,
                     )
                 }
                 val generation = automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked)
