@@ -98,6 +98,8 @@ On Windows, native WebView creation failures disable embedded browsers until res
 
 Hiding the window to the tray keeps Discord presence, because playback continues. Quit, SIGTERM and the JVM shutdown hook clear presence before closing the connection. A fresh connection sends an empty presence before publishing the current track. A forced process kill cannot run cleanup; Discord controls how long the disconnected Gateway session remains visible. Track-end timestamps describe playback progress and do not guarantee presence expiry.
 
+Presence updates follow track, play/pause, seek, speed, duration, artwork and integration-setting changes. Discord renders elapsed time from playback timestamps, so ordinary progress does not rebuild presence. Disabled integration skips playback updates. Gateway heartbeats keep their protocol schedule.
+
 Desktop Discord login opens the default browser with a PKCE authorization URL and the `metrolist-auth://discord/callback` redirect. The waiting dialog offers Cancel and Open again. Callbacks use the saved two-minute session, require the exact redirect and state, and consume the verifier before token exchange. macOS open-URI events and second-launch arguments on Windows and Linux enter the desktop URL handler. A callback can restore a pending session after an app restart.
 
 Windows registers `metrolist-auth` under `HKCU\Software\Classes` for the running packaged executable, including portable ZIPs. The macOS bundle declares the scheme beside `metrolist`. AppImage, Arch, Nix and Flatpak desktop entries advertise `x-scheme-handler/metrolist-auth`. Linux login refreshes a hidden per-user callback entry for the running install and verifies its `xdg-mime` association. It replaces the entry atomically so failed writes preserve the previous handler. An existing package association may point to a moved or deleted AppImage, so its desktop-entry name alone does not establish that callbacks work. AppImage registration uses the persistent AppImage path; native Linux packages use the launcher wrapper. Nix sets `METROLIST_LAUNCHER` to its outer package wrapper so callbacks retain the FHS environment and libraries. Installed Flatpak uses its exported desktop entry.
@@ -270,6 +272,8 @@ Linux reads and writes Secret Service through libsecret. Missing tools, locked c
 
 Linux records pending mutations in owner-only `secrets.properties` before acknowledging them. The journal keeps values and deletion markers through restart. Keyring I/O stays outside the settings lock. Remove the journal only after writing and reading back matching values. Truncated writes and unreadable duplicates must leave it intact. Store the keyring payload as one prefixed Base64 line, because some Secret Service providers keep only the first line of a secret. Unprefixed multi-line items from older builds are still read.
 
+When Linux recovery and synchronization finish, the recovery worker waits for the next journaled credential change. Failed attempts retain exponential retry delays up to 30 seconds. macOS stops its recovery worker after Keychain recovery succeeds.
+
 Select the newest readable matching keyring item. Unlock a locked match if it could outrank that item. A clear marker prevents an old duplicate from restoring cleared data. Do not overwrite unread entries or log credential values.
 
 ### Isolated Linux credential verification
@@ -315,7 +319,7 @@ Sanitized warnings and errors go to `$XDG_STATE_HOME/metrolist/logs/app.log`, de
 
 With detailed logging enabled before launch, Skiko logs its selected renderer and GPU when it initializes a rendering context. An explicit `skiko.hardwareInfo.enabled` property overrides this behavior. After the first visible frame, `Runtime` records the JVM vendor, build, architecture, VM mode, selected JIT/CDS arguments and requested Skiko backend. HotSpot's `emulated-client` mode describes its C1 configuration, not CPU emulation. Requested options do not prove which backend or CDS archives are active. Use Skiko's `Renderer info` for the active backend and `-Xlog:cds=info` for archive mapping. These diagnostics leave rendering and JVM defaults unchanged.
 
-The logger buffers writes. Export or normal shutdown flushes them; native termination can lose pending records. Playback exports use a separate in-memory buffer. Capture browse failures from `app.log` and its archives after retrying the page.
+The logger flushes buffered writes about 250 ms after an entry arrives and waits without a timer when the buffer is empty. Failed writes retain their buffered entries for retry. Export or normal shutdown also flushes them; native termination can lose pending records. Playback exports use a separate in-memory buffer. Capture browse failures from `app.log` and its archives after retrying the page.
 
 Packaged JVMs write fatal HotSpot reports as `hs_err_pid<PID>.log` in the log directory. A termination outside HotSpot's fatal handler may produce no file.
 

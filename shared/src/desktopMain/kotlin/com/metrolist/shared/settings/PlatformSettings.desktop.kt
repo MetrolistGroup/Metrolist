@@ -17,6 +17,8 @@ import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.sun.jna.platform.win32.Crypt32Util
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -163,6 +165,9 @@ internal actual fun defaultKmpSettings(): KmpSettings {
 
 fun recoverDesktopCredentials(): Boolean? =
     desktopSettings?.recoverSecrets { Settings.shared.finishPendingSecretMigrations() }.also { flushDesktopCredentialWarnings() }
+
+/** Returns false when no Linux keyring journal exists, so no later change can need recovery. */
+suspend fun awaitDesktopCredentialChanges(): Boolean = desktopSettings?.awaitPendingSecrets() ?: false
 
 private val pendingCredentialWarnings = ConcurrentLinkedQueue<String>()
 
@@ -379,6 +384,12 @@ internal class DesktopFileSettings(
                 secretValues.putAll(target)
             }
         }
+    }
+
+    internal suspend fun awaitPendingSecrets(): Boolean {
+        val linux = secretStore as? LinuxSecretServiceStore ?: return false
+        linux.awaitPendingChanges()
+        return true
     }
 
     internal fun recoverSecrets(afterRecovery: () -> Unit = {}): Boolean? {
@@ -726,6 +737,7 @@ internal class LinuxSecretServiceStore(
 
     private var pending = loadProperties(legacyFile)
     private var revision = 0L
+    private val pendingChanges = MutableStateFlow(true)
 
     @Volatile
     internal var isPending = true
@@ -741,6 +753,10 @@ internal class LinuxSecretServiceStore(
     }
 
     internal fun snapshot(): Map<String, String> = synchronized(lock) { properties.toMap() }
+
+    internal suspend fun awaitPendingChanges() {
+        pendingChanges.first { it }
+    }
 
     internal fun update(change: MutableMap<String, String>.() -> Unit) {
         synchronized(lock) {
@@ -784,6 +800,7 @@ internal class LinuxSecretServiceStore(
             properties.putAll(values)
             revision++
             needsSync = true
+            pendingChanges.value = true
         }
     }
 
@@ -849,6 +866,7 @@ internal class LinuxSecretServiceStore(
                             properties.putAll(recovered)
                             isPending = false
                             needsSync = false
+                            pendingChanges.value = false
                             committed = true
                         }
                     }
@@ -856,6 +874,8 @@ internal class LinuxSecretServiceStore(
                 true
             } catch (error: Exception) {
                 credentialWarning("Credential $operation failed type=${error.javaClass.simpleName}; retaining pending changes for retry")
+                // Keeps a failed cleanup on the retry backoff instead of an immediately satisfied change wait.
+                synchronized(lock) { needsSync = true }
                 false
             }
         }
