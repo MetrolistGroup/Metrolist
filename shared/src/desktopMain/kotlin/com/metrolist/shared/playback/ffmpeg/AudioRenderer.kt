@@ -441,6 +441,10 @@ class AudioRenderer internal constructor(
         outputBoostDb: Double,
     ): ByteArray {
         val count = data.size / 2
+        if (equalizer.canBypassPcm16(outputBoostDb)) {
+            AudioSpectrumMeter.accept(data, count, channelCount, sampleRate)
+            return data
+        }
         if (equalizerSamples.size < count) equalizerSamples = ShortArray(count)
         if (equalizerOutput.size != data.size) equalizerOutput = ByteArray(data.size)
         for (i in 0 until count) {
