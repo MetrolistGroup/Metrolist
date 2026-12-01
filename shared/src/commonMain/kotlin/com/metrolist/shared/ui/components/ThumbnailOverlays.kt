@@ -48,6 +48,9 @@ import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.rectangle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.queue_current_paused
@@ -124,7 +127,13 @@ internal fun rememberArtworkShapeRotation(
     val motionScheme = MaterialTheme.motionScheme
     val visualWork = LocalVisualWorkActive.current
     val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
-    LaunchedEffect(spinning, motionEnabled, motionScheme, visualWork, frameInterval) {
+    // Steps no longer wait on the frame clock, which was what paused them on Android once stopped.
+    val started =
+        LocalLifecycleOwner.current.lifecycle
+            .currentStateAsState()
+            .value
+            .isAtLeast(Lifecycle.State.STARTED)
+    LaunchedEffect(spinning, motionEnabled, motionScheme, visualWork, frameInterval, started) {
         if (!motionEnabled) {
             angle.snapTo(0f)
             return@LaunchedEffect
@@ -140,7 +149,7 @@ internal fun rememberArtworkShapeRotation(
             return@LaunchedEffect
         }
         visualWork.collectLatest { visible ->
-            if (!visible) return@collectLatest
+            if (!visible || !started) return@collectLatest
             // Stepped on the shared playback clock: a display-rate spin repaints the whole queue
             // list, including its shader blur, on every frame.
             val origin =
