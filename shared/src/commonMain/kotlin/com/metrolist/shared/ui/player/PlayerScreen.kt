@@ -40,8 +40,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -130,7 +130,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -138,8 +137,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.ContentScale
@@ -165,6 +164,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.cast.CastState
@@ -240,8 +240,8 @@ import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.nextArtworkUrl
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.playerBottomButtonOrder
-import com.metrolist.shared.ui.components.previousArtworkUrl
 import com.metrolist.shared.ui.components.playerControlBlend
+import com.metrolist.shared.ui.components.previousArtworkUrl
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.sheetBackContent
@@ -258,13 +258,12 @@ import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
@@ -324,8 +323,6 @@ internal fun ArtworkSwipeBox(
     val scope = rememberCoroutineScope()
     val settleSpec =
         remember { spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium) }
-    val returnSpec =
-        remember { spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium) }
 
     // Freeze neighboring artwork URLs until the track-change animation completes.
     var frozenLeftUrl by remember { mutableStateOf<String?>(null) }
@@ -350,6 +347,7 @@ internal fun ArtworkSwipeBox(
                 .pointerInput(enabled, sensitivity, swipeEdgePadding, isRtl) {
                     if (!enabled) return@pointerInput
                     val velocityTracker = VelocityTracker()
+
                     fun clampDragOffset(value: Float): Float {
                         val travel = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f) + paneSpacingPx
                         val minOffset = if (currentCanSettleFromRight) -travel else 0f
@@ -378,9 +376,8 @@ internal fun ArtworkSwipeBox(
                                         settleFromLeft -> {
                                             if (leftAtRelease == null) {
                                                 // No neighbor preview (for example restarting the first track): act, then bounce back.
-                                                navigationRequested.value = true
                                                 onSettleFromLeft()
-                                                offset.animateTo(0f, returnSpec)
+                                                offset.animateTo(0f, settleSpec)
                                                 return@launch
                                             }
                                             frozenLeftUrl = leftAtRelease
@@ -392,7 +389,6 @@ internal fun ArtworkSwipeBox(
                                                 initialVelocity = velocityX.coerceIn(0f, paneWidth * 1.5f),
                                             )
                                             if (currentTrackKey == keyAtRelease) {
-                                                navigationRequested.value = true
                                                 onSettleFromLeft()
                                                 // Park the settled neighbor artwork at center while the player switches tracks.
                                                 holdSide = -1
@@ -409,12 +405,12 @@ internal fun ArtworkSwipeBox(
                                                 offset.snapTo(0f)
                                             }
                                         }
+
                                         settleFromRight -> {
                                             if (rightAtRelease == null) {
                                                 // No neighbor preview (for example restarting the first track): act, then bounce back.
-                                                navigationRequested.value = true
                                                 onSettleFromRight()
-                                                offset.animateTo(0f, returnSpec)
+                                                offset.animateTo(0f, settleSpec)
                                                 return@launch
                                             }
                                             frozenLeftUrl = leftAtRelease
@@ -426,7 +422,6 @@ internal fun ArtworkSwipeBox(
                                                 initialVelocity = velocityX.coerceIn(-paneWidth * 1.5f, 0f),
                                             )
                                             if (currentTrackKey == keyAtRelease) {
-                                                navigationRequested.value = true
                                                 onSettleFromRight()
                                                 // Park the settled neighbor artwork at center while the player switches tracks.
                                                 holdSide = 1
@@ -443,7 +438,10 @@ internal fun ArtworkSwipeBox(
                                                 offset.snapTo(0f)
                                             }
                                         }
-                                        else -> offset.animateTo(0f, returnSpec)
+
+                                        else -> {
+                                            offset.animateTo(0f, settleSpec)
+                                        }
                                     }
                                 } finally {
                                     // Only the active settle may clear held artwork state.
@@ -505,7 +503,7 @@ internal fun ArtworkSwipeBox(
                                     try {
                                         offset.snapTo(offsetAtCancel)
                                         if (settleGeneration == generation) isDragging = false
-                                        offset.animateTo(0f, returnSpec)
+                                        offset.animateTo(0f, settleSpec)
                                     } finally {
                                         if (settleGeneration == generation) {
                                             isDragging = false

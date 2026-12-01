@@ -16,8 +16,7 @@ import kotlinx.coroutines.launch
 
 internal val LocalPlayerArtworkPrefetchUrls = compositionLocalOf { emptyList<String>() }
 
-internal fun PlayerUiState.adjacentArtworkUrls(): List<String> =
-    listOfNotNull(nextArtworkUrl(), previousArtworkUrl()).distinct()
+internal fun PlayerUiState.adjacentArtworkUrls(): List<String> = listOfNotNull(nextArtworkUrl(), previousArtworkUrl()).distinct()
 
 private fun PlayerUiState.nextQueueIndex(): Int? {
     if (currentQueueIndex !in queueItems.indices) return null
@@ -38,8 +37,7 @@ internal fun PlayerUiState.hasNextTrack(): Boolean = nextQueueIndex() != null
 internal fun PlayerUiState.hasPreviousTrack(): Boolean = currentQueueIndex in queueItems.indices
 
 // Preview URLs are best-effort; URL deduplication for prefetching lives in artworkPrefetchRequests.
-internal fun PlayerUiState.nextArtworkUrl(): String? =
-    nextQueueIndex()?.let { queueItems[it].thumbnail?.takeIf(String::isNotBlank) }
+internal fun PlayerUiState.nextArtworkUrl(): String? = nextQueueIndex()?.let { queueItems[it].thumbnail?.takeIf(String::isNotBlank) }
 
 internal fun PlayerUiState.previousArtworkUrl(): String? =
     previousQueueIndex()?.let { queueItems[it].thumbnail?.takeIf(String::isNotBlank) }
