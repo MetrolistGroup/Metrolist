@@ -78,6 +78,7 @@ internal class DlnaSession(
     private lateinit var descriptor: DlnaDescriptor
     private var pollingJob: Job? = null
     private var lastPoll: TimeMark? = null
+    private var lastVolumePoll: TimeMark? = null
 
     @Volatile private var lastPlayingPositionMs: Long? = null
 
@@ -117,6 +118,7 @@ internal class DlnaSession(
             descriptor = fetchDlnaDescriptor(descriptorLocation)
         }
         lastPoll = null
+        lastVolumePoll = null
         lastPlayingPositionMs = null
         lastPlayingTrackUri = null
         stopRequested = false
@@ -167,12 +169,13 @@ internal class DlnaSession(
                 volume = readVolume(logFailure = false) ?: _state.value.volume,
                 mediaGeneration = mediaGeneration,
             )
+        lastVolumePoll = TimeSource.Monotonic.markNow()
         if (pollingJob == null) {
             pollingJob =
                 scope.launch(Dispatchers.IO) {
                     var consecutiveErrors = 0
                     while (isActive && !closed) {
-                        delay(POLL_INTERVAL_MS.milliseconds)
+                        delay((if (_state.value.isPlaying) POLL_INTERVAL_MS else IDLE_POLL_INTERVAL_MS).milliseconds)
                         val ok = runCatching { pollState() }.isSuccess
                         if (ok) {
                             consecutiveErrors = 0
@@ -237,7 +240,11 @@ internal class DlnaSession(
                     "<InstanceID>0</InstanceID><Channel>Master</Channel><DesiredVolume>$requestedVolume</DesiredVolume>",
                 )
             }.onSuccess {
-                _state.value = _state.value.copy(volume = requestedVolume / 100f)
+                synchronized(seekLock) {
+                    val actualVolume = readVolume(logFailure = false) ?: requestedVolume / 100f
+                    _state.value = _state.value.copy(volume = actualVolume)
+                    lastVolumePoll = TimeSource.Monotonic.markNow()
+                }
             }.onFailure {
                 Logger.w("DlnaSession", "Volume control failed: ${it::class.simpleName}")
             }
@@ -279,7 +286,13 @@ internal class DlnaSession(
             val transportState = transport.text("CurrentTransportState")
             val transportStatus = transport.text("CurrentTransportStatus")
             val transportOk = transportStatus.equals("OK", ignoreCase = true)
-            val volume = readVolume(logFailure = false) ?: current.volume
+            val volume =
+                if (lastVolumePoll?.elapsedNow()?.inWholeMilliseconds?.let { it >= VOLUME_POLL_INTERVAL_MS } != false) {
+                    lastVolumePoll = TimeSource.Monotonic.markNow()
+                    readVolume(logFailure = false) ?: current.volume
+                } else {
+                    current.volume
+                }
             val isPlaying = transportState == "PLAYING" || transportState == "TRANSITIONING"
             val isBuffering = transportState == "TRANSITIONING"
             normalizeSonosPlayMode()
@@ -662,6 +675,8 @@ private const val MAX_HTTP_HEADER_BYTES = 32_768
 private const val MAX_HTTP_LINE_BYTES = 8_192
 private const val HTTP_TIMEOUT_MS = 8_000
 private const val POLL_INTERVAL_MS = 1_000L
+private const val IDLE_POLL_INTERVAL_MS = 5_000L
+private const val VOLUME_POLL_INTERVAL_MS = 15_000L
 private const val MAX_CONSECUTIVE_POLL_ERRORS = 5
 
 internal data class SonosZone(
