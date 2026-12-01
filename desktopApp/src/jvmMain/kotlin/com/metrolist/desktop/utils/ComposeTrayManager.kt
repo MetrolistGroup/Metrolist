@@ -169,7 +169,6 @@ object ComposeTrayManager {
                 return@runOnDesktopUiThread
             }
             val window = mainWindow?.takeIf { it.isDisplayable } ?: return@runOnDesktopUiThread
-            PlayerState.showMiniplayer = miniplayer
             isWindowVisible.value = false
             window.isVisible = false
         }
