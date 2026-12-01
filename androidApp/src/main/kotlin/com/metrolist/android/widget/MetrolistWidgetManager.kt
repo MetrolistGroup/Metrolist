@@ -81,7 +81,7 @@ class MetrolistWidgetManager(
         )
 
     internal fun refreshProgressDemand() {
-        val manager = AppWidgetManager.getInstance(context)
+        val manager = getAppWidgetManager() ?: return
         val music = manager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
         val playlists = manager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
         progressDemand.value = music.any { id ->
@@ -102,7 +102,7 @@ class MetrolistWidgetManager(
         position: Long,
     ) = updateMutex.withLock {
         if (publishedPlayback != (songId to playbackInstanceId)) return@withLock
-        val manager = AppWidgetManager.getInstance(context)
+        val manager = getAppWidgetManager() ?: return@withLock
         val ids = manager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
         progressBuckets.keys.retainAll(ids.toSet())
         musicWidgetViews.keys.retainAll(ids.toSet())
@@ -153,7 +153,7 @@ class MetrolistWidgetManager(
         withContext(Dispatchers.IO) {
             val (title, artist, artworkUri, _, isLiked, duration, currentPosition) = lastWidgetState
             val controls = lastControls
-            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val appWidgetManager = getAppWidgetManager() ?: return@withContext
             val musicWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
             val expressiveWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, ExpressiveWidgetReceiver::class.java))
             val turntableWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, TurntableWidgetReceiver::class.java))
@@ -253,7 +253,7 @@ class MetrolistWidgetManager(
         updateMutex.withLock {
             if (appWidgetIds.isEmpty() || MusicService.isRunning) return@withLock
             withContext(Dispatchers.IO) {
-                val appWidgetManager = AppWidgetManager.getInstance(context)
+                val appWidgetManager = getAppWidgetManager() ?: return@withContext
                 val state = idleWidgetState()
                 val albumArt = getCachedAlbumArt(state.artworkUri)
                 val schemes = resolveSchemesForArtwork(albumArt)
@@ -277,7 +277,7 @@ class MetrolistWidgetManager(
         appWidgetIds: IntArray,
         state: WidgetState,
     ) {
-        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val appWidgetManager = getAppWidgetManager() ?: return
         val albumArt = getCachedAlbumArt(state.artworkUri)
         val schemes = resolveSchemesForArtwork(albumArt)
         appWidgetIds.forEach { widgetId ->
@@ -311,7 +311,7 @@ class MetrolistWidgetManager(
         appWidgetIds: IntArray,
         state: WidgetState,
     ) {
-        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val appWidgetManager = getAppWidgetManager() ?: return
         val albumArt = getCachedAlbumArt(state.artworkUri)
         val schemes = resolveSchemesForArtwork(albumArt)
         val artwork = getCachedCookie12Art(albumArt)
@@ -328,6 +328,15 @@ class MetrolistWidgetManager(
                 ),
             )
         }
+    }
+
+    private fun getAppWidgetManager(): AppWidgetManager? {
+        val manager = AppWidgetManager.getInstance(context)
+        if (manager == null) {
+            progressDemand.value = false
+            playlistWidgetManager.stopObservation()
+        }
+        return manager
     }
 
     private fun safeUpdateAppWidget(

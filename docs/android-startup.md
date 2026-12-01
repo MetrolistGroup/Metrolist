@@ -8,7 +8,7 @@ Backup restore finishes before infrastructure and database readers initialize. K
 
 `App.infrastructureReady` permits platform/session objects after DI, locale, migration checks and notification channels. `App.startup.await()` also waits for liked songs, saved accounts and database-dependent setup. Controllers, browsing, downloads, widgets and activity content must wait for completion.
 
-The recognition status collector skips widget updates when Android provides no app-widget service. Playlist widgets wait for onboarding completion before observing the library. Widget broadcasts share one async completion handler. It finishes once after success, failure or cancellation, cancels unfinished work after eight seconds and tolerates a result Android has already finished.
+Widget updates and post-restore refreshes stop when Android provides no app-widget service. Progress demand clears and playlist observation stops too. Playlist widgets wait for onboarding completion before observing the library. Widget broadcasts share one async completion handler. It finishes once after success, failure or cancellation, cancels unfinished work after eight seconds and tolerates a result Android has already finished.
 
 Quick Settings recognition tile refreshes are optional. Android can reject a request when its context belongs to a different current user or its caller fails the package/profile ownership check. Handle those denials at `TileService.requestListeningState` so the status collector keeps running; log ownership denials without requesting cross-user access. See the [Android API contract](https://developer.android.com/reference/android/service/quicksettings/TileService#requestListeningState(android.content.Context,%20android.content.ComponentName)).
 
