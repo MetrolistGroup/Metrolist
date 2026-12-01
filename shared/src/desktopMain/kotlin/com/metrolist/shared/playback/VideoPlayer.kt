@@ -1188,7 +1188,8 @@ actual class VideoPlayer actual constructor(
         }
     }
 
-    private val frameHolders = Array(8) { FrameBitmapHolder() }
+    // Keep room for a draw, the published frame and the decoder's next write.
+    private val frameHolders = Array(3) { FrameBitmapHolder() }
     private var nextFrameHolderIndex = 0
     private var cachedW = 0
     private var cachedH = 0
