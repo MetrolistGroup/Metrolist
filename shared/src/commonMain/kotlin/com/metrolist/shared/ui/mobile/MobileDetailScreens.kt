@@ -623,10 +623,7 @@ internal fun MobilePlaylistScreen(
                                 author = null,
                                 songCount = "${songs.size}",
                             )
-                    header.copy(
-                        thumbnail = customThumbnail ?: header.thumbnail,
-                        customThumbnail = customThumbnail,
-                    )
+                    header.copy(customThumbnail = customThumbnail)
                 }
 
             val bookmark = rememberPlaylistBookmark(playlist, database, scope) { onSwipeFeedback(errorText) }

@@ -53,7 +53,7 @@ suspend fun setStoredPlaylistBookmarked(
                     dao.upsert(
                         (current ?: PlaylistEntity(name = playlist.title, browseId = remoteId, isLocal = remoteId == null)).copy(
                             name = playlist.title,
-                            thumbnailUrl = playlist.thumbnail ?: current?.thumbnailUrl,
+                            thumbnailUrl = playlist.thumbnail.takeUnless { it == playlist.customThumbnail } ?: current?.thumbnailUrl,
                             remoteSongCount = songCount ?: current?.remoteSongCount,
                             isAutoSync = current?.isAutoSync ?: (remoteId != null),
                             playEndpointParams = playlist.playEndpointParams ?: current?.playEndpointParams,
