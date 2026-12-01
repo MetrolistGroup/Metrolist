@@ -62,6 +62,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                     } else {
                         val widgets = AppWidgetManager.getInstance(context)
                         if (widgets == null) {
+                            GlobalContext.get().get<MetrolistWidgetManager>().refreshProgressDemand()
                             GlobalContext.get().get<PlaylistWidgetManager>().stopObservation()
                             return@launchAsync
                         }
