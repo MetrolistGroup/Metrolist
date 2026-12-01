@@ -963,6 +963,8 @@ object DownloadManager {
                                         }
                                     }
                                     if (enrichmentJobs[targetSongId] !== coroutineContext[Job]) return@launch
+                                } catch (e: IOException) {
+                                    AppLogger.warning("DownloadManager", "Could not save optional download artwork metadata", e)
                                 } finally {
                                     downloadedThumbPath?.let { safePersistedFile(it)?.delete() }
                                     enrichmentJobs.remove(targetSongId, coroutineContext[Job])

@@ -18,6 +18,8 @@ Android's **Cache whole song while playing** setting fetches the missing ranges 
 
 Restore download queues before accepting mutations or draining work. Retain completed files when a later transfer or metadata write fails. Preserve existing destinations during replacement and migration. Reconcile missing files without replacing complete remote playlist membership with an offline snapshot.
 
+Desktop saves audio before fetching optional artwork. If saving the artwork path fails with an I/O error, it logs a warning, retains the completed audio and its previous catalog entry, and attempts to delete the unreferenced thumbnail. Cancellation still stops enrichment and runs its cleanup.
+
 Download queues stay on the device and are excluded from portable settings backups. Android stores the queue separately from the main settings file and migrates an existing queue on first use.
 
 Android song-mode playback, preloading and returning from video mode keep the selected recording when its downloaded audio is available. Streamed video audio in the playback cache can still resolve a studio counterpart online, with the cache retained as a fallback.
