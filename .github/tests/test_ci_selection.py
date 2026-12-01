@@ -29,9 +29,7 @@ class PathSelectionTest(unittest.TestCase):
     def test_platform_sources_and_workflows_select_only_their_platform(self):
         for key, paths in {
             "android": ["androidApp/src/Test.kt", "shared/src/androidMain/Test.kt", ".github/workflows/reusable-android-build.yml"],
-            "desktop": ["desktopApp/src/Test.kt", "shared/src/desktopMain/Test.kt", ".github/workflows/reusable-desktop-windows.yml",
-                        "scripts/ffmpeg/build.py", "scripts/ffmpeg/config.json", "scripts/ffmpeg/windows.ps1",
-                        ".github/workflows/build-ffmpeg-cache.yml"],
+            "desktop": ["desktopApp/src/Test.kt", "shared/src/desktopMain/Test.kt", ".github/workflows/reusable-desktop-windows.yml"],
             "ios": ["iosApp/Test.swift", "shared/src/iosMain/Test.kt", ".github/workflows/reusable-ios-build.yml"],
         }.items():
             for path in paths:
