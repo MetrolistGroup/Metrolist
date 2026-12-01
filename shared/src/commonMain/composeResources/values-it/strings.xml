@@ -2490,7 +2490,7 @@
     <string name="settings_system_font_summary">Utilizza il carattere predefinito del tuo sistema operativo</string>
     <string name="settings_thumbnail_shape_summary">Scegli la forma delle copertine nel lettore espanso</string>
     <string name="settings_audio_quality_summary">Una qualità superiore richiede più dati e spazio di archiviazione</string>
-    <string name="settings_resume_prompt_summary">Chiedi prima di riprendere la coda salvata all'avvio dell'app</string>
+    <string name="settings_resume_prompt_summary">Si applica solo se la riproduzione era attiva alla chiusura dell'app</string>
     <string name="settings_player_layout_summary">Cambia la disposizione delle copertine e dei controlli di riproduzione</string>
     <string name="settings_filter_q_summary">Q controlla l'ampiezza o la risonanza del filtro selezionato</string>
     <string name="lyrics_active_by_real_timing">Evidenzia i testi in base agli indicatori temporali</string>
@@ -2815,4 +2815,12 @@
     <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <string name="app_icon_zenith_light">Zenith Light</string>
+    <string name="player_actions_at_bottom">Azioni del lettore in basso</string>
+    <string name="player_actions_at_bottom_description">Sposta i pulsanti di riduci, trasmetti e video nei controlli in basso, a portata di pollice</string>
+    <string name="library_albums_liked_empty">Nessun album piaciuto. Seleziona Libreria per vedere gli album dei brani nella tua libreria.</string>
+    <string name="discord_logout_message">Verrai disconnesso da Discord e la Rich Precense non sarà più aggiornata.</string>
+    <string name="account_logout_message">Verrai disconnesso dal tuo account YouTube Music su questo dispositivo. I contenuti locali e scaricati rimarranno disponibili.</string>
+    <string name="linux_audio_legacy_fallback">Metrolist usa PipeWire per l'audio su Linux. PipeWire non è disponibile, quindi la riproduzione sta usando l'uscita audio legacy. Gli utenti di PulseAudio possono continuare ad ascoltare o passare a PipeWire.</string>
+    <string name="resume_on_open_title">Se la musica era in riproduzione alla chiusura</string>
+    <string name="resume_on_open_nothing">Non fare nulla</string>
 </resources>
