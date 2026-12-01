@@ -579,7 +579,7 @@ private fun WrappedReport(
     LaunchedEffect(pager.settledPage) {
         // Reaching the last chapter finishes Wrapped, so its December Home card has done its job.
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-        if (pager.settledPage == chapters.lastIndex && wrappedHomeCardDue(today)) {
+        if (pager.settledPage == chapters.lastIndex && wrappedHomeCardPending(today)) {
             Settings.shared.wrappedCardDismissedYear = today.year
             onHomeCardRetired(retiredMessage)
         }

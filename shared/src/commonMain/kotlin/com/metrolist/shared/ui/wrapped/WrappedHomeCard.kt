@@ -51,9 +51,11 @@ import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
-/** The Home card runs through December until it is swiped away or the recap is watched to its last chapter. */
-internal fun wrappedHomeCardDue(today: LocalDate): Boolean =
+internal fun wrappedHomeCardPending(today: LocalDate): Boolean =
     today.month == Month.DECEMBER && Settings.shared.wrappedCardDismissedYear != today.year
+
+/** The Home card runs from December 3 until it is swiped away or the recap is watched to its last chapter. */
+internal fun wrappedHomeCardDue(today: LocalDate): Boolean = wrappedHomeCardPending(today) && today.day >= 3
 
 /**
  * A December Home card announcing this year's Metrolist Wrapped. Tapping opens the recap; swiping it away
