@@ -12,7 +12,7 @@ actual suspend fun clearWebCookies() {
     val userHome = File(System.getProperty("user.home"))
     val (profileDirectories, allowedRoot) =
         when {
-            PortableMode.directory == null && osName.contains("win", ignoreCase = true) -> {
+            osName.contains("win", ignoreCase = true) -> {
                 val localAppData = System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)
                 val baseDirectory = localAppData?.let(::File) ?: File(userHome, "AppData/Local")
                 val appDirectory = File(baseDirectory, "Metrolist")
@@ -23,13 +23,20 @@ actual suspend fun clearWebCookies() {
                 ) to appDirectory
             }
 
-            PortableMode.directory == null && osName.contains("mac", ignoreCase = true) -> {
+            osName.contains("mac", ignoreCase = true) -> {
                 val appDirectory = File(userHome, "Library/Application Support/Metrolist")
                 listOf(File(appDirectory, "WebView")) to appDirectory
             }
 
             else -> {
-                val appDirectory = File(XdgUtils.getXdgDataHome(), "Metrolist")
+                val xdgDataHome =
+                    System
+                        .getenv("XDG_DATA_HOME")
+                        ?.takeIf(String::isNotBlank)
+                        ?.let(::File)
+                        ?.takeIf(File::isAbsolute)
+                val baseDirectory = xdgDataHome ?: File(userHome, ".local/share")
+                val appDirectory = File(baseDirectory, "Metrolist")
                 listOf(File(appDirectory, "WebView")) to appDirectory
             }
         }

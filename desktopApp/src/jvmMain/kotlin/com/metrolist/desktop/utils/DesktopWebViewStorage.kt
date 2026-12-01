@@ -1,7 +1,5 @@
 package com.metrolist.desktop.utils
 
-import com.metrolist.shared.utils.PortableMode
-import com.metrolist.shared.utils.XdgUtils
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -90,20 +88,30 @@ internal fun prepareAppOwnedDirectory(
     }
 }
 
-internal fun prepareDesktopWebViewDataDirectory(): File = prepareWebViewDataDirectory { it }
-
-internal fun prepareSpotifyWebViewDataDirectory(): File = prepareWebViewDataDirectory(::spotifyWebViewDataDirectory)
-
-private fun prepareWebViewDataDirectory(profile: (sharedDirectory: File) -> File): File {
+internal fun prepareDesktopWebViewDataDirectory(): File {
     val osName = System.getProperty("os.name")
     val localAppData = System.getenv("LOCALAPPDATA")
     val userHome = System.getProperty("user.home")
     val xdgDataHome = System.getenv("XDG_DATA_HOME")
-    val portableRoot = PortableMode.directory?.let { XdgUtils.getXdgDataHome() }
-    val sharedDirectory =
-        portableRoot?.let { File(it, "Metrolist/WebView") } ?: desktopWebViewDataDirectory(osName, localAppData, userHome, xdgDataHome)
-    val directory = profile(sharedDirectory)
-    prepareAppOwnedDirectory(directory, portableRoot ?: webViewDataRoot(osName, localAppData, userHome, xdgDataHome))
+    val directory =
+        desktopWebViewDataDirectory(
+            osName = osName,
+            localAppData = localAppData,
+            userHome = userHome,
+            xdgDataHome = xdgDataHome,
+        )
+    prepareAppOwnedDirectory(directory, webViewDataRoot(osName, localAppData, userHome, xdgDataHome))
+    return directory
+}
+
+internal fun prepareSpotifyWebViewDataDirectory(): File {
+    val osName = System.getProperty("os.name")
+    val localAppData = System.getenv("LOCALAPPDATA")
+    val userHome = System.getProperty("user.home")
+    val xdgDataHome = System.getenv("XDG_DATA_HOME")
+    val sharedDirectory = desktopWebViewDataDirectory(osName, localAppData, userHome, xdgDataHome)
+    val directory = spotifyWebViewDataDirectory(sharedDirectory)
+    prepareAppOwnedDirectory(directory, webViewDataRoot(osName, localAppData, userHome, xdgDataHome))
     return directory
 }
 
