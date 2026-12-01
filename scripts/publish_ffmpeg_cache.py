@@ -40,6 +40,11 @@ def publish(tag, directory, repository):
     assets = {asset['name']: asset for asset in release['assets']}
     if len(assets) != len(release['assets']):
         raise ValueError('Duplicate release asset names')
+    # GitHub can leave an empty starter asset after a failed upload.
+    incomplete = {name: asset for name, asset in assets.items() if asset.get('state') == 'starter'}
+    if any(asset.get('size') != 0 for asset in incomplete.values()):
+        raise ValueError('Refusing to replace a nonempty incomplete release asset')
+    assets = {name: asset for name, asset in assets.items() if name not in incomplete}
     expected = {}
     allowed = set()
     for platform in config['platforms']:
@@ -62,6 +67,8 @@ def publish(tag, directory, repository):
             return target
 
         def remote_digest(name):
+            if assets[name].get('size') == 0:
+                raise ValueError(f'Empty cached archive: {name}')
             value = assets[name].get('digest') or ''
             if re.fullmatch(r'sha256:[0-9a-f]{64}', value):
                 return value.removeprefix('sha256:')
@@ -113,13 +120,19 @@ def publish(tag, directory, repository):
             if orphan:
                 current = json.loads(gh('api', f'repos/{repository}/releases/tags/{tag}'))
                 current_assets = {asset['name']: asset for asset in current['assets']}
-                if name in current_assets:
+                if name in current_assets and current_assets[name].get('state') != 'starter':
                     raise ValueError(f'Cache changed during orphan recovery; retry publication: {name}')
                 if orphan in current_assets:
                     gh('api', '-X', 'DELETE', f'repos/{repository}/releases/assets/{int(current_assets[orphan]["id"])}')
             # A completed binary is immutable; its checksum can be completed on a later retry.
             for path in (binary, sums):
                 if path is not None:
+                    if path.name in incomplete:
+                        identifier = int(incomplete[path.name]['id'])
+                        current = json.loads(gh('api', f'repos/{repository}/releases/assets/{identifier}'))
+                        if current.get('state') != 'starter' or current.get('size') != 0:
+                            raise ValueError(f'Cache changed during incomplete upload recovery: {path.name}')
+                        gh('api', '-X', 'DELETE', f'repos/{repository}/releases/assets/{identifier}')
                     gh('release', 'upload', tag, path, '--repo', repository)
                     print(f'Published {path.name}', flush=True)
                     uploads += 1

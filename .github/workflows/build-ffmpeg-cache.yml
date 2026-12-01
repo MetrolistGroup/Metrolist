@@ -98,7 +98,7 @@ jobs:
           hash="${CACHE_TAG##*-}"
           name="ffmpeg-$preset-$FFMPEG_PLATFORM-$hash.jar"
           echo "name=$name" >> "$GITHUB_OUTPUT"
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$CACHE_TAG" --jq '.assets[].name' > cache-assets.txt
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$CACHE_TAG" --jq '.assets[] | select(.state == "uploaded") | .name' > cache-assets.txt
           if grep -Fxq "$name" cache-assets.txt; then
             echo 'hit=true' >> "$GITHUB_OUTPUT"
           fi

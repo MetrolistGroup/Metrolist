@@ -44,7 +44,7 @@ Native build jobs have read-only repository tokens and transfer outputs through 
 
 Windows uses the OS SChannel TLS backend; Linux and macOS use static OpenSSL. Windows builds use MSYS2 make and Bash with MSVC. Windows ARM64 builds dav1d with its supported clang-cl backend and keeps MSVC for FFmpeg and JNI. Linux x64 retains the upstream libva/libva-drm/libdrm bundle; ARM64 keeps those host dependencies. The removed audio-device and Broadcom/MMAL components bring no bundled libraries. The build also verifies that each classifier bundles exactly the remaining upstream support libraries.
 
-ZIP entries have fixed timestamps, permissions and ordering. The publisher uploads each archive before its checksum, completes missing checksum files on retry, and removes orphaned checksums only when their archive is absent. Completed archives remain immutable.
+ZIP entries have fixed timestamps, permissions and ordering. The publisher uploads each archive before its checksum, completes missing checksum files on retry, and removes orphaned checksums only when their archive is absent. Empty GitHub `starter` uploads can be replaced; completed archives remain immutable.
 
 The retained components follow `FFmpegFrameGrabber`, `VideoPlayer`, `AudioTempoProcessor` and `AudioDownloadTranscoder`:
 
