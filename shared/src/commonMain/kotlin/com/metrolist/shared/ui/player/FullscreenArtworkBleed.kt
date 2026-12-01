@@ -137,6 +137,7 @@ internal fun FullscreenArtworkBleed(
         LaunchedEffect(url) { onContrast(url, null) }
         return
     }
+    if (viewport.width <= 0 || viewport.height <= 0) return
     val coverHeight = viewport.width * artwork.height / artwork.width.toFloat()
     val zoom = (viewport.height * COVER_HEIGHT_FRACTION / coverHeight).coerceIn(1f, MAX_COVER_ZOOM)
     val container = IntSize((viewport.width * zoom).roundToInt(), viewport.height)
