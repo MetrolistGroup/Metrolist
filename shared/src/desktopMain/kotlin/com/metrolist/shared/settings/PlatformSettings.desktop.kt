@@ -551,6 +551,8 @@ private fun migrateLegacyPreferences(
     secretStore: SecretStore,
     settingsFile: File,
 ) {
+    // Global preferences belong to the installed copy; a portable copy must not import or clear its credentials.
+    if (PortableMode.directory != null) return
     val root = Preferences.userRoot()
     val legacyNodes =
         listOf(

@@ -37,12 +37,13 @@ object PortableMode {
         val file = File(path)
         if (!file.isAbsolute) return path
         val names = runCatching { file.toPath() }.getOrNull()?.map(Path::toString) ?: return path
-        val index = names.lastIndexOf(root.name)
-        if (index < 0) return path
-        val current = names.drop(index + 1).fold(root) { parent, name -> File(parent, name) }
-        // A copied folder must use its own files; an unrelated existing path that only shares the name stays untouched.
-        return if (current.exists() || !file.exists()) current.path else path
+        // Only paths laid out like a copy's own storage belong to this copy; other directories, even ones named .metrolist, stay as chosen.
+        val index = names.indices.lastOrNull { it + 1 < names.size && names[it] == root.name && names[it + 1] in homes } ?: return path
+        return names.drop(index + 1).fold(root) { parent, name -> File(parent, name) }.path
     }
+
+    // The XDG homes XdgUtils maps under the portable directory.
+    private val homes = setOf("data", "cache", "state", "config")
 }
 
 private fun portableDirectory(
