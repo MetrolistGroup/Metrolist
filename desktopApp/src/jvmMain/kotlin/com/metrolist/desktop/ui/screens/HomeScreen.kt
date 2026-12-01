@@ -42,6 +42,7 @@ import com.metrolist.desktop.ui.components.PodcastContextMenu
 import com.metrolist.desktop.ui.components.RetryableError
 import com.metrolist.desktop.ui.components.SongContextMenu
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.refetch_desc
@@ -62,6 +63,7 @@ import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.MediaContextMenu
 import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -90,7 +92,7 @@ fun HomeScreen() {
         return
     }
 
-    val homeError = uiState.error
+    val homeError = uiState.error?.localizedYouTubeRequestError(Res.string.home_load_failed)
     if (homeError != null && uiState.hasNoHomeContent()) {
         RetryableError(homeError, HomeState::refresh)
         return

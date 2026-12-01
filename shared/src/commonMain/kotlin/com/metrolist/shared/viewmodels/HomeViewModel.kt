@@ -11,8 +11,6 @@ import com.metrolist.shared.db.entities.withoutHistoryArtistPlaceholder
 import com.metrolist.shared.db.historyChanges
 import com.metrolist.shared.db.refreshSpeedDialArtwork
 import com.metrolist.shared.deviceconnect.DeviceCrypto
-import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -26,6 +24,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.UserPlaylist
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.YouTubeRequestError
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.filterPodcastChips
@@ -46,8 +45,8 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AUTO_PLAYLIST_ICON_LIKED
-import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.screens.HomeShelfCache
+import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.getCurrentTimeMillis
 import com.metrolist.shared.utils.withArtworkCacheRevision
@@ -1071,7 +1070,7 @@ class HomeViewModel(
                             )
                         }
                     } catch (e: Exception) {
-                        val errorMessage = e.localizedYouTubeRequestError(Res.string.home_load_failed)
+                        val errorMessage = e.toYouTubeRequestError()
                         quickPicksRebuildMutex.withLock {
                             if (generation != contentLoadGeneration ||
                                 sessionKey != GlobalYouTube.innerTube.sessionSnapshot().homeCacheSessionKey()
@@ -2057,7 +2056,7 @@ class HomeViewModel(
         val isAllContentPending: Boolean = false,
         val isLoadingMore: Boolean = false,
         val loadMoreError: Boolean = false,
-        val error: String? = null,
+        @Transient val error: YouTubeRequestError? = null,
         val selectedFilter: String? = null,
         val selectedChip: Chip? = null,
         val chips: List<Chip> = emptyList(),

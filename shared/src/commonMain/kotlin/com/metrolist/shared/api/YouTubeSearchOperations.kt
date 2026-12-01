@@ -12,7 +12,6 @@ import com.metrolist.shared.api.YouTubeSearchParser.parseSearchResponse
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.search_online_failed
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -31,7 +30,7 @@ import com.metrolist.shared.model.filterEpisodeSearchResults
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.SongBlockSnapshot
-import com.metrolist.shared.ui.localizedYouTubeRequestError
+import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
 import io.ktor.client.request.get
 import io.ktor.http.isSuccess
@@ -280,7 +279,7 @@ internal class YouTubeSearchOperations(
                 SearchSummaryPage(
                     emptyList(),
                     onlineSearchFailed = true,
-                    onlineSearchError = e.localizedYouTubeRequestError(Res.string.search_online_failed),
+                    onlineSearchError = e.toYouTubeRequestError(),
                 )
             }
         }
@@ -681,7 +680,7 @@ internal class YouTubeSearchOperations(
             SearchResultPage(
                 emptyList(),
                 onlineSearchFailed = true,
-                onlineSearchError = error.localizedYouTubeRequestError(Res.string.search_online_failed),
+                onlineSearchError = error.toYouTubeRequestError(),
             )
         }
 }
