@@ -48,6 +48,8 @@ Titles, ordered artists, albums and artwork URLs come from migrated Room songs. 
 
 Recovery never opens SimpleCache or removes legacy audio. Missing indexes, unreadable metadata and failed Room writes retain all spans and keep recovery pending. Other songs still import when one entry fails. Partial, gapped, unknown-length, unmapped and removing/restarting entries remain on disk without being published. Repeated runs preserve existing v14 audio and its dates. Normal removal, eviction or a successful folder export can later reclaim indexed spans. An empty manifest records a handled song so another audit cannot restore audio the user removed. Files already deleted by an earlier app version cannot be recovered here.
 
+If legacy audio is removed after lookup and before a new player opens its spans, source construction reports a preparation failure through the normal bounded recovery path. Recovery resolves remote audio instead of retrying the removed manifest. A player that already opened the spans can keep reading them after cache clear.
+
 Storage screens count indexed audio once. Clearing the song cache removes indexed cache entries, including their legacy spans, and preserves downloaded entries in either old directory. It leaves unclassified legacy files intact. Android system backups exclude legacy audio and recovery manifests, as they do current audio storage.
 
 ## Formats

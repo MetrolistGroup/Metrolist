@@ -2639,12 +2639,38 @@ class ExoPlaybackPlayer(
                     recoveryPlaybackInstanceId == null && currentResource?.hasSameSabrAudio(preparedResource) == true
                 }
             val mediaSource =
-                buildSource(
-                    resource = preparedResource,
-                    onAudioSourceOpened = { source -> nextAudioSource = source },
-                    onVideoSourceOpened = { source -> nextVideoSource = source },
-                    deferAudioStart = cachedAudioSource != null,
-                )
+                try {
+                    buildSource(
+                        resource = preparedResource,
+                        onAudioSourceOpened = { source -> nextAudioSource = source },
+                        onVideoSourceOpened = { source -> nextVideoSource = source },
+                        deferAudioStart = cachedAudioSource != null,
+                    )
+                } catch (error: Exception) {
+                    for (source in listOfNotNull(nextAudioSource, nextVideoSource)) {
+                        try {
+                            source.closePlaybackSource()
+                        } catch (closeError: Exception) {
+                            error.addSuppressed(closeError)
+                        }
+                    }
+                    if (error is CancellationException) throw error
+                    recordPlaybackFailure(
+                        message = "Android media source construction failed.",
+                        failure =
+                            createPlaybackFailure(
+                                stage = "prepare",
+                                error = error,
+                                resource = preparedResource,
+                                player = previousPlayer,
+                                playbackInstanceId = recoveryPlaybackInstanceId,
+                            ),
+                        resource = preparedResource,
+                        player = previousPlayer,
+                    )
+                    onPrepareFailure(error)
+                    return@withContext false
+                }
             nextAudioSource?.updatePlaybackPosition(initialTargetPosition)
             nextVideoSource?.updatePlaybackPosition(initialTargetPosition)
             try {
