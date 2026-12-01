@@ -2823,4 +2823,16 @@
     <string name="linux_audio_legacy_fallback">Metrolist usa PipeWire per l'audio su Linux. PipeWire non è disponibile, quindi la riproduzione sta usando l'uscita audio legacy. Gli utenti di PulseAudio possono continuare ad ascoltare o passare a PipeWire.</string>
     <string name="resume_on_open_title">Se la musica era in riproduzione alla chiusura</string>
     <string name="resume_on_open_nothing">Non fare nulla</string>
+    <string name="resume_on_open_continue">Riprendi all'apertura dell'app</string>
+    <string name="updates_installing_prompt_description">Conferma il messaggio di aggiornamento di sistema, se visualizzato. Metrolist si chiuderà brevemente mentre Android applica l'aggiornamento.</string>
+    <string name="updates_install_prompt_notification_title">Aggiornamento pronto da installare</string>
+    <string name="updates_install_prompt_notification_text">Tocca per confermare la richiesta di aggiornamento Android</string>
+    <string name="updates_install_failed_title">Impossibile installare l'aggiornamento</string>
+    <string name="updates_install_failed_notification_title">Aggiornamento di Metrolist non riuscito</string>
+    <string name="updates_install_failed_notification_text">Tocca per vedere i dettagli e riprovare</string>
+    <string name="updates_install_status_blocked">L'installazione è stata bloccata dal sistema o dalle impostazioni di sicurezza del dispositivo.</string>
+    <string name="updates_install_status_conflict">Il pacchetto scaricato è in conflitto con l'app attualmente installata.</string>
+    <string name="updates_install_status_incompatible">Questo APK non è compatibile con il tuo dispositivo.</string>
+    <string name="updates_install_status_invalid">Il file APK scaricato non è valido o è danneggiato.</string>
+    <string name="updates_install_status_storage">Spazio di archiviazione insufficiente per installare l'aggiornamento.</string>
 </resources>
