@@ -75,6 +75,23 @@ class GoogleOAuthTest {
         }
 
     @Test
+    fun `treats a throttled identity lookup as unavailable`() =
+        runBlocking {
+            val client =
+                oauthClient(
+                    """{"refresh_token":"long-lived","id_token":"identity","scope":"https://www.googleapis.com/auth/drive.file"}""",
+                    "{}",
+                    identityStatus = HttpStatusCode.TooManyRequests,
+                )
+
+            assertEquals(
+                GoogleExchangeResult.Unavailable,
+                GoogleOAuth(client, testConfiguration()).exchange(ClientPlatform.ANDROID, "one-time-code", null, null),
+            )
+            client.close()
+        }
+
+    @Test
     fun `requires loopback redirect and PKCE verifier for desktop exchange`() =
         runBlocking {
             val configuration = testConfiguration()
@@ -136,6 +153,7 @@ class GoogleOAuthTest {
     private fun oauthClient(
         tokenResponse: String,
         identityResponse: String,
+        identityStatus: HttpStatusCode = HttpStatusCode.OK,
         onTokenRequest: (HttpRequestData) -> Unit = {},
     ): HttpClient =
         HttpClient(
@@ -144,7 +162,7 @@ class GoogleOAuthTest {
                 val response = if (request.url.encodedPath == "/token") tokenResponse else identityResponse
                 respond(
                     response,
-                    HttpStatusCode.OK,
+                    if (request.url.encodedPath == "/token") HttpStatusCode.OK else identityStatus,
                     headersOf(HttpHeaders.ContentType, "application/json"),
                 )
             },

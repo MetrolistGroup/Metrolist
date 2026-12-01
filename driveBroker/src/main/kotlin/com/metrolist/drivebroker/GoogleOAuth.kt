@@ -151,7 +151,11 @@ class GoogleOAuth(
                 parameter("id_token", idToken)
             }
         if (!identityResponse.status.isSuccess()) {
-            return if (identityResponse.status.value >= 500) GoogleExchangeResult.Unavailable else GoogleExchangeResult.Rejected
+            return if (identityResponse.status == HttpStatusCode.TooManyRequests || identityResponse.status.value >= 500) {
+                GoogleExchangeResult.Unavailable
+            } else {
+                GoogleExchangeResult.Rejected
+            }
         }
         val identity =
             try {

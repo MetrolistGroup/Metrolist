@@ -5,6 +5,7 @@ import com.zaxxer.hikari.HikariDataSource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -15,6 +16,7 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.request.receive
+import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
@@ -134,6 +136,8 @@ fun Application.driveBrokerModule(
                 )
             }
             post("/auth/exchange") {
+                call.response.header(HttpHeaders.CacheControl, "no-store")
+                call.response.header(HttpHeaders.Pragma, "no-cache")
                 val request =
                     try {
                         call.receive<ExchangeRequest>()
@@ -201,6 +205,8 @@ fun Application.driveBrokerModule(
                 }
             }
             post("/auth/access-token") {
+                call.response.header(HttpHeaders.CacheControl, "no-store")
+                call.response.header(HttpHeaders.Pragma, "no-cache")
                 val token = bearerToken(call.request.headers["Authorization"])
                 if (token == null) {
                     call.respond(HttpStatusCode.Unauthorized, ErrorResponse("unauthorized"))
@@ -237,8 +243,14 @@ fun Application.driveBrokerModule(
                             call.respond(HttpStatusCode.InternalServerError, ErrorResponse("session_cleanup_failed"))
                         } else {
                             val replacementAccount =
-                                safeOperation("reload broker session after grant replacement") {
+                                try {
                                     withDatabaseSlot(databaseOperationLimit) { repository.accountForSession(token) }
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (error: Exception) {
+                                    logFailure("reload broker session after grant replacement", error)
+                                    call.respond(HttpStatusCode.InternalServerError, ErrorResponse("session_lookup_failed"))
+                                    return@post
                                 }
                             if (replacementAccount == null) {
                                 call.respond(HttpStatusCode.Unauthorized, ErrorResponse("reauthorization_required"))
