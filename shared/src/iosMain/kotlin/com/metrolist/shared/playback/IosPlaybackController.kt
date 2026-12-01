@@ -107,7 +107,9 @@ private class PromotedSuggestion(
     val queueIdentity: Any?,
     val entryKey: Long,
     val song: SongItem,
-)
+) {
+    var restoreToSuggestions: Boolean = true
+}
 
 // AVFoundation plays Opus-in-MP4 only from iOS 17; iOS 16 decodes the remuxed asset as silence.
 private val iosOpusRemuxSupported: Boolean =
@@ -802,13 +804,15 @@ internal class IosPlaybackController(
                                             return@launch
                                         }
                                         suggestedTracks.value = suggestedTracks.value.filterNot { it.id == nextSong.id }
-                                        editQueue { addToQueue(listOf(nextSong), false) }
                                         preparedQueueIndex = expectedIndex + 1
-                                        val promotedQueue = player.queueSnapshot()
-                                        promotedSuggestion =
-                                            promotedQueue.displayedEntryKeys?.getOrNull(preparedQueueIndex)?.let { key ->
-                                                PromotedSuggestion(playbackInstanceId, promotedQueue.undoIdentity, key, nextSong)
-                                            }
+                                        editQueue {
+                                            addToQueue(listOf(nextSong), false)
+                                            val promotedQueue = snapshot()
+                                            promotedSuggestion =
+                                                promotedQueue.displayedEntryKeys?.getOrNull(preparedQueueIndex)?.let { key ->
+                                                    PromotedSuggestion(playbackInstanceId, promotedQueue.undoIdentity, key, nextSong)
+                                                }
+                                        }
                                         preResolveKey = "$playbackInstanceId:$preparedQueueIndex:${nextSong.id}"
                                     }
                                     val wrapsQueue = preparedQueueIndex == 0 && expectedIndex == player.songQueue.value.lastIndex
@@ -1496,6 +1500,7 @@ internal class IosPlaybackController(
 
     private fun revokePromotedSuggestion(restoreToSuggestions: Boolean = true) {
         val promoted = promotedSuggestion ?: return
+        if (!restoreToSuggestions) promoted.restoreToSuggestions = false
         val pending = pendingPlayback.value
         val queue = pending?.queueSnapshot ?: player.queueSnapshot()
         val index = queue.displayedEntryKeys?.indexOf(promoted.entryKey) ?: -1
@@ -1515,7 +1520,7 @@ internal class IosPlaybackController(
         }
         // The player discards preparation whose queue entry disappears; other entries keep theirs.
         editQueue { removeAt(setOf(index)) }
-        if (restoreToSuggestions) {
+        if (promoted.restoreToSuggestions) {
             suggestedTracks.value = listOf(promoted.song) + suggestedTracks.value.filterNot { it.id == promoted.song.id }
         }
     }
@@ -2203,7 +2208,7 @@ internal class IosPlaybackController(
             return submitCheckpoint(null)
         }
         val pending = pendingPlayback.value
-        val queue = pending?.queueSnapshot ?: player.queueSnapshot()
+        val queue = queueForPersistence(pending?.queueSnapshot ?: player.queueSnapshot())
         if (queue.displayedItems.isEmpty()) {
             return submitCheckpoint(null)
         }
@@ -2223,6 +2228,43 @@ internal class IosPlaybackController(
                 radioQueueFinite = isFiniteQueue,
             )
         return submitCheckpoint(state)
+    }
+
+    private fun queueForPersistence(queue: MusicQueueSnapshot): MusicQueueSnapshot {
+        val promoted = promotedSuggestion ?: return queue
+        if (queue.undoIdentity == null || queue.undoIdentity !== promoted.queueIdentity ||
+            player.playbackInstance.value?.first != promoted.playbackInstanceId || player.isCrossfadeReportingActive.value
+        ) {
+            return queue
+        }
+        val keys = queue.displayedEntryKeys ?: return queue
+        val index = keys.indexOf(promoted.entryKey)
+        if (keys.size != queue.displayedItems.size || queue.currentIndex !in queue.displayedItems.indices ||
+            index <= queue.currentIndex || queue.displayedItems.getOrNull(index)?.id != promoted.song.id
+        ) {
+            return queue
+        }
+        val originalIndices = queue.originalIndices
+        if (originalIndices.size != queue.displayedItems.size || queue.originalItems.size != queue.displayedItems.size ||
+            originalIndices.toSet().size != queue.originalItems.size ||
+            originalIndices.indices.any { queue.originalItems.getOrNull(originalIndices[it]) != queue.displayedItems[it] }
+        ) {
+            return queue
+        }
+        val originalIndex = originalIndices[index]
+        // Checkpoints omit only the unused owned occurrence, leaving the live queue and explicit duplicates intact.
+        return queue
+            .copy(
+                displayedItems = queue.displayedItems.filterIndexed { entryIndex, _ -> entryIndex != index },
+                originalItems = queue.originalItems.filterIndexed { entryIndex, _ -> entryIndex != originalIndex },
+                originalIndices =
+                    originalIndices.filterIndexed { entryIndex, _ -> entryIndex != index }.map {
+                        if (it > originalIndex) it - 1 else it
+                    },
+            ).also {
+                it.undoIdentity = queue.undoIdentity
+                it.displayedEntryKeys = keys.filterIndexed { entryIndex, _ -> entryIndex != index }
+            }
     }
 
     private fun restorePersistedPlayback() {
