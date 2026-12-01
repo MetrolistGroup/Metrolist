@@ -285,6 +285,10 @@ The hidden desktop Devtools page has a Render backend setting and a Restart app 
 
 The preference takes effect on restart, before AWT and Skiko initialize. An explicit `SKIKO_RENDER_API` or `-Dskiko.renderApi` takes priority. Skiko uses its own fallback when a selected renderer cannot initialize. With logging enabled, the first painted window logs the requested and actual APIs as `Skiko render API: requested=... actual=...`. Include that line when reporting backend comparisons.
 
+Skiko's GPU resource-cache budget defaults to 64 MiB per context (`skiko.gpu.resourceCacheLimit=64m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
+
+Native Wayland uses Nucleus's separate cache policy. The pinned `3.0.0-dev-202611222143` hardcodes `GPU_RESOURCE_CACHE_LIMIT_BYTES` to 256 MiB per context in `GpuResourceCache.kt`; context creation, resize purges and idle purges restore that value independently of Skiko's property. Nucleus has no persistent budget setting. Its public borrowed-context API exposes Skia's setter, but registering a consumer disables idle purging and resize purges still restore 256 MiB. Upstream must expose a configurable budget and use it for context creation and every purge restoration before Metrolist can apply 64 MiB there.
+
 ## Logs and profiling
 
 Sanitized warnings and errors go to `$XDG_STATE_HOME/metrolist/logs/app.log`, defaulting to `~/.local/state/metrolist/logs/app.log`. On Windows the default is `%USERPROFILE%\.local\state\metrolist\logs\app.log`. Detailed logging adds lower severities. Rotation keeps five 10 MiB archives.
