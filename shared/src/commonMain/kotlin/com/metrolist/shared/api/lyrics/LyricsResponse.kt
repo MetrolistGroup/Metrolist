@@ -20,11 +20,14 @@ internal class LyricsHttpStatusException(
     val statusCode: Int,
 ) : IllegalStateException("Lyrics request failed with HTTP $statusCode")
 
-internal suspend fun HttpStatement.readLyricsText(maxBytes: Int = 1024 * 1024): String? {
+internal suspend fun HttpStatement.readLyricsText(
+    maxBytes: Int = 1024 * 1024,
+    singleAttempt: Boolean = false,
+): String? {
     var waitedMs = 0L
     for (attempt in 0..2) {
         val response = readTextLimited(maxBytes)
-        if (response.status == HttpStatusCode.ServiceUnavailable && attempt < 2) {
+        if (response.status == HttpStatusCode.ServiceUnavailable && !singleAttempt && attempt < 2) {
             val retryAfter = response.headers[HttpHeaders.RetryAfter]
             val seconds = retryAfter?.trim()?.toLongOrNull()
             val requestedDelay =

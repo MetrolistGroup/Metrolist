@@ -39,6 +39,7 @@ class LegacyUserLyricsRecoveryTest {
                         videoId: String?,
                         provider: LyricsProvider,
                         isVideoContext: Boolean,
+                        singleAttempt: Boolean,
                     ): LyricsWithProvider {
                         fetches++
                         return LyricsWithProvider("[00:01.00] Fetched replacement", "LrcLib")

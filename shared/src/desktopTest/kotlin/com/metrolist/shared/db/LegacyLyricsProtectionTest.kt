@@ -202,6 +202,7 @@ class LegacyLyricsProtectionTest {
             videoId: String?,
             provider: LyricsProvider,
             isVideoContext: Boolean,
+            singleAttempt: Boolean,
         ): LyricsWithProvider {
             calls++
             return LyricsWithProvider(lyrics, "Lyprio")
