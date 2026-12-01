@@ -88,6 +88,8 @@ import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.PlayerBottomButton
+import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -110,6 +112,22 @@ data class PlayerControlAction(
     val wide: Boolean = false,
     val trailingText: String? = null,
 )
+
+// Classic and TV players keep their fixed button order.
+internal fun playerBottomButtonOrder(isTv: Boolean): List<PlayerBottomButton>? {
+    val settings = Settings.shared
+    if (isTv || settings.playerType == PlayerType.CLASSIC) return null
+    return settings.playerBottomButtons.visibleOrder
+}
+
+internal fun orderedPlayerControlActions(
+    buttonOrder: List<PlayerBottomButton>?,
+    vararg actions: Pair<PlayerBottomButton?, PlayerControlAction?>,
+): List<PlayerControlAction> {
+    if (buttonOrder == null) return actions.mapNotNull { it.second }
+    val actionsByButton = actions.toMap()
+    return buttonOrder.mapNotNull(actionsByButton::get) + actions.mapNotNull { (button, action) -> action.takeIf { button == null } }
+}
 
 @Composable
 internal fun playerInactiveControlContainerColor(): Color {
