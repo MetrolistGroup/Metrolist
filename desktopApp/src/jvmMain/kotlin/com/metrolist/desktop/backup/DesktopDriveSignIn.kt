@@ -6,10 +6,10 @@ import com.metrolist.shared.backup.DriveClientPlatform
 import com.metrolist.shared.backup.DriveTokenBrokerClient
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.tryOpenUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
-import java.awt.Desktop
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.InetAddress
@@ -17,7 +17,6 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketException
 import java.net.SocketTimeoutException
-import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -114,10 +113,9 @@ object DesktopDriveSignIn {
                         "code_challenge" to challenge,
                         "code_challenge_method" to "S256",
                     ).entries.joinToString("&") { (key, value) -> "${encode(key)}=${encode(value)}" }
-                check(Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                    "A system browser is required to connect Google Drive"
+                tryOpenUrl("https://accounts.google.com/o/oauth2/v2/auth?$query") { opened ->
+                    check(opened) { "A system browser is required to connect Google Drive" }
                 }
-                Desktop.getDesktop().browse(URI("https://accounts.google.com/o/oauth2/v2/auth?$query"))
                 val code = runInterruptible { authorizationCode.get(3, TimeUnit.MINUTES) }
                 val exchangeBroker = DriveTokenBrokerClient(brokerUrl)
                 val session =

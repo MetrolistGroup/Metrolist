@@ -119,6 +119,70 @@ class GoogleDriveBackupClientTest {
         }
 
     @Test
+    fun `recovers a completed upload after upload and status responses are truncated`() =
+        runTest {
+            var statusProbes = 0
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        when {
+                            request.url.encodedPath == "/v1/auth/access-token" -> {
+                                jsonResponse("""{"accessToken":"drive-token","expiresIn":3600}""")
+                            }
+
+                            request.url.encodedPath == "/drive/v3/files" -> {
+                                if (request.url.parameters["q"]?.contains("metrolistBackupFolder") == true) {
+                                    jsonResponse("""{"files":[{"id":"folder-id"}]}""")
+                                } else {
+                                    jsonResponse("""{"files":[]}""")
+                                }
+                            }
+
+                            request.method.value == "POST" -> {
+                                respond(
+                                    "",
+                                    HttpStatusCode.OK,
+                                    headersOf(
+                                        HttpHeaders.Location,
+                                        "https://www.googleapis.com/upload/drive/v3/files?upload_id=upload-session",
+                                    ),
+                                )
+                            }
+
+                            request.headers[HttpHeaders.ContentRange] == "bytes */3" -> {
+                                statusProbes++
+                                if (statusProbes == 1) {
+                                    jsonResponse("""{"id":""")
+                                } else {
+                                    jsonResponse("""{"id":"completed-backup","name":"backup.zip"}""")
+                                }
+                            }
+
+                            else -> {
+                                jsonResponse("""{"id":""")
+                            }
+                        }
+                    },
+                ) {
+                    install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+                }
+
+            try {
+                val backup = byteArrayOf(1, 2, 3)
+                val result =
+                    GoogleDriveBackupClient("https://broker.example", client)
+                        .uploadBackup("opaque-session", "backup.zip", backup.size.toLong()) {
+                            Buffer().apply { write(backup, 0, backup.size) }
+                        }
+
+                assertEquals("completed-backup", result.id)
+                assertEquals(2, statusProbes)
+            } finally {
+                client.close()
+            }
+        }
+
+    @Test
     fun `resumes a resumable upload after a retryable server error`() =
         runTest {
             val contentRanges = mutableListOf<String?>()

@@ -162,6 +162,8 @@ class GoogleDriveBackupClient(
                             timeout { requestTimeoutMillis = UPLOAD_TIMEOUT_MILLIS }
                             setBody(ArchiveChunkContent(archiveSize - offset, archiveSource, offset))
                         }
+                    }.also { response ->
+                        if (response.status == HttpStatusCode.OK || response.status == HttpStatusCode.Created) return response.body()
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -170,7 +172,6 @@ class GoogleDriveBackupClient(
                     progress.completed?.let { return it }
                     continue
                 }
-            if (response.status in setOf(HttpStatusCode.OK, HttpStatusCode.Created)) return response.body()
             if (response.status == HttpStatusCode.PermanentRedirect) {
                 val acknowledged = acknowledgedOffset(response.headers[HttpHeaders.Range], archiveSize)
                 if (acknowledged <= offset && retries++ >= MAX_UPLOAD_RETRIES) throw DriveBrokerException(response.status.value)
@@ -204,6 +205,10 @@ class GoogleDriveBackupClient(
                             header(HttpHeaders.ContentRange, "bytes */$archiveSize")
                             setBody(ByteArray(0))
                         }
+                    }.also { response ->
+                        if (response.status == HttpStatusCode.OK || response.status == HttpStatusCode.Created) {
+                            return UploadProgress(archiveSize, response.body())
+                        }
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -212,9 +217,6 @@ class GoogleDriveBackupClient(
                     delay(STATUS_PROBE_RETRY_DELAY_MILLIS * attempt)
                     continue
                 }
-            if (response.status == HttpStatusCode.OK || response.status == HttpStatusCode.Created) {
-                return UploadProgress(archiveSize, response.body())
-            }
             if (response.status == HttpStatusCode.PermanentRedirect) {
                 return UploadProgress(acknowledgedOffset(response.headers[HttpHeaders.Range], archiveSize), null)
             }

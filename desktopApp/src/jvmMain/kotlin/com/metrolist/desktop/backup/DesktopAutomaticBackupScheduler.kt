@@ -147,7 +147,10 @@ object DesktopAutomaticBackupScheduler {
                         if (error is CancellationException) throw error
                         var retryImmediately = false
                         if (error is DriveReauthorizationRequiredException &&
-                            DriveAccountConnectionState.requireReauthorization(checkNotNull(driveSession))
+                            (
+                                DriveAccountConnectionState.requireReauthorization(checkNotNull(driveSession)) ||
+                                    AutoBackupDestination.fromSetting(settings.autoBackupDestination) == AutoBackupDestination.LOCAL
+                            )
                         ) {
                             destination = AutoBackupDestination.LOCAL
                             pruningPending = true
@@ -172,16 +175,20 @@ object DesktopAutomaticBackupScheduler {
                         }
                         if (!retryImmediately) delay(FAILURE_RETRY_MILLIS)
                     } else {
-                        if (destination == AutoBackupDestination.GOOGLE_DRIVE && settings.driveCleanupPending) {
+                        if (settings.driveCleanupPending && settings.driveBrokerSession.isNotBlank() && DesktopDriveSignIn.isConfigured()) {
                             val brokerUrl = DesktopDriveSignIn.requireBrokerUrl()
                             val driveClient = GoogleDriveBackupClient(brokerUrl)
+                            val driveSession = settings.driveBrokerSession
                             try {
-                                driveClient.retryPendingCleanup(checkNotNull(settings.driveBrokerSession.takeIf(String::isNotBlank)))
+                                driveClient.retryPendingCleanup(driveSession)
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (error: Exception) {
                                 if (error is DriveReauthorizationRequiredException &&
-                                    DriveAccountConnectionState.requireReauthorization(settings.driveBrokerSession)
+                                    (
+                                        DriveAccountConnectionState.requireReauthorization(driveSession) ||
+                                            AutoBackupDestination.fromSetting(settings.autoBackupDestination) == AutoBackupDestination.LOCAL
+                                    )
                                 ) {
                                     destination = AutoBackupDestination.LOCAL
                                     pruningPending = true
