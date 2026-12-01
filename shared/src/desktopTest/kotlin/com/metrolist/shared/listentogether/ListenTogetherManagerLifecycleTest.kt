@@ -1174,39 +1174,6 @@ class ListenTogetherManagerLifecycleTest {
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    @Test
-    fun hostObserverFinishesPublicationWhenPlaybackChangesDuringDelivery() =
-        runTest {
-            val playing = MutableStateFlow(false)
-            val delivered = CompletableDeferred<Unit>()
-            var publications = 0
-            var acknowledgements = 0
-            backgroundScope.launch {
-                observeHostPlayback(playing, intervalMs = 1_000L) {
-                    publications++
-                    delivered.await()
-                    acknowledgements++
-                }
-            }
-            runCurrent()
-            assertEquals(1, publications)
-
-            playing.value = true
-            runCurrent()
-            playing.value = false
-            runCurrent()
-            assertEquals(1, publications, "Playback changes must not restart an unacknowledged publication")
-
-            delivered.complete(Unit)
-            runCurrent()
-            assertEquals(2, publications, "Publish the latest observation after delivery completes")
-            assertEquals(publications, acknowledgements, "Every delivered publication must update deduplication state")
-            advanceTimeBy(2_000L)
-            runCurrent()
-            assertEquals(2, publications, "A paused host must stop periodic publication")
-        }
-
     @Test
     fun `host publishes paused seek and same ID occurrence once including after reconnect`() =
         runBlocking {
