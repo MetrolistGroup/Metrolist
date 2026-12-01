@@ -52,9 +52,13 @@ class FFmpegFrameGrabber : FrameGrabber {
         @Volatile
         private var loadingException: Exception? = null
 
+        @Volatile
+        private var loaded = false
+
         @JvmStatic
         @Throws(Exception::class)
         fun tryLoad() {
+            if (loaded) return
             loadingException?.let { throw it }
             try {
                 Loader.load(org.bytedeco.ffmpeg.global.avutil::class.java)
@@ -66,6 +70,7 @@ class FFmpegFrameGrabber : FrameGrabber {
 
                 av_jni_set_java_vm(Loader.getJavaVM(), null)
                 avformat_network_init()
+                loaded = true
             } catch (t: Throwable) {
                 val ex = t as? Exception ?: Exception("Failed to load ${FFmpegFrameGrabber::class.java}", t)
                 loadingException = ex
