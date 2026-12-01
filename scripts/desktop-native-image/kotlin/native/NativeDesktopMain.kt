@@ -5,6 +5,7 @@ import java.nio.file.Path
 import com.metrolist.desktop.main as desktopMain
 
 fun main(args: Array<String>) {
+    System.getProperties().putIfAbsent("skiko.gpu.resourceCacheLimit", "64m")
     if (System.getProperty("org.graalvm.nativeimage.imagecode") == "runtime") {
         val executable =
             Path.of(
