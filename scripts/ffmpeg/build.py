@@ -213,7 +213,7 @@ def build(platform, work, output):
     flags = options(config, platform)
     if windows:
         flags.append('--pkg-config=pkg-config.exe')
-    flags.extend([f'--prefix={install.as_posix()}', f'--extra-cflags=-I{install.as_posix()}/include',
+    flags.extend([f'--prefix={install.as_posix()}', f'--extra-cflags=-I{install.as_posix()}/include' + (' -MD' if windows else ''),
                   f'--extra-ldflags={"-libpath:" if windows else "-L"}{install.as_posix()}/lib', '--pkg-config-flags=--static'])
     if macos:
         flags.append('--install-name-dir=@rpath')
