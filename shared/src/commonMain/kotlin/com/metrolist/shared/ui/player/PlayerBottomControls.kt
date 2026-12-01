@@ -234,9 +234,9 @@ internal fun PlayerBottomControls(
                         Icon(
                             imageVector =
                                 if (volume > 0.01f) {
-                                    MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                                } else {
                                     MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                                } else {
+                                    MetrolistIcons.AutoMirrored.Filled.VolumeOff
                                 },
                             contentDescription = stringResource(if (volume > 0.01f) Res.string.mute else Res.string.unmute),
                             modifier = Modifier.size(22.dp),
