@@ -326,13 +326,7 @@
     <string name="theme_palette_monochrome">Monochrome</string>
     <string name="theme_palette_neutral">Neutre</string>
     <string name="app_icon_original">Par défaut</string>
-    <string name="app_icon_arctic_haze">Mont Blanc</string>
-    <string name="app_icon_lavender_leap">Lavande provençale</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Fiertés</string>
     <string name="app_icon_static">Bruit statique</string>
-    <string name="app_icon_zenith_black">Blanc astral</string>
-    <string name="app_icon_zenith_white">Noir céleste</string>
     <string name="app_font_choose">Choisir un fichier de police</string>
     <string name="app_font_picker_desc">Sélectionnez un fichier TTF ou OTF. Metrolist le copiera dans l\u0027espace de stockage privé de l\u0027application.</string>
     <string name="app_font_system">Police par défaut</string>

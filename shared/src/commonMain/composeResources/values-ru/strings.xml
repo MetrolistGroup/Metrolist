@@ -335,13 +335,7 @@
     <string name="theme_palette_monochrome">Монохромная</string>
     <string name="theme_palette_neutral">Нейтральная</string>
     <string name="app_icon_original">Оригинал</string>
-    <string name="app_icon_arctic_haze">Арктическая Дымка</string>
-    <string name="app_icon_lavender_leap">Лавандовый Скачок</string>
-    <string name="app_icon_metromallow">Метромэллоу</string>
-    <string name="app_icon_pride_special">Спецвыпуск Прайд</string>
     <string name="app_icon_static">Статический</string>
-    <string name="app_icon_zenith_black">Чёрный Зенит</string>
-    <string name="app_icon_zenith_white">Белый Зенит</string>
     <string name="app_font_choose">Выбрать файл шрифта</string>
     <string name="app_font_picker_desc">Выберите TTF или OTF файл. Metrolist копирует его в приватное хранилище приложения.</string>
     <string name="app_font_system">По умолчанию системы</string>

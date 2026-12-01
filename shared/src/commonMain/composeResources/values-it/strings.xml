@@ -326,13 +326,7 @@
     <string name="theme_palette_monochrome">Monocromatico</string>
     <string name="theme_palette_neutral">Neutrale</string>
     <string name="app_icon_original">Originale</string>
-    <string name="app_icon_arctic_haze">Arctic Haze</string>
-    <string name="app_icon_lavender_leap">Lavander Leap</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Speciale Pride</string>
     <string name="app_icon_static">Static</string>
-    <string name="app_icon_zenith_black">Zenith Black</string>
-    <string name="app_icon_zenith_white">Zenith White</string>
     <string name="app_font_choose">Scegli file font</string>
     <string name="app_font_picker_desc">Seleziona un file TTF o OTF. Metrolist lo copierà nella memoria privata dell'app.</string>
     <string name="app_font_system">Predefinito di sistema</string>

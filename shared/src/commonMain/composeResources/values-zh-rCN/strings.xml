@@ -286,7 +286,6 @@
     <string name="theme_palette_monochrome">单色</string>
     <string name="theme_palette_neutral">中性</string>
     <string name="app_icon_original">原始</string>
-    <string name="app_icon_arctic_haze">北极迷雾</string>
     <string name="app_icon_static">静态</string>
     <string name="app_font_choose">选择字体文件</string>
     <string name="app_font_picker_desc">选择 TTF 或 OTF 文件。Metrolist 会将其复制到应用专属存储空间。</string>
@@ -435,10 +434,6 @@
     <string name="hide_from_library_local">在此设备上隐藏</string>
     <string name="back">返回</string>
     <string name="material_you_description">使用生成的 Material 配色方案</string>
-    <string name="app_icon_lavender_leap">薰衣草飞跃</string>
-    <string name="app_icon_pride_special">骄傲特辑</string>
-    <string name="app_icon_zenith_black">至臻黑</string>
-    <string name="app_icon_zenith_white">天顶白</string>
     <string name="android_auto_youtube_playlist">YouTube 播放列表</string>
     <string name="android_auto_driving_playlists">驾驶播放列表</string>
     <string name="my_top_100">我的前 100 名</string>

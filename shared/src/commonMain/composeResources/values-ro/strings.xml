@@ -327,13 +327,7 @@
     <string name="theme_palette_monochrome">Monocrom</string>
     <string name="theme_palette_neutral">Neutru</string>
     <string name="app_icon_original">Originală</string>
-    <string name="app_icon_arctic_haze">Ceață arctică</string>
-    <string name="app_icon_lavender_leap">Salt de lavandă</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Special pentru Pride</string>
     <string name="app_icon_static">Statică</string>
-    <string name="app_icon_zenith_black">Negru Zenith</string>
-    <string name="app_icon_zenith_white">Alb Zenith</string>
     <string name="app_font_choose">Alege fișierul fontului</string>
     <string name="app_font_picker_desc">Selectează un fișier TTF sau OTF. Metrolist îl va copia în stocarea privată a aplicației.</string>
     <string name="app_font_system">Prestabilit de sistem</string>

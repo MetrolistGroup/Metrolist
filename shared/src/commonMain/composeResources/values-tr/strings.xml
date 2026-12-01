@@ -323,13 +323,7 @@
     <string name="theme_palette_monochrome">Tek renk (Monochrome)</string>
     <string name="theme_palette_neutral">Doğal (Neutral)</string>
     <string name="app_icon_original">Orijinal</string>
-    <string name="app_icon_arctic_haze">Arctic Haze</string>
-    <string name="app_icon_lavender_leap">Lavender Leap</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Pride Özel</string>
     <string name="app_icon_static">Static</string>
-    <string name="app_icon_zenith_black">Zenith Siyah</string>
-    <string name="app_icon_zenith_white">Zenith Beyaz</string>
     <string name="app_font_choose">Yazı tipi dosyası seç</string>
     <string name="app_font_picker_desc">Bir TTF veya OTF dosyası seçin. Metrolist bunu uygulamanın özel depolamasına kopyalar.</string>
     <string name="app_font_system">Sistem varsayılanı</string>

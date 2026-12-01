@@ -322,13 +322,7 @@
     <string name="theme_palette_monochrome">Monocrom</string>
     <string name="theme_palette_neutral">Neutre</string>
     <string name="app_icon_original">Original</string>
-    <string name="app_icon_arctic_haze">Boira àrtica</string>
-    <string name="app_icon_lavender_leap">Lavanda</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Especial de l’Orgull</string>
     <string name="app_icon_static">Estàtic</string>
-    <string name="app_icon_zenith_black">Zenith Negre</string>
-    <string name="app_icon_zenith_white">Zenith Blanc</string>
     <string name="app_font_choose">Selecciona el fitxer de font</string>
     <string name="app_font_picker_desc">Selecciona un fitxer TTF o OTF. Metrolist el copia a l’emmagatzematge privat de l’aplicació.</string>
     <string name="app_font_system">Valor per defecte del sistema</string>

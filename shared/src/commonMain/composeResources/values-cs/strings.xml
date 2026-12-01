@@ -336,13 +336,7 @@
     <string name="theme_palette_monochrome">Monochromatický</string>
     <string name="theme_palette_neutral">Neutrální</string>
     <string name="app_icon_original">Originální</string>
-    <string name="app_icon_arctic_haze">Arktická mlha</string>
-    <string name="app_icon_lavender_leap">Levandulový vzlet</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Pride speciál</string>
     <string name="app_icon_static">Statický</string>
-    <string name="app_icon_zenith_black">Zenitová černá</string>
-    <string name="app_icon_zenith_white">Zenitová bílá</string>
     <string name="app_font_choose">Vybrat soubor písma</string>
     <string name="app_font_picker_desc">Vyberte TTF nebo OTF soubor. Metrolist ho zkopíruje do soukromého úložiště aplikace.</string>
     <string name="app_font_system">Podle systému</string>
