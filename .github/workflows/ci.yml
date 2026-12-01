@@ -35,6 +35,7 @@ jobs:
         uses: ./.github/actions/ci-changes
       - name: Check scripts and hooks
         run: |
+          python3 scripts/ffmpeg/build.py verify-pins
           node --test .github/scripts/*.test.cjs
           bash -n scripts/build_ios.sh
           python3 scripts/check_compose_resource_escapes.py

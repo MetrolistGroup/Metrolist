@@ -38,13 +38,13 @@ Compose disables jlink caching because it does not declare the JDK tools as inpu
 
 [build-ffmpeg-cache.yml](../.github/workflows/build-ffmpeg-cache.yml) builds desktop FFmpeg separately from app releases. It covers Linux x64/ARM64, Windows x64/ARM64 and macOS x64/ARM64. It reuses existing platform assets and publishes new ones as `ffmpeg-8.1.2-<configuration-hash>`, with `--prerelease --latest=false`. Application packaging never runs this workflow or rebuilds FFmpeg.
 
-[config.json](../scripts/ffmpeg/config.json) pins FFmpeg 8.1.2, matching Bytedeco `8.1.2-1.5.14`, every source archive and the original JNI JARs by SHA-256. The configuration starts with `--disable-everything` and keeps shared libraries and their public APIs. It disables programs, documentation and all devices. Windows ARM64 generates JNI against the same reduced FFmpeg headers; other targets reuse the preset's JNI. The build compares public exports with the original platform libraries, checks every JNI FFmpeg import with `nm` or LLVM's COFF tools, and loads all seven JNI libraries in a Java probe. That probe also checks the required decoders, download muxers, AAC encoder and audio filters. Each binary has a checksum and a bundle containing its exact source archives and build recipes.
+[config.json](../scripts/ffmpeg/config.json) pins FFmpeg 8.1.2, matching Bytedeco `8.1.2-1.5.14`, every source archive and the original JNI JARs by SHA-256. The configuration starts with `--disable-everything` and keeps shared libraries and their public APIs. It disables programs, documentation and all devices. Windows ARM64 generates JNI against the same reduced FFmpeg headers; other targets reuse the preset's JNI. The build checks every JNI FFmpeg import against the reduced libraries' exports with `nm` or LLVM's COFF tools, and loads all seven JNI libraries in a Java probe. That probe also checks the required decoders, download muxers, AAC encoder and audio filters. Each binary has a checksum and a bundle containing its exact source archives and build recipes.
 
 The retained components follow `FFmpegFrameGrabber`, `VideoPlayer`, `AudioTempoProcessor` and `AudioDownloadTranscoder`:
 
 | Use | Components |
 | --- | --- |
-| YouTube and cached streams | Matroska/WebM, MOV/MP4/M4A, Ogg, HLS and MPEG-TS demuxers; file, pipe, HTTP, HTTPS, TCP, TLS, crypto and data protocols. Custom AVIO remains part of libavformat's public API. |
+| YouTube and cached streams | Matroska/WebM, MOV/MP4/M4A, Ogg, HLS and MPEG-TS demuxers; file, pipe, HTTP, HTTPS, TCP, TLS, crypto and data protocols. UDP supplies the helper symbols required by FFmpeg 8.1.2's OpenSSL backend. Custom AVIO remains part of libavformat's public API. |
 | Audio and local containers | Opus, AAC, Vorbis, MP3/MP2, FLAC, ALAC, PCM and ADPCM variants, WavPack, APE, TTA, TAK, Windows Media Audio, AMR, AC3/EAC3, DTS, TrueHD/MLP and DSD. WAV, AIFF, ASF and the corresponding standalone audio demuxers remain enabled. The exact parser and demuxer lists are in the configuration. |
 | Video and animated covers | H.264, HEVC, VP8, VP9, AV1 with static dav1d, MPEG-1/2/4, MJPEG, PNG/APNG, GIF, WebP, BMP and raw video; swscale remains enabled. Linux retains VAAPI, CUDA/NVDEC and VDPAU; Windows retains D3D11VA and DXVA2; macOS retains VideoToolbox. |
 | Audio processing | swresample, atempo, asetrate, aresample and aformat. FFmpeg always includes its public abuffer/abuffersink sources and sinks. |
@@ -60,7 +60,7 @@ gh release download "$tag" --repo MetrolistGroup/Metrolist --pattern '*.sha256' 
 python3 scripts/ffmpeg/build.py pins --checksums build/ffmpeg-checksums --output scripts/ffmpeg-pins.properties
 ```
 
-The final workflow job prints the same complete pin file for review. Commit it before merging or releasing. Missing pins deliberately block desktop packaging during bootstrap. Verify the app packages on every platform, including Native Image and Windows ARM64, and exercise YouTube audio/video, tempo/pitch, local formats and tagged downloads before release. The JNI probe does not replace playback or hardware checks.
+The final workflow job prints the same complete pin file for review. Commit it before merging or releasing. Missing pins deliberately block desktop packaging during bootstrap. Verify the app packages on every platform, including Native Image and Windows ARM64, and exercise YouTube audio/video, tempo/pitch, local formats and tagged downloads before release. PR CI also rejects missing pins or a configuration hash that differs from the current recipe. The JNI probe does not replace playback or hardware checks.
 
 ## Runners
 

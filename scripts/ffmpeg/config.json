@@ -117,7 +117,8 @@
       "tcp",
       "tls",
       "crypto",
-      "data"
+      "data",
+      "udp"
     ],
     "decoder": [
       "opus",

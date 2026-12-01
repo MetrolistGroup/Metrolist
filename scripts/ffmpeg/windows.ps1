@@ -8,7 +8,10 @@ cmd /c "`"$vs\VC\Auxiliary\Build\vcvarsall.bat`" $arch >nul && set" | ForEach-Ob
     if ($_ -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2]) }
 }
 if ($LASTEXITCODE -ne 0) { throw "vcvarsall.bat $arch failed" }
-$env:PATH = "C:\Strawberry\perl\bin;C:\Program Files\LLVM\bin;$env:PATH"
+$gitRoot = Split-Path -Parent (Split-Path -Parent (Get-Command git.exe).Source)
+$env:METROLIST_FFMPEG_BASH = Join-Path $gitRoot 'bin\bash.exe'
+if (-not (Test-Path $env:METROLIST_FFMPEG_BASH)) { throw 'Git Bash is required to build FFmpeg' }
+$env:PATH = "C:\Strawberry\perl\bin;C:\Program Files\LLVM\bin;$env:PATH;$gitRoot\usr\bin"
 $env:CC = 'cl'
 $env:CXX = 'cl'
 python scripts/ffmpeg/build.py build --platform $Platform --work $Work

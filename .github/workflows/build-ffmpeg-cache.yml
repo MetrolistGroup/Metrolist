@@ -84,7 +84,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          preset="$(python -c 'import json; print(json.load(open("scripts/ffmpeg/config.json"))["preset"])')"
+          preset="$(jq -r .preset scripts/ffmpeg/config.json)"
           hash="${CACHE_TAG##*-}"
           name="ffmpeg-$preset-$FFMPEG_PLATFORM-$hash.jar"
           echo "name=$name" >> "$GITHUB_OUTPUT"
