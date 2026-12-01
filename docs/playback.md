@@ -50,7 +50,7 @@ Finish current song arms an end-of-song stop when the countdown expires and canc
 
 Desktop samples interface addresses, JVM proxy properties and the playback host every two seconds while the main window is shown or network playback is requested. These samples do no DNS lookup or route probing. A changed sample triggers a full DNS and UDP route snapshot; otherwise it runs after 20 seconds. Interface and explicit JVM proxy switches trigger a probe on the next sample. Routing-only VPN changes reach a full probe within 22 seconds plus snapshot execution time. DNS resolution retains the JVM cache policy.
 
-Hidden, idle windows sample and probe every 60 seconds. Returning to the foreground or starting network playback triggers a full snapshot. Android keeps its connectivity callbacks.
+Hidden, idle windows sample and probe every 60 seconds. Leaving the hidden, idle state triggers a full snapshot. Android keeps its connectivity callbacks.
 
 Google Cast uses [receiver-pushed media status](https://developers.google.com/cast/docs/media/messages) and receiver volume status, with media and receiver status requests every 15 seconds as a fallback. Local position estimates update once per second only while playing without buffering; they never mark playback ended. Socket EOF and the existing 30-second read timeout still detect connection loss. Missing pushed state changes are recovered by the next fallback request.
 
