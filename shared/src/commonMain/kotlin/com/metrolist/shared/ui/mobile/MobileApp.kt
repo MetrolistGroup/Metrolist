@@ -142,6 +142,7 @@ import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.export_logs
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
+import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.library
@@ -222,6 +223,7 @@ import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
+import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.ContentUndoHintsSnackbar
 import com.metrolist.shared.ui.menu.HiddenHomeItemsSnackbar
 import com.metrolist.shared.ui.menu.settingsPage
@@ -1132,7 +1134,12 @@ fun MobileApp(
                                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                                                             ) {
-                                                                Text(text.homeUnavailable)
+                                                                Text(
+                                                                    homeState.error?.localizedYouTubeRequestError(
+                                                                        Res.string.home_load_failed,
+                                                                    )
+                                                                        ?: text.homeUnavailable,
+                                                                )
                                                                 Button(
                                                                     onClick = { homeViewModel.refresh {} },
                                                                     shapes = ButtonDefaults.shapes(),

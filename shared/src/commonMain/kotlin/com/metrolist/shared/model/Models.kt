@@ -361,10 +361,21 @@ data class SearchSummary(
     val isTopResult: Boolean = false,
 )
 
+sealed interface YouTubeRequestError {
+    data class Http(
+        val status: Int,
+    ) : YouTubeRequestError
+
+    data object Network : YouTubeRequestError
+
+    data object Unknown : YouTubeRequestError
+}
+
 @Serializable
 data class SearchSummaryPage(
     val summaries: List<SearchSummary>,
     val onlineSearchFailed: Boolean = false,
+    @Transient val onlineSearchError: YouTubeRequestError? = null,
 )
 
 @Serializable
@@ -404,6 +415,7 @@ data class SearchResultPage(
     val items: List<YTItem>,
     val continuation: String? = null,
     val onlineSearchFailed: Boolean = false,
+    @Transient val onlineSearchError: YouTubeRequestError? = null,
 )
 
 @Serializable
