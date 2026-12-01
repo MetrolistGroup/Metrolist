@@ -259,6 +259,7 @@ private object IosPictureInPictureBridge : NSObject(), AVPictureInPictureControl
         val expectedSurfacePositionMs = snapshot.videoPositionMap?.mapPosition(snapshot.positionMs) ?: snapshot.positionMs
         val previousPositionMs = lastSurfacePositionMs
         lastSurfacePositionMs = surfacePositionMs
+        if (surfacePlayer.shouldIgnorePastEndTransportTick(surfacePositionMs)) return
         if (abs(surfacePositionMs - expectedSurfacePositionMs) <= SEEK_TOLERANCE_MS) return
         val jumpMs = previousPositionMs?.let { abs(surfacePositionMs - it) } ?: 0L
         if (jumpMs < SEEK_JUMP_TOLERANCE_MS) return

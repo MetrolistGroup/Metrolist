@@ -74,6 +74,7 @@ internal class IosMusicVideoSurfacePlayer(
     private var didEnd = false
     private var pastEndSeekPending = false
     private var pastEndHoldActive = false
+    private var ignoreNextPastEndTransportTick = false
 
     init {
         player.muted = true
@@ -114,6 +115,18 @@ internal class IosMusicVideoSurfacePlayer(
 
     internal val stoppedAutomatically: Boolean
         get() = didFail || didEnd
+
+    internal fun shouldIgnorePastEndTransportTick(positionMs: Long): Boolean {
+        if (pastEndSeekPending) {
+            if (abs(positionMs - latestTargetPositionMs) <= SEEK_POST_SEEK_DRIFT_TOLERANCE_MS) {
+                ignoreNextPastEndTransportTick = false
+            }
+            return true
+        }
+        if (!ignoreNextPastEndTransportTick) return false
+        ignoreNextPastEndTransportTick = false
+        return true
+    }
 
     internal fun clearAutomaticStop() {
         didEnd = false
@@ -165,6 +178,7 @@ internal class IosMusicVideoSurfacePlayer(
         if (isMaterialMusicVideoTargetChange(targetDeltaMs, expectedPlaybackAdvanceMs, SEEK_USER_TARGET_CHANGE_TOLERANCE_MS)) {
             driftRetryPolicy.reset()
             driftRecoveryFailed = false
+            ignoreNextPastEndTransportTick = false
             userSeekPending = true
             seekLifecycle.markUnsynchronized()
         }
@@ -278,6 +292,7 @@ internal class IosMusicVideoSurfacePlayer(
         userSeekPending = false
         forceSeekPending = false
         val currentSeekGeneration = seekLifecycle.beginSeek() ?: return
+        if (pastEndSeekPending) ignoreNextPastEndTransportTick = true
         val target = CMTimeMakeWithSeconds(targetPositionMs / 1000.0, 600)
         val zero = CMTimeMakeWithSeconds(0.0, 600)
         val seekStartedAt = TimeSource.Monotonic.markNow()
@@ -372,6 +387,7 @@ internal class IosMusicVideoSurfacePlayer(
         pendingDetachGeneration = null
         pastEndSeekPending = false
         pastEndHoldActive = false
+        ignoreNextPastEndTransportTick = false
         seekLifecycle.setForeground(false)
         expectingProgress = false
         cancelPendingSeek()
