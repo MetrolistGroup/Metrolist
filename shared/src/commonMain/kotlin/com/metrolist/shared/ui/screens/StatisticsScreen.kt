@@ -158,6 +158,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.forLazyRow
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -936,7 +937,7 @@ private fun StatisticsCarousel(
             val carouselFling = rememberGalleryFlingBehavior()
             LazyRow(
                 state = carouselState,
-                flingBehavior = carouselFling,
+                flingBehavior = carouselFling.forLazyRow(),
                 modifier =
                     Modifier
                         .fillMaxWidth()

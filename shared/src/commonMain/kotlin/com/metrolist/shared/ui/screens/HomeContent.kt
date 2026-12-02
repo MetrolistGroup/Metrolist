@@ -1072,7 +1072,6 @@ private fun HomeGallery(
                 state = state,
                 horizontalArrangement = Arrangement.spacedBy(pageSpacing),
                 contentPadding = contentPadding,
-                flingBehavior = flingBehavior,
                 modifier = galleryModifier.carouselScroll(state, flingBehavior),
             ) {
                 items(pageCount, key = { page -> shelf.items[page * rows].homeKey(shelf.key, page * rows) }) { page ->

@@ -74,6 +74,13 @@ fun rememberGalleryFlingBehavior(delegate: FlingBehavior = ScrollableDefaults.fl
     return remember(delegate, maxVelocity) { RestrainedFlingBehavior(delegate, maxVelocity) }
 }
 
+/**
+ * Fling for a plain lazy row's own scrollable. Foundation skips the fling after wheel scrolling only for its
+ * default behavior, so desktop keeps it there; desktop drags still use this behavior through [carouselScroll].
+ */
+@Composable
+fun FlingBehavior.forLazyRow(): FlingBehavior = if (isDesktop) ScrollableDefaults.flingBehavior() else this
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Modifier.carouselScroll(
