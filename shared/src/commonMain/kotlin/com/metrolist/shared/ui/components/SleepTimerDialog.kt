@@ -62,8 +62,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -344,11 +351,22 @@ private fun DurationField(
     label: String,
     modifier: Modifier,
 ) {
+    val focusManager = LocalFocusManager.current
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ScrollField(
             state = state,
             contentDescription = label,
-            modifier = Modifier.fillMaxWidth().height(ScrollFieldDefaults.ScrollFieldHeight).retainPlaybackKeyFocus(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(ScrollFieldDefaults.ScrollFieldHeight)
+                    .retainPlaybackKeyFocus()
+                    // ScrollField consumes Up and Down, so the select key is the way out for D-pad users.
+                    .onKeyEvent { event ->
+                        if (event.key != Key.DirectionCenter && event.key != Key.Enter) return@onKeyEvent false
+                        if (event.type == KeyEventType.KeyDown) focusManager.moveFocus(FocusDirection.Down)
+                        true
+                    },
         )
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
