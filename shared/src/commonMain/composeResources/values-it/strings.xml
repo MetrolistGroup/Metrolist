@@ -2835,4 +2835,10 @@
     <string name="updates_install_status_incompatible">Questo APK non è compatibile con il tuo dispositivo.</string>
     <string name="updates_install_status_invalid">Il file APK scaricato non è valido o è danneggiato.</string>
     <string name="updates_install_status_storage">Spazio di archiviazione insufficiente per installare l'aggiornamento.</string>
+    <string name="clipboard_copy_failed">Impossibile copiare negli appunti</string>
+    <string name="external_activity_unavailable">Nessuna app può eseguire questa azione, oppure l'accesso è stato negato.</string>
+    <string name="theme_palette_dynamic">Dinamico</string>
+    <string name="go_forward">Vai avanti</string>
+    <string name="youtube_request_failed">Impossibile caricare il contenuto da YouTube Music. Riprova.</string>
+    <string name="youtube_request_failed_http">YouTube Music non ha potuto completare la richiesta (HTTP %1$d). Riprova più tardi.</string>
 </resources>
