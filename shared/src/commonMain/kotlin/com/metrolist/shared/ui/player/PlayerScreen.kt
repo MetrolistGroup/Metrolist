@@ -934,7 +934,7 @@ fun PlayerScreen(
             enabled = Settings.shared.swipeThumbnail,
             isTv = isTv,
             touchExplorationEnabled = platform.isTouchExplorationEnabled(),
-        )
+        ) && !isListenTogetherGuest
     val shouldHideSystemBars =
         !isInPipMode &&
             (
