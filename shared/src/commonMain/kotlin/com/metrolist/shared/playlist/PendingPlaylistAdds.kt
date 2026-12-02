@@ -50,6 +50,8 @@ object PendingPlaylistAdds {
                 playlistAddMutex.withLock {
                     val row = dao.pendingPlaylistAdds(accountKey).firstOrNull { it.id !in skipped } ?: return
                     val remoteId = remotePlaylistId(dao.findPlaylistEntity(row.playlistId), row.playlistId)
+                    // The reads above suspend, so check the account again right before the request takes its session.
+                    if (repository.playbackReportingAccountKey() != accountKey) return
                     // A non-duplicate add skips songs YouTube already lists, so resending one that did arrive is harmless.
                     val error =
                         remoteId?.let {
