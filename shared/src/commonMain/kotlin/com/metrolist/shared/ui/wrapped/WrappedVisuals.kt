@@ -144,34 +144,31 @@ internal fun wrappedPalette(chapter: WrappedChapter): WrappedPalette {
     val container: Color
     val onContainer: Color
     val accent: Color
-    val inverted: Boolean
-    // Posters alternate light and dark and rotate through the three accent hues.
-    when (chapter) {
-        WrappedChapter.COVER, WrappedChapter.SUMMARY, WrappedChapter.ARTISTS -> {
+    // Posters alternate light and dark and rotate through the three accent hues in chapter order.
+    val inverted = chapter.ordinal % 2 == 1
+    when (chapter.ordinal % 3) {
+        0 -> {
             light = c.primaryFixed
             deep = c.onPrimaryFixed
             container = c.primaryContainer
             onContainer = c.onPrimaryContainer
             accent = c.tertiaryFixedDim
-            inverted = chapter == WrappedChapter.ARTISTS
         }
 
-        WrappedChapter.TIME, WrappedChapter.MIX -> {
+        1 -> {
             light = c.tertiaryFixed
             deep = c.onTertiaryFixed
             container = c.tertiaryContainer
             onContainer = c.onTertiaryContainer
             accent = c.primaryFixedDim
-            inverted = chapter == WrappedChapter.TIME
         }
 
-        WrappedChapter.TRACKS, WrappedChapter.ALBUMS -> {
+        else -> {
             light = c.secondaryFixed
             deep = c.onSecondaryFixed
             container = c.secondaryContainer
             onContainer = c.onSecondaryContainer
-            accent = if (chapter == WrappedChapter.TRACKS) c.primaryFixedDim else c.tertiaryFixedDim
-            inverted = chapter == WrappedChapter.ALBUMS
+            accent = if (inverted) c.tertiaryFixedDim else c.primaryFixedDim
         }
     }
     return when {

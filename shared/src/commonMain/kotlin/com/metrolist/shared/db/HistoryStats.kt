@@ -60,6 +60,17 @@ data class HistoryBucket(
     val playCount: Int,
 )
 
+data class HistoryPlay(
+    val timestamp: Long,
+    val playTime: Long,
+)
+
+data class HistorySession(
+    val startMs: Long,
+    val playCount: Int,
+    val playTimeMs: Long,
+)
+
 data class HistoryArtistStatistic(
     val name: String,
     val playCount: Int,
@@ -361,6 +372,12 @@ private fun albumStatistics(
         }.sortedByDescending { it.playCount }
 }
 
+// YouTube's date groups and legacy imports without measured playback do not establish an hour or a day.
+private const val PRECISE_TIME_FILTER = "AND e.remoteDateLabel IS NULL AND (e.source != 'YOUTUBE' OR e.playTimeKnown = 1)"
+
+/** A pause longer than this between plays ends a listening session. */
+private const val SESSION_GAP_MS = 15 * 60_000L
+
 private suspend fun MusicDatabase.timeBuckets(
     sinceMs: Long,
     untilMs: Long,
@@ -370,9 +387,7 @@ private suspend fun MusicDatabase.timeBuckets(
 ): List<HistoryBucket> {
     val format = if (hourly) "%H" else "%Y-%m-%d"
     val zone = if (localTime) ", 'localtime'" else ""
-    // Date buckets and legacy imports without measured playback do not establish an hour.
-    val precisionFilter =
-        if (hourly) "AND e.remoteDateLabel IS NULL AND (e.source != 'YOUTUBE' OR e.playTimeKnown = 1)" else ""
+    val precisionFilter = if (hourly) PRECISE_TIME_FILTER else ""
     return run {
         dao().historyStatBuckets(
             historyStatsQuery(
@@ -384,6 +399,39 @@ private suspend fun MusicDatabase.timeBuckets(
             ),
         )
     }
+}
+
+/** Finds the session with the most measured listening time, splitting plays at pauses longer than [SESSION_GAP_MS]. */
+private suspend fun MusicDatabase.longestSession(
+    sinceMs: Long,
+    untilMs: Long,
+    catalogArtistIds: Boolean,
+): HistorySession? {
+    val plays =
+        dao().historyPlays(
+            historyStatsQuery(
+                "SELECT e.timestamp AS timestamp, e.playTime AS playTime",
+                sinceMs,
+                untilMs,
+                catalogArtistIds,
+                "$PRECISE_TIME_FILTER AND e.playTimeKnown = 1 AND e.playTime > 0 ORDER BY e.timestamp",
+            ),
+        )
+    val sessions = mutableListOf<MutableList<HistoryPlay>>()
+    for (play in plays) {
+        val previous = sessions.lastOrNull()?.last()
+        // Plays are recorded when they finish, so a play started its listening time before its timestamp.
+        if (previous == null || play.timestamp - play.playTime - previous.timestamp > SESSION_GAP_MS) {
+            sessions += mutableListOf(play)
+        } else {
+            sessions.last() += play
+        }
+    }
+    return sessions
+        .maxByOrNull { session -> session.sumOf { it.playTime } }
+        ?.let { session ->
+            HistorySession(session.first().let { it.timestamp - it.playTime }, session.size, session.sumOf { it.playTime })
+        }
 }
 
 /** Adds Last.fm plays to day buckets keyed like the SQL `strftime('%Y-%m-%d')` buckets. */
@@ -406,6 +454,40 @@ private fun List<HistoryBucket>.withPlays(
     return counts.entries.sortedBy { it.key }.map { HistoryBucket(it.key, it.value) }
 }
 
+/**
+ * Local day buckets for Wrapped from plays with a real local time. YouTube's week and month groups are skipped,
+ * so scrobbles are not deduplicated against them: each song keeps its larger stored or scrobbled count per day.
+ */
+private suspend fun MusicDatabase.wrappedDays(
+    sinceMs: Long,
+    untilMs: Long,
+    catalogArtistIds: Boolean,
+    scrobbles: List<Pair<String, Long>>,
+): List<HistoryBucket> {
+    val zone = TimeZone.currentSystemDefault()
+    val counts =
+        dao()
+            .historyStatBuckets(
+                historyStatsQuery(
+                    "SELECT e.songId || ' ' || strftime('%Y-%m-%d', e.timestamp / 1000, 'unixepoch', 'localtime') AS bucket, " +
+                        "COUNT(*) AS playCount",
+                    sinceMs,
+                    untilMs,
+                    catalogArtistIds,
+                    "$PRECISE_TIME_FILTER GROUP BY bucket",
+                ),
+            ).associate { it.bucket to it.playCount }
+            .toMutableMap()
+    val scrobbled =
+        scrobbles.groupingBy { (songId, time) -> "$songId ${Instant.fromEpochMilliseconds(time).toLocalDateTime(zone).date}" }
+    for ((key, plays) in scrobbled.eachCount()) counts[key] = maxOf(counts[key] ?: 0, plays)
+    // Keys end in the date, which has no spaces, so song IDs with spaces still split correctly.
+    return counts.entries
+        .groupBy({ it.key.substringAfterLast(' ') }, { it.value })
+        .map { (day, plays) -> HistoryBucket(day, plays.sum()) }
+        .sortedBy { it.bucket }
+}
+
 data class HistoryStatisticsSnapshot(
     val songs: List<HistoryStatGroup>,
     val artists: List<HistoryArtistStatistic>,
@@ -416,6 +498,7 @@ data class HistoryStatisticsSnapshot(
     val songItems: List<SongItem> = emptyList(),
     val lastFmPlays: Int = 0,
     val lastFmAmbiguousPlays: Int = 0,
+    val longestSession: HistorySession? = null,
 )
 
 suspend fun MusicDatabase.historyStatisticsSnapshot(
@@ -487,19 +570,16 @@ private suspend fun MusicDatabase.statisticsSnapshot(
                 albumStatistics(groups, metadata.groupBy({ it.songId }, { it.name }), catalogArtistIds),
                 HistoryTotals(groups.sumOf { it.playCount }, groups.sumOf { it.playTimeMs }),
                 if (mergeSourcesByDay) {
-                    emptyList()
+                    wrappedDays(sinceMs, untilMs, catalogArtistIds, merged.includedPlays)
                 } else {
                     timeBuckets(sinceMs, untilMs, false, localTime, catalogArtistIds).withPlays(merged.addedPlayTimes, localTime)
                 },
-                if (mergeSourcesByDay) {
-                    emptyList()
-                } else {
-                    // Hourly stays local: merged plays are matched per day, so their hour cannot be told apart from a local play's.
-                    timeBuckets(sinceMs, untilMs, true, localTime, catalogArtistIds)
-                },
+                // Hourly stays local: merged plays are matched per day, so their hour cannot be told apart from a local play's.
+                timeBuckets(sinceMs, untilMs, true, localTime, catalogArtistIds),
                 songItems = statisticsSongs(songs.filterNot { it.songId.startsWith("lastfm:") }.take(500)).distinctBy { it.id },
                 lastFmPlays = merged.included,
                 lastFmAmbiguousPlays = merged.ambiguous,
+                longestSession = if (mergeSourcesByDay) longestSession(sinceMs, untilMs, catalogArtistIds) else null,
             )
         }
     }
@@ -514,6 +594,7 @@ private data class LastFmMerge(
     val included: Int,
     val ambiguous: Int,
     val addedPlayTimes: List<Long> = emptyList(),
+    val includedPlays: List<Pair<String, Long>> = emptyList(),
 )
 
 private fun mergeLastFmHistory(
@@ -564,6 +645,7 @@ private fun mergeLastFmHistory(
     var included = 0
     var ambiguous = 0
     val addedPlayTimes = mutableListOf<Long>()
+    val includedPlays = mutableListOf<Pair<String, Long>>()
     for ((identity, tracks) in listens.groupBy { key(it.title, it.artist) }) {
         if (identity in excluded || identity.second in blockedArtists) continue
         val matches = candidates[identity].orEmpty().distinctBy { it.songId }
@@ -590,6 +672,7 @@ private fun mergeLastFmHistory(
                 duration = null,
             )
         resolved.getOrPut(template.songId) { template to mutableListOf() }.second.addAll(tracks)
+        includedPlays += tracks.map { template.songId to it.timestampMs }
     }
     for ((template, tracks) in resolved.values) {
         for ((date, plays) in tracks.groupBy { day(it.timestampMs) }) {
@@ -616,7 +699,7 @@ private fun mergeLastFmHistory(
             }
         }
     }
-    return LastFmMerge(result.sortedByDescending { it.lastPlayedAt }, included, ambiguous, addedPlayTimes)
+    return LastFmMerge(result.sortedByDescending { it.lastPlayedAt }, included, ambiguous, addedPlayTimes, includedPlays)
 }
 
 fun MusicDatabase.historyChanges(includeSongMetadata: Boolean = true): Flow<Unit> =
