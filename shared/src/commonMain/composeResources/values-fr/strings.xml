@@ -1987,7 +1987,7 @@
     <string name="downloads_empty">Aucun téléchargement en cours</string>
     <string name="downloads_empty_hint">Les titres en cours de téléchargement apparaîtront ici.</string>
     <string name="edit_playlist_cover">Modifier la pochette</string>
-    <string name="edit_playlist_cover_note">Un numéro de téléphone valide doit être associé à votre compte YouTube Music pour modifier la pochette de la playlist</string>
+    <string name="edit_playlist_cover_note">Un numéro de téléphone valide doit être associé à votre compte YouTube Music pour modifier la pochette de la playlist.</string>
     <string name="edit_playlist_cover_note_wait">L'image sélectionnée peut prendre quelques instants avant de s'afficher</string>
     <string name="choose_from_library">Sélectionner une image</string>
     <string name="remove_custom_image">Rétablir l'image par défaut</string>
@@ -2926,4 +2926,6 @@
     <string name="sleep_timer_pick_duration">Choisissez une durée</string>
     <string name="sleep_timer_end_of_playlist_description">Minuteur de veille : fin de la playlist</string>
     <string name="stopping_at_end_of_playlist">Arrêt à la fin de la playlist</string>
+    <string name="playlist_cover_local">Uniquement sur Metrolist</string>
+    <string name="playlist_cover_youtube">Synchroniser avec YouTube Music</string>
 </resources>
