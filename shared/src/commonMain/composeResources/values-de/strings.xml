@@ -86,7 +86,7 @@
     <string name="volume">Lautstärke</string>
     <string name="file_size">Dateigröße</string>
     <string name="unknown">Unbekannt</string>
-    <string name="copied">In die Zwischenablage kopiert</string>
+    <string name="copied">In Zwischenablage kopiert</string>
     <string name="edit_lyrics">Lyrics bearbeiten</string>
     <string name="search_lyrics">Lyrics suchen</string>
     <string name="select_songs">Songs auswählen</string>
@@ -2829,4 +2829,5 @@
     <string name="artist_about_title">Über</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <string name="android_auto_voice_search_name_conflict">Namenskonflikte bei der Sprachsuche</string>
+    <string name="clipboard_copy_failed">Konnte nicht in Zwischenablage kopiert werden</string>
 </resources>
