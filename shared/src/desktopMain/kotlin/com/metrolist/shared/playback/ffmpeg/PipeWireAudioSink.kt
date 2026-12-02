@@ -189,6 +189,7 @@ internal class PipeWireAudioSink(
             setPointer(72, CallbackReference.getFunctionPointer(drainedCallback))
         }
     private val time = Memory(64)
+    private val feeder = Thread(::feedAudio, "Metrolist audio feeder").apply { isDaemon = true }
 
     init {
         require(Native.POINTER_SIZE == 8 && bufferSize > 0)
@@ -234,6 +235,7 @@ internal class PipeWireAudioSink(
                 }
                 failure?.let { throw it }
             }
+            feeder.start()
         } catch (error: Throwable) {
             close()
             throw error
@@ -250,40 +252,30 @@ internal class PipeWireAudioSink(
         data: ByteArray,
         offset: Int,
         length: Int,
-    ): Int {
-        val written =
-            synchronized(queueLock) {
-                if (!isOpen) return@synchronized 0
-                check(!draining)
-                val count = minOf(length, bufferSize - queuedBytes) / frameSize * frameSize
-                val writeOffset = (readOffset + queuedBytes) % bufferSize
-                val first = minOf(count, bufferSize - writeOffset)
-                data.copyInto(ring, writeOffset, offset, offset + first)
-                data.copyInto(ring, 0, offset + first, offset + count)
-                queuedBytes += count
-                count
-            }
-        withLoop { submitQueuedAudio() }
-        return written
-    }
+    ): Int =
+        synchronized(queueLock) {
+            if (!isOpen) return@synchronized 0
+            check(!draining)
+            val count = minOf(length, bufferSize - queuedBytes) / frameSize * frameSize
+            val writeOffset = (readOffset + queuedBytes) % bufferSize
+            val first = minOf(count, bufferSize - writeOffset)
+            data.copyInto(ring, writeOffset, offset, offset + first)
+            data.copyInto(ring, 0, offset + first, offset + count)
+            queuedBytes += count
+            queueLock.notifyAll()
+            count
+        }
 
     fun awaitWritable(shouldContinue: () -> Boolean) {
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
-        while (isOpen && shouldContinue()) {
-            val refillDeadlineNs =
-                withLoop {
-                    submitQueuedAudio()
-                    refillDeadlineNs()
-                }
-            synchronized(queueLock) {
-                if (!isOpen || !shouldContinue() || queuedBytes < bufferSize) return
+        synchronized(queueLock) {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            while (isOpen && queuedBytes == bufferSize && shouldContinue()) {
                 val remaining = deadline - System.nanoTime()
                 if (remaining <= 0L) {
                     fail("PipeWire stopped consuming audio")
-                    return
+                    break
                 }
-                val waitNs = minOf(remaining, refillDeadlineNs - System.nanoTime())
-                if (waitNs > 0) TimeUnit.NANOSECONDS.timedWait(queueLock, waitNs)
+                TimeUnit.NANOSECONDS.timedWait(queueLock, remaining)
             }
         }
     }
@@ -335,31 +327,50 @@ internal class PipeWireAudioSink(
                 draining = true
                 drainComplete = false
                 drainStartedAtActiveNs = activeTimeNs()
+                queueLock.notifyAll()
             }
             if (synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
         }
 
     fun awaitDrain(shouldContinue: () -> Boolean): Boolean {
-        while (isOpen && (!drainComplete || !active) && shouldContinue()) {
-            val refillDeadlineNs =
-                withLoop {
-                    submitQueuedAudio()
-                    refillDeadlineNs()
-                }
-            synchronized(queueLock) {
-                if (!isOpen || !shouldContinue() || (drainComplete && active)) break
+        synchronized(queueLock) {
+            while (isOpen && (!drainComplete || !active) && shouldContinue()) {
                 val remaining = TimeUnit.SECONDS.toNanos(5) - (activeTimeNs() - drainStartedAtActiveNs)
                 if (!drainComplete && remaining <= 0L) unavailable("PipeWire drain timed out")
                 if (active && !drainComplete) {
-                    val waitNs = if (queuedBytes > 0) minOf(remaining, refillDeadlineNs - System.nanoTime()) else remaining
-                    if (waitNs > 0) TimeUnit.NANOSECONDS.timedWait(queueLock, waitNs)
+                    TimeUnit.NANOSECONDS.timedWait(queueLock, remaining)
                 } else {
                     queueLock.wait()
                 }
             }
+            failure?.let { throw it }
+            return isOpen && drainComplete && shouldContinue()
         }
-        failure?.let { throw it }
-        return isOpen && drainComplete && shouldContinue()
+    }
+
+    private fun feedAudio() {
+        try {
+            while (isOpen) {
+                var minimumPcmBytes = 0
+                val deadline =
+                    withLoop {
+                        minimumPcmBytes = submitQueuedAudio()
+                        refillDeadlineNs()
+                    }
+                synchronized(queueLock) {
+                    if (!isOpen) return
+                    if (active && queuedBytes > 0 && !drainSent && (draining || queuedBytes >= minimumPcmBytes)) {
+                        val remaining = deadline - System.nanoTime()
+                        if (remaining > 0) TimeUnit.NANOSECONDS.timedWait(queueLock, remaining)
+                    } else {
+                        queueLock.wait()
+                    }
+                }
+            }
+        } catch (error: Throwable) {
+            if (!closed) fail("PipeWire buffer feeding failed", error)
+            if (error is InterruptedException) Thread.currentThread().interrupt()
+        }
     }
 
     private fun refillDeadlineNs(): Long {
@@ -395,12 +406,12 @@ internal class PipeWireAudioSink(
         playedFrames = maxOf(playedFrames, submittedFrames - pending)
     }
 
-    private fun submitQueuedAudio() {
+    private fun submitQueuedAudio(): Int {
         try {
-            val currentStream = stream ?: return
-            if (!isOpen || !active || drainSent) return
+            val currentStream = stream ?: return 0
+            if (!isOpen || !active || drainSent) return 0
             time.clear()
-            if (api.pw_stream_get_time_n(currentStream, time, NativeLong(time.size())) < 0) return
+            if (api.pw_stream_get_time_n(currentStream, time, NativeLong(time.size())) < 0) return 0
             var remainingFrames = (bufferSize / frameSize - time.getLong(32).coerceAtLeast(0L)).coerceAtLeast(0L)
             var requestedFrames = 0L
             while (remainingFrames > 0L && synchronized(queueLock) { queuedBytes > 0 }) {
@@ -440,12 +451,16 @@ internal class PipeWireAudioSink(
                 checkResult(api.pw_stream_queue_buffer(currentStream, buffer))
                 submittedFrames += count / frameSize
                 remainingFrames -= count / frameSize
-                if (count == 0) break
+                if (count == 0) {
+                    // Sleep until a write or drain can complete this quantum instead of spinning on a partial block.
+                    return if (!draining && synchronized(queueLock) { queuedBytes < capacity }) capacity else 0
+                }
             }
             if (draining && synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
         } catch (error: Throwable) {
             fail("PipeWire audio processing failed", error)
         }
+        return 0
     }
 
     private fun sendDrain() {
@@ -498,22 +513,31 @@ internal class PipeWireAudioSink(
         }
     }
 
-    override fun close() =
+    override fun close() {
         synchronized(lifecycleLock) {
-            val threadLoop = loop ?: return@synchronized
+            if (closed) return@synchronized
             withLoop {
-                if (closed) return@withLoop
                 closed = true
                 updateActive(false)
                 stream?.let { api.pw_stream_destroy(it) }
                 stream = null
             }
-            if (loopStarted) api.pw_thread_loop_stop(threadLoop)
-            api.pw_thread_loop_destroy(threadLoop)
+            loop?.let {
+                if (loopStarted) api.pw_thread_loop_stop(it)
+                api.pw_thread_loop_destroy(it)
+            }
             loop = null
             events.close()
             time.close()
         }
+        if (Thread.currentThread() !== feeder) {
+            try {
+                feeder.join()
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
+        }
+    }
 
     private inline fun <T> withLoop(action: () -> T): T =
         synchronized(lifecycleLock) {
