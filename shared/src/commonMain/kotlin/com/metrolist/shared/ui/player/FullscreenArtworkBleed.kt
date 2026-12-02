@@ -113,7 +113,6 @@ private val grainBrush: ShaderBrush by lazy {
 
 internal data class FullscreenArtworkContrast(
     val textColor: Color,
-    val scrimColor: Color,
     val favoriteColor: Color?,
     val favoriteScrimColor: Color?,
 )
@@ -220,7 +219,6 @@ internal fun FullscreenArtworkBleed(
                     }
                 FullscreenArtworkContrast(
                     textColor = if (lightText) Color.White else Color.Black,
-                    scrimColor = if (lightText) Color.Black.copy(alpha = lightAlpha) else Color.White.copy(alpha = darkAlpha),
                     favoriteColor = favoriteContrast?.first,
                     favoriteScrimColor = favoriteContrast?.second,
                 )

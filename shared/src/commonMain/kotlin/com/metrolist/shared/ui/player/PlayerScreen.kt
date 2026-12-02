@@ -1064,11 +1064,6 @@ fun PlayerScreen(
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
                 label = "MetadataColor",
             )
-            val metadataScrimColor by animateColorAsState(
-                targetValue = currentArtworkContrast?.scrimColor ?: Color.Transparent,
-                animationSpec = if (!playerContentState.isActive) snap() else spring(),
-                label = "MetadataScrimColor",
-            )
             val favoriteColor by animateColorAsState(
                 targetValue = currentArtworkContrast?.favoriteColor ?: textBackgroundColor,
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
@@ -2120,7 +2115,6 @@ fun PlayerScreen(
                                             ) { displayedSong ->
                                                 Column(
                                                     verticalArrangement = Arrangement.spacedBy(4.dp),
-                                                    modifier = Modifier.background(metadataScrimColor),
                                                 ) {
                                                     Text(
                                                         text = displayedSong?.title ?: stringResource(Res.string.unknown),
