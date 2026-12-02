@@ -107,6 +107,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -1045,10 +1046,20 @@ private fun WrappedHours(
         }
     val peak = counts.indices.maxBy { counts[it] }
     val hours = remember(counts) { listeningWindow(counts) }
-    // Label every few hours so localized times such as "12:00 PM" never collide.
-    val step = listOf(2, 3, 4, 6).first { hours.size / it <= 4 }
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelMedium
+    val density = LocalDensity.current
     val grow = rememberWrappedReveal(visible, motionEnabled, 120, Spring.StiffnessLow, 0.6f)
     WrappedStage(WrappedPattern.WAVES, palette, motionEnabled, spin) { side ->
+        // Space hour labels by their measured width so long localized times such as "12:00 AM" never overlap.
+        val step =
+            remember(hours, side, formatter, labelStyle, density) {
+                val widest = hours.maxOf { measurer.measure(formatter.hour(it), labelStyle).size.width }
+                with(density) {
+                    val slot = ((side * 0.86f - 48.dp + 3.dp) / hours.size).toPx()
+                    listOf(2, 3, 4, 6, 8, 12).firstOrNull { it * slot >= widest + 8.dp.toPx() } ?: 12
+                }
+            }
         Column(
             Modifier
                 .width(side * 0.86f)
