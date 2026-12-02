@@ -16,10 +16,10 @@ import kotlinx.io.IOException
 import kotlin.time.Duration.Companion.minutes
 
 // Offline, playlist reads come from the local cache and fail with other errors, so the network state counts too.
-internal fun Throwable.isPlaylistAddTransportFailure(): Boolean =
+private fun Throwable.isTransportFailure(): Boolean =
     this is IOException || this is HttpRequestTimeoutException || !PlaybackNetworkStateStore.current.connected
 
-/** Resends YouTube playlist adds that failed on the network. Their local rows carry [PlaylistSongMap.pendingAccountKey]. */
+/** Sends YouTube playlist adds stored while offline. Their local rows carry [PlaylistSongMap.pendingAccountKey]. */
 object PendingPlaylistAdds {
     private val wake = Channel<Unit>(Channel.CONFLATED)
 
@@ -58,7 +58,9 @@ object PendingPlaylistAdds {
                             repository.addToPlaylist(it, row.songId, allowDuplicate = false, notifyChange = false).exceptionOrNull()
                         }
                     if (remoteId == null || (error != null && error !is PlaylistSongAlreadyPresentException)) {
-                        if (error != null && (error.isPlaylistAddTransportFailure() || error is YouTubeSessionExpiredException)) return
+                        // shortcut: a resend that times out after YouTube applied it stays pending, so removing it before the next resend
+                        // stays local; reconcile membership on removal if that shows up.
+                        if (error != null && (error.isTransportFailure() || error is YouTubeSessionExpiredException)) return
                         // shortcut: a rejected add stays pending and local; drop it after N failures if rows pile up.
                         skipped += row.id
                         return@withLock null

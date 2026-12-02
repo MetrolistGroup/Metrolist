@@ -11,6 +11,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.playlist.LibraryDeletionTracker
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -561,22 +562,15 @@ suspend fun addSongToStoredPlaylist(
             if (!allowDuplicate && database.dao().checkInPlaylist(targetLocalId, song.id) > 0) {
                 throw PlaylistSongAlreadyPresentException()
             }
-            // A non-duplicate add that fails on the network stays listed locally and PendingPlaylistAdds resends it.
-            // Taken from the InnerTube session; if it changes during the request, the edit throws instead of failing on transport.
-            val accountKey = repository.playbackReportingAccountKey()
+            // Offline, a non-duplicate add is only stored, and PendingPlaylistAdds sends it once the network returns. It has not
+            // reached YouTube before then, so removing it stays local. The key comes from the InnerTube session the resend checks.
             val pendingAccountKey =
-                remoteId?.let {
-                    val error =
-                        repository
-                            .addToPlaylist(
-                                it,
-                                song.id,
-                                allowDuplicate = allowDuplicate,
-                                notifyChange = false,
-                            ).exceptionOrNull()
-                    if (error != null && (allowDuplicate || accountKey == null || !error.isPlaylistAddTransportFailure())) throw error
-                    error?.let { accountKey }
+                repository.playbackReportingAccountKey()?.takeIf {
+                    remoteId != null && !allowDuplicate && !PlaybackNetworkStateStore.current.connected
                 }
+            if (remoteId != null && pendingAccountKey == null) {
+                repository.addToPlaylist(remoteId, song.id, allowDuplicate = allowDuplicate, notifyChange = false).getOrThrow()
+            }
 
             database.withDatabaseTransaction {
                 val dao = database.dao()
