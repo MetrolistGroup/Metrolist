@@ -9,7 +9,7 @@
     <plurals name="n_selected">
         <item quantity="other">已選取 %1$d 個項目</item>
     </plurals>
-    <string name="history">歷史記錄</string>
+    <string name="history">聆聽記錄</string>
     <string name="mood_and_genres">情境與類型</string>
     <string name="account">帳戶</string>
     <string name="quick_picks">歌曲快選</string>
@@ -248,11 +248,11 @@
     <string name="discord_button1_text_default">在YouTube Music上收聽</string>
     <string name="discord_button2_text_default">造訪 Metrolist</string>
     <string name="discord_status_authorizing">授權中…</string>
-    <string name="discord_status_not_initialized">未啟動</string>
+    <string name="discord_status_not_initialized">未授權</string>
     <string name="discord_status_authorized">已授權</string>
     <string name="discord_error_denied">Discord拒絕授權。</string>
     <string name="discord_error_connection_failed">無法連結Discord。Metrolist即將自動重試。</string>
-    <string name="discord_error_no_browser">沒有可用應用程式來開啟 Discord 授權。</string>
+    <string name="discord_error_no_browser">未找到可用於完成 Discord 授權的瀏覽器。</string>
     <string name="discord_error_token_exchange_failed">Token 交換失敗。請再試一次。</string>
     <string name="discord_error_token_refresh_failed">Token 更新失敗。請重新登入。</string>
     <string name="discord_error_invalid_scope">無效的範圍。請重新登入。</string>
@@ -553,16 +553,16 @@
     <string name="top_period_past_month">過去一個月</string>
     <string name="top_period_past_year">過去一年</string>
     <string name="onboarding_welcome_description">首次聆聽前，請設定隱私和系統權限。</string>
-    <string name="onboarding_migration_title">已找到您的 v13 音樂庫</string>
-    <string name="onboarding_migration_description">我們找到了獨立版 Metrolist 的資料庫。您可以就地移轉播放清單、歷史記錄、喜歡的歌曲和音樂庫資料。如果移轉失敗，您可以復原原始資料庫。</string>
+    <string name="onboarding_migration_title">已找到您的 v13 媒體庫</string>
+    <string name="onboarding_migration_description">我們找到了獨立版 Metrolist 的資料庫。您可以就地移轉播放清單、歷史記錄、喜歡的歌曲和媒體庫資料。如果移轉失敗，您可以復原原始資料庫。</string>
     <string name="onboarding_migration_complete_title">您的帳戶已移轉</string>
-    <string name="onboarding_migration_complete_description">您的帳戶、播放清單、歷史記錄、喜歡的歌曲和音樂庫資料已可在這個 Metrolist 版本中使用。</string>
+    <string name="onboarding_migration_complete_description">您的帳戶、播放清單、歷史記錄、喜歡的歌曲和媒體庫資料已可在這個 Metrolist 版本中使用。</string>
     <string name="onboarding_crash_reports_title">協助改善 Metrolist</string>
     <string name="onboarding_crash_reports_description">您可以選擇透過 Sentry 分享診斷資訊，協助我們找出並修正問題。您隨時都可以在設定中變更這個選項。</string>
     <string name="onboarding_notifications_title">允許通知</string>
     <string name="onboarding_notifications_description">啟用播放和下載通知。</string>
     <string name="onboarding_begin_setup">開始設定</string>
-    <string name="onboarding_migrate_library">移轉我的音樂庫</string>
+    <string name="onboarding_migrate_library">移轉我的媒體庫</string>
     <string name="onboarding_sentry_opt_in">Sentry 回報功能為選用項目，只有在您選擇「是」時才會開啟。</string>
     <string name="onboarding_sentry_diagnostics">回報資料可協助我們診斷當機、應用程式錯誤和播放失敗的問題。</string>
     <string name="onboarding_sentry_private">回報資料不包含憑證、權杖、Cookie 和已簽署的 URL。</string>
@@ -761,7 +761,7 @@
     <string name="credits_leads_section">領頭開發人員</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="devtools_render_backend">渲染後端</string>
-    <string name="devtools_render_backend_description">重啟應用程式以套用變更。</string>
+    <string name="devtools_render_backend_description">重啟應用程式以套用變更。API環境渲染以及JVM渲染覆寫具有優先權。若以選後端初始化失敗，Skiko 可能會降級執行。</string>
     <string name="devtools_render_backend_auto">自動</string>
     <string name="devtools_render_backend_direct3d">Direct3D</string>
     <string name="devtools_render_backend_opengl">OpenGL</string>
@@ -834,7 +834,7 @@
     <string name="search_songs_artists_podcasts"></string>
     <string name="spotify_sign_in_again"></string>
     <string name="csv_url_column"></string>
-    <string name="appearance_auto_playlists"></string>
+    <string name="appearance_auto_playlists">自動播放清單</string>
     <string name="save_changes"></string>
     <string name="fullscreen"></string>
     <string name="song_type"></string>
@@ -908,7 +908,7 @@
     <string name="import_provider_deezer_desc"></string>
     <string name="artist_photo_position"></string>
     <string name="or_choose_existing_playlist"></string>
-    <string name="appearance_swipe_song_gesture_playlists"></string>
+    <string name="appearance_swipe_song_gesture_playlists">播放清單中的歌曲滑動手勢</string>
     <string name="ai_connection"></string>
     <string name="stored_remove_all_message"></string>
     <string name="pause_music_when_media_is_muted_desc"></string>
@@ -1050,7 +1050,7 @@
     <string name="force_bottom_navbar"></string>
     <string name="blocked_songs"></string>
     <string name="shortcut_jump_percent" formatted="false"></string>
-    <string name="import_tidal_picker_title"></string>
+    <string name="import_tidal_picker_title">從 Tidal 媒體庫中點選</string>
     <string name="backup_sensitive_message"></string>
     <string name="restore_backup"></string>
     <string name="updates_digest_failed"></string>
@@ -1095,11 +1095,11 @@
     <string name="menu_shuffle_on"></string>
     <string name="search_recognized_songs"></string>
     <string name="menu_zoom"></string>
-    <string name="detail_in_library"></string>
+    <string name="detail_in_library">在媒體庫內</string>
     <string name="settings_artist_source_custom"></string>
     <string name="unable_to_load_podcast"></string>
     <string name="could_not_queue_download"></string>
-    <string name="appearance_swipe_song_gesture"></string>
+    <string name="appearance_swipe_song_gesture">歌曲滑動手勢</string>
     <string name="tray_show_miniplayer"></string>
     <string name="menu_show_playing_next"></string>
     <string name="auto_approve_suggestions"></string>
@@ -1130,7 +1130,7 @@
     <string name="liquid"></string>
     <string name="shortcut_cycle_repeat"></string>
     <string name="deezer_login_failed"></string>
-    <string name="appearance_floating_top_bar"></string>
+    <string name="appearance_floating_top_bar">浮動頂部列</string>
     <string name="slim"></string>
     <string name="keyboard_shortcuts"></string>
     <string name="token_login_saved"></string>
@@ -1179,7 +1179,7 @@
     <string name="import_deezer_session_sign_in"></string>
     <string name="spotify_session_sign_in"></string>
     <string name="export_album"></string>
-    <string name="import_amazon_picker_title"></string>
+    <string name="import_amazon_picker_title">從 Amazon Music 媒體庫中點選</string>
     <string name="download_filter_in_playlist"></string>
     <string name="rename"></string>
     <string name="menu_mute"></string>
@@ -1205,7 +1205,7 @@
     <string name="updates_date"></string>
     <string name="listenbrainz_description"></string>
     <string name="import_provider_apple_music_desc"></string>
-    <string name="menu_library"></string>
+    <string name="menu_library">媒體庫</string>
     <string name="select_track_by_artist"></string>
     <string name="menu_sign_in"></string>
     <string name="top_playlist_empty_hint"></string>
@@ -1249,7 +1249,7 @@
     <string name="lyrics_provider_unison_description"></string>
     <string name="ai_translation_failed_key"></string>
     <string name="listen_together_log_kicked_from_room"></string>
-    <string name="appearance_slim_bottom_nav"></string>
+    <string name="appearance_slim_bottom_nav">精簡底部導覽列</string>
     <string name="menu_increase_volume"></string>
     <string name="ai_translation_for_track"></string>
     <string name="shuffle_playlist"></string>
@@ -1395,7 +1395,7 @@
     <string name="artist_type"></string>
     <string name="home_load_item_failed"></string>
     <string name="ai_provider_default"></string>
-    <string name="mysterious_fourth_tab_description"></string>
+    <string name="mysterious_fourth_tab_description">首頁，搜尋及媒體苦已被隱藏。若要再次顯示這些分頁，開啟帳戶頁面再點入設定。</string>
     <plurals name="history_minutes_ago">
         <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">%1$d хв тому</item>
@@ -1404,7 +1404,7 @@
         <item quantity="many">%1$d хв тому</item>
     </plurals>
     <string name="density_slightly_compact"></string>
-    <string name="appearance_enable_haptic_feedback_description"></string>
+    <string name="appearance_enable_haptic_feedback_description">按下按鈕和與按鈕互動時震動</string>
     <string name="upload_action"></string>
     <string name="more_options_for"></string>
     <string name="lyrics_settings_title"></string>
@@ -1427,7 +1427,7 @@
         <item quantity="many">Видалити %1$d пісень із цього пристрою?</item>
     </plurals>
     <string name="listen_together_create_room_title"></string>
-    <string name="appearance_swipe_song_gesture_description"></string>
+    <string name="appearance_swipe_song_gesture_description">向左滑以把歌曲加入播放佇列或向右滑以接著播放</string>
     <string name="remove_from_saved_episodes"></string>
     <string name="lyrics_plus_lighter"></string>
     <string name="settings_layouts"></string>
@@ -1497,7 +1497,7 @@
     <string name="rename_playlist_description"></string>
     <string name="selected"></string>
     <string name="slider_standard"></string>
-    <string name="appearance_floating_bottom_nav"></string>
+    <string name="appearance_floating_bottom_nav">浮動導覽列</string>
     <string name="listenbrainz_connect_title"></string>
     <string name="android_auto_youtube_playlist"></string>
     <string name="restore_backup_confirm"></string>
@@ -1588,7 +1588,7 @@
     <string name="local_file"></string>
     <string name="import_action_start"></string>
     <string name="remove_selected_count"></string>
-    <string name="spotify_import_loading_library"></string>
+    <string name="spotify_import_loading_library">正在載入 Spotify 媒體庫</string>
     <string name="share_podcast"></string>
     <string name="remove_recent_search_description"></string>
     <string name="already_in_playlist_name"></string>
@@ -1614,7 +1614,7 @@
     <string name="listen_together_log_joined_room"></string>
     <string name="spotify_login_title"></string>
     <string name="settings_default"></string>
-    <string name="appearance_show_search_tab"></string>
+    <string name="appearance_show_search_tab">搜尋</string>
     <string name="exit_fullscreen"></string>
     <string name="import_paste_apple_music_link"></string>
     <string name="select_all"></string>
@@ -1637,7 +1637,7 @@
         <item quantity="few">%1$d рази</item>
         <item quantity="many">%1$d разів</item>
     </plurals>
-    <string name="appearance_slim_bottom_nav_description"></string>
+    <string name="appearance_slim_bottom_nav_description">從導覽列中移除標籤</string>
     <string name="sign_in_to_youtube_music"></string>
     <string name="technical_information"></string>
     <string name="remove_from_saved_podcasts"></string>
@@ -1652,7 +1652,7 @@
     <string name="local_playlist"></string>
     <string name="discord_disconnected"></string>
     <string name="back_again_to_exit"></string>
-    <string name="library"></string>
+    <string name="library">媒體庫</string>
     <string name="settings_swap_player_controls"></string>
     <string name="update_not_published_stable"></string>
     <string name="delete_failed"></string>
@@ -1666,7 +1666,7 @@
     <string name="no_logs_available"></string>
     <string name="menu_close_window"></string>
     <string name="close_video_fullscreen"></string>
-    <string name="menu_show_album_in_library"></string>
+    <string name="menu_show_album_in_library">在媒體庫中顯示專輯</string>
     <string name="apple_music_session_sign_in"></string>
     <string name="animated_gradient"></string>
     <string name="statistics_overview"></string>
@@ -1721,7 +1721,7 @@
     <string name="account_keyring_required"></string>
     <string name="ai_provider_group_custom"></string>
     <string name="menu_repeat"></string>
-    <string name="appearance_swipe_song_gesture_playlists_description"></string>
+    <string name="appearance_swipe_song_gesture_playlists_description">滑動歌曲即可將其從播放清單刪除</string>
     <string name="updates_changelog_preview"></string>
     <string name="lyrics_editor_import"></string>
     <plurals name="history_days_ago">
@@ -1745,7 +1745,7 @@
     <string name="manual_translate_this_track"></string>
     <string name="login_helper_not_found"></string>
     <string name="required"></string>
-    <string name="menu_show_artist_in_library"></string>
+    <string name="menu_show_artist_in_library">在媒體庫中顯示藝人</string>
     <string name="exit_expanded_mode"></string>
     <string name="statistics_top_albums"></string>
     <string name="settings_cast_title"></string>
@@ -1791,10 +1791,10 @@
         <item quantity="few">Вибрано %1$d плейлисти</item>
         <item quantity="many">Вибрано %1$d плейлистів</item>
     </plurals>
-    <string name="appearance_navigation_tabs"></string>
+    <string name="appearance_navigation_tabs">導覽分頁</string>
     <string name="thumbnail"></string>
     <string name="import_connect_amazon_music_account"></string>
-    <string name="hidden_library_items"></string>
+    <string name="hidden_library_items">從媒體庫隱藏的項目</string>
     <string name="tempo_pitch_delete_preset"></string>
     <string name="server_logs"></string>
     <string name="foreign_import_unsupported"></string>
@@ -1826,7 +1826,7 @@
     <string name="account_update_available"></string>
     <string name="spotify_import_error_import_failed"></string>
     <string name="delete_playlist_question"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">加入媒體庫</string>
     <string name="downloading_count"></string>
     <string name="favorites"></string>
     <string name="sleep_timer_end_of_song"></string>
@@ -1881,7 +1881,7 @@
     <string name="ai_setup_view_limits"></string>
     <string name="lyrics_romanization_syllable_description"></string>
     <string name="listen_together_username_required"></string>
-    <string name="restore_replaces_data"></string>
+    <string name="restore_replaces_data">這個動作即將代替全部的設定，憑證，帳戶及媒體庫資料。Metrolist 會自動重新開啟。</string>
     <string name="settings_disable_wayland_fix_description"></string>
     <string name="history_deleting_title"></string>
     <string name="auto_playlist_downloaded_title"></string>
@@ -1900,7 +1900,7 @@
     <string name="clear_selection"></string>
     <string name="statistics_activity"></string>
     <string name="download_error_incomplete"></string>
-    <string name="appearance_show_top_playlist"></string>
+    <string name="appearance_show_top_playlist">熱門播放清單</string>
     <string name="no_other_devices_nearby"></string>
     <string name="listenbrainz_now_playing_description"></string>
     <string name="restore_from_backup"></string>
@@ -1954,7 +1954,7 @@
     <string name="device_connect_name_hint"></string>
     <string name="settings_storage_summary"></string>
     <string name="stop_downloading"></string>
-    <string name="remove_from_search_history"></string>
+    <string name="remove_from_search_history">從搜尋歷史中刪除 %1$s</string>
     <string name="you"></string>
     <string name="updates_title"></string>
     <string name="go_back"></string>
@@ -1983,14 +1983,14 @@
     <string name="updates_available_message"></string>
     <string name="ai_setup_key_hint"></string>
     <string name="tempo_pitch_decrease"></string>
-    <string name="import_deezer_picker_title"></string>
+    <string name="import_deezer_picker_title">從 Deezer 媒體庫中點選</string>
     <string name="lyrics_provider_user_description"></string>
     <string name="player_type"></string>
     <string name="listen_together_join_tab"></string>
     <string name="monthly_audience_short"></string>
     <string name="song"></string>
     <string name="scrobble_create_account"></string>
-    <string name="mysterious_fourth_tab"></string>
+    <string name="mysterious_fourth_tab">神秘的第四個分頁</string>
     <string name="ai_setup_sign_in_again"></string>
     <string name="ai_setup_verifying"></string>
     <string name="action_cannot_be_undone"></string>
@@ -2006,7 +2006,7 @@
     <string name="updates_error"></string>
     <string name="ai_translation_trigger"></string>
     <string name="ai_setup_description"></string>
-    <string name="appearance_show_liked_playlist"></string>
+    <string name="appearance_show_liked_playlist">喜歡的播放清單</string>
     <string name="logout"></string>
     <string name="menu_sign_out"></string>
     <string name="spotify_import_playlist_label"></string>
@@ -2076,7 +2076,7 @@
     <string name="equalizer_invalid_profile"></string>
     <string name="error_audio_output_unavailable"></string>
     <string name="tray_show_window"></string>
-    <string name="appearance_show_home_tab"></string>
+    <string name="appearance_show_home_tab">首頁</string>
     <string name="username_to_block"></string>
     <string name="ai_openrouter_oauth_active"></string>
     <string name="device_connect_summary"></string>
@@ -2115,7 +2115,7 @@
     <string name="discord_unknown_album"></string>
     <string name="playback_error_age_restricted"></string>
     <string name="settings_home_library"></string>
-    <string name="create_backup_desc"></string>
+    <string name="create_backup_desc">匯出全部的設定，帳戶，憑證及媒體庫資料</string>
     <string name="blurred_artwork"></string>
     <string name="no_matches"></string>
     <string name="ai_models"></string>
@@ -2154,7 +2154,7 @@
     <string name="ai_translation_failed_model"></string>
     <string name="clear_collection_confirm"></string>
     <string name="side_menu_welcome"></string>
-    <string name="appearance_floating_bottom_nav_description"></string>
+    <string name="appearance_floating_bottom_nav_description">在系統導覽區上顯示浮動導覽列。導覽列上有首頁，媒體庫分頁以及獨立的搜尋按鈕。</string>
     <string name="video_stats_video_codec"></string>
     <string name="scrobble_max_delay_description"></string>
     <string name="theme_mode_light"></string>
@@ -2188,7 +2188,7 @@
     <string name="device_connect_direct_title"></string>
     <string name="enter_focus_mode"></string>
     <string name="listenbrainz_connected_as"></string>
-    <string name="import_spotify_account_playlists"></string>
+    <string name="import_spotify_account_playlists">從 Spotify 媒體庫中點選</string>
     <string name="continue_playback_message"></string>
     <string name="spotify_choose_playlists_supporting"></string>
     <string name="media_details"></string>
@@ -2269,14 +2269,14 @@
     <string name="menu_seek_forward"></string>
     <string name="search_songs"></string>
     <string name="lyrics_editor_delete_line"></string>
-    <string name="appearance_show_downloaded_playlist"></string>
+    <string name="appearance_show_downloaded_playlist">下載的播放清單</string>
     <string name="menu_keyboard_shortcuts"></string>
     <string name="add"></string>
     <string name="lyrics_share_artwork_failed"></string>
     <string name="detail_add_token"></string>
     <string name="sign_in_discord"></string>
     <string name="ai_test_connection_failed"></string>
-    <string name="search_music"></string>
+    <string name="search_music">搜尋歌曲</string>
     <string name="statistics_period_summary_no_time"></string>
     <string name="block_artist"></string>
     <string name="cached_songs_title"></string>
@@ -2374,7 +2374,7 @@
     <string name="subtitles"></string>
     <string name="recognition_microphone_permission_not_granted"></string>
     <string name="import_duplicate_playlist_title"></string>
-    <string name="import_apple_music_account_playlists"></string>
+    <string name="import_apple_music_account_playlists">從 Apple Music 媒體庫中點選</string>
     <string name="menu_history"></string>
     <string name="listen_together_guest_choice_message"></string>
     <string name="ai_translation_failed_privacy"></string>
@@ -2402,9 +2402,9 @@
     </plurals>
     <string name="duration_three_units"></string>
     <string name="switch_to_video"></string>
-    <string name="matugen_colors_description"></string>
+    <string name="matugen_colors_description">使用已寫入 ~/.config/metrolist/matugen.properties 的 Matugen 背景調色板</string>
     <string name="duration_two_units"></string>
-    <string name="matugen_colors"></string>
+    <string name="matugen_colors">Matugen 色彩</string>
     <string name="text_color"></string>
     <string name="customize_colors"></string>
     <string name="import_from_file"></string>
@@ -2552,7 +2552,7 @@
     <string name="pin_to_speed_dial"></string>
     <string name="auto_download_on_like"></string>
     <string name="lyrics_offset"></string>
-    <string name="clear_search"></string>
+    <string name="clear_search">清除搜尋內容</string>
     <string name="more_options"></string>
     <string name="new_episodes"></string>
     <string name="password"></string>
@@ -2567,4 +2567,19 @@
     <string name="restore_database_incompatible"></string>
     <string name="discord_activity_watching"></string>
     <string name="enable_landscape_scaling_desc"></string>
+    <string name="classic_recommendations">經典歌曲推薦</string>
+    <string name="classic_recommendations_desc">依照聆聽紀錄建立歌曲快選並且播放 YouTube 下一首歌曲（跟 Metrolist 13 一樣）</string>
+    <string name="classic_recommendations_desc_desktop">依照 YouTube 下一首歌曲播放（跟 Metrolist 13 一樣）</string>
+    <string name="clearing_search_history">正在清除聆聽紀錄…</string>
+    <string name="support_prompt_title">喜歡這個 App 嗎？</string>
+    <string name="support_prompt_message">支緩 Metrolist 的開發者以支持 Metrolist 的發展。點選開發者以開啟支緩頁面。</string>
+    <string name="support_prompt_never_show">不要再顯示</string>
+    <string name="devtools_playback_log_title">應用程式事件紀錄</string>
+    <string name="devtools_playback_log_count">%1$d 項事件已擷取</string>
+    <string name="devtools_playback_log_cleared">已清除事件紀錄</string>
+    <string name="devtools_playback_log_export_failed">無法輸出應用程式紀錄</string>
+    <string name="devtools_playback_log_share_title">無法輸出應用程式紀錄</string>
+    <string name="search_online_short">上網搜尋</string>
+    <string name="lyrics_search_online_query">%1$s%2$s歌詞</string>
+    <string name="go_forward">往後</string>
 </resources>
