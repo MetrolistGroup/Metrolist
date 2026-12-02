@@ -1780,8 +1780,13 @@ class ExoPlaybackPlayer(
                 createPlayer(
                     bufferForPlaybackMs = SWITCH_READY_BUFFER_MS.toInt(),
                     role = AndroidPlaybackPlayerRole.SECONDARY,
-                    // Some ROMs (HyperOS) stall a whole session after a muted track idles on it for 60s in the background.
-                    audioSessionId = Util.generateAudioSessionId(context),
+                    // Xiaomi can stall a shared session after a muted preload idles in the background.
+                    audioSessionId =
+                        if (Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)) {
+                            Util.generateAudioSessionId(context)
+                        } else {
+                            sharedAudioSessionId
+                        },
                 )
             normalizationProcessors[candidate]?.resource = resource
             var candidateAudioSource: SeekableMediaSource? = null
