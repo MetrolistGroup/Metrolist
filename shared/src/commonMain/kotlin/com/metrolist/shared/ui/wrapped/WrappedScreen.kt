@@ -206,6 +206,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -1057,8 +1058,8 @@ private fun WrappedHours(
     WrappedStage(WrappedPattern.WAVES, palette, motionEnabled, spin) { side ->
         // Labels sit centered on their bars: the edges fit half a label, and the step keeps long localized times apart.
         val edge = maxOf(24.dp, widest / 2)
-        val slot = (side * 0.86f - edge * 2 + 3.dp) / hours.size
-        val step = listOf(2, 3, 4, 6, 8, 12).firstOrNull { slot * it >= widest + 8.dp } ?: 12
+        val slot = maxOf(1.dp, (side * 0.86f - edge * 2 + 3.dp) / hours.size)
+        val step = ceil((widest + 8.dp) / slot).toInt().coerceAtLeast(2)
         Column(
             Modifier
                 .width(side * 0.86f)
