@@ -9,7 +9,10 @@ import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -18,9 +21,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.metrolist.android.carlights.CarLightDevice
 import com.metrolist.android.carlights.CarLights
 import com.metrolist.android.carlights.CarLightsController
 import com.metrolist.android.carlights.CarLightsLink
@@ -52,12 +56,10 @@ import com.metrolist.shared.generated.resources.car_lights_search_description
 import com.metrolist.shared.generated.resources.car_lights_searching
 import com.metrolist.shared.generated.resources.car_lights_send_now
 import com.metrolist.shared.generated.resources.car_lights_send_now_description
-import com.metrolist.shared.generated.resources.car_lights_status
 import com.metrolist.shared.generated.resources.car_lights_status_connected
 import com.metrolist.shared.generated.resources.car_lights_status_connecting
 import com.metrolist.shared.generated.resources.car_lights_status_off
 import com.metrolist.shared.generated.resources.car_lights_status_waiting
-import com.metrolist.shared.generated.resources.car_lights_title
 import com.metrolist.shared.generated.resources.car_lights_turn_on_bluetooth
 import com.metrolist.shared.generated.resources.car_lights_turn_on_location
 import com.metrolist.shared.generated.resources.car_lights_vivid
@@ -70,22 +72,25 @@ import com.metrolist.shared.generated.resources.car_lights_zones_section
 import com.metrolist.shared.generated.resources.shortcut_open_settings
 import com.metrolist.shared.settings.CarLightRole
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.settings.SettingsChoice
+import com.metrolist.shared.ui.settings.SettingsGroupRegistration
+import com.metrolist.shared.ui.settings.buildSettingsGroups
 import org.jetbrains.compose.resources.stringResource
 import android.provider.Settings as AndroidSettings
 
 @Composable
-fun CarLightsScreen(onNavigateBack: () -> Unit) {
+fun carLightsSettings(): List<SettingsGroupRegistration> {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val settings = Settings.shared
     val controller = CarLights.controller
-    val link by controller.link.collectAsState()
-    val discovering by controller.discovering.collectAsState()
-    val discovered by controller.discovered.collectAsState()
-    val bluetoothOn by controller.bluetoothOn.collectAsState()
-    val locationOn by controller.locationOn.collectAsState()
-    val hasZones by controller.hasZones.collectAsState()
-    val connectedName by controller.connectedName.collectAsState()
+    val link = controller.link.collectAsState().value
+    val discovering = controller.discovering.collectAsState().value
+    val discovered = controller.discovered.collectAsState().value
+    val bluetoothOn = controller.bluetoothOn.collectAsState().value
+    val locationOn = controller.locationOn.collectAsState().value
+    val hasZones = controller.hasZones.collectAsState().value
+    val connectedName = controller.connectedName.collectAsState().value
     var permissionGranted by remember { mutableStateOf(controller.hasPermissions()) }
     var permissionBlocked by rememberSaveable { mutableStateOf(false) }
     var hasSearched by remember { mutableStateOf(false) }
@@ -124,6 +129,11 @@ fun CarLightsScreen(onNavigateBack: () -> Unit) {
     }
 
     val enabled = settings.carLightsEnabled
+    val autoConnect = settings.carLightsAutoConnect
+    val centralRole = settings.carLightsCentralRole
+    val doorsRole = settings.carLightsDoorsRole
+    val rearRole = settings.carLightsRearRole
+    val vivid = settings.carLightsVivid
     val savedAddress = settings.carLightsDeviceAddress
     val savedName = settings.carLightsDeviceName.ifEmpty { savedAddress }
     val deviceLabel = connectedName ?: savedName
@@ -136,64 +146,59 @@ fun CarLightsScreen(onNavigateBack: () -> Unit) {
             CarLightsLink.IDLE -> stringResource(Res.string.car_lights_status_off)
         }
 
-    SettingsSubScreen(
-        title = stringResource(Res.string.car_lights_title),
-        onNavigateBack = onNavigateBack,
-    ) {
-        val masterItems = mutableListOf<SettingsSubScreenItem>()
-        masterItems +=
-            switchSettingsItem(
+    // Read changing state before building rows so updates rebuild the owning registry.
+    val hasPermission = permissionGranted
+    val permissionTitle =
+        stringResource(if (permissionBlocked) Res.string.shortcut_open_settings else Res.string.car_lights_grant_permission)
+    val noDevicesFound = hasSearched && !discovering && discovered.isEmpty()
+
+    return buildSettingsGroups {
+        group("carLightsMaster", "") {
+            mainSwitch(
+                id = "carLightsEnabled",
                 title = stringResource(Res.string.car_lights_enable),
                 description = stringResource(Res.string.car_lights_enable_description),
                 checked = enabled,
-                onCheckedChange = { value ->
-                    settings.carLightsEnabled = value
-                    if (value && !controller.hasPermissions()) requestPermissions()
-                },
-            )
-        if (enabled) {
-            masterItems +=
-                SettingsSubScreenItem(
-                    title = stringResource(Res.string.car_lights_status),
-                    description = statusText,
-                )
-            if (!permissionGranted) {
-                masterItems +=
-                    SettingsSubScreenItem(
-                        title =
-                            stringResource(
-                                if (permissionBlocked) Res.string.shortcut_open_settings else Res.string.car_lights_grant_permission,
-                            ),
-                        description = stringResource(Res.string.car_lights_permission_needed),
-                        onClick = ::requestPermissions,
-                    )
-            } else if (!bluetoothOn) {
-                masterItems +=
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.car_lights_turn_on_bluetooth),
-                        description = stringResource(Res.string.car_lights_bluetooth_off),
-                        onClick = { enableBluetoothLauncher.launchSafely(context, Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) },
-                    )
-            } else if (!locationOn) {
-                masterItems +=
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.car_lights_turn_on_location),
-                        description = stringResource(Res.string.car_lights_location_off),
-                        onClick = {
-                            enableBluetoothLauncher.launchSafely(
-                                context,
-                                Intent(AndroidSettings.ACTION_LOCATION_SOURCE_SETTINGS),
-                            )
-                        },
-                    )
+            ) { value ->
+                settings.carLightsEnabled = value
+                if (value && !controller.hasPermissions()) requestPermissions()
             }
         }
-        SettingsSubScreenGroup(items = masterItems)
-        if (!enabled) return@SettingsSubScreen
-
-        val deviceItems = mutableListOf<SettingsSubScreenItem>()
-        deviceItems +=
-            switchSettingsItem(
+        group(
+            id = "carLightsDevice",
+            title = stringResource(Res.string.car_lights_device_section),
+            description = statusText,
+            enabled = enabled,
+        ) {
+            if (!hasPermission) {
+                action(
+                    id = "carLightsPermission",
+                    title = permissionTitle,
+                    description = stringResource(Res.string.car_lights_permission_needed),
+                    onClick = ::requestPermissions,
+                )
+            } else if (!bluetoothOn) {
+                action(
+                    id = "carLightsBluetooth",
+                    title = stringResource(Res.string.car_lights_turn_on_bluetooth),
+                    description = stringResource(Res.string.car_lights_bluetooth_off),
+                    onClick = { enableBluetoothLauncher.launchSafely(context, Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) },
+                )
+            } else if (!locationOn) {
+                action(
+                    id = "carLightsLocation",
+                    title = stringResource(Res.string.car_lights_turn_on_location),
+                    description = stringResource(Res.string.car_lights_location_off),
+                    onClick = {
+                        enableBluetoothLauncher.launchSafely(
+                            context,
+                            Intent(AndroidSettings.ACTION_LOCATION_SOURCE_SETTINGS),
+                        )
+                    },
+                )
+            }
+            switch(
+                id = "carLightsAutoConnect",
                 title = stringResource(Res.string.car_lights_auto_connect),
                 description =
                     stringResource(
@@ -203,20 +208,19 @@ fun CarLightsScreen(onNavigateBack: () -> Unit) {
                             Res.string.car_lights_auto_connect_description
                         },
                     ),
-                checked = settings.carLightsAutoConnect,
-                onCheckedChange = { settings.carLightsAutoConnect = it },
-            )
-        if (savedAddress.isNotEmpty()) {
-            if (link == CarLightsLink.CONNECTED) {
-                deviceItems +=
-                    SettingsSubScreenItem(
+                checked = autoConnect,
+            ) { settings.carLightsAutoConnect = it }
+            if (savedAddress.isNotEmpty()) {
+                if (link == CarLightsLink.CONNECTED) {
+                    action(
+                        id = "carLightsDisconnect",
                         title = stringResource(Res.string.car_lights_disconnect),
                         description = deviceLabel,
                         onClick = controller::disconnect,
                     )
-            }
-            deviceItems +=
-                SettingsSubScreenItem(
+                }
+                action(
+                    id = "carLightsForget",
                     title = stringResource(Res.string.car_lights_forget),
                     description = stringResource(Res.string.car_lights_forget_description, savedName),
                     onClick = {
@@ -226,9 +230,9 @@ fun CarLightsScreen(onNavigateBack: () -> Unit) {
                         }
                     },
                 )
-        }
-        deviceItems +=
-            SettingsSubScreenItem(
+            }
+            action(
+                id = "carLightsSearch",
                 title = stringResource(if (discovering) Res.string.car_lights_searching else Res.string.car_lights_search),
                 description = stringResource(Res.string.car_lights_search_description),
                 enabled = !discovering,
@@ -240,63 +244,71 @@ fun CarLightsScreen(onNavigateBack: () -> Unit) {
                     }
                 },
             )
-        discovered.forEach { device ->
-            deviceItems += deviceItem(device, device.address == savedAddress && link == CarLightsLink.CONNECTED, controller)
+            discovered.forEach { device ->
+                action(
+                    id = "carLightsDevice:${device.address}",
+                    title = device.name.ifEmpty { device.address },
+                    description = stringResource(Res.string.car_lights_device_details, device.address, device.rssi),
+                    enabled = device.address != savedAddress || link != CarLightsLink.CONNECTED,
+                    onClick = { controller.connect(device) },
+                )
+            }
+            if (noDevicesFound) {
+                custom("carLightsNoDevices", stringResource(Res.string.car_lights_no_devices)) {
+                    Text(
+                        text = stringResource(Res.string.car_lights_no_devices),
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
         }
-        if (hasSearched && !discovering && discovered.isEmpty()) {
-            deviceItems += SettingsSubScreenItem(title = stringResource(Res.string.car_lights_no_devices))
-        }
-        SettingsSubScreenGroup(
-            title = stringResource(Res.string.car_lights_device_section),
-            items = deviceItems,
-        )
 
-        val zoneOptions = listOf(CarLightRole.PRIMARY, CarLightRole.SECONDARY, CarLightRole.TERTIARY, CarLightRole.OFF)
-        val zoneItems = mutableListOf<SettingsSubScreenItem>()
-        zoneItems +=
-            listChooserSettingsItem(
+        val zoneChoices =
+            listOf(CarLightRole.PRIMARY, CarLightRole.SECONDARY, CarLightRole.TERTIARY, CarLightRole.OFF)
+                .map { SettingsChoice(it.name, roleLabel(it)) }
+        group(
+            id = "carLightsColors",
+            title = stringResource(if (hasZones) Res.string.car_lights_zones_section else Res.string.car_lights_roles_section),
+            enabled = enabled,
+        ) {
+            choice(
+                id = "carLightsCentralRole",
                 title = stringResource(if (hasZones) Res.string.car_lights_zone_central else Res.string.car_lights_zone_all),
-                options = zoneOptions,
-                selectedOption = settings.carLightsCentralRole,
-                optionToString = { roleLabel(it) },
-                onOptionSelected = { settings.carLightsCentralRole = it },
-            )
-        if (hasZones) {
-            zoneItems +=
-                listChooserSettingsItem(
+                valueLabel = roleLabel(centralRole),
+                choices = zoneChoices,
+                selectedChoiceId = centralRole.name,
+            ) { settings.carLightsCentralRole = CarLightRole.valueOf(it) }
+            if (hasZones) {
+                choice(
+                    id = "carLightsDoorsRole",
                     title = stringResource(Res.string.car_lights_zone_doors),
-                    options = zoneOptions,
-                    selectedOption = settings.carLightsDoorsRole,
-                    optionToString = { roleLabel(it) },
-                    onOptionSelected = { settings.carLightsDoorsRole = it },
-                )
-            zoneItems +=
-                listChooserSettingsItem(
+                    valueLabel = roleLabel(doorsRole),
+                    choices = zoneChoices,
+                    selectedChoiceId = doorsRole.name,
+                ) { settings.carLightsDoorsRole = CarLightRole.valueOf(it) }
+                choice(
+                    id = "carLightsRearRole",
                     title = stringResource(Res.string.car_lights_zone_rear),
-                    options = zoneOptions,
-                    selectedOption = settings.carLightsRearRole,
-                    optionToString = { roleLabel(it) },
-                    onOptionSelected = { settings.carLightsRearRole = it },
-                )
-        }
-        zoneItems +=
-            switchSettingsItem(
+                    valueLabel = roleLabel(rearRole),
+                    choices = zoneChoices,
+                    selectedChoiceId = rearRole.name,
+                ) { settings.carLightsRearRole = CarLightRole.valueOf(it) }
+            }
+            switch(
+                id = "carLightsVivid",
                 title = stringResource(Res.string.car_lights_vivid),
                 description = stringResource(Res.string.car_lights_vivid_description),
-                checked = settings.carLightsVivid,
-                onCheckedChange = { settings.carLightsVivid = it },
-            )
-        zoneItems +=
-            SettingsSubScreenItem(
+                checked = vivid,
+            ) { settings.carLightsVivid = it }
+            action(
+                id = "carLightsSendNow",
                 title = stringResource(Res.string.car_lights_send_now),
                 description = stringResource(Res.string.car_lights_send_now_description),
                 enabled = link == CarLightsLink.CONNECTED,
                 onClick = CarLights::resend,
             )
-        SettingsSubScreenGroup(
-            title = stringResource(if (hasZones) Res.string.car_lights_zones_section else Res.string.car_lights_roles_section),
-            items = zoneItems,
-        )
+        }
     }
 }
 
@@ -310,15 +322,3 @@ private fun roleLabel(role: CarLightRole): String =
             CarLightRole.OFF -> Res.string.car_lights_role_off
         },
     )
-
-@Composable
-private fun deviceItem(
-    device: CarLightDevice,
-    isConnected: Boolean,
-    controller: CarLightsController,
-) = SettingsSubScreenItem(
-    title = device.name.ifEmpty { device.address },
-    description = stringResource(Res.string.car_lights_device_details, device.address, device.rssi),
-    enabled = !isConnected,
-    onClick = { controller.connect(device) },
-)

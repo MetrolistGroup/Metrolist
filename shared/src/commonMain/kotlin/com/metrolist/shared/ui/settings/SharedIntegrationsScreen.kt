@@ -106,7 +106,7 @@ data class SharedIntegrationsHost(
     val onCopyText: (String, String) -> Unit = { _, _ -> },
     val onShareText: ((String) -> Unit)? = null,
     val onMessage: (String) -> Unit = {},
-    val carLightsContent: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val carLightsSettings: List<SettingsGroupRegistration>? = null,
 )
 
 data class IntegrationPlaybackState(
@@ -174,9 +174,6 @@ fun SharedIntegrationsScreen(
             bottomContentPadding = host.bottomContentPadding,
             initialPage = host.initialPage?.takeUnless { it == SettingsPageId.LISTEN_TOGETHER },
             singlePane = true,
-            pageContent = { page, onBack, _ ->
-                if (page == SettingsPageId.CAR_LIGHTS) host.carLightsContent?.invoke(onBack)
-            },
             externalPages = setOf(SettingsPageId.LISTEN_TOGETHER),
             onOpenPage = { page ->
                 when (page) {
@@ -740,8 +737,8 @@ private fun buildIntegrationsRegistry(
                 ),
         )
     }
-    if (host.carLightsContent != null) {
-        builder.customPage(
+    host.carLightsSettings?.let { carLightsGroups ->
+        builder.page(
             SettingsPageId.CAR_LIGHTS,
             stringResource(Res.string.car_lights_title),
             stringResource(Res.string.settings_car_lights_overview),
@@ -757,7 +754,9 @@ private fun buildIntegrationsRegistry(
                     stringResource(Res.string.car_lights_zone_rear),
                     stringResource(Res.string.car_lights_vivid),
                 ),
-        )
+        ) {
+            groups(carLightsGroups)
+        }
     }
     builder.rootGroup(
         stringResource(Res.string.integrations),
@@ -767,7 +766,7 @@ private fun buildIntegrationsRegistry(
             SettingsPageId.LISTEN_BRAINZ,
             SettingsPageId.DEVICE_CONNECT.takeIf { host.deviceConnect != null },
             SettingsPageId.LISTEN_TOGETHER.takeIf { host.listenTogetherManager != null || host.onOpenListenTogether != null },
-            SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsContent != null },
+            SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsSettings != null },
         ).toTypedArray(),
     )
     return builder.build()
