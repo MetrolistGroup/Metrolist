@@ -2830,4 +2830,8 @@
     <string name="discord_position_duration">%1$s / %2$s</string>
     <string name="android_auto_voice_search_name_conflict">Namenskonflikte bei der Sprachsuche</string>
     <string name="clipboard_copy_failed">Konnte nicht in Zwischenablage kopiert werden</string>
+    <string name="external_activity_unavailable">Keine verfügbare App kann diese Aktion öffnen, oder der Zugriff wurde verweigert.</string>
+    <string name="theme_palette_dynamic">Dynamisch</string>
+    <string name="resume_on_open_nothing">Nichts tun</string>
+    <string name="updates_install_prompt_notification_title">Update zur Installation bereit</string>
 </resources>
