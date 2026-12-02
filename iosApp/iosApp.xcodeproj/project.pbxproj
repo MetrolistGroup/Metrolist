@@ -369,6 +369,9 @@
 					"ZENITH_WHITE",
 					"ZENITH_BLACK",
 					"GRADIENT",
+					"GRADIENT_LIGHT",
+					"TRAIN_BLACK",
+					"TRAIN_WHITE",
 				);
 				CODE_SIGN_STYLE = Automatic;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -406,6 +409,9 @@
 					"ZENITH_WHITE",
 					"ZENITH_BLACK",
 					"GRADIENT",
+					"GRADIENT_LIGHT",
+					"TRAIN_BLACK",
+					"TRAIN_WHITE",
 				);
 				CODE_SIGN_STYLE = Automatic;
 				FRAMEWORK_SEARCH_PATHS = (

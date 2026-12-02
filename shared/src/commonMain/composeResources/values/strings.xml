@@ -1057,7 +1057,10 @@
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_zenith_light">Zenith Light</string>
-    <string name="app_icon_gradient">Gradient</string>
+    <string name="app_icon_gradient_dark">Gradient Dark</string>
+    <string name="app_icon_gradient_light">Gradient Light</string>
+    <string name="app_icon_train_black">Train Black</string>
+    <string name="app_icon_train_white">Train White</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
