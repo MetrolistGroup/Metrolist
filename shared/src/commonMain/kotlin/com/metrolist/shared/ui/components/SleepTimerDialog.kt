@@ -364,7 +364,7 @@ private fun DurationField(
                     // ScrollField consumes Up and Down, so the select key is the way out for D-pad users.
                     .onKeyEvent { event ->
                         if (event.key != Key.DirectionCenter && event.key != Key.Enter) return@onKeyEvent false
-                        if (event.type == KeyEventType.KeyDown) focusManager.moveFocus(FocusDirection.Down)
+                        if (event.type == KeyEventType.KeyUp) focusManager.moveFocus(FocusDirection.Down)
                         true
                     },
         )
