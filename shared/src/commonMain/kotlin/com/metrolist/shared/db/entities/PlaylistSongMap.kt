@@ -35,4 +35,6 @@ data class PlaylistSongMap(
     @ColumnInfo(index = true) val songId: String,
     val position: Int = 0,
     val setVideoId: String? = null,
+    // Set while an add that failed on the network waits to be resent for this account.
+    val pendingAccountKey: String? = null,
 )

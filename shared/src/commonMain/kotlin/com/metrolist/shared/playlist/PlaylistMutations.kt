@@ -11,6 +11,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.playlist.LibraryDeletionTracker
+import com.metrolist.shared.viewmodels.currentLibraryAccountKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -109,10 +110,12 @@ suspend fun removeSongsFromStoredPlaylist(
                 song to occurrence
             }
 
-        if (remoteId != null) {
+        // A song still waiting to be resent exists only locally.
+        val remotePairs = matchedPairs.filter { it.second?.map?.pendingAccountKey == null }
+        if (remoteId != null && remotePairs.isNotEmpty()) {
             check(repository.canManagePlaylists()) { "YouTube Music sign-in is required" }
             val remoteRemovals =
-                matchedPairs.map { (song, matchedOccurrence) ->
+                remotePairs.map { (song, matchedOccurrence) ->
                     val setVideoId =
                         song.playlistSetVideoId
                             ?: matchedOccurrence?.map?.setVideoId
@@ -556,9 +559,20 @@ suspend fun addSongToStoredPlaylist(
             if (!allowDuplicate && database.dao().checkInPlaylist(targetLocalId, song.id) > 0) {
                 throw PlaylistSongAlreadyPresentException()
             }
-            if (remoteId != null) {
-                repository.addToPlaylist(remoteId, song.id, allowDuplicate = allowDuplicate, notifyChange = false).getOrThrow()
-            }
+            // A non-duplicate add that fails on the network stays listed locally and PendingPlaylistAdds resends it.
+            val pendingAccountKey =
+                remoteId?.let {
+                    val error =
+                        repository
+                            .addToPlaylist(
+                                it,
+                                song.id,
+                                allowDuplicate = allowDuplicate,
+                                notifyChange = false,
+                            ).exceptionOrNull()
+                    if (error != null && (allowDuplicate || !error.isPlaylistAddTransportFailure())) throw error
+                    error?.let { currentLibraryAccountKey() }
+                }
 
             database.withDatabaseTransaction {
                 val dao = database.dao()
@@ -571,6 +585,7 @@ suspend fun addSongToStoredPlaylist(
                         playlistId = targetLocalId,
                         songId = song.id,
                         position = nextPosition,
+                        pendingAccountKey = pendingAccountKey,
                     ),
                 )
                 dao.update(
