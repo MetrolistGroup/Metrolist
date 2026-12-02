@@ -15,6 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -53,8 +54,9 @@ fun FabMenuPopup(
 ) {
     if (useAnchoredPopup(expanded)) {
         PopupVisibility(expanded) {
+            val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
             val positionProvider =
-                remember {
+                remember(gap) {
                     object : PopupPositionProvider {
                         override fun calculatePosition(
                             anchorBounds: IntRect,
@@ -62,17 +64,19 @@ fun FabMenuPopup(
                             layoutDirection: LayoutDirection,
                             popupContentSize: IntSize,
                         ): IntOffset {
+                            // Like a Material FAB menu: aligned to the button's end edge, opening upward with a small gap,
+                            // and only below the button when there is no room above.
                             val x =
                                 if (layoutDirection == LayoutDirection.Ltr) {
-                                    anchorBounds.left
-                                } else {
                                     anchorBounds.right - popupContentSize.width
+                                } else {
+                                    anchorBounds.left
                                 }
                             val y =
-                                if (anchorBounds.bottom + popupContentSize.height <= windowSize.height) {
-                                    anchorBounds.bottom
+                                if (anchorBounds.top - gap - popupContentSize.height >= 0) {
+                                    anchorBounds.top - gap - popupContentSize.height
                                 } else {
-                                    anchorBounds.top - popupContentSize.height
+                                    anchorBounds.bottom + gap
                                 }
                             return IntOffset(
                                 x.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)),
