@@ -1033,12 +1033,6 @@ fun MetrolistApp(
                             onNavigateToSwitchChannel = {
                                 navigator.navigate(Screen.SwitchChannel)
                             },
-                            onNavigateToHistory =
-                                if (navigationState.topLevelRoute == Screen.Library) {
-                                    { navigator.navigate(Screen.History) }
-                                } else {
-                                    null
-                                },
                             onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
                             onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
@@ -1567,7 +1561,9 @@ fun MetrolistApp(
                                                         emptyList()
                                                     }
                                                 val topBarActions: @Composable RowScope.() -> Unit = {
-                                                    if (navigationState.topLevelRoute == Screen.Home && Screen.History !in railScreens) {
+                                                    if (navigationState.topLevelRoute in setOf(Screen.Home, Screen.Library) &&
+                                                        Screen.History !in railScreens
+                                                    ) {
                                                         TopBarIconButton(
                                                             floating = useFloatingTopBar,
                                                             onClick = { navigator.navigate(Screen.History) },

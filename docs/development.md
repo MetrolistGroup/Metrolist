@@ -259,7 +259,7 @@ Speed Dial tiles resolve song titles through `SongMetadataState`, so metadata ed
 
 Artist and podcast menus offer Hide from Home. It removes them from Home shelves and Speed Dial suggestions, along with tracks and albums whose primary artist is hidden and episodes of hidden podcasts. Explicit Speed Dial pins stay visible. Search, library and account state are unaffected. Privacy settings list hidden items, and settings backups include them.
 
-Android Home's top app bar links to History, which is also in the account menu.
+Android Home and Library top app bars link to History, so the Android account menu omits it. Desktop layouts hide that action when History is in the sidebar. iOS has no History top bar action and keeps History in the account menu.
 
 History shows the latest eligible play per song. Select all uses displayed rows across pages. Deletion removes only those plays, so an older play of the same song can appear afterward. The search field stays visible while a query is active, including empty, loading and failed results; the no-history state applies only to an empty history without a query.
 
