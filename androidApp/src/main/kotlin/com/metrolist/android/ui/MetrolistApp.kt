@@ -1539,7 +1539,11 @@ fun MetrolistApp(
                                                                     ""
                                                                 }
                                                             },
-                                                        showWarning = hasPendingUpdate && navigationState.topLevelRoute == Screen.Home,
+                                                        // Offline the update cannot be fetched anyway, and the account badge still shows it.
+                                                        showWarning =
+                                                            hasPendingUpdate &&
+                                                                navigationState.topLevelRoute == Screen.Home &&
+                                                                playbackNetworkState.connected,
                                                     )
                                                 }
                                                 val topBarSubtitle: @Composable () -> Unit = {
