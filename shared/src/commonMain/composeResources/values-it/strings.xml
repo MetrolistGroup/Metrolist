@@ -2854,4 +2854,8 @@
     <string name="wrapped_longest_streak">La tua serie più lunga</string>
     <string name="wrapped_longest_session">La tua sessione più lunga</string>
     <string name="wrapped_biggest_day">Il tuo giorno migliore</string>
+    <string name="app_icon_gradient_dark">Gradiente scuro</string>
+    <string name="app_icon_gradient_light">Gradiente chiaro</string>
+    <string name="app_icon_train_black">Train Black</string>
+    <string name="app_icon_train_white">Train White</string>
 </resources>
