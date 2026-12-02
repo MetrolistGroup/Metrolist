@@ -440,6 +440,12 @@ internal fun TabletPlayerContent(
                                                 progressive = Settings.shared.seekExtraSeconds,
                                                 onSeek = onArtworkSeek,
                                             ),
+                                    overlay = {
+                                        SeekFeedbackOverlay(
+                                            feedback = seekFeedback,
+                                            visible = seekFeedbackVisible,
+                                        )
+                                    },
                                     adjacentArtwork = { url ->
                                         AsyncImage(
                                             url = url,
@@ -476,10 +482,6 @@ internal fun TabletPlayerContent(
                                             Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
-                                    SeekFeedbackOverlay(
-                                        feedback = seekFeedback,
-                                        visible = seekFeedbackVisible,
-                                    )
                                 }
                             }
 
@@ -1285,7 +1287,7 @@ internal fun LandscapePlayerContent(
                                                     height = artworkSize,
                                                 )
                                             }
-                                        ).artworkSeekGestures(
+                                        ).clipToBounds().artworkSeekGestures(
                                             seekEnabled = !isListenTogetherGuest,
                                             stepMs = artworkSeekStepMs,
                                             onTap = null,
@@ -1293,6 +1295,12 @@ internal fun LandscapePlayerContent(
                                             progressive = Settings.shared.seekExtraSeconds,
                                             onSeek = onArtworkSeek,
                                         ),
+                                    overlay = {
+                                        SeekFeedbackOverlay(
+                                            feedback = seekFeedback,
+                                            visible = seekFeedbackVisible,
+                                        )
+                                    },
                                     adjacentArtwork = { url ->
                                         AsyncImage(
                                             url = url,
@@ -1336,10 +1344,6 @@ internal fun LandscapePlayerContent(
                                             Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
-                                    SeekFeedbackOverlay(
-                                        feedback = seekFeedback,
-                                        visible = seekFeedbackVisible,
-                                    )
                                 }
                             }
                         }

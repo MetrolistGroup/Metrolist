@@ -303,6 +303,7 @@ internal fun ArtworkSwipeBox(
     contentAlignment: Alignment = Alignment.Center,
     swipeEdgePadding: Dp = 0.dp,
     adjacentArtwork: @Composable BoxScope.(url: String) -> Unit,
+    overlay: @Composable BoxScope.() -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -621,6 +622,11 @@ internal fun ArtworkSwipeBox(
             contentAlignment = contentAlignment,
             modifier = Modifier.graphicsLayer { translationX = displayedOffsetPx },
             content = content,
+        )
+        Box(
+            contentAlignment = contentAlignment,
+            modifier = Modifier.matchParentSize().zIndex(2f),
+            content = overlay,
         )
     }
 }
@@ -2277,6 +2283,12 @@ fun PlayerScreen(
                                                                 progressive = Settings.shared.seekExtraSeconds,
                                                                 onSeek = onArtworkSeek,
                                                             ),
+                                                    overlay = {
+                                                        SeekFeedbackOverlay(
+                                                            feedback = seekFeedback,
+                                                            visible = seekFeedbackVisible,
+                                                        )
+                                                    },
                                                     adjacentArtwork = { url ->
                                                         AsyncImage(
                                                             url = url,
@@ -2348,10 +2360,6 @@ fun PlayerScreen(
                                                             }
                                                         }
                                                     }
-                                                    SeekFeedbackOverlay(
-                                                        feedback = seekFeedback,
-                                                        visible = seekFeedbackVisible,
-                                                    )
                                                 }
 
                                                 if (!activeLyricsAboveArtwork) placeActiveLyrics()
