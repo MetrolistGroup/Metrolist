@@ -329,11 +329,11 @@
     <string name="song_artwork_colors_description">Переопределить цвета приложения цветами обложки текущей песни, если доступно</string>
     <string name="theme_palette_style">Стиль палитры</string>
     <string name="theme_palette_tonal_spot">Тональное пятно</string>
-    <string name="theme_palette_vibrant">Яркая</string>
-    <string name="theme_palette_rainbow">Радужная</string>
+    <string name="theme_palette_vibrant">Яркий</string>
+    <string name="theme_palette_rainbow">Радуга</string>
     <string name="theme_palette_fruit_salad">Фруктовый салат</string>
-    <string name="theme_palette_monochrome">Монохромная</string>
-    <string name="theme_palette_neutral">Нейтральная</string>
+    <string name="theme_palette_monochrome">Монохромный</string>
+    <string name="theme_palette_neutral">Нейтральный</string>
     <string name="app_icon_original">Оригинал</string>
     <string name="app_icon_static">Статический</string>
     <string name="app_font_choose">Выбрать файл шрифта</string>
@@ -565,7 +565,7 @@
     <string name="player_type_vintage">Винтажный</string>
     <string name="player_thumbnail_style">Превью</string>
     <string name="player_background_style">Фон</string>
-    <string name="themed">Тематический</string>
+    <string name="themed">В цвет темы</string>
     <string name="slider_style">Стиль слайдера</string>
     <string name="wavy">Волнистый</string>
     <string name="slim">Тонкий</string>
@@ -926,7 +926,7 @@
     <string name="total_time_listening">Общее время прослушивания</string>
     <string name="track">Трек</string>
     <string name="tracks">Треки</string>
-    <string name="theme_mode_dark">Темная</string>
+    <string name="theme_mode_dark">Тёмная</string>
     <string name="theme_mode_light">Светлая</string>
     <string name="tv_sign_in_warning">Страницы авторизации Google могут быть трудными для использования при помощи пульта. Подключите клавиатуру или мышь, если навигация при помощи крестовины не может дойти до поля.</string>
     <string name="unable_to_load_podcast">Не удалось загрузить подкаст</string>
@@ -1352,7 +1352,7 @@
     <string name="settings_view_application_logs">Просмотреть логи приложения</string>
     <string name="settings_open_log_folder">Открыть папку логов</string>
     <string name="settings_theme_color">Цвет темы</string>
-    <string name="settings_theme_color_description">Выберите цвет, используемый для генерации палитры приложения</string>
+    <string name="settings_theme_color_description">Выберите цвет для генерации палитры приложения</string>
     <string name="settings_color_hex">HEX-цвет</string>
     <string name="settings_home_sections">Разделы Главной</string>
     <string name="settings_home_sections_description">Выберите, какие секции будут отображаться на главной странице</string>
@@ -2067,7 +2067,7 @@
     <string name="settings_artist_icon_summary">Выберите изображения профиля из YouTube, Apple Music, Last.fm или свои</string>
     <string name="settings_artist_banner_summary">Выберите баннеры из YouTube, Apple Music, Last.fm или свои</string>
     <string name="settings_auto_playlist_summary">Показывать этот автоматический плейлист в библиотеке</string>
-    <string name="settings_palette_style_summary">Изменить сочетание созданных цветов темы</string>
+    <string name="settings_palette_style_summary">Изменить способ сочетания цветов темы</string>
     <string name="settings_library_density_summary">Количество столбцов в сетке библиотеки</string>
     <string name="settings_interface_density_summary">Размер текста, значков и элементов управления во всём приложении</string>
     <string name="settings_initial_tab_summary">Выберите вкладку, которая открывается при запуске приложения</string>
@@ -2565,7 +2565,7 @@
     <string name="devtools_render_backend_opengl">OpenGL</string>
     <string name="devtools_render_backend_software">Программно</string>
     <string name="devtools_render_backend_metal">Metal</string>
-    <string name="theme_palette_content">Содержимое</string>
+    <string name="theme_palette_content">Контент</string>
     <string name="appearance_floating_top_bar">Плавающая верхняя панель</string>
     <string name="listen_together_host_action">Создать</string>
     <string name="play_oldest_first">Проиграть с самого старого</string>
@@ -2889,4 +2889,10 @@
     <string name="discord_logout_message">Вы выйдете из аккаунта Discord, и статус Rich Presence перестанет обновляться.</string>
     <string name="account_logout_message">Вы выйдете из аккаунта YouTube Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
     <string name="linux_audio_legacy_fallback">Metrolist использует PipeWire для работы со звуком в Linux. PipeWire недоступен, поэтому для воспроизведения используется устаревший вывод звука. Пользователи PulseAudio могут и дальше слушать музыку или перейти на PipeWire.</string>
+    <string name="clipboard_copy_failed">Не удалось скопировать в буфер обмена</string>
+    <string name="external_activity_unavailable">Нет доступного приложения для выполнения этого действия, или в доступе отказано.</string>
+    <string name="theme_palette_dynamic">Динамический</string>
+    <string name="go_forward">Вперёд</string>
+    <string name="youtube_request_failed">Не удалось загрузить контент из YouTube Music. Повторите попытку.</string>
+    <string name="youtube_request_failed_http">YouTube Music не удалось выполнить запрос (HTTP %1$d). Повторите попытку позже.</string>
 </resources>
