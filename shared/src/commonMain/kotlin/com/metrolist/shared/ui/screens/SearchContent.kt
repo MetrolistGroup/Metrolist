@@ -118,6 +118,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.displayThumbnailUrl
 import com.metrolist.shared.model.filterAvailableSearchFilters
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -1559,7 +1560,15 @@ private fun TopResultCard(
                                             style =
                                                 if (isWide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
+                                            maxLines =
+                                                if (mainItem is SongItem &&
+                                                    !mainItem.isPodcast &&
+                                                    Settings.shared.multilineSongTitles
+                                                ) {
+                                                    3
+                                                } else {
+                                                    1
+                                                },
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1814,7 +1823,12 @@ private fun TopResultItem(
                 text = item.displayTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                maxLines =
+                    if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) {
+                        3
+                    } else {
+                        1
+                    },
                 overflow = TextOverflow.Ellipsis,
                 color = if (isCurrentSong) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             )
