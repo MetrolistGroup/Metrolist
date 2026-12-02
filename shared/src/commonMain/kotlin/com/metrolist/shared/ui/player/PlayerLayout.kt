@@ -423,6 +423,7 @@ internal fun TabletPlayerContent(
                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                         },
+                                    trackArtworkUrl = uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.thumbnail,
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,
@@ -1267,6 +1268,7 @@ internal fun LandscapePlayerContent(
                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                         },
+                                    trackArtworkUrl = uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.thumbnail,
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,

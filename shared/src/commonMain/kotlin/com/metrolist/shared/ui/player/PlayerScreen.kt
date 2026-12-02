@@ -293,6 +293,7 @@ internal fun ArtworkSwipeBox(
     previousArtworkUrl: String?,
     nextArtworkUrl: String?,
     trackKey: String?,
+    trackArtworkUrl: String?,
     replacementArtworkReady: Boolean,
     currentPositionFlow: StateFlow<Long>,
     playbackTrackKey: () -> String?,
@@ -310,6 +311,7 @@ internal fun ArtworkSwipeBox(
     val onSettleFromLeft by rememberUpdatedState(if (isRtl) onNext else onPrevious)
     val onSettleFromRight by rememberUpdatedState(if (isRtl) onPrevious else onNext)
     val currentTrackKey by rememberUpdatedState(trackKey)
+    val currentTrackArtworkUrl by rememberUpdatedState(trackArtworkUrl)
     val currentPlaybackTrackKey by rememberUpdatedState(playbackTrackKey)
     val currentReplacementArtworkReady by rememberUpdatedState(replacementArtworkReady)
     // Keep gesture callbacks current across track changes.
@@ -341,7 +343,7 @@ internal fun ArtworkSwipeBox(
     // Cancel obsolete settles so older swipes cannot reset newer state.
     var settleJob by remember { mutableStateOf<Job?>(null) }
     var settleGeneration by remember { mutableIntStateOf(0) }
-    // Keep a settle and its artwork handoff from being interrupted by another drag.
+    // Block another navigation until playback confirms the requested entry.
     val navigationRequested = remember { mutableStateOf(false) }
     val shownLeftUrl = if (freezePanes) frozenLeftUrl else leftPaneUrl
     val shownRightUrl = if (freezePanes) frozenRightUrl else rightPaneUrl
@@ -376,7 +378,10 @@ internal fun ArtworkSwipeBox(
                         val generation = ++settleGeneration
                         settleJob =
                             scope.launch {
-                                suspend fun awaitTrackHandoff(positionBeforeNavigation: Long): Boolean? {
+                                suspend fun awaitTrackHandoff(
+                                    positionBeforeNavigation: Long,
+                                    previewUrl: String,
+                                ): Boolean? {
                                     // UI queue updates can lag a backend position reset during a skip.
                                     val transition =
                                         withTimeoutOrNull(ARTWORK_TRACK_CHANGE_TIMEOUT_MS) {
@@ -394,8 +399,9 @@ internal fun ArtworkSwipeBox(
                                             }
                                         } ?: return false
                                     val handoffTrackKey = transition.first
-                                    if (handoffTrackKey == keyAtDragStart) return false
                                     if (settleGeneration != generation) return null
+                                    navigationRequested.value = false
+                                    if (handoffTrackKey == keyAtDragStart || currentTrackArtworkUrl != previewUrl) return false
                                     val artworkHandoff =
                                         withTimeoutOrNull(ARTWORK_TRACK_CHANGE_TIMEOUT_MS) {
                                             snapshotFlow { currentTrackKey to currentReplacementArtworkReady }
@@ -437,7 +443,7 @@ internal fun ArtworkSwipeBox(
                                         navigate()
                                         holdSide = -settleDirection
                                         offset.snapTo(0f)
-                                        if (awaitTrackHandoff(positionBeforeNavigation) == false &&
+                                        if (awaitTrackHandoff(positionBeforeNavigation, previewUrl) == false &&
                                             settleGeneration == generation
                                         ) {
                                             holdSide = 0
@@ -2221,6 +2227,7 @@ fun PlayerScreen(
                                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                                         },
+                                                    trackArtworkUrl = uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.thumbnail,
                                                     replacementArtworkReady = replacementArtworkReady,
                                                     currentPositionFlow = viewModel.currentPosition,
                                                     playbackTrackKey = viewModel::currentTrackKey,
