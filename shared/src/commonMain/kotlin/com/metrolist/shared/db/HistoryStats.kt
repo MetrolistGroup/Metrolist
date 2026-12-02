@@ -60,6 +60,17 @@ data class HistoryBucket(
     val playCount: Int,
 )
 
+data class HistoryPlay(
+    val timestamp: Long,
+    val playTime: Long,
+)
+
+data class HistorySession(
+    val startMs: Long,
+    val playCount: Int,
+    val playTimeMs: Long,
+)
+
 data class HistoryArtistStatistic(
     val name: String,
     val playCount: Int,
@@ -361,18 +372,23 @@ private fun albumStatistics(
         }.sortedByDescending { it.playCount }
 }
 
+// YouTube's date groups and legacy imports without measured playback do not establish an hour or a day.
+private const val PRECISE_TIME_FILTER = "AND e.remoteDateLabel IS NULL AND (e.source != 'YOUTUBE' OR e.playTimeKnown = 1)"
+
+/** A pause longer than this between plays ends a listening session. */
+private const val SESSION_GAP_MS = 15 * 60_000L
+
 private suspend fun MusicDatabase.timeBuckets(
     sinceMs: Long,
     untilMs: Long,
     hourly: Boolean,
     localTime: Boolean,
     catalogArtistIds: Boolean,
+    precise: Boolean = hourly,
 ): List<HistoryBucket> {
     val format = if (hourly) "%H" else "%Y-%m-%d"
     val zone = if (localTime) ", 'localtime'" else ""
-    // Date buckets and legacy imports without measured playback do not establish an hour.
-    val precisionFilter =
-        if (hourly) "AND e.remoteDateLabel IS NULL AND (e.source != 'YOUTUBE' OR e.playTimeKnown = 1)" else ""
+    val precisionFilter = if (precise) PRECISE_TIME_FILTER else ""
     return run {
         dao().historyStatBuckets(
             historyStatsQuery(
@@ -384,6 +400,37 @@ private suspend fun MusicDatabase.timeBuckets(
             ),
         )
     }
+}
+
+/** Finds the session with the most measured listening time, splitting plays at pauses longer than [SESSION_GAP_MS]. */
+private suspend fun MusicDatabase.longestSession(
+    sinceMs: Long,
+    untilMs: Long,
+    catalogArtistIds: Boolean,
+): HistorySession? {
+    val plays =
+        dao().historyPlays(
+            historyStatsQuery(
+                "SELECT e.timestamp AS timestamp, e.playTime AS playTime",
+                sinceMs,
+                untilMs,
+                catalogArtistIds,
+                "$PRECISE_TIME_FILTER AND e.playTimeKnown = 1 AND e.playTime > 0 ORDER BY e.timestamp",
+            ),
+        )
+    val sessions = mutableListOf<MutableList<HistoryPlay>>()
+    for (play in plays) {
+        val previous = sessions.lastOrNull()?.last()
+        // The gap allows for one play's length, whether its timestamp marks the start or the end of the play.
+        if (previous == null || play.timestamp - previous.timestamp > maxOf(previous.playTime, play.playTime) + SESSION_GAP_MS) {
+            sessions += mutableListOf(play)
+        } else {
+            sessions.last() += play
+        }
+    }
+    return sessions
+        .maxByOrNull { session -> session.sumOf { it.playTime } }
+        ?.let { session -> HistorySession(session.first().timestamp, session.size, session.sumOf { it.playTime }) }
 }
 
 /** Adds Last.fm plays to day buckets keyed like the SQL `strftime('%Y-%m-%d')` buckets. */
@@ -416,6 +463,7 @@ data class HistoryStatisticsSnapshot(
     val songItems: List<SongItem> = emptyList(),
     val lastFmPlays: Int = 0,
     val lastFmAmbiguousPlays: Int = 0,
+    val longestSession: HistorySession? = null,
 )
 
 suspend fun MusicDatabase.historyStatisticsSnapshot(
@@ -486,20 +534,15 @@ private suspend fun MusicDatabase.statisticsSnapshot(
                 artistStatistics(groups, metadata),
                 albumStatistics(groups, metadata.groupBy({ it.songId }, { it.name }), catalogArtistIds),
                 HistoryTotals(groups.sumOf { it.playCount }, groups.sumOf { it.playTimeMs }),
-                if (mergeSourcesByDay) {
-                    emptyList()
-                } else {
-                    timeBuckets(sinceMs, untilMs, false, localTime, catalogArtistIds).withPlays(merged.addedPlayTimes, localTime)
-                },
-                if (mergeSourcesByDay) {
-                    emptyList()
-                } else {
-                    // Hourly stays local: merged plays are matched per day, so their hour cannot be told apart from a local play's.
-                    timeBuckets(sinceMs, untilMs, true, localTime, catalogArtistIds)
-                },
+                // Wrapped's streak and biggest day need real days, so its buckets skip YouTube's week and month groups.
+                timeBuckets(sinceMs, untilMs, false, localTime, catalogArtistIds, precise = mergeSourcesByDay)
+                    .withPlays(merged.addedPlayTimes, localTime),
+                // Hourly stays local: merged plays are matched per day, so their hour cannot be told apart from a local play's.
+                timeBuckets(sinceMs, untilMs, true, localTime, catalogArtistIds),
                 songItems = statisticsSongs(songs.filterNot { it.songId.startsWith("lastfm:") }.take(500)).distinctBy { it.id },
                 lastFmPlays = merged.included,
                 lastFmAmbiguousPlays = merged.ambiguous,
+                longestSession = if (mergeSourcesByDay) longestSession(sinceMs, untilMs, catalogArtistIds) else null,
             )
         }
     }
