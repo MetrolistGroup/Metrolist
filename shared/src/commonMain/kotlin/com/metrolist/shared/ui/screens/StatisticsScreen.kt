@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,8 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -61,13 +60,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.carousel.CarouselDefaults
+import androidx.compose.material3.carousel.CarouselState
+import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -75,21 +82,26 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.ListThumbnailSize
@@ -130,6 +142,7 @@ import com.metrolist.shared.generated.resources.statistics_plays
 import com.metrolist.shared.generated.resources.statistics_plays_label
 import com.metrolist.shared.generated.resources.statistics_time
 import com.metrolist.shared.generated.resources.wrapped
+import com.metrolist.shared.generated.resources.wrapped_short
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.HeaderPlaybackButtons
 import com.metrolist.shared.ui.components.LoadingScreen
@@ -156,19 +169,29 @@ import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
+import com.metrolist.shared.ui.utils.carouselCaption
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
-import com.metrolist.shared.ui.utils.forLazyRow
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.isPullToRefreshSupported
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.Month
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import kotlin.time.Clock
 
 enum class StatisticsPeriod {
     WEEK,
@@ -251,15 +274,26 @@ fun StatisticsScreen(
         )
     }
     val listState = rememberLazyListState()
-    val tracksState = rememberLazyListState()
-    val albumsState = rememberLazyListState()
-    val artistsState = rememberLazyListState()
+    val tracksState = rememberCarouselState { state.tracks.size.coerceAtMost(500) }
+    val albumsState = rememberCarouselState { state.albums.size.coerceAtMost(500) }
+    val artistsState = rememberCarouselState { state.artists.size.coerceAtMost(500) }
     val isLoading by rememberUpdatedState(state.isLoading)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val today by produceState(Clock.System.todayIn(TimeZone.currentSystemDefault()), lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (isActive) {
+                val zone = TimeZone.currentSystemDefault()
+                value = Clock.System.todayIn(zone)
+                delay(value.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone) - Clock.System.now())
+            }
+        }
+    }
     LaunchedEffect(state.period, state.mode, state.dateRange) {
         snapshotFlow { isLoading }.first { !it }
-        tracksState.requestScrollToItem(0)
-        albumsState.requestScrollToItem(0)
-        artistsState.requestScrollToItem(0)
+        // Off-screen carousels wait for layout, so reset each one independently.
+        launch { tracksState.scrollToItem(0) }
+        launch { albumsState.scrollToItem(0) }
+        launch { artistsState.scrollToItem(0) }
     }
     AnimatedContent(
         targetState = detail,
@@ -298,18 +332,41 @@ fun StatisticsScreen(
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize()) {
                         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                onNavigateBack?.let { BackButton(it) }
-                                Spacer(Modifier.weight(1f))
-                                onOpenWrapped?.let { open ->
-                                    FilledTonalButton(onClick = open, shapes = ButtonDefaults.shapes()) {
-                                        Text(stringResource(Res.string.wrapped))
-                                    }
-                                }
+                            val titleBottom = remember { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
+                            val appBarBottom = remember { mutableFloatStateOf(0f) }
+                            val showAppBarTitle by remember(listState) {
+                                derivedStateOf { listState.firstVisibleItemIndex > 0 || titleBottom.floatValue <= appBarBottom.floatValue }
                             }
+                            val showWrapped =
+                                (today.month == Month.DECEMBER && today.day >= 3) || (today.month == Month.JANUARY && today.day == 1)
+                            TopAppBar(
+                                title = {
+                                    AnimatedVisibility(showAppBarTitle) {
+                                        Text(
+                                            stringResource(Res.string.statistics),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.semantics { heading() },
+                                        )
+                                    }
+                                },
+                                navigationIcon = { onNavigateBack?.let { BackButton(it) } },
+                                actions = {
+                                    if (showWrapped) {
+                                        onOpenWrapped?.let { open ->
+                                            FilledTonalButton(
+                                                onClick = open,
+                                                shapes = ButtonDefaults.shapes(),
+                                                modifier = Modifier.padding(end = 16.dp),
+                                            ) {
+                                                Text(stringResource(if (showAppBarTitle) Res.string.wrapped_short else Res.string.wrapped))
+                                            }
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.onGloballyPositioned { appBarBottom.floatValue = it.boundsInWindow().bottom },
+                                windowInsets = WindowInsets(0),
+                            )
                             StatisticsRefreshIndicator(state.isLoading && state.hasLoaded)
                             state.errorMessage?.let {
                                 Text(
@@ -363,7 +420,10 @@ fun StatisticsScreen(
                                             Text(
                                                 stringResource(Res.string.statistics),
                                                 style = MaterialTheme.typography.headlineLarge,
-                                                modifier = Modifier.semantics { heading() },
+                                                modifier =
+                                                    Modifier
+                                                        .onGloballyPositioned { titleBottom.floatValue = it.boundsInWindow().bottom }
+                                                        .semantics { heading() },
                                             )
                                             Text(
                                                 statisticsSummary(state),
@@ -891,7 +951,7 @@ internal fun statisticsArtworkShape(
 private fun StatisticsCarousel(
     title: String,
     items: List<StatisticsItem>,
-    carouselState: LazyListState,
+    carouselState: CarouselState,
     onItemClick: (StatisticsItem) -> Unit,
     onOpenDetail: () -> Unit,
     onItemMenu: ((StatisticsItem) -> Unit)? = null,
@@ -934,33 +994,36 @@ private fun StatisticsCarousel(
                     MaterialTheme.typography.bodySmall.lineHeight
                         .toDp()
                 }
-            val carouselFling = rememberGalleryFlingBehavior()
-            LazyRow(
+            val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
+            HorizontalMultiBrowseCarousel(
                 state = carouselState,
-                flingBehavior = carouselFling.forLazyRow(),
+                flingBehavior = carouselFling,
+                preferredItemWidth = size,
+                itemSpacing = GridTileSpacing,
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(size + 6.dp + titleHeight + subtitleHeight)
-                        .semantics { role = Role.Carousel }
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(CarouselItemCornerRadius))
                         .carouselScroll(carouselState, carouselFling),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
-            ) {
-                itemsIndexed(items.take(500), key = { _, item -> item.id }) { index, item ->
-                    LaunchedEffect(item.id, artistLookupGeneration) { onItemVisible?.invoke(item) }
-                    val shape = statisticsArtworkShape(item, index)
-                    Column(
-                        Modifier
-                            .width(size)
-                            .artworkMenuActions(onItemMenu?.let { { it(item) } })
-                            .combinedClickable(enabled = item.isClickable, role = Role.Button, onClick = {
-                                onItemClick(item)
-                            }, onLongClick = onItemMenu?.let { { it(item) } }),
-                    ) {
-                        Box(Modifier.size(size)) {
-                            AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize(), shape = shape)
-                        }
+                contentPadding = PaddingValues(0.dp),
+            ) { index ->
+                val item = items[index]
+                LaunchedEffect(item.id, artistLookupGeneration) { onItemVisible?.invoke(item) }
+                val shape = statisticsArtworkShape(item, index)
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clipToBounds()
+                        .artworkMenuActions(onItemMenu?.let { { it(item) } })
+                        .combinedClickable(enabled = item.isClickable, role = Role.Button, onClick = {
+                            onItemClick(item)
+                        }, onLongClick = onItemMenu?.let { { it(item) } }),
+                ) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(1f).maskClip(shape)) {
+                        AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize())
+                    }
+                    Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             item.rankedTitle,
