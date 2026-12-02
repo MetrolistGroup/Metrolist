@@ -47,6 +47,9 @@ interface PlayerSession {
 
     fun currentPositionMs(): Long
 
+    /** Reads playback identity without waiting for presentation flows to catch up. */
+    fun currentQueueEntry(): MusicQueueEntry? = queueState.value.let { it.entries.getOrNull(it.currentIndex) }
+
     fun togglePlayPause()
 
     fun seekTo(position: Long)

@@ -137,6 +137,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -294,6 +295,7 @@ internal fun ArtworkSwipeBox(
     trackKey: String?,
     replacementArtworkReady: Boolean,
     currentPositionFlow: StateFlow<Long>,
+    playbackTrackKey: () -> String?,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
@@ -308,6 +310,7 @@ internal fun ArtworkSwipeBox(
     val onSettleFromLeft by rememberUpdatedState(if (isRtl) onNext else onPrevious)
     val onSettleFromRight by rememberUpdatedState(if (isRtl) onPrevious else onNext)
     val currentTrackKey by rememberUpdatedState(trackKey)
+    val currentPlaybackTrackKey by rememberUpdatedState(playbackTrackKey)
     val currentReplacementArtworkReady by rememberUpdatedState(replacementArtworkReady)
     // Keep gesture callbacks current across track changes.
     val currentLeftPaneUrl by rememberUpdatedState(leftPaneUrl)
@@ -374,6 +377,7 @@ internal fun ArtworkSwipeBox(
                         settleJob =
                             scope.launch {
                                 suspend fun awaitTrackHandoff(positionBeforeNavigation: Long): Boolean? {
+                                    // UI queue updates can lag a backend position reset during a skip.
                                     val transition =
                                         withTimeoutOrNull(ARTWORK_TRACK_CHANGE_TIMEOUT_MS) {
                                             combine(
@@ -383,7 +387,10 @@ internal fun ArtworkSwipeBox(
                                                 trackKey to position
                                             }.first { (trackKey, position) ->
                                                 trackKey != keyAtRelease ||
-                                                    position < positionBeforeNavigation - ARTWORK_RESTART_POSITION_DELTA_MS
+                                                    (
+                                                        position < positionBeforeNavigation - ARTWORK_RESTART_POSITION_DELTA_MS &&
+                                                            currentPlaybackTrackKey() == keyAtRelease
+                                                    )
                                             }
                                         } ?: return false
                                     val handoffTrackKey = transition.first
@@ -408,7 +415,7 @@ internal fun ArtworkSwipeBox(
                                     val previewUrl = if (isFromLeft) leftAtRelease else rightAtRelease
                                     val navigate = if (isFromLeft) onSettleFromLeft else onSettleFromRight
                                     if (previewUrl == null) {
-                                        if (currentTrackKey == keyAtRelease) navigate()
+                                        if (currentPlaybackTrackKey() == keyAtRelease) navigate()
                                         offset.animateTo(0f, settleSpec)
                                         return@launch
                                     }
@@ -425,7 +432,7 @@ internal fun ArtworkSwipeBox(
                                                 velocityX.coerceIn(-paneWidth * 1.5f, 0f)
                                             },
                                     )
-                                    if (currentTrackKey == keyAtRelease) {
+                                    if (currentPlaybackTrackKey() == keyAtRelease) {
                                         val positionBeforeNavigation = currentPositionFlow.value
                                         navigate()
                                         holdSide = -settleDirection
@@ -511,6 +518,10 @@ internal fun ArtworkSwipeBox(
                                 return@awaitEachGesture
                             }
 
+                            // The up event lets the tracker discard movement before a stationary hold.
+                            currentEvent.changes.firstOrNull { it.changedToUpIgnoreConsumed() }?.let { release ->
+                                velocityTracker.addPointerInputChange(release)
+                            }
                             val velocityX = velocityTracker.calculateVelocity().x
                             velocityTracker.resetTracking()
                             val paneWidth = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f)
@@ -812,8 +823,11 @@ fun PlayerScreen(
     val currentSong = trackPresentation.song
     val currentArtworkUrl = uiState.currentSong?.displayThumbnail
     val replacementArtworkReady =
-        currentArtworkUrl.isNullOrBlank() ||
-            (!trackPresentation.isArtworkLoading && trackPresentation.artwork.url == currentArtworkUrl)
+        uiState.currentSong?.id == uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id &&
+            (
+                currentArtworkUrl.isNullOrBlank() ||
+                    (!trackPresentation.isArtworkLoading && trackPresentation.artwork.url == currentArtworkUrl)
+            )
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
     val duration = if (currentSong?.id == uiState.currentSong?.id) uiState.duration else currentSong?.duration ?: 0L
@@ -2204,11 +2218,12 @@ fun PlayerScreen(
                                                     nextArtworkUrl = uiState.nextArtworkUrl(),
                                                     // Queue entry identity, so duplicate songs in the queue still count as a track change.
                                                     trackKey =
-                                                        uiState.currentSong?.id?.let { id ->
+                                                        uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                                         },
                                                     replacementArtworkReady = replacementArtworkReady,
                                                     currentPositionFlow = viewModel.currentPosition,
+                                                    playbackTrackKey = viewModel::currentTrackKey,
                                                     onPrevious = viewModel::previous,
                                                     onNext = viewModel::next,
                                                     modifier =

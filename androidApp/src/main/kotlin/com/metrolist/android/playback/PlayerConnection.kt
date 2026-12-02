@@ -29,6 +29,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.MusicQueue
+import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.PlaybackSeekSource
@@ -295,7 +296,10 @@ class PlayerConnection(
     private val _queueSnapshot = MutableStateFlow(MusicQueueSnapshot())
     val queueSnapshot: StateFlow<MusicQueueSnapshot> = _queueSnapshot.asStateFlow()
     private val _queueState = MutableStateFlow(MusicQueueState())
-    override val queueState: StateFlow<MusicQueueState> = _queueState.asStateFlow()
+    override val queueState: StateFlow<MusicQueueState> =
+        combine(_queueState, playlistPageState) { queue, page ->
+            queue.copy(hasQueueContinuation = page?.hasMore == true)
+        }.stateIn(scope, SharingStarted.Eagerly, _queueState.value)
 
     private val _currentMediaItemIndex = MutableStateFlow(-1)
     override val currentMediaItemIndex: StateFlow<Int> = _currentMediaItemIndex.asStateFlow()
@@ -1759,6 +1763,11 @@ class PlayerConnection(
     }
 
     override fun currentPositionMs(): Long = musicService?.player?.getRealtimePositionMs() ?: _currentPosition.value
+
+    override fun currentQueueEntry(): MusicQueueEntry? {
+        val queue = musicService?.player?.queueState?.value ?: _queueState.value
+        return queue.entries.getOrNull(queue.currentIndex)
+    }
 
     fun currentQueueIndex(): Int? = _currentMediaItemIndex.value.takeIf { it >= 0 }
 

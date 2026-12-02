@@ -420,11 +420,12 @@ internal fun TabletPlayerContent(
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
                                     trackKey =
-                                        uiState.currentSong?.id?.let { id ->
+                                        uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                         },
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
+                                    playbackTrackKey = viewModel::currentTrackKey,
                                     onPrevious = viewModel::previous,
                                     onNext = viewModel::next,
                                     modifier =
@@ -1263,11 +1264,12 @@ internal fun LandscapePlayerContent(
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
                                     trackKey =
-                                        uiState.currentSong?.id?.let { id ->
+                                        uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                         },
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
+                                    playbackTrackKey = viewModel::currentTrackKey,
                                     onPrevious = viewModel::previous,
                                     onNext = viewModel::next,
                                     swipeEdgePadding = artworkSwipeEdgePadding,

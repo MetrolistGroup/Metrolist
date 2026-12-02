@@ -19,19 +19,21 @@ internal val LocalPlayerArtworkPrefetchUrls = compositionLocalOf { emptyList<Str
 internal fun PlayerUiState.adjacentArtworkUrls(): List<String> = listOfNotNull(nextArtworkUrl(), previousArtworkUrl()).distinct()
 
 private fun PlayerUiState.nextQueueIndex(): Int? {
-    if (currentQueueIndex !in queueItems.indices) return null
-    val nextIndex = if (currentQueueIndex == queueItems.lastIndex && repeatMode == 2) 0 else currentQueueIndex + 1
+    if (currentQueueIndex !in 0 until playbackQueueSize) return null
+    // A continuation loads before repeat-all wrapping.
+    if (currentQueueIndex == playbackQueueSize - 1 && hasQueueContinuation) return null
+    val nextIndex = if (currentQueueIndex == playbackQueueSize - 1 && repeatMode == 2) 0 else currentQueueIndex + 1
     return nextIndex.takeIf { it != currentQueueIndex && it in queueItems.indices }
 }
 
 private fun PlayerUiState.previousQueueIndex(): Int? {
-    if (currentQueueIndex !in queueItems.indices) return null
-    val previousIndex = if (currentQueueIndex == 0 && repeatMode == 2) queueItems.lastIndex else currentQueueIndex - 1
+    if (currentQueueIndex !in 0 until playbackQueueSize) return null
+    val previousIndex = if (currentQueueIndex == 0 && repeatMode == 2) playbackQueueSize - 1 else currentQueueIndex - 1
     return previousIndex.takeIf { it != currentQueueIndex && it in queueItems.indices }
 }
 
 // The first track stays swipeable without repeat because previous() restarts it once playback passes the restart point.
-internal fun PlayerUiState.hasPreviousTrack(): Boolean = currentQueueIndex in queueItems.indices
+internal fun PlayerUiState.hasPreviousTrack(): Boolean = currentQueueIndex in 0 until playbackQueueSize
 
 // Preview URLs are best-effort; URL deduplication for prefetching lives in artworkPrefetchRequests.
 internal fun PlayerUiState.nextArtworkUrl(): String? = nextQueueIndex()?.let { queueItems[it].thumbnail?.takeIf(String::isNotBlank) }
