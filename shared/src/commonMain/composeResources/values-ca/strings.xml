@@ -2255,7 +2255,6 @@
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="settings_sound">So</string>
-    <string name="app_icon_gradient">Degradat</string>
     <string name="appearance_floating_bottom_nav">Barra de navegació flotant</string>
     <string name="appearance_floating_bottom_nav_description">Mostra una barra flotant damunt de la zona de navegació del sistema, amb Inici, Biblioteca i un botó de Cerca separat.</string>
     <string name="lyrics_accessibility">Accessibilitat</string>

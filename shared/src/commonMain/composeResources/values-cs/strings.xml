@@ -2602,7 +2602,6 @@
     <string name="support_prompt_title">Užíváte si aplikaci?</string>
     <string name="support_prompt_message">Podpořte vývoj aplikace Metrolist tím, že podpoříte její vývojáře. Klepnutím na někoho otevřete jeho stránku podpory.</string>
     <string name="support_prompt_never_show">Už znovu nezobrazovat</string>
-    <string name="app_icon_gradient">Barevný přechod</string>
     <string name="lyrics_active_by_real_timing">Zvýrazňovat text skladby podle časových značek</string>
     <string name="lyrics_plus_lighter">Aditivní zesvětlení</string>
     <string name="lyrics_plus_lighter_desc">Zesvětlí text pomocí režimu prolnutí aditivního zesvětlení na plynulém animovaném pozadí</string>

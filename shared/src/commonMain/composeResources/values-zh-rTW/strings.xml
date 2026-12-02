@@ -735,7 +735,6 @@
     <string name="theme_palette_neutral">中性</string>
     <string name="app_icon_original">原本</string>
     <string name="app_icon_static">靜態</string>
-    <string name="app_icon_gradient">顏色漸變</string>
     <string name="app_font_choose">選取字體檔案</string>
     <string name="app_font_picker_desc">選取 TTF 或 OTF 字型檔案。Metrolist 即將複製該檔案至應用程式私有儲存空間。</string>
     <string name="appearance_mini_player">迷你播放器</string>

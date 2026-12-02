@@ -2304,7 +2304,6 @@
     <string name="credits_leads_section">Pemimpin</string>
     <string name="credits_creator_section">Kreator</string>
     <string name="settings_sound">Suara</string>
-    <string name="app_icon_gradient">Gradasi</string>
     <string name="appearance_floating_bottom_nav">Bar navigasi mengambang</string>
     <string name="appearance_floating_bottom_nav_description">Tampilkan navigasi sebagai bar mengambang di atas area navigasi sistem, dengan tombol Beranda, Koleksi, dan tombol Penelusuran terpisah.</string>
     <string name="lyrics_accessibility">Aksesibilitas</string>

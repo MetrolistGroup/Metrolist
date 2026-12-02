@@ -2250,7 +2250,6 @@
     <string name="lyrics_offset_earlier">%1$d ms wcześniej</string>
     <string name="lyrics_offset_later">%1$d ms później</string>
     <string name="lyrics_offset_in_sync">Zsynchronizowano</string>
-    <string name="app_icon_gradient">Gradient</string>
     <string name="lyrics_text_color">Kolor tekstu</string>
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <string name="settings_storage_summary">%1$s użyte • %2$s wolne</string>

@@ -2140,7 +2140,6 @@
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="settings_sound">Sound</string>
-    <string name="app_icon_gradient">Farbverlauf</string>
     <string name="appearance_floating_bottom_nav">Schwebende Navigationsleiste</string>
     <string name="appearance_floating_bottom_nav_description">Zeige eine schwebende Leiste über der System-Navigation. Sie hat Startseite, Bibliothek und einer separaten Suchen-Schaltfläche.</string>
     <string name="lyrics_accessibility">Eingabehilfe</string>

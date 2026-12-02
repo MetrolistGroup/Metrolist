@@ -2236,6 +2236,5 @@
     <string name="devtools_render_backend_metal">Metal</string>
     <string name="theme_palette_content">Sisältö</string>
     <string name="settings_more_options">Muut asetukset</string>
-    <string name="app_icon_gradient">Liukuväri</string>
     <string name="appearance_floating_bottom_nav">Kelluva navigointipalkki</string>
 </resources>

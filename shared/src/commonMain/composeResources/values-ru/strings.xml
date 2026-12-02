@@ -2165,7 +2165,6 @@
     <string name="settings_sound">Звук</string>
     <string name="ui_enhancements">Улучшения UI</string>
     <string name="ui_enhancements_description">Более скруглённые обложки, выразительные формы для аватаров исполнителей и индикаторы проигрывания вместо кнопок воспроизведения</string>
-    <string name="app_icon_gradient">Градиент</string>
     <string name="appearance_floating_bottom_nav">Плавающая панель навигации</string>
     <string name="appearance_floating_bottom_nav_description">Отобразить плавающую панель над областью системной навигации. На ней - кнопки «Главная», «Библиотека» и отдельная кнопка «Поиск».</string>
     <string name="lyrics_provider_lrcred_description">База текстов песен с построчными и пословными таймкодами или автоматической синхронизацией</string>
