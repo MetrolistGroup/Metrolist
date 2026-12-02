@@ -365,7 +365,7 @@ internal fun ArtworkSwipeBox(
 
                     fun launchSettle(
                         settleDirection: Int,
-                        keyAtRelease: String?,
+                        keyAtDragStart: String?,
                         leftAtRelease: String?,
                         rightAtRelease: String?,
                         paneWidth: Float,
@@ -386,15 +386,15 @@ internal fun ArtworkSwipeBox(
                                             ) { trackKey, position ->
                                                 trackKey to position
                                             }.first { (trackKey, position) ->
-                                                trackKey != keyAtRelease ||
+                                                trackKey != keyAtDragStart ||
                                                     (
                                                         position < positionBeforeNavigation - ARTWORK_RESTART_POSITION_DELTA_MS &&
-                                                            currentPlaybackTrackKey() == keyAtRelease
+                                                            currentPlaybackTrackKey() == keyAtDragStart
                                                     )
                                             }
                                         } ?: return false
                                     val handoffTrackKey = transition.first
-                                    if (handoffTrackKey == keyAtRelease) return false
+                                    if (handoffTrackKey == keyAtDragStart) return false
                                     if (settleGeneration != generation) return null
                                     val artworkHandoff =
                                         withTimeoutOrNull(ARTWORK_TRACK_CHANGE_TIMEOUT_MS) {
@@ -407,7 +407,7 @@ internal fun ArtworkSwipeBox(
                                 try {
                                     offset.snapTo(offsetAtRelease)
                                     if (settleGeneration == generation) isDragging = false
-                                    if (settleDirection == 0) {
+                                    if (settleDirection == 0 || currentPlaybackTrackKey() != keyAtDragStart) {
                                         offset.animateTo(0f, settleSpec)
                                         return@launch
                                     }
@@ -415,7 +415,7 @@ internal fun ArtworkSwipeBox(
                                     val previewUrl = if (isFromLeft) leftAtRelease else rightAtRelease
                                     val navigate = if (isFromLeft) onSettleFromLeft else onSettleFromRight
                                     if (previewUrl == null) {
-                                        if (currentPlaybackTrackKey() == keyAtRelease) navigate()
+                                        if (currentPlaybackTrackKey() == keyAtDragStart) navigate()
                                         offset.animateTo(0f, settleSpec)
                                         return@launch
                                     }
@@ -432,7 +432,7 @@ internal fun ArtworkSwipeBox(
                                                 velocityX.coerceIn(-paneWidth * 1.5f, 0f)
                                             },
                                     )
-                                    if (currentPlaybackTrackKey() == keyAtRelease) {
+                                    if (currentPlaybackTrackKey() == keyAtDragStart) {
                                         val positionBeforeNavigation = currentPositionFlow.value
                                         navigate()
                                         holdSide = -settleDirection
@@ -443,7 +443,7 @@ internal fun ArtworkSwipeBox(
                                             holdSide = 0
                                         }
                                     } else {
-                                        // Playback advanced during the settle; never skip a second track.
+                                        // Playback advanced during the gesture; never skip a second track.
                                         offset.snapTo(0f)
                                     }
                                 } finally {
@@ -462,6 +462,7 @@ internal fun ArtworkSwipeBox(
                     try {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false)
+                            val keyAtDragStart = currentTrackKey
                             velocityTracker.resetTracking()
                             velocityTracker.addPointerInputChange(down)
                             var overSlop = 0f
@@ -537,7 +538,6 @@ internal fun ArtworkSwipeBox(
                             val settleFromRight =
                                 canRightAtRelease &&
                                     if (isFling) velocityX < 0f else gestureOffsetPx <= -threshold
-                            val keyAtRelease = currentTrackKey
                             val leftAtRelease = currentLeftPaneUrl
                             val rightAtRelease = currentRightPaneUrl
                             val offsetAtRelease = gestureOffsetPx
@@ -549,7 +549,7 @@ internal fun ArtworkSwipeBox(
                                 }
                             launchSettle(
                                 settleDirection = settleDirection,
-                                keyAtRelease = keyAtRelease,
+                                keyAtDragStart = keyAtDragStart,
                                 leftAtRelease = leftAtRelease,
                                 rightAtRelease = rightAtRelease,
                                 paneWidth = paneWidth,
