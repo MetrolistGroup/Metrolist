@@ -1098,9 +1098,9 @@ private fun WrappedHours(
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                hours.forEach { hour ->
+                hours.forEachIndexed { index, hour ->
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        if (hour % step == 0) {
+                        if (index % step == 0) {
                             Text(
                                 formatter.hour(hour),
                                 Modifier.wrapContentWidth(unbounded = true),
