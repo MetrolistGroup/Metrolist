@@ -1044,6 +1044,8 @@
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_leap_light">Leap Light</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_metromallow">Metromallow</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_pride_aurora">Pride Aurora</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_pride_spectrum">Pride Spectrum</string>
