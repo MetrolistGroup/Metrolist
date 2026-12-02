@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
@@ -88,8 +90,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -103,6 +107,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -200,13 +205,11 @@ import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sin
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -1043,24 +1046,72 @@ private fun WrappedHours(
             }
         }
     val peak = counts.indices.maxBy { counts[it] }
+    val hours = remember(counts) { listeningWindow(counts) }
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelMedium
+    val density = LocalDensity.current
+    val widest =
+        remember(hours, formatter, labelStyle, density) {
+            with(density) { hours.maxOf { measurer.measure(formatter.hour(it), labelStyle).size.width }.toDp() }
+        }
     val grow = rememberWrappedReveal(visible, motionEnabled, 120, Spring.StiffnessLow, 0.6f)
     WrappedStage(WrappedPattern.WAVES, palette, motionEnabled, spin) { side ->
-        Canvas(Modifier.size(side * 0.86f).wrappedCard(palette, CircleShape)) {
-            val radius = size.minDimension / 2f
-            val inner = radius * 0.2f
-            val reach = radius * 0.8f - inner
-            val most = counts.max().coerceAtLeast(1)
-            counts.forEachIndexed { hour, count ->
-                // Midnight sits at the top and the day runs clockwise, like a clock face.
-                val radians = (hour * 15f - 90f) * PI.toFloat() / 180f
-                val direction = Offset(cos(radians), sin(radians))
-                drawLine(
-                    palette.ink.copy(alpha = if (hour == peak) 1f else 0.45f),
-                    center + direction * inner,
-                    center + direction * (inner + reach * (0.05f + 0.95f * count / most) * grow.value),
-                    radius * 0.09f,
-                    StrokeCap.Round,
-                )
+        // Labels sit centered on their bars: the edges fit half a label, and the step keeps long localized times apart.
+        val edge = maxOf(24.dp, widest / 2)
+        val slot = maxOf(1.dp, (side * 0.86f - edge * 2 + 3.dp) / hours.size)
+        val step = ceil((widest + 8.dp) / slot).toInt().coerceAtLeast(2)
+        Column(
+            Modifier
+                .width(side * 0.86f)
+                .height(side * 0.62f)
+                .wrappedCard(palette, RoundedCornerShape(28.dp))
+                .clearAndSetSemantics {}
+                .padding(horizontal = edge, vertical = 20.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().weight(1f).drawBehind {
+                    val dash = 6.dp.toPx()
+                    drawLine(
+                        palette.ink.copy(alpha = 0.45f),
+                        Offset.Zero,
+                        Offset(size.width, 0f),
+                        2.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
+                    )
+                    drawLine(palette.ink, Offset(0f, size.height), Offset(size.width, size.height), 3.dp.toPx())
+                },
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                val most = counts[peak].coerceAtLeast(1)
+                hours.forEach { hour ->
+                    val count = counts[hour]
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight(if (count > 0) max(count.toFloat() / most, 0.04f) else 0f)
+                            .graphicsLayer {
+                                scaleY = grow.value.coerceAtLeast(0f)
+                                transformOrigin = TransformOrigin(0.5f, 1f)
+                            }.background(palette.ink.copy(alpha = if (hour == peak) 1f else 0.4f)),
+                    )
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                hours.forEachIndexed { index, hour ->
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        if (index % step == 0) {
+                            Text(
+                                formatter.hour(hour),
+                                Modifier.wrapContentWidth(unbounded = true),
+                                color = palette.ink,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -1074,6 +1125,28 @@ private fun WrappedHours(
         motionEnabled = motionEnabled,
     )
     WrappedPills(listOf(pluralStringResource(Res.plurals.statistics_plays, counts[peak], counts[peak])), palette, visible, motionEnabled)
+}
+
+/**
+ * The hours to chart: the axis starts after the longest run of silent hours, so late-night listening stays in one
+ * stretch, with a quiet hour or more on each side and at least nine hours shown.
+ */
+private fun listeningWindow(counts: IntArray): List<Int> {
+    var gapStart = 0
+    var gap = 0
+    for (start in 0 until 24) {
+        if (counts[start] > 0 || counts[(start + 23) % 24] == 0) continue
+        var length = 0
+        while (counts[(start + length) % 24] == 0) length++
+        if (length > gap) {
+            gapStart = start
+            gap = length
+        }
+    }
+    if (gap < 2) return (0 until 24).map { (gapStart + gap + it) % 24 }
+    val margin = ((9 - (24 - gap) + 1) / 2).coerceIn(1, gap / 2)
+    val first = gapStart + gap - margin
+    return (0 until 24 - gap + margin * 2).map { (first + it) % 24 }
 }
 
 @Composable
