@@ -246,7 +246,9 @@ fun RecognitionScreen(
         }
 
     LaunchedEffect(status) {
-        if (status !is RecognitionStatus.Ready) pendingStart = false
+        if (status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
+            pendingStart = false
+        }
     }
 
     LaunchedEffect(recognitionRequested, lifecycle) {

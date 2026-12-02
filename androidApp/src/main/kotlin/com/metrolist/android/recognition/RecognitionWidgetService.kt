@@ -132,7 +132,11 @@ class RecognitionWidgetService : Service() {
             }
 
         fun stop(context: Context) {
-            context.startService(Intent(context, RecognitionWidgetService::class.java).setAction(ACTION_STOP))
+            try {
+                context.startService(Intent(context, RecognitionWidgetService::class.java).setAction(ACTION_STOP))
+            } catch (error: IllegalStateException) {
+                Timber.w(error, "Unable to dispatch stop to recognition service")
+            }
             MusicRecognitionService.reset()
         }
 
