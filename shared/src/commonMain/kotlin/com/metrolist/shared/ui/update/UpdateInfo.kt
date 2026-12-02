@@ -3,8 +3,11 @@ package com.metrolist.shared.ui.update
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +39,10 @@ fun UpdateInfo(
             shape = RoundedCornerShape(topStart = outer, topEnd = outer, bottomStart = inner, bottomEnd = inner),
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             details.forEachIndexed { index, (label, value) ->
                 InfoTile(
                     label = label,
@@ -50,7 +56,7 @@ fun UpdateInfo(
                             bottomStart = if (index == 0) outer else inner,
                             bottomEnd = if (index == details.lastIndex) outer else inner,
                         ),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
         }
@@ -66,7 +72,10 @@ private fun InfoTile(
     shape: RoundedCornerShape,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.background(containerColor, shape).padding(horizontal = 16.dp, vertical = 14.dp)) {
+    Column(
+        modifier = modifier.background(containerColor, shape).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, color = contentColor)
         Text(
             text = value,

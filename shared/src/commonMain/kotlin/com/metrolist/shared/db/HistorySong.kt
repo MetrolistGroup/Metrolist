@@ -3,44 +3,16 @@ package com.metrolist.shared.db
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.entities.EventWithSong
-import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
-import com.metrolist.shared.db.entities.knownPlayTimeMs
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
-import com.metrolist.shared.settings.BlockedContent
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 private const val LEGACY_UNKNOWN_ARTIST_ID = "unknown"
-
-internal data class HistoryAlbumStat(
-    val id: String,
-    val title: String,
-    val thumbnailUrl: String?,
-    val artists: List<ArtistEntity>,
-    val playCount: Int,
-    val playTime: Long,
-)
-
-internal fun Flow<List<EventWithSong>>.visibleHistoryEvents(): Flow<List<EventWithSong>> =
-    combine(this, BlockedContent.version) { events, _ ->
-        val songIds = BlockedContent.songIds()
-        val artistIds = BlockedContent.artistIds()
-        val artistNames = BlockedContent.artists().map { it.name.trim() }.toSet()
-        events.map(EventWithSong::withHistoricalMetadata).filterNot { row ->
-            row.event.songId in songIds ||
-                row.song.artists.any { artist ->
-                    artist.id in artistIds || (row.snapshot != null && artistNames.any { it.equals(artist.name.trim(), ignoreCase = true) })
-                }
-        }
-    }
 
 internal fun EventWithSong.withHistoricalMetadata(): EventWithSong {
     val snapshot = snapshot ?: return this
@@ -73,46 +45,6 @@ internal fun EventWithSong.withHistoricalMetadata(): EventWithSong {
             ),
     )
 }
-
-internal fun historySongStats(events: List<EventWithSong>): List<Pair<Song, Int>> =
-    events
-        .groupBy { it.song.id }
-        .values
-        .sortedByDescending { rows -> rows.sumOf { it.event.knownPlayTimeMs } }
-        .map { rows -> rows.first().song to rows.size }
-
-internal fun historyArtistStats(events: List<EventWithSong>): List<Pair<ArtistEntity, Int>> =
-    events
-        .flatMap { row ->
-            row.song.artists
-                .distinctBy { it.id }
-                .map { it to row.event }
-        }.groupBy { it.first.id }
-        .values
-        .sortedByDescending { rows -> rows.sumOf { it.second.knownPlayTimeMs } }
-        .map { rows -> rows.first().first to rows.size }
-
-internal fun historyAlbumStats(events: List<EventWithSong>): List<HistoryAlbumStat> =
-    events
-        .groupBy {
-            it.song.song.albumId ?: it.song.album?.id ?: it.song.song.albumName
-                ?.takeIf(String::isNotBlank)
-        }.mapNotNull { (id, rows) ->
-            if (id == null) return@mapNotNull null
-            val title =
-                rows.firstNotNullOfOrNull {
-                    it.song.song.albumName
-                        ?.takeIf(String::isNotBlank) ?: it.song.album?.title
-                } ?: return@mapNotNull null
-            HistoryAlbumStat(
-                id = id,
-                title = title,
-                thumbnailUrl = rows.firstNotNullOfOrNull { it.song.album?.thumbnailUrl ?: it.song.song.thumbnailUrl },
-                artists = rows.flatMap { it.song.orderedArtists }.distinctBy { it.id },
-                playCount = rows.size,
-                playTime = rows.sumOf { it.event.knownPlayTimeMs },
-            )
-        }.sortedByDescending { it.playTime }
 
 internal fun mergeHistorySong(
     existing: SongEntity?,
@@ -216,42 +148,70 @@ suspend fun MusicDatabase.updateHistorySong(
     }
 }
 
-suspend fun DatabaseDao.upsertHistorySong(song: SongItem) {
-    val existing = getSongById(song.id)
-    upsert(mergeHistorySong(existing?.song, song))
-    val existingMaps = existing?.artistMaps.orEmpty()
-    val existingArtists = existing?.artists.orEmpty().associateBy { it.id }
-    val canonicalArtists = song.canonicalArtists ?: song.artists
-    val resolvedArtistIds =
-        canonicalArtists.mapIndexed { index, artist ->
-            resolveHistoryArtistId(
-                songId = song.id,
-                position = index,
-                incomingId = artist.id,
-                incomingName = artist.name,
-                existingMaps = existingMaps,
-                existingArtists = existingArtists,
-            )
+suspend fun DatabaseDao.upsertHistorySong(song: SongItem) = upsertHistorySongs(listOf(song))
+
+internal suspend fun DatabaseDao.upsertHistorySongs(songs: List<SongItem>) {
+    val existing = getSongsByIds(songs.map { it.id })
+    val songEntities = existing.associate { it.id to it.song }.toMutableMap()
+    val songArtists = existing.associate { it.id to it.artistMaps.associateBy { map -> map.artistId }.toMutableMap() }.toMutableMap()
+    val artistIds =
+        buildSet {
+            existing.forEach { song -> song.artists.forEach { add(it.id) } }
+            songs.forEach { song ->
+                (song.canonicalArtists ?: song.artists).forEachIndexed { index, artist ->
+                    add(historyArtistId(song.id, index, artist.id))
+                }
+            }
         }
-    obsoleteHistoryArtistMaps(
-        songId = song.id,
-        replacementIds = resolvedArtistIds.toSet(),
-        existingMaps = existingMaps,
-    ).forEach { delete(it) }
-    canonicalArtists.forEachIndexed { artistIndex, artist ->
-        val artistId = resolvedArtistIds[artistIndex]
-        val stored = getArtistById(artistId)
-        upsert(
-            stored?.copy(
-                name = artist.name.ifBlank { stored.name },
-                thumbnailUrl = artist.thumbnail ?: stored.thumbnailUrl,
-            ) ?: ArtistEntity(
-                id = artistId,
-                name = artist.name,
-                thumbnailUrl = artist.thumbnail,
-                isLocal = artist.id.isNullOrBlank(),
-            ),
-        )
-        upsert(SongArtistMap(songId = song.id, artistId = artistId, position = artistIndex))
+    val artists =
+        artistIds
+            .chunked(999)
+            .flatMap { artistEntitiesByIds(it) }
+            .associateBy { it.id }
+            .toMutableMap()
+    val updatedArtistIds = mutableSetOf<String>()
+    for (song in songs) {
+        songEntities[song.id] = mergeHistorySong(songEntities[song.id], song)
+        val maps = songArtists.getOrPut(song.id) { mutableMapOf() }
+        val existingMaps = maps.values.toList()
+        val canonicalArtists = song.canonicalArtists ?: song.artists
+        val resolvedArtistIds =
+            canonicalArtists.mapIndexed { index, artist ->
+                resolveHistoryArtistId(
+                    songId = song.id,
+                    position = index,
+                    incomingId = artist.id,
+                    incomingName = artist.name,
+                    existingMaps = existingMaps,
+                    existingArtists = artists,
+                )
+            }
+        obsoleteHistoryArtistMaps(
+            songId = song.id,
+            replacementIds = resolvedArtistIds.toSet(),
+            existingMaps = existingMaps,
+        ).forEach { maps.remove(it.artistId) }
+        canonicalArtists.forEachIndexed { artistIndex, artist ->
+            val artistId = resolvedArtistIds[artistIndex]
+            val stored = artists[artistId]
+            artists[artistId] =
+                stored?.copy(
+                    name = artist.name.ifBlank { stored.name },
+                    thumbnailUrl = artist.thumbnail ?: stored.thumbnailUrl,
+                ) ?: ArtistEntity(
+                    id = artistId,
+                    name = artist.name,
+                    thumbnailUrl = artist.thumbnail,
+                    isLocal = artist.id.isNullOrBlank(),
+                )
+            updatedArtistIds += artistId
+            maps[artistId] = SongArtistMap(songId = song.id, artistId = artistId, position = artistIndex)
+        }
     }
+    upsertSongEntities(songEntities.values.toList())
+    upsertArtistEntities(updatedArtistIds.map(artists::getValue))
+    existing.forEach { song ->
+        song.artistMaps.filter { it.artistId !in songArtists.getValue(song.id) }.forEach { delete(it) }
+    }
+    upsertSongArtists(songArtists.values.flatMap { it.values })
 }

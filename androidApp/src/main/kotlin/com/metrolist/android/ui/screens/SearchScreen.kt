@@ -8,36 +8,25 @@
 package com.metrolist.android.ui.screens
 
 import android.app.Activity
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.speech.RecognizerIntent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
@@ -47,15 +36,11 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -66,24 +51,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -100,8 +78,6 @@ import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
-import com.metrolist.android.ui.component.Material3MenuGroup
-import com.metrolist.android.ui.component.Material3MenuItemData
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
@@ -109,10 +85,10 @@ import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.menu.rememberSpeedDialToggle
 import com.metrolist.android.ui.utils.playSong
+import com.metrolist.android.utils.copyToClipboard
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.SearchViewModel
 import com.metrolist.innertubex.utils.YouTubeUrlParser
-import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_link
 import com.metrolist.shared.generated.resources.artist_link
@@ -144,10 +120,14 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CollectionPreviews
+import com.metrolist.shared.ui.components.Material3MenuGroup
+import com.metrolist.shared.ui.components.Material3MenuItemData
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.ui.menu.rememberSongWithAlbum
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.Screen
@@ -450,7 +430,7 @@ fun SearchScreen(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .widthIn(max = 1400.dp)
+                            .widthIn(max = ContentMaxWidth)
                             .windowInsetsPadding(WindowInsets.statusBars)
                             .then(
                                 if (isResultsPage) {
@@ -618,7 +598,7 @@ fun SearchScreen(
         val song = rememberSongWithAlbum(selectedSong)
         SongMenu(
             song = song,
-            isLiked = SongLikeState.isLiked(song.id),
+            isLiked = SongLikeState.isLikedAsState(song.id),
             onDismiss = { showSongMenu = null },
             onStartRadio = playerConnection?.let { connection -> { connection.startRadio(song) } },
             onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
@@ -660,7 +640,7 @@ fun SearchScreen(
             },
             onShare = {
                 showAlbumMenu = null
-                context.copyTextToClipboard(albumLinkText, ShareUrls.album(album.id))
+                context.copyToClipboard(albumLinkText, ShareUrls.album(album.id))
             },
         )
     }
@@ -679,7 +659,7 @@ fun SearchScreen(
             },
             onShare = {
                 showArtistMenu = null
-                context.copyTextToClipboard(artistLinkText, ShareUrls.artist(artist.id))
+                context.copyToClipboard(artistLinkText, ShareUrls.artist(artist.id))
             },
         )
     }
@@ -721,7 +701,7 @@ fun SearchScreen(
             },
             onShare = {
                 showPlaylistMenu = null
-                context.copyTextToClipboard(
+                context.copyToClipboard(
                     playlistLinkText,
                     ShareUrls.playlist(playlist.id),
                 )
@@ -815,12 +795,4 @@ private fun PlaylistContextMenu(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
-}
-
-private fun Context.copyTextToClipboard(
-    label: String,
-    text: String,
-) {
-    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
 }

@@ -416,6 +416,10 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                 toggleWindowFullscreen = toggleWindowFullscreen,
                 showSearchInTopBar = true,
                 onRefresh = refreshActionFor(route),
+                canGoBack = navigator.canGoBack,
+                canGoForward = navigator.canGoForward,
+                onBack = { navigator.goBack() },
+                onForward = { navigator.goForward() },
             )
         } else {
             CustomTitleBar(
@@ -429,6 +433,10 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                 selectedNavIndex = layoutState.selectedNavIndex,
                 hideSearch = adaptiveLayout.widthBreakpoint < AdaptiveWidthBreakpoint.MEDIUM,
                 onRefresh = refreshActionFor(route),
+                canGoBack = navigator.canGoBack,
+                canGoForward = navigator.canGoForward,
+                onBack = { navigator.goBack() },
+                onForward = { navigator.goForward() },
             )
         }
 

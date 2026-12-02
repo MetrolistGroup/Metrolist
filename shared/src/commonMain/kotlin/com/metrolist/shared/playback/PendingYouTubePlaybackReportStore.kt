@@ -62,17 +62,25 @@ internal object PendingYouTubePlaybackReportStore {
         report: PendingYouTubePlaybackReport,
         ping: PendingYouTubePlaybackPing,
         expectedGeneration: Long = generation,
+        replacedReportIds: Set<String> = emptySet(),
     ): Boolean =
         synchronized(lock) {
             if (expectedGeneration != currentGeneration) return@synchronized false
-            val entries = read()
+            val savedEntries = read()
+            val entries =
+                savedEntries.filterNot {
+                    it.id != report.id && it.id in replacedReportIds && it.accountKey == report.accountKey
+                }
             val existing = entries.firstOrNull { it.id == report.id }
             val updated =
                 if (existing == null) {
                     if (entries.size >= MAX_PENDING_REPORTS || totalPings(entries) >= MAX_PENDING_PINGS) return@synchronized false
                     report.copy(pings = listOf(ping))
                 } else {
-                    if (ping in existing.pings) return@synchronized true
+                    if (ping in existing.pings) {
+                        if (entries.size != savedEntries.size) write(entries)
+                        return@synchronized true
+                    }
                     if (totalPings(entries) >= MAX_PENDING_PINGS) return@synchronized false
                     existing.copy(pings = existing.pings + ping)
                 }
@@ -92,7 +100,17 @@ internal object PendingYouTubePlaybackReportStore {
         nowMs: Long,
     ) = synchronized(lock) { write(read().map { if (it.id == id) it.nextAttempt(nowMs) else it }) }
 
-    fun remove(id: String) = synchronized(lock) { write(read().filterNot { it.id == id }) }
+    fun remove(
+        id: String,
+        expectedGeneration: Long = generation,
+    ) = removeAll(setOf(id), expectedGeneration)
+
+    fun removeAll(
+        ids: Set<String>,
+        expectedGeneration: Long = generation,
+    ) = synchronized(lock) {
+        if (ids.isNotEmpty() && expectedGeneration == currentGeneration) write(read().filterNot { it.id in ids })
+    }
 
     fun removeIfEmpty(id: String) =
         synchronized(lock) {

@@ -84,6 +84,6 @@ fun DesktopHorizontalScrollControls(
     }
 }
 
-// Compose 1.13.0-beta02's CarouselState does not forward its pager's measured scroll limits.
+// Compose 1.13.0-rc01's CarouselState does not forward its pager's measured scroll limits.
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 internal fun horizontalScrollState(state: ScrollableState): ScrollableState = if (state is CarouselState) state.pagerState else state

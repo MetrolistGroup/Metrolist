@@ -50,7 +50,7 @@ private fun linuxSystemMediaPlaybackUpdates(
                 launch {
                     if (state.status == MediaPlaybackStatus.PLAYING) {
                         while (true) {
-                            delay(250L)
+                            delay(1000L)
                             trySend(state.copy(positionMs = currentPositionMs()))
                         }
                     } else {

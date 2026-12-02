@@ -31,9 +31,6 @@ interface SpeedDialDao {
     @Query("DELETE FROM speed_dial WHERE id = :id")
     suspend fun delete(id: String)
 
-    @Query("DELETE FROM speed_dial")
-    suspend fun deleteAll()
-
     @Query("UPDATE speed_dial SET title = :title WHERE id = :id AND type IN ('PLAYLIST', 'LOCAL_PLAYLIST')")
     suspend fun updatePlaylistTitle(
         id: String,

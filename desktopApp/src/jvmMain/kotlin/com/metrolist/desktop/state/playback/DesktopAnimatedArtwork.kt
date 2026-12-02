@@ -18,8 +18,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -94,17 +92,17 @@ internal class DesktopAnimatedArtwork(
         val artist = song.artists.joinToString(", ") { it.name }
         if (artist.isBlank()) return
         val songId = song.id
+        val orderedSources = CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder).filter { it in enabledSources }
 
         animatedCoverFetchJob?.cancel()
         animatedCoverFetchJob =
             scope.launch {
                 val result =
-                    try {
-                        withContext(Dispatchers.IO) {
-                            coroutineScope {
-                                val spotify =
-                                    async {
-                                        if (CanvasContentSource.SPOTIFY_CANVAS !in enabledSources) return@async null
+                    withContext(Dispatchers.IO) {
+                        orderedSources.firstNotNullOfOrNull { source ->
+                            try {
+                                when (source) {
+                                    CanvasContentSource.SPOTIFY_CANVAS -> {
                                         directCanvasProvider.getSpotifyCanvas(
                                             title = song.title,
                                             artist = artist,
@@ -113,39 +111,31 @@ internal class DesktopAnimatedArtwork(
                                             primaryArtist = song.artists.firstOrNull()?.name,
                                         )
                                     }
-                                val appleMusic =
-                                    async {
-                                        if (CanvasContentSource.APPLE_MUSIC !in enabledSources) return@async null
+
+                                    CanvasContentSource.APPLE_MUSIC -> {
                                         AppState.animatedArtworkService
                                             .fetchAnimatedCover(
                                                 song.title,
                                                 artist,
                                                 song.album?.name,
                                                 song.artworkExplicitness,
+                                                includeTallVariant = false,
                                             )?.url
                                     }
-                                spotify.await() to appleMusic.await()
-                            }
-                        }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        null
-                    }
-                if (Settings.shared.enableAnimatedCovers && currentTrack?.id == songId) {
-                    _animatedCoverUrl =
-                        result?.let { (spotify, appleMusic) ->
-                            CanvasContentSource
-                                .parseOrder(Settings.shared.canvasContentOrder)
-                                .filter { it in CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources) }
-                                .firstNotNullOfOrNull { source ->
-                                    when (source) {
-                                        CanvasContentSource.SPOTIFY_CANVAS -> spotify
-                                        CanvasContentSource.APPLE_MUSIC -> appleMusic
-                                        CanvasContentSource.YOUTUBE_MUSIC_VIDEO -> null
+
+                                    CanvasContentSource.YOUTUBE_MUSIC_VIDEO -> {
+                                        null
                                     }
                                 }
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                null
+                            }
                         }
+                    }
+                if (Settings.shared.enableAnimatedCovers && currentTrack?.id == songId) {
+                    _animatedCoverUrl = result
                     animatedCoverSongId = songId
                 }
             }

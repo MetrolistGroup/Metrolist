@@ -41,5 +41,3 @@ data class Event(
     val remoteAccountKey: String? = null,
     @ColumnInfo(defaultValue = "0") val remoteOrder: Int = 0,
 )
-
-val Event.knownPlayTimeMs: Long get() = if (playTimeKnown) playTime else 0L

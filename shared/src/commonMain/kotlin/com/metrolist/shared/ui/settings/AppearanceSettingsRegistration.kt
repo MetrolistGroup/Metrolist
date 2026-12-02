@@ -70,6 +70,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
     val selectedThemeMode = settings.themeMode
     val paletteChoices =
         listOf(
+            SettingsChoice(ThemePaletteStyle.DYNAMIC.name, stringResource(Res.string.theme_palette_dynamic)),
             SettingsChoice(ThemePaletteStyle.TONAL_SPOT.name, stringResource(Res.string.theme_palette_tonal_spot)),
             SettingsChoice(ThemePaletteStyle.VIBRANT.name, stringResource(Res.string.theme_palette_vibrant)),
             SettingsChoice(ThemePaletteStyle.EXPRESSIVE.name, stringResource(Res.string.expressive_style)),
@@ -682,6 +683,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     choices = playerTypeChoices,
                     selectedChoiceId = selectedPlayerType.name,
                 ) { settings.playerType = PlayerType.valueOf(it) }
+                // The desktop player has its own layout.
+                if (host.platform != SettingsPlatform.DESKTOP) {
+                    switch(
+                        id = "playerActionsAtBottom",
+                        title = stringResource(Res.string.player_actions_at_bottom),
+                        description = stringResource(Res.string.player_actions_at_bottom_description),
+                        checked = settings.playerActionsAtBottom,
+                        enabled = selectedPlayerType != PlayerType.CLASSIC,
+                    ) { settings.playerActionsAtBottom = it }
+                }
                 if (host.platform != SettingsPlatform.DESKTOP) {
                     switch(
                         id = "immersivePlayer",

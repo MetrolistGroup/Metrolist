@@ -18,6 +18,8 @@ import java.net.NetworkInterface
 import java.net.URI
 import java.security.MessageDigest
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 class JvmPlaybackNetworkMonitor(
     private val scope: CoroutineScope,
@@ -49,10 +51,23 @@ class JvmPlaybackNetworkMonitor(
                     playbackActive,
                     foregroundActive,
                 ) { playing, foreground -> playing || foreground }.distinctUntilChanged().collectLatest { active ->
+                    var lastSignal: PlaybackNetworkSignal? = null
+                    var lastSnapshot: TimeMark? = null
                     while (isActive) {
                         val state =
                             try {
-                                (snapshot?.invoke() ?: snapshotNetworkState(playbackUrl())).also { failureLogged = false }
+                                val signal = if (snapshot == null) snapshotNetworkSignal(playbackUrl()) else null
+                                val snapshotExpired =
+                                    lastSnapshot?.elapsedNow()?.let { it >= FULL_SNAPSHOT_INTERVAL_MS.milliseconds } != false
+                                if (snapshot != null || signal != lastSignal || snapshotExpired) {
+                                    (snapshot?.invoke() ?: requireNotNull(signal).snapshot()).also {
+                                        lastSignal = signal
+                                        lastSnapshot = TimeSource.Monotonic.markNow()
+                                        failureLogged = false
+                                    }
+                                } else {
+                                    null
+                                }
                             } catch (error: Exception) {
                                 if (!failureLogged) {
                                     PlaybackEventLog.error(
@@ -82,9 +97,21 @@ class JvmPlaybackNetworkMonitor(
         job?.cancel()
         job = null
     }
+
+    private companion object {
+        const val FULL_SNAPSHOT_INTERVAL_MS = 20_000L
+    }
 }
 
-private fun snapshotNetworkState(playbackUrl: String?): PlaybackNetworkState {
+private data class PlaybackNetworkSignal(
+    val hosts: List<String>,
+    val interfacesByAddress: Map<InetAddress, String>,
+    val proxyConfiguration: String,
+) {
+    fun snapshot(): PlaybackNetworkState = playbackRouteState(hosts, interfacesByAddress, proxyConfiguration)
+}
+
+private fun snapshotNetworkSignal(playbackUrl: String?): PlaybackNetworkSignal {
     val interfaces =
         NetworkInterface
             .getNetworkInterfaces()
@@ -102,7 +129,7 @@ private fun snapshotNetworkState(playbackUrl: String?): PlaybackNetworkState {
             listOf(runCatching { playbackUrl?.let(::URI)?.host }.getOrNull() ?: "music.youtube.com")
         }
     val addresses = interfaces.flatMap { network -> network.inetAddresses.toList().map { it to network.name } }.toMap()
-    return playbackRouteState(hosts, addresses, proxies.joinToString())
+    return PlaybackNetworkSignal(hosts, addresses, proxies.joinToString())
 }
 
 internal fun playbackRouteState(
@@ -130,13 +157,6 @@ private fun playbackRouteAddress(destination: InetAddress): InetAddress =
         socket.connect(InetSocketAddress(destination, 443))
         socket.localAddress
     }
-
-internal fun hasPlaybackRoute(
-    hosts: List<String>,
-    activeAddresses: Set<InetAddress>,
-    resolve: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
-    routeAddress: (InetAddress) -> InetAddress = ::playbackRouteAddress,
-): Boolean = playbackRouteAddresses(hosts, activeAddresses, resolve, routeAddress).isNotEmpty()
 
 private fun playbackRouteAddresses(
     hosts: List<String>,

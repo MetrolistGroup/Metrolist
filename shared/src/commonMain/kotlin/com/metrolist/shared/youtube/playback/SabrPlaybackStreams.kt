@@ -12,6 +12,7 @@ import io.ktor.client.HttpClient
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
@@ -29,31 +30,13 @@ fun sabrAudioPlaybackChunks(
 ): Flow<SabrChunk> =
     flow {
         val tokenAvailable = atomic(bootstrap.poToken?.isNotEmpty() == true)
-        var tokenObserved = tokenAvailable.value
-        var pendingReported = false
         emitAll(
             SabrAudioStream(
                 httpClient = httpClient,
                 bootstrap = bootstrap,
                 maxRequestsWithoutProgress = MAX_NO_PROGRESS_REQUESTS,
                 playbackPositionMs = playbackPositionMs,
-                onResponse = { response ->
-                    onResponse?.invoke(response)
-                    // A late token can arrive during a request. Allow that response before judging its attestation.
-                    if (tokenObserved && response.protectionStatus == PROTECTION_ATTESTATION_PENDING) {
-                        if (!pendingReported) {
-                            pendingReported = true
-                            onAttestationPending?.invoke()
-                        }
-                        if (response.requestNumber > 0) {
-                            throw SabrProtocolException(
-                                "SABR attestation remains pending with a PO token",
-                                SabrFailureKind.ATTESTATION_REQUIRED,
-                            )
-                        }
-                    }
-                    tokenObserved = tokenAvailable.value
-                },
+                onResponse = onResponse,
                 requestRetryDelay = requestRetryDelay,
                 initialPlayerTimeMs = initialPlayerTimeMs,
                 logger = logger,
@@ -61,10 +44,15 @@ fun sabrAudioPlaybackChunks(
                     tokenSupplier?.let { supplier ->
                         { supplier()?.also { if (it.isNotEmpty() && it.size <= 16 * 1024) tokenAvailable.value = true } }
                     },
-            ).chunks(),
+            ).chunks()
+                .catch { error ->
+                    if (tokenAvailable.value && error is SabrProtocolException && error.kind == SabrFailureKind.ATTESTATION_REQUIRED) {
+                        onAttestationPending?.invoke()
+                    }
+                    throw error
+                },
         )
     }
 
 // The first response can request a backoff before it supplies audio.
 private const val MAX_NO_PROGRESS_REQUESTS = 2
-private const val PROTECTION_ATTESTATION_PENDING = 2

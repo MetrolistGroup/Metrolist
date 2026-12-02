@@ -55,14 +55,4 @@ data class PlaybackEvent(
                 append(formatPlaybackLogDetails(details))
             }
         }
-
-    fun detailPreviewLines(limit: Int = 12): List<String> {
-        if (details.isEmpty()) return emptyList()
-        val lines = formatPlaybackLogDetails(details).lineSequence().toList()
-        return if (lines.size <= limit) {
-            lines
-        } else {
-            lines.take(limit) + listOf("  ... +${lines.size - limit} more")
-        }
-    }
 }

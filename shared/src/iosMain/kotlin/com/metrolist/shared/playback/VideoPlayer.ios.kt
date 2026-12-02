@@ -39,7 +39,5 @@ actual class VideoPlayer actual constructor(
 
     actual fun setVolume(volume: Float) {}
 
-    actual fun setSurface(surface: Any?) {}
-
     actual fun close() {}
 }

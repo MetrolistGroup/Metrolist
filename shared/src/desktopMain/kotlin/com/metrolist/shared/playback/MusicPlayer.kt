@@ -59,8 +59,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
-import java.io.File
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
@@ -71,7 +69,7 @@ import kotlin.time.TimeSource
 class MusicPlayer(
     private val playbackCacheCapture: (PlaybackResource) -> DirectPlaybackCache.Capture? = { null },
     private val mediaHttpClient: OkHttpClient = directMediaHttpClient,
-    private val rendererFactory: (Int, Int) -> AudioRenderer = ::AudioRenderer,
+    private val rendererFactory: (Int, Int, Any?) -> AudioRenderer = ::AudioRenderer,
 ) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
@@ -162,6 +160,9 @@ class MusicPlayer(
 
     @Volatile
     private var audioOutputEnabled = true
+
+    @Volatile
+    private var preferredDevice: Any? = null
 
     var videoFrameListener: ((Any) -> Unit)? = null
         @Suppress("UNCHECKED_CAST")
@@ -582,11 +583,6 @@ class MusicPlayer(
             )
         }
 
-    fun playPaused(
-        song: SongItem,
-        resource: PlaybackResource,
-    ): Boolean = play(song, resource, expectedPendingTransitionId = null, startPaused = true)
-
     fun playRecovered(
         song: SongItem,
         resource: PlaybackResource,
@@ -765,6 +761,7 @@ class MusicPlayer(
                     stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }
                 }
                 candidate.setAudioOutputEnabled(audioOutputEnabled)
+                candidate.setPreferredDevice(preferredDevice)
                 audioPlayer = candidate
                 _currentPlaybackResource.value = preparedResource
                 activeAudioIsLocal = preparedResource.clientName == "local"
@@ -1160,8 +1157,11 @@ class MusicPlayer(
     }
 
     fun setPreferredDevice(device: Any?) {
-        audioPlayer.setPreferredDevice(device)
-        nextPlayer?.setPreferredDevice(device)
+        synchronized(playerLock) {
+            preferredDevice = device
+            audioPlayer.setPreferredDevice(device)
+            nextPlayer?.setPreferredDevice(device)
+        }
     }
 
     fun getAudioSessionId(): Int = audioPlayer.getAudioSessionId()
@@ -1220,6 +1220,7 @@ class MusicPlayer(
                 previousPlaybackInstanceId = nextPlaybackInstanceId
 
                 preloadPlayer.setAudioOutputEnabled(audioOutputEnabled)
+                preloadPlayer.setPreferredDevice(preferredDevice)
                 nextPlayer = preloadPlayer
                 nextVideoId = resource.videoId
                 nextPlaybackResource = resource
@@ -1314,9 +1315,6 @@ class MusicPlayer(
         }
     }
 
-    val nextPlayerPosition: Long
-        get() = synchronized(playerLock) { nextPlayer?.getCurrentPosition() ?: 0L }
-
     fun isPreloadedNextActive(token: PlaybackPreloadToken): Boolean =
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
@@ -1360,6 +1358,7 @@ class MusicPlayer(
             previousReporter = playbackReporter
 
             next.setAudioOutputEnabled(audioOutputEnabled)
+            next.setPreferredDevice(preferredDevice)
             audioPlayer = next
             playbackReporter = promotedReporter
             resumePromotedPlayer = startPlaying ?: nextStartsPaused
@@ -1628,17 +1627,6 @@ class MusicPlayer(
             )
         }
 
-    private fun Throwable.isMediaTransportFailure(): Boolean {
-        if (findSabrProtocolException() != null) return true
-        val visited = mutableSetOf<Throwable>()
-        var current: Throwable? = this
-        while (current != null && visited.add(current)) {
-            if (current is IOException) return true
-            current = current.cause
-        }
-        return false
-    }
-
     private fun createAudioPlayer(): AudioPlayer =
         AudioPlayer(
             rendererFactory = rendererFactory,
@@ -1795,6 +1783,7 @@ class MusicPlayer(
             it.setPlaybackSpeed(_playbackSpeed.value)
             it.setPlaybackPitch(_playbackPitch.value)
             it.setAudioOutputEnabled(audioOutputEnabled)
+            it.setPreferredDevice(preferredDevice)
         }
 
     private fun replacePrimaryPlayer(

@@ -2,6 +2,8 @@ package com.metrolist.android.ui.player
 
 import android.Manifest
 import android.app.Activity
+import android.app.SearchManager
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
@@ -56,6 +58,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cast_permission_required
+import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.share_lyrics
 import com.metrolist.shared.generated.resources.share_song_to_story
@@ -69,9 +72,11 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsShareDialog
 import com.metrolist.shared.ui.player.PlayerArtworkCrossfade
 import com.metrolist.shared.ui.player.PlayerPlatform
+import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.launch
@@ -79,11 +84,11 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.metrolist.android.ui.components.AnimatedCoverVideo as AndroidAnimatedCoverVideo
-import com.metrolist.android.ui.menu.LyricsMenu as AndroidLyricsMenu
 import com.metrolist.android.ui.menu.PlayerMenu as AndroidPlayerMenu
 import com.metrolist.android.ui.menu.QueueMenu as AndroidQueueMenu
 import com.metrolist.android.ui.menu.SongDetailsSheet as AndroidSongDetailsSheet
 import com.metrolist.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
+import com.metrolist.shared.ui.menu.LyricsMenu as SharedLyricsMenu
 
 @OptIn(ExperimentalMaterial3Api::class)
 class AndroidPlayerPlatform(
@@ -379,27 +384,39 @@ class AndroidPlayerPlatform(
         onShowLyricsOffset: () -> Unit,
     ) {
         val uiState by viewModel.uiState.collectAsState()
-        val currentSong = uiState.currentSong
-        AndroidLyricsMenu(
-            songId = currentSong?.id.orEmpty(),
-            lyrics = uiState.lyrics,
-            rawLyrics = uiState.rawLyrics,
-            songTitle = currentSong?.title ?: stringResource(Res.string.unknown),
-            artistName = currentSong?.artists?.joinToString(", ") { it.displayName } ?: stringResource(Res.string.unknown),
-            searchTitle = uiState.lyricsQueryTitle ?: currentSong?.title.orEmpty(),
-            searchArtist = uiState.lyricsQueryArtist ?: currentSong?.artists?.joinToString(", ") { it.name }.orEmpty(),
-            artworkUrl = currentSong?.displayThumbnail,
-            lyricsOffsetMs = uiState.lyricsOffsetMs,
-            manualAiTranslationEnabled =
-                uiState.manualAiTranslationEnabled ||
-                    uiState.lyrics.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() },
-            providerSearch = uiState.lyricsProviderSearch,
+        val currentSong = uiState.currentSong ?: return onDismiss()
+        val context = LocalContext.current
+        val copiedMessage = stringResource(Res.string.copied)
+        SharedLyricsMenu(
+            song = currentSong.toSongItem(),
+            lyricsUiState =
+                LyricsUiState(
+                    songId = currentSong.id,
+                    lyrics = uiState.lyrics,
+                    rawLyrics = uiState.rawLyrics,
+                    queryTitle = uiState.lyricsQueryTitle,
+                    queryArtist = uiState.lyricsQueryArtist,
+                    timingOffsetMs = uiState.lyricsOffsetMs,
+                    providerSearch = uiState.lyricsProviderSearch,
+                    manualAiTranslationEnabled =
+                        uiState.manualAiTranslationEnabled ||
+                            uiState.lyrics.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() },
+                ),
+            onWebSearch = { query ->
+                try {
+                    context.startActivity(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query))
+                    true
+                } catch (_: ActivityNotFoundException) {
+                    false
+                }
+            },
+            onCopied = { Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show() },
             onDismiss = onDismiss,
             onManualAiTranslationChange = { enabled ->
                 viewModel.setManualLyricsTranslation(enabled)
             },
-            onRefetchLyrics = { customTitle, customArtist ->
-                currentSong?.let { song ->
+            onRefetch = { customTitle, customArtist ->
+                currentSong.let { song ->
                     val defaultArtist = song.artists.joinToString { it.name }
                     val resolvedTitle = customTitle?.takeIf { it.isNotBlank() } ?: song.title
                     val resolvedArtist = customArtist?.trim() ?: defaultArtist
@@ -418,8 +435,8 @@ class AndroidPlayerPlatform(
                     )
                 }
             },
-            onLoadProviderResults = { customTitle, customArtist ->
-                currentSong?.let { song ->
+            onLoadProviders = { customTitle, customArtist ->
+                currentSong.let { song ->
                     val defaultArtist = song.artists.joinToString { it.name }
                     val resolvedTitle = customTitle?.takeIf { it.isNotBlank() } ?: song.title
                     val resolvedArtist = customArtist?.trim() ?: defaultArtist
@@ -436,12 +453,12 @@ class AndroidPlayerPlatform(
                     )
                 }
             },
-            onSelectProviderResult = { result ->
-                currentSong?.let { song -> viewModel.selectLyricsProviderResult(song.id, result) }
+            onSelectProvider = { result ->
+                currentSong.let { song -> viewModel.selectLyricsProviderResult(song.id, result) }
             },
             onShowLyricsOffset = onShowLyricsOffset,
             onLyricsChanged = {
-                currentSong?.let { song -> viewModel.refreshEditedLyrics(song.id) }
+                currentSong.let { song -> viewModel.refreshEditedLyrics(song.id) }
             },
             onNewAiTranslation = {
                 viewModel.setManualLyricsTranslation(true)
@@ -530,7 +547,7 @@ class AndroidPlayerPlatform(
             duration = durationText,
             thumbnailUrl = song.thumbnail,
             isLiked = isLiked,
-            isDisliked = SongLikeState.isDisliked(song.id),
+            isDisliked = SongLikeState.isDislikedAsState(song.id),
             onDislike = { playerConnection.toggleDislike(song) },
             onDismiss = onDismiss,
             onRemoveFromQueue = onRemoveFromQueue,

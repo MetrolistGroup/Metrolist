@@ -288,7 +288,31 @@ internal class CastProxyServer(
             }
             call.execute().use { response ->
                 val body = response.body
-                if (response.code != 206 && !(response.code == 200 && range.start == 0L)) {
+                val validRange =
+                    when (response.code) {
+                        206 -> {
+                            val upstreamRange =
+                                response
+                                    .header("Content-Range")
+                                    ?.trim()
+                                    ?.let { Regex("""bytes (\d+)-(\d+)/(\d+)""", RegexOption.IGNORE_CASE).matchEntire(it) }
+                                    ?.groupValues
+                            upstreamRange != null &&
+                                upstreamRange[1].toLongOrNull() == range.start &&
+                                upstreamRange[2].toLongOrNull() == range.endInclusive &&
+                                upstreamRange[3].toLongOrNull() == stream.contentLength
+                        }
+
+                        200 -> {
+                            range.start == 0L
+                        }
+
+                        else -> {
+                            false
+                        }
+                    }
+                val expectedLength = if (response.code == 206) range.length else stream.contentLength
+                if (!validRange || body.contentLength() != expectedLength) {
                     PlaybackEventLog.error(
                         kind = PlaybackEventKind.NETWORK,
                         message = "[CastProxy] Upstream rejected range request",
@@ -297,6 +321,7 @@ internal class CastProxyServer(
                                 put("upstreamHttpStatus", response.code.toString())
                                 put("requestedRange", "bytes=${range.start}-${range.endInclusive}")
                                 response.header("Content-Range")?.let { put("upstreamContentRange", it) }
+                                put("upstreamContentLength", body.contentLength().toString())
                             },
                         error = IllegalStateException("HTTP ${response.code}"),
                     )

@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.EOFException
@@ -54,6 +55,7 @@ object AppLogger {
     private var originalOut: PrintStream? = null
     private var originalErr: PrintStream? = null
     private var flushJob: Job? = null
+    private val flushRequests = Channel<Unit>(Channel.CONFLATED)
     private var scope: CoroutineScope? = null
     private val detailedLoggingEnabled = AtomicBoolean(false)
 
@@ -126,7 +128,7 @@ object AppLogger {
 
         flushJob =
             scope?.launch(writerDispatcher) {
-                while (true) {
+                for (request in flushRequests) {
                     delay(250.milliseconds)
                     flush()
                 }
@@ -242,6 +244,7 @@ object AppLogger {
         synchronized(bufferLock) {
             if (logBuffer.size == LOG_BUFFER_SIZE) logBuffer.removeFirst()
             logBuffer.addLast(entry)
+            flushRequests.trySend(Unit)
         }
     }
 
@@ -344,6 +347,7 @@ object AppLogger {
     internal fun flush(openOutput: (File) -> OutputStream) {
         val batch =
             synchronized(bufferLock) {
+                flushRequests.tryReceive()
                 if (logBuffer.isEmpty()) return
                 logBuffer.also { logBuffer = ArrayDeque(LOG_BUFFER_SIZE) }
             }
@@ -386,6 +390,7 @@ object AppLogger {
                 batch.addAll(logBuffer)
                 while (batch.size > LOG_BUFFER_SIZE) batch.removeFirst()
                 logBuffer = batch
+                flushRequests.trySend(Unit)
             }
             originalErr?.println("Failed to flush logs: ${sanitize(e.toString())}")
         }

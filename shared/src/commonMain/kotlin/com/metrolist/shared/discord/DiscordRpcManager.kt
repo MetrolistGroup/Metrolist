@@ -27,6 +27,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @Serializable
 data class DiscordUser(
@@ -170,7 +171,7 @@ object DiscordRpcManager {
                                 refreshBackoff.reset()
                             }
                         },
-                    active = combine(playbackActive, snapshotFlow { discordSettingsVisible }) { playing, visible -> playing || visible },
+                    active = combine(playbackActive, discordSettingsVisible) { playing, visible -> playing || visible },
                     online = PlaybackNetworkStateStore.state.map { it.connected },
                 ).collect { allowed ->
                     gatewayRequested = allowed
@@ -350,23 +351,26 @@ object DiscordRpcManager {
 
         imageResolutionJob =
             scope.launch {
-                val client = httpClient ?: return@launch
-                val token = accessToken ?: return@launch
-                val resolved =
-                    DiscordExternalAssets.resolveAll(
-                        listOfNotNull(largeImageUrl, smallImageUrl),
-                        DISCORD_APP_ID,
-                        "Bearer $token",
-                        client,
-                    )
+                val imageUrls = listOfNotNull(largeImageUrl, smallImageUrl).filter { it.isNotBlank() }
+                var sentLarge = largeCached
+                var sentSmall = smallCached
+                while (true) {
+                    val client = httpClient ?: return@launch
+                    val token = accessToken ?: return@launch
+                    val resolved = DiscordExternalAssets.resolveAll(imageUrls, DISCORD_APP_ID, "Bearer $token", client)
 
-                val newLarge = largeImageUrl?.let { resolved[it] } ?: largeCached
-                val newSmall = smallImageUrl?.let { resolved[it] } ?: smallCached
-
-                if (newLarge != null || newSmall != null) {
+                    val newLarge = largeImageUrl?.let { resolved[it] } ?: sentLarge
+                    val newSmall = smallImageUrl?.let { resolved[it] } ?: sentSmall
                     val latest = pendingActivity ?: return@launch
                     if (latest.songId != songId || latest.status != status || !sameDiscordActivity(latest.activity, activity)) return@launch
-                    sendPresence(latest.activity, status, activityUrl, newLarge, newSmall, buttons)
+                    if (newLarge != sentLarge || newSmall != sentSmall) {
+                        sendPresence(latest.activity, status, activityUrl, newLarge, newSmall, buttons)
+                        sentLarge = newLarge
+                        sentSmall = newSmall
+                    }
+                    if (imageUrls.all { it in resolved }) return@launch
+                    // Failed lookups back off inside the resolver; earlier wakeups return without a request.
+                    delay(30.seconds)
                 }
             }
         return queued

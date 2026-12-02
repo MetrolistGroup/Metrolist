@@ -7,6 +7,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -60,7 +63,12 @@ fun songSelectionMenuModel(
     val dislikeAllLabel = stringResource(Res.string.dislike_all)
     val removeFromPlaylistLabel = stringResource(Res.string.remove_from_playlist)
     val title = pluralStringResource(Res.plurals.n_selected, songs.size, songs.size)
-    val allLiked = songs.isNotEmpty() && songs.all { SongLikeState.isLiked(it.id) }
+    val likedSongIds by SongLikeState.likedSongIdsForDisplay.collectAsState(
+        remember {
+            SongLikeState.likedSongsForDisplay.mapTo(hashSetOf()) { it.id }
+        },
+    )
+    val allLiked = songs.isNotEmpty() && songs.all { it.id.isNotBlank() && it.id in likedSongIds }
 
     val headerActions =
         listOfNotNull(

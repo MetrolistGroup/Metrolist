@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Eight quick-pick cards need separate artwork, tintable play icons, titles and open/play actions. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
@@ -7,7 +8,7 @@
     android:background="@drawable/widget_background"
     android:clipToOutline="true"
     android:theme="@style/Theme.Widget.Metrolist"
-    tools:ignore="UseAppTint"
+    tools:ignore="UseAppTint,TooManyViews"
     tools:targetApi="s">
 
     <ImageView

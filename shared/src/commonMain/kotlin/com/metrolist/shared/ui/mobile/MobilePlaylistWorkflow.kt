@@ -1,5 +1,7 @@
 package com.metrolist.shared.ui.mobile
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,7 +45,7 @@ internal class MobilePlaylistWorkflow(
     val song: SongItem? get() = batch.getOrNull(nextIndex)
     var creating by mutableStateOf(false)
         private set
-    var name by mutableStateOf("")
+    val name = TextFieldState()
     var createLocally by mutableStateOf(true)
     val remoteCreationAvailable: Boolean get() = canCreateRemote()
     var busy by mutableStateOf(false)
@@ -105,7 +107,7 @@ internal class MobilePlaylistWorkflow(
     fun dismissCreate() {
         if (busy) return
         creating = false
-        name = ""
+        name.clearText()
     }
 
     fun togglePlaylist(playlist: PlaylistEntity) {
@@ -153,8 +155,8 @@ internal class MobilePlaylistWorkflow(
     }
 
     fun createPlaylist() {
-        if (busy || name.isBlank()) return
-        val requestedName = name.trim()
+        if (busy || name.text.isBlank()) return
+        val requestedName = name.text.toString().trim()
         val hasSongs = songs.isNotEmpty()
         val local = createLocally
         busy = true
@@ -167,7 +169,7 @@ internal class MobilePlaylistWorkflow(
                     return@launch
                 }
                 creating = false
-                name = ""
+                name.clearText()
                 if (hasSongs) {
                     failedIds = emptySet()
                     selectedPlaylists = selectedPlaylists + playlist

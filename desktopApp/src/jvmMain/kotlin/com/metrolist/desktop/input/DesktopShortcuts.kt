@@ -253,7 +253,7 @@ private fun installGlobalShortcutDispatcher(
                 event.id == AwtKeyEvent.KEY_PRESSED && event.keyCode.isAwtModifierKey()
             val physicalCapture =
                 if (physicalCaptureAvailable && event.id == AwtKeyEvent.KEY_PRESSED && !isModifierPress) {
-                    physicalKeyCapture?.consume(event)
+                    physicalKeyCapture.consume(event)
                 } else {
                     null
                 }
@@ -431,7 +431,7 @@ private fun isPlaybackModalActive(): Boolean {
     return window is Dialog || window?.type == Window.Type.POPUP || UiState.showFloatingSearch || UiState.showShortcutsDialog ||
         UiState.showSignIn || UiState.showSwitchChannel || UiState.showTokenLogin || UiState.showLogViewer ||
         (UiState.showDeviceConnectPanel && UiState.isDeviceConnectPanelModal) || PlayerState.showAddToPlaylistSong != null ||
-        PlayerState.showPlayerError
+        PlayerState.showPlayerError || PlayerState.showContinuePlaybackPrompt
 }
 
 private fun isPrimaryModifier(
@@ -870,7 +870,8 @@ private fun isComposeModalActive(): Boolean =
         UiState.showLyricsSettings ||
         UiState.showPrivacySettings ||
         PlayerState.showAddToPlaylistSong != null ||
-        PlayerState.showPlayerError
+        PlayerState.showPlayerError ||
+        PlayerState.showContinuePlaybackPrompt
 
 internal fun isVolumeDecreaseShortcut(keyCode: ShortcutKeyCode): Boolean =
     keyCodeMatches(keyCode, Key.Minus, AwtKeyEvent.VK_MINUS) ||

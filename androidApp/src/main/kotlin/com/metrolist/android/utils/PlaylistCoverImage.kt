@@ -4,9 +4,10 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
-import android.media.ExifInterface
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.core.graphics.scale
+import androidx.exifinterface.media.ExifInterface
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -71,11 +72,10 @@ private fun decodeScaledLegacy(bytes: ByteArray): Bitmap {
     val scale = minOf(1.0, PLAYLIST_COVER_SIZE.toDouble() / maxOf(sampled.width, sampled.height))
     if (scale == 1.0) return sampled
     val scaled =
-        Bitmap.createScaledBitmap(
-            sampled,
+        sampled.scale(
             (sampled.width * scale).roundToInt().coerceAtLeast(1),
             (sampled.height * scale).roundToInt().coerceAtLeast(1),
-            true,
+            filter = true,
         )
     if (scaled !== sampled) sampled.recycle()
     return scaled

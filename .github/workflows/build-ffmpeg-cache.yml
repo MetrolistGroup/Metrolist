@@ -1,0 +1,49 @@
+name: Warm minimal FFmpeg cache
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/ffmpeg/**
+      - scripts/desktop-native-image/verify_linux_audio.py
+      - .github/actions/desktop-ffmpeg/**
+      - .github/workflows/build-ffmpeg-cache.yml
+  schedule:
+    - cron: '17 3 * * 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ffmpeg-cache-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: blacksmith-4vcpu-ubuntu-2404
+          - platform: linux-arm64
+            runner: blacksmith-8vcpu-ubuntu-2404-arm
+          - platform: windows-x86_64
+            runner: blacksmith-4vcpu-windows-2025
+          - platform: windows-arm64
+            runner: windows-11-arm
+          - platform: macosx-arm64
+            runner: blacksmith-6vcpu-macos-15
+          - platform: macosx-x86_64
+            runner: blacksmith-6vcpu-macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: ${{ matrix.platform }}

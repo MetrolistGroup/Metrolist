@@ -1,5 +1,7 @@
 # Releasing
 
+Desktop jobs run the [FFmpeg Actions cache action](build-performance.md#ffmpeg-cache) before Gradle. Main and release-tag builds can restore main's caches; a miss builds and verifies the dependency in the packaging job. The six-platform warmer also runs weekly and when main's FFmpeg inputs change. There are no dependency releases or pin files to publish before an app release.
+
 Change `appVersion` only with release authorization. Workflows own signing, checksums, publication and cleanup. Package names and download channels are in [installation](install/README.md#get-the-package).
 
 ## Reuse verification

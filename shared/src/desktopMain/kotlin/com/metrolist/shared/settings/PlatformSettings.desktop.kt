@@ -5,17 +5,22 @@
 
 package com.metrolist.shared.settings
 
+import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
+import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.sun.jna.platform.win32.Crypt32Util
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -64,6 +69,8 @@ private val secretKeys =
         "innerTubeCookie",
         "visitorData",
         "dataSyncId",
+        DelegatedSessionIdKey,
+        DelegatedSessionDataSyncIdKey,
         "innerTubeAuthUser",
         "lastFmSession",
         "spotifySession",
@@ -110,7 +117,15 @@ internal actual fun defaultKmpSettings(): KmpSettings {
         }
 
     val settingsFile = File(configDir, SETTINGS_FILE_NAME)
-    val secretsFile = File(stateDir, SECRETS_FILE_NAME)
+    // Fallback stores keep plaintext, and portable media may not enforce owner-only access, so portable copies keep secrets in the user's state.
+    val secretsFile =
+        PortableMode.id?.let { id ->
+            File(XdgUtils.getSystemXdgStateHome(), APP_DIR_NAME).run {
+                mkdirs()
+                restrictToOwner(this, true)
+                File(this, "secrets-portable-$id.properties")
+            }
+        } ?: File(stateDir, SECRETS_FILE_NAME)
 
     ensureFileExists(settingsFile)
 
@@ -154,6 +169,9 @@ internal actual fun defaultKmpSettings(): KmpSettings {
 
 fun recoverDesktopCredentials(): Boolean? =
     desktopSettings?.recoverSecrets { Settings.shared.finishPendingSecretMigrations() }.also { flushDesktopCredentialWarnings() }
+
+/** Returns false when no Linux keyring journal exists, so no later change can need recovery. */
+suspend fun awaitDesktopCredentialChanges(): Boolean = desktopSettings?.awaitPendingSecrets() ?: false
 
 private val pendingCredentialWarnings = ConcurrentLinkedQueue<String>()
 
@@ -372,6 +390,12 @@ internal class DesktopFileSettings(
         }
     }
 
+    internal suspend fun awaitPendingSecrets(): Boolean {
+        val linux = secretStore as? LinuxSecretServiceStore ?: return false
+        linux.awaitPendingChanges()
+        return true
+    }
+
     internal fun recoverSecrets(afterRecovery: () -> Unit = {}): Boolean? {
         val linux = secretStore as? LinuxSecretServiceStore
         if (linux != null) {
@@ -542,6 +566,8 @@ private fun migrateLegacyPreferences(
     secretStore: SecretStore,
     settingsFile: File,
 ) {
+    // Global preferences belong to the installed copy; a portable copy must not import or clear its credentials.
+    if (PortableMode.directory != null) return
     val root = Preferences.userRoot()
     val legacyNodes =
         listOf(
@@ -715,6 +741,7 @@ internal class LinuxSecretServiceStore(
 
     private var pending = loadProperties(legacyFile)
     private var revision = 0L
+    private val pendingChanges = MutableStateFlow(true)
 
     @Volatile
     internal var isPending = true
@@ -730,6 +757,10 @@ internal class LinuxSecretServiceStore(
     }
 
     internal fun snapshot(): Map<String, String> = synchronized(lock) { properties.toMap() }
+
+    internal suspend fun awaitPendingChanges() {
+        pendingChanges.first { it }
+    }
 
     internal fun update(change: MutableMap<String, String>.() -> Unit) {
         synchronized(lock) {
@@ -773,6 +804,7 @@ internal class LinuxSecretServiceStore(
             properties.putAll(values)
             revision++
             needsSync = true
+            pendingChanges.value = true
         }
     }
 
@@ -838,6 +870,7 @@ internal class LinuxSecretServiceStore(
                             properties.putAll(recovered)
                             isPending = false
                             needsSync = false
+                            pendingChanges.value = false
                             committed = true
                         }
                     }
@@ -845,6 +878,8 @@ internal class LinuxSecretServiceStore(
                 true
             } catch (error: Exception) {
                 credentialWarning("Credential $operation failed type=${error.javaClass.simpleName}; retaining pending changes for retry")
+                // Keeps a failed cleanup on the retry backoff instead of an immediately satisfied change wait.
+                synchronized(lock) { needsSync = true }
                 false
             }
         }
@@ -884,7 +919,7 @@ internal class LinuxSecretServiceStore(
         lastLookupChars = output.length
         val text =
             when {
-                exit == 0 && output.isNotBlank() -> {
+                exit == 0 -> {
                     output
                 }
 
@@ -957,7 +992,17 @@ internal class LinuxSecretServiceStore(
     private companion object {
         const val REMOVED_PREFIX = "__metrolist_removed__."
         const val CLEAR_KEY = "__metrolist_clear__"
-        val attributes = listOf("service", "com.metrolist.desktop", "schema", "metrolist-settings", "account", "desktop-secrets")
+
+        // Portable copies keep their own keyring entry so they never share sign-ins with an installed copy.
+        val attributes =
+            listOf(
+                "service",
+                "com.metrolist.desktop",
+                "schema",
+                "metrolist-settings",
+                "account",
+                PortableMode.id?.let { "desktop-secrets-portable-$it" } ?: "desktop-secrets",
+            )
     }
 }
 
@@ -987,16 +1032,22 @@ internal class MacOsKeychainSecretStore(
             }
         }
 
+        // The legacy entry belongs to the installed copy; a portable copy must not import or delete it.
+        val ownsLegacyEntry = PortableMode.directory == null
         val legacyPayload =
-            runSecurity(
-                "find-generic-password",
-                "-a",
-                "desktop-secrets",
-                "-s",
-                MAC_LEGACY_KEYCHAIN_SERVICE,
-                "-w",
-                allowMissing = true,
-            )
+            if (ownsLegacyEntry) {
+                runSecurity(
+                    "find-generic-password",
+                    "-a",
+                    "desktop-secrets",
+                    "-s",
+                    MAC_LEGACY_KEYCHAIN_SERVICE,
+                    "-w",
+                    allowMissing = true,
+                )
+            } else {
+                null
+            }
         if (!legacyPayload.isNullOrBlank()) {
             val legacy = Properties()
             parseKeychainPayload(legacyPayload).byteInputStream().use { legacy.load(it) }
@@ -1006,14 +1057,16 @@ internal class MacOsKeychainSecretStore(
 
         if (shouldMigrate) {
             flush()
-            runSecurity(
-                "delete-generic-password",
-                "-a",
-                "desktop-secrets",
-                "-s",
-                MAC_LEGACY_KEYCHAIN_SERVICE,
-                allowMissing = true,
-            )
+            if (ownsLegacyEntry) {
+                runSecurity(
+                    "delete-generic-password",
+                    "-a",
+                    "desktop-secrets",
+                    "-s",
+                    MAC_LEGACY_KEYCHAIN_SERVICE,
+                    allowMissing = true,
+                )
+            }
         }
     }
 

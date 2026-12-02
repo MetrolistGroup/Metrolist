@@ -31,12 +31,17 @@ object UiState {
                     ),
                 useSystemAccent = Settings.shared.materialYouEnabled && (!Settings.shared.dynamicTheme || artworkSeedColor == null),
             )
+
+    val seedFromArtwork: Boolean
+        get() =
+            MatugenColors.palette == null &&
+                Settings.shared.materialYouEnabled &&
+                Settings.shared.dynamicTheme &&
+                artworkSeedColor != null
     var isWindowFocused by mutableStateOf(false)
     var isMaximized by mutableStateOf(false)
     var isNativeFullscreen by mutableStateOf(false)
     var isPlayerExpanded by mutableStateOf(false)
-
-    var wasMaximizedBeforeFullscreen by mutableStateOf(false)
 
     var showSettings by mutableStateOf(false)
     var selectedSettingsPage by mutableStateOf<SettingsPageId?>(null)
@@ -99,7 +104,6 @@ object UiState {
     var showContentSettings by mutableStateOf(false)
     var showLyricsSettings by mutableStateOf(false)
     var showPrivacySettings by mutableStateOf(false)
-    var showStorageSettings by mutableStateOf(false)
     var showAboutSettings by mutableStateOf(false)
     var showLogViewer by mutableStateOf(false)
     var showCrashLogs by mutableStateOf(false)

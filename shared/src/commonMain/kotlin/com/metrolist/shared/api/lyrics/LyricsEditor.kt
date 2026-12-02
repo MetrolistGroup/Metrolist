@@ -18,6 +18,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlin.math.roundToLong
 
 private const val MAX_EDITOR_DOCUMENT_CHARS = 8 * 1024 * 1024
+private const val MAX_UNDO_HISTORY = 50
 
 private val editorJson = Json { prettyPrint = true }
 
@@ -211,6 +212,7 @@ class LyricsEditor(
     private fun push(next: LyricsEditorSnapshot) {
         if (next == current) return
         undo += current
+        if (undo.size > MAX_UNDO_HISTORY) undo.removeAt(0)
         redo.clear()
         current = if (next.isValid) next.copy(recoveryDocument = next.document) else next
     }

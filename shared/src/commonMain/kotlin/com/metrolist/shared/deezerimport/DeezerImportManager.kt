@@ -6,11 +6,11 @@ import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.deezerApiUrl
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
-import io.ktor.http.Url
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
@@ -230,10 +230,4 @@ class DeezerImportManager internal constructor(
                 ?.takeIf { it.isNotEmpty() }
         }
     }
-}
-
-private fun deezerApiUrl(value: String): String {
-    val url = Url(if (value.startsWith('/')) "https://api.deezer.com$value" else value)
-    require(url.protocol.name == "https" && url.host == "api.deezer.com" && url.user?.isNotEmpty() != true)
-    return url.toString()
 }

@@ -34,9 +34,6 @@ import java.util.LinkedHashMap
 import java.util.Locale
 
 object DiscordRpcState {
-    var discordRpcEnabled by mutableStateOf(Settings.shared.enableDiscordIntegration)
-    var discordRpcShowArtistIcon by mutableStateOf(Settings.shared.discordRpcShowArtistIcon)
-
     var cachedArtistIcon by mutableStateOf<String?>(null)
     val artistIconCache =
         object : LinkedHashMap<String, String>(16, 0.75f, true) {
@@ -51,7 +48,11 @@ object DiscordRpcState {
     ) {
         artistIconJob?.cancel()
         cachedArtistIcon = null
-        if (song == null || !discordRpcEnabled || !discordRpcShowArtistIcon || DiscordRpcManager.accessTokenFlow.value == null) return
+        if (song == null || !Settings.shared.enableDiscordIntegration || !Settings.shared.discordRpcShowArtistIcon ||
+            DiscordRpcManager.accessTokenFlow.value == null
+        ) {
+            return
+        }
         val artist = song.artists.firstOrNull() ?: return
         artistIconJob =
             scope.launch {
@@ -114,7 +115,8 @@ object DiscordRpcState {
     }
 
     internal fun updateDiscordRpc() {
-        if (!PlayerState.externalReportingEnabled || !discordRpcEnabled) {
+        if (!Settings.shared.enableDiscordIntegration) return
+        if (!PlayerState.externalReportingEnabled) {
             DiscordRpcManager.clear()
             return
         }

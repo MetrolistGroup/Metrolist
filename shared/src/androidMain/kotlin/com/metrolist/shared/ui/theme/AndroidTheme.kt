@@ -5,11 +5,37 @@
 
 package com.metrolist.shared.ui.theme
 
+import android.app.LocaleManager
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
+import android.os.LocaleList as AndroidLocaleList
+
+@Composable
+internal actual fun systemLocaleList(): LocaleList {
+    val context = LocalContext.current
+    val androidLocales =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context
+                .getSystemService(LocaleManager::class.java)
+                ?.systemLocales
+                ?.takeUnless(AndroidLocaleList::isEmpty)
+        } else {
+            null
+        } ?: Resources.getSystem().configuration.locales
+    val tags =
+        (0 until androidLocales.size())
+            .map { androidLocales[it].toLanguageTag() }
+            .filter { it.isNotBlank() && it != "und" }
+    return if (tags.isEmpty()) LocalLocaleList.current else LocaleList(tags.map(::Locale))
+}
 
 @Composable
 actual fun localeAwareSystemFontFamily(languageTag: String): FontFamily = FontFamily.Default
@@ -32,11 +58,6 @@ actual class ThemeColorExtractor {
             if (source !== bitmap) source.recycle()
         }
     }
-
-    actual fun extractGradientColors(
-        image: Any,
-        fallback: Color,
-    ): List<Color> = getGradientColors(fallback)
 
     actual fun isArtworkBright(image: Any): Boolean = false
 }

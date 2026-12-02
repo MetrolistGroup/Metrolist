@@ -100,6 +100,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -159,6 +160,8 @@ import com.metrolist.shared.generated.resources.errors
 import com.metrolist.shared.generated.resources.exit_fullscreen
 import com.metrolist.shared.generated.resources.expand
 import com.metrolist.shared.generated.resources.fullscreen
+import com.metrolist.shared.generated.resources.go_back
+import com.metrolist.shared.generated.resources.go_forward
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.menu_repeat_all
@@ -189,6 +192,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -211,11 +215,15 @@ fun DesktopWindowScope.CustomTitleBar(
     selectedNavIndex: Int = 0,
     hideSearch: Boolean = false,
     onRefresh: (() -> Unit)? = null,
+    canGoBack: Boolean,
+    canGoForward: Boolean,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
 ) {
     var showAccountPanel by remember { mutableStateOf(false) }
 
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
-    val isWindowTight = adaptiveInfo.windowSizeClass.minWidthDp < 960
+    val isWindowTight = AdaptiveWidthBreakpoint.of(adaptiveInfo.windowSizeClass.minWidthDp.dp) < AdaptiveWidthBreakpoint.LARGE
     val searchWidth =
         when {
             isWindowTight -> 280.dp
@@ -246,11 +254,11 @@ fun DesktopWindowScope.CustomTitleBar(
                 if (isMacOS) {
                     Spacer(Modifier.width(12.dp))
                 }
-                AccountMenuButton(
-                    showAccountMenu = showAccountPanel,
-                    onToggleAccountMenu = { showAccountPanel = !showAccountPanel },
-                    onDismissAccountMenu = { showAccountPanel = false },
-                    colorScheme = colorScheme,
+                TopBarNavigationButtons(
+                    canGoBack = canGoBack,
+                    canGoForward = canGoForward,
+                    onBack = onBack,
+                    onForward = onForward,
                 )
                 navItems()
                 DevtoolsButton(colorScheme)
@@ -281,8 +289,16 @@ fun DesktopWindowScope.CustomTitleBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End,
             ) {
-                PlaylistImportProgressIndicator()
+                if (!UiState.showSettings) {
+                    PlaylistImportProgressIndicator()
+                }
                 ExpressiveDownloadIndicatorPill(colorScheme)
+                AccountMenuButton(
+                    showAccountMenu = showAccountPanel,
+                    onToggleAccountMenu = { showAccountPanel = !showAccountPanel },
+                    onDismissAccountMenu = { showAccountPanel = false },
+                    colorScheme = colorScheme,
+                )
             }
         }
     }
@@ -320,6 +336,10 @@ fun DesktopWindowScope.TopBarWithPlayer(
     toggleWindowFullscreen: () -> Unit,
     showSearchInTopBar: Boolean = true,
     onRefresh: (() -> Unit)? = null,
+    canGoBack: Boolean,
+    canGoForward: Boolean,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
 ) {
     val currentTrack = PlayerState.currentTrack
     val isPlaying = PlayerState.isPlaying
@@ -338,7 +358,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
     val adaptiveInfo =
         currentWindowAdaptiveInfoV2()
-    val isWindowTight = adaptiveInfo.windowSizeClass.minWidthDp < 960
+    val isWindowTight = AdaptiveWidthBreakpoint.of(adaptiveInfo.windowSizeClass.minWidthDp.dp) < AdaptiveWidthBreakpoint.LARGE
 
     val shuffleStateDescription =
         stringResource(if (PlayerState.shuffleEnabled) Res.string.menu_shuffle_on else Res.string.menu_shuffle_off)
@@ -367,11 +387,11 @@ fun DesktopWindowScope.TopBarWithPlayer(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AccountMenuButton(
-                    showAccountMenu = showAccountPanel,
-                    onToggleAccountMenu = { showAccountPanel = !showAccountPanel },
-                    onDismissAccountMenu = { showAccountPanel = false },
-                    colorScheme = colorScheme,
+                TopBarNavigationButtons(
+                    canGoBack = canGoBack,
+                    canGoForward = canGoForward,
+                    onBack = onBack,
+                    onForward = onForward,
                 )
                 navItems()
                 DevtoolsButton(colorScheme)
@@ -724,8 +744,16 @@ fun DesktopWindowScope.TopBarWithPlayer(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PlaylistImportProgressIndicator()
+                if (!UiState.showSettings) {
+                    PlaylistImportProgressIndicator()
+                }
                 ExpressiveDownloadIndicatorPill(colorScheme)
+                AccountMenuButton(
+                    showAccountMenu = showAccountPanel,
+                    onToggleAccountMenu = { showAccountPanel = !showAccountPanel },
+                    onDismissAccountMenu = { showAccountPanel = false },
+                    colorScheme = colorScheme,
+                )
             }
         }
     }
@@ -763,6 +791,54 @@ fun TopBarRefreshButton(onRefresh: (() -> Unit)?) {
             contentDescription = stringResource(Res.string.refresh),
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun TopBarNavigationButtons(
+    canGoBack: Boolean,
+    canGoForward: Boolean,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+) {
+    TopBarNavigationButton(
+        icon = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+        contentDescription = stringResource(Res.string.go_back),
+        enabled = canGoBack,
+        onClick = onBack,
+    )
+    TopBarNavigationButton(
+        icon = MetrolistIcons.AutoMirrored.Filled.ArrowForward,
+        contentDescription = stringResource(Res.string.go_forward),
+        enabled = canGoForward,
+        onClick = onForward,
+    )
+}
+
+@Composable
+private fun TopBarNavigationButton(
+    icon: ImageVector,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(40.dp),
+        shapes = IconButtonDefaults.shapes(),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(20.dp),
+            tint =
+                if (enabled) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                },
         )
     }
 }

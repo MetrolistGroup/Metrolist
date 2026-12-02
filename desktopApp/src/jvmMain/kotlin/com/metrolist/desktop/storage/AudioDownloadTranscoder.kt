@@ -87,7 +87,7 @@ internal object AudioDownloadTranscoder {
     ): CopiedAudio? {
         val context = currentCoroutineContext()
         context.ensureActive()
-        FFmpegLogCallback.set()
+        FFmpegFrameGrabber.tryLoad()
         FFmpegLogCallback.setLevel(AV_LOG_WARNING)
         val input = AVFormatContext(null)
         val output = AVFormatContext(null)
@@ -177,7 +177,7 @@ internal object AudioDownloadTranscoder {
     ) {
         val context = currentCoroutineContext()
         context.ensureActive()
-        FFmpegLogCallback.set()
+        FFmpegFrameGrabber.tryLoad()
         FFmpegLogCallback.setLevel(AV_LOG_WARNING)
         val temp = File(destination.parentFile, ".${destination.name}.${System.nanoTime()}.tmp.m4a")
         val grabber = FFmpegFrameGrabber(source).apply { sampleFormat = AV_SAMPLE_FMT_FLTP }

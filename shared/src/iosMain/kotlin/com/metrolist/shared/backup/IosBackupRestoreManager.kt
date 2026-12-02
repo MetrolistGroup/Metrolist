@@ -1,5 +1,6 @@
 package com.metrolist.shared.backup
 
+import androidx.room3.Room
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.metrolist.shared.db.DATABASE_VERSION
@@ -555,6 +556,7 @@ class IosBackupRestoreManager(
         manifest: BackupManifest?,
     ) {
         withConnection(path, ::validateBackupDatabaseIntegrity)
+        withConnection(path, ::validateBackupDatabaseTriggers)
         val version = databaseVersion(path)
         check(version > 0) { "Backup database version is missing or invalid" }
         requireSupportedBackupDatabaseVersion(version, DATABASE_VERSION)
@@ -562,29 +564,16 @@ class IosBackupRestoreManager(
         if (shouldConvertRestoredDatabase(version, databaseIdentityHash(path), DATABASE_VERSION, databaseIdentityHash(databasePath))) {
             convertLegacyDatabase(path, version)
         }
-        val migrated = getIosDatabaseBuilder(path).build()
-        try {
-            migrated.dao().eventCount().first()
-        } finally {
-            migrated.close()
-        }
-        check(databaseVersion(path) == DATABASE_VERSION) { "Backup database migration failed" }
-        validateDatabaseIntegrity(path)
         validateRoomSchema(path)
+        withConnection(path, ::invalidateRestoredDataRepairs)
     }
 
     private suspend fun validateRoomSchema(path: String) {
         val referencePath = temporaryPath("schema-reference")
         val fileManager = NSFileManager.defaultManager
         try {
-            val reference = getIosDatabaseBuilder(referencePath).build()
-            try {
-                reference.dao().eventCount().first()
-            } finally {
-                reference.close()
-            }
-            withConnection(referencePath) { expected ->
-                withConnection(path) { actual -> validateBackupRoomSchema(expected, actual) }
+            validateAndMigrateBackupDatabase(path, referencePath, BundledSQLiteDriver()) { databasePath ->
+                Room.databaseBuilder<MusicDatabase>(name = databasePath)
             }
         } finally {
             listOf(referencePath, "$referencePath-wal", "$referencePath-shm").forEach {

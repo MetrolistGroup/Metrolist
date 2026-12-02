@@ -16,6 +16,7 @@ finish-args:
   - --socket=wayland
   - --socket=x11
   - --socket=pulseaudio
+  - --filesystem=xdg-run/pipewire-0
   - --device=dri
   - --talk-name=org.freedesktop.secrets
   - --own-name=org.mpris.MediaPlayer2.metrolist

@@ -35,7 +35,7 @@ internal class MonitorRefreshWatcher {
             while (true) {
                 if (requested) {
                     delay(2_000L)
-                    while (requests.tryReceive().isSuccess) Unit
+                    while (requests.tryReceive().isSuccess) {}
                 }
                 refresh()
                 requested =

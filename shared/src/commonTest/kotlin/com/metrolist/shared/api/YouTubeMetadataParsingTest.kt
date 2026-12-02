@@ -2,6 +2,7 @@ package com.metrolist.shared.api
 
 import com.metrolist.innertubex.models.response.BrowseResponse
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -30,6 +31,33 @@ class YouTubeMetadataParsingTest {
         val parsedTracks = YouTubeResponseParser.parseBrowseResponse(tracks, classifyPlaylistSuggestions = true)
         assertFalse(parsedTracks.sections.containsKey("Suggestions"))
         assertEquals(listOf("track"), parsedTracks.sections.playlistSongs().map { it.id })
+    }
+
+    @Test
+    fun twoColumnBrowseKeepsFirstTabTracksAndSecondaryShelves() {
+        fun section(id: String) =
+            """{"contents":[{"musicPlaylistShelfRenderer":{"title":{"runs":[{"text":"$id"}]},"contents":[
+                {"musicResponsiveListItemRenderer":{"playlistItemData":{"videoId":"$id"},
+                    "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Song"}]}}}]}}
+            ]}}]}"""
+        val first = section("album-track")
+        val selected = section("selected-track")
+        val secondary = section("secondary-track")
+        val response =
+            Json.decodeFromString<BrowseResponse>(
+                """{"contents":{"twoColumnBrowseResultsRenderer":{
+                "tabs":[
+                    {"tabRenderer":{"content":{"sectionListRenderer":$first}}},
+                    {"tabRenderer":{"selected":true,"content":{"sectionListRenderer":$selected}}}
+                ],
+                "secondaryContents":{"sectionListRenderer":$secondary}
+            }}}""",
+            )
+        val parsed = YouTubeResponseParser.parseBrowseResponse(response)
+        assertEquals(listOf("album-track", "secondary-track"), parsed.sections.playlistSongs().map { it.id })
+        with(YouTubeResponseParser) {
+            assertEquals<JsonElement?>(Json.parseToJsonElement(selected), response.sectionListRenderer())
+        }
     }
 
     @Test

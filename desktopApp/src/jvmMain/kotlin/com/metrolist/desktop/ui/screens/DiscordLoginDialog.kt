@@ -268,16 +268,3 @@ private fun LinuxDiscordLoginWindow(
         }
     }
 }
-
-private fun buildBrowserUserAgent(): String {
-    val platformToken =
-        when {
-            OsUtil.isWindows -> "Windows NT 10.0; Win64; x64"
-            OsUtil.isMac -> "Macintosh; Intel Mac OS X 10_15_7"
-            else -> "X11; Linux x86_64"
-        }
-    if (OsUtil.isMac) {
-        return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15"
-    }
-    return "Mozilla/5.0 ($platformToken) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-}

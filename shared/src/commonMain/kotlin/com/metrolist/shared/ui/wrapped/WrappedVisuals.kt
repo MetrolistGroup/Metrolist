@@ -4,11 +4,7 @@ package com.metrolist.shared.ui.wrapped
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -94,6 +90,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.wrapped_flex
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.rememberDecorativeAnimationPhase
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -225,12 +222,7 @@ internal fun WrappedBackdrop(
     modifier: Modifier = Modifier,
 ) {
     val palettes = chapters.map { wrappedPalette(it) }
-    val drift: State<Float>? =
-        if (motionEnabled) {
-            rememberInfiniteTransition().animateFloat(0f, 1f, infiniteRepeatable(tween(60_000, easing = LinearEasing)))
-        } else {
-            null
-        }
+    val drift = rememberDecorativeAnimationPhase(cycleMillis = 60_000, running = motionEnabled)
     Canvas(modifier) {
         val raw = position().coerceIn(0f, palettes.lastIndex.toFloat())
         val progress = if (motionEnabled) raw else raw.roundToInt().toFloat()
@@ -241,7 +233,7 @@ internal fun WrappedBackdrop(
         val glow = lerp(palettes[index].glow, palettes[next].glow, fraction)
         val light = background.luminance() > 0.5f
         drawRect(background)
-        val turn = (drift?.value ?: 0f) * 2f * PI.toFloat()
+        val turn = drift.value * 2f * PI.toFloat()
         val span = maxOf(size.width, size.height)
         repeat(3) { pool ->
             // Whole turns per cycle keep the loop seamless; each pool moves at its own pace.
@@ -282,13 +274,7 @@ internal fun Modifier.wrappedPattern(
     bleed: Dp = 24.dp,
     bottomBleed: Dp = 64.dp,
 ): Modifier {
-    val phase: State<Float>? =
-        if (motionEnabled) {
-            rememberInfiniteTransition()
-                .animateFloat(0f, 1f, infiniteRepeatable(tween(pattern.periodMillis, easing = LinearEasing)))
-        } else {
-            null
-        }
+    val phase = rememberDecorativeAnimationPhase(cycleMillis = pattern.periodMillis, running = motionEnabled)
     return drawBehind {
         val edge = bleed.toPx()
         val bottom = size.height + bottomBleed.toPx()
@@ -299,7 +285,7 @@ internal fun Modifier.wrappedPattern(
         drawContext.canvas.saveLayer(area, Paint())
         clipRect(area.left, area.top, area.right, area.bottom) {
             val swipe = if (motionEnabled) spin() else 0f
-            drawWrappedPattern(pattern, palette, phase?.value ?: 0f, swipe, edge, bottomBleed.toPx())
+            drawWrappedPattern(pattern, palette, phase.value, swipe, edge, bottomBleed.toPx())
         }
         drawRect(
             Brush.verticalGradient(
@@ -815,12 +801,7 @@ internal fun WrappedShapedArtwork(
 ) {
     val morph = remember(polygon) { Morph(MaterialShapes.Circle, polygon) }
     val reveal = rememberWrappedReveal(visible, motionEnabled, delayMillis, Spring.StiffnessLow, 0.48f)
-    val turn: State<Float>? =
-        if (motionEnabled && turnMillis > 0) {
-            rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(turnMillis, easing = LinearEasing)))
-        } else {
-            null
-        }
+    val turn = rememberDecorativeAnimationPhase(cycleMillis = turnMillis, running = visible && motionEnabled && turnMillis > 0)
     val poke = remember { Animatable(0f) }
     val squish = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
@@ -856,7 +837,7 @@ internal fun WrappedShapedArtwork(
                 rotationZ = tilt - 50f * (1f - v)
                 alpha = (v * 3f).coerceIn(0f, 1f)
             }.graphicsLayer {
-                shape = WrappedMorphShape(morph, reveal.value, (turn?.value ?: 0f) + poke.value)
+                shape = WrappedMorphShape(morph, reveal.value, turn.value * 360f + poke.value)
                 clip = true
             }.background(MaterialTheme.colorScheme.secondaryContainer),
         contentAlignment = Alignment.Center,
@@ -879,12 +860,7 @@ internal fun WrappedRankBadge(
     modifier: Modifier = Modifier,
 ) {
     val reveal = rememberWrappedReveal(visible, motionEnabled, 520, Spring.StiffnessMedium, 0.4f)
-    val turn: State<Float>? =
-        if (motionEnabled) {
-            rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = LinearEasing)))
-        } else {
-            null
-        }
+    val turn = rememberDecorativeAnimationPhase(cycleMillis = 14_000, running = visible && motionEnabled)
     val morph = remember { Morph(MaterialShapes.SoftBurst, MaterialShapes.SoftBurst) }
     Box(
         modifier
@@ -893,7 +869,7 @@ internal fun WrappedRankBadge(
                 scaleY = reveal.value
                 rotationZ = -12f
             }.graphicsLayer {
-                shape = WrappedMorphShape(morph, 1f, turn?.value ?: 0f)
+                shape = WrappedMorphShape(morph, 1f, turn.value * 360f)
                 clip = true
             }.background(palette.sticker),
         contentAlignment = Alignment.Center,

@@ -601,6 +601,7 @@ class DeviceConnectRemote(
     ) {
         val snapshot = message.snapshot ?: return
         if (isFollowing && peerId == state.value.targetId) {
+            if (message.sessionId != state.value.sessionId || snapshot.sessionId != message.sessionId) return
             receiveTransferBack(snapshot)
             return
         }

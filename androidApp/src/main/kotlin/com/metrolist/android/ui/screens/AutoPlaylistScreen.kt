@@ -94,6 +94,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.viewmodels.AutoPlaylistPresentationInput
 import com.metrolist.android.viewmodels.prepareAutoPlaylistSongs
 import com.metrolist.android.viewmodels.withSongSorting
@@ -175,6 +176,7 @@ import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.TopPlaylistOrderControls
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.rememberDownloadPlaylistFilter
 import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
@@ -405,6 +407,11 @@ fun AutoPlaylistScreen(
         }
     }
 
+    val listeningTimes by rememberUpdatedState(SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME))
+
+    val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
+    val isRefreshingLikes by SongLikeState.isRefreshing.collectAsState()
+
     fun presentationInput() =
         AutoPlaylistPresentationInput(
             type = currentType,
@@ -418,12 +425,12 @@ fun AutoPlaylistScreen(
             playlistSort = playlistSort,
             playlistDirection = playlistSortDirection,
             topDirection = topDirection,
-            likedSongRecency = if (isLikedCollection) SongLikeState.likedSongRecency else emptyList(),
+            likedSongRecency = if (isLikedCollection) likedSongRecency else emptyList(),
             downloadFilter = downloadFilterState,
             cachedCustomOrder = if (currentType == "cached") savedCachedOrder else emptyList(),
         ).withSongSorting(
             locked = Settings.shared.playlistEditLock,
-            listeningTimes = { SongMetadataState.listeningTimes },
+            listeningTimes = { listeningTimes },
         )
 
     var preparedSongs by remember(currentType) { mutableStateOf<List<SongItem>>(emptyList()) }
@@ -557,7 +564,7 @@ fun AutoPlaylistScreen(
         collectionEntries = emptyList()
         when (currentType) {
             "liked" -> {
-                songs = BlockedContent.filterSongs(SongLikeState.likedSongs)
+                songs = BlockedContent.filterSongs(SongLikeState.likedSongs.value)
                 isLoading = false
 
                 if (GlobalYouTubeRepository.instance.isYouTubeHistoryAvailable()) {
@@ -761,8 +768,18 @@ fun AutoPlaylistScreen(
                         val action =
                             when (currentType) {
                                 "liked" -> ({ showCollectionMenu = true })
+
                                 "downloaded", "cached" -> ({ showClearConfirmation = true })
-                                "uploaded" -> ({ uploadLauncher.launch(arrayOf("audio/*", "application/ogg", "application/octet-stream")) })
+
+                                "uploaded" -> (
+                                    {
+                                        uploadLauncher.launchSafely(
+                                            context,
+                                            arrayOf("audio/*", "application/ogg", "application/octet-stream"),
+                                        )
+                                    }
+                                )
+
                                 else -> null
                             }
                         if (currentType != "liked") {
@@ -899,7 +916,7 @@ fun AutoPlaylistScreen(
                     },
                     onTrackMenuClick = { song, _ -> selectedMenuSong = song },
                     onTrackLongClick = { song ->
-                        if (!reorderMode) selection.begin(song.id)
+                        if (!reorderMode) selection.selectRange(song.id, displayedSongs.map { it.id })
                     },
                     trackTrailingContent = { song, _ ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -934,7 +951,7 @@ fun AutoPlaylistScreen(
                                 val to = displayedSongs.getOrNull(toIndex)
                                 if (from != null && to != null) {
                                     SongLikeState.moveLike(from.id, to.id, selectedSongs.mapTo(mutableSetOf()) { it.id })
-                                    songs = BlockedContent.filterSongs(SongLikeState.likedSongs)
+                                    songs = BlockedContent.filterSongs(SongLikeState.likedSongs.value)
                                 }
                             }
 
@@ -1120,7 +1137,7 @@ fun AutoPlaylistScreen(
                     },
                 )
 
-                if (isLoading || (isLikedCollection && songs.isEmpty() && SongLikeState.isRefreshing && !userRefreshing)) {
+                if (isLoading || (isLikedCollection && songs.isEmpty() && isRefreshingLikes && !userRefreshing)) {
                     Box(
                         modifier =
                             Modifier
@@ -1137,7 +1154,7 @@ fun AutoPlaylistScreen(
     PopupContent(selectedMenuSong) { song ->
         SongMenu(
             song = song,
-            isLiked = SongLikeState.isLiked(song.id),
+            isLiked = SongLikeState.isLikedAsState(song.id),
             onDismiss = { selectedMenuSong = null },
             onStartRadio = {
                 playbackRequestGeneration++

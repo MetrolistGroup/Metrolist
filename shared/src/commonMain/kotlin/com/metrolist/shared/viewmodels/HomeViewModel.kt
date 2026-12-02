@@ -1,6 +1,5 @@
 package com.metrolist.shared.viewmodels
 
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.auth.AuthManager
@@ -22,10 +21,10 @@ import com.metrolist.shared.model.HomePageData
 import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
-import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.UserPlaylist
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.YouTubeRequestError
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.filterPodcastChips
@@ -47,11 +46,11 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AUTO_PLAYLIST_ICON_LIKED
 import com.metrolist.shared.ui.screens.HomeShelfCache
+import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.getCurrentTimeMillis
 import com.metrolist.shared.utils.withArtworkCacheRevision
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
-import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -75,7 +74,6 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
@@ -239,7 +237,6 @@ internal suspend fun <T> homeRequestResult(
 class HomeViewModel(
     private val database: MusicDatabase,
     private val scope: CoroutineScope,
-    private val httpClient: HttpClient = GlobalYouTube.client,
     var likedSongsName: String,
 ) {
     val shelfCache = HomeShelfCache()
@@ -1073,6 +1070,7 @@ class HomeViewModel(
                             )
                         }
                     } catch (e: Exception) {
+                        val errorMessage = e.toYouTubeRequestError()
                         quickPicksRebuildMutex.withLock {
                             if (generation != contentLoadGeneration ||
                                 sessionKey != GlobalYouTube.innerTube.sessionSnapshot().homeCacheSessionKey()
@@ -1107,7 +1105,7 @@ class HomeViewModel(
                                             primaryContinuation = primaryContinuation,
                                             primaryContentPublished = true,
                                         ),
-                                    error = e.message.orEmpty(),
+                                    error = errorMessage,
                                 )
                             val failedState =
                                 currentState.copy(
@@ -1127,7 +1125,7 @@ class HomeViewModel(
                                                 primaryContentPublished = primaryContentPublished,
                                             )
                                         },
-                                    error = e.message.orEmpty(),
+                                    error = errorMessage,
                                 )
                             _uiState.value = failedState
                             if (!isFiltered) {
@@ -2058,7 +2056,7 @@ class HomeViewModel(
         val isAllContentPending: Boolean = false,
         val isLoadingMore: Boolean = false,
         val loadMoreError: Boolean = false,
-        val error: String? = null,
+        @Transient val error: YouTubeRequestError? = null,
         val selectedFilter: String? = null,
         val selectedChip: Chip? = null,
         val chips: List<Chip> = emptyList(),
@@ -2470,6 +2468,7 @@ internal data class HomeSessionIdentity(
     val cookie: String?,
     val visitorData: String?,
     val dataSyncId: String?,
+    val delegatedSessionId: String?,
     val authUser: String,
     val useLoginForBrowse: Boolean,
     val regionOverrideActive: Boolean,
@@ -2480,6 +2479,7 @@ internal fun InnerTube.SessionSnapshot.homeSessionIdentity(): HomeSessionIdentit
         cookie = cookie,
         visitorData = visitorData.takeUnless { regionOverrideActive },
         dataSyncId = dataSyncId,
+        delegatedSessionId = delegatedSessionId,
         authUser = authUser,
         useLoginForBrowse = useLoginForBrowse,
         regionOverrideActive = regionOverrideActive,
@@ -2623,6 +2623,7 @@ internal fun InnerTube.SessionSnapshot.homeCacheSessionKey(): String =
                             regionOverrideActive
                         },
                         dataSyncId,
+                        delegatedSessionId,
                         authUser,
                         useLoginForBrowse.toString(),
                         regionOverrideActive.toString(),

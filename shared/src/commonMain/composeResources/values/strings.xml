@@ -234,6 +234,8 @@
     <string name="unknown">Unknown</string>
     <!-- Translators: Confirmation message about copied in the multiple app screens. -->
     <string name="copied">Copied to clipboard</string>
+    <!-- Translators: Error shown when the clipboard rejects a copy action. -->
+    <string name="clipboard_copy_failed">Could not copy to clipboard</string>
 
     <!-- Translators: Imperative action label for edit lyrics in the player menu and lyrics view. -->
     <string name="edit_lyrics">Edit lyrics</string>
@@ -264,8 +266,11 @@
     <string name="edit_playlist">Edit playlist</string>
     <!-- Translators: Action label for editing the playlist cover image. -->
     <string name="edit_playlist_cover">Edit playlist cover</string>
+    <string name="playlist_cover_local">Only in Metrolist</string>
+    <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
+    <string name="playlist_cover_youtube">Sync with YouTube Music</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
-    <string name="edit_playlist_cover_note">Your account must be linked to a phone number and verified on YouTube Music to change the playlist cover</string>
+    <string name="edit_playlist_cover_note">Syncing a playlist cover with YouTube Music requires a Google account verified with a phone number.</string>
     <!-- Translators: Notice that the new playlist cover takes a moment to appear after selecting an image. -->
     <string name="edit_playlist_cover_note_wait">After selecting an image, wait a moment for the new cover to appear in your playlist</string>
     <!-- Translators: Action label for choosing a replacement image from the device library. -->
@@ -341,6 +346,7 @@
     <string name="sleep_timer_set_default">Set as default</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Unknown error</string>
+    <string name="external_activity_unavailable">No available app can open this action, or access was denied.</string>
     <!-- Translators: Heading for benchmark in the playback benchmark settings. -->
     <string name="devtools_playback_benchmark_title" translatable="false">Playback client benchmark</string>
     <!-- Translators: Supporting text beneath the benchmark option in the playback benchmark settings. -->
@@ -1008,6 +1014,7 @@
     <string name="matugen_colors_description">Use the wallpaper palette Matugen writes to ~/.config/metrolist/matugen.properties</string>
     <!-- Translators: Option or section label for palette style in the Appearance settings. -->
     <string name="theme_palette_content">Content</string>
+    <string name="theme_palette_dynamic">Dynamic</string>
     <string name="theme_palette_style">Palette style</string>
     <!-- Translators: Supporting text beneath the palette style system option in the Appearance settings. -->
     <!-- Translators: Option or section label for palette tonal spot in the Appearance settings. -->
@@ -1024,20 +1031,28 @@
     <string name="theme_palette_neutral">Neutral</string>
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
     <string name="app_icon_original">Original</string>
-    <!-- Translators: Label for app icon arctic haze in the Android app. -->
-    <string name="app_icon_arctic_haze">Arctic Haze</string>
-    <!-- Translators: Label for app icon lavender leap in the Android app. -->
-    <string name="app_icon_lavender_leap">Lavender Leap</string>
-    <!-- Translators: Label for app icon metromallow in the Android app. -->
-    <string name="app_icon_metromallow">Metromallow</string>
-    <!-- Translators: Label for app icon pride special in the Android app. -->
-    <string name="app_icon_pride_special">Pride Special</string>
-    <!-- Translators: Label for app icon static in the Android app. -->
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_aurum_dark">Aurum Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_aurum_light">Aurum Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_haze_dark">Haze Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_haze_light">Haze Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_leap_dark">Leap Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_leap_light">Leap Light</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_pride_aurora">Pride Aurora</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_static">Static</string>
-    <!-- Translators: Label for app icon zenith black in the Android app. -->
-    <string name="app_icon_zenith_black">Zenith Black</string>
-    <!-- Translators: Label for app icon zenith white in the Android app. -->
-    <string name="app_icon_zenith_white">Zenith White</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_zenith_dark">Zenith Dark</string>
+    <!-- Translators: Name of an alternate app icon in the icon picker. -->
+    <string name="app_icon_zenith_light">Zenith Light</string>
     <string name="app_icon_gradient">Gradient</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
@@ -1334,6 +1349,12 @@
     <string name="uploaded_playlist_name">Uploaded</string>
     <!-- Translators: Option or section label for prompt continue playback in the settings. -->
     <string name="prompt_continue_playback">Ask before continuing playback</string>
+    <!-- Translators: Setting title for what the app does on launch if music was playing when it was closed. -->
+    <string name="resume_on_open_title">If music was playing when closed</string>
+    <!-- Translators: Setting option: do nothing on launch. -->
+    <string name="resume_on_open_nothing">Do nothing</string>
+    <!-- Translators: Setting option: resume playback automatically when the app opens. -->
+    <string name="resume_on_open_continue">Continue on app open</string>
     <!-- Translators: Supporting text beneath the prompt continue playback option in the settings. -->
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. -->
     <string name="continue_playback_title">Continue playback?</string>
@@ -1749,6 +1770,10 @@
     <string name="lyrics_providers_loading">Searching lyrics providers…</string>
     <!-- Translators: Imperative action label for use rounded rect play button in the settings. -->
     <string name="use_rounded_rect_play_button">Rounded rectangle play button</string>
+    <!-- Translators: Switch label in the player settings that moves the collapse, cast and video buttons from the top of the player to its bottom controls. -->
+    <string name="player_actions_at_bottom">Player actions at the bottom</string>
+    <!-- Translators: Supporting text beneath the player actions at the bottom option. -->
+    <string name="player_actions_at_bottom_description">Move collapse, cast and video into the bottom controls, within reach of your thumb</string>
     <!-- Translators: Option or section label for artwork in the settings. -->
     <string name="artwork">Artwork</string>
     <!-- Translators: Heading for artwork in the Apple Music playlist import. -->
@@ -1789,6 +1814,17 @@
     <string name="updates_pending_title">Pending update</string>
     <string name="updates_installing_title">Installing the update</string>
     <string name="updates_installing_description">Downloading and installing the update</string>
+    <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
+    <string name="updates_install_prompt_notification_title">Update ready to install</string>
+    <string name="updates_install_prompt_notification_text">Tap to confirm the Android update prompt</string>
+    <string name="updates_install_failed_title">Couldn\u0027t install the update</string>
+    <string name="updates_install_failed_notification_title">Metrolist update failed</string>
+    <string name="updates_install_failed_notification_text">Tap to view update details and try again</string>
+    <string name="updates_install_status_blocked">Installation was blocked by the system or device security settings.</string>
+    <string name="updates_install_status_conflict">The downloaded package conflicts with the currently installed app.</string>
+    <string name="updates_install_status_incompatible">This APK is not compatible with your device.</string>
+    <string name="updates_install_status_invalid">The downloaded APK is invalid or corrupted.</string>
+    <string name="updates_install_status_storage">Not enough storage space to install the update.</string>
     <!-- Translators: Progress or status message for download progress in the update settings. %1$d is the percentage; %2$s is the percent symbol. -->
     <!-- Translators: Option or section label for version in the update settings. -->
     <string name="updates_version">Metrolist version</string>
@@ -2776,6 +2812,8 @@
     <string name="library_sort_updated">Updated</string>
     <!-- Translators: Empty-state message for empty in the Library. -->
     <string name="library_empty">Your library is empty</string>
+    <!-- Translators: Empty-state message on the Library Albums page when the Liked filter has no albums. "Library" is the filter chip name. -->
+    <string name="library_albums_liked_empty">No liked albums. Select Library to see albums from your library songs.</string>
     <!-- Translators: Label for new playlist in the Library. -->
     <string name="new_playlist">New playlist</string>
     <!-- Translators: Field or option label for new in the Home and browse screens. -->
@@ -3496,6 +3534,8 @@
     <!-- Discord Rich Presence (Gateway) -->
     <!-- Translators: Label for logout in the Discord integration. -->
     <string name="discord_logout">Log out</string>
+    <!-- Translators: Confirmation message shown when logging out of Discord in the Discord integration settings. -->
+    <string name="discord_logout_message">You will be signed out of Discord and Rich Presence will stop updating.</string>
 
     <!-- Last.fm Activity -->
     <!-- Translators: Option or section label for profile; retained for translation compatibility but not currently referenced by app code. -->
@@ -3556,8 +3596,10 @@
     <string name="account_menu_title" translatable="false">Metrolist-KMP (%1$s)</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
-    <!-- Translators: Confirmation prompt for logout in the account menu. -->
+    <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Discord, Last.fm, and ListenBrainz). -->
     <string name="account_logout_confirm">Log out?</string>
+    <!-- Translators: Confirmation message shown when logging out of YouTube Music in the account menu. -->
+    <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Sign in</string>
     <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
@@ -4124,6 +4166,7 @@
     <!-- Translators: Label for go back in the desktop app. -->
     <string name="go_back">Go back</string>
     <!-- Translators: Label for go forward in the desktop app. -->
+    <string name="go_forward">Go forward</string>
     <!-- Translators: Imperative action label for music in the search. -->
     <string name="search_music">Search music</string>
     <!-- Translators: Imperative action label for clear search in the media headers. -->
@@ -5364,6 +5407,8 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Resume listen history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
+    <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
+    <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
     <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Metrolist before trying again.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
@@ -5517,8 +5562,19 @@
     <string name="crash_updates_download_failed" translatable="false">The update could not be downloaded.</string>
     <string name="crash_updates_error" translatable="false">Couldn\u0027t check for updates</string>
     <string name="crash_updates_install" translatable="false">Install</string>
+    <string name="crash_updates_install_failed_title" translatable="false">Couldn\u0027t install the update</string>
+    <string name="crash_updates_install_failed_notification_title" translatable="false">Metrolist update failed</string>
+    <string name="crash_updates_install_failed_notification_text" translatable="false">Tap to view update details and try again</string>
+    <string name="crash_updates_install_prompt_notification_title" translatable="false">Update ready to install</string>
+    <string name="crash_updates_install_prompt_notification_text" translatable="false">Tap to confirm the Android update prompt</string>
+    <string name="crash_updates_install_status_blocked" translatable="false">Installation was blocked by the system or device security settings.</string>
+    <string name="crash_updates_install_status_conflict" translatable="false">The downloaded package conflicts with the currently installed app.</string>
+    <string name="crash_updates_install_status_incompatible" translatable="false">This APK is not compatible with your device.</string>
+    <string name="crash_updates_install_status_invalid" translatable="false">The downloaded APK is invalid or corrupted.</string>
+    <string name="crash_updates_install_status_storage" translatable="false">Not enough storage space to install the update.</string>
     <string name="crash_updates_installer_failed" translatable="false">Android\u0027s package installer is unavailable or app installation is restricted on this device.</string>
     <string name="crash_updates_installing_description" translatable="false">Downloading and installing the update</string>
+    <string name="crash_updates_installing_prompt_description" translatable="false">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
     <string name="crash_updates_installing_title" translatable="false">Installing the update</string>
     <string name="crash_updates_last_check" translatable="false">Last successful update check</string>
     <string name="crash_updates_no_updates" translatable="false">Metrolist is up to date</string>
@@ -5626,7 +5682,7 @@
     <string name="settings_audio_quality_summary">Higher quality uses more data and storage</string>
     <!-- Translators: %1$s describes the page; %2$s is its current status or account. -->
     <string name="settings_page_status_summary" translatable="false">%1$s · %2$s</string>
-    <string name="settings_resume_prompt_summary">Ask before resuming the saved queue when the app starts</string>
+    <string name="settings_resume_prompt_summary">Applies only if playback was active when the app was closed</string>
     <string name="settings_player_layout_summary">Change the arrangement of artwork and playback controls</string>
     <string name="settings_filter_q_summary">Q controls the width or resonance of the selected filter</string>
     <string name="youtube_sync_failed">Could not sync with YouTube Music. Check your connection or sign in again.</string>
@@ -5760,4 +5816,18 @@
     <string name="car_lights_vivid_description">Boost saturation so soft theme colors stay colorful on LEDs</string>
     <string name="car_lights_send_now">Send colors now</string>
     <string name="car_lights_send_now_description">Push the current theme colors to the lights</string>
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <string name="diagnostics_report" translatable="false">Metrolist: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Discord [%6$s], Last.fm [%7$s]\nCrashes: %8$s\nDevtools: %9$s, %10$s</string>
+    <string name="diagnostics_logged_in" translatable="false">Logged in</string>
+    <string name="diagnostics_logged_out" translatable="false">Logged out</string>
+    <string name="diagnostics_signed_in" translatable="false">signed in</string>
+    <string name="diagnostics_not_set_up" translatable="false">not set up</string>
+    <string name="diagnostics_session_expired" translatable="false">session expired</string>
+    <string name="diagnostics_enabled" translatable="false">Enabled</string>
+    <string name="diagnostics_disabled" translatable="false">Disabled</string>
+    <string name="diagnostics_no_override" translatable="false">no override</string>
+    <string name="diagnostics_override" translatable="false">%1$s override</string>
+    <string name="diagnostics_unavailable" translatable="false">unavailable</string>
+    <string name="diagnostics_android" translatable="false">Android</string>
+    <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
 </resources>

@@ -1,11 +1,11 @@
 package com.metrolist.shared.scrobble
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.api.listenbrainz.ListenBrainz
 import com.metrolist.shared.settings.Settings
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -18,38 +18,40 @@ data class ScrobbleAccount(
 object ScrobbleSessions {
     private val mutex = Mutex()
 
-    private var lastFmAccount: ScrobbleAccount? by mutableStateOf(loadLastFmAccount())
+    private val _lastFmAccount = MutableStateFlow<ScrobbleAccount?>(loadLastFmAccount())
+    val lastFmAccount: StateFlow<ScrobbleAccount?> = _lastFmAccount.asStateFlow()
 
-    private var listenBrainzAccount: ScrobbleAccount? by mutableStateOf(loadListenBrainzAccount())
+    private val _listenBrainzAccount = MutableStateFlow<ScrobbleAccount?>(loadListenBrainzAccount())
+    val listenBrainzAccount: StateFlow<ScrobbleAccount?> = _listenBrainzAccount.asStateFlow()
 
-    var showLastFmExpiredNotice by mutableStateOf(Settings.shared.lastFmSessionExpired)
-        private set
+    private val _showLastFmExpiredNotice = MutableStateFlow<Boolean>(Settings.shared.lastFmSessionExpired)
+    val showLastFmExpiredNotice: StateFlow<Boolean> = _showLastFmExpiredNotice.asStateFlow()
 
     /** Shows (true) or clears (false) a system notification for an expired Last.fm session; platforms set it at startup. */
     var onLastFmSessionExpiredChanged: ((Boolean) -> Unit)? = null
 
     fun current(provider: ScrobbleProvider): ScrobbleAccount? =
         when (provider) {
-            ScrobbleProvider.LAST_FM -> lastFmAccount
-            ScrobbleProvider.LISTEN_BRAINZ -> listenBrainzAccount
+            ScrobbleProvider.LAST_FM -> _lastFmAccount.value
+            ScrobbleProvider.LISTEN_BRAINZ -> _listenBrainzAccount.value
         }
 
     fun restorePersistedAccounts() {
-        lastFmAccount = loadLastFmAccount()
-        LastFM.sessionKey = lastFmAccount?.credential
-        listenBrainzAccount = loadListenBrainzAccount()
-        showLastFmExpiredNotice = Settings.shared.lastFmSessionExpired
+        _lastFmAccount.value = loadLastFmAccount()
+        LastFM.sessionKey = _lastFmAccount.value?.credential
+        _listenBrainzAccount.value = loadListenBrainzAccount()
+        _showLastFmExpiredNotice.value = Settings.shared.lastFmSessionExpired
     }
 
     internal fun markLastFmSessionExpired(account: ScrobbleAccount) {
         if (current(ScrobbleProvider.LAST_FM) != account || Settings.shared.lastFmSessionExpired) return
         Settings.shared.lastFmSessionExpired = true
-        showLastFmExpiredNotice = true
+        _showLastFmExpiredNotice.value = true
         onLastFmSessionExpiredChanged?.invoke(true)
     }
 
     fun dismissLastFmExpiredNotice() {
-        showLastFmExpiredNotice = false
+        _showLastFmExpiredNotice.value = false
     }
 
     suspend fun enqueueIfCurrent(
@@ -73,12 +75,12 @@ object ScrobbleSessions {
         val resumesExpiredAccount = Settings.shared.lastFmSessionExpired && account == Settings.shared.lastFmUsername
         if (!resumesExpiredAccount) PendingScrobbleStore.clear(ScrobbleProvider.LAST_FM)
         Settings.shared.lastFmSessionExpired = false
-        showLastFmExpiredNotice = false
+        _showLastFmExpiredNotice.value = false
         onLastFmSessionExpiredChanged?.invoke(false)
         Settings.shared.lastFmUsername = account
         Settings.shared.lastFmSession = credential
         LastFM.sessionKey = credential
-        lastFmAccount = ScrobbleAccount(ScrobbleProvider.LAST_FM, account, credential)
+        _lastFmAccount.value = ScrobbleAccount(ScrobbleProvider.LAST_FM, account, credential)
     }
 
     suspend fun connectListenBrainz(
@@ -92,7 +94,7 @@ object ScrobbleSessions {
         Settings.shared.listenBrainzUsername = account
         Settings.shared.listenBrainzToken = credential
         Settings.shared.listenBrainzEnabled = true
-        listenBrainzAccount = ScrobbleAccount(ScrobbleProvider.LISTEN_BRAINZ, account, credential)
+        _listenBrainzAccount.value = ScrobbleAccount(ScrobbleProvider.LISTEN_BRAINZ, account, credential)
     }
 
     suspend fun disconnect(
@@ -104,17 +106,17 @@ object ScrobbleSessions {
             if (expectedCredential != null && current?.credential != expectedCredential) return@withLock false
             when (provider) {
                 ScrobbleProvider.LAST_FM -> {
-                    lastFmAccount = null
+                    _lastFmAccount.value = null
                     LastFM.sessionKey = null
                     Settings.shared.lastFmSession = ""
                     Settings.shared.lastFmSessionExpired = false
-                    showLastFmExpiredNotice = false
+                    _showLastFmExpiredNotice.value = false
                     onLastFmSessionExpiredChanged?.invoke(false)
                     Settings.shared.lastFmUsername = ""
                 }
 
                 ScrobbleProvider.LISTEN_BRAINZ -> {
-                    listenBrainzAccount = null
+                    _listenBrainzAccount.value = null
                     Settings.shared.listenBrainzToken = ""
                     Settings.shared.listenBrainzUsername = ""
                 }

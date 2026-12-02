@@ -34,46 +34,6 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 @Composable
-fun rememberSmoothLyricsPosition(
-    currentPosition: Long,
-    isPlaying: Boolean,
-    songId: String? = null,
-    playbackSpeed: Float = Settings.shared.playbackSpeed,
-    maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
-    isBuffering: Boolean = false,
-): Long =
-    rememberSmoothLyricsPositionState(
-        currentPosition,
-        isPlaying,
-        songId,
-        playbackSpeed = playbackSpeed,
-        maxPosition = maxPosition,
-        isCasting = isCasting,
-        isBuffering = isBuffering,
-    ).longValue
-
-@Composable
-fun rememberSmoothLyricsPosition(
-    positionFlow: StateFlow<Long>,
-    isPlaying: Boolean,
-    songId: String? = null,
-    playbackSpeed: Float = Settings.shared.playbackSpeed,
-    maxPosition: Long = Long.MAX_VALUE,
-    isCasting: Boolean = false,
-    isBuffering: Boolean = false,
-): Long =
-    rememberSmoothLyricsPositionState(
-        positionFlow = positionFlow,
-        isPlaying = isPlaying,
-        songId = songId,
-        playbackSpeed = playbackSpeed,
-        maxPosition = maxPosition,
-        isCasting = isCasting,
-        isBuffering = isBuffering,
-    ).longValue
-
-@Composable
 fun rememberSmoothLyricsPositionState(
     positionFlow: StateFlow<Long>,
     isPlaying: Boolean,
@@ -154,7 +114,8 @@ internal fun smoothLyricsPositions(
             if (isCasting) CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS else DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
         val shouldInterpolate = isPlaying && !isBuffering
         visibility.collectLatest { shown ->
-            if (!enabled || !shown || !shouldInterpolate) {
+            if (!shown) return@collectLatest
+            if (!enabled || !shouldInterpolate) {
                 positionFlow.collect { sample ->
                     val position = if (enabled && shown) effectiveReader?.invoke() ?: sample else sample
                     send(position.coerceIn(0L, maxPosition))

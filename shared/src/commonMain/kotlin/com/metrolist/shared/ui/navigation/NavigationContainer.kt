@@ -1,16 +1,9 @@
 package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -19,9 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 
 class NavigationContainerState {
@@ -72,33 +62,6 @@ class NavigationContainerState {
 
 val LocalNavigationContainerState = staticCompositionLocalOf<NavigationContainerState?> { null }
 val LocalNavigationRoute = staticCompositionLocalOf<Screen?> { null }
-
-@OptIn(ExperimentalSharedTransitionApi::class)
-@Composable
-fun Modifier.navigationContainerTransform(
-    source: String?,
-    shape: Shape = RectangleShape,
-    visibilityScope: AnimatedVisibilityScope? = LocalNavVisibilityScope.current,
-    fadeContent: Boolean = true,
-): Modifier {
-    val scope = LocalNavSharedTransitionScope.current
-    val visibility = visibilityScope
-    val motion = rememberNavigationMotion()
-    if (source == null || scope == null || visibility == null || !motion.enabled) return this
-    val boundsSpec = MaterialTheme.motionScheme.fastSpatialSpec<Rect>()
-    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    return with(scope) {
-        val contentState = rememberSharedContentState("container:$source")
-        sharedBounds(
-            contentState,
-            animatedVisibilityScope = visibility,
-            boundsTransform = BoundsTransform { _, _ -> boundsSpec },
-            enter = if (fadeContent) fadeIn(effects) else EnterTransition.None,
-            exit = if (fadeContent) fadeOut(effects) else ExitTransition.None,
-            clipInOverlayDuringTransition = OverlayClip(shape),
-        )
-    }.blockInput(!visibility.transition.acceptsInput(EnterExitState.Visible))
-}
 
 @Composable
 fun NavigationDestination(

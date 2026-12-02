@@ -7,10 +7,10 @@ package com.metrolist.shared.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.settings.Settings
@@ -18,19 +18,24 @@ import com.metrolist.shared.settings.resolveAppLanguageTag
 import com.metrolist.shared.state.GlobalYouTube
 
 @Composable
-fun currentAppLocaleList(): LocaleList = resolveAppLocaleList(Settings.shared.appLanguage, LocalLocaleList.current)
+fun currentAppLocaleList(): LocaleList = resolveAppLocaleList(Settings.shared.appLanguage, systemLocaleList())
+
+@Composable
+internal expect fun systemLocaleList(): LocaleList
 
 internal fun resolveAppLocaleList(
     configuredLanguage: String,
     systemLocales: LocaleList,
-): LocaleList =
+): LocaleList {
     if (configuredLanguage.isBlank() || configuredLanguage.equals(GlobalYouTube.SYSTEM, ignoreCase = true)) {
-        systemLocales
-    } else {
-        LocaleList(
-            resolveAppLanguageTag(configuredLanguage, systemLocales.map { it.toLanguageTag() }),
-        )
+        return systemLocales
     }
+    val primaryTag = resolveAppLanguageTag(configuredLanguage, systemLocales.map { it.toLanguageTag() })
+    if (primaryTag.isBlank()) return systemLocales
+    val primary = Locale(primaryTag)
+    val fallbacks = systemLocales.localeList.filterNot { it.toLanguageTag().equals(primaryTag, ignoreCase = true) }
+    return LocaleList(listOf(primary) + fallbacks)
+}
 
 @Composable
 expect fun localeAwareSystemFontFamily(languageTag: String): FontFamily

@@ -1,0 +1,534 @@
+package com.metrolist.shared.playback.ffmpeg
+
+import com.sun.jna.Callback
+import com.sun.jna.CallbackReference
+import com.sun.jna.Library
+import com.sun.jna.Memory
+import com.sun.jna.Native
+import com.sun.jna.NativeLibrary
+import com.sun.jna.NativeLong
+import com.sun.jna.Pointer
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.concurrent.TimeUnit
+import javax.sound.sampled.AudioFormat
+import javax.sound.sampled.LineUnavailableException
+
+@Suppress("FunctionName")
+internal interface PipeWireLibrary : Library {
+    fun pw_init(
+        argc: Pointer?,
+        argv: Pointer?,
+    )
+
+    fun pw_thread_loop_new(
+        name: String,
+        props: Pointer?,
+    ): Pointer?
+
+    fun pw_thread_loop_get_loop(loop: Pointer): Pointer
+
+    fun pw_thread_loop_start(loop: Pointer): Int
+
+    fun pw_thread_loop_stop(loop: Pointer)
+
+    fun pw_thread_loop_destroy(loop: Pointer)
+
+    fun pw_thread_loop_lock(loop: Pointer)
+
+    fun pw_thread_loop_unlock(loop: Pointer)
+
+    fun pw_thread_loop_timed_wait(
+        loop: Pointer,
+        seconds: Int,
+    ): Int
+
+    fun pw_thread_loop_signal(
+        loop: Pointer,
+        wait: Int,
+    )
+
+    fun pw_properties_new_string(properties: String): Pointer?
+
+    fun pw_properties_set(
+        properties: Pointer,
+        key: String,
+        value: String,
+    ): Int
+
+    fun pw_properties_free(properties: Pointer)
+
+    fun pw_stream_new_simple(
+        loop: Pointer,
+        name: String,
+        props: Pointer,
+        events: Pointer,
+        data: Pointer?,
+    ): Pointer?
+
+    fun pw_stream_connect(
+        stream: Pointer,
+        direction: Int,
+        target: Int,
+        flags: Int,
+        params: Array<Pointer>,
+        count: Int,
+    ): Int
+
+    fun pw_stream_set_active(
+        stream: Pointer,
+        active: Int,
+    ): Int
+
+    fun pw_stream_flush(
+        stream: Pointer,
+        drain: Int,
+    ): Int
+
+    fun pw_stream_dequeue_buffer(stream: Pointer): Pointer?
+
+    fun pw_stream_queue_buffer(
+        stream: Pointer,
+        buffer: Pointer,
+    ): Int
+
+    fun pw_stream_get_time_n(
+        stream: Pointer,
+        time: Pointer,
+        size: NativeLong,
+    ): Int
+
+    fun pw_stream_destroy(stream: Pointer)
+}
+
+private object PipeWireRuntime {
+    val library: PipeWireLibrary by lazy {
+        // 0.3.50 added both resampler timing and pw_buffer.requested, which this sink needs.
+        NativeLibrary.getInstance("libpipewire-0.3.so.0").getFunction("pw_stream_get_time_n")
+        Native.load("libpipewire-0.3.so.0", PipeWireLibrary::class.java).also { it.pw_init(null, null) }
+    }
+}
+
+internal class PipeWireProcessCallback(
+    private val sink: PipeWireAudioSink,
+) : Callback {
+    fun invoke(data: Pointer?) = sink.process()
+}
+
+internal class PipeWireStateCallback(
+    private val sink: PipeWireAudioSink,
+) : Callback {
+    fun invoke(
+        data: Pointer?,
+        old: Int,
+        state: Int,
+        error: Pointer?,
+    ) = sink.stateChanged(state, error)
+}
+
+internal class PipeWireDrainedCallback(
+    private val sink: PipeWireAudioSink,
+) : Callback {
+    fun invoke(data: Pointer?) = sink.drained()
+}
+
+internal class PipeWireAudioSink(
+    private val format: AudioFormat,
+    requestedBufferSize: Int,
+    target: String?,
+) : AudioSink {
+    private val api = PipeWireRuntime.library
+    private val frameSize = format.frameSize
+    override val bufferSize = requestedBufferSize / frameSize * frameSize
+    private val ring = ByteArray(bufferSize)
+
+    @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+    private val queueLock = Object()
+    private var readOffset = 0
+    private var queuedBytes = 0
+    private var activeElapsedNs = 0L
+    private var activeSinceNs = 0L
+    private var drainStartedAtActiveNs = 0L
+
+    @Volatile private var submittedFrames = 0L
+
+    @Volatile private var playedFrames = 0L
+
+    @Volatile private var draining = false
+
+    @Volatile private var drainSent = false
+
+    @Volatile private var drainComplete = false
+
+    @Volatile private var closed = false
+
+    @Volatile private var active = false
+
+    @Volatile private var state = 0
+
+    @Volatile var failure: LineUnavailableException? = null
+        private set
+
+    @Volatile private var loop: Pointer? = null
+    private var loopStarted = false
+
+    @Volatile private var stream: Pointer? = null
+    private val processCallback = PipeWireProcessCallback(this)
+    private val stateCallback = PipeWireStateCallback(this)
+    private val drainedCallback = PipeWireDrainedCallback(this)
+
+    // PipeWire's public ABI is shared by Linux x64 and ARM64. Keep callbacks alive until the loop stops.
+    private val events =
+        Memory(96).apply {
+            clear()
+            setInt(0, 2)
+            setPointer(16, CallbackReference.getFunctionPointer(stateCallback))
+            setPointer(64, CallbackReference.getFunctionPointer(processCallback))
+            setPointer(72, CallbackReference.getFunctionPointer(drainedCallback))
+        }
+    private val time = Memory(64)
+
+    init {
+        require(Native.POINTER_SIZE == 8 && bufferSize > 0)
+        try {
+            val threadLoop = api.pw_thread_loop_new("Metrolist audio", null) ?: unavailable("Cannot create PipeWire loop")
+            loop = threadLoop
+            val properties = api.pw_properties_new_string("") ?: unavailable("Cannot create PipeWire properties")
+            var transferred = false
+            try {
+                for ((key, value) in listOf(
+                    "media.type" to "Audio",
+                    "media.category" to "Playback",
+                    "media.role" to "Music",
+                    "application.name" to "Metrolist",
+                    "node.name" to "metrolist-audio",
+                )) {
+                    checkResult(api.pw_properties_set(properties, key, value))
+                }
+                (target ?: System.getenv("PIPEWIRE_NODE"))?.takeIf { it.isNotBlank() }?.let {
+                    checkResult(api.pw_properties_set(properties, "target.object", it))
+                }
+                // pw_stream_new_simple takes ownership of properties, including on failure.
+                transferred = true
+                stream = api.pw_stream_new_simple(api.pw_thread_loop_get_loop(threadLoop), "Metrolist", properties, events, null)
+                    ?: unavailable("Cannot create PipeWire stream")
+            } finally {
+                if (!transferred) api.pw_properties_free(properties)
+            }
+            pcmFormat().use { pod ->
+                // Run Java callbacks on the thread loop, never PipeWire's real-time data thread.
+                checkResult(api.pw_stream_connect(stream!!, 1, -1, 1 or 2 or 4, arrayOf(pod), 1))
+            }
+            checkResult(api.pw_thread_loop_start(threadLoop))
+            loopStarted = true
+            withLoop {
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
+                while (state < 2 && failure == null) {
+                    if (System.nanoTime() >= deadline) unavailable("PipeWire connection timed out")
+                    api.pw_thread_loop_timed_wait(threadLoop, 1)
+                    if (Thread.currentThread().isInterrupted) throw InterruptedException()
+                }
+                failure?.let { throw it }
+            }
+        } catch (error: Throwable) {
+            close()
+            throw error
+        }
+    }
+
+    override val isOpen get() = !closed && failure == null
+    override val isActive get() = active && isOpen
+    override val isRunning get() = isActive
+
+    override fun available(): Int = synchronized(queueLock) { bufferSize - queuedBytes }
+
+    override fun write(
+        data: ByteArray,
+        offset: Int,
+        length: Int,
+    ): Int =
+        synchronized(queueLock) {
+            if (!isOpen) return@synchronized 0
+            check(!draining)
+            val count = minOf(length, bufferSize - queuedBytes) / frameSize * frameSize
+            val writeOffset = (readOffset + queuedBytes) % bufferSize
+            val first = minOf(count, bufferSize - writeOffset)
+            data.copyInto(ring, writeOffset, offset, offset + first)
+            data.copyInto(ring, 0, offset + first, offset + count)
+            queuedBytes += count
+            count
+        }
+
+    fun awaitWritable(shouldContinue: () -> Boolean) {
+        synchronized(queueLock) {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            while (isOpen && queuedBytes == bufferSize && shouldContinue()) {
+                val remaining = deadline - System.nanoTime()
+                if (remaining <= 0L) {
+                    fail("PipeWire stopped consuming audio")
+                    break
+                }
+                TimeUnit.NANOSECONDS.timedWait(queueLock, remaining)
+            }
+        }
+    }
+
+    override fun start() =
+        withLoop {
+            if (isOpen) {
+                checkResult(api.pw_stream_set_active(stream!!, 1))
+                updateActive(true)
+                if (draining && !drainComplete && !drainSent && synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
+            }
+            wakeWriter()
+        }
+
+    override fun stop() =
+        withLoop {
+            if (isOpen) {
+                updatePosition()
+                checkResult(api.pw_stream_set_active(stream!!, 0))
+                // PipeWire cancels an outstanding drain when a stream becomes inactive.
+                drainSent = false
+            }
+            updateActive(false)
+        }
+
+    override fun flush() =
+        withLoop {
+            if (isOpen) {
+                updatePosition()
+                checkResult(api.pw_stream_set_active(stream!!, 0))
+                checkResult(api.pw_stream_flush(stream!!, 0))
+                synchronized(queueLock) {
+                    queuedBytes = 0
+                    readOffset = 0
+                    submittedFrames = playedFrames
+                    draining = false
+                    drainSent = false
+                    drainComplete = false
+                    queueLock.notifyAll()
+                }
+                if (active) checkResult(api.pw_stream_set_active(stream!!, 1))
+            }
+        }
+
+    fun beginDrain() =
+        withLoop {
+            if (!isOpen) return@withLoop
+            synchronized(queueLock) {
+                draining = true
+                drainComplete = false
+                drainStartedAtActiveNs = activeTimeNs()
+            }
+            if (synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
+        }
+
+    fun awaitDrain(shouldContinue: () -> Boolean): Boolean {
+        synchronized(queueLock) {
+            while (isOpen && (!drainComplete || !active) && shouldContinue()) {
+                val remaining = TimeUnit.SECONDS.toNanos(5) - (activeTimeNs() - drainStartedAtActiveNs)
+                if (!drainComplete && remaining <= 0L) unavailable("PipeWire drain timed out")
+                if (active && !drainComplete) {
+                    TimeUnit.NANOSECONDS.timedWait(queueLock, remaining)
+                } else {
+                    queueLock.wait()
+                }
+            }
+            failure?.let { throw it }
+            return isOpen && drainComplete && shouldContinue()
+        }
+    }
+
+    override val longFramePosition: Long get() =
+        withLoop {
+            if (isOpen && active) updatePosition()
+            playedFrames
+        }
+
+    private fun updatePosition() {
+        time.clear()
+        if (api.pw_stream_get_time_n(stream!!, time, NativeLong(time.size())) < 0) return
+        val numerator = time.getInt(8).toLong() and 0xffff_ffffL
+        val denominator = time.getInt(12).toLong() and 0xffff_ffffL
+        if (denominator == 0L) return
+        val elapsedNs = (System.nanoTime() - time.getLong(0)).coerceAtLeast(0L)
+        val delayFrames =
+            (time.getLong(24) * numerator.toDouble() * format.sampleRate / denominator - elapsedNs * format.sampleRate / 1e9)
+                .coerceAtLeast(0.0)
+                .toLong()
+        val pending = time.getLong(32).coerceAtLeast(0L) + time.getLong(40).coerceAtLeast(0L) + delayFrames
+        playedFrames = maxOf(playedFrames, submittedFrames - pending)
+    }
+
+    internal fun process() {
+        try {
+            val currentStream = stream ?: return
+            if (!isOpen || !active || drainSent) return
+            val buffer = api.pw_stream_dequeue_buffer(currentStream) ?: return
+            val spaBuffer = buffer.getPointer(0) ?: unavailable("PipeWire returned no buffer")
+            if (spaBuffer.getInt(4) != 1) unavailable("PipeWire returned an invalid PCM buffer")
+            val data = spaBuffer.getPointer(16) ?: unavailable("PipeWire returned no PCM plane")
+            val destination = data.getPointer(24) ?: unavailable("PipeWire PCM buffer is not mapped")
+            val chunk = data.getPointer(32) ?: unavailable("PipeWire returned no PCM chunk")
+            val maxBytes = data.getInt(20).coerceAtLeast(0) / frameSize * frameSize
+            val requestedFrames = buffer.getLong(24)
+            val maxFrames = maxBytes / frameSize
+            val capacity = if (requestedFrames > 0L) minOf(requestedFrames, maxFrames.toLong()).toInt() * frameSize else maxBytes
+            val count =
+                synchronized(queueLock) {
+                    val count = minOf(capacity, queuedBytes)
+                    val first = minOf(count, bufferSize - readOffset)
+                    destination.write(0, ring, readOffset, first)
+                    destination.write(first.toLong(), ring, 0, count - first)
+                    readOffset = (readOffset + count) % bufferSize
+                    queuedBytes -= count
+                    queueLock.notifyAll()
+                    count
+                }
+            chunk.setInt(0, 0)
+            chunk.setInt(4, count)
+            chunk.setInt(8, frameSize)
+            chunk.setInt(12, 0)
+            buffer.setLong(16, (count / frameSize).toLong())
+            checkResult(api.pw_stream_queue_buffer(currentStream, buffer))
+            submittedFrames += count / frameSize
+            if (draining && synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
+        } catch (error: Throwable) {
+            fail("PipeWire audio processing failed", error)
+        }
+    }
+
+    private fun sendDrain() {
+        if (drainSent) return
+        drainSent = true
+        val result = api.pw_stream_flush(stream!!, 1)
+        if (result < 0) fail("PipeWire drain failed: $result")
+    }
+
+    internal fun stateChanged(
+        newState: Int,
+        error: Pointer?,
+    ) {
+        state = newState
+        if (newState < 0 || (newState == 0 && !closed)) fail("PipeWire stream disconnected")
+        loop?.let { api.pw_thread_loop_signal(it, 0) }
+        wakeWriter()
+    }
+
+    internal fun drained() {
+        synchronized(queueLock) {
+            if (!draining || !drainSent) return
+            playedFrames = submittedFrames
+            drainComplete = true
+            queueLock.notifyAll()
+        }
+    }
+
+    private fun fail(
+        message: String,
+        cause: Throwable? = null,
+    ) {
+        synchronized(queueLock) {
+            if (failure == null) failure = LineUnavailableException(message).apply { cause?.let(::initCause) }
+            queueLock.notifyAll()
+        }
+    }
+
+    private fun wakeWriter() = synchronized(queueLock) { queueLock.notifyAll() }
+
+    private fun activeTimeNs(): Long = activeElapsedNs + if (active) System.nanoTime() - activeSinceNs else 0L
+
+    private fun updateActive(active: Boolean) {
+        synchronized(queueLock) {
+            val now = System.nanoTime()
+            if (this.active) activeElapsedNs += now - activeSinceNs
+            activeSinceNs = now
+            this.active = active
+            queueLock.notifyAll()
+        }
+    }
+
+    override fun close() {
+        val threadLoop = loop ?: return
+        withLoop {
+            if (closed) return@withLoop
+            closed = true
+            updateActive(false)
+            stream?.let { api.pw_stream_destroy(it) }
+            stream = null
+        }
+        if (loopStarted) api.pw_thread_loop_stop(threadLoop)
+        api.pw_thread_loop_destroy(threadLoop)
+        loop = null
+        events.close()
+        time.close()
+    }
+
+    private inline fun <T> withLoop(action: () -> T): T {
+        val threadLoop = loop ?: return action()
+        api.pw_thread_loop_lock(threadLoop)
+        return try {
+            action()
+        } finally {
+            api.pw_thread_loop_unlock(threadLoop)
+        }
+    }
+
+    private fun checkResult(result: Int) {
+        if (result < 0) {
+            fail("PipeWire operation failed: $result")
+            throw failure!!
+        }
+    }
+
+    private fun unavailable(message: String): Nothing = throw LineUnavailableException(message)
+
+    private fun pcmFormat(): Memory {
+        // SPA POD objects/properties are padded to eight bytes; the format is interleaved S16_LE.
+        val positions =
+            when (format.channels) {
+                1 -> intArrayOf(2)
+                2 -> intArrayOf(3, 4)
+                else -> null
+            }
+        val buffer = ByteBuffer.allocate(256).order(ByteOrder.nativeOrder())
+        buffer
+            .putInt(0)
+            .putInt(15)
+            .putInt(0x40003)
+            .putInt(3)
+
+        fun property(
+            key: Int,
+            type: Int,
+            value: Int,
+        ) {
+            buffer
+                .putInt(key)
+                .putInt(0)
+                .putInt(4)
+                .putInt(type)
+                .putInt(value)
+                .putInt(0)
+        }
+        property(1, 3, 1)
+        property(2, 3, 1)
+        property(0x10001, 3, 0x103)
+        property(0x10003, 4, format.sampleRate.toInt())
+        property(0x10004, 4, format.channels)
+        if (positions != null) {
+            buffer
+                .putInt(0x10005)
+                .putInt(0)
+                .putInt(8 + positions.size * 4)
+                .putInt(13)
+            buffer.putInt(4).putInt(3)
+            positions.forEach { buffer.putInt(it) }
+            while (buffer.position() % 8 != 0) buffer.put(0)
+        }
+        val size = buffer.position()
+        buffer.putInt(0, size - 8)
+        return Memory(size.toLong()).apply { write(0, buffer.array(), 0, size) }
+    }
+}

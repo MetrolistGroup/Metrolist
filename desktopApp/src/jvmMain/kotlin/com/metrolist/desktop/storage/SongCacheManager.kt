@@ -27,6 +27,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.audioCacheBudget
+import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -135,17 +136,19 @@ object SongCacheManager {
     private const val CACHE_INDEX_FILE_NAME = "cache_index_v1.json"
     private const val MAX_AUDIO_BYTES = 512L * 1024 * 1024
     private const val MAX_THUMBNAIL_BYTES = 16L * 1024 * 1024
-    private val client by lazy {
-        HttpClient(sharedHttpEngine) {
-            install(HttpFailureLog) { transportHandledByEngine = sharedHttpTransportHandlesFailures }
-            install(HttpTimeout) {
-                connectTimeoutMillis = 15_000
-                requestTimeoutMillis = 10 * 60_000
-                socketTimeoutMillis = 30_000
+    private val clientDelegate =
+        lazy {
+            HttpClient(sharedHttpEngine) {
+                install(HttpFailureLog) { transportHandledByEngine = sharedHttpTransportHandlesFailures }
+                install(HttpTimeout) {
+                    connectTimeoutMillis = 15_000
+                    requestTimeoutMillis = 10 * 60_000
+                    socketTimeoutMillis = 30_000
+                }
+                expectSuccess = false
             }
-            expectSuccess = false
         }
-    }
+    private val client by clientDelegate
     private val scope by lazy { CoroutineScope(Dispatchers.IO + SupervisorJob()) }
     private val jobs = ConcurrentHashMap<String, Job>()
     private val indexLock = Any()
@@ -178,11 +181,21 @@ object SongCacheManager {
     private val indexFile by lazy { File(cacheDir, CACHE_INDEX_FILE_NAME) }
 
     init {
-        DirectPlaybackCache.reconcileDirectory(playbackCaptureDirectory())
         val entries = readIndex()
-        reconcileCacheDirectory(cacheDir, entries)
-        publishIndex(entries)
+        publishIndex(entries, reconcileSizes = false)
     }
+
+    suspend fun reconcileStorage() =
+        withContext(Dispatchers.IO) {
+            // Downloads hold this mutex from temporary file creation through index publication.
+            downloadMutex.withLock {
+                synchronized(indexLock) {
+                    DirectPlaybackCache.reconcileDirectory(playbackCaptureDirectory())
+                    reconcileCacheDirectory(cacheDir, _cachedSongs.value)
+                    publishIndex(_cachedSongs.value)
+                }
+            }
+        }
 
     private fun safeFile(path: String): File? =
         runCatching {
@@ -201,33 +214,49 @@ object SongCacheManager {
                 emptyList()
             } else {
                 runCatching {
-                    json.decodeFromString<List<CachedSongEntry>>(indexFile.readText()).filter {
-                        DownloadManager.isValidSongId(it.songId) &&
-                            safeFile(it.filePath) != null &&
-                            (it.thumbnailPath == null || safeFile(it.thumbnailPath) != null)
-                    }
+                    json
+                        .decodeFromString<List<CachedSongEntry>>(indexFile.readText())
+                        .map {
+                            it.copy(
+                                filePath = PortableMode.rebase(it.filePath),
+                                thumbnailPath = it.thumbnailPath?.let(PortableMode::rebase),
+                            )
+                        }.filter {
+                            DownloadManager.isValidSongId(it.songId) &&
+                                safeFile(it.filePath) != null &&
+                                (it.thumbnailPath == null || safeFile(it.thumbnailPath) != null)
+                        }
                 }.getOrDefault(emptyList())
             }
         }
 
-    private fun publishIndex(entries: List<CachedSongEntry>) {
+    private fun publishIndex(
+        entries: List<CachedSongEntry>,
+        reconcileSizes: Boolean = true,
+    ) {
         entriesById = entries.associateBy { it.songId }
         _cacheSizeBytes.value =
-            entries.sumOf { entry ->
-                (safeFile(entry.filePath)?.takeIf { it.exists() }?.length() ?: 0L) +
-                    (
-                        entry.thumbnailPath
-                            ?.let(::safeFile)
-                            ?.takeIf { it.exists() }
-                            ?.length() ?: 0L
-                    )
+            if (!reconcileSizes) {
+                entries.sumOf { it.fileSize }
+            } else {
+                entries.sumOf { entry ->
+                    (safeFile(entry.filePath)?.takeIf { it.exists() }?.length() ?: 0L) +
+                        (
+                            entry.thumbnailPath
+                                ?.let(::safeFile)
+                                ?.takeIf { it.exists() }
+                                ?.length() ?: 0L
+                        )
+                }
             }
         _cachedSongIds.value =
             entries
                 .filter {
-                    safeFile(it.filePath)?.let { file ->
-                        file.isFile && file.length() >= 1024
-                    } == true
+                    if (reconcileSizes) {
+                        safeFile(it.filePath)?.let { file -> file.isFile && file.length() >= 1024 } == true
+                    } else {
+                        it.fileSize >= 1024L
+                    }
                 }.mapTo(mutableSetOf()) { it.songId }
         _cachedSongs.value = entries.sortedByDescending { it.cachedAt }
     }
@@ -283,12 +312,7 @@ object SongCacheManager {
 
     fun isSongCached(songId: String): Boolean = songId in _cachedSongIds.value
 
-    fun getCachedFilePath(songId: String): String? =
-        _cachedSongs.value
-            .find { it.songId == songId }
-            ?.takeIf { isSongCached(songId) }
-            ?.filePath
-            ?.takeIf { File(it).isFile }
+    fun getCachedFilePath(songId: String): String? = cachedEntry(songId)?.filePath
 
     private fun cachedEntry(songId: String): CachedSongEntry? =
         _cachedSongs.value
@@ -652,8 +676,6 @@ object SongCacheManager {
         if (jobs.putIfAbsent(targetSong.id, job) == null) job.start() else job.cancel()
     }
 
-    fun removeSongFromCache(songId: String) = removeSongsFromCache(setOf(songId))
-
     fun removeSongsFromCache(songIds: Set<String>) {
         if (songIds.isEmpty()) return
         synchronized(indexLock) {
@@ -733,7 +755,7 @@ object SongCacheManager {
         }
         jobs.values.forEach { it.cancel() }
         jobs.clear()
-        client.close()
+        if (clientDelegate.isInitialized()) client.close()
         scope.cancel()
     }
 }

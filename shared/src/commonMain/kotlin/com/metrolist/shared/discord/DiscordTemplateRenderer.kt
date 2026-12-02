@@ -42,26 +42,4 @@ object DiscordTemplateRenderer {
             .replace("{song.id}", songId)
             .replace("{song_id}", songId)
     }
-
-    val PLACEHOLDERS =
-        listOf(
-            "{song.name}",
-            "{song_name}",
-            "{song.title}",
-            "{song_title}",
-            "{artist.name}",
-            "{artist_name}",
-            "{album.name}",
-            "{album_name}",
-            "{video_id}",
-            "{video.id}",
-            "{song.id}",
-            "{song_id}",
-            "{song.url}",
-            "{song_url}",
-            "{artist.url}",
-            "{artist_url}",
-            "{album.url}",
-            "{album_url}",
-        )
 }

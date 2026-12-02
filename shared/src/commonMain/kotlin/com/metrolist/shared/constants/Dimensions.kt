@@ -92,11 +92,30 @@ data class TileGridCells(
         spacing: Int,
     ): List<Int> {
         val columns = gridTileColumns(availableSize.toDp(), size).coerceAtLeast(1)
-        val cellArea = (availableSize - spacing * (columns - 1)).coerceAtLeast(0)
-        val cell = cellArea / columns
-        val remainder = cellArea - cell * columns
-        return List(columns) { index -> if (index < remainder) cell + 1 else cell }
+        return splitCells(availableSize, spacing, columns)
     }
+}
+
+// Expanded sections fit as many ~160dp tiles as the width allows, but never fewer than two, so narrow phones keep two columns.
+data object SectionGridCells : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(
+        availableSize: Int,
+        spacing: Int,
+    ): List<Int> {
+        val columns = ((availableSize + spacing) / (SpeedDialTargetItemSize.roundToPx() + spacing)).coerceAtLeast(2)
+        return splitCells(availableSize, spacing, columns)
+    }
+}
+
+private fun splitCells(
+    availableSize: Int,
+    spacing: Int,
+    columns: Int,
+): List<Int> {
+    val cellArea = (availableSize - spacing * (columns - 1)).coerceAtLeast(0)
+    val cell = cellArea / columns
+    val remainder = cellArea - cell * columns
+    return List(columns) { index -> if (index < remainder) cell + 1 else cell }
 }
 
 @Composable

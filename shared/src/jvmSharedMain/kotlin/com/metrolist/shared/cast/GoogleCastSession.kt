@@ -10,7 +10,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -43,6 +46,7 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 internal data class CastWireMessage(
     val sourceId: String,
@@ -206,6 +210,7 @@ internal class GoogleCastSession(
     private lateinit var output: DataOutputStream
     private var readerJob: Job? = null
     private var pollingJob: Job? = null
+    private var positionUpdatedAt = TimeSource.Monotonic.markNow()
     private var transportId: String? = null
     private var receiverSessionId: String? = null
     private var mediaSessionId: Int? = null
@@ -257,10 +262,14 @@ internal class GoogleCastSession(
             receiverSessionId = application["sessionId"]?.jsonPrimitive?.contentOrNull
             sendConnection(requireNotNull(transportId))
         }
-        _state.value =
-            _state.value
-                .copy(mediaGeneration = mediaGeneration)
-                .withGoogleCastMedia(media.durationMs, positionMs, autoplay)
+        synchronized(this@GoogleCastSession) {
+            check(!closed)
+            _state.value =
+                _state.value
+                    .copy(mediaGeneration = mediaGeneration)
+                    .withGoogleCastMedia(media.durationMs, positionMs, autoplay)
+            positionUpdatedAt = TimeSource.Monotonic.markNow()
+        }
         mediaSessionId = null
         pendingMediaGeneration = mediaGeneration
         val response =
@@ -279,15 +288,34 @@ internal class GoogleCastSession(
             pollingJob =
                 scope.launch(Dispatchers.IO) {
                     var consecutiveErrors = 0
-                    while (isActive && !closed) {
-                        delay(POLL_INTERVAL_MS.milliseconds)
-                        val ok = runCatching { sendMediaCommand("GET_STATUS") }.isSuccess
-                        if (ok) {
-                            consecutiveErrors = 0
-                        } else {
-                            consecutiveErrors++
-                            if (consecutiveErrors >= MAX_CONSECUTIVE_POLL_ERRORS) {
-                                close()
+                    var lastStatusRequest = TimeSource.Monotonic.markNow()
+                    _state.map { it.isPlaying && !it.isBuffering }.distinctUntilChanged().collectLatest { advancing ->
+                        while (isActive && !closed) {
+                            val statusDelayMs =
+                                (STATUS_INTERVAL_MS - lastStatusRequest.elapsedNow().inWholeMilliseconds).coerceAtLeast(1L)
+                            delay(minOf(if (advancing) POSITION_INTERVAL_MS else STATUS_INTERVAL_MS, statusDelayMs).milliseconds)
+                            updatePlaybackPosition()
+                            if (lastStatusRequest.elapsedNow().inWholeMilliseconds < STATUS_INTERVAL_MS) continue
+                            lastStatusRequest = TimeSource.Monotonic.markNow()
+                            val ok =
+                                runCatching {
+                                    sendMediaCommand("GET_STATUS")
+                                    send(
+                                        RECEIVER_NAMESPACE,
+                                        RECEIVER_ID,
+                                        buildJsonObject {
+                                            put("type", "GET_STATUS")
+                                            put("requestId", requestIds.incrementAndGet())
+                                        }.toString(),
+                                    )
+                                }.isSuccess
+                            if (ok) {
+                                consecutiveErrors = 0
+                            } else {
+                                consecutiveErrors++
+                                if (consecutiveErrors >= MAX_CONSECUTIVE_POLL_ERRORS) {
+                                    close()
+                                }
                             }
                         }
                     }
@@ -457,6 +485,7 @@ internal class GoogleCastSession(
         payload: JsonObject,
         loadedMediaGeneration: Long? = null,
     ) {
+        if (closed) return
         val status = payload["status"]?.jsonArray?.firstOrNull()?.jsonObject ?: return
         val statusMediaSessionId = status["mediaSessionId"]?.jsonPrimitive?.intOrNull
         val statusMediaGeneration =
@@ -477,6 +506,7 @@ internal class GoogleCastSession(
         }
         if (statusMediaGeneration != mediaGeneration) return
         mediaSessionId = statusMediaSessionId ?: mediaSessionId
+        updatePlaybackPosition()
         val current = _state.value
         val playerState = status["playerState"]?.jsonPrimitive?.contentOrNull
         val idleReason = status["idleReason"]?.jsonPrimitive?.contentOrNull
@@ -506,7 +536,21 @@ internal class GoogleCastSession(
             )
     }
 
+    @Synchronized
+    private fun updatePlaybackPosition() {
+        if (closed) return
+        val current = _state.value
+        if (current.connected && current.isPlaying && !current.isBuffering && !current.hasEnded) {
+            val positionMs = current.positionMs + positionUpdatedAt.elapsedNow().inWholeMilliseconds
+            _state.value =
+                current.copy(positionMs = positionMs.coerceAtMost(current.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE))
+        }
+        positionUpdatedAt = TimeSource.Monotonic.markNow()
+    }
+
+    @Synchronized
     private fun updateReceiverStatus(payload: JsonObject) {
+        if (closed) return
         val level =
             payload["status"]
                 ?.jsonObject
@@ -531,6 +575,7 @@ internal class GoogleCastSession(
 
     private fun JsonObject.type(): String? = this["type"]?.jsonPrimitive?.contentOrNull
 
+    @Synchronized
     override fun close() {
         if (closed) return
         closed = true
@@ -551,7 +596,8 @@ internal class GoogleCastSession(
         const val READ_TIMEOUT_MS = 30_000
         const val COMMAND_TIMEOUT_MS = 8_000L
         const val LAUNCH_TIMEOUT_MS = 12_000L
-        const val POLL_INTERVAL_MS = 1_000L
+        const val POSITION_INTERVAL_MS = 1_000L
+        const val STATUS_INTERVAL_MS = 15_000L
         const val MAX_CONSECUTIVE_POLL_ERRORS = 5
     }
 }

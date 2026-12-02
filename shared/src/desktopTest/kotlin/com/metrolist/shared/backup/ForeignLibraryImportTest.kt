@@ -82,7 +82,7 @@ class ForeignLibraryImportTest {
                 assertEquals("Existing title", liked.title)
                 assertTrue(liked.liked)
                 assertNotNull(liked.inLibrary)
-                assertEquals(5000, liked.totalPlayTime)
+                assertEquals(90000, liked.totalPlayTime)
                 assertNull(dao.getSongById("ccccccccccc"))
                 assertNull(dao.getSongById("/sdcard/x.mp3"))
                 assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), playlistSongIds(database, road.id))
@@ -102,6 +102,7 @@ class ForeignLibraryImportTest {
                 val again = database.importForeignLibrary(library) { likes += it }
                 assertEquals(0, again.likes)
                 assertEquals(0, again.plays)
+                assertEquals(90000, assertNotNull(dao.getSongById("aaaaaaaaaaa")).song.totalPlayTime)
                 assertEquals(1, likes.size)
                 assertEquals(1, dao.eventCount().first())
                 assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), playlistSongIds(database, road.id))

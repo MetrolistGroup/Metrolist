@@ -87,6 +87,11 @@ jobs:
           test -n "$LYPRIO_BASE_URL" || { echo "LYPRIO_BASE_URL is required" >&2; exit 1; }
           test -n "$LYPRIO_HMAC_KEY" || { echo "LYPRIO_HMAC_KEY is required" >&2; exit 1; }
 
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: windows-${{ matrix.arch == 'arm64' && 'arm64' || 'x86_64' }}
+
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:
@@ -136,7 +141,7 @@ jobs:
             Add-Content $env:GITHUB_PATH "$env:USERPROFILE\.cargo\bin"
             $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
           }
-          rustup toolchain install 1.99.1 --profile minimal --no-self-update
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
           if ($LASTEXITCODE -ne 0) { throw "Rust toolchain install failed" }
 
       - name: Build Windows login helper
@@ -165,7 +170,7 @@ jobs:
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
         run: |
           set -euo pipefail
-          rm -rf dist
+          rm -f "$PACKAGE_ZIP" dist/Metrolist-Desktop-Windows.zip
           verification=()
           if [[ '${{ inputs.run-verification }}' == 'true' ]]; then
             verification+=(:desktopApp:jvmTest)

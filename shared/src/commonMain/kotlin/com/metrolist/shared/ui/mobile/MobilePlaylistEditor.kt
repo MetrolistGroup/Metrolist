@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +33,7 @@ import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_playlist_question
 import com.metrolist.shared.generated.resources.description
 import com.metrolist.shared.generated.resources.edit_playlist
+import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.playlist_cover_update_failed
 import com.metrolist.shared.generated.resources.playlist_name
@@ -41,6 +45,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.PlaylistCoverMethodDialog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -53,14 +58,14 @@ internal class MobilePlaylistEditor(
     private val delete: suspend (String) -> Result<Unit>,
     private val canEditRemote: () -> Boolean = { false },
     private val pickCover: (suspend () -> ByteArray?)? = null,
-    private val saveCover: (suspend (PlaylistItem, ByteArray?) -> Result<Unit>)? = null,
+    private val saveCover: (suspend (PlaylistItem, ByteArray?, Boolean) -> Result<Unit>)? = null,
 ) {
     var playlist by mutableStateOf<PlaylistItem?>(null)
         private set
     var deleting by mutableStateOf(false)
         private set
-    var name by mutableStateOf("")
-    var description by mutableStateOf("")
+    val name = TextFieldState()
+    val description = TextFieldState()
     var busy by mutableStateOf(false)
         private set
     var failed by mutableStateOf(false)
@@ -72,8 +77,14 @@ internal class MobilePlaylistEditor(
         private set
     var coverFailed by mutableStateOf(false)
         private set
+    var choosingCoverMethod by mutableStateOf(false)
+        private set
+    val canEditMetadata: Boolean
+        get() = playlist?.let { it.canEdit && (it.isLocal || canEditRemote()) } == true
     val canEditCover: Boolean
-        get() = playlist?.let { it.isLocal || (it.canEdit && canEditRemote()) } == true && pickCover != null && saveCover != null
+        get() = playlist != null && pickCover != null && saveCover != null
+    private val canUploadCover: Boolean
+        get() = playlist?.isLocal == false && canEditMetadata
 
     fun chooseCover() {
         if (busy || deleting || !canEditCover) return
@@ -107,15 +118,16 @@ internal class MobilePlaylistEditor(
         playlist: PlaylistItem,
         deleting: Boolean,
     ) {
-        if (busy || (!playlist.isLocal && (!playlist.isEditable || !canEditRemote()))) return
+        if (busy || (deleting && (!playlist.canEdit || (!playlist.isLocal && !canEditRemote())))) return
         this.playlist = playlist
         this.deleting = deleting
-        name = playlist.title
-        description = playlist.description.orEmpty()
+        name.setTextAndPlaceCursorAtEnd(playlist.title)
+        description.setTextAndPlaceCursorAtEnd(playlist.description.orEmpty())
         failed = false
         coverFailed = false
         coverBytes = null
         removeCover = false
+        choosingCoverMethod = false
     }
 
     fun dismiss() {
@@ -123,41 +135,73 @@ internal class MobilePlaylistEditor(
             playlist = null
             coverBytes = null
             removeCover = false
+            choosingCoverMethod = false
         }
     }
 
-    fun confirm() {
+    fun dismissCoverMethod() {
+        choosingCoverMethod = false
+    }
+
+    fun confirm(uploadToYouTube: Boolean? = null) {
         val selected = playlist ?: return
-        if (!selected.isLocal && !canEditRemote()) {
+        if (busy) return
+        if (deleting && !canEditMetadata) {
             failed = true
             return
         }
-        val requestedName = name.trim()
-        val requestedDescription = description.trim()
-        if (busy || (!deleting && requestedName.isEmpty())) return
+        val requestedName = if (canEditMetadata) name.text.toString().trim() else selected.title
+        val requestedDescription = if (canEditMetadata) description.text.toString().trim() else selected.description.orEmpty()
+        if (!deleting && canEditMetadata && requestedName.isEmpty()) return
         val deleteRequested = deleting
+        val coverChanged = !deleteRequested && canEditCover && (coverBytes != null || removeCover)
+        if (coverChanged && canUploadCover && uploadToYouTube == null) {
+            choosingCoverMethod = true
+            return
+        }
+        choosingCoverMethod = false
+        if (coverChanged && uploadToYouTube == true && !canUploadCover) {
+            coverFailed = true
+            return
+        }
+        val metadataChanged =
+            canEditMetadata &&
+                (
+                    requestedName != selected.title.trim() ||
+                        (!selected.isLocal && requestedDescription != selected.description.orEmpty().trim())
+                )
         busy = true
         failed = false
         coverFailed = false
         scope.launch {
             try {
-                val result = if (deleteRequested) delete(selected.id) else update(selected, requestedName, requestedDescription)
+                val result =
+                    when {
+                        deleteRequested -> delete(selected.id)
+                        metadataChanged -> update(selected, requestedName, requestedDescription)
+                        else -> Result.success(Unit)
+                    }
                 if (result.isFailure) {
                     (result.exceptionOrNull() as? PlaylistPartiallyUpdatedException)?.let { error ->
                         playlist = selected.copy(title = error.updatedName)
                     }
                     failed = true
-                } else if (!deleteRequested && canEditCover && (coverBytes != null || removeCover)) {
+                } else if (coverChanged) {
                     val updated =
-                        selected.copy(
-                            title = requestedName,
-                            description = if (selected.isLocal) selected.description else requestedDescription,
-                        )
+                        if (metadataChanged) {
+                            selected.copy(
+                                title = requestedName,
+                                description = if (selected.isLocal) selected.description else requestedDescription,
+                            )
+                        } else {
+                            selected
+                        }
                     playlist = updated
-                    val coverResult = checkNotNull(saveCover).invoke(updated, coverBytes)
+                    val coverResult = checkNotNull(saveCover).invoke(updated, coverBytes, uploadToYouTube == true)
                     if (coverResult.isSuccess) {
                         playlist = null
                         coverBytes = null
+                        removeCover = false
                     } else {
                         coverFailed = true
                     }
@@ -181,6 +225,7 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
                 stringResource(
                     when {
                         editor.deleting -> Res.string.delete_playlist_question
+                        !editor.canEditMetadata -> Res.string.edit_playlist_cover
                         editor.canEditCover || !playlist.isLocal -> Res.string.edit_playlist
                         else -> Res.string.rename_playlist
                     },
@@ -219,20 +264,20 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
                             }
                         }
                     }
-                    OutlinedTextField(
-                        value = editor.name,
-                        onValueChange = { editor.name = it },
-                        label = { Text(stringResource(Res.string.playlist_name)) },
-                        singleLine = true,
-                        enabled = !editor.busy,
-                    )
-                    if (!playlist.isLocal) {
+                    if (editor.canEditMetadata) {
                         OutlinedTextField(
-                            value = editor.description,
-                            onValueChange = { editor.description = it },
-                            label = { Text(stringResource(Res.string.description)) },
+                            state = editor.name,
+                            label = { Text(stringResource(Res.string.playlist_name)) },
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             enabled = !editor.busy,
                         )
+                        if (!playlist.isLocal) {
+                            OutlinedTextField(
+                                state = editor.description,
+                                label = { Text(stringResource(Res.string.description)) },
+                                enabled = !editor.busy,
+                            )
+                        }
                     }
                 }
                 if (editor.coverFailed) {
@@ -245,8 +290,8 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
         },
         confirmButton = {
             TextButton(
-                enabled = !editor.busy && (editor.deleting || editor.name.isNotBlank()),
-                onClick = editor::confirm,
+                enabled = !editor.busy && (editor.deleting || !editor.canEditMetadata || editor.name.text.isNotBlank()),
+                onClick = { editor.confirm() },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(if (editor.deleting) Res.string.delete else Res.string.save)) }
         },
@@ -258,4 +303,10 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
             ) { Text(stringResource(Res.string.cancel)) }
         },
     )
+    if (editor.choosingCoverMethod) {
+        PlaylistCoverMethodDialog(
+            onDismiss = editor::dismissCoverMethod,
+            onSelect = { editor.confirm(it) },
+        )
+    }
 }

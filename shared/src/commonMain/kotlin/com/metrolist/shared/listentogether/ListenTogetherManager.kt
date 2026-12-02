@@ -1827,9 +1827,10 @@ class ListenTogetherManager(
             restoredRoomCode = payload.roomCode
             _userId.value = payload.userId
             _role.value = if (payload.isHost) ListenTogetherRoomRole.HOST else ListenTogetherRoomRole.GUEST
+            // Clear before publications can see authentication, so markers they add afterwards survive.
+            if (payload.isHost) pendingHostQueues.clear()
             authenticatedConnectionGeneration = connectionGeneration
             _roomAuthenticated.value = true
-            if (payload.isHost) resetHostObservation()
             revisionFilter.reset(payload.state.revision)
             _roomState.value = payload.state
             persistSession(payload.isHost)
@@ -1849,10 +1850,10 @@ class ListenTogetherManager(
     private suspend fun syncHostReconnectedPlayback(roomState: RoomState) {
         val resumed =
             hostPublicationMutex.withLock {
+                resetHostObservation(clearPendingQueues = false)
                 val song = playback.currentSong.value
                 val trackId = song?.id
                 if (trackId == null || trackId != roomState.currentTrack?.id) {
-                    resetHostObservation()
                     return@withLock false
                 }
                 val playing = playback.playing.value
@@ -2570,8 +2571,8 @@ class ListenTogetherManager(
         error: ErrorPayload,
     ): Boolean = requestType in BACKGROUND_REQUEST_TYPES && error.code != "queue_too_large"
 
-    private fun resetHostObservation() {
-        synchronized(participationLock) { pendingHostQueues.clear() }
+    private fun resetHostObservation(clearPendingQueues: Boolean = true) {
+        if (clearPendingQueues) synchronized(participationLock) { pendingHostQueues.clear() }
         lastTrackId = null
         lastTrackInstanceId = null
         lastPlaying = null

@@ -1,0 +1,156 @@
+name: Desktop FFmpeg
+description: Restore or build the minimal FFmpeg natives and export their JAR for Gradle
+inputs:
+  platform:
+    description: JavaCPP platform classifier
+    required: true
+outputs:
+  cache-hit:
+    description: Whether the exact platform and build inputs were cached
+    value: ${{ steps.cache.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - name: Validate FFmpeg platform
+      shell: bash
+      env:
+        FFMPEG_PLATFORM: ${{ inputs.platform }}
+      run: |
+        case "$FFMPEG_PLATFORM" in
+          linux-x86_64|linux-arm64|macosx-x86_64|macosx-arm64|windows-x86_64|windows-arm64) ;;
+          *) echo "Unsupported FFmpeg platform: $FFMPEG_PLATFORM" >&2; exit 1 ;;
+        esac
+
+    - name: Identify FFmpeg compiler
+      id: toolchain
+      shell: bash
+      run: |
+        set -euo pipefail
+        # Linux builds in the container image pinned in config.json, which the key already hashes.
+        case "$RUNNER_OS" in
+          macOS) compiler="$(xcrun clang --version | head -1)" ;;
+          Windows) compiler="msvc-$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property catalog_productDisplayVersion)" ;;
+          *) compiler=container ;;
+        esac
+        echo "id=$(tr -c 'A-Za-z0-9.' '-' <<<"$compiler" | tr -s '-')" >> "$GITHUB_OUTPUT"
+
+    - name: Restore minimal FFmpeg natives
+      id: cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: dist/ffmpeg
+        key: desktop-ffmpeg-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ inputs.platform }}-${{ hashFiles('scripts/ffmpeg/**', '.github/actions/desktop-ffmpeg/**', 'scripts/desktop-native-image/verify_linux_audio.py') }}
+
+    - name: Set up Python
+      if: steps.cache.outputs.cache-hit != 'true' && runner.os != 'Linux'
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      with:
+        python-version: '3.12'
+
+    - name: Install Rosetta for the x64 JNI probe
+      if: steps.cache.outputs.cache-hit != 'true' && inputs.platform == 'macosx-x86_64' && runner.arch == 'ARM64'
+      shell: bash
+      run: |
+        if ! /usr/bin/arch -x86_64 /usr/bin/true; then
+          sudo softwareupdate --install-rosetta --agree-to-license
+        fi
+
+    - name: Set up Java for JNI probes
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: ${{ inputs.platform == 'windows-arm64' && 'microsoft' || 'temurin' }}
+        java-version: '25'
+        architecture: ${{ endsWith(inputs.platform, '-arm64') && 'aarch64' || 'x64' }}
+
+    - name: Build Linux FFmpeg in the pinned baseline container
+      if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Linux'
+      shell: bash
+      env:
+        FFMPEG_PLATFORM: ${{ inputs.platform }}
+      run: |
+        set -euo pipefail
+        image="$(python3 -c 'import json; print(json.load(open("scripts/ffmpeg/config.json"))["linuxImage"])')"
+        mounts=(-v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -v "$RUNNER_TEMP:$RUNNER_TEMP" -v "$JAVA_HOME:$JAVA_HOME:ro")
+        # Container jobs share the runner's Docker daemon and need the job's existing mounts.
+        if [[ -f /.dockerenv ]]; then mounts=(--volumes-from "$HOSTNAME"); fi
+        # The container runs as root; create dist as the runner so later packaging can still write there.
+        mkdir -p dist/ffmpeg
+        docker run --rm "${mounts[@]}" -w "$GITHUB_WORKSPACE" \
+          -e JAVA_HOME -e FFMPEG_PLATFORM -e RUNNER_TEMP -e DEBIAN_FRONTEND=noninteractive \
+          "$image" bash -euo pipefail -c '
+            export PATH="$JAVA_HOME/bin:$PATH"
+            apt-get update
+            apt-get install -y --no-install-recommends ca-certificates build-essential cmake ninja-build nasm pkg-config perl python3-pip python-is-python3 libva-dev libdrm-dev
+            python3 -m pip install meson==1.8.2
+            python3 scripts/ffmpeg/build.py check
+            python3 scripts/ffmpeg/build.py build --platform "$FFMPEG_PLATFORM" --work "$RUNNER_TEMP/ffmpeg-build"
+            python3 scripts/desktop-native-image/verify_linux_audio.py dist/ffmpeg
+          '
+
+    - name: Install macOS build tools
+      if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'macOS'
+      shell: bash
+      run: brew install nasm pkg-config cmake ninja
+
+    - name: Install Windows build tools
+      if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        choco install nasm ninja pkgconfiglite llvm -y --no-progress
+        if ($LASTEXITCODE -ne 0) { throw 'Windows build tool installation failed' }
+
+    - name: Set up the MSYS2 build shell
+      if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
+      id: msys2
+      uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
+      with:
+        msystem: MSYS
+        path-type: inherit
+        install: make diffutils perl
+
+    - name: Install Meson
+      if: steps.cache.outputs.cache-hit != 'true' && runner.os != 'Linux'
+      shell: bash
+      run: python -m pip install meson==1.8.2
+
+    - name: Build Windows FFmpeg and JNI
+      if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
+      shell: pwsh
+      env:
+        FFMPEG_PLATFORM: ${{ inputs.platform }}
+        MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+      run: ./scripts/ffmpeg/windows.ps1 -Platform $env:FFMPEG_PLATFORM -Work "$env:RUNNER_TEMP/ffmpeg-build"
+
+    - name: Build macOS FFmpeg and probe JNI
+      if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'macOS'
+      shell: bash
+      env:
+        FFMPEG_PLATFORM: ${{ inputs.platform }}
+      run: python3 scripts/ffmpeg/build.py build --platform "$FFMPEG_PLATFORM" --work "$RUNNER_TEMP/ffmpeg-build"
+
+    # Pull requests may restore caches but must not save them.
+    - name: Save minimal FFmpeg natives
+      if: steps.cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request' && github.event_name != 'pull_request_target'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: dist/ffmpeg
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+
+    - name: Export FFmpeg JAR for Gradle
+      shell: bash
+      env:
+        FFMPEG_PLATFORM: ${{ inputs.platform }}
+        CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+      run: |
+        set -euo pipefail
+        jars=("$GITHUB_WORKSPACE"/dist/ffmpeg/ffmpeg-*-"$FFMPEG_PLATFORM"-*.jar)
+        if [[ ${#jars[@]} != 1 || ! -f "${jars[0]}" ]]; then
+          echo "Expected one minimal FFmpeg JAR for $FFMPEG_PLATFORM" >&2
+          exit 1
+        fi
+        jar="${jars[0]}"
+        # Git Bash paths must become Windows paths before Gradle reads the environment.
+        if [[ "$RUNNER_OS" == Windows ]]; then jar="$(cygpath -m "$jar")"; fi
+        echo "METROLIST_FFMPEG_JAR=$jar" >> "$GITHUB_ENV"
+        echo "FFmpeg $FFMPEG_PLATFORM cache hit: ${CACHE_HIT:-false}"

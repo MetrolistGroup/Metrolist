@@ -52,6 +52,10 @@
 -keep class androidx.compose.ui.scene.PlatformLayersComposeSceneImpl { *; }
 -keep class androidx.compose.ui.scene.TaoComposeSceneContextAccess { *; }
 
+# Nucleus catches LinkageError for these optional partial-redraw hooks on stock Compose.
+-dontwarn androidx.compose.ui.node.NucleusLayerDamage
+-dontwarn androidx.compose.ui.graphics.layer.NucleusGraphicsLayerHooks
+
 # ServiceLoader providers.
 -keep class coil3.network.okhttp.internal.OkHttpNetworkFetcherServiceLoaderTarget { *; }
 -keep class io.ktor.client.engine.cio.CIOEngineContainer { *; }

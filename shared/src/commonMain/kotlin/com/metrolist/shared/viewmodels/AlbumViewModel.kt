@@ -67,18 +67,19 @@ class AlbumViewModel(
                 _isLoading.value = true
                 _errorMessage.value = null
                 try {
-                    val albumPage =
-                        withContext(Dispatchers.Default) {
-                            repository.getAlbum(albumId, loadAllPages = false, applyContentFilters = false)
+                    repository
+                        .getAlbumPages(albumId, loadAllPages = false, applyContentFilters = false)
+                        .collect { albumPage ->
+                            if (generation == loadGeneration) {
+                                setAlbumPage(albumPage)
+                                _isLoading.value = false
+                            }
                         }
-                    if (generation == loadGeneration) {
-                        setAlbumPage(albumPage)
-                        if (albumPage == null) _errorMessage.value = ""
-                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (t: Throwable) {
                     if (generation == loadGeneration) {
+                        if (unfilteredAlbumPage?.album?.id != albumId) setAlbumPage(null)
                         _errorMessage.value = t.message.orEmpty()
                     }
                 } finally {

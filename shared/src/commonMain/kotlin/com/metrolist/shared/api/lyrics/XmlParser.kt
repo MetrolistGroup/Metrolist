@@ -27,9 +27,6 @@ internal class XmlElement(
     val children: List<XmlElement>
         get() = childNodes.filterIsInstance<XmlElement>()
 
-    val firstChild: XmlNode?
-        get() = childNodes.firstOrNull()
-
     val textContent: String
         get() =
             buildString {

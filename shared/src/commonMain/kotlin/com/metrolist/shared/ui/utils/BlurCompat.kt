@@ -29,8 +29,6 @@ fun Modifier.nativeBlurCompat(
         this
     }
 
-fun Modifier.offscreenCompat(): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-
 internal const val PROGRESSIVE_BLUR_H_SKSL = """
 uniform shader content;
 uniform float blurRadius;
@@ -316,10 +314,10 @@ expect fun Modifier.artworkHorizontalProgressiveBlur(
 
 @Composable
 expect fun Modifier.artworkVerticalProgressiveBlur(
-    topStartFraction: Float = 0f,
-    topEndFraction: Float = 0f,
-    bottomStartFraction: Float = 0.55f,
-    bottomEndFraction: Float = 0.70f,
+    topStartFraction: () -> Float = { 0f },
+    topEndFraction: () -> Float = { 0f },
+    bottomStartFraction: () -> Float = { 0.55f },
+    bottomEndFraction: () -> Float = { 0.70f },
     maxRadius: Dp = 56.dp,
     enabled: Boolean = true,
 ): Modifier

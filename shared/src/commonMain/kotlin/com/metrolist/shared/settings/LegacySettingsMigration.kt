@@ -1,5 +1,7 @@
 package com.metrolist.shared.settings
 
+import com.metrolist.shared.constants.AlbumFilter
+import com.metrolist.shared.constants.AlbumFilterKey
 import com.metrolist.shared.constants.AnimatedArtworkCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverResolutionKey
@@ -12,6 +14,7 @@ import com.metrolist.shared.constants.DownloadedCollectionSortKey
 import com.metrolist.shared.constants.EnableLandscapeScalingKey
 import com.metrolist.shared.constants.ForceBottomNavBarKey
 import com.metrolist.shared.constants.LoudnessLevelKey
+import com.metrolist.shared.constants.ResumeOnOpenModeKey
 import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
 import com.metrolist.shared.model.CollectionSort
@@ -22,6 +25,7 @@ import com.russhwolf.settings.Settings as KmpSettings
 private const val LEGACY_MIGRATION_VERSION_KEY = "settingsMigrationVersion"
 private const val LEGACY_VALUE_MIGRATION_VERSION = 2
 private const val LEGACY_MIGRATION_VERSION = 14
+private const val PALETTE_STYLE_DYNAMIC_MIGRATION_KEY = "themePaletteStyleDynamicMigration"
 
 private val localeSettingKeys = setOf("appLanguage", "contentLanguage", "contentCountry")
 
@@ -163,6 +167,7 @@ private val enumTypes =
         "libraryViewType" to LibraryViewType.entries.map { it.name },
         "libraryFilter" to LibraryFilterType.entries.map { it.name },
         "libraryContentSort" to LibraryContentSort.entries.map { it.name },
+        AlbumFilterKey to AlbumFilter.entries.map { it.name },
         "playlistSongSort" to PlaylistSongSort.entries.map { it.name },
         "playlistSongSortDirection" to SortDirection.entries.map { it.name },
         DownloadedCollectionSortKey to CollectionSort.entries.map { it.name },
@@ -171,6 +176,7 @@ private val enumTypes =
         "playerType" to PlayerType.entries.map { it.name },
         "miniPlayerType" to MiniPlayerType.entries.map { it.name },
         "keepScreenOnMode" to KeepScreenOnMode.entries.map { it.name },
+        ResumeOnOpenModeKey to ResumeOnOpenMode.entries.map { it.name },
         AnimatedCoverResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         AppleMusicArtistVideoResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         YouTubeCanvasQualityKey to MusicVideoQuality.entries.map { it.name },
@@ -406,6 +412,14 @@ internal fun migrateLegacySettings(settings: KmpSettings) {
     settings.remove("similarContent")
     removedLegacyKeys.forEach(settings::remove)
     settings.putInt(LEGACY_MIGRATION_VERSION_KEY, LEGACY_MIGRATION_VERSION)
+}
+
+internal fun migratePaletteStyleToDynamic(settings: KmpSettings) {
+    if (settings.hasKey(PALETTE_STYLE_DYNAMIC_MIGRATION_KEY)) return
+    if (settings.hasKey("themePaletteStyle")) {
+        settings.putInt("themePaletteStyle", ThemePaletteStyle.DYNAMIC.ordinal)
+    }
+    settings.putBoolean(PALETTE_STYLE_DYNAMIC_MIGRATION_KEY, true)
 }
 
 internal fun combinedAnimatedArtworkCacheLimit(

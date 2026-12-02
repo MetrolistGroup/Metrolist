@@ -803,7 +803,7 @@ private fun MiniplayerProgress(
             style = Settings.shared.sliderStyle,
             isPlaying = PlayerState.isPlaying,
             color = colorScheme.primary,
-            bufferedValue = PlayerState.bufferedProgress,
+            bufferedValueProvider = { PlayerState.bufferedProgress },
             enabled = canSeek,
             modifier =
                 modifier

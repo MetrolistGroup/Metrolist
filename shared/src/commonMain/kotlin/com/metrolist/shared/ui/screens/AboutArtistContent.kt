@@ -115,6 +115,7 @@ import com.metrolist.shared.ui.components.ExpandableText
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.parseAudienceCount
@@ -541,7 +542,7 @@ fun AboutArtistContent(
                     val showGallery = loading || galleryPhotos.isNotEmpty()
                     if (maxWidth >= WIDE_LAYOUT_WIDTH && showGallery) {
                         val galleryHeight = maxHeight - 32.dp - bottomContentPadding
-                        Row(Modifier.widthIn(max = 1400.dp).fillMaxSize()) {
+                        Row(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize()) {
                             Column(Modifier.width(GALLERY_MAX_WIDTH).padding(vertical = 16.dp)) { Gallery(galleryHeight) }
                             LazyColumn(
                                 Modifier.weight(1f).fillMaxHeight(),

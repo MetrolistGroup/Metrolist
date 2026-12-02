@@ -104,25 +104,31 @@ import com.metrolist.shared.playback.PendingSeekPosition
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
-import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Point
 import java.awt.Toolkit
@@ -154,14 +160,11 @@ fun VideoFullscreenOverlay(
             contentAlignment = Alignment.Center,
         ) {
             val availableWidth = maxWidth
-            val widthClass = currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp
             val preferredWidth =
-                if (widthClass < 600) {
-                    320.dp
-                } else if (widthClass < 840) {
-                    360.dp
-                } else {
-                    420.dp
+                when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
+                    AdaptiveWidthBreakpoint.COMPACT -> 320.dp
+                    AdaptiveWidthBreakpoint.MEDIUM -> 360.dp
+                    else -> 420.dp
                 }
 
             val drawerWidth = minOf(preferredWidth, (availableWidth - 260.dp).coerceAtLeast(260.dp))
@@ -185,7 +188,7 @@ fun VideoFullscreenOverlay(
                 (if (showQueue) drawerWidth else 0.dp) +
                     (if (showLyrics) drawerWidth else 0.dp)
             val isOverlayMode =
-                availableWidth < 760.dp || (availableWidth - totalActiveDrawerWidth) < 480.dp
+                availableWidth.widthBreakpoint < AdaptiveWidthBreakpoint.EXPANDED || (availableWidth - totalActiveDrawerWidth) < 480.dp
 
             val targetVideoEndPadding = if (isOverlayMode) 0.dp else totalActiveDrawerWidth
             val animatedVideoEndPadding by animateDpAsState(
@@ -401,7 +404,14 @@ private fun VideoPlayerArea(
             }
 
             if (PlayerState.isSubtitleActive && !showLyrics) {
-                val castState by PlayerState.castManager.state.collectAsState()
+                val castFlags =
+                    remember {
+                        PlayerState.castManager.state
+                            .map { it.isConnected to it.isBuffering }
+                            .distinctUntilChanged()
+                    }
+                val castState = PlayerState.castManager.state.value
+                val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
                 val smoothPosition =
                     rememberCaptionLyricsPositionState(
                         lyrics = LyricsState.currentLyricsEntries,
@@ -414,8 +424,8 @@ private fun VideoPlayerArea(
                         timingOffsetMs = LyricsState.currentLyricsOffsetMs,
                         isPlaying = PlayerState.isPlaying,
                         songId = PlayerState.currentTrack?.id,
-                        isCasting = castState.isConnected,
-                        isBuffering = castState.isBuffering,
+                        isCasting = castStatus.first,
+                        isBuffering = castStatus.second,
                         finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
                     )
                 val animatedBottomPadding by animateDpAsState(
@@ -591,6 +601,7 @@ private fun FullscreenVideoControls(
                 ).padding(top = 48.dp),
     ) {
         val controlsWidth = maxWidth
+        // Component fit: the vintage and classic wide controls need 960 dp of bar.
         val isWideControls = controlsWidth >= 960.dp
 
         Column(
@@ -747,7 +758,7 @@ private fun FullscreenVideoControls(
                             }
                             if (isWideControls) {
                                 Spacer(Modifier.width(16.dp))
-                                val isLiked = PlayerState.isLiked(track.id)
+                                val isLiked = SongLikeState.isLikedAsState(track.id)
                                 Box {
                                     PlayerLikeShareButtons(
                                         isLiked = isLiked,
@@ -759,9 +770,9 @@ private fun FullscreenVideoControls(
                                             onUserInteract()
                                             AppState.shareLink(ShareUrls.song(track.id), track.title)
                                         },
-                                        onAltShareClick = {
+                                        onAltShareClick = { onCopied ->
                                             onUserInteract()
-                                            AppState.shareLink(ShareUrls.song(track.id), track.title)
+                                            AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
                                         },
                                         onMoreClick = {
                                             onUserInteract()
@@ -882,7 +893,7 @@ private fun FullscreenVideoControls(
                     modifier = Modifier.weight(1.15f),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    PlayerConnectedButtonGroup(
+                    DesktopPlayerConnectedButtonGroup(
                         onQueueClick = {
                             onUserInteract()
                             onQueueClick()

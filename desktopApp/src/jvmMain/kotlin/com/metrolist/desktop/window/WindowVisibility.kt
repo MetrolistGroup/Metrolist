@@ -7,8 +7,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.WindowState
+import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
+import com.metrolist.shared.ui.navigation.LocalContentObscured
+import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.awt.Frame
@@ -16,6 +20,24 @@ import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
 import java.awt.event.WindowStateListener
 import javax.swing.JFrame
+import kotlin.time.Duration.Companion.milliseconds
+
+@Composable
+internal fun DesktopContentVisibility(
+    obscured: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val covered = obscured || LocalContentObscured.current
+    val active = LocalRootContentActive.current && !covered
+    val hidden = remember { MutableStateFlow(false) }
+    val visibility = if (active) LocalVisualWorkActive.current else hidden
+    CompositionLocalProvider(
+        LocalContentObscured provides covered,
+        LocalRootContentActive provides active,
+        LocalVisualWorkActive provides visibility,
+        content = content,
+    )
+}
 
 internal class WindowVisibilityState {
     private var shown = false
@@ -56,6 +78,7 @@ internal fun WindowVisibility(
         return
     }
     val taoWindow = scope.taoWindow
+    val focused = taoWindow?.isFocused ?: LocalWindowInfo.current.isWindowFocused
     val visibility = remember(taoWindow) { WindowVisibilityState() }
     val currentWindowShown by rememberUpdatedState(windowShown)
     LaunchedEffect(taoWindow, windowShown, state.isMinimized) {
@@ -77,7 +100,11 @@ internal fun WindowVisibility(
             setTaoWindowVisible(taoWindow.handle, false)
         }
     }
-    CompositionLocalProvider(LocalVisualWorkActive provides visibility.visible, content = content)
+    CompositionLocalProvider(
+        LocalVisualWorkActive provides visibility.visible,
+        LocalDecorativeAnimationInterval provides if (focused) 50.milliseconds else 200.milliseconds,
+        content = content,
+    )
 }
 
 @Composable
@@ -112,5 +139,9 @@ internal fun WindowVisibility(
             window.removeWindowStateListener(stateListener)
         }
     }
-    CompositionLocalProvider(LocalVisualWorkActive provides visibility.visible, content = content)
+    CompositionLocalProvider(
+        LocalVisualWorkActive provides visibility.visible,
+        LocalDecorativeAnimationInterval provides if (LocalWindowInfo.current.isWindowFocused) 50.milliseconds else 200.milliseconds,
+        content = content,
+    )
 }
