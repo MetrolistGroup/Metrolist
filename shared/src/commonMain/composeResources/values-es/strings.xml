@@ -2616,4 +2616,27 @@
     <string name="desktop_tray_toggle_on_click_desc_mac">Al hacer clic con el botón derecho del ratón en el ícono de la bandeja, se abrirá o se cerrará la ventana de Metrolist</string>
     <string name="desktop_omarchy_unsupported">Metrolist no funciona en Omarchy. Usa otra distribución de Linux, Windows 10 o una versión posterior, o macOS.</string>
     <string name="learn_more">Más información</string>
+    <string name="view_artists">Ver artistas</string>
+    <string name="app_icon_metromallow">Metromallow</string>
+    <string name="app_icon_gradient_dark">Gradiente de negro</string>
+    <string name="app_icon_gradient_light">Gradiente de luz</string>
+    <string name="app_icon_train_black">Tren Negro</string>
+    <string name="app_icon_train_white">Tren blanco</string>
+    <string name="player_bottom_buttons">Botones de reproducción</string>
+    <string name="player_bottom_buttons_description">Elija el orden y la visibilidad de los botones en la parte inferior del reproductor</string>
+    <string name="player_bottom_buttons_preview_description">Algunos botones aparecen sólo cuando están disponibles. Los botones que no encajan se mueven al menú desbordamiento.</string>
+    <string name="player_bottom_button_reorder">Reordenar%1$s</string>
+    <plurals name="days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <string name="desktop_show_taskbar_progress">Mostrar progreso de reproducción en el barra de tareas</string>
+    <string name="desktop_show_taskbar_progress_desc">Mostrar el progreso actual de la pista en el icono de barra de tareas</string>
+    <string name="multiline_song_titles">Títulos de canción multilínea</string>
+    <string name="multiline_song_titles_description">Permitir que los títulos largos de las canciones en las listas se ajusten en hasta 3 líneas</string>
+    <string name="wrapped_peak_hour">Tu hora pico</string>
+    <string name="wrapped_longest_streak">Tu racha más larga</string>
+    <string name="wrapped_longest_session">Su sesión más larga</string>
+    <string name="wrapped_biggest_day">Tu día más grande</string>
 </resources>
