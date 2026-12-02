@@ -1230,16 +1230,17 @@ class MusicService :
                 snapshotFlow { Settings.shared.enableDiscordIntegration },
                 player.isPlaying,
                 listeningHistory.reportingEnabled,
-            ) { enabled, playing, reporting -> enabled && playing && reporting }
+                castManager.state,
+            ) { enabled, playing, reporting, cast -> Triple(enabled, if (cast.isConnected) cast.isPlaying else playing, reporting) }
                 .distinctUntilChanged()
-                .collectLatest { enabled ->
-                    if (!enabled) {
-                        DiscordRpcManager.clear()
+                .collectLatest { (enabled, playing, reporting) ->
+                    syncDiscordState()
+                    if (!enabled || !playing || !reporting) {
                         return@collectLatest
                     }
                     while (isActive) {
-                        syncDiscordState()
                         delay(30_000.milliseconds)
+                        syncDiscordState()
                     }
                 }
         }
@@ -3968,7 +3969,7 @@ class MusicService :
     }
 
     private fun syncDiscordState() {
-        if (!externalReportingEnabled || !Settings.shared.enableDiscordIntegration || !player.isPlaying.value) {
+        if (!externalReportingEnabled || !Settings.shared.enableDiscordIntegration) {
             DiscordRpcManager.clear()
             return
         }
@@ -3978,14 +3979,15 @@ class MusicService :
                 DiscordRpcManager.clear()
                 return
             }
-        val isPlaying = player.isPlaying.value
+        val cast = castManager.state.value.takeIf { it.isConnected }
+        val isPlaying = cast?.isPlaying ?: player.isPlaying.value
 
         val timestamps =
             discordPlaybackTimestamps(
                 now = System.currentTimeMillis(),
-                positionMs = player.currentPosition.value,
-                durationMs = player.duration.value,
-                speed = player.playbackSpeed(),
+                positionMs = cast?.positionMs ?: player.currentPosition.value,
+                durationMs = cast?.durationMs ?: player.duration.value,
+                speed = if (cast != null) 1f else player.playbackSpeed(),
                 playing = isPlaying,
             )
 

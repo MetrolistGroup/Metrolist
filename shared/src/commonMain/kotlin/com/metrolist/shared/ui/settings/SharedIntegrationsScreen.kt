@@ -787,25 +787,23 @@ internal fun integrationStatus(
 
 internal fun buildMobileDiscordPlaybackUpdate(
     playback: IntegrationPlaybackState?,
-    foreground: Boolean,
     settings: Settings,
     unknownArtist: String,
     unknownAlbum: String,
     button1Default: String,
     button2Default: String,
     now: Long = MetrolistClock.nowMs(),
-    settingsVisible: Boolean = false,
 ): DiscordPlaybackUpdate =
     DiscordPlaybackUpdate(
-        keepConnected =
-            settings.enableDiscordIntegration && ((foreground && settingsVisible) || foreground || playback?.isPlaying == true),
+        keepConnected = settings.enableDiscordIntegration,
         songId = playback?.song?.id,
         activity =
-            if (settings.enableDiscordIntegration && playback?.isPlaying == true) {
+            if (settings.enableDiscordIntegration && playback != null) {
                 buildDiscordActivity(playback, settings, unknownArtist, unknownAlbum, button1Default, button2Default, now)
             } else {
                 null
             },
+        isPlaying = playback?.isPlaying == true,
     )
 
 internal fun buildDiscordActivity(
@@ -884,7 +882,7 @@ private fun refreshDiscordPresence(
     val playback = host.playback?.copy(positionMs = host.currentPositionMs())
     val result =
         if (playback == null) {
-            DiscordRpcManager.RefreshResult.NotReady
+            DiscordRpcManager.refreshPresence()
         } else {
             DiscordRpcManager.refreshPresence(
                 buildDiscordActivity(

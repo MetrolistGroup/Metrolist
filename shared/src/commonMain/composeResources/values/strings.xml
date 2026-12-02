@@ -826,6 +826,8 @@
     <string name="discord_error_connection_failed">Could not connect to Discord. Metrolist will retry automatically.</string>
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
+    <string name="discord_browsing">Browsing</string>
+    <string name="discord_paused_details">Paused: %1$s</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">Token exchange failed. Try again.</string>
     <!-- Translators: Error message about token refresh in the Discord integration. -->
