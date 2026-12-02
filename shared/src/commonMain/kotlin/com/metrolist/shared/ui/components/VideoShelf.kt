@@ -30,6 +30,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.utils.carouselScroll
+import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -51,8 +52,8 @@ fun VideoShelf(
     showDurationBadge: Boolean = false,
     state: CarouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 },
 ) {
-    // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
-    val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(state)
+    // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+    val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(state))
     HorizontalMultiBrowseCarousel(
         state = state,
         flingBehavior = carouselFling,
