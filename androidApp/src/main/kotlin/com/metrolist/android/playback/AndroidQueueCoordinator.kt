@@ -122,6 +122,7 @@ internal class AndroidQueueCoordinator(
         }
     private var playlistPageJob: Job? = null
     private var playlistSkipJob: Job? = null
+    private var playlistSkipEntryKey: Long? = null
     private var lastAutoLoadedSongId: String? = null
 
     @Volatile
@@ -364,6 +365,7 @@ internal class AndroidQueueCoordinator(
         pendingRadioBootstrapSeedId = null
         playlistSkipJob?.cancel()
         playlistSkipJob = null
+        playlistSkipEntryKey = null
         playlistPageJob?.cancel()
         playlistPageJob = null
         playlistPage = null
@@ -533,9 +535,11 @@ internal class AndroidQueueCoordinator(
     fun extendPlaylistBeforeSkip(resumePlayback: Boolean? = null): Boolean {
         if (!PlaybackNetworkStateStore.current.connected) return false
         if (playlistPage?.hasMore != true || player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) return false
-        if (playlistSkipJob?.isActive == true) return true
-        val sessionId = queueSessionId
         val entryKey = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+        if (playlistSkipJob?.isActive == true && playlistSkipEntryKey == entryKey) return true
+        playlistSkipJob?.cancel()
+        playlistSkipEntryKey = entryKey
+        val sessionId = queueSessionId
         schedulePlaylistPage()
         playlistSkipJob =
             scope.launch {
