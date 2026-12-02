@@ -26,6 +26,10 @@ Download queues stay on the device and are excluded from portable settings backu
 
 Android repairs missing downloaded artwork at startup and when connectivity returns. A full database or disk defers that optional repair until the next connected startup or reconnect, logs a warning and preserves existing downloads and retained covers. Cancellation and other database failures still propagate.
 
+Desktop saves pending song requests before starting transfers. On restart, interrupted requests resume through the normal bounded retry path. Failed requests retain their Retry and Dismiss actions across restart only if they were saved; unsaved failures exist only in memory. Completed songs remain in the download catalog. Stop, Dismiss and removal clear the saved requests when their writes succeed. Stop still cancels work in the current process when writes fail, but requests may return after restart if both the queue rewrite and stopped-ID save fail. This preserves batch progress; an interrupted song's partial audio still downloads again from the beginning.
+
+If the desktop queue JSON is malformed, the app preserves it as a unique `download-queue-unreadable-*.json` file beside the queue and logs the filename before starting a fresh queue. Failed reads or failed preservation still block queue changes.
+
 Android song-mode playback, preloading and returning from video mode keep the selected recording when its downloaded audio is available. Streamed video audio in the playback cache can still resolve a studio counterpart online, with the cache retained as a fallback.
 
 Android and desktop downloaded collections can filter by a library playlist before search and sorting. Selection, playback and removal operate on visible results. Playlist download state uses stored membership, including entries the user has not opened in the current session.
