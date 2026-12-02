@@ -43,6 +43,7 @@ import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.subtitles
 import com.metrolist.shared.generated.resources.video_viewer
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.settings.PlayerBottomButton
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -83,97 +84,109 @@ fun PlayerConnectedButtonGroup(
     isDeviceConnectActive: Boolean = false,
     touchTarget: Dp = 40.dp,
     sectioned: Boolean = false,
+    buttonOrder: List<PlayerBottomButton>? = null,
 ) {
     val iconSize = if (compact) 20.dp else 24.dp
     val buttonWidth = touchTarget + 2.dp
 
     val actions =
-        listOfNotNull(
-            PlayerControlAction(
-                icon = MetrolistIcons.AutoMirrored.Rounded.QueueMusic,
-                contentDescription = stringResource(Res.string.queue),
-                onClick = onQueueClick,
-                checked = isQueueActive,
-            ),
-            onSleepTimerClick?.let {
+        orderedPlayerControlActions(
+            buttonOrder,
+            PlayerBottomButton.QUEUE to
                 PlayerControlAction(
-                    icon = MetrolistIcons.Default.Bedtime,
-                    contentDescription = sleepTimerContentDescription ?: stringResource(Res.string.sleep_timer),
-                    onClick = it,
-                    checked = isSleepTimerActive,
-                    text = sleepTimerDisplay,
-                )
-            },
-            onShuffleClick?.let {
-                PlayerControlAction(
-                    icon = MetrolistIcons.Rounded.Shuffle,
-                    contentDescription = stringResource(Res.string.shuffle),
-                    onClick = it,
-                    checked = isShuffled,
-                )
-            },
-            onLyricsClick?.let {
-                PlayerControlAction(
-                    icon = MetrolistIcons.Default.Lyrics,
-                    contentDescription = stringResource(Res.string.lyrics),
-                    onClick = it,
-                    checked = isLyricsActive,
-                )
-            },
-            onRepeatClick?.let {
-                PlayerControlAction(
-                    icon = if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
-                    contentDescription = repeatContentDescription(repeatMode),
-                    onClick = it,
-                    checked = repeatMode != RepeatMode.OFF,
-                )
-            },
-            onCastClick?.takeIf { !LocalIsTv.current && Settings.shared.isPlayerCastButtonVisible }?.let {
-                PlayerControlAction(
-                    icon = MetrolistIcons.Outlined.Cast,
-                    contentDescription = stringResource(Res.string.cast),
-                    onClick = it,
-                    checked = isCasting,
-                )
-            },
-            onDeviceConnectClick?.let {
-                PlayerControlAction(
-                    icon =
-                        if (isDeviceConnectActive) {
-                            MetrolistIcons.Filled.Devices
-                        } else {
-                            MetrolistIcons.Outlined.Devices
-                        },
-                    contentDescription = stringResource(Res.string.device_connect_title),
-                    onClick = it,
-                    checked = isDeviceConnectActive,
-                )
-            },
-            onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
-                PlayerControlAction(
-                    icon = MetrolistIcons.Filled.Movie,
-                    contentDescription = stringResource(Res.string.video_viewer),
-                    onClick = it,
-                    checked = isVideoActive,
-                    enabled = isVideoEnabled,
-                )
-            },
-            onSubtitleClick?.let {
-                PlayerControlAction(
-                    icon = MetrolistIcons.Default.ClosedCaption,
-                    contentDescription = stringResource(Res.string.subtitles),
-                    onClick = it,
-                    checked = isSubtitleActive,
-                )
-            },
-            onFullscreenClick?.let {
-                PlayerControlAction(
-                    icon = if (isFullscreen) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
-                    contentDescription = stringResource(Res.string.fullscreen),
-                    onClick = it,
-                    checked = isFullscreen,
-                )
-            },
+                    icon = MetrolistIcons.AutoMirrored.Rounded.QueueMusic,
+                    contentDescription = stringResource(Res.string.queue),
+                    onClick = onQueueClick,
+                    checked = isQueueActive,
+                ),
+            PlayerBottomButton.SLEEP_TIMER to
+                onSleepTimerClick?.let {
+                    PlayerControlAction(
+                        icon = MetrolistIcons.Default.Bedtime,
+                        contentDescription = sleepTimerContentDescription ?: stringResource(Res.string.sleep_timer),
+                        onClick = it,
+                        checked = isSleepTimerActive,
+                        text = sleepTimerDisplay,
+                    )
+                },
+            PlayerBottomButton.SHUFFLE to
+                onShuffleClick?.let {
+                    PlayerControlAction(
+                        icon = MetrolistIcons.Rounded.Shuffle,
+                        contentDescription = stringResource(Res.string.shuffle),
+                        onClick = it,
+                        checked = isShuffled,
+                    )
+                },
+            PlayerBottomButton.LYRICS to
+                onLyricsClick?.let {
+                    PlayerControlAction(
+                        icon = MetrolistIcons.Default.Lyrics,
+                        contentDescription = stringResource(Res.string.lyrics),
+                        onClick = it,
+                        checked = isLyricsActive,
+                    )
+                },
+            PlayerBottomButton.REPEAT to
+                onRepeatClick?.let {
+                    PlayerControlAction(
+                        icon = if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                        contentDescription = repeatContentDescription(repeatMode),
+                        onClick = it,
+                        checked = repeatMode != RepeatMode.OFF,
+                    )
+                },
+            PlayerBottomButton.CAST to
+                onCastClick?.takeIf { !LocalIsTv.current && Settings.shared.isPlayerCastButtonVisible }?.let {
+                    PlayerControlAction(
+                        icon = MetrolistIcons.Outlined.Cast,
+                        contentDescription = stringResource(Res.string.cast),
+                        onClick = it,
+                        checked = isCasting,
+                    )
+                },
+            null to
+                onDeviceConnectClick?.let {
+                    PlayerControlAction(
+                        icon =
+                            if (isDeviceConnectActive) {
+                                MetrolistIcons.Filled.Devices
+                            } else {
+                                MetrolistIcons.Outlined.Devices
+                            },
+                        contentDescription = stringResource(Res.string.device_connect_title),
+                        onClick = it,
+                        checked = isDeviceConnectActive,
+                    )
+                },
+            PlayerBottomButton.VIDEO to
+                onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
+                    PlayerControlAction(
+                        icon = MetrolistIcons.Filled.Movie,
+                        contentDescription = stringResource(Res.string.video_viewer),
+                        onClick = it,
+                        checked = isVideoActive,
+                        enabled = isVideoEnabled,
+                    )
+                },
+            null to
+                onSubtitleClick?.let {
+                    PlayerControlAction(
+                        icon = MetrolistIcons.Default.ClosedCaption,
+                        contentDescription = stringResource(Res.string.subtitles),
+                        onClick = it,
+                        checked = isSubtitleActive,
+                    )
+                },
+            null to
+                onFullscreenClick?.let {
+                    PlayerControlAction(
+                        icon = if (isFullscreen) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                        contentDescription = stringResource(Res.string.fullscreen),
+                        onClick = it,
+                        checked = isFullscreen,
+                    )
+                },
         )
 
     if (actions.isEmpty()) return

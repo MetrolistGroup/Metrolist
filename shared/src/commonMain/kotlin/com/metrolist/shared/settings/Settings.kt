@@ -173,6 +173,7 @@ import com.metrolist.shared.constants.PlaybackClientStatsLaunchesKey
 import com.metrolist.shared.constants.PlaybackPitchKey
 import com.metrolist.shared.constants.PlaybackSpeedKey
 import com.metrolist.shared.constants.PlayerActionsAtBottomKey
+import com.metrolist.shared.constants.PlayerBottomButtonsKey
 import com.metrolist.shared.constants.PlayerConfigRemoteEtagKey
 import com.metrolist.shared.constants.PlayerConfigRemoteSourceUrlKey
 import com.metrolist.shared.constants.PlaylistCollectionSortingsKey
@@ -451,6 +452,13 @@ class Settings(
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
     var useRoundedRectPlayButton by preference(false)
     var playerActionsAtBottom by preference(PlayerActionsAtBottomKey, false)
+    var playerBottomButtons by preference(
+        PlayerBottomButtonsKey,
+        PlayerBottomButtons.Default,
+        SettingType.STRING,
+        { key, default -> PlayerBottomButtons.decode(settings.getString(key, default.encode())) },
+        { key, value -> settings.putString(key, value.encode()) },
+    )
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
     var immersivePlayer by preference(false)

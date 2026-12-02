@@ -338,6 +338,7 @@ fun SettingsScreen(
         buildSet {
             add(SettingsPageId.FONTS)
             add(SettingsPageId.PLAYER_STYLE)
+            add(SettingsPageId.PLAYER_BUTTONS)
             add(SettingsPageId.PLAYER_ARTWORK)
             add(SettingsPageId.MINI_PLAYER_STYLE)
             add(SettingsPageId.LYRICS_SOURCES)
