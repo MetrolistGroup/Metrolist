@@ -2452,7 +2452,7 @@
     <string name="settings_system_font_summary">Folosește fontul furnizat de sistemul de operare</string>
     <string name="settings_thumbnail_shape_summary">Alege forma coperților în playerul extins</string>
     <string name="settings_audio_quality_summary">Calitatea mai mare consumă mai multe date și spațiu</string>
-    <string name="settings_resume_prompt_summary">Întreabă înainte de a relua coada salvată la pornirea aplicației</string>
+    <string name="settings_resume_prompt_summary">Se aplică doar dacă redarea a fost activă în timp ce aplicația a fost închisă</string>
     <string name="settings_player_layout_summary">Modifică aranjamentul copertelor și a comenzilor de redare</string>
     <string name="settings_filter_q_summary">Q controlează lungimea sau rezonanța filtrului selectat</string>
     <string name="lyrics_song_artist">Artistul melodiei</string>
@@ -2799,4 +2799,7 @@
     <string name="app_icon_zenith_light">Zenith luminos</string>
     <string name="learn_more">Află mai multe</string>
     <string name="desktop_omarchy_unsupported">Metrolist nu rulează pe Omarchy. Folosește o altă distribuție Linux, Windows 10 sau mai recent sau macOS.</string>
+    <string name="clipboard_copy_failed">Nu s-a putut copia în clipboard</string>
+    <string name="external_activity_unavailable">Nicio aplicație disponibilă nu poate face această acțiune sau accesul a fost refuzat.</string>
+    <string name="theme_palette_dynamic">Dinamică</string>
 </resources>
