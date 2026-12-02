@@ -5,7 +5,6 @@ import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.YouTubeSessionExpiredException
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.viewmodels.currentLibraryAccountKey
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.coroutines.CoroutineScope
@@ -43,9 +42,9 @@ object PendingPlaylistAdds {
     ) {
         if (!repository.canManagePlaylists()) return
         val dao = database.dao()
-        val accountKey = currentLibraryAccountKey()
+        val accountKey = repository.playbackReportingAccountKey() ?: return
         val skipped = mutableSetOf<Int>()
-        while (currentLibraryAccountKey() == accountKey) {
+        while (repository.playbackReportingAccountKey() == accountKey) {
             // Each send holds the lock removals take, and the row is reread under it, so a removed song is never sent.
             val synced: String? =
                 playlistAddMutex.withLock {

@@ -11,7 +11,6 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.playlist.LibraryDeletionTracker
-import com.metrolist.shared.viewmodels.currentLibraryAccountKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -563,8 +562,8 @@ suspend fun addSongToStoredPlaylist(
                 throw PlaylistSongAlreadyPresentException()
             }
             // A non-duplicate add that fails on the network stays listed locally and PendingPlaylistAdds resends it.
-            // Read before the request, so a switch while it runs cannot move the add to another account.
-            val accountKey = currentLibraryAccountKey()
+            // Taken from the InnerTube session; if it changes during the request, the edit throws instead of failing on transport.
+            val accountKey = repository.playbackReportingAccountKey()
             val pendingAccountKey =
                 remoteId?.let {
                     val error =
@@ -575,7 +574,7 @@ suspend fun addSongToStoredPlaylist(
                                 allowDuplicate = allowDuplicate,
                                 notifyChange = false,
                             ).exceptionOrNull()
-                    if (error != null && (allowDuplicate || !error.isPlaylistAddTransportFailure())) throw error
+                    if (error != null && (allowDuplicate || accountKey == null || !error.isPlaylistAddTransportFailure())) throw error
                     error?.let { accountKey }
                 }
 
