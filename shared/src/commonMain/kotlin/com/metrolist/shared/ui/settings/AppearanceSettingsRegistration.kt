@@ -339,6 +339,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         ),
                     checked = settings.desktopTrayToggleOnClick,
                 ) { settings.desktopTrayToggleOnClick = it }
+                switch(
+                    id = "showTaskbarProgress",
+                    title = stringResource(Res.string.desktop_show_taskbar_progress),
+                    description = stringResource(Res.string.desktop_show_taskbar_progress_desc),
+                    checked = settings.showTaskbarProgress,
+                ) { settings.showTaskbarProgress = it }
             }
         }
         if (host.platform != SettingsPlatform.DESKTOP) {

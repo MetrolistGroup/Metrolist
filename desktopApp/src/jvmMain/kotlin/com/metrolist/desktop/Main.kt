@@ -149,6 +149,7 @@ import com.metrolist.desktop.utils.STOP_OMARCHY_URL
 import com.metrolist.desktop.utils.SentryManager
 import com.metrolist.desktop.utils.SkiaCacheCleaner
 import com.metrolist.desktop.utils.SystemMediaManager
+import com.metrolist.desktop.utils.TaskbarProgressManager
 import com.metrolist.desktop.utils.ThemeUtils
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.WindowsAppIdentity
@@ -822,6 +823,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 runCatching { SongCacheManager.release() }
                 runCatching { DownloadManager.release() }
                 runCatching { SystemMediaManager.shutdown() }
+                runCatching { TaskbarProgressManager.shutdown() }
                 runCatching { AppState.release() }
                 runCatching { PlayerState.player.release() }
                 runCatching { DesktopImageLoader.release() }
@@ -1735,6 +1737,7 @@ private fun runDesktopApp(args: Array<String>) {
                 }
                 SystemMediaManager.initialize()
                 SystemMediaManager.onRaise = ComposeTrayManager::showWindow
+                TaskbarProgressManager.initialize(awtFrame)
             }
 
             LaunchedEffect(awtFrame, taoWindow) {

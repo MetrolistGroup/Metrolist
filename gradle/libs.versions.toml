@@ -75,6 +75,7 @@ composenativetray = { module = "dev.nucleusframework:composenativetray", version
 mediacontrols = { module = "dev.nucleusframework:nucleus.media-control", version.ref = "nucleusframework" }
 decorated-window-tao = { module = "dev.nucleusframework:nucleus.decorated-window-tao", version.ref = "nucleusframework" }
 windowstaskbar = { module = "dev.nucleusframework:nucleus.launcher-windows", version.ref = "nucleusframework" }
+taskbarprogress = { module = "dev.nucleusframework:nucleus.taskbar-progress", version.ref = "nucleusframework" }
 sharesheet = { module = "dev.nucleusframework:nucleus.share", version.ref = "nucleusframework" }
 compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.ref = "compose" }
 foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }

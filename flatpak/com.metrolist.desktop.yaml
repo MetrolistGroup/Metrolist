@@ -22,6 +22,8 @@ finish-args:
   - --own-name=org.mpris.MediaPlayer2.metrolist
   - --talk-name=org.kde.StatusNotifierWatcher
   - --own-name=org.kde.StatusNotifierItem-2-1
+  - --talk-name=com.canonical.Unity
+  - --talk-name=com.canonical.Unity.LauncherEntry
   - --filesystem=xdg-download:rw
   - --filesystem=xdg-music:rw
 
