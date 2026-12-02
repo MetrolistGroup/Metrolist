@@ -4166,6 +4166,7 @@
     <!-- Translators: Label for go back in the desktop app. -->
     <string name="go_back">Go back</string>
     <!-- Translators: Label for go forward in the desktop app. -->
+    <string name="go_forward">Go forward</string>
     <!-- Translators: Imperative action label for music in the search. -->
     <string name="search_music">Search music</string>
     <!-- Translators: Imperative action label for clear search in the media headers. -->
