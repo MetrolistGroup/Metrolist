@@ -7,7 +7,6 @@ package com.metrolist.android.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -44,10 +45,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.android.utils.AppIcon
 import com.metrolist.shared.generated.resources.Res
@@ -56,6 +57,7 @@ import com.metrolist.shared.generated.resources.app_icon_v2_tab
 import com.metrolist.shared.generated.resources.appearance_app_icon
 import com.metrolist.shared.generated.resources.apply
 import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.ui.components.Dialog
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -160,7 +162,9 @@ fun AppIconSelectorDialog(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 180.dp, max = 260.dp),
+                            .heightIn(max = 260.dp)
+                            .weight(1f, fill = false)
+                            .selectableGroup(),
                     contentPadding = PaddingValues(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -171,7 +175,11 @@ fun AppIconSelectorDialog(
                             modifier =
                                 Modifier
                                     .clip(RoundedCornerShape(14.dp))
-                                    .clickable { selectedIcon = icon }
+                                    .selectable(
+                                        selected = isSelected,
+                                        role = Role.RadioButton,
+                                        onClick = { selectedIcon = icon },
+                                    )
                                     .padding(4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
