@@ -5,7 +5,6 @@ import com.sun.jna.CallbackReference
 import com.sun.jna.Library
 import com.sun.jna.Memory
 import com.sun.jna.Native
-import com.sun.jna.NativeLibrary
 import com.sun.jna.NativeLong
 import com.sun.jna.Pointer
 import java.nio.ByteBuffer
@@ -16,6 +15,12 @@ import javax.sound.sampled.LineUnavailableException
 
 @Suppress("FunctionName")
 internal interface PipeWireLibrary : Library {
+    fun pw_check_library_version(
+        major: Int,
+        minor: Int,
+        micro: Int,
+    ): Byte
+
     fun pw_init(
         argc: Pointer?,
         argv: Pointer?,
@@ -103,16 +108,14 @@ internal interface PipeWireLibrary : Library {
 
 private object PipeWireRuntime {
     val library: PipeWireLibrary by lazy {
-        // 0.3.50 added both resampler timing and pw_buffer.requested, which this sink needs.
-        NativeLibrary.getInstance("libpipewire-0.3.so.0").getFunction("pw_stream_get_time_n")
-        Native.load("libpipewire-0.3.so.0", PipeWireLibrary::class.java).also { it.pw_init(null, null) }
+        Native.load("libpipewire-0.3.so.0", PipeWireLibrary::class.java).also {
+            // Older versions do not refresh EARLY_PROCESS requests when RT_PROCESS buffers are recycled.
+            if (it.pw_check_library_version(1, 2, 7) == 0.toByte()) {
+                throw LineUnavailableException("PipeWire 1.2.7 or newer is required")
+            }
+            it.pw_init(null, null)
+        }
     }
-}
-
-internal class PipeWireProcessCallback(
-    private val sink: PipeWireAudioSink,
-) : Callback {
-    fun invoke(data: Pointer?) = sink.process()
 }
 
 internal class PipeWireStateCallback(
@@ -144,6 +147,7 @@ internal class PipeWireAudioSink(
 
     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     private val queueLock = Object()
+    private val lifecycleLock = Any()
     private var readOffset = 0
     private var queuedBytes = 0
     private var activeElapsedNs = 0L
@@ -173,7 +177,6 @@ internal class PipeWireAudioSink(
     private var loopStarted = false
 
     @Volatile private var stream: Pointer? = null
-    private val processCallback = PipeWireProcessCallback(this)
     private val stateCallback = PipeWireStateCallback(this)
     private val drainedCallback = PipeWireDrainedCallback(this)
 
@@ -183,10 +186,10 @@ internal class PipeWireAudioSink(
             clear()
             setInt(0, 2)
             setPointer(16, CallbackReference.getFunctionPointer(stateCallback))
-            setPointer(64, CallbackReference.getFunctionPointer(processCallback))
             setPointer(72, CallbackReference.getFunctionPointer(drainedCallback))
         }
     private val time = Memory(64)
+    private val feeder = Thread(::feedAudio, "Metrolist audio feeder").apply { isDaemon = true }
 
     init {
         require(Native.POINTER_SIZE == 8 && bufferSize > 0)
@@ -216,8 +219,10 @@ internal class PipeWireAudioSink(
                 if (!transferred) api.pw_properties_free(properties)
             }
             pcmFormat().use { pod ->
-                // Run Java callbacks on the thread loop, never PipeWire's real-time data thread.
-                checkResult(api.pw_stream_connect(stream!!, 1, -1, 1 or 2 or 4, arrayOf(pod), 1))
+                pcmBuffers().use { buffers ->
+                    // RT_PROCESS + ASYNC consumes native buffers on the data loop without a Java process callback.
+                    checkResult(api.pw_stream_connect(stream!!, 1, -1, 1 or 2 or 4 or 16 or 1024 or 2048, arrayOf(pod, buffers), 2))
+                }
             }
             checkResult(api.pw_thread_loop_start(threadLoop))
             loopStarted = true
@@ -230,6 +235,7 @@ internal class PipeWireAudioSink(
                 }
                 failure?.let { throw it }
             }
+            feeder.start()
         } catch (error: Throwable) {
             close()
             throw error
@@ -256,6 +262,7 @@ internal class PipeWireAudioSink(
             data.copyInto(ring, writeOffset, offset, offset + first)
             data.copyInto(ring, 0, offset + first, offset + count)
             queuedBytes += count
+            queueLock.notifyAll()
             count
         }
 
@@ -320,6 +327,7 @@ internal class PipeWireAudioSink(
                 draining = true
                 drainComplete = false
                 drainStartedAtActiveNs = activeTimeNs()
+                queueLock.notifyAll()
             }
             if (synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
         }
@@ -338,6 +346,43 @@ internal class PipeWireAudioSink(
             failure?.let { throw it }
             return isOpen && drainComplete && shouldContinue()
         }
+    }
+
+    private fun feedAudio() {
+        try {
+            while (isOpen) {
+                var minimumPcmBytes = 0
+                val deadline =
+                    withLoop {
+                        minimumPcmBytes = submitQueuedAudio()
+                        refillDeadlineNs()
+                    }
+                synchronized(queueLock) {
+                    if (!isOpen) return
+                    if (active && queuedBytes > 0 && !drainSent && (draining || queuedBytes >= minimumPcmBytes)) {
+                        val remaining = deadline - System.nanoTime()
+                        if (remaining > 0) TimeUnit.NANOSECONDS.timedWait(queueLock, remaining)
+                    } else {
+                        queueLock.wait()
+                    }
+                }
+            }
+        } catch (error: Throwable) {
+            if (!closed) fail("PipeWire buffer feeding failed", error)
+            if (error is InterruptedException) Thread.currentThread().interrupt()
+        }
+    }
+
+    private fun refillDeadlineNs(): Long {
+        val sampledAtNs = System.nanoTime()
+        val maximum = TimeUnit.MILLISECONDS.toNanos(20)
+        val currentStream = stream ?: return sampledAtNs + maximum
+        if (!isOpen || !active) return sampledAtNs + maximum
+        time.clear()
+        if (api.pw_stream_get_time_n(currentStream, time, NativeLong(time.size())) < 0) return sampledAtNs + maximum
+        // A deadline preserves the half-queue scheduling margin if the runtime pauses before waiting.
+        val interval = (time.getLong(32).coerceAtLeast(0L) * 1e9 / format.sampleRate / 2).toLong().coerceIn(1L, maximum)
+        return sampledAtNs + interval
     }
 
     override val longFramePosition: Long get() =
@@ -361,42 +406,61 @@ internal class PipeWireAudioSink(
         playedFrames = maxOf(playedFrames, submittedFrames - pending)
     }
 
-    internal fun process() {
+    private fun submitQueuedAudio(): Int {
         try {
-            val currentStream = stream ?: return
-            if (!isOpen || !active || drainSent) return
-            val buffer = api.pw_stream_dequeue_buffer(currentStream) ?: return
-            val spaBuffer = buffer.getPointer(0) ?: unavailable("PipeWire returned no buffer")
-            if (spaBuffer.getInt(4) != 1) unavailable("PipeWire returned an invalid PCM buffer")
-            val data = spaBuffer.getPointer(16) ?: unavailable("PipeWire returned no PCM plane")
-            val destination = data.getPointer(24) ?: unavailable("PipeWire PCM buffer is not mapped")
-            val chunk = data.getPointer(32) ?: unavailable("PipeWire returned no PCM chunk")
-            val maxBytes = data.getInt(20).coerceAtLeast(0) / frameSize * frameSize
-            val requestedFrames = buffer.getLong(24)
-            val maxFrames = maxBytes / frameSize
-            val capacity = if (requestedFrames > 0L) minOf(requestedFrames, maxFrames.toLong()).toInt() * frameSize else maxBytes
-            val count =
-                synchronized(queueLock) {
-                    val count = minOf(capacity, queuedBytes)
-                    val first = minOf(count, bufferSize - readOffset)
-                    destination.write(0, ring, readOffset, first)
-                    destination.write(first.toLong(), ring, 0, count - first)
-                    readOffset = (readOffset + count) % bufferSize
-                    queuedBytes -= count
-                    queueLock.notifyAll()
-                    count
+            val currentStream = stream ?: return 0
+            if (!isOpen || !active || drainSent) return 0
+            time.clear()
+            if (api.pw_stream_get_time_n(currentStream, time, NativeLong(time.size())) < 0) return 0
+            var remainingFrames = (bufferSize / frameSize - time.getLong(32).coerceAtLeast(0L)).coerceAtLeast(0L)
+            var requestedFrames = 0L
+            while (remainingFrames > 0L && synchronized(queueLock) { queuedBytes > 0 }) {
+                val buffer = api.pw_stream_dequeue_buffer(currentStream) ?: break
+                val spaBuffer = buffer.getPointer(0) ?: unavailable("PipeWire returned no buffer")
+                if (spaBuffer.getInt(4) != 1) unavailable("PipeWire returned an invalid PCM buffer")
+                val data = spaBuffer.getPointer(16) ?: unavailable("PipeWire returned no PCM plane")
+                val destination = data.getPointer(24) ?: unavailable("PipeWire PCM buffer is not mapped")
+                val chunk = data.getPointer(32) ?: unavailable("PipeWire returned no PCM chunk")
+                val maxBytes = data.getInt(20).coerceAtLeast(0) / frameSize * frameSize
+                // Reuse the first buffer's graph quantum when filling additional available buffers.
+                if (requestedFrames == 0L) requestedFrames = buffer.getLong(24)
+                val maxFrames = maxBytes / frameSize
+                val capacity = minOf(requestedFrames.coerceAtLeast(0L), maxFrames.toLong()).toInt() * frameSize
+                val count =
+                    synchronized(queueLock) {
+                        // Keep whole quanta until EOF so a partial PCM block cannot shrink later requests.
+                        val count =
+                            if (remainingFrames < capacity / frameSize || (!draining && queuedBytes < capacity)) {
+                                0
+                            } else {
+                                minOf(capacity, queuedBytes)
+                            }
+                        val first = minOf(count, bufferSize - readOffset)
+                        destination.write(0, ring, readOffset, first)
+                        destination.write(first.toLong(), ring, 0, count - first)
+                        readOffset = (readOffset + count) % bufferSize
+                        queuedBytes -= count
+                        queueLock.notifyAll()
+                        count
+                    }
+                chunk.setInt(0, 0)
+                chunk.setInt(4, count)
+                chunk.setInt(8, frameSize)
+                chunk.setInt(12, 0)
+                buffer.setLong(16, (count / frameSize).toLong())
+                checkResult(api.pw_stream_queue_buffer(currentStream, buffer))
+                submittedFrames += count / frameSize
+                remainingFrames -= count / frameSize
+                if (count == 0) {
+                    // Sleep until a write or drain can complete this quantum instead of spinning on a partial block.
+                    return if (!draining && synchronized(queueLock) { queuedBytes < capacity }) capacity else 0
                 }
-            chunk.setInt(0, 0)
-            chunk.setInt(4, count)
-            chunk.setInt(8, frameSize)
-            chunk.setInt(12, 0)
-            buffer.setLong(16, (count / frameSize).toLong())
-            checkResult(api.pw_stream_queue_buffer(currentStream, buffer))
-            submittedFrames += count / frameSize
+            }
             if (draining && synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
         } catch (error: Throwable) {
             fail("PipeWire audio processing failed", error)
         }
+        return 0
     }
 
     private fun sendDrain() {
@@ -450,30 +514,41 @@ internal class PipeWireAudioSink(
     }
 
     override fun close() {
-        val threadLoop = loop ?: return
-        withLoop {
-            if (closed) return@withLoop
-            closed = true
-            updateActive(false)
-            stream?.let { api.pw_stream_destroy(it) }
-            stream = null
+        synchronized(lifecycleLock) {
+            if (closed) return@synchronized
+            withLoop {
+                closed = true
+                updateActive(false)
+                stream?.let { api.pw_stream_destroy(it) }
+                stream = null
+            }
+            loop?.let {
+                if (loopStarted) api.pw_thread_loop_stop(it)
+                api.pw_thread_loop_destroy(it)
+            }
+            loop = null
+            events.close()
+            time.close()
         }
-        if (loopStarted) api.pw_thread_loop_stop(threadLoop)
-        api.pw_thread_loop_destroy(threadLoop)
-        loop = null
-        events.close()
-        time.close()
+        if (Thread.currentThread() !== feeder) {
+            try {
+                feeder.join()
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
+        }
     }
 
-    private inline fun <T> withLoop(action: () -> T): T {
-        val threadLoop = loop ?: return action()
-        api.pw_thread_loop_lock(threadLoop)
-        return try {
-            action()
-        } finally {
-            api.pw_thread_loop_unlock(threadLoop)
+    private inline fun <T> withLoop(action: () -> T): T =
+        synchronized(lifecycleLock) {
+            val threadLoop = loop ?: return@synchronized action()
+            api.pw_thread_loop_lock(threadLoop)
+            try {
+                action()
+            } finally {
+                api.pw_thread_loop_unlock(threadLoop)
+            }
         }
-    }
 
     private fun checkResult(result: Int) {
         if (result < 0) {
@@ -483,6 +558,23 @@ internal class PipeWireAudioSink(
     }
 
     private fun unavailable(message: String): Nothing = throw LineUnavailableException(message)
+
+    private fun pcmBuffers(): Memory =
+        Memory(112).apply {
+            // SPA ParamBuffers: count, blocks, capacity and stride; queued PCM is capped at bufferSize.
+            clear()
+            setInt(0, 104)
+            setInt(4, 15)
+            setInt(8, 0x40004)
+            setInt(12, 5)
+            intArrayOf(32, 1, bufferSize, frameSize).forEachIndexed { index, value ->
+                val offset = 16L + index * 24L
+                setInt(offset, index + 1)
+                setInt(offset + 8, 4)
+                setInt(offset + 12, 4)
+                setInt(offset + 16, value)
+            }
+        }
 
     private fun pcmFormat(): Memory {
         // SPA POD objects/properties are padded to eight bytes; the format is interleaved S16_LE.

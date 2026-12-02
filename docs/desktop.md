@@ -70,13 +70,17 @@ The tray menu toggles miniplayer visibility independently of the main window. Cl
 
 ## Linux audio setup
 
-Desktop uses bundled FFmpeg to decode audio. On Linux, both JVM and native builds send PCM16 directly to the host's `libpipewire-0.3.so.0` through JNA, requiring PipeWire 0.3.50 or newer. Each player owns a PipeWire stream and thread loop, including both players during crossfade. A bounded 150 ms PCM ring wakes the renderer when PipeWire consumes data. Java callbacks run on the PipeWire thread loop, outside its real-time data thread. Windows and macOS continue to use Java Sound.
+Desktop uses bundled FFmpeg to decode audio. On Linux, both JVM and native builds send PCM16 directly to the host's `libpipewire-0.3.so.0` through JNA, requiring PipeWire 1.2.7 or newer. Each player owns a PipeWire stream and thread loop, including both players during crossfade. The renderer writes to a bounded 150 ms PCM ring, and a feeder queues up to 150 ms of native PCM. PipeWire consumes those buffers on its native data loop without entering Java. State and drain callbacks run on the separate thread loop. Windows and macOS continue to use Java Sound.
+
+The native buffer pool holds up to 32 graph quanta, capped at 150 ms of queued PCM. One feeder thread per stream refills it independently of the decoder. Each refill deadline is half the remaining native audio duration, capped at 20 ms, and subtracts elapsed time if the runtime pauses before waiting.
+
+The feeder waits for more PCM or an end-of-track drain when only a partial quantum remains. Keeping normal buffers at the requested quantum preserves playback position and retained-audio recovery. Native queued PCM can keep playing through brief runtime pauses without a Java callback on each graph cycle.
 
 PipeWire uses the system's default sink unless `PIPEWIRE_NODE` names a target node or object serial. The desktop player's `setPreferredDevice` accepts the same identifiers and switches output while retaining unplayed audio. The selected device reaches preloads and replacement players. PipeWire session managers can also move an existing stream between sinks.
 
 Linux FFmpeg JARs exclude ALSA, PulseAudio, JACK and PipeWire libraries. JVM distributions, AppImages and native-image builds use the host's audio libraries, configuration and plugins. No Linux target keeps a bundled ALSA fallback. `verifyLinuxAudioLibraries` checks JVM package directories and JARs after packaging, including when other packaging checks are disabled. Native builds check their input classpath before compilation and their output directory before packaging. To check a directory, JAR or tarball directly, run `python3 scripts/desktop-native-image/verify_linux_audio.py <path>`.
 
-When the PipeWire library or daemon is unavailable, Metrolist uses Java Sound for the rest of the session and shows one non-blocking notice. Pure PulseAudio and bare ALSA systems keep this legacy output. A disconnected or stalled PipeWire stream also switches to Java Sound and replays retained unplayed PCM. A failed replacement or drain reports an audio-output error. Restart Metrolist to retry PipeWire.
+When the PipeWire library is too old or the library or daemon is unavailable, Metrolist uses Java Sound for the rest of the session and shows one non-blocking notice. Pure PulseAudio and bare ALSA systems keep this legacy output. A disconnected or stalled PipeWire stream also switches to Java Sound and replays retained unplayed PCM. A failed replacement or drain reports an audio-output error. Restart Metrolist to retry PipeWire.
 
 The legacy path tries named `default`, `pipewire` and `pulse` ALSA mixers. Java Sound's default line is used only when none of those system routes is listed. An explicit `javax.sound.sampled.SourceDataLine` property controls only this legacy path. PulseAudio fallback requires the distribution's ALSA integration; PipeWire's native path does not require `pipewire-alsa`.
 
