@@ -2710,4 +2710,5 @@
     <string name="matugen_colors">Couleurs Matugen</string>
     <string name="lyrics_romanization_larger_text_description">Choisissez quel texte apparait en plus grand entre les paroles originales et la transcription quand les deux sont affichées</string>
     <string name="view_artists">Voir les artistes</string>
+    <string name="clipboard_copy_failed">Impossible de copier dans le presse-papiers</string>
 </resources>
