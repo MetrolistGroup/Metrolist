@@ -156,20 +156,20 @@ object AboutContributors {
                 avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
             ),
             AboutContributor(
+                name = "Lamp",
+                role = AboutContributorRole.DESKTOP_LEAD,
+                githubHandle = "l6t9",
+                websiteUrl = "https://lampu.dev",
+                sponsorUrl = "https://github.com/sponsors/l6t9",
+                avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
+            ),
+            AboutContributor(
                 name = "Adriel O'Connel",
                 role = AboutContributorRole.MULTIPLATFORM_DEVELOPMENT,
                 githubHandle = "adrielGGmotion",
                 sponsorUrl = "https://github.com/sponsors/adrielGGmotion",
                 avatarShape = AboutAvatarShape.COOKIE_4_SIDED,
                 favoriteSongVideoId = "m2zUrruKjDQ",
-            ),
-            AboutContributor(
-                name = "Lamp",
-                role = AboutContributorRole.DESKTOP_DEVELOPMENT,
-                githubHandle = "l6t9",
-                websiteUrl = "https://lampu.dev",
-                sponsorUrl = "https://github.com/sponsors/l6t9",
-                avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
             ),
         )
 

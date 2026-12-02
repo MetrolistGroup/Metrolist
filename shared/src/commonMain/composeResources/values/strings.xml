@@ -742,7 +742,7 @@
     <!-- Translators: Label for credits android lead in the About screen. -->
     <string name="credits_android_lead">Lead Android developer</string>
     <!-- Translators: Label for credits desktop lead in the About screen. -->
-    <string name="credits_desktop_lead">Lead desktop developer</string>
+    <string name="credits_desktop_lead">Lead Desktop developer</string>
     <!-- Translators: Label for credits creator in the About screen. -->
     <string name="credits_creator">Creator of Metrolist</string>
     <!-- Translators: Heading for Rich Presence in the Discord integration. -->
