@@ -50,12 +50,20 @@ object PendingPlaylistAdds {
                 playlistAddMutex.withLock {
                     val row = dao.pendingPlaylistAdds(accountKey).firstOrNull { it.id !in skipped } ?: return
                     val remoteId = remotePlaylistId(dao.findPlaylistEntity(row.playlistId), row.playlistId)
-                    // The reads above suspend, so check the account again right before the request takes its session.
-                    if (repository.playbackReportingAccountKey() != accountKey) return
+                    // The request runs on this session and stops if the session changes, so the add cannot reach another account.
+                    val session = repository.playbackTrackingSession()
+                    if (repository.playbackReportingAccountKey(session) != accountKey) return
                     // A non-duplicate add skips songs YouTube already lists, so resending one that did arrive is harmless.
                     val error =
                         remoteId?.let {
-                            repository.addToPlaylist(it, row.songId, allowDuplicate = false, notifyChange = false).exceptionOrNull()
+                            repository
+                                .addToPlaylist(
+                                    it,
+                                    row.songId,
+                                    allowDuplicate = false,
+                                    notifyChange = false,
+                                    session = session,
+                                ).exceptionOrNull()
                         }
                     if (remoteId == null || (error != null && error !is PlaylistSongAlreadyPresentException)) {
                         // shortcut: a resend that times out after YouTube applied it stays pending, so removing it before the next resend
