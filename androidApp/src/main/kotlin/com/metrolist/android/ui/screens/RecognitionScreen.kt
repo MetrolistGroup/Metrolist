@@ -237,7 +237,7 @@ fun RecognitionScreen(
     }
     val addToPlaylist = LocalPlaylistAdder.current
     var recognitionRequested by remember { mutableStateOf(false) }
-    var pendingStart by remember { mutableStateOf(false) }
+    var pendingStart by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             hasPermission = granted
