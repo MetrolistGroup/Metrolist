@@ -97,7 +97,7 @@ Later on November 22 the maintainer asked for an edge-to-edge, gesture-driven re
 
 ## Listening-pattern chapters
 
-In December the maintainer asked for more than totals and rankings. Wrapped added a peak-hour chapter, a streak chapter with the longest listening session, and a biggest-day chapter, which supersedes the streak exclusion above. Day and hour buckets count only plays with a real local time: Metrolist plays and Last.fm scrobbles. YouTube's dated groups are skipped because a week or month group lands on its first day. A session continues while the next play starts within the previous play's length plus 15 minutes, and its length is the sum of measured play time. Chapters rotate through the three hues and alternate light and dark in chapter order.
+In December the maintainer asked for more than totals and rankings. Wrapped added a peak-hour chapter, a streak chapter with the longest listening session, and a biggest-day chapter, which supersedes the streak exclusion above. Day and hour buckets count only plays with a real local time: Metrolist plays and Last.fm scrobbles. YouTube's dated groups are skipped because a week or month group lands on its first day. Each day keeps the larger of its precise Metrolist count and its included Last.fm count. Plays are recorded when they finish, so a session continues while the next play's estimated start, its timestamp minus its play time, is within 15 minutes of the previous play's timestamp. Its length is the sum of measured play time. Chapters rotate through the three hues and alternate light and dark in chapter order.
 
 ## Full-year data investigation
 
