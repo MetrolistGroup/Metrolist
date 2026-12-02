@@ -438,6 +438,7 @@ class MusicService :
     internal fun setQueueTitleFromRemote(title: String?) = queueCoordinator.setTitle(title)
 
     val queueChips: StateFlow<List<RadioQueueChip>> get() = queueCoordinator.queueChips
+    val playlistPageState: StateFlow<PlaylistPage?> get() = queueCoordinator.playlistPageState
     private lateinit var videoMode: AndroidVideoModeController
     val isVideoModeActive: StateFlow<Boolean> get() = videoMode.isVideoModeActive
     val isVideoModeResolving: StateFlow<Boolean> get() = videoMode.isVideoModeResolving

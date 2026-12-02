@@ -193,6 +193,8 @@ class PlayerViewModel(
 
     fun currentPositionMs(): Long = playerConnection.currentPositionMs()
 
+    fun currentTrackKey(): String? = playerConnection.currentQueueEntry()?.let { "${it.song.id}#${it.key}" }
+
     val currentPosition: StateFlow<Long> = playerConnection.currentPosition
     val bufferedPosition: StateFlow<Long> = playerConnection.bufferedPosition
     val playbackSpeed: StateFlow<Float> = playerConnection.playbackSpeedFlow
@@ -414,6 +416,13 @@ class PlayerViewModel(
                 _uiState.value = _uiState.value.copy(duration = duration)
             }.launchIn(viewModelScope)
 
+        playerConnection.canSkipNext
+            .onEach { canSkipNext ->
+                if (_uiState.value.canSkipNext != canSkipNext) {
+                    _uiState.value = _uiState.value.copy(canSkipNext = canSkipNext)
+                }
+            }.launchIn(viewModelScope)
+
         playerConnection.currentPlaybackResource
             .onEach { resource ->
                 val isLive = resource?.isLive == true
@@ -449,7 +458,14 @@ class PlayerViewModel(
             val previous = if (items === previousQueueItems) _uiState.value.queueItems else items
             val flagged = withContext(Dispatchers.Default) { updateQueueFlags(previous, recommended, index, ids) }
             previousQueueItems = items
-            _uiState.value = _uiState.value.copy(queueEntryKeys = keys, queueItems = flagged, currentQueueIndex = index)
+            _uiState.value =
+                _uiState.value.copy(
+                    queueEntryKeys = keys,
+                    queueItems = flagged,
+                    currentQueueIndex = index,
+                    playbackQueueSize = state.playbackQueueSize,
+                    hasQueueContinuation = state.hasQueueContinuation,
+                )
         }.launchIn(viewModelScope)
 
         var preloadOptions: List<Any>? = null
@@ -2096,8 +2112,11 @@ class PlayerViewModel(
         val repeatMode: Int = 0,
         val isShuffleOn: Boolean = false,
         val queueItems: List<QueueItemUiModel> = emptyList(),
+        val playbackQueueSize: Int = queueItems.size,
+        val hasQueueContinuation: Boolean = false,
         val queueEntryKeys: List<Long> = emptyList(),
         val currentQueueIndex: Int = -1,
+        val canSkipNext: Boolean = false,
         val isQueueLoading: Boolean = false,
         val queueTitle: String? = null,
         val queueChips: List<RadioQueueChip> = emptyList(),

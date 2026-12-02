@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.playback
 
+import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.model.RadioQueueChip
@@ -14,9 +15,13 @@ import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.MusicVideoQuality
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class PlaybackControllerPlayerSession(
@@ -93,9 +98,15 @@ class PlaybackControllerPlayerSession(
     private var previousQueueState = controller.state.value
     private val mutableQueueState =
         MutableStateFlow(
-            MusicQueueState(previousQueueState.queueEntries(), previousQueueState.currentQueueIndex),
+            MusicQueueState(previousQueueState.queueEntries(), previousQueueState.currentQueueIndex, previousQueueState.queue.size),
         )
     override val queueState = mutableQueueState.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override val canSkipNext =
+        controller.state
+            .flatMapLatest { snapshotFlow { controller.canSkipNext } }
+            .stateIn(scope, SharingStarted.Eagerly, controller.canSkipNext)
     override val currentMediaItemIndex = derive { it.currentQueueIndex }
     override val isQueueLoading = derive { it.isQueueLoading }
     override val queueTitle = derive { it.queueTitle }
@@ -118,7 +129,7 @@ class PlaybackControllerPlayerSession(
                 if (previous.queue != state.queue || previous.suggestedTracks != state.suggestedTracks ||
                     previous.currentSong?.id != state.currentSong?.id || previous.currentQueueIndex != state.currentQueueIndex
                 ) {
-                    mutableQueueState.value = MusicQueueState(state.queueEntries(), state.currentQueueIndex)
+                    mutableQueueState.value = MusicQueueState(state.queueEntries(), state.currentQueueIndex, state.queue.size)
                 }
                 previousQueueState = state
             }
@@ -126,6 +137,8 @@ class PlaybackControllerPlayerSession(
     }
 
     override fun currentPositionMs(): Long = controller.currentPositionMs()
+
+    override fun currentQueueEntry(): MusicQueueEntry? = controller.state.value.let { it.queuedEntries().getOrNull(it.currentQueueIndex) }
 
     override fun togglePlayPause() = controller.togglePlayPause()
 
@@ -251,7 +264,7 @@ class PlaybackControllerPlayerSession(
             queuedSongs = entries.map { it.song }
             return false
         }
-        mutableQueueState.value = MusicQueueState(queuedEntries + suggestions, order.indexOf(currentIndex))
+        mutableQueueState.value = MusicQueueState(queuedEntries + suggestions, order.indexOf(currentIndex), queuedEntries.size)
         return true
     }
 
