@@ -2842,4 +2842,17 @@
     <string name="youtube_request_failed">Impossibile caricare il contenuto da YouTube Music. Riprova.</string>
     <string name="youtube_request_failed_http">YouTube Music non ha potuto completare la richiesta (HTTP %1$d). Riprova più tardi.</string>
     <string name="app_icon_metromallow">Metromallow</string>
+    <string name="view_artists">Visualizza artisti</string>
+    <string name="player_bottom_buttons">Pulsanti del lettore</string>
+    <string name="player_bottom_buttons_description">Scegli l'ordine e la visibilità dei pulsanti in fondo al lettore</string>
+    <string name="player_bottom_buttons_preview_description">Alcuni pulsanti appaiono solo quando sono disponibili. I pulsanti che non entrano vengono spostati nel menù extra.</string>
+    <string name="player_bottom_button_reorder">Riordina %1$s</string>
+    <string name="desktop_show_taskbar_progress">Mostra l'avanzamento della riproduzione nella barra delle applicazioni</string>
+    <string name="desktop_show_taskbar_progress_desc">Mostra l'avanzamento del brano attuale nella barra delle applicazioni</string>
+    <string name="multiline_song_titles">Titoli dei brani su più righe</string>
+    <string name="multiline_song_titles_description">Consenti ai titoli dei brani lunghi negli elenchi di andare a capo fino a 3 righe invece di venire troncati</string>
+    <string name="wrapped_peak_hour">La tua ora di punta</string>
+    <string name="wrapped_longest_streak">La tua serie più lunga</string>
+    <string name="wrapped_longest_session">La tua sessione più lunga</string>
+    <string name="wrapped_biggest_day">Il tuo giorno migliore</string>
 </resources>
