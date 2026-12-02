@@ -4,6 +4,10 @@
 
 The desktop content surface has no tonal elevation. An elevated parent tints nested Scaffold surfaces while top bars draw their raw theme color, leaving a dark band above the tinted body. Keeping the parent at zero elevation makes page bars and bodies use the same theme surface. This applies to every page in the desktop content host. Settings overlays and dialogs keep their own surfaces. Listen Together's lobby omits its top bar when it has no title, navigation or actions; an active room keeps its toolbar.
 
+The layout stays composed beneath the expanded player and settings. After either overlay finishes entering, covered content stops shimmer, visual playback-position collection and animations that honor content visibility. The expanded player also stops this work while settings covers it. Dismissal resumes the underlying visuals as soon as the exit starts. Playback keeps running, and visible progress catches up when uncovered. Live seek-wave motion stops while playback is paused.
+
+Check opening, dismissing and reversing both overlays during playback and loading. Include settings over the expanded player, hidden and minimized windows, workspace changes, and independent focus changes with the detached mini player open. Verify the retained page and scroll position, progress catch-up, lyrics and pause/resume behavior.
+
 Desktop account buttons keep their avatar visible while the popup transforms. Popup bounds use window coordinates measured outside the animated layer. Dismissal waits for the return animation before navigation. Player overflow rows use the same Material menu item shapes as other desktop menus, with rounded ends and small inner corners.
 
 Video statistics, Storage usage and History clock refreshes suspend while their window is hidden or minimized. Visible windows keep their existing refresh intervals, and History refreshes immediately when its window returns.

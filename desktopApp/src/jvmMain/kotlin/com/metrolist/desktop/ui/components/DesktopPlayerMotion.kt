@@ -7,12 +7,14 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import com.metrolist.shared.settings.Settings
@@ -30,11 +32,13 @@ internal object DesktopPlayerMotion {
 @Composable
 internal fun DesktopPlayerVisibility(
     visible: Boolean,
+    visibleState: MutableTransitionState<Boolean> = remember { MutableTransitionState(visible) },
     content: @Composable () -> Unit,
 ) {
     val enabled = rememberNavigationMotion().enabled
+    visibleState.targetState = visible
     AnimatedVisibility(
-        visible = visible,
+        visibleState = visibleState,
         enter = if (enabled) fadeIn(DesktopPlayerMotion.fade) else EnterTransition.None,
         exit = if (enabled) fadeOut(DesktopPlayerMotion.fade) else ExitTransition.None,
     ) {

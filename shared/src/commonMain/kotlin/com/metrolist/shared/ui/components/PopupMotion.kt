@@ -92,10 +92,13 @@ private fun rememberPopupSession(visible: Boolean): PopupSession {
 fun PopupVisibility(
     visible: Boolean,
     onHidden: (() -> Unit)? = null,
+    onFullyVisible: ((Boolean) -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val session = rememberPopupSession(visible)
     val hidden = rememberUpdatedState(onHidden)
+    val fullyVisible = visible && !session.state.running
+    SideEffect { onFullyVisible?.invoke(fullyVisible) }
     var requested by remember { mutableStateOf(false) }
     LaunchedEffect(visible, session.state.retained, session.sheetVisible.value) {
         if (visible) requested = true

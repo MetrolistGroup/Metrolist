@@ -18,6 +18,8 @@ internal suspend fun withPlaybackAnimationFrame(
 ) {
     if (interval > Duration.ZERO) {
         delay(playbackAnimationDelayMillis(playbackAnimationOrigin.elapsedNow().inWholeMilliseconds, interval.inWholeMilliseconds))
+        onFrame(playbackAnimationOrigin.elapsedNow().inWholeMilliseconds)
+    } else {
+        withFrameMillis(onFrame)
     }
-    withFrameMillis(onFrame)
 }

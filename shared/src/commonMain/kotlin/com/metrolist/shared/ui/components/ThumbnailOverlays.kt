@@ -30,7 +30,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -49,6 +48,9 @@ import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.rectangle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.queue_current_paused
@@ -124,7 +126,14 @@ internal fun rememberArtworkShapeRotation(
     val angle = remember { Animatable(0f) }
     val motionScheme = MaterialTheme.motionScheme
     val visualWork = LocalVisualWorkActive.current
-    LaunchedEffect(spinning, motionEnabled, motionScheme, visualWork) {
+    val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
+    // Steps no longer wait on the frame clock, which was what paused them on Android once stopped.
+    val started =
+        LocalLifecycleOwner.current.lifecycle
+            .currentStateAsState()
+            .value
+            .isAtLeast(Lifecycle.State.STARTED)
+    LaunchedEffect(spinning, motionEnabled, motionScheme, visualWork, frameInterval, started) {
         if (!motionEnabled) {
             angle.snapTo(0f)
             return@LaunchedEffect
@@ -140,13 +149,15 @@ internal fun rememberArtworkShapeRotation(
             return@LaunchedEffect
         }
         visualWork.collectLatest { visible ->
-            if (!visible) return@collectLatest
+            if (!visible || !started) return@collectLatest
             // Stepped on the shared playback clock: a display-rate spin repaints the whole queue
             // list, including its shader blur, on every frame.
-            val origin = withFrameMillis { it } - (angle.value % 360f / 360f * CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS).toLong()
+            val origin =
+                playbackAnimationOrigin.elapsedNow().inWholeMilliseconds -
+                    (angle.value % 360f / 360f * CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS).toLong()
             var frameMillis = 0L
             while (true) {
-                withPlaybackAnimationFrame(50.milliseconds) { frameMillis = it }
+                withPlaybackAnimationFrame(frameInterval) { frameMillis = it }
                 angle.snapTo(
                     (frameMillis - origin).mod(CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS) * 360f /
                         CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS,

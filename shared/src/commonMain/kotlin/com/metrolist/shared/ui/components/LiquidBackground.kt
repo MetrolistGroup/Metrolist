@@ -15,13 +15,15 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import coil3.BitmapImage
 import coil3.Image
 import coil3.compose.AsyncImagePainter
@@ -147,14 +149,21 @@ fun LiquidBackground(
 
     val rotationTimeMs = remember { mutableLongStateOf(globalLiquidRotationTimeMs) }
     val visibility = LocalVisualWorkActive.current
-    val rotationEnabled = animate && isPlaying && visible
-    LaunchedEffect(rotationEnabled, visibility) {
+    val frameInterval = maxOf(50.milliseconds, LocalDecorativeAnimationInterval.current)
+    // Steps no longer wait on the frame clock, which was what paused them on Android once stopped.
+    val started =
+        LocalLifecycleOwner.current.lifecycle
+            .currentStateAsState()
+            .value
+            .isAtLeast(Lifecycle.State.STARTED)
+    val rotationEnabled = animate && isPlaying && visible && started
+    LaunchedEffect(rotationEnabled, visibility, frameInterval) {
         if (!rotationEnabled) return@LaunchedEffect
         visibility.collectLatest { shown ->
             if (!shown) return@collectLatest
-            val origin = withFrameMillis { it } - rotationTimeMs.longValue
+            val origin = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds - rotationTimeMs.longValue
             while (true) {
-                withPlaybackAnimationFrame(50.milliseconds) {
+                withPlaybackAnimationFrame(frameInterval) {
                     val cur = it - origin
                     rotationTimeMs.longValue = cur
                     globalLiquidRotationTimeMs = cur
