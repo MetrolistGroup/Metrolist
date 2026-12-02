@@ -237,6 +237,7 @@ fun RecognitionScreen(
     }
     val addToPlaylist = LocalPlaylistAdder.current
     var recognitionRequested by remember { mutableStateOf(false) }
+    var pendingStart by remember { mutableStateOf(false) }
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             hasPermission = granted
@@ -244,12 +245,16 @@ fun RecognitionScreen(
             if (granted) recognitionRequested = true
         }
 
+    LaunchedEffect(status) {
+        if (status !is RecognitionStatus.Ready) pendingStart = false
+    }
+
     LaunchedEffect(recognitionRequested, lifecycle) {
         if (recognitionRequested) {
             lifecycle.withResumed {
                 recognitionRequested = false
                 if (MusicRecognitionService.hasRecordPermission(context)) {
-                    RecognitionWidgetService.start(context)
+                    pendingStart = RecognitionWidgetService.start(context)
                 } else {
                     permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
@@ -306,7 +311,8 @@ fun RecognitionScreen(
         onDispose {
             if (activity?.isChangingConfigurations == true) return@onDispose
             val currentStatus = MusicRecognitionService.status.value
-            if (currentStatus is RecognitionStatus.Listening || currentStatus is RecognitionStatus.Processing) {
+            if (pendingStart || currentStatus is RecognitionStatus.Listening || currentStatus is RecognitionStatus.Processing) {
+                pendingStart = false
                 RecognitionWidgetService.stop(context)
             }
         }
