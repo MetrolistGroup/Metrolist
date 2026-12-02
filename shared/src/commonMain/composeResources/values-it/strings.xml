@@ -246,10 +246,10 @@
     <string name="preview">Anteprima</string>
     <string name="about">Informazioni</string>
     <string name="credits_android_lead">Sviluppatore Android principale</string>
-    <string name="credits_desktop_lead">Sviluppatore desktop principale</string>
+    <string name="credits_desktop_lead">Sviluppatore computer principale</string>
     <string name="credits_creator">Creatore di Metrolist</string>
     <string name="credits_android_developer">Sviluppatore Android</string>
-    <string name="credits_desktop_developer">Sviluppatore desktop</string>
+    <string name="credits_desktop_developer">Sviluppatore computer</string>
     <string name="credits_multiplatform_developer">Sviluppatore multipiattaforma</string>
     <string name="credits_macos_developer">Sviluppatore macOS</string>
     <string name="credits_windows_developer">Sviluppatore Windows</string>
@@ -1480,7 +1480,7 @@
     <string name="export_logs">Esporta log</string>
     <string name="create_backup">Crea backup</string>
     <string name="restore_backup">Ripristina backup</string>
-    <string name="restore_backup_desc">Importa un backup di Metrolist da Android o desktop e riavvia</string>
+    <string name="restore_backup_desc">Importa un backup di Metrolist da Android o computer e riavvia</string>
     <string name="sensitive_backup">Backup con dati sensibili</string>
     <string name="restore_backup_confirm">Ripristinare il backup?</string>
     <string name="restore">Ripristina</string>
@@ -2649,7 +2649,7 @@
     <string name="automatic_backup_daily">Giornaliero</string>
     <string name="automatic_backup_weekly">Settimanale</string>
     <string name="automatic_backup_monthly">Mensile</string>
-    <string name="automatic_backup_location">I backup restano su questo dispositivo. I sistemi operativi mobili potrebbero posticiparli. I backup su Desktop vengono eseguiti mentre Metrolist è aperto.</string>
+    <string name="automatic_backup_location">I backup restano su questo dispositivo. I sistemi operativi mobili potrebbero posticiparli. I backup su computer vengono eseguiti mentre Metrolist è aperto.</string>
     <string name="automatic_backup_restore">Ripristina un backup automatico</string>
     <string name="automatic_backup_restore_empty">Nessun backup automatico disponibile.</string>
     <string name="automatic_backup_restore_desc">Scegli un backup automatico salvato da ripristinare.</string>
@@ -2752,12 +2752,12 @@
     <string name="cache_whole_song_while_playing_desc">Scarica subito il resto di un brano in streaming invece di limitarsi a eseguire il buffering in anticipo. Consuma più dati.</string>
     <string name="slider_standard_buffered">Standard con buffer</string>
     <string name="car_lights_title">Luci dell'auto</string>
-    <string name="settings_car_lights_overview">Abbina le strisce Magic CarLight ai colori del tema</string>
+    <string name="settings_car_lights_overview">Colori del tema per Magic CarLight tramite Bluetooth</string>
     <string name="car_lights_enable">Attiva luci dell'auto</string>
-    <string name="car_lights_enable_description">Invia i colori del tema dell'app alle luci dell'auto tramite Bluetooth</string>
+    <string name="car_lights_enable_description">Invia i colori del tema alle luci dell'auto tramite Bluetooth</string>
     <string name="car_lights_auto_connect">Connessione automatica</string>
-    <string name="car_lights_auto_connect_description">Connetti automaticamente alle luci salvate ogni volta che sono nel raggio d'azione</string>
-    <string name="car_lights_auto_connect_description_legacy">Connettiti alle luci salvate mentre Metrolist è in riproduzione o aperto. Android 10 e 11 bloccano la scansione in background senza l'accesso aggiuntivo alla posizione</string>
+    <string name="car_lights_auto_connect_description">Connetti automaticamente alle luci salvate quando Metrolist è in esecuzione</string>
+    <string name="car_lights_auto_connect_description_legacy">Connetti mentre Metrolist è aperta o in riproduzione. Android 10 e 11 limitano le scansioni in background.</string>
     <string name="car_lights_zone_all">Colore luce</string>
     <string name="car_lights_status">Stato</string>
     <string name="car_lights_status_off">Non connesso</string>
@@ -2778,7 +2778,7 @@
     <string name="car_lights_bluetooth_off">Bluetooth disattivato</string>
     <string name="car_lights_turn_on_bluetooth">Accendi Bluetooth</string>
     <string name="car_lights_turn_on_location">Attiva posizione</string>
-    <string name="car_lights_location_off">Android 11 e versioni precedenti richiedono la posizione attiva per trovare i dispositivi Bluetooth</string>
+    <string name="car_lights_location_off">Android 11 e versioni precedenti richiedono la posizione per le scansioni Bluetooth</string>
     <string name="car_lights_zones_section">Zone</string>
     <string name="car_lights_zone_central">Console centrale</string>
     <string name="car_lights_zone_doors">Porte</string>
@@ -2789,9 +2789,9 @@
     <string name="car_lights_role_tertiary">Terziario</string>
     <string name="car_lights_roles_section">Colori tema</string>
     <string name="car_lights_vivid">Colori vividi</string>
-    <string name="car_lights_vivid_description">Aumenta la saturazione per mantenere vividi i colori tenui del tema sui LED</string>
+    <string name="car_lights_vivid_description">Aumenta la saturazione per i colori tenui del tema sui LED</string>
     <string name="car_lights_send_now">Invia colori ora</string>
-    <string name="car_lights_send_now_description">Invia i colori del tema alle luci</string>
+    <string name="car_lights_send_now_description">Invia di nuovo i colori del tema attuali</string>
     <string name="lyrics_always_show_background_lines">Mostra sempre le voci di sottofondo</string>
     <string name="lyrics_always_show_background_lines_description">Mantieni le voci di sottofondo visibili quando la linea principale non è attiva</string>
     <string name="lyrics_active_line_above_artwork">Testo sopra la copertina</string>
@@ -2858,4 +2858,6 @@
     <string name="app_icon_gradient_light">Gradiente chiaro</string>
     <string name="app_icon_train_black">Train Black</string>
     <string name="app_icon_train_white">Train White</string>
+    <string name="discord_browsing">Navigazione</string>
+    <string name="discord_paused_details">In pausa: %1$s</string>
 </resources>
