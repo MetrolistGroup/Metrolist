@@ -44,14 +44,21 @@ object PendingPlaylistAdds {
         if (!repository.canManagePlaylists()) return
         val dao = database.dao()
         val accountKey = currentLibraryAccountKey()
-        for (row in dao.pendingPlaylistAdds(accountKey)) {
-            if (currentLibraryAccountKey() != accountKey) return
-            val remoteId = remotePlaylistId(dao.findPlaylistEntity(row.playlistId), row.playlistId) ?: continue
+        val skipped = mutableSetOf<Int>()
+        while (currentLibraryAccountKey() == accountKey) {
+            // Reread each time so a song removed during the previous request is not sent.
+            val row = dao.pendingPlaylistAdds(accountKey).firstOrNull { it.id !in skipped } ?: return
+            val remoteId = remotePlaylistId(dao.findPlaylistEntity(row.playlistId), row.playlistId)
+            if (remoteId == null) {
+                skipped += row.id
+                continue
+            }
             // A non-duplicate add skips songs YouTube already lists, so resending one that did arrive is harmless.
             val error = repository.addToPlaylist(remoteId, row.songId, allowDuplicate = false, notifyChange = false).exceptionOrNull()
             if (error != null && error !is PlaylistSongAlreadyPresentException) {
                 if (error.isPlaylistAddTransportFailure() || error is YouTubeSessionExpiredException) return
                 // shortcut: a rejected add stays pending and local; drop it after N failures if rows pile up.
+                skipped += row.id
                 continue
             }
             dao.clearPendingPlaylistAdd(row.id)

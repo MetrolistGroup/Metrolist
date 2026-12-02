@@ -560,6 +560,8 @@ suspend fun addSongToStoredPlaylist(
                 throw PlaylistSongAlreadyPresentException()
             }
             // A non-duplicate add that fails on the network stays listed locally and PendingPlaylistAdds resends it.
+            // Read before the request, so a switch while it runs cannot move the add to another account.
+            val accountKey = currentLibraryAccountKey()
             val pendingAccountKey =
                 remoteId?.let {
                     val error =
@@ -571,7 +573,7 @@ suspend fun addSongToStoredPlaylist(
                                 notifyChange = false,
                             ).exceptionOrNull()
                     if (error != null && (allowDuplicate || !error.isPlaylistAddTransportFailure())) throw error
-                    error?.let { currentLibraryAccountKey() }
+                    error?.let { accountKey }
                 }
 
             database.withDatabaseTransaction {
