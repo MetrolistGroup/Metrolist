@@ -75,6 +75,7 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -298,6 +299,16 @@ fun RecognitionScreen(
             RecognitionWidgetService.stop(context)
         } else {
             MusicRecognitionService.reset()
+        }
+    }
+
+    DisposableEffect(context, activity) {
+        onDispose {
+            if (activity?.isChangingConfigurations == true) return@onDispose
+            val currentStatus = MusicRecognitionService.status.value
+            if (currentStatus is RecognitionStatus.Listening || currentStatus is RecognitionStatus.Processing) {
+                RecognitionWidgetService.stop(context)
+            }
         }
     }
 

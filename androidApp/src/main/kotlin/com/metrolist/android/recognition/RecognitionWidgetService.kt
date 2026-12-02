@@ -43,6 +43,10 @@ class RecognitionWidgetService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
+        if (intent?.action == ACTION_STOP) {
+            sessions.stop()
+            return START_NOT_STICKY
+        }
         if (!MusicRecognitionService.hasRecordPermission(this)) {
             stopSelf(startId)
             return START_NOT_STICKY
@@ -57,7 +61,6 @@ class RecognitionWidgetService : Service() {
         }
         when (intent?.action) {
             ACTION_START -> sessions.start()
-            ACTION_STOP -> sessions.stop()
             else -> sessions.toggle()
         }
         return START_NOT_STICKY
