@@ -96,6 +96,7 @@ class PlaybackControllerPlayerSession(
             MusicQueueState(previousQueueState.queueEntries(), previousQueueState.currentQueueIndex),
         )
     override val queueState = mutableQueueState.asStateFlow()
+    override val canSkipNext = derive { it.canSkipNext() }
     override val currentMediaItemIndex = derive { it.currentQueueIndex }
     override val isQueueLoading = derive { it.isQueueLoading }
     override val queueTitle = derive { it.queueTitle }

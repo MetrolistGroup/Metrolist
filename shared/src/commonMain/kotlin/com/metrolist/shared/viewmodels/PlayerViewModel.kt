@@ -414,6 +414,13 @@ class PlayerViewModel(
                 _uiState.value = _uiState.value.copy(duration = duration)
             }.launchIn(viewModelScope)
 
+        playerConnection.canSkipNext
+            .onEach { canSkipNext ->
+                if (_uiState.value.canSkipNext != canSkipNext) {
+                    _uiState.value = _uiState.value.copy(canSkipNext = canSkipNext)
+                }
+            }.launchIn(viewModelScope)
+
         playerConnection.currentPlaybackResource
             .onEach { resource ->
                 val isLive = resource?.isLive == true
@@ -2098,6 +2105,7 @@ class PlayerViewModel(
         val queueItems: List<QueueItemUiModel> = emptyList(),
         val queueEntryKeys: List<Long> = emptyList(),
         val currentQueueIndex: Int = -1,
+        val canSkipNext: Boolean = false,
         val isQueueLoading: Boolean = false,
         val queueTitle: String? = null,
         val queueChips: List<RadioQueueChip> = emptyList(),

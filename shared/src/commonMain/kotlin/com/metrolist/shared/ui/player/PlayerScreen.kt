@@ -232,7 +232,6 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.adjacentArtworkUrls
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
-import com.metrolist.shared.ui.components.hasNextTrack
 import com.metrolist.shared.ui.components.hasPreviousTrack
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
@@ -259,12 +258,16 @@ import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -273,6 +276,7 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 private const val ARTWORK_TRACK_CHANGE_TIMEOUT_MS = 5_000L
+private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L
 private const val ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND = 500f
 
 /** Gap between adjacent artwork panes during a swipe. */
@@ -289,6 +293,7 @@ internal fun ArtworkSwipeBox(
     nextArtworkUrl: String?,
     trackKey: String?,
     replacementArtworkReady: Boolean,
+    currentPositionFlow: StateFlow<Long>,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
@@ -356,8 +361,7 @@ internal fun ArtworkSwipeBox(
                     }
 
                     fun launchSettle(
-                        settleFromLeft: Boolean,
-                        settleFromRight: Boolean,
+                        settleDirection: Int,
                         keyAtRelease: String?,
                         leftAtRelease: String?,
                         rightAtRelease: String?,
@@ -365,83 +369,75 @@ internal fun ArtworkSwipeBox(
                         velocityX: Float,
                         offsetAtRelease: Float,
                     ) {
-                        navigationRequested.value = settleFromLeft || settleFromRight
+                        navigationRequested.value = settleDirection != 0
                         val generation = ++settleGeneration
                         settleJob =
                             scope.launch {
+                                suspend fun awaitTrackHandoff(positionBeforeNavigation: Long): Boolean? {
+                                    val transition =
+                                        withTimeoutOrNull(ARTWORK_TRACK_CHANGE_TIMEOUT_MS) {
+                                            combine(
+                                                snapshotFlow { currentTrackKey },
+                                                currentPositionFlow,
+                                            ) { trackKey, position ->
+                                                trackKey to position
+                                            }.first { (trackKey, position) ->
+                                                trackKey != keyAtRelease ||
+                                                    position < positionBeforeNavigation - ARTWORK_RESTART_POSITION_DELTA_MS
+                                            }
+                                        } ?: return false
+                                    val handoffTrackKey = transition.first
+                                    if (handoffTrackKey == keyAtRelease) return false
+                                    if (settleGeneration != generation) return null
+                                    val artworkHandoff =
+                                        withTimeoutOrNull(ARTWORK_TRACK_CHANGE_TIMEOUT_MS) {
+                                            snapshotFlow { currentTrackKey to currentReplacementArtworkReady }
+                                                .first { (trackKey, ready) -> trackKey != handoffTrackKey || ready }
+                                        }
+                                    return artworkHandoff?.first == handoffTrackKey
+                                }
+
                                 try {
                                     offset.snapTo(offsetAtRelease)
                                     if (settleGeneration == generation) isDragging = false
-                                    when {
-                                        settleFromLeft -> {
-                                            if (leftAtRelease == null) {
-                                                // No neighbor preview (for example restarting the first track): act, then bounce back.
-                                                onSettleFromLeft()
-                                                offset.animateTo(0f, settleSpec)
-                                                return@launch
-                                            }
-                                            frozenLeftUrl = leftAtRelease
-                                            frozenRightUrl = rightAtRelease
-                                            freezePanes = true
-                                            offset.animateTo(
-                                                paneWidth + paneSpacingPx,
-                                                settleSpec,
-                                                initialVelocity = velocityX.coerceIn(0f, paneWidth * 1.5f),
-                                            )
-                                            if (currentTrackKey == keyAtRelease) {
-                                                onSettleFromLeft()
-                                                // Park the settled neighbor artwork at center while the player switches tracks.
-                                                holdSide = -1
-                                                offset.snapTo(0f)
-                                                val changedTrackKey =
-                                                    withTimeoutOrNull(ARTWORK_TRACK_CHANGE_TIMEOUT_MS) {
-                                                        snapshotFlow { currentTrackKey }.first { it != keyAtRelease }
-                                                    }
-                                                if (changedTrackKey != null && settleGeneration == generation) {
-                                                    snapshotFlow { currentReplacementArtworkReady }.first { it }
-                                                }
+                                    if (settleDirection == 0) {
+                                        offset.animateTo(0f, settleSpec)
+                                        return@launch
+                                    }
+                                    val isFromLeft = settleDirection > 0
+                                    val previewUrl = if (isFromLeft) leftAtRelease else rightAtRelease
+                                    val navigate = if (isFromLeft) onSettleFromLeft else onSettleFromRight
+                                    if (previewUrl == null) {
+                                        if (currentTrackKey == keyAtRelease) navigate()
+                                        offset.animateTo(0f, settleSpec)
+                                        return@launch
+                                    }
+                                    frozenLeftUrl = leftAtRelease
+                                    frozenRightUrl = rightAtRelease
+                                    freezePanes = true
+                                    offset.animateTo(
+                                        settleDirection * (paneWidth + paneSpacingPx),
+                                        settleSpec,
+                                        initialVelocity =
+                                            if (isFromLeft) {
+                                                velocityX.coerceIn(0f, paneWidth * 1.5f)
                                             } else {
-                                                // Playback advanced during the settle; never skip a second track.
-                                                offset.snapTo(0f)
-                                            }
+                                                velocityX.coerceIn(-paneWidth * 1.5f, 0f)
+                                            },
+                                    )
+                                    if (currentTrackKey == keyAtRelease) {
+                                        val positionBeforeNavigation = currentPositionFlow.value
+                                        navigate()
+                                        holdSide = -settleDirection
+                                        offset.snapTo(0f)
+                                        if (awaitTrackHandoff(positionBeforeNavigation) == false &&
+                                            settleGeneration == generation
+                                        ) {
+                                            holdSide = 0
                                         }
-
-                                        settleFromRight -> {
-                                            if (rightAtRelease == null) {
-                                                // No neighbor preview (for example restarting the first track): act, then bounce back.
-                                                onSettleFromRight()
-                                                offset.animateTo(0f, settleSpec)
-                                                return@launch
-                                            }
-                                            frozenLeftUrl = leftAtRelease
-                                            frozenRightUrl = rightAtRelease
-                                            freezePanes = true
-                                            offset.animateTo(
-                                                -(paneWidth + paneSpacingPx),
-                                                settleSpec,
-                                                initialVelocity = velocityX.coerceIn(-paneWidth * 1.5f, 0f),
-                                            )
-                                            if (currentTrackKey == keyAtRelease) {
-                                                onSettleFromRight()
-                                                // Park the settled neighbor artwork at center while the player switches tracks.
-                                                holdSide = 1
-                                                offset.snapTo(0f)
-                                                val changedTrackKey =
-                                                    withTimeoutOrNull(ARTWORK_TRACK_CHANGE_TIMEOUT_MS) {
-                                                        snapshotFlow { currentTrackKey }.first { it != keyAtRelease }
-                                                    }
-                                                if (changedTrackKey != null && settleGeneration == generation) {
-                                                    snapshotFlow { currentReplacementArtworkReady }.first { it }
-                                                }
-                                            } else {
-                                                // Playback advanced during the settle; never skip a second track.
-                                                offset.snapTo(0f)
-                                            }
-                                        }
-
-                                        else -> {
-                                            offset.animateTo(0f, settleSpec)
-                                        }
+                                    } else {
+                                        // Playback advanced during the settle; never skip a second track.
+                                        offset.snapTo(0f)
                                     }
                                 } finally {
                                     // Only the active settle may clear held artwork state.
@@ -456,93 +452,114 @@ internal fun ArtworkSwipeBox(
                             }
                     }
 
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        velocityTracker.resetTracking()
-                        velocityTracker.addPointerInputChange(down)
-                        var overSlop = 0f
-                        val drag =
-                            awaitHorizontalTouchSlopOrCancellation(down.id) { change, amount ->
-                                overSlop = amount
-                                velocityTracker.addPointerInputChange(change)
-                                change.consume()
+                    try {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            velocityTracker.resetTracking()
+                            velocityTracker.addPointerInputChange(down)
+                            var overSlop = 0f
+                            val drag =
+                                awaitHorizontalTouchSlopOrCancellation(down.id) { change, amount ->
+                                    overSlop = amount
+                                    velocityTracker.addPointerInputChange(change)
+                                    change.consume()
+                                }
+                            if (drag == null) {
+                                velocityTracker.resetTracking()
+                                return@awaitEachGesture
                             }
-                        if (drag == null) {
-                            velocityTracker.resetTracking()
-                            return@awaitEachGesture
-                        }
-                        if (navigationRequested.value) {
-                            velocityTracker.resetTracking()
-                            return@awaitEachGesture
-                        }
+                            if (navigationRequested.value) {
+                                velocityTracker.resetTracking()
+                                return@awaitEachGesture
+                            }
 
-                        // Apply every pointer delta before handling release, so fast flicks cannot use stale offsets.
+                            // Apply every pointer delta before handling release, so fast flicks cannot use stale offsets.
+                            settleGeneration += 1
+                            settleJob?.cancel()
+                            settleJob = null
+                            navigationRequested.value = false
+                            holdSide = 0
+                            freezePanes = false
+                            isDragging = true
+                            dragOffsetPx = 0f
+                            var gestureOffsetPx = clampDragOffset(overSlop)
+                            dragOffsetPx = gestureOffsetPx
+                            val completed =
+                                horizontalDrag(drag.id) { change ->
+                                    velocityTracker.addPointerInputChange(change)
+                                    gestureOffsetPx = clampDragOffset(gestureOffsetPx + change.positionChange().x)
+                                    dragOffsetPx = gestureOffsetPx
+                                    change.consume()
+                                }
+                            if (!completed) {
+                                velocityTracker.resetTracking()
+                                val offsetAtCancel = gestureOffsetPx
+                                val generation = settleGeneration
+                                settleJob =
+                                    scope.launch {
+                                        try {
+                                            offset.snapTo(offsetAtCancel)
+                                            if (settleGeneration == generation) isDragging = false
+                                            offset.animateTo(0f, settleSpec)
+                                        } finally {
+                                            if (settleGeneration == generation) {
+                                                isDragging = false
+                                                dragOffsetPx = 0f
+                                            }
+                                        }
+                                    }
+                                return@awaitEachGesture
+                            }
+
+                            val velocityX = velocityTracker.calculateVelocity().x
+                            velocityTracker.resetTracking()
+                            val paneWidth = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f)
+                            val threshold = artworkSwipeThresholdPx(paneWidth + paneSpacingPx, sensitivity)
+                            val isFling =
+                                velocityX >= ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND ||
+                                    velocityX <= -ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND
+                            val canLeftAtRelease = currentCanSettleFromLeft
+                            val canRightAtRelease = currentCanSettleFromRight
+                            val settleFromLeft =
+                                canLeftAtRelease &&
+                                    if (isFling) velocityX > 0f else gestureOffsetPx >= threshold
+                            val settleFromRight =
+                                canRightAtRelease &&
+                                    if (isFling) velocityX < 0f else gestureOffsetPx <= -threshold
+                            val keyAtRelease = currentTrackKey
+                            val leftAtRelease = currentLeftPaneUrl
+                            val rightAtRelease = currentRightPaneUrl
+                            val offsetAtRelease = gestureOffsetPx
+                            val settleDirection =
+                                when {
+                                    settleFromLeft -> 1
+                                    settleFromRight -> -1
+                                    else -> 0
+                                }
+                            launchSettle(
+                                settleDirection = settleDirection,
+                                keyAtRelease = keyAtRelease,
+                                leftAtRelease = leftAtRelease,
+                                rightAtRelease = rightAtRelease,
+                                paneWidth = paneWidth,
+                                velocityX = velocityX,
+                                offsetAtRelease = offsetAtRelease,
+                            )
+                        }
+                    } finally {
                         settleGeneration += 1
                         settleJob?.cancel()
                         settleJob = null
+                        isDragging = false
+                        dragOffsetPx = 0f
                         navigationRequested.value = false
                         holdSide = 0
                         freezePanes = false
-                        isDragging = true
-                        dragOffsetPx = 0f
-                        var gestureOffsetPx = clampDragOffset(overSlop)
-                        dragOffsetPx = gestureOffsetPx
-                        val completed =
-                            horizontalDrag(drag.id) { change ->
-                                velocityTracker.addPointerInputChange(change)
-                                gestureOffsetPx = clampDragOffset(gestureOffsetPx + change.positionChange().x)
-                                dragOffsetPx = gestureOffsetPx
-                                change.consume()
-                            }
-                        if (!completed) {
-                            velocityTracker.resetTracking()
-                            val offsetAtCancel = gestureOffsetPx
-                            val generation = settleGeneration
-                            settleJob =
-                                scope.launch {
-                                    try {
-                                        offset.snapTo(offsetAtCancel)
-                                        if (settleGeneration == generation) isDragging = false
-                                        offset.animateTo(0f, settleSpec)
-                                    } finally {
-                                        if (settleGeneration == generation) {
-                                            isDragging = false
-                                            dragOffsetPx = 0f
-                                        }
-                                    }
-                                }
-                            return@awaitEachGesture
+                        frozenLeftUrl = null
+                        frozenRightUrl = null
+                        withContext(NonCancellable) {
+                            offset.snapTo(0f)
                         }
-
-                        val velocityX = velocityTracker.calculateVelocity().x
-                        velocityTracker.resetTracking()
-                        val paneWidth = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f)
-                        val threshold = artworkSwipeThresholdPx(paneWidth + paneSpacingPx, sensitivity)
-                        val isFling =
-                            velocityX >= ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND ||
-                                velocityX <= -ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND
-                        val canLeftAtRelease = currentCanSettleFromLeft
-                        val canRightAtRelease = currentCanSettleFromRight
-                        val settleFromLeft =
-                            canLeftAtRelease &&
-                                if (isFling) velocityX > 0f else gestureOffsetPx >= threshold
-                        val settleFromRight =
-                            canRightAtRelease &&
-                                if (isFling) velocityX < 0f else gestureOffsetPx <= -threshold
-                        val keyAtRelease = currentTrackKey
-                        val leftAtRelease = currentLeftPaneUrl
-                        val rightAtRelease = currentRightPaneUrl
-                        val offsetAtRelease = gestureOffsetPx
-                        launchSettle(
-                            settleFromLeft = settleFromLeft,
-                            settleFromRight = settleFromRight,
-                            keyAtRelease = keyAtRelease,
-                            leftAtRelease = leftAtRelease,
-                            rightAtRelease = rightAtRelease,
-                            paneWidth = paneWidth,
-                            velocityX = velocityX,
-                            offsetAtRelease = offsetAtRelease,
-                        )
                     }
                 },
     ) {
@@ -2182,7 +2199,7 @@ fun PlayerScreen(
                                                     enabled = artworkSwipeEnabled,
                                                     sensitivity = Settings.shared.swipeSensitivity,
                                                     canNavigatePrevious = uiState.hasPreviousTrack(),
-                                                    canNavigateNext = uiState.hasNextTrack(),
+                                                    canNavigateNext = uiState.canSkipNext,
                                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                                     nextArtworkUrl = uiState.nextArtworkUrl(),
                                                     // Queue entry identity, so duplicate songs in the queue still count as a track change.
@@ -2191,6 +2208,7 @@ fun PlayerScreen(
                                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                                         },
                                                     replacementArtworkReady = replacementArtworkReady,
+                                                    currentPositionFlow = viewModel.currentPosition,
                                                     onPrevious = viewModel::previous,
                                                     onNext = viewModel::next,
                                                     modifier =

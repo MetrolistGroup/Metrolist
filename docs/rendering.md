@@ -30,6 +30,8 @@ Android, desktop and iOS use the same artwork sizing and cache recovery intercep
 
 When skipping in the expanded player, keep the displayed track and decoded cover until the next cover or mini-player preview is ready. First open shows metadata immediately. Failed or missing covers advance to the new track without keeping old metadata. Keep the background fades and crossfade the title and artist together. Android's pause control follows playback intent between tracks, including a pause requested during loading.
 
+Expanded-player artwork swipes show neighboring queue covers in portrait, tablet and landscape layouts, with directions mirrored in RTL. Swiping is enabled by default and respects the saved gesture setting, TV and touch-exploration restrictions, and Listen Together guest lock. Navigation stays available when neighboring covers match or are missing, and Android next-track availability includes unloaded playlist pages. The settled preview follows the queue entry until replacement artwork is ready; restarting the same song or cancelling a gesture releases it.
+
 ## Android artwork blur
 
 `supportsNativeBlur()` reports RenderEffect support from API 31. Compose blur modifiers do not blur on API 30 or lower, including Android 10, API 29. Artwork backgrounds use the expanded player's `BlurredArtworkBackground` fallback there. API 31 and 32 retain native blur; API 33 and newer retain the existing artwork shader and progressive blur shaders.

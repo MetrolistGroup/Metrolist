@@ -241,6 +241,12 @@ class PlayerConnection(
     private val _isConnected = MutableStateFlow(false)
     override val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val playlistPageState: Flow<PlaylistPage?> =
+        _isConnected.flatMapLatest { connected ->
+            if (connected) musicService?.playlistPageState ?: flowOf(null) else flowOf(null)
+        }
+
     private val _currentSong = MutableStateFlow<SongItem?>(null)
     override val currentSong: StateFlow<SongItem?> = _currentSong.asStateFlow()
     private val listenTogetherPlaybackRequestsState =
@@ -364,20 +370,24 @@ class PlayerConnection(
                 song?.isLive == true || _currentPlaybackResource.value?.isLive == true,
             )
         }.stateIn(scope, SharingStarted.Eagerly, true)
-    val canSkipNext: StateFlow<Boolean> =
+    override val canSkipNext: StateFlow<Boolean> =
         combine(
-            _isConnected,
-            AndroidDeviceConnect.manager.remote.state,
-            _queueSnapshot,
+            combine(
+                _isConnected,
+                AndroidDeviceConnect.manager.remote.state,
+                _queueSnapshot,
+            ) { isConnected, deviceConnectState, queue -> Triple(isConnected, deviceConnectState, queue) },
             _repeatMode,
             AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
-        ) { isConnected, deviceConnectState, queue, repeatMode, isPlaybackLocked ->
+            playlistPageState,
+        ) { (isConnected, deviceConnectState, queue), repeatMode, isPlaybackLocked, playlistPage ->
             canSkipToNext(
                 isConnected || queue.displayedItems.isNotEmpty(),
                 deviceConnectState.sessionId != null,
                 queue,
                 repeatMode,
                 isPlaybackLocked,
+                hasPlaylistContinuation = playlistPage?.hasMore == true,
             )
         }.stateIn(scope, SharingStarted.Eagerly, false)
 

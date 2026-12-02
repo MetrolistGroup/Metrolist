@@ -161,7 +161,6 @@ import com.metrolist.shared.ui.components.VintageClassicControlsText
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
-import com.metrolist.shared.ui.components.hasNextTrack
 import com.metrolist.shared.ui.components.hasPreviousTrack
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
@@ -417,7 +416,7 @@ internal fun TabletPlayerContent(
                                     enabled = artworkSwipeEnabled,
                                     sensitivity = artworkSwipeSensitivity,
                                     canNavigatePrevious = uiState.hasPreviousTrack(),
-                                    canNavigateNext = uiState.hasNextTrack(),
+                                    canNavigateNext = uiState.canSkipNext,
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
                                     trackKey =
@@ -425,6 +424,7 @@ internal fun TabletPlayerContent(
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                         },
                                     replacementArtworkReady = replacementArtworkReady,
+                                    currentPositionFlow = viewModel.currentPosition,
                                     onPrevious = viewModel::previous,
                                     onNext = viewModel::next,
                                     modifier =
@@ -1259,7 +1259,7 @@ internal fun LandscapePlayerContent(
                                     enabled = artworkSwipeEnabled,
                                     sensitivity = artworkSwipeSensitivity,
                                     canNavigatePrevious = uiState.hasPreviousTrack(),
-                                    canNavigateNext = uiState.hasNextTrack(),
+                                    canNavigateNext = uiState.canSkipNext,
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
                                     trackKey =
@@ -1267,6 +1267,7 @@ internal fun LandscapePlayerContent(
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
                                         },
                                     replacementArtworkReady = replacementArtworkReady,
+                                    currentPositionFlow = viewModel.currentPosition,
                                     onPrevious = viewModel::previous,
                                     onNext = viewModel::next,
                                     swipeEdgePadding = artworkSwipeEdgePadding,

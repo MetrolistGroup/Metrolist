@@ -30,6 +30,7 @@ interface PlayerSession {
     val repeatMode: StateFlow<Int>
     val queueSongs: StateFlow<List<SongItem>>
     val queueState: StateFlow<MusicQueueState>
+    val canSkipNext: StateFlow<Boolean>
     val currentMediaItemIndex: StateFlow<Int>
     val isQueueLoading: StateFlow<Boolean>
     val queueTitle: StateFlow<String?>
