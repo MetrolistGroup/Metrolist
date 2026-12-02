@@ -1055,6 +1055,16 @@
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_zenith_light">Zenith Light</string>
+    <!-- Translators: Name of an alternate legacy app icon in the icon picker. -->
+    <string name="app_icon_arctic_haze_legacy">Arctic Haze (Legacy)</string>
+    <!-- Translators: Name of an alternate legacy app icon in the icon picker. -->
+    <string name="app_icon_lavender_leap_legacy">Lavender Leap (Legacy)</string>
+    <!-- Translators: Name of an alternate legacy app icon in the icon picker. -->
+    <string name="app_icon_pride_special_legacy">Pride Special (Legacy)</string>
+    <!-- Translators: Tab label for current app icons in the icon picker dialog. -->
+    <string name="app_icon_v2_tab">New Icons</string>
+    <!-- Translators: Tab label for older legacy app icons in the icon picker dialog. -->
+    <string name="app_icon_legacy_tab">Legacy Icons</string>
     <string name="app_icon_gradient">Gradient</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>

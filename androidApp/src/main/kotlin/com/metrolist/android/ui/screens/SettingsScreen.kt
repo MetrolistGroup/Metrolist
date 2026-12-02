@@ -52,6 +52,7 @@ import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.spotifyimport.SpotifyLoginScreen
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
+import com.metrolist.android.ui.components.AppIconSelectorDialog
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
@@ -178,6 +179,18 @@ fun SettingsScreen(
         remember(contentLanguageChoices, deviceLanguageLabel) {
             listOf(SettingsChoice("device", deviceLanguageLabel)) + contentLanguageChoices.drop(1)
         }
+    var showAppIconDialog by remember { mutableStateOf(false) }
+    if (showAppIconDialog) {
+        AppIconSelectorDialog(
+            currentIcon = AppIcon.fromPreference(SharedPreferences.shared.appIcon),
+            onDismiss = { showAppIconDialog = false },
+            onApply = { icon ->
+                SharedPreferences.shared.appIcon = icon.name
+                IconUtils.setIcon(context, icon)
+                showAppIconDialog = false
+            },
+        )
+    }
     val appIconChoices =
         AppIcon.entries.map { icon ->
             SettingsChoice(
@@ -450,6 +463,7 @@ fun SettingsScreen(
                             SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
                             SettingsHostChoice.APP_ICON to appIconChoices,
                         ),
+                    onAppIconClick = { showAppIconDialog = true },
                     onHostChoiceSelected = { choice, selected ->
                         when (choice) {
                             SettingsHostChoice.CONTENT_LANGUAGE -> {

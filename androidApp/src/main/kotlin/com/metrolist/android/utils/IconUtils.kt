@@ -11,16 +11,19 @@ import android.content.pm.PackageManager
 import androidx.annotation.DrawableRes
 import com.metrolist.android.R
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.app_icon_arctic_haze_legacy
 import com.metrolist.shared.generated.resources.app_icon_aurum_dark
 import com.metrolist.shared.generated.resources.app_icon_aurum_light
 import com.metrolist.shared.generated.resources.app_icon_gradient
 import com.metrolist.shared.generated.resources.app_icon_haze_dark
 import com.metrolist.shared.generated.resources.app_icon_haze_light
+import com.metrolist.shared.generated.resources.app_icon_lavender_leap_legacy
 import com.metrolist.shared.generated.resources.app_icon_leap_dark
 import com.metrolist.shared.generated.resources.app_icon_leap_light
 import com.metrolist.shared.generated.resources.app_icon_metromallow
 import com.metrolist.shared.generated.resources.app_icon_original
 import com.metrolist.shared.generated.resources.app_icon_pride_aurora
+import com.metrolist.shared.generated.resources.app_icon_pride_special_legacy
 import com.metrolist.shared.generated.resources.app_icon_pride_spectrum
 import com.metrolist.shared.generated.resources.app_icon_static
 import com.metrolist.shared.generated.resources.app_icon_zenith_dark
@@ -37,6 +40,7 @@ enum class AppIcon(
     @DrawableRes val previewRes: Int,
     @DrawableRes val previewBackgroundRes: Int? = null,
     val enabledByDefault: Boolean = false,
+    val isLegacy: Boolean = false,
 ) {
     ORIGINAL(
         aliasName = "MainActivityOriginal",
@@ -86,6 +90,7 @@ enum class AppIcon(
         labelRes = Res.string.app_icon_metromallow,
         previewRes = R.drawable.app_icon_metromallow_foreground,
         previewBackgroundRes = R.drawable.app_icon_metromallow_background,
+        isLegacy = true,
     ),
     PRIDE_SPECIAL(
         aliasName = "MainActivityPrideSpecial",
@@ -121,6 +126,27 @@ enum class AppIcon(
         aliasName = "MainActivityGradient",
         labelRes = Res.string.app_icon_gradient,
         previewRes = R.drawable.app_icon_gradient_full,
+    ),
+    ARCTIC_HAZE_LEGACY(
+        aliasName = "MainActivityArcticHazeLegacy",
+        labelRes = Res.string.app_icon_arctic_haze_legacy,
+        previewRes = R.drawable.app_icon_arctic_haze_legacy_foreground,
+        previewBackgroundRes = R.drawable.app_icon_arctic_haze_legacy_background,
+        isLegacy = true,
+    ),
+    LAVENDER_LEAP_LEGACY(
+        aliasName = "MainActivityLavenderLeapLegacy",
+        labelRes = Res.string.app_icon_lavender_leap_legacy,
+        previewRes = R.drawable.app_icon_lavender_leap_legacy_foreground,
+        previewBackgroundRes = R.drawable.app_icon_lavender_leap_legacy_background,
+        isLegacy = true,
+    ),
+    PRIDE_SPECIAL_LEGACY(
+        aliasName = "MainActivityPrideSpecialLegacy",
+        labelRes = Res.string.app_icon_pride_special_legacy,
+        previewRes = R.drawable.app_icon_pride_special_legacy_foreground,
+        previewBackgroundRes = R.drawable.app_icon_pride_special_legacy_background,
+        isLegacy = true,
     ),
     ;
 
