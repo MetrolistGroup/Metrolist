@@ -100,7 +100,7 @@ internal class DesktopPlaybackLibrary(
     private val addSong: suspend (String, SongItem, Boolean) -> Result<Unit> = { playlistId, song, local ->
         val storedDatabase = database()
         if (local || storedDatabase.dao().findPlaylistEntity(playlistId) != null) {
-            addSongToStoredPlaylist(storedDatabase, repository(), playlistId, song, allowDuplicate = !local)
+            addSongToStoredPlaylist(storedDatabase, repository(), playlistId, song)
         } else {
             repository().addToPlaylist(playlistId, song.id, allowDuplicate = true)
         }
