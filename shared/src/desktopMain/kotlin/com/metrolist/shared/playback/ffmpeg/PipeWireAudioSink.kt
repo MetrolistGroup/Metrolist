@@ -270,7 +270,11 @@ internal class PipeWireAudioSink(
     fun awaitWritable(shouldContinue: () -> Boolean) {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
         while (isOpen && shouldContinue()) {
-            withLoop { submitQueuedAudio() }
+            val refillWaitNs =
+                withLoop {
+                    submitQueuedAudio()
+                    refillWaitNs()
+                }
             synchronized(queueLock) {
                 if (!isOpen || !shouldContinue() || queuedBytes < bufferSize) return
                 val remaining = deadline - System.nanoTime()
@@ -278,8 +282,7 @@ internal class PipeWireAudioSink(
                     fail("PipeWire stopped consuming audio")
                     return
                 }
-                // Native consumption never calls Java; bound the producer's refill wait while playing.
-                TimeUnit.NANOSECONDS.timedWait(queueLock, minOf(remaining, TimeUnit.MILLISECONDS.toNanos(20)))
+                TimeUnit.NANOSECONDS.timedWait(queueLock, minOf(remaining, refillWaitNs))
             }
         }
     }
@@ -337,13 +340,17 @@ internal class PipeWireAudioSink(
 
     fun awaitDrain(shouldContinue: () -> Boolean): Boolean {
         while (isOpen && (!drainComplete || !active) && shouldContinue()) {
-            withLoop { submitQueuedAudio() }
+            val refillWaitNs =
+                withLoop {
+                    submitQueuedAudio()
+                    refillWaitNs()
+                }
             synchronized(queueLock) {
                 if (!isOpen || !shouldContinue() || (drainComplete && active)) break
                 val remaining = TimeUnit.SECONDS.toNanos(5) - (activeTimeNs() - drainStartedAtActiveNs)
                 if (!drainComplete && remaining <= 0L) unavailable("PipeWire drain timed out")
                 if (active && !drainComplete) {
-                    val waitNs = if (queuedBytes > 0) minOf(remaining, TimeUnit.MILLISECONDS.toNanos(20)) else remaining
+                    val waitNs = if (queuedBytes > 0) minOf(remaining, refillWaitNs) else remaining
                     TimeUnit.NANOSECONDS.timedWait(queueLock, waitNs)
                 } else {
                     queueLock.wait()
@@ -352,6 +359,16 @@ internal class PipeWireAudioSink(
         }
         failure?.let { throw it }
         return isOpen && drainComplete && shouldContinue()
+    }
+
+    private fun refillWaitNs(): Long {
+        val maximum = TimeUnit.MILLISECONDS.toNanos(20)
+        val currentStream = stream ?: return maximum
+        if (!isOpen || !active) return maximum
+        time.clear()
+        if (api.pw_stream_get_time_n(currentStream, time, NativeLong(time.size())) < 0) return maximum
+        // Leave half the queued audio as scheduling margin, even when graph quanta are small.
+        return (time.getLong(32).coerceAtLeast(0L) * 1e9 / format.sampleRate / 2).toLong().coerceIn(1L, maximum)
     }
 
     override val longFramePosition: Long get() =
