@@ -423,7 +423,7 @@ fun AlbumContextMenu(
             onTogglePin = {
                 if (isPinned) HomeState.unpinSpeedDialItem(album.id) else HomeState.pinSpeedDialItem(album)
             },
-            onDownload = { withMediaSongs(album, songs) { loaded -> loaded.forEach(DownloadManager::download) } },
+            onDownload = { withMediaSongs(album, songs, DownloadManager::downloadAll) },
             onHideFromLibrary = onHideFromLibrary,
             onGoToArtist = ArtistState::fetchArtistData,
             additionalActions = additionalActions,
@@ -748,7 +748,7 @@ fun PodcastContextMenu(
             },
             onToggleSaved = onToggleSaved,
             onRemoveFromLibrary = onRemoveFromLibrary,
-            onDownload = { withMediaSongs(podcast, songs) { loaded -> loaded.forEach(DownloadManager::download) } },
+            onDownload = { withMediaSongs(podcast, songs, DownloadManager::downloadAll) },
             additionalActions = additionalActions,
         )
     }
