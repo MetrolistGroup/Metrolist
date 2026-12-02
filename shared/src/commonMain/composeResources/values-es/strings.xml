@@ -343,8 +343,8 @@
     <string name="app_font_download_and_use">Toca para descargar y usar</string>
     <string name="app_font_download_error">No se ha podido descargar %1$s. Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="app_font_import_custom">Importar un archivo TTF u OTF</string>
-    <string name="appearance_mini_player">minirreproductor</string>
-    <string name="appearance_mini_player_type">Tipo de minirreproductor</string>
+    <string name="appearance_mini_player">minireproductor</string>
+    <string name="appearance_mini_player_type">Tipo de minireproductor</string>
     <string name="appearance_player">Reproductor</string>
     <string name="appearance_player_style">Estilo del reproductor</string>
     <string name="appearance_player_style_description">Reproductor, portada, fondos, barra de progreso y colores de los botones</string>
@@ -356,8 +356,8 @@
     <string name="immersive_player_description">Ocultar las barras del sistema mientras el reproductor está maximizado</string>
     <string name="song_gestures">Gestos para canciones</string>
     <string name="appearance_enable_swipe_to_change_track">Desliza la portada para cambiar de canción</string>
-    <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">Reproducir vídeos en el minirreproductor</string>
-    <string xmlns:tools="http://schemas.android.com/tools" name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">Mostrar vídeos musicales con el minirreproductor contraído</string>
+    <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">Reproducir vídeos en el minireproductor</string>
+    <string xmlns:tools="http://schemas.android.com/tools" name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">Mostrar vídeos musicales con el minireproductor contraído</string>
     <string name="appearance_mini_player_swipe_sensitivity">Sensibilidad al deslizar</string>
     <string name="appearance_misc">Otros</string>
     <string name="appearance_default_open_tab">Pestaña inicial predeterminada</string>
@@ -2203,12 +2203,12 @@
     <string name="settings_app_layout_summary">Elige cómo comparten la ventana el contenido y el reproductor</string>
     <string name="settings_swipe_sensitivity_summary">Ajusta la facilidad para cambiar de canción al deslizar</string>
     <string name="settings_player_control_summary">Muestra este control en el reproductor expandido</string>
-    <string name="settings_mini_player_control_summary">Muestra este control en el minirreproductor</string>
-    <string name="settings_mini_player_progress_summary">Muestra el progreso de reproducción alrededor de la imagen del minirreproductor</string>
+    <string name="settings_mini_player_control_summary">Muestra este control en el minireproductor</string>
+    <string name="settings_mini_player_progress_summary">Muestra el progreso de reproducción alrededor de la imagen del minireproductor</string>
     <string name="settings_canvas_playback_summary">Reproduce clips cortos o el vídeo musical completo detrás del reproductor</string>
     <string name="settings_normalization_summary">Equilibra el volumen entre canciones para evitar grandes cambios</string>
     <string name="settings_loudness_target_summary">Establece la sonoridad objetivo cuando la normalización de audio esté activada</string>
-    <string name="settings_stop_on_close_summary">Detén la reproducción al quitar Metrolist de las aplicaciones recientes</string>
+    <string name="settings_stop_on_close_summary">Detén la reproducción cuando se salga de Metrolist deslizando el dedo hacia afuera de las aplicaciones recientes. En Android TV, la reproducción también se pausa al salir de la aplicación.</string>
     <string name="settings_screen_awake_summary">Elige si el reproductor o las letras mantienen la pantalla encendida</string>
     <string name="settings_translation_mode_summary">Traduce las palabras o transcribe su pronunciación al sistema de escritura de destino</string>
     <string name="settings_translation_provider_summary">Elige el servicio que traduce las letras</string>
@@ -2232,7 +2232,7 @@
     <string name="settings_system_font_summary">Usa la fuente que proporciona tu sistema operativo</string>
     <string name="settings_thumbnail_shape_summary">Elige la forma de las imágenes en el reproductor expandido</string>
     <string name="settings_audio_quality_summary">Una mayor calidad consume más datos y almacenamiento</string>
-    <string name="settings_resume_prompt_summary">Pregunta antes de reanudar la cola guardada al iniciar la aplicación</string>
+    <string name="settings_resume_prompt_summary">Se aplica únicamente si la reproducción estaba activa cuando se cerró la aplicación</string>
     <string name="settings_player_layout_summary">Cambia la disposición de las imágenes y los controles de reproducción</string>
     <string name="settings_filter_q_summary">Q controla la anchura o la resonancia del filtro seleccionado</string>
     <string name="settings_reset_to_default">Restablecer los valores predeterminados</string>
@@ -2290,7 +2290,7 @@
     <string name="playback_unable_to_play_queued_track">No se puede reproducir esta pista en cola.</string>
     <string name="token_login_sensitive_warning_generic">NO compartas el token.</string>
     <string name="legacy_shuffle">Modo aleatorio clásico</string>
-    <string name="legacy_shuffle_desc">Reproduce aleatoriamente todas las canciones, incluidas las reproducidas, comenzando con la canción actual. Desactivar para la reproducción aleatoria de KMP. KMP mantiene las canciones reproducidas en su lugar y reproduce aleatoriamente las siguientes.</string>
+    <string name="legacy_shuffle_desc">El modo Legacy aleatorio pone primero la canción actual y también aleatoria las canciones reproducidas. Desactívalo para que solo aleatorie las canciones próximas. Las entradas marcadas como automezcla o recomendaciones mantienen su orden en ambos modos.</string>
     <string name="artist_subscriber_count">%1$s suscriptores</string>
     <string name="lyrics_text_color">Color del texto de la letra</string>
     <string name="lyrics_color_follow_theme">Seguir tema</string>
