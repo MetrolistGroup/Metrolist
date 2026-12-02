@@ -1049,24 +1049,23 @@ private fun WrappedHours(
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelMedium
     val density = LocalDensity.current
+    val widest =
+        remember(hours, formatter, labelStyle, density) {
+            with(density) { hours.maxOf { measurer.measure(formatter.hour(it), labelStyle).size.width }.toDp() }
+        }
     val grow = rememberWrappedReveal(visible, motionEnabled, 120, Spring.StiffnessLow, 0.6f)
     WrappedStage(WrappedPattern.WAVES, palette, motionEnabled, spin) { side ->
-        // Space hour labels by their measured width so long localized times such as "12:00 AM" never overlap.
-        val step =
-            remember(hours, side, formatter, labelStyle, density) {
-                val widest = hours.maxOf { measurer.measure(formatter.hour(it), labelStyle).size.width }
-                with(density) {
-                    val slot = ((side * 0.86f - 48.dp + 3.dp) / hours.size).toPx()
-                    listOf(2, 3, 4, 6, 8, 12).firstOrNull { it * slot >= widest + 8.dp.toPx() } ?: 12
-                }
-            }
+        // Labels sit centered on their bars: the edges fit half a label, and the step keeps long localized times apart.
+        val edge = maxOf(24.dp, widest / 2)
+        val slot = (side * 0.86f - edge * 2 + 3.dp) / hours.size
+        val step = listOf(2, 3, 4, 6, 8, 12).firstOrNull { slot * it >= widest + 8.dp } ?: 12
         Column(
             Modifier
                 .width(side * 0.86f)
                 .height(side * 0.62f)
                 .wrappedCard(palette, RoundedCornerShape(28.dp))
                 .clearAndSetSemantics {}
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .padding(horizontal = edge, vertical = 20.dp),
         ) {
             Row(
                 Modifier.fillMaxWidth().weight(1f).drawBehind {
