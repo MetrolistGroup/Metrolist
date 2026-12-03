@@ -298,10 +298,11 @@ fun LibraryContent(
             }
         }
     var reorderOrder by remember(manualOrder) { mutableStateOf(manualOrder) }
+    val pendingManualOrder by rememberUpdatedState(reorderOrder)
     val savedManualOrder by rememberUpdatedState(manualOrder)
     val saveManualOrder by rememberUpdatedState(onManualOrderChange)
     // Drags save on release; keep swaps from a drag cut short by leaving the screen.
-    DisposableEffect(Unit) { onDispose { if (reorderOrder != savedManualOrder) saveManualOrder(reorderOrder) } }
+    DisposableEffect(Unit) { onDispose { if (pendingManualOrder != savedManualOrder) saveManualOrder(pendingManualOrder) } }
     val reorderEnabled = effectiveSortType == LibrarySortType.MANUAL && searchQuery.isBlank()
     val artistAliases =
         if (effectiveSortType == LibrarySortType.NAME && (effectiveFilter == null || effectiveFilter == LibraryFilter.ARTISTS)) {
