@@ -178,7 +178,8 @@ internal fun wrappedPalette(chapter: WrappedChapter): WrappedPalette {
         }
 
         // In dark theme the light posters move to the theme's dark containers instead of glowing pastel grounds.
-        darkTheme -> {
+        // High-contrast dark schemes have light containers, so those keep the light poster.
+        darkTheme && container.luminance() < 0.5f -> {
             WrappedPalette(container, onContainer, accent, accent, deep, onContainer, container, deep, accent)
         }
 
