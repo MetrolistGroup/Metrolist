@@ -1645,13 +1645,9 @@
     <!-- Translators: Supporting label for entry subtitle in the Listen Together. -->
     <string name="listen_together_entry_subtitle">Listen to music with friends in real time.</string>
     <string name="listen_together_description">Listen to music with your friends in real time. Create a room to host, or join an existing room with a code</string>
-    <!-- Translators: Heading of the host card on the Listen Together entry screen. -->
-    <string name="listen_together_host_card_title">Host a room</string>
-    <!-- Translators: Supporting text inside the host card on the Listen Together entry screen. -->
-    <string name="listen_together_host_card_desc">Start a session and share the code. Friends hear what you play, live.</string>
     <!-- Translators: Heading of the join card on the Listen Together entry screen. -->
-    <!-- Translators: Label of the Join segment next to Host in the Listen Together join screen. -->
-    <string name="listen_together_join_tab">Join</string>
+    <!-- Translators: Action that shows the room code field on the Listen Together entry screen. -->
+    <string name="listen_together_join_with_code">Join with a code</string>
     <!-- Translators: Heading of the Listen Together join screen. -->
     <string name="listen_together_enter_code_title">Enter the room code</string>
     <!-- Translators: Hint under the heading of the Listen Together join screen. -->
@@ -1695,8 +1691,6 @@
     <string name="listen_together_waiting_for_approval">Waiting for the host to approve your request…</string>
     <!-- Translators: Label for host in the Listen Together. -->
     <string name="listen_together_host">Host</string>
-    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
-    <string name="listen_together_host_action">Host</string>
 
     <!-- Settings: Player Style -->
     <!-- Translators: Option or section label for player type in the settings. -->

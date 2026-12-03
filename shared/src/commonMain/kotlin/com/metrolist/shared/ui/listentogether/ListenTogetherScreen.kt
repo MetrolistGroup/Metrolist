@@ -75,9 +75,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -161,14 +158,11 @@ import com.metrolist.shared.generated.resources.listen_together_enter_code_title
 import com.metrolist.shared.generated.resources.listen_together_entry_subtitle
 import com.metrolist.shared.generated.resources.listen_together_error
 import com.metrolist.shared.generated.resources.listen_together_host
-import com.metrolist.shared.generated.resources.listen_together_host_action
-import com.metrolist.shared.generated.resources.listen_together_host_card_desc
-import com.metrolist.shared.generated.resources.listen_together_host_card_title
 import com.metrolist.shared.generated.resources.listen_together_how_it_works
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_body
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_bullets
 import com.metrolist.shared.generated.resources.listen_together_invitation_leave_message
-import com.metrolist.shared.generated.resources.listen_together_join_tab
+import com.metrolist.shared.generated.resources.listen_together_join_with_code
 import com.metrolist.shared.generated.resources.listen_together_leave
 import com.metrolist.shared.generated.resources.listen_together_lobby_code
 import com.metrolist.shared.generated.resources.listen_together_log_host_changed
@@ -343,7 +337,7 @@ fun ListenTogetherScreen(
         ListenTogetherCreateJoinScreen(
             username = username,
             roomCode = roomCode,
-            initialJoinMode = !initialRoomCode.isNullOrBlank(),
+            initialShowCode = !initialRoomCode.isNullOrBlank(),
             connectionState = connectionState,
             joinRequestPending = joinRequestPending,
             joinRequestSubmitted = joinRequestSubmitted,
@@ -880,7 +874,7 @@ fun ListenTogetherLogsScreen(
 private fun ListenTogetherCreateJoinScreen(
     username: String,
     roomCode: String,
-    initialJoinMode: Boolean,
+    initialShowCode: Boolean,
     connectionState: ListenTogetherConnectionState,
     joinRequestPending: Boolean,
     joinRequestSubmitted: Boolean,
@@ -900,7 +894,7 @@ private fun ListenTogetherCreateJoinScreen(
         connectionState == ListenTogetherConnectionState.CONNECTING ||
             connectionState == ListenTogetherConnectionState.RECONNECTING
     val enabled = !isConnecting && !joinRequestPending
-    var joinMode by remember(initialJoinMode) { mutableStateOf(initialJoinMode) }
+    var showCode by remember(initialShowCode) { mutableStateOf(initialShowCode) }
     var showUsernameDialog by remember { mutableStateOf(false) }
 
     PopupVisibility(visible = showUsernameDialog) {
@@ -945,27 +939,29 @@ private fun ListenTogetherCreateJoinScreen(
                 item {
                     HeroHeader(compact = compact, onIconDoubleTap = onDebugUpload)
                 }
-                item {
-                    HostJoinTabs(
-                        joinSelected = joinMode,
-                        onSelectHost = { joinMode = false },
-                        onSelectJoin = { joinMode = true },
-                    )
-                }
             }
             val formItems: LazyListScope.() -> Unit = {
-                if (joinMode) {
+                item {
+                    UsernameRow(
+                        username = username,
+                        error = usernameError,
+                        onEdit = { showUsernameDialog = true },
+                    )
+                }
+                item {
+                    ExpressiveButton(
+                        onClick = onCreateRoom,
+                        enabled = enabled,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(Res.string.listen_together_create_room_title))
+                    }
+                }
+                if (showCode) {
                     item {
                         TabHeading(
                             title = stringResource(Res.string.listen_together_enter_code_title),
                             hint = stringResource(Res.string.listen_together_enter_code_hint),
-                        )
-                    }
-                    item {
-                        UsernameRow(
-                            username = username,
-                            error = usernameError,
-                            onEdit = { showUsernameDialog = true },
                         )
                     }
                     item {
@@ -987,25 +983,12 @@ private fun ListenTogetherCreateJoinScreen(
                     }
                 } else {
                     item {
-                        TabHeading(
-                            title = stringResource(Res.string.listen_together_host_card_title),
-                            hint = stringResource(Res.string.listen_together_host_card_desc),
-                        )
-                    }
-                    item {
-                        UsernameRow(
-                            username = username,
-                            error = usernameError,
-                            onEdit = { showUsernameDialog = true },
-                        )
-                    }
-                    item {
-                        ExpressiveButton(
-                            onClick = onCreateRoom,
+                        ExpressiveOutlinedButton(
+                            onClick = { showCode = true },
                             enabled = enabled,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(stringResource(Res.string.listen_together_create_room_title))
+                            Text(stringResource(Res.string.listen_together_join_with_code))
                         }
                     }
                 }
@@ -1281,75 +1264,6 @@ private fun JoinStatusText(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-    }
-}
-
-@Composable
-private fun HostJoinTabs(
-    joinSelected: Boolean,
-    onSelectHost: () -> Unit,
-    onSelectJoin: () -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(32.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_host_action),
-            selected = !joinSelected,
-            onClick = onSelectHost,
-            modifier = Modifier.weight(1f),
-        )
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_join_tab),
-            selected = joinSelected,
-            onClick = onSelectJoin,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun ExpressiveTab(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    ToggleButton(
-        checked = selected,
-        onCheckedChange = { onClick() },
-        shapes =
-            ToggleButtonShapes(
-                shape = ToggleButtonDefaults.shape,
-                pressedShape = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight).pressedShape,
-                checkedShape = ToggleButtonDefaults.shape,
-            ),
-        colors =
-            ToggleButtonDefaults.colors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        modifier =
-            modifier
-                .heightIn(
-                    min = ButtonDefaults.MediumContainerHeight,
-                ).tvFocusHighlight(CircleShape)
-                .clip(ToggleButtonDefaults.shape),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-            maxLines = 1,
-        )
     }
 }
 
