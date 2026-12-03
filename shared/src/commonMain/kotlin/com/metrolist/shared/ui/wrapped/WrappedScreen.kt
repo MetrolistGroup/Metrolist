@@ -193,6 +193,8 @@ import com.metrolist.shared.ui.statistics.rememberStatisticsFormatter
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.youtube.playback.PlaybackEventKind
+import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
@@ -376,7 +378,13 @@ fun WrappedScreen(
                 appliedSyncRevision = revision
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                PlaybackEventLog.error(
+                    PlaybackEventKind.OTHER,
+                    "[Wrapped] Statistics load failed",
+                    details = mapOf("stackTrace" to error.stackTraceToString()),
+                    error = error,
+                )
                 loadFailed = true
             } finally {
                 loading = false
