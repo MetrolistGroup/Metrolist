@@ -138,7 +138,10 @@ internal fun parseDeviceConnectEndpoint(value: String): DeviceConnectEndpoint? {
         host = input.substringBefore(':')
         portText = input.substringAfter(':')
     }
-    if (!isDeviceConnectLanHost(host) || portText.isEmpty() || portText.any { it !in '0'..'9' }) return null
+    if (!isDeviceConnectDirectHost(host) || portText.isEmpty() || portText.any { it !in '0'..'9' }) return null
     val port = portText.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
     return DeviceConnectEndpoint(host, port)
 }
+
+private fun isDeviceConnectDirectHost(host: String): Boolean =
+    host == "127.0.0.1" || host == "::1" || isDeviceConnectLanHost(host)

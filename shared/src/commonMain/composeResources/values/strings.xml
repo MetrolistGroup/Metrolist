@@ -1994,6 +1994,10 @@
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">Connect to a device</string>
     <string name="device_connect_available">Available</string>
+    <string name="device_connect_server_port_label">Fixed server port</string>
+    <string name="device_connect_server_port_hint">0 (Auto) or 1024–65535</string>
+    <string name="device_connect_server_port_auto">Auto (random)</string>
+    <string name="device_connect_server_port_auto_active">Auto (%1$d)</string>
 
     <!-- Crash report -->
     <!-- Translators: Message explaining upload disclosure in the crash reporting. -->
