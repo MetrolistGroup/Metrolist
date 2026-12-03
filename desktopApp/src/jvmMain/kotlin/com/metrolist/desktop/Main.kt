@@ -332,7 +332,7 @@ private fun DesktopWindowScope.AppContent(
 ) {
     MetrolistTheme {
         val colorScheme = MaterialTheme.colorScheme
-        WindowsWindowBackground(colorScheme.background)
+        ThemeWindowBackground(colorScheme.background)
         val isExpandedPlayerVisible = PlayerState.currentTrack != null && PlayerState.isExpanded
         val playerVisibility = remember { MutableTransitionState(isExpandedPlayerVisible) }
         playerVisibility.targetState = isExpandedPlayerVisible
@@ -404,8 +404,10 @@ private fun DesktopWindowScope.AppContent(
         LaunchedEffect(isExpandedPlayerVisible) {
             if (!isExpandedPlayerVisible && !UiState.showFloatingSearch) rootFocusRequester.requestFocus()
         }
+        // macOS rounds the window frame itself when it draws the title bar, so clipping the content
+        // there only exposes the stock light layer in the corner.
         val windowCornerRadius =
-            if (OsUtil.isMac && !UiState.isMaximized) {
+            if (OsUtil.isMac && !Settings.shared.enableSystemWindowFrame && !UiState.isMaximized) {
                 10.dp
             } else {
                 0.dp
@@ -731,8 +733,9 @@ private fun DesktopWindowScope.AppContent(
 private fun Color.toAwtColor(): AwtColor = AwtColor(red, green, blue, alpha)
 
 @Composable
-private fun DesktopWindowScope.WindowsWindowBackground(color: Color) {
-    if (!OsUtil.isWindows) return
+private fun DesktopWindowScope.ThemeWindowBackground(color: Color) {
+    // macOS needs the same layer background so a clipped corner never reveals the stock light layer.
+    if (!OsUtil.isWindows && !OsUtil.isMac) return
     val window = awtWindow as? ComposeWindow ?: return
     SideEffect {
         val background = color.toAwtColor()
@@ -1521,7 +1524,7 @@ private fun runDesktopApp(args: Array<String>) {
             if (!backendReady) {
                 DesktopDensityProvider {
                     MetrolistTheme(seedColor = UiState.seedColor) {
-                        WindowsWindowBackground(MaterialTheme.colorScheme.background)
+                        ThemeWindowBackground(MaterialTheme.colorScheme.background)
                         val shell: @Composable () -> Unit = {
                             Surface(
                                 modifier =
