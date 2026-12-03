@@ -792,6 +792,7 @@ class Settings(
     var deviceConnectDeviceName by preference("")
     var deviceConnectPairedDevices by preference("")
     var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
+    var deviceConnectServerPort by preference(0)
 
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)

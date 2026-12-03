@@ -284,8 +284,14 @@ class DeviceConnectManager
                 val local = localInfoProvider()
                 this.localInfo = local
                 localAddresses = localAddressProvider()
+                val configuredPort =
+                    if (requestedServerPort > 0) {
+                        requestedServerPort
+                    } else {
+                        settings.deviceConnectServerPort.takeIf { it in 1024..65535 } ?: 0
+                    }
                 try {
-                    val actualPort = withContext(Dispatchers.Default) { startServer(requestedServerPort) }
+                    val actualPort = withContext(Dispatchers.Default) { startServer(configuredPort) }
                     if (actualPort <= 0) {
                         stateMutex.withLock { _state.value = _state.value.copy(serverFailed = true) }
                         logError("Failed to start local server.")
