@@ -268,7 +268,7 @@ object UniversalPlaylistParser {
         if (csvSeparatorDirective.containsMatchIn(input)) return csv
 
         val hasHeader = csv.guessMapping().hasHeader
-        if (nonBlankRows.size == 1 && !hasHeader && csv.delimiter != '\t' && !csv.hasQuotedCells) return null
+        if (nonBlankRows.size == 1 && !hasHeader && csv.delimiter == ',' && !csv.hasQuotedCells) return null
         if (!nonBlankRows.all { it.size == csv.columnCount }) return null
 
         if (csv.delimiter == ',' && !csv.hasQuotedCells) {
@@ -281,10 +281,7 @@ object UniversalPlaylistParser {
     private fun looksLikeCommaPunctuatedText(rows: List<List<String>>): Boolean =
         rows.all { row ->
             row.drop(1).all { cell -> cell.firstOrNull()?.isWhitespace() == true } &&
-                row.none { cell ->
-                    val trimmed = cell.trim()
-                    extractVideoId(trimmed) != null || looksLikeDirectReference(trimmed)
-                }
+                row.none { cell -> looksLikeDirectReference(cell.trim()) }
         }
 
     private fun looksLikePlainTextTrackLines(text: String): Boolean {

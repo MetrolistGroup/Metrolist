@@ -348,9 +348,14 @@ class UniversalPlaylistParserTest {
         assertEquals(listOf("The Band"), singleTsvTracks.map { it.artist })
         assertNotNull(UniversalPlaylistParser.prepareFile(singleRowTsv, "pasted.list", "TSV", "File").csv)
 
-        val pastedTitleOnlyWithCommas = "Hello, Goodbye\nPaint It, Black"
+        val singleRowSemicolon = "Blue Sky;The Band"
+        val singleSemicolonTracks = UniversalPlaylistParser.parse(singleRowSemicolon)
+        assertEquals(listOf("Blue Sky"), singleSemicolonTracks.map { it.title })
+        assertEquals(listOf("The Band"), singleSemicolonTracks.map { it.artist })
+
+        val pastedTitleOnlyWithCommas = "Hello, Abracadabra\nPaint It, Black"
         val pastedTitleOnlyTracks = UniversalPlaylistParser.parse(pastedTitleOnlyWithCommas)
-        assertEquals(listOf("Hello, Goodbye", "Paint It, Black"), pastedTitleOnlyTracks.map { it.title })
+        assertEquals(listOf("Hello, Abracadabra", "Paint It, Black"), pastedTitleOnlyTracks.map { it.title })
         assertEquals(listOf("", ""), pastedTitleOnlyTracks.map { it.artist })
 
         val quotedHeaderlessCsv = "\"Song A - Live\",Band A\n\"Song B - Live\",Band B"
