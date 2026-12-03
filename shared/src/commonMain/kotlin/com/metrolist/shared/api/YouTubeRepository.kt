@@ -1606,8 +1606,14 @@ class YouTubeRepository(
                     innerTube.browse(YouTubeClient.WEB_REMIX, browseId = albumId, setLogin = true)
                 }
             requireCurrentSession(requestSession)
-            YouTubeAlbumParser.parseAlbumHeader(response, albumId)?.item?.year?.trim()?.toIntOrNull()
+            YouTubeAlbumParser
+                .parseAlbumHeader(response, albumId)
+                ?.item
+                ?.year
+                ?.trim()
+                ?.toIntOrNull()
         } catch (error: CancellationException) {
+            if (canRetrySessionRead(requestSession)) return getAlbumYear(albumId)
             throw error
         } catch (_: Exception) {
             null

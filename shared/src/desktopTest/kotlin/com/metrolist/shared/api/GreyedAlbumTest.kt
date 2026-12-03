@@ -9,16 +9,47 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class GreyedAlbumTest {
+    @Test
+    fun albumYearSurvivesVisitorPublicationButRejectsAnAccountSwitch() =
+        runBlocking {
+            val album = checkNotNull(javaClass.getResourceAsStream("/youtube/greyed-album.json")).bufferedReader().use { it.readText() }
+            for (switchAccount in listOf(false, true)) {
+                lateinit var tube: InnerTube
+                val client =
+                    HttpClient(
+                        MockEngine {
+                            tube.visitorData = "published-visitor"
+                            if (switchAccount) tube.dataSyncId = "other-account"
+                            respond(album, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                        },
+                    ) { install(ContentNegotiation) { json() } }
+                tube = InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=test", null, "personal", "0", true) }
+                try {
+                    val repository = YouTubeRepository(tube)
+                    if (switchAccount) {
+                        assertFailsWith<CancellationException> { repository.getAlbumYear(ALBUM_ID) }
+                    } else {
+                        assertEquals(2016, repository.getAlbumYear(ALBUM_ID))
+                    }
+                } finally {
+                    tube.close()
+                    client.close()
+                }
+            }
+        }
+
     @Test
     fun albumFallsBackToItsBrowseShelfAndKeepsPremiumUpsellTracksPlayable() =
         runBlocking {

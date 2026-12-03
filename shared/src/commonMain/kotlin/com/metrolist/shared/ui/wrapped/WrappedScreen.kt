@@ -829,8 +829,8 @@ private fun WrappedReport(
         }
     }
     var held by remember { mutableStateOf(false) }
-    val scrolls = remember(chapters.size) { List(chapters.size) { ScrollState(0) } }
-    val pageScroll = scrolls[pager.settledPage.coerceIn(0, chapters.lastIndex)]
+    val scrolls = remember { WrappedChapter.entries.associateWith { ScrollState(0) } }
+    val pageScroll = scrolls.getValue(chapters[pager.settledPage.coerceIn(0, chapters.lastIndex)])
     val scrolling by remember(pageScroll) { derivedStateOf { pageScroll.isScrollInProgress } }
     val reading by remember(pageScroll) { derivedStateOf { pageScroll.isScrollInProgress || pageScroll.value > 0 } }
     val progress = remember { Animatable(0f) }
@@ -864,7 +864,7 @@ private fun WrappedReport(
                 modifier = Modifier.fillMaxSize(),
                 verticalAlignment = Alignment.Top,
             ) { page ->
-                val scroll = scrolls[page]
+                val scroll = scrolls.getValue(chapters[page])
                 val direction = LocalLayoutDirection.current
                 BoxWithConstraints(
                     Modifier.fillMaxSize().pointerInput(chapters.size, direction, scroll, pager, motionEnabled) {
