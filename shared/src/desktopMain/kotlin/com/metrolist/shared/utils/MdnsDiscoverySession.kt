@@ -171,18 +171,36 @@ internal class MdnsDiscoverySession<A, T : Closeable>(
                 renewal?.cancel(false)
                 closing ?: executor
                     .submit {
+                        var failure: Throwable? = null
+
+                        fun recordFailure(cause: Throwable) {
+                            val current = failure
+                            if (current == null) {
+                                failure = cause
+                            } else if (current !== cause) {
+                                current.addSuppressed(cause)
+                            }
+                        }
+
                         try {
-                            closeResources()
-                        } finally {
+                            try {
+                                closeResources()
+                            } catch (error: Throwable) {
+                                recordFailure(error)
+                            }
                             try {
                                 onReset()
-                            } finally {
-                                try {
-                                    onClosed()
-                                } finally {
-                                    executor.shutdown()
-                                }
+                            } catch (error: Throwable) {
+                                recordFailure(error)
                             }
+                            try {
+                                onClosed()
+                            } catch (error: Throwable) {
+                                recordFailure(error)
+                            }
+                            failure?.let { throw it }
+                        } finally {
+                            executor.shutdown()
                         }
                     }.also { closing = it }
             }

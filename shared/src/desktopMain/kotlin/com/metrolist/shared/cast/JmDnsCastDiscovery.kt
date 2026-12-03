@@ -26,7 +26,9 @@ class JmDnsCastDiscovery(
     ) {
         synchronized(lock) {
             if (generation != null) return
-            if (runCatching { session?.close() }.isFailure) {
+            val previous = session
+            session = null
+            if (runCatching { previous?.close() }.isFailure) {
                 onError(CastError.DISCOVERY_FAILED)
                 return
             }
@@ -105,8 +107,9 @@ class JmDnsCastDiscovery(
     override fun stop() {
         synchronized(lock) {
             generation = null
-            runCatching { session?.close() }
-                .onSuccess { session = null }
+            val previous = session
+            session = null
+            runCatching { previous?.close() }
                 .onFailure { reportError(CastError.DISCOVERY_FAILED) }
         }
     }
