@@ -970,8 +970,8 @@ internal class AutomotiveMediaLibrary(
         val candidates = filters.flatMap { repository.searchFiltered(request.searchQuery, it).items }
         if (artistQuery) {
             request.bestMatch(candidates.filterIsInstance<ArtistItem>())?.let { artist ->
-                val songs = repository.getArtistSongs(artist.id)
-                if (songs.isNotEmpty()) return AutomotiveVoiceQueue(filterSongs(songs))
+                val songs = filterSongs(repository.getArtistSongs(artist.id))
+                if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
             val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery)
             if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
