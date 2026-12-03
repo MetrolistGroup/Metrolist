@@ -12,6 +12,11 @@ import com.metrolist.shared.db.historyChanges
 import com.metrolist.shared.db.refreshSpeedDialArtwork
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.albums
+import com.metrolist.shared.generated.resources.filter_featured_playlists
+import com.metrolist.shared.generated.resources.forgotten_favorites
+import com.metrolist.shared.generated.resources.most_viewed_videos
+import com.metrolist.shared.generated.resources.new_releases
 import com.metrolist.shared.generated.resources.keep_listening
 import com.metrolist.shared.generated.resources.quick_picks
 import com.metrolist.shared.model.AlbumItem
@@ -49,7 +54,9 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AUTO_PLAYLIST_ICON_LIKED
 import com.metrolist.shared.ui.screens.HomeShelfCache
+import com.metrolist.shared.ui.screens.HomeShelfTitles
 import com.metrolist.shared.ui.screens.legacyVisibilityKey
+import com.metrolist.shared.ui.screens.speedDialHiddenItemIds
 import com.metrolist.shared.ui.screens.visibilityKey
 import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
@@ -85,6 +92,7 @@ import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.getString
 import kotlin.concurrent.Volatile
 import kotlin.io.encoding.Base64
+import kotlin.random.Random
 import kotlin.time.TimeSource
 
 private const val HOME_CHIP_FRESHNESS_MS = 120_000L
@@ -287,6 +295,11 @@ class HomeViewModel(
         GlobalYouTube.innerTube.locale.let { "${it.hl}:${it.gl}" }
 
     @Volatile private var speedDialRecommendationItems: List<YTItem> = emptyList()
+
+    // Full candidate pool of the last unfiltered load, kept so visibility changes can pick again without a reload.
+    @Volatile private var speedDialPool: SpeedDialPool? = null
+
+    @Volatile private var speedDialShuffleSeed: Long? = null
     private var paginationJob: Job? = null
     private var loadJob: Job? = null
     private val quickPicksRebuildMutex = Mutex()
@@ -342,6 +355,14 @@ class HomeViewModel(
                         _uiState.first { it.canRebuildQuickPicks() }
                     } while (!rebuildQuickPicks())
                 }
+        }
+        scope.launch {
+            // Hidden shelves, Hide from Home and blocks decide which candidates are eligible, so pick again from the retained pool.
+            combine(
+                snapshotFlow { Settings.shared.homeSectionVisibility },
+                snapshotFlow { Settings.shared.hiddenHomeItemsJson },
+                BlockedContent.version,
+            ) { _, _, _ -> }.drop(1).collectLatest { reselectSpeedDial() }
         }
         scope.launch {
             val cacheStart = TimeSource.Monotonic.markNow()
@@ -453,16 +474,16 @@ class HomeViewModel(
                     }
                     cachedAllContent =
                         cachedAllContent?.let { cached ->
-                            cached.withSpeedDialPins(pinned, cached.speedDialUnpinnedItems())
+                            cached.withSpeedDialPins(pinned, speedDialRecommendationsFor(cached))
                         }
                     publishedPrimaryAllContent.update { primary ->
                         primary?.let { (generation, state) ->
-                            generation to state.withSpeedDialPins(pinned, state.speedDialUnpinnedItems())
+                            generation to state.withSpeedDialPins(pinned, speedDialRecommendationsFor(state))
                         }
                     }
                     publishedPrimaryChipContent.update { primary ->
                         primary?.let { (generation, state) ->
-                            generation to state.withSpeedDialPins(pinned, state.speedDialUnpinnedItems())
+                            generation to state.withSpeedDialPins(pinned, speedDialRecommendationsFor(state))
                         }
                     }
                 }
@@ -610,6 +631,7 @@ class HomeViewModel(
                             cachedAllContent = null
                             cachedSelectedChipContent = null
                             speedDialRecommendationItems = emptyList()
+                            speedDialPool = null
                             latestSpeedDialItemMetadata = emptyMap()
                             Settings.shared.lastHomePageJson = ""
                             _uiState.value = HomeUiState(isLoading = true)
@@ -951,46 +973,30 @@ class HomeViewModel(
                             "metadata merge localSongs=${localSongMetadata.size} homeSections=${homeSections.size} " +
                                 "speedDialSections=${speedDialSections.size}",
                         )
-                        val speedDialRecommendations =
+                        val keepListeningGate = SpeedDialGate("keep_listening", getString(Res.string.keep_listening))
+                        val quickPicksGate = SpeedDialGate("quick_picks", getString(Res.string.quick_picks))
+                        val (listenAgainSections, otherSpeedDialSections) =
+                            speedDialSections
+                                .filterNot(HomeSection::isQuickPicksSection)
+                                .partition { it.browseId?.startsWith("FEmusic_listen_again") == true }
+
+                        fun HomeSection.speedDialGate() = SpeedDialGate(visibilityKey, title, legacyVisibilityKey)
+                        val newSpeedDialPool =
                             if (isFiltered) {
-                                emptyList()
+                                null
                             } else {
-                                // Hidden shelves and blocked items are dropped from Speed Dial after the limit is applied,
-                                // so leave them out here or they take slots and leave gaps.
-                                val showKeepListening =
-                                    Settings.shared.shouldShowHomeSection("keep_listening", getString(Res.string.keep_listening))
-                                val showQuickPicks = Settings.shared.shouldShowHomeSection("quick_picks", getString(Res.string.quick_picks))
-                                val visibleSpeedDialSections =
-                                    speedDialSections.filter {
-                                        Settings.shared.shouldShowHomeSection(it.visibilityKey, it.title, it.legacyVisibilityKey)
-                                    }
-                                val (listenAgainSections, otherSpeedDialSections) =
-                                    visibleSpeedDialSections
-                                        .filterNot(HomeSection::isQuickPicksSection)
-                                        .partition { it.browseId?.startsWith("FEmusic_listen_again") == true }
-                                val recommendations =
-                                    speedDialRecommendations(
-                                        listenAgain = if (showKeepListening) listenAgainSections.flatMap { it.items } else emptyList(),
-                                        quickPicks = if (showQuickPicks) findQuickPickSongs(visibleSpeedDialSections) else emptyList(),
-                                        localHistory =
-                                            localKeepListening.takeIf { showKeepListening }.orEmpty() +
-                                                localQuickPicks.takeIf { showQuickPicks }.orEmpty(),
-                                        otherShelves = otherSpeedDialSections.map { it.items },
-                                        excludedPlaylistIds = userPlaylistIds,
-                                    ).let(BlockedContent::filterItems)
-                                if (isRefresh) {
-                                    recommendations.shuffledWithinSpeedDial(
-                                        pinnedIds = localSpeedDial.mapTo(mutableSetOf()) { canonicalHomeItemId(it.toYTItem()) },
-                                    )
-                                } else {
-                                    recommendations
-                                }
+                                SpeedDialPool(
+                                    listenAgain = listenAgainSections.map { SpeedDialShelf(it.items, listOf(keepListeningGate, it.speedDialGate())) },
+                                    quickPicks = listOf(SpeedDialShelf(findQuickPickSongs(speedDialSections), listOf(quickPicksGate))),
+                                    localHistory =
+                                        listOf(
+                                            SpeedDialShelf(localKeepListening, listOf(keepListeningGate)),
+                                            SpeedDialShelf(localQuickPicks, listOf(quickPicksGate)),
+                                        ),
+                                    otherShelves = otherSpeedDialSections.map { SpeedDialShelf(it.items, listOf(it.speedDialGate())) },
+                                    excludedPlaylistIds = userPlaylistIds,
+                                )
                             }
-                        val speedDialItems =
-                            buildSpeedDialItems(
-                                pinned = if (isFiltered) emptyList() else localSpeedDial,
-                                recommendations = speedDialRecommendations,
-                            )
                         if (generation != contentLoadGeneration ||
                             sessionKey != GlobalYouTube.innerTube.sessionSnapshot().homeCacheSessionKey()
                         ) {
@@ -999,10 +1005,10 @@ class HomeViewModel(
                         if (!isCurrentHomeLibraryRevision(userPlaylistsSnapshot.revision, librarySnapshotRevision)) {
                             throw HomeLibraryRevisionChangedException()
                         }
-                        if (!isFiltered) speedDialRecommendationItems = speedDialRecommendations
+                        val shuffleSeed = if (isRefresh) Random.nextLong() else null
 
                         val loadingMoods = sections.needsHomeMoodsFallback(signedIn, isFiltered, homePageData.continuation)
-                        val loadedState =
+                        val baseState =
                             _uiState.value.copy(
                                 contentLocaleSignature = currentContentLocaleSignature(),
                                 sessionKey = sessionKey,
@@ -1029,8 +1035,6 @@ class HomeViewModel(
                                 newReleases = newReleasesFrom(sections).distinctBy(::canonicalHomeItemId),
                                 keepListening = keepListening,
                                 forgottenFavorites = forgottenFavorites,
-                                speedDialItems = speedDialItems.distinctBy(::canonicalHomeItemId),
-                                speedDialPinnedIds = if (isFiltered) emptyList() else localSpeedDial.map { it.id },
                                 communityPlaylist = youtubeMusicEditorialPlaylists.distinctBy(::canonicalHomeItemId),
                                 moodsAndGenres = findMoodsAndGenresByBrowseId(sections),
                                 podcasts =
@@ -1045,6 +1049,23 @@ class HomeViewModel(
                                 userPlaylists = userPlaylists,
                                 sections = uncategorizedHomeSections(sections),
                                 recentlyPlayed = emptyList(),
+                            )
+                        val pinnedSpeedDial = if (isFiltered) emptyList() else localSpeedDial
+                        val speedDialCandidates =
+                            newSpeedDialPool
+                                ?.let { selectSpeedDialRecommendations(it, baseState, shuffleSeed, pinnedSpeedDial) }
+                                .orEmpty()
+                        if (newSpeedDialPool != null) {
+                            speedDialPool = newSpeedDialPool
+                            speedDialShuffleSeed = shuffleSeed
+                            speedDialRecommendationItems = speedDialCandidates
+                        }
+                        val loadedState =
+                            baseState.copy(
+                                speedDialItems =
+                                    buildSpeedDialItems(pinned = pinnedSpeedDial, recommendations = speedDialCandidates)
+                                        .distinctBy(::canonicalHomeItemId),
+                                speedDialPinnedIds = pinnedSpeedDial.map { it.id },
                             )
                         try {
                             quickPicksRebuildMutex.withLock {
@@ -1990,6 +2011,60 @@ class HomeViewModel(
             ).sections
     }
 
+    private suspend fun selectSpeedDialRecommendations(
+        pool: SpeedDialPool,
+        state: HomeUiState,
+        shuffleSeed: Long?,
+        pinned: List<SpeedDialItem>,
+    ): List<YTItem> {
+        val titles =
+            HomeShelfTitles(
+                keepListening = getString(Res.string.keep_listening),
+                quickPicks = getString(Res.string.quick_picks),
+                forgottenFavorites = getString(Res.string.forgotten_favorites),
+                newReleases = getString(Res.string.new_releases),
+                charts = getString(Res.string.most_viewed_videos),
+                albumCharts = getString(Res.string.albums),
+                editorialPlaylists = getString(Res.string.filter_featured_playlists),
+            )
+        val filter = HomeContentFilter(HiddenHomeItems.all())
+        val blocks = BlockedContent.snapshot()
+        val eligible =
+            pool.eligible(
+                isGateVisible = { Settings.shared.shouldShowHomeSection(it.key, it.title, it.legacyKey) },
+                hiddenItemIds =
+                    speedDialHiddenItemIds(state, titles) { key, title, legacyKey ->
+                        Settings.shared.shouldShowHomeSection(key, title, legacyKey)
+                    },
+                isExcluded = { filter.hides(it) || BlockedContent.isBlocked(it, blocks) },
+            )
+        return if (shuffleSeed != null) {
+            eligible.shuffledWithinSpeedDial(
+                pinnedIds = pinned.mapTo(mutableSetOf()) { canonicalHomeItemId(it.toYTItem()) },
+                random = Random(shuffleSeed),
+            )
+        } else {
+            eligible
+        }
+    }
+
+    // Picks Speed Dial again from the retained pool after a visibility, Hide from Home or block change.
+    private suspend fun reselectSpeedDial() {
+        val pool = speedDialPool ?: return
+        val pins = latestSpeedDialPins
+        val seed = speedDialShuffleSeed
+        val recommendations =
+            selectSpeedDialRecommendations(pool, cachedAllContent ?: _uiState.value, seed, pins)
+        speedDialRecommendationItems = recommendations
+        _uiState.update { state ->
+            if (shouldApplyGlobalSpeedDialPins(state.selectedChip)) state.withSpeedDialPins(pins, recommendations).withoutBlockedContent() else state
+        }
+        cachedAllContent = cachedAllContent?.withSpeedDialPins(pins, recommendations)
+        publishedPrimaryAllContent.update { primary ->
+            primary?.let { (generation, state) -> generation to state.withSpeedDialPins(pins, recommendations) }
+        }
+    }
+
     private fun buildSpeedDialItems(
         pinned: List<SpeedDialItem>,
         recommendations: List<YTItem>,
@@ -2002,6 +2077,10 @@ class HomeViewModel(
                 ),
             recommendations = recommendations,
         )
+
+    // With a retained pool, unpinning promotes the next candidate in priority order; otherwise only the shown items are known.
+    private fun speedDialRecommendationsFor(state: HomeUiState): List<YTItem> =
+        if (speedDialPool != null) speedDialRecommendationItems else state.speedDialUnpinnedItems()
 
     private fun HomeUiState.speedDialUnpinnedItems(): List<YTItem> = speedDialItems.filterNot { it.id in speedDialPinnedIds }
 
