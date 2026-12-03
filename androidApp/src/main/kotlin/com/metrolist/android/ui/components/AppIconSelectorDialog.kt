@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -221,13 +220,6 @@ private fun AppIconPreview(
     icon: AppIcon,
     modifier: Modifier = Modifier,
 ) {
-    // Adaptive foregrounds include safe-zone padding that launchers crop out.
-    val foregroundScale =
-        if (icon == AppIcon.ORIGINAL || icon == AppIcon.GRADIENT) {
-            1.35f
-        } else {
-            1f
-        }
     Box(modifier = modifier) {
         icon.previewBackgroundRes?.let { background ->
             Image(
@@ -239,7 +231,7 @@ private fun AppIconPreview(
         Image(
             painter = painterResource(icon.previewRes),
             contentDescription = null,
-            modifier = Modifier.matchParentSize().scale(foregroundScale),
+            modifier = Modifier.matchParentSize(),
         )
     }
 }
