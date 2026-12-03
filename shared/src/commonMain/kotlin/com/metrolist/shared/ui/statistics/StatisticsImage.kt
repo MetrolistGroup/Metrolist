@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -88,6 +89,7 @@ internal fun renderStatisticsImage(
     textMeasurer: TextMeasurer,
     layoutDirection: LayoutDirection,
     logo: Painter? = null,
+    logoShape: Shape? = null,
     footer: String = "",
 ): ImageBitmap {
     val width = 1080
@@ -118,8 +120,10 @@ internal fun renderStatisticsImage(
 
     // With a logo, the app name becomes a large lockup beside it instead of a small label.
     val branding = measure(appName, if (logo != null) typography.headlineMediumEmphasized else typography.labelLarge, colors.accent)
-    val logoSize = if (logo != null) (branding.size.height * 1.5f).roundToInt() else 0
-    val brandingHeight = maxOf(branding.size.height, logoSize)
+    val logoContainerHeight = if (logo != null) (branding.size.height * 1.6f).roundToInt() else 0
+    val logoContainerWidth = logoContainerHeight
+    val logoSize = if (logo != null) (logoContainerHeight * 0.72f).roundToInt() else 0
+    val brandingHeight = maxOf(branding.size.height, logoContainerHeight)
     val heading = measure(title, typography.headlineLargeEmphasized, lines = 2)
     val range = measure(period, typography.titleMedium, colors.accent, lines = 2)
     val description = summary.takeIf { it.isNotBlank() }?.let { measure(it, typography.bodyMedium, colors.muted, lines = Int.MAX_VALUE) }
@@ -186,10 +190,21 @@ internal fun renderStatisticsImage(
         }
         var y = padding
         if (logo != null) {
-            translate(x(padding, logoSize), y + (brandingHeight - logoSize) / 2f) {
-                with(logo) { draw(Size(logoSize.toFloat(), logoSize.toFloat())) }
+            val containerSize = Size(logoContainerWidth.toFloat(), logoContainerHeight.toFloat())
+            translate(x(padding, logoContainerWidth), y + (brandingHeight - logoContainerHeight) / 2f) {
+                logoShape?.createOutline(containerSize, layoutDirection, this)?.let {
+                    drawOutline(it, colors.accent)
+                }
+                translate((logoContainerWidth - logoSize) / 2f, (logoContainerHeight - logoSize) / 2f) {
+                    with(logo) {
+                        draw(
+                            Size(logoSize.toFloat(), logoSize.toFloat()),
+                            colorFilter = ColorFilter.tint(colors.heroContent),
+                        )
+                    }
+                }
             }
-            textAt(branding, padding + logoSize + 20f, y + (brandingHeight - branding.size.height) / 2f)
+            textAt(branding, padding + logoContainerWidth + 20f, y + (brandingHeight - branding.size.height) / 2f)
         } else {
             textAt(branding, padding, y)
         }
