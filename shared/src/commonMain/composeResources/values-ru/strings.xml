@@ -2806,12 +2806,12 @@
     <string name="cache_whole_song_while_playing_desc">При потоковом воспроизведении сразу загружает оставшуюся часть трека вместо буферизации только вперёд. Расходует больше трафика.</string>
     <string name="slider_standard_buffered">Стандартный с буфером</string>
     <string name="car_lights_title">Подсветка автомобиля</string>
-    <string name="settings_car_lights_overview">Синхронизировать ленты Magic CarLight с цветами темы</string>
+    <string name="settings_car_lights_overview">Цвета темы для Magic CarLight по Bluetooth</string>
     <string name="car_lights_enable">Включить подсветку автомобиля</string>
-    <string name="car_lights_enable_description">Передавать цвета темы приложения на подсветку автомобиля по Bluetooth</string>
+    <string name="car_lights_enable_description">Передавать цвета темы на подсветку автомобиля по Bluetooth</string>
     <string name="car_lights_auto_connect">Автоподключение</string>
-    <string name="car_lights_auto_connect_description">Автоматически подключаться к сохранённой подсветке, когда она в зоне действия</string>
-    <string name="car_lights_auto_connect_description_legacy">Подключаться к сохранённой подсветке, пока Metrolist открыт или воспроизводит музыку. Android 10 и 11 блокируют фоновое сканирование без дополнительного доступа к местоположению</string>
+    <string name="car_lights_auto_connect_description">Подключаться к сохранённой подсветке в зоне действия, пока запущен Metrolist</string>
+    <string name="car_lights_auto_connect_description_legacy">Подключаться, пока Metrolist открыт или воспроизводит музыку. Android 10 и 11 ограничивают фоновое сканирование.</string>
     <string name="car_lights_zone_all">Цвет подсветки</string>
     <string name="car_lights_status">Состояние</string>
     <string name="car_lights_status_off">Не подключено</string>
@@ -2832,7 +2832,7 @@
     <string name="car_lights_bluetooth_off">Bluetooth выключен</string>
     <string name="car_lights_turn_on_bluetooth">Включить Bluetooth</string>
     <string name="car_lights_turn_on_location">Включить геолокацию</string>
-    <string name="car_lights_location_off">В Android 11 и более ранних версиях для поиска Bluetooth-устройств требуется включённая геолокация</string>
+    <string name="car_lights_location_off">В Android 11 и более ранних версиях для сканирования Bluetooth требуется геолокация</string>
     <string name="car_lights_zones_section">Зоны</string>
     <string name="car_lights_zone_central">Центральная консоль</string>
     <string name="car_lights_zone_doors">Двери</string>
@@ -2843,9 +2843,9 @@
     <string name="car_lights_role_tertiary">Третичный</string>
     <string name="car_lights_roles_section">Цвета темы</string>
     <string name="car_lights_vivid">Насыщенные цвета</string>
-    <string name="car_lights_vivid_description">Повышать насыщенность, чтобы приглушённые цвета темы оставались яркими на светодиодах</string>
+    <string name="car_lights_vivid_description">Повышать насыщенность бледных цветов темы на светодиодах</string>
     <string name="car_lights_send_now">Отправить цвета сейчас</string>
-    <string name="car_lights_send_now_description">Передать текущие цвета темы на подсветку</string>
+    <string name="car_lights_send_now_description">Повторно передать текущие цвета темы</string>
     <string name="lyrics_active_line_above_artwork">Текст песни над обложкой</string>
     <string name="lyrics_active_line_above_artwork_desc">Показывать активную строку текста над обложкой альбома, а не под ней</string>
     <string name="android_auto_song_playback_mode">Воспроизведение треков из поиска</string>
@@ -2908,4 +2908,11 @@
     <string name="player_bottom_button_reorder">Изменить порядок: %1$s</string>
     <string name="desktop_show_taskbar_progress">Показывать прогресс воспроизведения на панели задач</string>
     <string name="desktop_show_taskbar_progress_desc">Отображать прогресс текущего трека на значке панели задач</string>
+    <string name="multiline_song_titles">Многострочные названия песен</string>
+    <string name="multiline_song_titles_description">Разрешить перенос длинных названий песен в списках (до 3 строк) вместо сокращения</string>
+    <string name="wrapped_short">Wrapped</string>
+    <string name="wrapped_peak_hour">Ваш час пик</string>
+    <string name="wrapped_longest_streak">Самая длинная серия</string>
+    <string name="wrapped_longest_session">Самая долгая сессия</string>
+    <string name="wrapped_biggest_day">Ваш рекордный день</string>
 </resources>
