@@ -2860,4 +2860,5 @@
     <string name="app_icon_train_white">Train White</string>
     <string name="discord_browsing">Navigazione</string>
     <string name="discord_paused_details">In pausa: %1$s</string>
+    <string name="wrapped_short">Wrapped</string>
 </resources>
