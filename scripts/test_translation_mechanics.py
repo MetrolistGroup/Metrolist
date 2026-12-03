@@ -86,6 +86,12 @@ class TranslationMechanicsTest(unittest.TestCase):
         missing_tracks = catalog(plural({'one': 'one playlist', 'other': '%1$s from %2$d playlists'}).replace('name="count"', 'name="import_playlists_notice"'))
         self.assertTrue(list(catalog_errors(missing_tracks, base, 'values-de')))
         self.assertTrue(list(catalog_errors(valid, base, 'values-hi')))
+        provider_base = catalog(plural({'one': 'Review %1$s playlist', 'other': 'Review %1$s playlists'}).replace('name="count"', 'name="import_review_playlists"'))
+        provider_items = {'one': 'Examinează playlist %1$s', 'few': 'Examinează playlisturi %1$s', 'other': 'Examinează playlisturi %1$s'}
+        provider_plural = plural(provider_items).replace('name="count"', 'name="import_review_playlists"')
+        self.assertEqual([], list(catalog_errors(catalog(provider_plural), provider_base, 'values-ro')))
+        missing_provider = provider_plural.replace('Examinează playlist %1$s', 'Examinează un playlist')
+        self.assertTrue(list(catalog_errors(catalog(missing_provider), provider_base, 'values-ro')))
 
     def test_qualifiers_aliases_and_unknown_languages(self):
         for directory, locale in {'values-b+hi+Latn': 'hi', 'values-b+pt+PT': 'pt-PT',

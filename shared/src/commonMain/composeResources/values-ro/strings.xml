@@ -2227,7 +2227,7 @@
     <string name="lyrics_offset_later">%1$d ms mai târziu</string>
     <string name="lyrics_offset_in_sync">În sincron</string>
     <plurals name="import_review_playlists">
-        <item quantity="one">Examinează un playlist</item>
+        <item quantity="one">Examinează playlist %1$s</item>
         <item quantity="few">Examinează %1$s playlisturi</item>
         <item quantity="other">Examinează %1$s de playlisturi</item>
     </plurals>
