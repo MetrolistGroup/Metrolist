@@ -609,7 +609,7 @@ private fun WrappedReport(
             if (year != null) {
                 resolvedSongs[entry.songId] = year
             } else {
-                val albumId = entry.albumId ?: song?.album?.id
+                val albumId = entry.albumId ?: song?.album?.id ?: song?.song?.albumId
                 if (!albumId.isNullOrBlank()) {
                     resolvedSongAlbums[entry.songId] = albumId
                     if (albumId !in resolvedAlbums) candidateAlbumIds.add(albumId)
