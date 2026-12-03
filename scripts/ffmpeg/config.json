@@ -1,0 +1,333 @@
+{
+  "version": "8.1.2",
+  "preset": "8.1.2-1.5.14",
+  "linuxImage": "ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb",
+  "sources": {
+    "ffmpeg": {
+      "url": "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz",
+      "sha256": "464beb5e7bf0c311e68b45ae2f04e9cc2af88851abb4082231742a74d97b524c"
+    },
+    "zlib": {
+      "url": "https://zlib.net/fossils/zlib-1.3.2.tar.gz",
+      "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16"
+    },
+    "openssl": {
+      "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.7/openssl-3.5.7.tar.gz",
+      "sha256": "a8c0d28a529ca480f9f36cf5792e2cd21984552a3c8e4aa11a24aa31aeac98e8"
+    },
+    "dav1d": {
+      "url": "https://code.videolan.org/videolan/dav1d/-/archive/1.5.5/dav1d-1.5.5.tar.gz",
+      "sha256": "76ad07ab121d68407b64a6f50f540c90ca0b066d178bdc9adbea14acf4ce25a9"
+    },
+    "nvcodec": {
+      "url": "https://github.com/FFmpeg/nv-codec-headers/archive/refs/tags/n13.0.19.0.tar.gz",
+      "sha256": "86d15d1a7c0ac73a0eafdfc57bebfeba7da8264595bf531cf4d8db1c22940116"
+    },
+    "log_callback": {
+      "url": "https://raw.githubusercontent.com/bytedeco/javacpp-presets/1.5.14/ffmpeg/src/main/resources/org/bytedeco/ffmpeg/include/log_callback.h",
+      "sha256": "2506ed28e711176edf3b0f69e1c8093a6082b4d3368bac3c35490c3ae0e3bc0f"
+    },
+    "gas_preprocessor": {
+      "url": "https://github.com/FFmpeg/gas-preprocessor/archive/ac1836309c2e77023c228b7184485597286289d3.tar.gz",
+      "sha256": "28d8277b7b77eed93927243939be10c21cbf135bc41bc4813f34816508ba85be"
+    }
+  },
+  "jars": {
+    "linux-x86_64": {
+      "url": "https://repo.maven.apache.org/maven2/org/bytedeco/ffmpeg/8.1.2-1.5.14/ffmpeg-8.1.2-1.5.14-linux-x86_64.jar",
+      "sha256": "6d0f000c4ddede3b669aa7c5c585e9b71f69b7f621fed7ab28ec01045dc336d0"
+    },
+    "linux-arm64": {
+      "url": "https://repo.maven.apache.org/maven2/org/bytedeco/ffmpeg/8.1.2-1.5.14/ffmpeg-8.1.2-1.5.14-linux-arm64.jar",
+      "sha256": "c8729978c862b0e2e5643ade1b41266c5ba8c34b791f41104e5794ad3cefd0bf"
+    },
+    "macosx-x86_64": {
+      "url": "https://repo.maven.apache.org/maven2/org/bytedeco/ffmpeg/8.1.2-1.5.14/ffmpeg-8.1.2-1.5.14-macosx-x86_64.jar",
+      "sha256": "b5a8f5124fb2d04412bd01eb5ca469d153d1c396fd0c67a33d3f9a1501c94c0c"
+    },
+    "macosx-arm64": {
+      "url": "https://repo.maven.apache.org/maven2/org/bytedeco/ffmpeg/8.1.2-1.5.14/ffmpeg-8.1.2-1.5.14-macosx-arm64.jar",
+      "sha256": "af57468c0bb7b2e9c8c93547e6d599e2b4faa4117118555be92675850972420c"
+    },
+    "windows-x86_64": {
+      "url": "https://repo.maven.apache.org/maven2/org/bytedeco/ffmpeg/8.1.2-1.5.14/ffmpeg-8.1.2-1.5.14-windows-x86_64.jar",
+      "sha256": "67ebc3e6940add83b1b8a9dfd337a5c67556f2b72cb3225efe91a26874445c8e"
+    },
+    "ffmpeg-java": {
+      "url": "https://repo.maven.apache.org/maven2/org/bytedeco/ffmpeg/8.1.2-1.5.14/ffmpeg-8.1.2-1.5.14.jar",
+      "sha256": "1bc7d6db5ef4d8fee1b3be8cd6b2e3ef8409cb7be630f290c4d5d82d2a2fa079"
+    },
+    "javacpp-java": {
+      "url": "https://repo.maven.apache.org/maven2/org/bytedeco/javacpp/1.5.14/javacpp-1.5.14.jar",
+      "sha256": "cb95a82ce1c337690436017eb8886597de71c1463dc16a3570f6a96b7c98a82b"
+    }
+  },
+  "configure": [
+    "--disable-autodetect",
+    "--disable-everything",
+    "--disable-programs",
+    "--disable-doc",
+    "--disable-debug",
+    "--disable-static",
+    "--disable-devices",
+    "--enable-shared",
+    "--enable-version3",
+    "--enable-pic",
+    "--enable-runtime-cpudetect",
+    "--enable-network",
+    "--enable-zlib",
+    "--enable-libdav1d"
+  ],
+  "components": {
+    "demuxer": [
+      "matroska",
+      "mov",
+      "ogg",
+      "hls",
+      "aac",
+      "mp3",
+      "flac",
+      "wav",
+      "aiff",
+      "asf",
+      "ape",
+      "wv",
+      "tta",
+      "tak",
+      "dsf",
+      "iff",
+      "amr",
+      "ac3",
+      "eac3",
+      "dts",
+      "spdif",
+      "mpegts",
+      "mpegps",
+      "avi",
+      "flv",
+      "gif",
+      "apng",
+      "image2",
+      "image2pipe",
+      "image_webp_pipe",
+      "image_png_pipe",
+      "image_jpeg_pipe"
+    ],
+    "protocol": [
+      "file",
+      "pipe",
+      "http",
+      "https",
+      "tcp",
+      "tls",
+      "crypto",
+      "data",
+      "udp"
+    ],
+    "decoder": [
+      "opus",
+      "aac",
+      "aac_fixed",
+      "vorbis",
+      "mp3",
+      "mp3float",
+      "mp2",
+      "mp2float",
+      "flac",
+      "alac",
+      "pcm_*",
+      "adpcm_*",
+      "wavpack",
+      "ape",
+      "tta",
+      "tak",
+      "wmav1",
+      "wmav2",
+      "wmapro",
+      "wmalossless",
+      "amrnb",
+      "amrwb",
+      "ac3",
+      "eac3",
+      "dca",
+      "truehd",
+      "mlp",
+      "dsd_*",
+      "h264",
+      "hevc",
+      "vp8",
+      "vp9",
+      "av1",
+      "libdav1d",
+      "mpeg4",
+      "mpeg1video",
+      "mpeg2video",
+      "mjpeg",
+      "png",
+      "apng",
+      "gif",
+      "webp",
+      "bmp",
+      "rawvideo"
+    ],
+    "parser": [
+      "aac",
+      "aac_latm",
+      "ac3",
+      "dca",
+      "flac",
+      "mpegaudio",
+      "opus",
+      "vorbis",
+      "h264",
+      "hevc",
+      "vp8",
+      "vp9",
+      "av1",
+      "mpeg4video",
+      "mpegvideo",
+      "mjpeg",
+      "png"
+    ],
+    "encoder": [
+      "aac"
+    ],
+    "muxer": [
+      "ogg",
+      "ipod",
+      "mp4"
+    ],
+    "bsf": [
+      "aac_adtstoasc",
+      "extract_extradata",
+      "h264_mp4toannexb",
+      "hevc_mp4toannexb",
+      "vp9_superframe_split",
+      "av1_frame_split"
+    ],
+    "filter": [
+      "aformat",
+      "atempo",
+      "asetrate",
+      "aresample"
+    ]
+  },
+  "platforms": {
+    "linux-x86_64": [
+      "--enable-vaapi",
+      "--enable-libdrm",
+      "--enable-ffnvcodec",
+      "--enable-cuda",
+      "--enable-nvdec",
+      "--enable-hwaccel=h264_vaapi",
+      "--enable-hwaccel=hevc_vaapi",
+      "--enable-hwaccel=vp8_vaapi",
+      "--enable-hwaccel=vp9_vaapi",
+      "--enable-hwaccel=av1_vaapi",
+      "--enable-hwaccel=mpeg2_vaapi",
+      "--enable-hwaccel=mpeg4_vaapi",
+      "--enable-hwaccel=mjpeg_vaapi",
+      "--enable-hwaccel=h264_nvdec",
+      "--enable-hwaccel=hevc_nvdec",
+      "--enable-hwaccel=vp9_nvdec",
+      "--enable-hwaccel=av1_nvdec",
+      "--enable-hwaccel=mpeg1_nvdec",
+      "--enable-hwaccel=mpeg2_nvdec",
+      "--enable-hwaccel=mjpeg_nvdec",
+      "--enable-hwaccel=mpeg4_nvdec",
+      "--disable-vdpau",
+      "--disable-xlib",
+      "--enable-openssl"
+    ],
+    "linux-arm64": [
+      "--enable-vaapi",
+      "--enable-libdrm",
+      "--enable-ffnvcodec",
+      "--enable-cuda",
+      "--enable-nvdec",
+      "--enable-hwaccel=h264_vaapi",
+      "--enable-hwaccel=hevc_vaapi",
+      "--enable-hwaccel=vp8_vaapi",
+      "--enable-hwaccel=vp9_vaapi",
+      "--enable-hwaccel=av1_vaapi",
+      "--enable-hwaccel=mpeg2_vaapi",
+      "--enable-hwaccel=mpeg4_vaapi",
+      "--enable-hwaccel=mjpeg_vaapi",
+      "--enable-hwaccel=h264_nvdec",
+      "--enable-hwaccel=hevc_nvdec",
+      "--enable-hwaccel=vp9_nvdec",
+      "--enable-hwaccel=av1_nvdec",
+      "--enable-hwaccel=mpeg1_nvdec",
+      "--enable-hwaccel=mpeg2_nvdec",
+      "--enable-hwaccel=mjpeg_nvdec",
+      "--enable-hwaccel=mpeg4_nvdec",
+      "--disable-vdpau",
+      "--disable-xlib",
+      "--enable-openssl"
+    ],
+    "windows-x86_64": [
+      "--toolchain=msvc",
+      "--target-os=win64",
+      "--enable-d3d11va",
+      "--enable-dxva2",
+      "--enable-hwaccel=h264_d3d11va",
+      "--enable-hwaccel=h264_d3d11va2",
+      "--enable-hwaccel=hevc_d3d11va",
+      "--enable-hwaccel=hevc_d3d11va2",
+      "--enable-hwaccel=vp9_d3d11va",
+      "--enable-hwaccel=vp9_d3d11va2",
+      "--enable-hwaccel=av1_d3d11va",
+      "--enable-hwaccel=av1_d3d11va2",
+      "--enable-hwaccel=h264_dxva2",
+      "--enable-hwaccel=hevc_dxva2",
+      "--enable-hwaccel=vp9_dxva2",
+      "--enable-hwaccel=av1_dxva2",
+      "--arch=x86_64",
+      "--enable-schannel"
+    ],
+    "windows-arm64": [
+      "--toolchain=msvc",
+      "--target-os=win64",
+      "--enable-d3d11va",
+      "--enable-dxva2",
+      "--enable-hwaccel=h264_d3d11va",
+      "--enable-hwaccel=h264_d3d11va2",
+      "--enable-hwaccel=hevc_d3d11va",
+      "--enable-hwaccel=hevc_d3d11va2",
+      "--enable-hwaccel=vp9_d3d11va",
+      "--enable-hwaccel=vp9_d3d11va2",
+      "--enable-hwaccel=av1_d3d11va",
+      "--enable-hwaccel=av1_d3d11va2",
+      "--enable-hwaccel=h264_dxva2",
+      "--enable-hwaccel=hevc_dxva2",
+      "--enable-hwaccel=vp9_dxva2",
+      "--enable-hwaccel=av1_dxva2",
+      "--arch=aarch64",
+      "--enable-schannel"
+    ],
+    "macosx-arm64": [
+      "--enable-videotoolbox",
+      "--enable-hwaccel=h264_videotoolbox",
+      "--enable-hwaccel=hevc_videotoolbox",
+      "--enable-hwaccel=vp9_videotoolbox",
+      "--enable-hwaccel=av1_videotoolbox",
+      "--enable-hwaccel=mpeg1_videotoolbox",
+      "--enable-hwaccel=mpeg2_videotoolbox",
+      "--enable-hwaccel=mpeg4_videotoolbox",
+      "--arch=aarch64",
+      "--enable-openssl"
+    ],
+    "macosx-x86_64": [
+      "--enable-videotoolbox",
+      "--enable-hwaccel=h264_videotoolbox",
+      "--enable-hwaccel=hevc_videotoolbox",
+      "--enable-hwaccel=vp9_videotoolbox",
+      "--enable-hwaccel=av1_videotoolbox",
+      "--enable-hwaccel=mpeg1_videotoolbox",
+      "--enable-hwaccel=mpeg2_videotoolbox",
+      "--enable-hwaccel=mpeg4_videotoolbox",
+      "--arch=x86_64",
+      "--enable-openssl"
+    ]
+  }
+}

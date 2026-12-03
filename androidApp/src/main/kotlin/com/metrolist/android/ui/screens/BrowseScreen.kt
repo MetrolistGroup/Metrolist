@@ -33,6 +33,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.PopupContent
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.screens.BrowseContent
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.launch
@@ -60,7 +61,7 @@ fun BrowseScreen(
             key = listOf(browseId, params).joinToString("|"),
             parameters = { parametersOf(browseId, params, title) },
         )
-    val page = viewModel.page
+    val page = viewModel.shared.page
 
     var selectedMenuSong by remember { mutableStateOf<SongItem?>(null) }
     var selectedMenuAlbum by remember { mutableStateOf<AlbumItem?>(null) }
@@ -77,13 +78,13 @@ fun BrowseScreen(
 
     BrowseContent(
         page = page,
-        hasMore = viewModel.hasMore,
+        hasMore = viewModel.shared.hasMore,
         browseId = browseId,
         title = pageTitle,
-        isLoading = viewModel.isLoading,
-        isLoadingMore = viewModel.isLoadingMore,
-        error = stringResource(Res.string.error).takeIf { viewModel.loadFailed },
-        onRetry = viewModel::load,
+        isLoading = viewModel.shared.isLoading,
+        isLoadingMore = viewModel.shared.isLoadingMore,
+        error = stringResource(Res.string.error).takeIf { viewModel.shared.loadFailed },
+        onRetry = viewModel.shared::load,
         onBackClick = onBackClick,
         onItemClick = { item, songs ->
             handleItemClick(
@@ -105,9 +106,9 @@ fun BrowseScreen(
             if (it is ArtistItem) selectedMenuArtist = it
             if (it is PlaylistItem) selectedMenuPlaylist = it
         },
-        loadMoreError = stringResource(Res.string.error).takeIf { viewModel.loadMoreFailed },
-        onLoadMore = viewModel::loadMore,
-        onLoadMoreRetry = viewModel::loadMore,
+        loadMoreError = stringResource(Res.string.error).takeIf { viewModel.shared.loadMoreFailed },
+        onLoadMore = viewModel.shared::loadMore,
+        onLoadMoreRetry = viewModel.shared::loadMore,
         contentPadding = PaddingValues(bottom = LocalMiniPlayerBottomInset.current),
         currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } },
         isPlaying = isPlaying,
@@ -198,7 +199,7 @@ fun BrowseScreen(
     PopupContent(selectedMenuSong) { song ->
         SongMenu(
             song = song,
-            isLiked = SongLikeState.isLiked(song.id),
+            isLiked = SongLikeState.isLikedAsState(song.id),
             onDismiss = { selectedMenuSong = null },
             onStartRadio = playerConnection?.let { connection -> { connection.startRadio(song) } },
             onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },

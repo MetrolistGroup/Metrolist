@@ -734,13 +734,7 @@
     <string name="theme_palette_monochrome">單色</string>
     <string name="theme_palette_neutral">中性</string>
     <string name="app_icon_original">原本</string>
-    <string name="app_icon_arctic_haze">北極氤氳（Arctic Haze）</string>
-    <string name="app_icon_lavender_leap">薰衣草躍舞（Lavender Leap）</string>
-    <string name="app_icon_metromallow">棉花糖（Metromallow）</string>
-    <string name="app_icon_pride_special">同志驕傲特製</string>
     <string name="app_icon_static">靜態</string>
-    <string name="app_icon_zenith_black">頂峰</string>
-    <string name="app_icon_gradient">顏色漸變</string>
     <string name="app_font_choose">選取字體檔案</string>
     <string name="app_font_picker_desc">選取 TTF 或 OTF 字型檔案。Metrolist 即將複製該檔案至應用程式私有儲存空間。</string>
     <string name="appearance_mini_player">迷你播放器</string>
@@ -779,7 +773,6 @@
     <string name="theme_palette_content">內容</string>
     <string name="theme_palette_style">調色板樣式</string>
     <string name="theme_palette_tonal_spot">色調點</string>
-    <string name="app_icon_zenith_white">白色</string>
     <string name="song_gestures">歌曲手勢</string>
     <string name="appearance_enable_swipe_to_change_track">滑動封面以切換歌曲</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">用迷你播放器播放影片</string>

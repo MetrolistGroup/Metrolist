@@ -17,7 +17,7 @@ class AudioPlayer(
     private val onPlaybackCompleted: (AudioPlayer) -> Unit = {},
     private val onPlaybackFailed: (AudioPlayer, Throwable) -> Unit = { _, _ -> },
     private val onStateChanged: () -> Unit = {},
-    private val rendererFactory: (Int, Int) -> AudioRenderer = ::AudioRenderer,
+    private val rendererFactory: (Int, Int, Any?) -> AudioRenderer = ::AudioRenderer,
 ) {
     @Volatile
     private var decoder: AudioDecoder? = null
@@ -119,6 +119,7 @@ class AudioPlayer(
     private var currentVolume = 1.0f
     private var normalizationGain = 1f
     private var audioOutputEnabled = true
+    private var preferredDevice: Any? = null
     private var currentPlaybackPitch = 1f
     private var currentPlaybackSpeed = 1f
     private val playbackFailed = AtomicBoolean(false)
@@ -196,6 +197,7 @@ class AudioPlayer(
                     if (preparationGeneration != generation) {
                         false
                     } else {
+                        preparedRenderer?.setPreferredDevice(preferredDevice)
                         preparingInputStream = null
                         decoder = d
                         renderer = preparedRenderer
@@ -228,10 +230,11 @@ class AudioPlayer(
     }
 
     private fun createRenderer(decoder: AudioDecoder): AudioRenderer =
-        rendererFactory(decoder.sampleRate, decoder.audioChannels).also {
+        rendererFactory(decoder.sampleRate, decoder.audioChannels, synchronized(preparationLock) { preferredDevice }).also {
             synchronized(preparationLock) {
                 it.setVolume(effectiveVolume())
                 it.normalizationGain = normalizationGain
+                it.setPreferredDevice(preferredDevice)
             }
             it.setPlaybackSpeed(currentPlaybackSpeed)
             it.setPlaybackPitch(currentPlaybackPitch)
@@ -620,7 +623,10 @@ class AudioPlayer(
     private fun effectiveVolume(): Float = if (audioOutputEnabled) currentVolume else 0f
 
     fun setPreferredDevice(device: Any?) {
-        renderer?.setPreferredDevice(device)
+        synchronized(preparationLock) {
+            preferredDevice = device
+            renderer?.setPreferredDevice(device)
+        }
     }
 
     fun getAudioSessionId(): Int = renderer?.getAudioSessionId() ?: 0

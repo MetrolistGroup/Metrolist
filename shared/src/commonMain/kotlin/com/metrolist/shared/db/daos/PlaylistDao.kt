@@ -33,6 +33,11 @@ data class PlaylistDownloadMember(
     val isLocal: Boolean,
 )
 
+data class PlaylistSongMembership(
+    val playlistId: String,
+    val songId: String,
+)
+
 data class PlaylistLibraryStats(
     val playlistId: String,
     val songCount: Int,
@@ -136,6 +141,23 @@ interface PlaylistDao {
         playlistId: String,
         songId: String,
     ): Int
+
+    @Query("SELECT DISTINCT playlistId, songId FROM playlist_song_map WHERE playlistId IN (:playlistIds) AND songId IN (:songIds)")
+    suspend fun playlistSongMembershipChunk(
+        playlistIds: List<String>,
+        songIds: List<String>,
+    ): List<PlaylistSongMembership>
+
+    @Transaction
+    suspend fun playlistSongMembership(
+        playlistIds: List<String>,
+        songIds: List<String>,
+    ): List<PlaylistSongMembership> =
+        playlistIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS / 2).flatMap { playlistChunk ->
+            songIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS / 2).flatMap { songChunk ->
+                playlistSongMembershipChunk(playlistChunk, songChunk)
+            }
+        }
 
     @Query("UPDATE playlist SET lastUpdateTime = :now WHERE id = :playlistId")
     suspend fun updatePlaylistLastUpdated(
@@ -331,6 +353,12 @@ interface PlaylistDao {
     ) {
         mappingIds.chunked(SQLITE_MAX_BIND_PARAMETERS - 1).forEach { deletePlaylistMappingsChunk(playlistId, it) }
     }
+
+    @Query("SELECT * FROM playlist_song_map WHERE pendingAccountKey = :accountKey ORDER BY playlistId, position")
+    suspend fun pendingPlaylistAdds(accountKey: String): List<PlaylistSongMap>
+
+    @Query("UPDATE playlist_song_map SET pendingAccountKey = NULL WHERE id = :mappingId")
+    suspend fun clearPendingPlaylistAdd(mappingId: Int)
 
     @Query("UPDATE playlist_song_map SET position = :position WHERE id = :mappingId")
     suspend fun updatePlaylistMappingPosition(

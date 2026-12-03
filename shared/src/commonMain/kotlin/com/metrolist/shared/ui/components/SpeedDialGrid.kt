@@ -60,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -108,6 +109,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.displayThumbnailUrl
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongMetadataState
@@ -391,6 +393,8 @@ fun SpeedDialGridItem(
     rollHighlight: Float = 0f,
 ) {
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
+    val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
+    var captionHeightPx by remember { mutableIntStateOf(0) }
     val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
     val artworkShape =
         when (item) {
@@ -447,16 +451,16 @@ fun SpeedDialGridItem(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors =
-                                listOf(
-                                    Color.Transparent,
-                                    Color.Transparent,
-                                    Color.Black.copy(alpha = 0.8f),
-                                ),
-                        ),
-                    ),
+                    .drawWithCache {
+                        val gradientEnd = (size.height - if (multilineSongTitle) captionHeightPx else 0).coerceAtLeast(1f)
+                        val scrim =
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
+                                startY = if (multilineSongTitle) 0f else size.height / 2f,
+                                endY = gradientEnd,
+                            )
+                        onDrawBehind { drawRect(scrim) }
+                    },
         )
 
         if (!Settings.shared.uiEnhancements && (item is SongItem || item is EpisodeItem)) {
@@ -472,6 +476,7 @@ fun SpeedDialGridItem(
                 Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
+                    .onSizeChanged { captionHeightPx = it.height }
                     .padding(7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -482,11 +487,11 @@ fun SpeedDialGridItem(
                 ExplicitBadge()
             }
             Text(
-                text = (item as? SongItem)?.let(SongMetadataState::apply)?.title ?: displayItem.title,
+                text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
                 color = Color.White,
-                maxLines = 1,
+                maxLines = if (multilineSongTitle) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )

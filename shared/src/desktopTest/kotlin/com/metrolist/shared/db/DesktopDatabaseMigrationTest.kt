@@ -238,14 +238,16 @@ class DesktopDatabaseMigrationTest {
     private fun rows(
         connection: SQLiteConnection,
         table: String,
-    ): List<List<String?>> =
-        connection.prepare("SELECT * FROM `$table` ORDER BY rowid").use { statement ->
+    ): List<List<String?>> {
+        val columns = if (table == "playlist_song_map") "id, playlistId, songId, position, setVideoId" else "*"
+        return connection.prepare("SELECT $columns FROM `$table` ORDER BY rowid").use { statement ->
             buildList {
                 while (statement.step()) {
                     add(List(statement.getColumnCount()) { if (statement.isNull(it)) null else statement.getText(it) })
                 }
             }
         }
+    }
 
     @Test
     fun downloadedAlbumOpensLocallyOnceHeaderMetadataIsCached() =
@@ -267,6 +269,7 @@ class DesktopDatabaseMigrationTest {
                 val database = getDesktopDatabaseBuilder(file).build()
                 try {
                     assertNull(database.loadOfflineAlbum("MPREb_test", requireComplete = true))
+                    assertNull(database.loadCachedAlbum("MPREb_test"))
                     assertEquals(listOf("song"), database.loadOfflineAlbum("MPREb_test")?.songs?.map(SongItem::id))
 
                     val artists = listOf(ArtistTiny("artist", "Artist"))
@@ -284,6 +287,18 @@ class DesktopDatabaseMigrationTest {
                     assertEquals("Liner notes", local.description)
                     assertEquals(listOf(deluxe), local.otherVersions)
                     assertNull(database.loadOfflineAlbum("MPREb_test", availableSongIds = emptySet(), requireComplete = true))
+                    database.dao().update(
+                        database
+                            .dao()
+                            .getSongById("song")!!
+                            .song
+                            .copy(isDownloaded = false, isCached = false),
+                    )
+                    assertEquals(emptyList(), database.loadOfflineAlbum("MPREb_test")?.songs.orEmpty())
+                    val cached = requireNotNull(database.loadCachedAlbum("MPREb_test"))
+                    assertEquals(listOf("song"), cached.songs.map(SongItem::id))
+                    assertEquals("Liner notes", cached.description)
+                    assertEquals(listOf(deluxe), cached.otherVersions)
 
                     // A first page whose merged rows match the new total is still unfinished.
                     val grown = album.copy(songCount = 2)
@@ -298,6 +313,7 @@ class DesktopDatabaseMigrationTest {
                         )
                     database.storeAlbumPage(AlbumPage(grown, partial.songs, playlistPage = partial), hasHeaderMetadata = true)
                     assertNull(database.loadOfflineAlbum("MPREb_test", setOf(song.id, next.id), requireComplete = true))
+                    assertNull(database.loadCachedAlbum("MPREb_test"))
                 } finally {
                     database.close()
                 }

@@ -1,24 +1,26 @@
 package com.metrolist.shared.state
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal data class SongDisplayMetadata(
@@ -38,9 +40,29 @@ object SongMetadataState {
         val libraryMemberships: Map<String, Boolean> = emptyMap(),
     )
 
-    private var snapshot by mutableStateOf(MetadataSnapshot())
-    var listeningTimes by mutableStateOf<Map<String, Long>>(emptyMap())
-        private set
+    private val mutableSnapshot = MutableStateFlow(MetadataSnapshot())
+    private val snapshot: StateFlow<MetadataSnapshot> = mutableSnapshot.asStateFlow()
+    private val boundDatabase = MutableStateFlow<MusicDatabase?>(null)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val listeningTimeChanges =
+        boundDatabase
+            .flatMapLatest { database ->
+                database
+                    ?.dao()
+                    ?.songPlayTimes()
+                    ?.distinctUntilChanged()
+                    ?.map { rows -> rows.associate { it.id to it.totalPlayTime } }
+                    ?: flowOf(emptyMap())
+            }.distinctUntilChanged()
+            .flowOn(Dispatchers.Default)
+
+    @Composable
+    fun listeningTimes(enabled: Boolean): Map<String, Long> =
+        if (enabled) listeningTimeChanges.collectAsState(emptyMap()).value else emptyMap()
+
+    suspend fun listeningTimesSnapshot(enabled: Boolean): Map<String, Long> = if (enabled) listeningTimeChanges.first() else emptyMap()
+
     private val snapshotLock = SynchronizedObject()
     private val _revision = MutableStateFlow(0L)
     val revision: StateFlow<Long> = _revision.asStateFlow()
@@ -57,62 +79,64 @@ object SongMetadataState {
         val generation =
             synchronized(snapshotLock) {
                 this.database = database
-                snapshot = MetadataSnapshot()
-                listeningTimes = emptyMap()
+                mutableSnapshot.value = MetadataSnapshot()
+                boundDatabase.value = database
                 ++bindingGeneration
             }
         collectionJob =
             // Desktop's application scope runs on Main; building these maps for a large library must not.
             scope.launch(Dispatchers.Default) {
-                launch {
-                    database
-                        .dao()
-                        .songPlayTimes()
-                        .distinctUntilChanged()
-                        .map { rows -> rows.associate { it.id to it.totalPlayTime } }
-                        .distinctUntilChanged()
-                        .collect { times ->
-                            synchronized(snapshotLock) {
-                                if (generation == bindingGeneration && this@SongMetadataState.database === database) {
-                                    listeningTimes = times
+                database
+                    .dao()
+                    .songMetadataValues()
+                    .distinctUntilChanged()
+                    .map { rows ->
+                        val metadata = rows.filter { it.customTitle != null || it.customArtist != null }.groupBy { it.id }
+                        MetadataSnapshot(
+                            loaded = true,
+                            values =
+                                metadata.mapValues { (_, artists) ->
+                                    val song = artists.first()
+                                    SongDisplayMetadata(
+                                        canonicalTitle = song.title,
+                                        canonicalArtists =
+                                            artists.mapNotNull { artist ->
+                                                artist.artistName?.let { name ->
+                                                    ArtistTiny(
+                                                        artist.artistId.takeUnless { artist.artistIsLocal == true },
+                                                        name,
+                                                        artist.artistThumbnail,
+                                                    )
+                                                }
+                                            },
+                                        customTitle = song.customTitle,
+                                        customArtist = song.customArtist,
+                                    )
+                                },
+                            durations = rows.filter { it.duration > 0L }.associate { it.id to it.duration },
+                            libraryMemberships = rows.associate { it.id to it.inLibrary },
+                        )
+                    }.collect { collected ->
+                        synchronized(snapshotLock) {
+                            if (generation != bindingGeneration || this@SongMetadataState.database !== database) return@synchronized
+                            val reset =
+                                snapshot.value.values.mapValues { (_, value) ->
+                                    value.copy(customTitle = null, customArtist = null)
                                 }
+                            val updated = collected.copy(values = reset + collected.values)
+                            if (snapshot.value != updated) {
+                                mutableSnapshot.value = updated
+                                _revision.value++
                             }
                         }
-                }
-                combine(
-                    database.dao().allSongsWithCustomMetadata().displayMetadataChanges(),
-                    database
-                        .dao()
-                        .knownSongDurations()
-                        .distinctUntilChanged()
-                        .map { rows -> rows.associate { it.id to it.duration } }
-                        .distinctUntilChanged(),
-                    database
-                        .dao()
-                        .songLibraryMemberships()
-                        .distinctUntilChanged()
-                        .map { rows -> rows.associate { it.id to it.inLibrary } }
-                        .distinctUntilChanged(),
-                ) { metadata, durations, libraryMemberships ->
-                    MetadataSnapshot(loaded = true, values = metadata, durations = durations, libraryMemberships = libraryMemberships)
-                }.collect { collected ->
-                    synchronized(snapshotLock) {
-                        if (generation != bindingGeneration || this@SongMetadataState.database !== database) return@synchronized
-                        val reset = snapshot.values.mapValues { (_, value) -> value.copy(customTitle = null, customArtist = null) }
-                        val updated = collected.copy(values = reset + collected.values)
-                        if (snapshot != updated) {
-                            snapshot = updated
-                            _revision.value++
-                        }
                     }
-                }
             }
         collectionJob?.invokeOnCompletion {
             synchronized(snapshotLock) {
                 if (generation == bindingGeneration && this.database === database) {
                     this.database = null
-                    snapshot = MetadataSnapshot()
-                    listeningTimes = emptyMap()
+                    mutableSnapshot.value = MetadataSnapshot()
+                    boundDatabase.value = null
                     _revision.value++
                 }
             }
@@ -127,7 +151,7 @@ object SongMetadataState {
         synchronized(snapshotLock) {
             if (this.database !== database) return@synchronized
             val previous =
-                snapshot.values[song.id]
+                snapshot.value.values[song.id]
                     ?: replacedSong?.embeddedMetadata(replacedSong.customTitle, replacedSong.customArtist)
             val metadata = song.embeddedMetadata(song.customTitle, song.customArtist)
             val published =
@@ -142,13 +166,20 @@ object SongMetadataState {
                 } else {
                     metadata
                 }
-            snapshot = snapshot.copy(values = snapshot.values + (song.id to published))
+            mutableSnapshot.update { it.copy(values = it.values + (song.id to published)) }
             _revision.value++
         }
     }
 
-    fun apply(song: SongItem): SongItem {
-        val current = synchronized(snapshotLock) { snapshot }
+    @Composable
+    fun displayed(song: SongItem): SongItem = apply(song, snapshot.collectAsState().value)
+
+    fun apply(song: SongItem): SongItem = apply(song, synchronized(snapshotLock) { snapshot.value })
+
+    private fun apply(
+        song: SongItem,
+        current: MetadataSnapshot,
+    ): SongItem {
         val metadata =
             current.values[song.id]
                 ?: song.embeddedMetadata(
@@ -160,30 +191,19 @@ object SongMetadataState {
         return if (displayed.duration == duration) displayed else displayed.copy(duration = duration)
     }
 
-    fun isInLibrary(song: SongItem): Boolean {
-        val current = synchronized(snapshotLock) { snapshot }
+    @Composable
+    fun isInLibraryAsState(song: SongItem): Boolean = isInLibrary(song, snapshot.collectAsState().value)
+
+    fun isInLibrary(song: SongItem): Boolean = isInLibrary(song, synchronized(snapshotLock) { snapshot.value })
+
+    private fun isInLibrary(
+        song: SongItem,
+        current: MetadataSnapshot,
+    ): Boolean {
         // History and playlist caching create rows without inLibrary, so only a saved row adds to the remote token.
         return current.libraryMemberships[song.id] == true || song.libraryRemoveToken != null
     }
 }
-
-internal fun Flow<List<Song>>.displayMetadataChanges(): Flow<Map<String, SongDisplayMetadata>> =
-    map { rows -> rows.associate { it.id to it.displayMetadata() } }.distinctUntilChanged()
-
-private fun Song.displayMetadata(): SongDisplayMetadata =
-    SongDisplayMetadata(
-        canonicalTitle = song.title,
-        canonicalArtists =
-            orderedArtists.map { artist ->
-                ArtistTiny(
-                    id = artist.id.takeUnless { artist.isLocal },
-                    name = artist.name,
-                    thumbnail = artist.thumbnailUrl,
-                )
-            },
-        customTitle = song.customTitle,
-        customArtist = song.customArtist,
-    )
 
 private fun SongItem.embeddedMetadata(
     customTitle: String?,

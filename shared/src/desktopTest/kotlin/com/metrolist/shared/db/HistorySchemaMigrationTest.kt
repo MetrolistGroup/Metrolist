@@ -1,5 +1,6 @@
 package com.metrolist.shared.db
 
+import androidx.sqlite.execSQL
 import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -10,6 +11,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -34,6 +36,7 @@ class HistorySchemaMigrationTest {
                 exec("ALTER TABLE event DROP COLUMN remoteDateLabel")
                 exec("ALTER TABLE event DROP COLUMN remoteOrder")
                 exec("ALTER TABLE lyrics DROP COLUMN isUserSelected")
+                exec("ALTER TABLE playlist_song_map DROP COLUMN pendingAccountKey")
                 exec("DROP INDEX index_event_timestamp")
                 exec("DROP TABLE history_stat_exclusion")
                 val schemaPath =
@@ -162,4 +165,39 @@ class HistorySchemaMigrationTest {
                 db.close()
             }
         }
+
+    @Test
+    fun playTimeRepairRunsOnceAndRetriesAnUncommittedRepair() {
+        JdbcSQLiteDriver().open(":memory:").use { connection ->
+            connection.execSQL("CREATE TABLE song (id TEXT PRIMARY KEY, totalPlayTime INTEGER NOT NULL)")
+            connection.execSQL("CREATE TABLE event (songId TEXT, playTime INTEGER, playTimeKnown INTEGER)")
+            connection.execSQL("INSERT INTO song VALUES ('low', 1), ('higher', 100), ('no-history', 9)")
+            connection.execSQL(
+                "INSERT INTO event VALUES ('low', 30, 1), ('low', 20, 1), ('low', 999, 0), ('low', -5, 1), ('higher', 20, 1)",
+            )
+
+            fun totals(): List<Long> =
+                connection.prepare("SELECT totalPlayTime FROM song ORDER BY id").use { statement ->
+                    buildList { while (statement.step()) add(statement.getLong(0)) }
+                }
+
+            connection.recoverSongPlayTimes()
+            assertEquals(listOf(100L, 50L, 9L), totals())
+            // A completed repair must not read event history again on ordinary opens.
+            connection.execSQL("ALTER TABLE event RENAME TO saved_event")
+            connection.recoverSongPlayTimes()
+            connection.execSQL("ALTER TABLE saved_event RENAME TO event")
+
+            connection.invalidateSongPlayTimeRepair()
+            connection.execSQL("UPDATE song SET totalPlayTime = 0 WHERE id = 'low'")
+            connection.execSQL(
+                "CREATE TRIGGER reject_repair_marker BEFORE INSERT ON metrolist_data_repairs BEGIN SELECT RAISE(FAIL, 'Disk write failed'); END",
+            )
+            assertFailsWith<Exception> { connection.recoverSongPlayTimes() }
+            assertEquals(listOf(100L, 0L, 9L), totals())
+            connection.execSQL("DROP TRIGGER reject_repair_marker")
+            connection.recoverSongPlayTimes()
+            assertEquals(listOf(100L, 50L, 9L), totals())
+        }
+    }
 }

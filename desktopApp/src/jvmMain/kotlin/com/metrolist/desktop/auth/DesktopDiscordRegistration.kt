@@ -45,7 +45,7 @@ internal fun registerDesktopDiscordCallback(displayName: String): Boolean =
                         launcher = launcher,
                         packageLauncher = System.getenv("METROLIST_LAUNCHER"),
                     ) ?: return@runCatching false
-                val desktopFile = File(XdgUtils.getXdgDataHome(), "applications/$DISCORD_DESKTOP_FILE")
+                val desktopFile = File(XdgUtils.getSystemXdgDataHome(), "applications/$DISCORD_DESKTOP_FILE")
                 desktopFile.parentFile.mkdirs()
                 val temporary = Files.createTempFile(desktopFile.parentFile.toPath(), ".discord-auth-", ".tmp")
                 try {

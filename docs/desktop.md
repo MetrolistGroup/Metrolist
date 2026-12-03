@@ -4,11 +4,23 @@
 
 The desktop content surface has no tonal elevation. An elevated parent tints nested Scaffold surfaces while top bars draw their raw theme color, leaving a dark band above the tinted body. Keeping the parent at zero elevation makes page bars and bodies use the same theme surface. This applies to every page in the desktop content host. Settings overlays and dialogs keep their own surfaces. Listen Together's lobby omits its top bar when it has no title, navigation or actions; an active room keeps its toolbar.
 
+The layout stays composed beneath the expanded player and settings. After either overlay finishes entering, covered content stops shimmer, visual playback-position collection and animations that honor content visibility. The expanded player also stops this work while settings covers it. Dismissal resumes the underlying visuals as soon as the exit starts. Playback keeps running, and visible progress catches up when uncovered. Live seek-wave motion stops while playback is paused.
+
+Check opening, dismissing and reversing both overlays during playback and loading. Include settings over the expanded player, hidden and minimized windows, workspace changes, and independent focus changes with the detached mini player open. Verify the retained page and scroll position, progress catch-up, lyrics and pause/resume behavior.
+
 Desktop account buttons keep their avatar visible while the popup transforms. Popup bounds use window coordinates measured outside the animated layer. Dismissal waits for the return animation before navigation. Player overflow rows use the same Material menu item shapes as other desktop menus, with rounded ends and small inner corners.
+
+Video statistics, Storage usage and History clock refreshes suspend while their window is hidden or minimized. Visible windows keep their existing refresh intervals, and History refreshes immediately when its window returns.
 
 ## Backup file dialogs
 
 Linux backup, restore and playlist-file imports keep FileKit when the XDG file-chooser portal is available, so Flatpak can grant access to files outside its sandbox. When the portal is unavailable, Swing and AWT fallback dialogs run on the Swing event dispatch thread. Onboarding restore uses the same picker. Other platforms keep FileKit. File reads and backup work run off the UI thread.
+
+## Player state
+
+The desktop queue caches metadata, row labels and total duration until queue entries, metadata or artist aliases change. Like and download selectors publish only IDs in the queue or its suggestions. Flag updates reuse unchanged rows; skipping and selecting tracks reuse the cached presentation.
+
+`DesktopPlaybackController.position` exposes backend position samples separately from `presentationState`. The full `state` combines them only for active collectors, and its synchronous `value` and `replayCache` reads attach the latest position. Callers that need `positionMs` or `canSkipPrevious` must keep using the full state or the position flow. Wrapped uses presentation updates while its soundtrack is disabled and the full state while it needs to detect changes to paused playback. Player and lyrics cast selectors observe connection and buffering flags without observing cast position.
 
 ## Fullscreen player
 
@@ -20,7 +32,7 @@ On Linux and macOS, restoring a maximized window first clears native fullscreen,
 
 Windows paints behind the maximized frame insets and applies the theme background to the AWT and Skiko backing components during startup and normal use.
 
-Windows caption hit testing takes its own snapshot of Compose scene layers. Native window callbacks must not use Compose's reusable layer-copy cache, because rendering can traverse that cache at the same time. Popup order, focused-popup blocking and passive popup-source observers keep their existing hit-test behavior.
+Windows caption hit testing takes its own snapshot of Compose scene layers and reads their `boundsInWindow` property to locate dialog controls under the caption. Native window callbacks must not use Compose's reusable layer-copy cache, because rendering can traverse that cache at the same time. Popup order, focused-popup blocking and passive popup-source observers keep their existing hit-test behavior. On Windows, open Edit lyrics in normal, expanded-player and fullscreen windows, then close it with the back arrow and Escape. The arrow must close the editor without dragging or maximizing the window.
 
 Connected action groups use the shared Material shapes and spacing, with fixed corners during press and selection. The fullscreen artwork player's action buttons are 40 dp tall, and its transport buttons share one height. Overflow sizing includes minimum touch targets and the gap before the overflow button so the last visible action has the trailing corners. The bottom volume button stays round beside overflow, with a 12 dp gap before the volume segment.
 
@@ -42,9 +54,15 @@ The [Nucleus JNI implementation](https://github.com/NucleusFramework/Nucleus/blo
 
 With logging enabled, `WindowsWindow` records native minimize and restore sizes and whether restore reaches the EDT.
 
+## System media controls
+
+Linux MPRIS publishes position anchors once per second while playing. Playback, seek, rate and track changes still publish immediately. [MPRIS clients extrapolate position from Rate](https://specifications.freedesktop.org/mpris/latest/Player_Interface.html#Signal:Seeked), so paused playback needs no periodic anchors.
+
 ## System tray
 
 On Linux and Windows, Metrolist uses `ComposeNativeTray` to integrate with native system notification areas (StatusNotifierItem/D-Bus on Linux and Shell_NotifyIcon on Windows). Left-clicking the tray icon toggles window visibility when `desktopTrayToggleOnClick` is enabled, and right-clicking opens the tray context menu.
+
+The native tray uses the packaged PNG on Linux and ICO on Windows through the library's file-path overload. Its Painter overload queries the native theme detector again, which can crash the tray after the startup observer has caught a native linkage failure. The app keeps the configured theme and the last detected system appearance when that observer is unavailable.
 
 On macOS, Metrolist uses Compose Multiplatform's stock `Tray` backed by OpenJDK's `java.awt.SystemTray` (`CTrayIcon`) to avoid AWT/AppKit event loop deadlocks. On macOS, left-clicking opens the native status bar menu, and right-clicking triggers the window toggle action when `desktopTrayToggleOnClick` is enabled. Template rendering is explicitly enabled via the `apple.awt.enableTemplateImages` system property so macOS automatically adapts icon contrast to the menu bar appearance. Native macOS images register `CTrayIcon` and `CMenuItem` callbacks for JNI accessibility.
 
@@ -52,15 +70,27 @@ The tray menu toggles miniplayer visibility independently of the main window. Cl
 
 ## Linux audio setup
 
-Desktop uses bundled FFmpeg to decode audio and Java Sound to send PCM through ALSA. Automatic output selection tries named `default`, `pipewire` and `pulse` mixers when the host exposes them. Java Sound's default line is used only when none of those system routes is listed, which supports ALSA devices with other mixer names without bypassing an available system route through a hardware or loopback output.
+Desktop uses bundled FFmpeg to decode audio. On Linux, both JVM and native builds send PCM16 directly to the host's `libpipewire-0.3.so.0` through JNA, requiring PipeWire 1.2.7 or newer. Each player owns a PipeWire stream and thread loop, including both players during crossfade. The renderer writes to a bounded 150 ms PCM ring, and a feeder queues up to 150 ms of native PCM. PipeWire consumes those buffers on its native data loop without entering Java. State and drain callbacks run on the separate thread loop. Windows and macOS continue to use Java Sound.
+
+The native buffer pool holds up to 32 graph quanta, capped at 150 ms of queued PCM. One feeder thread per stream refills it independently of the decoder. Each refill deadline is half the remaining native audio duration, capped at 20 ms, and subtracts elapsed time if the runtime pauses before waiting.
+
+The feeder waits for more PCM or an end-of-track drain when only a partial quantum remains. Keeping normal buffers at the requested quantum preserves playback position and retained-audio recovery. Native queued PCM can keep playing through brief runtime pauses without a Java callback on each graph cycle.
+
+PipeWire uses the system's default sink unless `PIPEWIRE_NODE` names a target node or object serial. The desktop player's `setPreferredDevice` accepts the same identifiers and switches output while retaining unplayed audio. The selected device reaches preloads and replacement players. PipeWire session managers can also move an existing stream between sinks.
 
 Linux FFmpeg JARs exclude ALSA, PulseAudio, JACK and PipeWire libraries. JVM distributions, AppImages and native-image builds use the host's audio libraries, configuration and plugins. No Linux target keeps a bundled ALSA fallback. `verifyLinuxAudioLibraries` checks JVM package directories and JARs after packaging, including when other packaging checks are disabled. Native builds check their input classpath before compilation and their output directory before packaging. To check a directory, JAR or tarball directly, run `python3 scripts/desktop-native-image/verify_linux_audio.py <path>`.
 
-PipeWire and PulseAudio hosts need their distribution's ALSA integration. On Arch with PipeWire, install `pipewire-alsa`. If playback progresses silently, check the default ALSA route and restart Metrolist after changing it. An explicit `javax.sound.sampled.SourceDataLine` property delegates selection to Java Sound.
+When the PipeWire library is too old or the library or daemon is unavailable, Metrolist uses Java Sound for the rest of the session and shows one non-blocking notice. Pure PulseAudio and bare ALSA systems keep this legacy output. A disconnected or stalled PipeWire stream also switches to Java Sound and replays retained unplayed PCM. A failed replacement or drain reports an audio-output error. Restart Metrolist to retry PipeWire.
+
+The legacy path tries named `default`, `pipewire` and `pulse` ALSA mixers. Java Sound's default line is used only when none of those system routes is listed. An explicit `javax.sound.sampled.SourceDataLine` property controls only this legacy path. PulseAudio fallback requires the distribution's ALSA integration; PipeWire's native path does not require `pipewire-alsa`.
+
+Flatpak grants access to `xdg-run/pipewire-0` for native output and retains `--socket=pulseaudio` for fallback. The host or sandbox runtime must supply libpipewire and its SPA plugins; packages do not bundle them. Check the socket and actual output inside the sandbox, including after device changes.
 
 For microcuts, export the playback event log immediately. Output-underrun records describe the buffer and time between writes; they do not identify the cause by themselves.
 
-At the end of a track, desktop waits for the remaining PCM buffer duration plus 250 ms. Pausing suspends this wait. If a mixer never reports an empty buffer, the track still completes so normal and gapless playback can advance.
+At the end of a track, PipeWire drains the PCM ring and waits for the stream's drained event. A five-second timeout reports an output error; pause suspends that timeout. Position accounting subtracts PipeWire's queued frames, resampler buffering and device delay. The Java Sound path retains its wait for the remaining PCM buffer duration plus 250 ms, so mixers that never report an empty buffer can still advance.
+
+Music-video buffering follows audio-buffer changes and decoded frame timestamps, sampled at whole media seconds, without a polling timer. Hidden video clears the buffer indicator. The stall watchdog arms only while visible video expects frames and audio is playing, after loading or seeking completes. Pausing cancels its deadline; resuming or completing a seek starts a fresh deadline. It waits until the last frame's eight-second deadline, or sixteen seconds before the first frame, before checking for recovery.
 
 Crossfade starts the prepared next player muted while the outgoing track keeps playing. Both gains follow the outgoing playback clock, with user volume, normalization and sleep-timer gain applied to each track. Pausing stops both players and holds the fade. The next track becomes current when the fade completes or the outgoing track ends; promotion then closes the outgoing player. Cancelling the fade stops the incoming player and restores the outgoing gain. Same-album gapless playback skips the fade.
 
@@ -78,7 +108,9 @@ On Windows, native WebView creation failures disable embedded browsers until res
 
 ## Discord login
 
-Hiding the window to the tray keeps Discord presence, because playback continues. Quit, SIGTERM and the JVM shutdown hook clear presence before closing the connection. A fresh connection sends an empty presence before publishing the current track. A forced process kill cannot run cleanup; Discord controls how long the disconnected Gateway session remains visible. Track-end timestamps describe playback progress and do not guarantee presence expiry.
+Hiding the window to the tray keeps Discord presence while playback continues. Paused tracks remain visible until they have been paused for two minutes and all app windows are hidden or minimized. Visible windows keep paused presence; dismissing playback shows Browsing instead. Quit, SIGTERM and the JVM shutdown hook clear presence before closing the connection. A fresh connection sends an empty presence before publishing the current activity. A forced process kill cannot run cleanup; Discord controls how long the disconnected Gateway session remains visible. Track-end timestamps describe playback progress and do not guarantee presence expiry.
+
+Presence updates follow track, play/pause, seek, speed, duration, artwork and integration-setting changes. Discord renders elapsed time from playback timestamps, so ordinary progress does not rebuild presence. Disabled integration skips playback updates. Gateway heartbeats keep their protocol schedule.
 
 Desktop Discord login opens the default browser with a PKCE authorization URL and the `metrolist-auth://discord/callback` redirect. The waiting dialog offers Cancel and Open again. Callbacks use the saved two-minute session, require the exact redirect and state, and consume the verifier before token exchange. macOS open-URI events and second-launch arguments on Windows and Linux enter the desktop URL handler. A callback can restore a pending session after an app restart.
 
@@ -102,7 +134,7 @@ The output path follows `XDG_CONFIG_HOME` on every platform, like `settings.prop
 
 ## Display density
 
-Linux JVM and native launchers preserve `XCURSOR_THEME` and `XCURSOR_SIZE`. In KDE sessions they read Plasma's `kcminputrc` through `kreadconfig6` or `kreadconfig5`, without applying GNOME cursor defaults. Missing or automatic cursor sizes stay unset for the toolkit to resolve.
+Linux JVM and native launchers preserve `XCURSOR_THEME` and `XCURSOR_SIZE`. They prefer a positive `Xcursor.size` X resource before querying the desktop's cursor size. In KDE sessions they read Plasma's `kcminputrc` through `kreadconfig6` or `kreadconfig5`, without applying GNOME cursor defaults. Missing or automatic cursor sizes stay unset for the toolkit to resolve.
 
 Appearance's Display density scales text, icons and controls on top of the system scale. Desktop uses the same 55% to 200% presets and saved preference as Android. Changes apply live to the main window, mini player, Compose dialogs and popups. Library grid columns controls only the library column count.
 
@@ -110,7 +142,9 @@ Linux uses X11 or Xwayland when `DISPLAY` is set. When `WAYLAND_DISPLAY` or `$XD
 
 Scale setup runs before AWT window identity, URL-handler registration and Swing dispatcher initialization. In Wayland sessions under Xwayland, scale detection checks the compositor before toolkit environment variables, so a neutral `GDK_SCALE=1` cannot hide KDE's fractional output scale. Without compositor tools, detection uses `QT_SCALE_FACTOR`, the product of `GDK_SCALE` and `GDK_DPI_SCALE`, `XDG_SCALE`, Xft DPI from `xrdb -query`, or `[KScreen] ScaleFactor` in `kdeglobals`. Configuration follows `XDG_CONFIG_HOME`. X11 sessions also use these fallbacks.
 
-KDE's Xwayland clients use one global scale, the largest output scale. When `[KScreen] XwaylandClientsScale=false`, KWin scales legacy windows itself, so Metrolist leaves client density at 100% before applying the user's preset. See [KWin's Xwayland scale selection](https://github.com/KDE/kwin/blob/master/src/workspace.cpp). GNOME, Hyprland and Sway use per-monitor correction and monitor refresh. Native Wayland (Tao), Windows and macOS use the toolkit's density before applying the user's preset.
+KDE's Xwayland clients use one global scale, the largest output scale. When `[KScreen] XwaylandClientsScale=false`, KWin scales legacy windows itself, so Metrolist leaves client density at 100% before applying the user's preset. See [KWin's Xwayland scale selection](https://github.com/KDE/kwin/blob/master/src/workspace.cpp). GNOME uses per-monitor correction in physical layout, and one shared integer Xwayland scale in logical layout: on Mutter 50+, the rounded positive `org.gnome.mutter.wayland` `xwayland-scaling-factor` or `ceil(maxScale)` when automatic (`0`); on older Mutter without that key, `ceil(maxScale)` when both `xwayland-native-scaling` and `scale-monitor-framebuffer` are enabled in `org.gnome.mutter` `experimental-features`, or `1` otherwise. Hyprland and Sway use per-monitor correction and monitor refresh. Native Wayland (Tao), Windows and macOS use the toolkit's density before applying the user's preset.
+
+Visible Xwayland windows check the cached monitor scale every 200 ms during a move or resize and for one second after the last bounds change. Settled windows check every three seconds to catch compositor changes without AWT events. Existing monitor refresh requests and the thirty-second monitor-probe fallback remain active while a window is visible; hidden windows stop both scale checks and monitor probes.
 
 Disable Wayland scale fix bypasses Linux's automatic scale probes and per-window correction in Wayland sessions. It requires a restart because startup also configures the JVM and Skiko scale. It does not disable the user's Display density preset. X11 system-scale changes require a restart; Wayland monitor changes refresh while the app runs.
 
@@ -150,11 +184,15 @@ Ubuntu build prerequisites include `build-essential`, `pkg-config`, `libgtk-3-de
 
 Build on Windows ARM64 with Microsoft Build of OpenJDK 25 for ARM64, Visual Studio's MSVC ARM64 build tools and the Rust toolchain pinned by `scripts/build_windows_webview.ps1`. CI uses GitHub's `windows-11-arm` runner; cross-building from x64 cannot produce the jpackage launcher or the base CDS archive. Adoptium publishes no Windows ARM64 JDK 25, so the Gradle toolchains select Microsoft's build on that host only, and the daemon JVM criteria accept any JDK 25 vendor.
 
-Bytedeco publishes no `windows-arm64` FFmpeg natives. `scripts/build_windows_arm64_ffmpeg.ps1` downloads a pinned BtbN FFmpeg 8.1 LGPL shared build and compiles the JNI libraries with JavaCPP from the same preset classes the app loads. When the preset version changes, pin a BtbN monthly build of the matching FFmpeg branch. Gradle also builds the Compose WebView DLL for `win32-aarch64`. The PO token sidecar has no Windows ARM64 binary, so tokens come from the WebView minter only.
+Bytedeco publishes no `windows-arm64` FFmpeg natives. The [FFmpeg cache workflow](../.github/workflows/build-ffmpeg-cache.yml) builds FFmpeg 8.1.2 and generates its ARM64 JNI libraries from the pinned Bytedeco preset. The desktop FFmpeg action restores or builds that verified artifact in CI. Source builds outside CI use the existing BtbN/JNI build. Gradle also builds the Compose WebView DLL for `win32-aarch64`. The PO token sidecar has no Windows ARM64 binary, so tokens come from the WebView minter only.
 
 `metro-wv2-helper/build_helper.bat` builds x64 only. For ARM64, publish the helper with `--runtime win-arm64` as the Windows workflow does.
 
 ## Native packages
+
+Desktop JVM and Native Image CI jobs run the [desktop FFmpeg action](../.github/actions/desktop-ffmpeg/action.yml). It restores a platform-specific JAR from Actions cache, or builds and probes it on a miss, then exports `METROLIST_FFMPEG_JAR`. Gradle uses that file and retains its configuration hash in the packaged JAR name so JavaCPP cannot reuse an older extracted FFmpeg. Linux continues to use host audio libraries. A missing file or a CI desktop task without the variable fails with a clear error.
+
+Local builds and source recipes outside CI use Bytedeco's Maven natives automatically, including the existing Windows ARM64 BtbN/JNI build. To use a locally built minimal JAR, set `METROLIST_FFMPEG_JAR` to its path. No Gradle fallback property or release download is needed. See [FFmpeg cache](build-performance.md#ffmpeg-cache) for rebuilding, source pins and cache scoping.
 
 ```sh
 ./scripts/build_appimage.sh
@@ -218,6 +256,8 @@ AppImage packaging uses `createReleaseRuntimeImage`. A second jpackage runtime l
 
 [JavaCPP caches extracted libraries](https://github.com/bytedeco/javacpp/blob/1.5.14/src/main/java/org/bytedeco/javacpp/Loader.java) under `~/.javacpp/cache`, with JAR/resource subdirectories and size/timestamp checks, so native libraries are not extracted on every launch.
 
+Downloads use the playback loader before installing FFmpeg callbacks, so native-cache loading failures follow the failed-download path while retaining their cause. Successful loading is reused without repeating native network initialization. A failed native class initializer stays unusable until the app restarts.
+
 ### Startup
 
 `Main.kt` runs crash-report handoff, JVM crash-file configuration, allocator setup, CDS cache creation, platform/display checks and the single-instance lock before the window. Pending backup restore and settings/credential migration finish before database access or logging. Saved locale, geometry, window frame and Wayland scale also apply before creating the window. Secure-store reads stay in this settings step; they must not race restore or credential migration.
@@ -228,7 +268,7 @@ The CDS directory is created before crash recovery or a JVM relaunch can exit. O
 
 Initial Linux scale detection has a shared 2 s command-probe budget before AWT, including `xrdb`, `gsettings` and compositor queries through `gdbus`. These results configure JVM/Skiko scaling; deferring them would initialize AWT at the wrong scale. The Swing application scope stays lazy until after this step. Monitor refresh runs on a background watcher. Both the loading frame and full window use `DesktopDensityProvider`, so the user's density preset also applies to the first frame. Linux URL-handler registration waits for the full app frame.
 
-The loading window draws the Home shimmer under the saved theme and locale-aware system font. `DesktopStartup` waits for a draw and a visible window before initializing SQLite, Koin, Room and its downgrade check on IO. The same worker binds song metadata, restores scrobble accounts and content region, and constructs playback, download, cache and Home state. This keeps catalog reads, file reconciliation and client construction off the EDT. The normal app frame appears without waiting for Home's network response.
+The loading window draws the Home shimmer under the saved theme and locale-aware system font. `DesktopStartup` waits for a draw and a visible window before initializing SQLite, Koin, Room and its downgrade check on IO. The same worker binds song metadata, restores scrobble accounts and content region, and constructs playback, download, cache and Home state. The song cache loads and validates its index before playback starts. Cache size reconciliation and orphan cleanup wait for the full app frame, then run under the same download mutex and index lock as cache writes. Download HTTP clients initialize on their first request. The normal app frame appears without waiting for Home's network response.
 
 The Linux loading shell and full app share the custom caption controls. Minimize, maximize/restore and close stay available during initialization when system decorations are disabled. The shell frame must not access `PlayerState`. Fullscreen hides the custom controls.
 
@@ -236,21 +276,29 @@ After that frame, consent-controlled Sentry on stable releases, enabled Discord 
 
 `METROLIST_STARTUP_TRACE=1` with detailed logging enabled writes process ID and JVM uptime for `main`, `settings`, `shell-frame`, `runtime`, `database`, `backend` and `app-frame` to stdout/app.log. Frame markers mean Compose draw completion, not display presentation. Leave this variable unset for normal launches.
 
+## Portable mode
+
+At startup, `PortableMode` looks for `portable.txt` next to the launcher: the AppImage file, `Metrolist.app` bundle or executable. When it exists, `XdgUtils` maps the data, cache, state and config homes to `data`, `cache`, `state` and `config` under a `.metrolist` directory beside that file. The animated artwork cache and the JavaCPP cache follow the same root on every OS. WebView profiles stay in the user profile because the login WebView keeps Google cookies there. The directory must be writable. Download, custom download directory, song cache and custom cover paths saved under another location or copy of `.metrolist`, such as another drive letter, are remapped to the current one when read. The Discord callback desktop entry, URI handler registration, Windows app identity, the JVM CDS cache and OS credential protection stay with the system and user account. Portable copies keep their secrets file in the user's `$XDG_STATE_HOME/metrolist`, defaulting to `~/.local/state/metrolist`, as `secrets-portable-<digest>.properties`, where the digest is the SHA-256 of the `.metrolist` path. The Linux journal and the fallback stores used while a keyring is unavailable hold plaintext, and portable media may not enforce owner-only access. On Linux the keyring entry uses the same digest. Moving the directory requires signing in again. On every OS, credentials do not carry over to another computer or user account.
+
 ## Credentials and settings files
 
 `shared/src/desktopMain/kotlin/com/metrolist/shared/settings/PlatformSettings.desktop.kt` owns settings persistence. Public preferences use `$XDG_CONFIG_HOME/metrolist/settings.properties`, defaulting to `~/.config/metrolist/settings.properties`. A complete pending snapshot takes precedence after failed replacement. See [corrupt-file recovery](crash-recovery.md#settings-recovery).
 
 Windows protects credentials with DPAPI. macOS uses AES-GCM with a Keychain key. An unavailable Keychain is retried; never replace an existing encrypted file with plaintext. Authentication failure preserves a unique encrypted backup. Only the original key can decrypt it.
 
-Linux reads and writes Secret Service through libsecret. Missing tools, locked collections, timeouts and failed reads leave recovery pending. They do not imply sign-out. The account menu explains that a running, unlocked keyring and the package providing `secret-tool` are needed instead of showing an indefinite loading indicator. Recovery retries automatically without restart. macOS shows an unlock message while its Keychain is unavailable.
+Linux uses the credential backend selected by libsecret. Inside Flatpak, the Secret portal can select an encrypted app keyring file. Reads, writes and verification use that backend without querying the host Secret Service. When libsecret selects Secret Service, duplicate selection and collection locking checks still apply. Missing tools, locked collections, timeouts and failed reads leave recovery pending. They do not imply sign-out. The account menu explains that a running, unlocked keyring and the package providing `secret-tool` are needed instead of showing an indefinite loading indicator. Recovery retries automatically without restart. macOS shows an unlock message while its Keychain is unavailable.
 
 Linux records pending mutations in owner-only `secrets.properties` before acknowledging them. The journal keeps values and deletion markers through restart. Keyring I/O stays outside the settings lock. Remove the journal only after writing and reading back matching values. Truncated writes and unreadable duplicates must leave it intact. Store the keyring payload as one prefixed Base64 line, because some Secret Service providers keep only the first line of a secret. Unprefixed multi-line items from older builds are still read.
+
+When Linux recovery and synchronization finish, the recovery worker waits for the next journaled credential change. Failed attempts retain exponential retry delays up to 30 seconds. macOS stops its recovery worker after Keychain recovery succeeds.
+
+Automatic backups wait for credential recovery state changes instead of polling while recovery is pending.
 
 Select the newest readable matching keyring item. Unlock a locked match if it could outrank that item. A clear marker prevents an old duplicate from restoring cleared data. Do not overwrite unread entries or log credential values.
 
 ### Isolated Linux credential verification
 
-`scripts/verify_linux_credentials.py` runs production settings code in fresh JVMs against a throwaway Secret Service. It uses fake credentials and temporary profile directories. Requirements are `dbus-run-session`, `dbus-send`, `secret-tool`, `gnome-keyring-daemon`, Python with PyGObject and the project JDK.
+`scripts/verify_linux_credentials.py` runs production settings code in isolated JVMs against a throwaway Secret Service and portal. It uses fake credentials and temporary profile directories. Requirements are `dbus-run-session`, `dbus-send`, `dbus-monitor`, `stdbuf`, `secret-tool`, `gnome-keyring-daemon`, Python with PyGObject and the project JDK.
 
 Create `/tmp/credential-probe.init.gradle` to export the test runtime classpath:
 
@@ -273,7 +321,7 @@ Set `GRADLE` to the Gradle command, such as `./gradlew`, then run:
 python3 scripts/verify_linux_credentials.py --classpath-file /tmp/credential-probe.classpath --java "$JAVA_HOME/bin/java"
 ```
 
-A successful run prints `PASS isolated Secret Service`. KDE Wallet, macOS Keychain and Windows DPAPI need checks on their platforms.
+A successful run prints `PASS isolated Secret Service` and `PASS isolated Secret portal`. The Secret Service probe monitors `Session.Close` calls for session cleanup and checks credential recovery in a JVM kept alive across a daemon restart. The portal probe uses libsecret's shared Snap/Flatpak backend selection with a synthetic portal and no host keyring. It checks persistence through the file backend, updates, removal, clear, interrupted saves, stalled portal discovery and JVM restarts. Packaged Flatpak and Native Image remain unverified. KDE Wallet, macOS Keychain and Windows DPAPI need checks on their platforms.
 
 ## Render backend
 
@@ -281,17 +329,23 @@ The hidden desktop Devtools page has a Render backend setting and a Restart app 
 
 The preference takes effect on restart, before AWT and Skiko initialize. An explicit `SKIKO_RENDER_API` or `-Dskiko.renderApi` takes priority. Skiko uses its own fallback when a selected renderer cannot initialize. With logging enabled, the first painted window logs the requested and actual APIs as `Skiko render API: requested=... actual=...`. Include that line when reporting backend comparisons.
 
+Skiko's GPU resource-cache budget defaults to 64 MiB per context (`skiko.gpu.resourceCacheLimit=64m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
+
+Native Wayland uses Nucleus's separate cache policy. The pinned `3.0.0-dev-202611222143` hardcodes `GPU_RESOURCE_CACHE_LIMIT_BYTES` to 256 MiB per context in `GpuResourceCache.kt`; context creation, resize purges and idle purges restore that value independently of Skiko's property. Nucleus has no persistent budget setting. Its public borrowed-context API exposes Skia's setter, but registering a consumer disables idle purging and resize purges still restore 256 MiB. Upstream must expose a configurable budget and use it for context creation and every purge restoration before Metrolist can apply 64 MiB there.
+
 ## Logs and profiling
 
 Sanitized warnings and errors go to `$XDG_STATE_HOME/metrolist/logs/app.log`, defaulting to `~/.local/state/metrolist/logs/app.log`. On Windows the default is `%USERPROFILE%\.local\state\metrolist\logs\app.log`. Detailed logging adds lower severities. Rotation keeps five 10 MiB archives.
 
 With detailed logging enabled before launch, Skiko logs its selected renderer and GPU when it initializes a rendering context. An explicit `skiko.hardwareInfo.enabled` property overrides this behavior. After the first visible frame, `Runtime` records the JVM vendor, build, architecture, VM mode, selected JIT/CDS arguments and requested Skiko backend. HotSpot's `emulated-client` mode describes its C1 configuration, not CPU emulation. Requested options do not prove which backend or CDS archives are active. Use Skiko's `Renderer info` for the active backend and `-Xlog:cds=info` for archive mapping. These diagnostics leave rendering and JVM defaults unchanged.
 
-The logger buffers writes. Export or normal shutdown flushes them; native termination can lose pending records. Playback exports use a separate in-memory buffer. Capture browse failures from `app.log` and its archives after retrying the page.
+The logger flushes buffered writes about 250 ms after an entry arrives and waits without a timer when the buffer is empty. Failed writes retain their buffered entries for retry. Export or normal shutdown also flushes them; native termination can lose pending records. Playback exports use a separate in-memory buffer. Capture browse failures from `app.log` and its archives after retrying the page.
 
 Packaged JVMs write fatal HotSpot reports as `hs_err_pid<PID>.log` in the log directory. A termination outside HotSpot's fatal handler may produce no file.
 
 Desktop playback installs FFmpeg's native log callback. Warnings and errors go to both `app.log` and the playback event log; the file logger flushes these records immediately. FFmpeg runs inside the JVM, so it has no separate process exit code or stderr pipe. Unexpected demuxer errors and video decoder errors include the native return code. Desktop tempo and pitch processing uses float samples and combines both settings into one `atempo` ratio; it skips WSOLA when the ratio is one, as in varispeed. FFmpeg decodes video into Skia bitmap storage. Video teardown joins decoder threads and uses draw locking; keep both, along with padded scaler rows.
+
+Each video decoder reuses three bitmap holders for drawing, the published frame and the next decode. Hardware downloads, seeking, resizing and BGRA fallback conversion share the same serial producer. Drawing copies the mutable planes under the holder lock, and recorded draws retain those images after holder reuse. Animated covers apply their first nonzero viewport size before playback preparation; later size changes wait 320 ms to avoid repeated reallocations during resizing.
 
 Animated covers keep one decoder at a time per artwork slot. Track changes wait for the previous load, decoder and draw to finish before creating the next cover player. Failed loads or ended playback clear the animated frame so static artwork remains visible. Cover cancellation aborts pending downloads and waits for native cleanup off the UI thread.
 
@@ -322,6 +376,8 @@ A useful report also includes the app version, the song's YouTube Music URL, the
 ## Updates and restore
 
 Desktop checks the public Metrolist release list and keeps cached notes after failures. Registered Windows installations can download and verify stable installers. Portable installations, other systems and prereleases open the release page.
+
+Song listening-time totals receive a versioned, atomic repair on the first database open on each platform. Later opens read the completion marker without scanning event history. Backup staging and legacy conversion clear the marker so restored totals are checked again; imports of measured history repair totals within the import transaction. Failed repairs leave the marker incomplete and retry on the next open.
 
 Restore accepts `.zip` and `.backup` with the same validation. Preserve original databases, sidecars and settings until installation succeeds or rollback completes. Failed restart-helper launch disarms restore and reports the error. Use disposable profiles for recovery checks.
 

@@ -12,6 +12,9 @@ import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackListState
 import com.metrolist.shared.ui.playback.PlaybackUiState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -58,7 +61,9 @@ class DesktopPlaybackController(
             PlaybackUiState(currentSong = song, isPlaying = isPlaying, durationMs = duration, queue = queue)
         }
 
-    override val state: StateFlow<PlaybackUiState> =
+    val position: StateFlow<Long> = PlayerState.player.currentPosition
+
+    override val presentationState: StateFlow<PlaybackUiState> =
         combine(
             baseState,
             PlayerState.queue.currentIndex,
@@ -78,9 +83,25 @@ class DesktopPlaybackController(
             state.copy(isLoading = isLoading)
         }.combine(snapshotFlow { PlayerState.isReconnecting }) { state, reconnecting ->
             state.copy(isReconnecting = reconnecting)
-        }.combine(PlayerState.player.currentPosition) { state, position ->
-            state.copy(positionMs = position)
         }.stateIn(scope, SharingStarted.Eagerly, PlaybackUiState())
+
+    // Keep synchronous snapshots current without copying the full state on unobserved position samples.
+    @OptIn(ExperimentalForInheritanceCoroutinesApi::class)
+    override val state: StateFlow<PlaybackUiState> =
+        object : StateFlow<PlaybackUiState> {
+            override val value: PlaybackUiState
+                get() = presentationState.value.copy(positionMs = position.value)
+
+            override val replayCache: List<PlaybackUiState>
+                get() = listOf(value)
+
+            override suspend fun collect(collector: FlowCollector<PlaybackUiState>): Nothing {
+                combine(presentationState, position) { state, position ->
+                    state.copy(positionMs = position)
+                }.distinctUntilChanged().collect(collector)
+                awaitCancellation()
+            }
+        }
 
     override val explicitPlaybackGeneration: Long
         get() = PlayerState.explicitPlaybackGeneration

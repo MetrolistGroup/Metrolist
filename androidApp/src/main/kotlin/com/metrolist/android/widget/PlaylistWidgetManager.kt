@@ -29,6 +29,7 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.toBitmap
+import com.metrolist.android.App
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.android.playback.mediaArtworkUri
@@ -100,7 +101,11 @@ class PlaylistWidgetManager(
 
     @Synchronized
     fun updateObservation() {
-        val manager = AppWidgetManager.getInstance(context)
+        if (!(context.applicationContext as App).onboardingManager.isComplete) {
+            stopObservation()
+            return
+        }
+        val manager = getAppWidgetManager() ?: return
         val widgetIds = manager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
         quickPickCapacity.value =
             widgetIds.maxOfOrNull { id ->
@@ -122,6 +127,12 @@ class PlaylistWidgetManager(
         observation?.cancel()
         observation = null
         quickPickSnapshot = null
+    }
+
+    private fun getAppWidgetManager(): AppWidgetManager? {
+        val manager = AppWidgetManager.getInstance(context)
+        if (manager == null) stopObservation()
+        return manager
     }
 
     suspend fun updateIdleWidgets() {
@@ -157,7 +168,7 @@ class PlaylistWidgetManager(
         duration: Long,
         position: Long,
     ) = updateMutex.withLock {
-        val manager = AppWidgetManager.getInstance(context)
+        val manager = getAppWidgetManager() ?: return@withLock
         val ids = manager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
         progressBuckets.keys.retainAll(ids.toSet())
         synchronized(this) {
@@ -216,7 +227,7 @@ class PlaylistWidgetManager(
 
     internal suspend fun refreshWidgetsFromLastState() =
         updateMutex.withLock {
-            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val appWidgetManager = getAppWidgetManager() ?: return@withLock
             val widgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
             updateObservation()
             if (widgetIds.isEmpty()) return@withLock

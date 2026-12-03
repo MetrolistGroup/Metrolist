@@ -18,6 +18,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 internal class MobileRouteEntry(
@@ -74,7 +76,7 @@ internal class MobileDetailState(
 
     fun album(id: String): MobileDetailLoader<AlbumPage> =
         albumLoader ?: MobileDetailLoader(scope) {
-            checkNotNull(repository.getAlbum(id))
+            repository.getAlbumPages(id)
         }.also { albumLoader = it }
 
     fun artist(
@@ -82,16 +84,20 @@ internal class MobileDetailState(
         database: MusicDatabase,
     ): MobileDetailLoader<ArtistPageResult> =
         artistLoader ?: MobileDetailLoader(scope) {
-            val revision = subscription.revision
-            repository.getArtist(id).also { page ->
-                check(page.sections.isNotEmpty()) { "Artist load failed" }
-                val subscribed =
-                    database.resolveArtistSubscribed(
-                        repository,
-                        id,
-                        (page.sections["header"]?.firstOrNull() as? ArtistItem)?.isSubscribed == true,
-                    )
-                subscription.applyBrowse(subscribed, revision)
+            flow {
+                val revision = subscription.revision
+                emit(
+                    repository.getArtist(id).also { page ->
+                        check(page.sections.isNotEmpty()) { "Artist load failed" }
+                        val subscribed =
+                            database.resolveArtistSubscribed(
+                                repository,
+                                id,
+                                (page.sections["header"]?.firstOrNull() as? ArtistItem)?.isSubscribed == true,
+                            )
+                        subscription.applyBrowse(subscribed, revision)
+                    },
+                )
             }
         }.also { artistLoader = it }
 
@@ -119,7 +125,7 @@ internal class MobileDetailState(
 
 internal class MobileDetailLoader<T>(
     private val scope: CoroutineScope,
-    private val fetch: suspend () -> T,
+    private val fetch: () -> Flow<T>,
 ) {
     var page by mutableStateOf<T?>(null)
         private set
@@ -142,8 +148,12 @@ internal class MobileDetailLoader<T>(
         job =
             scope.launch {
                 try {
-                    val loaded = fetch()
-                    if (generation == requestGeneration) page = loaded
+                    fetch().collect { loaded ->
+                        if (generation == requestGeneration) {
+                            page = loaded
+                            isLoading = false
+                        }
+                    }
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {

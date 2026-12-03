@@ -8,6 +8,7 @@ import kotlin.concurrent.thread
 import com.metrolist.desktop.main as desktopMain
 
 fun main(args: Array<String>) {
+    System.getProperties().putIfAbsent("skiko.gpu.resourceCacheLimit", "64m")
     val media = System.getProperty("metrolist.experiment.media")
     if (media != null) {
         val trigger = File(requireNotNull(System.getProperty("metrolist.experiment.trigger")))

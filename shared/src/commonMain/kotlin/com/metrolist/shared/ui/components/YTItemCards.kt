@@ -109,6 +109,7 @@ import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
@@ -262,7 +263,7 @@ fun SongListItem(
     longClickEnabled: Boolean = true,
     enabled: Boolean = !song.isUnavailable,
 ) {
-    val effectiveSong = SongMetadataState.apply(song)
+    val effectiveSong = SongMetadataState.displayed(song)
     val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
     val colors = animateCurrentSongColors(isCurrent)
     val contentColor = colors.content
@@ -362,6 +363,7 @@ fun SongListItem(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
                 color = contentColor,
+                maxLines = if (!effectiveSong.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -429,6 +431,7 @@ fun ListItemTitle(
     style: TextStyle = MaterialTheme.typography.bodyLarge,
     fontWeight: FontWeight = FontWeight.Medium,
     color: Color = MaterialTheme.colorScheme.onSurface,
+    maxLines: Int = 1,
 ) {
     Row(
         modifier = modifier,
@@ -441,7 +444,7 @@ fun ListItemTitle(
             style = style,
             fontWeight = fontWeight,
             color = color,
-            maxLines = 1,
+            maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
         )
         if (isExplicit) ExplicitBadge()
@@ -483,6 +486,7 @@ fun YTGridItem(
     artwork: AlbumArtworkSource? = null,
     showDurationBadge: Boolean = false,
 ) {
+    val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val itemEnabled = enabled && !item.isUnavailable
     val pageArtwork = artwork ?: rememberAlbumArtworkSource(item, onClick)
     val onMenuClick = onShowMenu?.let { show -> { show(item) } } ?: onLongClick
@@ -646,12 +650,12 @@ fun YTGridItem(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = (item as? SongItem)?.let(SongMetadataState::apply)?.title ?: item.displayTitle,
+                text = displayedSong?.title ?: item.displayTitle,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
+                maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
+                softWrap = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
@@ -660,7 +664,7 @@ fun YTGridItem(
             val subtitle =
                 subtitleOverride ?: when (item) {
                     is SongItem -> {
-                        SongMetadataState.apply(item).artists.joinToString { it.displayName }
+                        (displayedSong ?: item).artists.joinToString { it.displayName }
                     }
 
                     is AlbumItem -> {
@@ -696,7 +700,7 @@ fun YTGridItem(
                     verticalAlignment = Alignment.Top,
                     horizontalArrangement = if (item is ArtistItem) Arrangement.Center else Arrangement.Start,
                 ) {
-                    ItemStatusBadges((item as? SongItem)?.let(SongMetadataState::apply) ?: item)
+                    ItemStatusBadges(displayedSong ?: item)
                     if (subtitleOverride != null) {
                         Text(
                             text = subtitleOverride,
@@ -710,7 +714,7 @@ fun YTGridItem(
 
                         if (item is SongItem) {
                             SongSubtitle(
-                                SongMetadataState.apply(item),
+                                displayedSong ?: item,
                                 onArtistClick,
                                 clickableMetadata,
                                 subtitleStyle,
@@ -774,6 +778,7 @@ fun YTListItem(
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     onAlbumPlay: (() -> Unit)? = null,
 ) {
+    val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)
     val itemEnabled = enabled && !item.isUnavailable
     val currentSong = isCurrent && (item is SongItem || item is EpisodeItem)
@@ -854,23 +859,24 @@ fun YTListItem(
 
         Column(modifier = Modifier.weight(1f)) {
             ListItemTitle(
-                text = (item as? SongItem)?.let(SongMetadataState::apply)?.title ?: item.displayTitle,
+                text = displayedSong?.title ?: item.displayTitle,
                 isExplicit = isDesktop && (item as? SongItem)?.isExplicit == true,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = contentColor,
+                maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
             )
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ItemStatusBadges((item as? SongItem)?.let(SongMetadataState::apply) ?: item, showExplicit = !isDesktop)
+                ItemStatusBadges(displayedSong ?: item, showExplicit = !isDesktop)
 
                 if (item is SongItem || item is AlbumItem) {
                     val subtitleStyle = MaterialTheme.typography.labelSmall
                     if (item is SongItem) {
                         SongSubtitle(
-                            SongMetadataState.apply(item),
+                            displayedSong ?: item,
                             onArtistClick,
                             clickableMetadata,
                             subtitleStyle,

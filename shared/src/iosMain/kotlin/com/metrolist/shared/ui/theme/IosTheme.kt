@@ -7,7 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.platform.Typeface
 import com.metrolist.shared.settings.Settings
 import org.jetbrains.skia.Bitmap
@@ -20,6 +22,9 @@ import platform.Foundation.NSOperationQueue
 import platform.Foundation.languageCode
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 import platform.UIKit.UIAccessibilityReduceMotionStatusDidChangeNotification
+
+@Composable
+internal actual fun systemLocaleList(): LocaleList = LocalLocaleList.current
 
 @Composable
 actual fun localeAwareSystemFontFamily(languageTag: String): FontFamily {

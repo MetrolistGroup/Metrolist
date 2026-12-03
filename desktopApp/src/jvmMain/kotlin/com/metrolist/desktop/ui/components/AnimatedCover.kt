@@ -17,6 +17,7 @@ import com.metrolist.shared.playback.VideoFrame
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun AnimatedCover(
@@ -32,12 +33,14 @@ fun AnimatedCover(
     var viewport by remember(url) { mutableStateOf(IntSize.Zero) }
     var frame by remember(url) { mutableStateOf<VideoFrame?>(null, neverEqualPolicy()) }
     val player = remember { AnimatedCoverPlayer() }
+    var hasTargetSize by remember(player) { mutableStateOf(false) }
 
     LaunchedEffect(player, url, visible) {
         if (url == null) {
             latestOnFrameAvailabilityChanged(false)
             return@LaunchedEffect
         }
+        snapshotFlow { hasTargetSize }.first { it }
         player.play(
             url = url,
             active = combine(snapshotFlow { latestActive }, visible) { playing, shown -> playing && shown },
@@ -50,8 +53,9 @@ fun AnimatedCover(
 
     LaunchedEffect(player, viewport, contentScale) {
         if (viewport.width > 0 && viewport.height > 0) {
-            delay(320)
+            if (hasTargetSize) delay(320)
             player.setTargetSize(viewport.width, viewport.height, fillViewport = contentScale == ContentScale.Crop)
+            hasTargetSize = true
         }
     }
 

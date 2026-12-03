@@ -70,6 +70,7 @@ sealed class Screen : NavKey {
     @Serializable
     data class Album(
         val id: String,
+        // Retained for restoring older saved routes; new navigation leaves the gallery empty.
         val gallery: List<AlbumSeed> = emptyList(),
         val artworkSource: String? = null,
     ) : Screen()

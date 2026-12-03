@@ -27,6 +27,7 @@ import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.selectRadioQueueChip
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
 import com.metrolist.shared.scrobble.ScrobbleManager
+import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
@@ -63,6 +64,8 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
@@ -99,6 +102,16 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 private const val RELATED_SONGS_LIMIT = 20
+private const val SUGGESTION_PREPARE_LEAD_MS = 10_000L
+
+private class PromotedSuggestion(
+    val playbackInstanceId: Long,
+    val queueIdentity: Any?,
+    val entryKey: Long,
+    val song: SongItem,
+) {
+    var restoreToSuggestions: Boolean = true
+}
 
 // AVFoundation plays Opus-in-MP4 only from iOS 17; iOS 16 decodes the remuxed asset as silence.
 private val iosOpusRemuxSupported: Boolean =
@@ -152,6 +165,7 @@ internal class IosPlaybackController(
                     preResolveJob?.cancel()
                     preResolveKey = null
                     player.cancelCrossfadeTransition()
+                    revokePromotedSuggestion()
                     sleepTimerController.cancel()
                 } else if (pendingPlayback.value == null && player.loadError.value == null) {
                     playbackError.value = null
@@ -357,7 +371,10 @@ internal class IosPlaybackController(
             }
 
             override fun cancelCrossfadeTransition() {
+                preResolveJob?.cancel()
+                preResolveKey = null
                 player.cancelCrossfadeTransition()
+                revokePromotedSuggestion()
             }
 
             override fun setSleepTimerGain(gain: Float) {
@@ -405,6 +422,7 @@ internal class IosPlaybackController(
                 repeatMode.value != RepeatMode.ONE &&
                 !(repeatMode.value == RepeatMode.ALL && Settings.shared.disableLoadMoreWhenRepeatAll)
     private var preResolveKey: String? = null
+    private var promotedSuggestion: PromotedSuggestion? = null
     private var requestGeneration = 0L
 
     private data class ListeningSession(
@@ -422,10 +440,52 @@ internal class IosPlaybackController(
     private var listeningSession: ListeningSession? = null
     private var crossfadeOutgoingListeningSession: ListeningSession? = null
     private var crossfadeScrobbleSnapshot: CrossfadeScrobbleSnapshot? = null
+    private var queuedContinuePlayback: Job? = null
 
     init {
         player.playbackCache = audioStorage?.playbackCache
+        player.onRemotePlay = {
+            Settings.shared.pendingContinuePlayback = false
+            val pending = pendingPlayback.value
+            if (pending != null && pending.isLoading) {
+                if (!pending.startPlaying) {
+                    pendingPlayback.value = pending.copy(startPlaying = true)
+                    savePlaybackState()
+                }
+                true
+            } else if (queuedContinuePlayback?.isActive == true) {
+                true
+            } else if (pending != null || (player.currentPlaybackResource.value == null && activeSong != null)) {
+                togglePlayPause()
+                true
+            } else {
+                false
+            }
+        }
+        player.onRemotePause = {
+            val cancelledQueued = queuedContinuePlayback?.isActive == true
+            queuedContinuePlayback?.cancel()
+            queuedContinuePlayback = null
+            val pending = pendingPlayback.value?.takeIf { it.startPlaying }
+            if (pending != null) pendingPlayback.value = pending.copy(startPlaying = false)
+            val handled = cancelledQueued || pending != null
+            if (handled) savePlaybackState()
+            handled
+        }
         restorePersistedPlayback()
+        scope.launch {
+            player.isPlaying.collect { playing ->
+                if (playing) Settings.shared.pendingContinuePlayback = false
+            }
+        }
+        scope.launch {
+            snapshotFlow { Settings.shared.pendingContinuePlayback }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { pending ->
+                    if (!pending) savePlaybackState()
+                }
+        }
         scope.launch {
             snapshotFlow { Settings.shared.musicVideoPlaybackEnabled }.distinctUntilChanged().collect { enabled ->
                 if (!enabled) {
@@ -741,8 +801,10 @@ internal class IosPlaybackController(
                 if (!inListenTogether && !sleepTimerController.isStopAfterCurrentSong && dur > 0L &&
                     (pos >= 15_000L || pos >= dur - 30_000L)
                 ) {
-                    val queue = state.value.queue
-                    val nextIndex = state.value.currentQueueIndex + 1
+                    val queueState = state.value
+                    val queue = queueState.queue
+                    val outgoingIndex = queueState.currentQueueIndex
+                    val nextIndex = outgoingIndex + 1
                     val nextQueuedSong =
                         queue.getOrNull(nextIndex) ?: if (repeatMode.value == RepeatMode.ALL) queue.firstOrNull() else null
                     val nextSong =
@@ -751,7 +813,7 @@ internal class IosPlaybackController(
                         }
                     val nextQueueIndex = if (nextIndex <= queue.lastIndex) nextIndex else 0
                     val playbackInstanceId = instance ?: return@collect
-                    val nextSongKey = nextSong?.let { "$playbackInstanceId:$nextQueueIndex:${it.id}" }
+                    val nextSongKey = nextSong?.let { "$playbackInstanceId:$outgoingIndex:$nextQueueIndex:${it.id}" }
                     if (nextSong != null && (nextQueuedSong == null || nextQueueIndex != state.value.currentQueueIndex) &&
                         nextSongKey != preResolveKey
                     ) {
@@ -761,11 +823,10 @@ internal class IosPlaybackController(
                             scope.launch {
                                 val expectedCurrentSongId = player.currentSong.value?.id ?: return@launch
                                 val expectedIndex = player.currentMediaItemIndex.value
-                                val preparedQueueIndex = if (nextIndex <= state.value.queue.lastIndex) nextIndex else 0
+                                var preparedQueueIndex = if (nextIndex <= state.value.queue.lastIndex) nextIndex else 0
                                 try {
-                                    val resource = resolveAudioResource(nextSong)
+                                    var resource = resolveAudioResource(nextSong)
                                     currentCoroutineContext().ensureActive()
-                                    if (nextQueuedSong == null) return@launch
                                     if (nextSong.isPodcast && PodcastLibrary.resumePosition(
                                             database,
                                             nextSong,
@@ -773,6 +834,41 @@ internal class IosPlaybackController(
                                         ) > 0L
                                     ) {
                                         return@launch
+                                    }
+                                    if (nextQueuedSong == null) {
+                                        // Queue the suggestion just before the crossfade window so it can be prepared
+                                        // and faded into. Earlier promotion would persist an unplayed recommendation.
+                                        combine(player.currentPosition, player.duration) { position, duration ->
+                                            val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
+                                            Settings.shared.crossfadeEnabled && duration > 0L && duration - position <= leadMs
+                                        }.first { it }
+                                        // Waiting can outlive a signed URL; the resolver reuses only fresh cache entries.
+                                        resource = resolveAudioResource(nextSong)
+                                        currentCoroutineContext().ensureActive()
+                                        if (guestLocked || pendingPlayback.value != null || inListenTogether ||
+                                            sleepTimerController.isStopAfterCurrentSong ||
+                                            !Settings.shared.crossfadeEnabled ||
+                                            repeatMode.value != RepeatMode.OFF ||
+                                            (isFiniteQueue && !canAutoLoadMore) ||
+                                            player.playbackInstance.value?.first != playbackInstanceId ||
+                                            player.currentSong.value?.id != expectedCurrentSongId ||
+                                            player.currentMediaItemIndex.value != expectedIndex ||
+                                            expectedIndex != player.songQueue.value.lastIndex ||
+                                            suggestedTracks.value.firstOrNull()?.id != nextSong.id
+                                        ) {
+                                            return@launch
+                                        }
+                                        suggestedTracks.value = suggestedTracks.value.filterNot { it.id == nextSong.id }
+                                        preparedQueueIndex = expectedIndex + 1
+                                        editQueue {
+                                            addToQueue(listOf(nextSong), false)
+                                            val promotedQueue = snapshot()
+                                            promotedSuggestion =
+                                                promotedQueue.displayedEntryKeys?.getOrNull(preparedQueueIndex)?.let { key ->
+                                                    PromotedSuggestion(playbackInstanceId, promotedQueue.undoIdentity, key, nextSong)
+                                                }
+                                        }
+                                        preResolveKey = "$playbackInstanceId:$expectedIndex:$preparedQueueIndex:${nextSong.id}"
                                     }
                                     val wrapsQueue = preparedQueueIndex == 0 && expectedIndex == player.songQueue.value.lastIndex
                                     if (player.playbackInstance.value?.first == playbackInstanceId &&
@@ -794,6 +890,57 @@ internal class IosPlaybackController(
                     }
                 }
             }
+        }
+        scope.launch {
+            combine(
+                snapshotFlow {
+                    Triple(Settings.shared.autoLoadMore, Settings.shared.disableLoadMoreWhenRepeatAll, Settings.shared.crossfadeEnabled)
+                },
+                repeatMode,
+                player.isCrossfadeReportingActive,
+            ) { _, mode, overlapping ->
+                (!Settings.shared.crossfadeEnabled || mode != RepeatMode.OFF || (isFiniteQueue && !canAutoLoadMore)) to overlapping
+            }.distinctUntilChanged()
+                .collect { (disallowed, overlapping) ->
+                    if (disallowed) {
+                        if (!overlapping) revokePromotedSuggestion()
+                    } else {
+                        preResolveJob?.cancel()
+                        preResolveKey = null
+                    }
+                }
+        }
+        scope.launch {
+            combine(player.playbackInstance, player.currentPosition, player.duration) { instance, position, duration ->
+                Triple(instance?.first, position, duration)
+            }.collect { (instance, position, duration) ->
+                val promoted = promotedSuggestion ?: return@collect
+                val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
+                // Replaying an earlier entry or seeking back leaves the preparation window.
+                // The extra lead allows small duration corrections before demoting the suggestion.
+                if (instance != null &&
+                    (
+                        instance != promoted.playbackInstanceId ||
+                            (duration > 0L && duration - position > leadMs + SUGGESTION_PREPARE_LEAD_MS)
+                    ) &&
+                    pendingPlayback.value == null && !player.isCrossfadeReportingActive.value
+                ) {
+                    revokePromotedSuggestion()
+                    preResolveJob?.cancel()
+                    preResolveKey = null
+                }
+            }
+        }
+        scope.launch {
+            combine(player.currentMediaItemIndex, pendingPlayback) { _, pending -> pending?.queueSnapshot ?: player.queueSnapshot() }
+                .collect { queue ->
+                    val promoted = promotedSuggestion ?: return@collect
+                    if (queue.undoIdentity === promoted.queueIdentity &&
+                        queue.displayedEntryKeys?.getOrNull(queue.currentIndex) == promoted.entryKey
+                    ) {
+                        promotedSuggestion = null
+                    }
+                }
         }
         scope.launch {
             repeatMode.collect { mode ->
@@ -1406,6 +1553,33 @@ internal class IosPlaybackController(
         savePlaybackState()
     }
 
+    private fun revokePromotedSuggestion(restoreToSuggestions: Boolean = true) {
+        val promoted = promotedSuggestion ?: return
+        if (!restoreToSuggestions) promoted.restoreToSuggestions = false
+        val pending = pendingPlayback.value
+        val queue = pending?.queueSnapshot ?: player.queueSnapshot()
+        val index = queue.displayedEntryKeys?.indexOf(promoted.entryKey) ?: -1
+        // Keep ownership while a fade can still be canceled back to the outgoing track.
+        if (pending == null && queue.undoIdentity === promoted.queueIdentity &&
+            index == queue.currentIndex + 1 && player.isCrossfadeReportingActive.value
+        ) {
+            return
+        }
+        promotedSuggestion = null
+        if (guestLocked) return
+        // A replaced queue, a consumed entry or the selected item is not an unused promotion.
+        if (queue.undoIdentity !== promoted.queueIdentity || index <= queue.currentIndex ||
+            queue.displayedItems.getOrNull(index)?.id != promoted.song.id
+        ) {
+            return
+        }
+        // The player discards preparation whose queue entry disappears; other entries keep theirs.
+        editQueue { removeAt(setOf(index)) }
+        if (promoted.restoreToSuggestions) {
+            suggestedTracks.value = listOf(promoted.song) + suggestedTracks.value.filterNot { it.id == promoted.song.id }
+        }
+    }
+
     override fun playQueueIndex(index: Int) {
         if (guestLocked) return
         val queue = activeQueue
@@ -1475,9 +1649,6 @@ internal class IosPlaybackController(
 
     override fun stopSleepTimerAfterCurrentSong(fadeOut: Boolean) {
         if (guestLocked) return
-        preResolveJob?.cancel()
-        preResolveKey = null
-        player.cancelCrossfadeTransition()
         sleepTimerController.stopAfterCurrentSong(fadeOut)
     }
 
@@ -1507,6 +1678,9 @@ internal class IosPlaybackController(
         selectedChipId: String? = null,
     ) {
         radioJob?.cancel()
+        preResolveJob?.cancel()
+        preResolveKey = null
+        revokePromotedSuggestion(restoreToSuggestions = false)
         // Classic starts with the video id alone; explicit chip choices keep their playlist.
         val requestClassic = Settings.shared.classicRecommendations
         val explicitFeed = selectedChipId != null || params != null || (playlistId != null && playlistId != "RDAMVM$seedSongId")
@@ -1549,6 +1723,7 @@ internal class IosPlaybackController(
                     currentRadioParams = params
                     if (selectedChipId != null) isFiniteQueue = false
                     deferredRadioBootstrap = false
+                    revokePromotedSuggestion(restoreToSuggestions = false)
                     suggestedTracks.value = page.songs
                     recommendationHistory.remember(page.songs)
                     radioContinuation = page.continuation
@@ -1844,6 +2019,9 @@ internal class IosPlaybackController(
             videoModeJob?.cancel()
             clearVideoMode()
         }
+        Settings.shared.pendingContinuePlayback = false
+        queuedContinuePlayback?.cancel()
+        queuedContinuePlayback = null
         resolveJob?.cancel()
         audioQualityReloadJob?.cancel()
         preResolveJob?.cancel()
@@ -2088,7 +2266,7 @@ internal class IosPlaybackController(
             return submitCheckpoint(null)
         }
         val pending = pendingPlayback.value
-        val queue = pending?.queueSnapshot ?: player.queueSnapshot()
+        val queue = queueForPersistence(pending?.queueSnapshot ?: player.queueSnapshot())
         if (queue.displayedItems.isEmpty()) {
             return submitCheckpoint(null)
         }
@@ -2106,8 +2284,46 @@ internal class IosPlaybackController(
                 radioPlaylistId = currentRadioPlaylistId,
                 radioParams = currentRadioParams,
                 radioQueueFinite = isFiniteQueue,
+                wasPlaying = pending?.startPlaying ?: (player.isPlaying.value || Settings.shared.pendingContinuePlayback),
             )
         return submitCheckpoint(state)
+    }
+
+    private fun queueForPersistence(queue: MusicQueueSnapshot): MusicQueueSnapshot {
+        val promoted = promotedSuggestion ?: return queue
+        if (queue.undoIdentity == null || queue.undoIdentity !== promoted.queueIdentity ||
+            player.playbackInstance.value?.first != promoted.playbackInstanceId || player.isCrossfadeReportingActive.value
+        ) {
+            return queue
+        }
+        val keys = queue.displayedEntryKeys ?: return queue
+        val index = keys.indexOf(promoted.entryKey)
+        if (keys.size != queue.displayedItems.size || queue.currentIndex !in queue.displayedItems.indices ||
+            index <= queue.currentIndex || queue.displayedItems.getOrNull(index)?.id != promoted.song.id
+        ) {
+            return queue
+        }
+        val originalIndices = queue.originalIndices
+        if (originalIndices.size != queue.displayedItems.size || queue.originalItems.size != queue.displayedItems.size ||
+            originalIndices.toSet().size != queue.originalItems.size ||
+            originalIndices.indices.any { queue.originalItems.getOrNull(originalIndices[it]) != queue.displayedItems[it] }
+        ) {
+            return queue
+        }
+        val originalIndex = originalIndices[index]
+        // Checkpoints omit only the unused owned occurrence, leaving the live queue and explicit duplicates intact.
+        return queue
+            .copy(
+                displayedItems = queue.displayedItems.filterIndexed { entryIndex, _ -> entryIndex != index },
+                originalItems = queue.originalItems.filterIndexed { entryIndex, _ -> entryIndex != originalIndex },
+                originalIndices =
+                    originalIndices.filterIndexed { entryIndex, _ -> entryIndex != index }.map {
+                        if (it > originalIndex) it - 1 else it
+                    },
+            ).also {
+                it.undoIdentity = queue.undoIdentity
+                it.displayedEntryKeys = keys.filterIndexed { entryIndex, _ -> entryIndex != index }
+            }
     }
 
     private fun restorePersistedPlayback() {
@@ -2161,8 +2377,8 @@ internal class IosPlaybackController(
                     val repeatInt = jsonElement["repeatMode"]?.jsonPrimitive?.intOrNull ?: 0
                     repMode =
                         when (repeatInt) {
-                            1 -> RepeatMode.ALL
-                            2 -> RepeatMode.ONE
+                            1 -> RepeatMode.ONE
+                            2 -> RepeatMode.ALL
                             else -> RepeatMode.OFF
                         }
                     queueSnapshot =
@@ -2189,14 +2405,43 @@ internal class IosPlaybackController(
             }
 
             val revision = jsonElement["revision"]?.jsonPrimitive?.contentOrNull
+            var wasPlaying =
+                jsonElement["wasPlaying"]?.jsonPrimitive?.booleanOrNull
+                    ?: jsonElement["playWhenReady"]?.jsonPrimitive?.booleanOrNull
+                    ?: false
+            val rawCheckpoint = Settings.shared.persistentPlaybackPosition
             val checkpoint =
                 runCatching {
-                    persistenceJson.decodeFromString(QueuePositionCheckpoint.serializer(), Settings.shared.persistentPlaybackPosition)
+                    persistenceJson.decodeFromString(QueuePositionCheckpoint.serializer(), rawCheckpoint)
                 }.getOrNull()?.takeIf { it.revision == revision && it.currentIndex in queueSnapshot.displayedItems.indices }
             if (checkpoint != null) {
                 queueSnapshot = queueSnapshot.copy(currentIndex = checkpoint.currentIndex)
                 posMs = checkpoint.positionMs
                 repMode = checkpoint.repeatMode
+                wasPlaying = checkpoint.wasPlaying
+            } else if (rawCheckpoint.isNotBlank()) {
+                runCatching { persistenceJson.parseToJsonElement(rawCheckpoint).jsonObject }.getOrNull()?.let { androidCheckpoint ->
+                    val checkpointRevision = androidCheckpoint["revision"]?.jsonPrimitive?.contentOrNull
+                    val checkpointIndex = androidCheckpoint["currentIndex"]?.jsonPrimitive?.intOrNull
+                    if (
+                        checkpointRevision != null &&
+                        checkpointRevision == revision &&
+                        checkpointIndex != null &&
+                        checkpointIndex in queueSnapshot.displayedItems.indices
+                    ) {
+                        queueSnapshot = queueSnapshot.copy(currentIndex = checkpointIndex)
+                        androidCheckpoint["positionMs"]?.jsonPrimitive?.longOrNull?.let { posMs = it }
+                        androidCheckpoint["repeatMode"]?.jsonPrimitive?.intOrNull?.let { repeatInt ->
+                            repMode =
+                                when (repeatInt) {
+                                    1 -> RepeatMode.ONE
+                                    2 -> RepeatMode.ALL
+                                    else -> RepeatMode.OFF
+                                }
+                        }
+                        androidCheckpoint["playWhenReady"]?.jsonPrimitive?.booleanOrNull?.let { wasPlaying = it }
+                    }
+                }
             }
             if (queueSnapshot.displayedItems.isEmpty() || queueSnapshot.currentIndex !in queueSnapshot.displayedItems.indices) return
             recommendationsSongsOnly = queueSnapshot.recommendationsSongsOnly
@@ -2212,7 +2457,15 @@ internal class IosPlaybackController(
             if (posMs > 0L) {
                 player.seekTo(posMs)
             }
-            Settings.shared.pendingContinuePlayback = Settings.shared.promptContinuePlayback
+            val resumeMode = Settings.shared.resumeOnOpenMode
+            Settings.shared.pendingContinuePlayback = resumeMode == ResumeOnOpenMode.ASK && wasPlaying
+            if (resumeMode == ResumeOnOpenMode.CONTINUE && wasPlaying) {
+                queuedContinuePlayback =
+                    scope.launch {
+                        queuedContinuePlayback = null
+                        togglePlayPause()
+                    }
+            }
             if (radioSeed != null) {
                 bootstrapRecommendations(
                     seedSongId = radioSeed,

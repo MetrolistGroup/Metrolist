@@ -12,7 +12,6 @@ package com.metrolist.shared.ui.components.lyrics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -137,6 +136,7 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.artworkVerticalProgressiveBlur
 import com.metrolist.shared.ui.utils.fadingEdge
+import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.isDesktop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -725,16 +725,26 @@ fun LyricsView(
             (topBlurEndPx / viewportHeightPx.coerceAtLeast(1f)).coerceIn(0f, 0.5f)
         val targetBlurBottomStartFraction =
             (bottomBlurStartPx / viewportHeightPx.coerceAtLeast(1f)).coerceIn(0.5f, 1f)
-        val blurTopEndFraction by animateFloatAsState(
-            targetValue = targetBlurTopEndFraction,
-            animationSpec = tween(durationMillis = 350),
-            label = "lyricsBlurTopEnd",
-        )
-        val blurBottomStartFraction by animateFloatAsState(
-            targetValue = targetBlurBottomStartFraction,
-            animationSpec = tween(durationMillis = 350),
-            label = "lyricsBlurBottomStart",
-        )
+        val progressiveBlurEnabled =
+            supportsNativeBlur() &&
+                isVisible &&
+                lyrics.isNotEmpty() &&
+                Settings.shared.lyricsProgressiveBlur &&
+                isAutoScrollEnabled &&
+                !isManualScrolling.value &&
+                !isSelectionMode
+        val blurTopEndFraction =
+            if (progressiveBlurEnabled) {
+                rememberLyricsBlurBoundary(targetBlurTopEndFraction)
+            } else {
+                { targetBlurTopEndFraction }
+            }
+        val blurBottomStartFraction =
+            if (progressiveBlurEnabled) {
+                rememberLyricsBlurBoundary(targetBlurBottomStartFraction)
+            } else {
+                { targetBlurBottomStartFraction }
+            }
         val keepAliveZoneDp =
             (
                 LYRICS_KEEP_ALIVE_ZONE_BASE_DP *
@@ -1200,16 +1210,12 @@ fun LyricsView(
                                     bottom = fadeBottom,
                                     blendMode = if (isPlusLighter) BlendMode.Plus else BlendMode.SrcOver,
                                 ).artworkVerticalProgressiveBlur(
-                                    topStartFraction = 0f,
+                                    topStartFraction = { 0f },
                                     topEndFraction = blurTopEndFraction,
                                     bottomStartFraction = blurBottomStartFraction,
-                                    bottomEndFraction = 1f,
+                                    bottomEndFraction = { 1f },
                                     maxRadius = LYRICS_PROGRESSIVE_BLUR_MAX_DP.dp,
-                                    enabled =
-                                        Settings.shared.lyricsProgressiveBlur &&
-                                            isAutoScrollEnabled &&
-                                            !isManualScrolling.value &&
-                                            !isSelectionMode,
+                                    enabled = progressiveBlurEnabled,
                                 ),
                     ) {
                         if (!isLrcSynced) {
@@ -1226,7 +1232,11 @@ fun LyricsView(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = PaddingValues(top = fadeTop, bottom = fadeBottom),
                             ) {
-                                itemsIndexed(unsyncedDisplayLyrics, key = { _, indexedEntry -> indexedEntry.first }) { _, indexedEntry ->
+                                itemsIndexed(
+                                    items = unsyncedDisplayLyrics,
+                                    key = { _, indexedEntry -> indexedEntry.first },
+                                    contentType = { _, _ -> "lyric-line" },
+                                ) { _, indexedEntry ->
                                     val (index, entry) = indexedEntry
                                     val displayText =
                                         combineBackgroundText(
@@ -1265,7 +1275,7 @@ fun LyricsView(
                                     )
                                 }
                                 if (!provider.isNullOrEmpty() || validSongwriters.isNotEmpty()) {
-                                    item(key = "provider") {
+                                    item(key = "provider", contentType = "provider") {
                                         Column(
                                             modifier =
                                                 Modifier
@@ -1335,6 +1345,13 @@ fun LyricsView(
                                 itemsIndexed(
                                     items = processedItems,
                                     key = { index, _ -> itemKeys[index] },
+                                    contentType = { _, item ->
+                                        when (item) {
+                                            is LyricsListItem.Line -> "lyric-line"
+                                            is LyricsListItem.Indicator -> "gap"
+                                            is LyricsListItem.Provider -> "provider"
+                                        }
+                                    },
                                 ) { index, listItem ->
                                     val itemKey = itemKeys[index]
                                     val itemAlpha =
@@ -1800,3 +1817,16 @@ private fun Modifier.lyricsTextSizePinch(enabled: Boolean): Modifier =
             } while (event.changes.any { it.pressed })
         }
     }
+
+@Composable
+private fun rememberLyricsBlurBoundary(targetValue: Float): () -> Float {
+    val boundary = remember { Animatable(targetValue) }
+    LaunchedEffect(targetValue) {
+        if (boundary.value != targetValue) {
+            withLyricsMotion {
+                boundary.animateTo(targetValue, tween(durationMillis = 350))
+            }
+        }
+    }
+    return { boundary.value }
+}

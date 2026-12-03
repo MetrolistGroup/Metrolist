@@ -2,11 +2,13 @@ package com.metrolist.desktop.ui.components
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LongState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -16,9 +18,11 @@ import androidx.compose.ui.text.style.TextAlign
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.lyrics.rememberSmoothLyricsPositionState
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlin.math.ceil
@@ -64,7 +68,14 @@ internal fun rememberPlayerProgressPosition(
 @Composable
 internal fun StateFlow<Long>.collectAsSecondsState(): State<Long> {
     val seconds = remember(this) { map { it / 1000L * 1000L }.distinctUntilChanged() }
-    return seconds.collectAsState(value / 1000L * 1000L)
+    val visibility = LocalVisualWorkActive.current
+    val position = remember(this) { mutableLongStateOf(value / 1000L * 1000L) }
+    LaunchedEffect(seconds, visibility) {
+        visibility.collectLatest { shown ->
+            if (shown) seconds.collect { position.longValue = it }
+        }
+    }
+    return position
 }
 
 @Composable

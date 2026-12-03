@@ -46,6 +46,8 @@ import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.lyrics.rememberSmoothLyricsPositionState
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun ActiveLyricsLine(
@@ -71,7 +73,14 @@ fun ActiveLyricsLine(
     val lyrics = LyricsState.currentLyricsEntries
     if (!showLyricsOnPlayer || !LyricsUtils.hasPlaybackTiming(lyrics)) return
 
-    val castState by PlayerState.castManager.state.collectAsState()
+    val castFlags =
+        remember {
+            PlayerState.castManager.state
+                .map { it.isConnected to it.isBuffering }
+                .distinctUntilChanged()
+        }
+    val castState = PlayerState.castManager.state.value
+    val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
     val isPlaying = PlayerState.isPlaying
     val timingOffsetMs = LyricsState.currentLyricsOffsetMs
     val playbackSpeed =
@@ -88,8 +97,8 @@ fun ActiveLyricsLine(
             isPlaying = isPlaying,
             songId = PlayerState.currentTrack?.id,
             timingOffsetMs = timingOffsetMs,
-            isCasting = castState.isConnected,
-            isBuffering = castState.isBuffering,
+            isCasting = castStatus.first,
+            isBuffering = castStatus.second,
             enabled = inMiniplayer || !UiState.videoFullscreenObscuresPlayer,
         )
     val currentLineIndex by remember(lyrics, lyricsPositionState) {
@@ -203,8 +212,8 @@ fun ActiveLyricsLine(
                                     playbackSpeed = playbackSpeed,
                                     isPlaying = isPlaying,
                                     songId = PlayerState.currentTrack?.id,
-                                    isCasting = castState.isConnected,
-                                    isBuffering = castState.isBuffering,
+                                    isCasting = castStatus.first,
+                                    isBuffering = castStatus.second,
                                 )
                             val effectiveOffsetMs =
                                 LyricsUtils.combinedLyricsOffsetMs(timingOffsetMs, Settings.shared.globalLyricsOffsetMs)

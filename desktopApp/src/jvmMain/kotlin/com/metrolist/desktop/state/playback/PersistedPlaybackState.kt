@@ -16,4 +16,5 @@ data class PersistedPlaybackState(
     val explicitRadioQueue: Boolean = false,
     val recommendationsLocked: Boolean = false,
     val title: String? = null,
+    val wasPlaying: Boolean = false,
 )

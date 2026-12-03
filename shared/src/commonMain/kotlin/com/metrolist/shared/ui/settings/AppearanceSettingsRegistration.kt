@@ -25,6 +25,7 @@ import com.metrolist.shared.settings.LibraryGridColumnsRange
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.PlayerBottomButtons
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
@@ -37,6 +38,7 @@ import com.metrolist.shared.settings.desktopDefaultOpenTabs
 import com.metrolist.shared.settings.isDesktopMac
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -44,6 +46,10 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
+    val showPlayerButtonsSettings =
+        host.platform != SettingsPlatform.DESKTOP &&
+            !LocalIsTv.current &&
+            SettingsPageId.PLAYER_BUTTONS in host.availablePages
     val themeChoices =
         listOf(
             SettingsChoice(
@@ -70,6 +76,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
     val selectedThemeMode = settings.themeMode
     val paletteChoices =
         listOf(
+            SettingsChoice(ThemePaletteStyle.DYNAMIC.name, stringResource(Res.string.theme_palette_dynamic)),
             SettingsChoice(ThemePaletteStyle.TONAL_SPOT.name, stringResource(Res.string.theme_palette_tonal_spot)),
             SettingsChoice(ThemePaletteStyle.VIBRANT.name, stringResource(Res.string.theme_palette_vibrant)),
             SettingsChoice(ThemePaletteStyle.EXPRESSIVE.name, stringResource(Res.string.expressive_style)),
@@ -172,6 +179,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.settings_fonts_overview),
                 )
             }
+        }
+        group("listAppearance", stringResource(Res.string.appearance_misc)) {
+            switch(
+                id = "multilineSongTitles",
+                title = stringResource(Res.string.multiline_song_titles),
+                description = stringResource(Res.string.multiline_song_titles_description),
+                checked = settings.multilineSongTitles,
+            ) { settings.multilineSongTitles = it }
         }
         if (host.platform == SettingsPlatform.DESKTOP) {
             group("libraryGrid", stringResource(Res.string.library)) {
@@ -330,6 +345,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         ),
                     checked = settings.desktopTrayToggleOnClick,
                 ) { settings.desktopTrayToggleOnClick = it }
+                switch(
+                    id = "showTaskbarProgress",
+                    title = stringResource(Res.string.desktop_show_taskbar_progress),
+                    description = stringResource(Res.string.desktop_show_taskbar_progress_desc),
+                    checked = settings.showTaskbarProgress,
+                ) { settings.showTaskbarProgress = it }
             }
         }
         if (host.platform != SettingsPlatform.DESKTOP) {
@@ -676,6 +697,25 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     choices = playerTypeChoices,
                     selectedChoiceId = selectedPlayerType.name,
                 ) { settings.playerType = PlayerType.valueOf(it) }
+                // The desktop player has its own layout.
+                if (host.platform != SettingsPlatform.DESKTOP) {
+                    switch(
+                        id = "playerActionsAtBottom",
+                        title = stringResource(Res.string.player_actions_at_bottom),
+                        description = stringResource(Res.string.player_actions_at_bottom_description),
+                        checked = settings.playerActionsAtBottom,
+                        enabled = selectedPlayerType != PlayerType.CLASSIC,
+                    ) { settings.playerActionsAtBottom = it }
+                    if (showPlayerButtonsSettings) {
+                        navigation(
+                            id = "playerBottomButtons",
+                            title = stringResource(Res.string.player_bottom_buttons),
+                            destination = SettingsPageId.PLAYER_BUTTONS,
+                            description = stringResource(Res.string.player_bottom_buttons_description),
+                            enabled = selectedPlayerType != PlayerType.CLASSIC,
+                        )
+                    }
+                }
                 if (host.platform != SettingsPlatform.DESKTOP) {
                     switch(
                         id = "immersivePlayer",
@@ -743,6 +783,39 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         }
     }
 
+    if (showPlayerButtonsSettings) {
+        page(
+            id = SettingsPageId.PLAYER_BUTTONS,
+            title = stringResource(Res.string.player_bottom_buttons),
+            subtitle = stringResource(Res.string.player_bottom_buttons_description),
+            icon = MetrolistIcons.Outlined.Tune,
+            tone = SettingsTone.ROSE,
+        ) {
+            group("buttons", stringResource(Res.string.drag_to_reorder)) {
+                custom(
+                    id = "playerBottomButtonOrder",
+                    title = stringResource(Res.string.player_bottom_buttons),
+                ) { onSettingValueChanged ->
+                    PlayerBottomButtonsSetting(host.platform, onSettingValueChanged)
+                }
+                // With the actions at the bottom, this page also shows the Cast and Video switches.
+                val resetsVideo = settings.playerActionsAtBottom
+                val resetsCast = resetsVideo && host.platform == SettingsPlatform.ANDROID
+                action(
+                    id = "resetPlayerBottomButtons",
+                    title = stringResource(Res.string.settings_reset_to_default),
+                    enabled =
+                        settings.playerBottomButtons != PlayerBottomButtons.Default ||
+                            (resetsVideo && !settings.showPlayerVideoButton) ||
+                            (resetsCast && !settings.showPlayerCastButton),
+                ) {
+                    settings.playerBottomButtons = PlayerBottomButtons.Default
+                    if (resetsVideo) settings.showPlayerVideoButton = true
+                    if (resetsCast) settings.showPlayerCastButton = true
+                }
+            }
+        }
+    }
     if (SettingsPageId.PLAYER_ARTWORK in host.availablePages) {
         val resolutionChoices =
             AnimatedCoverResolution.entries.map { resolution ->

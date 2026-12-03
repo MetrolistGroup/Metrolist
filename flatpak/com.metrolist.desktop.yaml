@@ -16,11 +16,14 @@ finish-args:
   - --socket=wayland
   - --socket=x11
   - --socket=pulseaudio
+  - --filesystem=xdg-run/pipewire-0
   - --device=dri
   - --talk-name=org.freedesktop.secrets
   - --own-name=org.mpris.MediaPlayer2.metrolist
   - --talk-name=org.kde.StatusNotifierWatcher
   - --own-name=org.kde.StatusNotifierItem-2-1
+  - --talk-name=com.canonical.Unity
+  - --talk-name=com.canonical.Unity.LauncherEntry
   - --filesystem=xdg-download:rw
   - --filesystem=xdg-music:rw
 

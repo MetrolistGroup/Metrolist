@@ -9,15 +9,5 @@ class BrowseViewModel(
     params: String?,
     title: String?,
 ) : ViewModel() {
-    private val shared = SharedBrowseViewModel(browseId, params, title, viewModelScope)
-    val page get() = shared.page
-    val isLoading get() = shared.isLoading
-    val isLoadingMore get() = shared.isLoadingMore
-    val loadFailed get() = shared.loadFailed
-    val loadMoreFailed get() = shared.loadMoreFailed
-    val hasMore get() = shared.hasMore
-
-    fun load() = shared.load()
-
-    fun loadMore() = shared.loadMore()
+    val shared = SharedBrowseViewModel(browseId, params, title, viewModelScope)
 }

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -83,6 +84,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -155,9 +159,11 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExpandableText
@@ -194,6 +200,7 @@ import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.highResolutionArtworkUrl
 import com.metrolist.shared.utils.isPullToRefreshSupported
@@ -445,6 +452,9 @@ private fun ArtistScreenContent(
     val topTracksSection = remember(page) { page.topTracksSection }
     val videoSections = remember(page) { page.videoSections }
     val librarySection = remember(page) { page.librarySection }
+    val isTv = LocalIsTv.current
+    val contentFocusRequester = remember { FocusRequester() }
+    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
     BoxWithConstraints(
         modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.TopCenter,
@@ -507,6 +517,7 @@ private fun ArtistScreenContent(
                             cornerRadius = CornerRadius(radius),
                         )
                     }.desktopArrowScroll(listState)
+                    .then(contentFocus)
                     .then(
                         if (isPlaceholder) {
                             Modifier.semantics {
@@ -600,7 +611,11 @@ private fun ArtistScreenContent(
             val progress by animateFloatAsState(if (showAppBar) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
             val surface = MaterialTheme.colorScheme.surface
             val iconColor = lerp(Color.White, MaterialTheme.colorScheme.onSurface, progress)
-            val buttonModifier = Modifier.drawBehind { drawCircle(Color.Black, alpha = 0.4f * (1f - progress)) }
+            // The list starts behind this bar, so D-pad focus search never treats it as below.
+            val buttonModifier =
+                Modifier
+                    .drawBehind { drawCircle(Color.Black, alpha = 0.4f * (1f - progress)) }
+                    .focusProperties { if (isTv) down = contentFocusRequester }
             TopAppBar(
                 title = {
                     Text(
@@ -1398,8 +1413,8 @@ private fun ArtistSectionContent(
         )
     } else if (isLibrary) {
         val carouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 }
-        // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
-        val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(carouselState)
+        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
         HorizontalMultiBrowseCarousel(
             state = carouselState,
             flingBehavior = carouselFling,
@@ -1494,8 +1509,8 @@ private fun ArtistSectionContent(
                 CarouselItemSize
             }
         val carouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 }
-        // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
-        val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(carouselState)
+        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
         HorizontalMultiBrowseCarousel(
             state = carouselState,
             flingBehavior = carouselFling,
@@ -1673,8 +1688,9 @@ private fun ArtistSongListItem(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 color = contentColor,
+                maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
             )
-            if (SongMetadataState.isInLibrary(song)) {
+            if (SongMetadataState.isInLibraryAsState(song)) {
                 Icon(
                     imageVector = SongStatusIcons.Saved,
                     contentDescription = stringResource(Res.string.saved_to_library),

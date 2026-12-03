@@ -1,18 +1,24 @@
 package com.metrolist.shared.discord
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
-internal var discordSettingsVisible by mutableStateOf(false)
+private val mutableDiscordSettingsVisible = MutableStateFlow(false)
+internal val discordSettingsVisible: StateFlow<Boolean> = mutableDiscordSettingsVisible.asStateFlow()
+
+internal fun setDiscordSettingsVisible(visible: Boolean) {
+    mutableDiscordSettingsVisible.value = visible
+}
 
 internal data class DiscordPlaybackUpdate(
     val keepConnected: Boolean,
     val songId: String?,
     val activity: DiscordActivity?,
+    val isPlaying: Boolean = false,
 )
 
 internal suspend fun maintainDiscordPlaybackSession(

@@ -40,6 +40,9 @@ import java.io.InputStream
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
+private val videoIdPattern = Regex("[?&]v=([a-zA-Z0-9_-]+)")
+private val mediaLengthPattern = Regex("[?&]clen=([0-9]+)")
+
 enum class VideoPixelFormat {
     NV12,
     YUV420P,
@@ -389,7 +392,7 @@ actual class VideoPlayer actual constructor(
         if (url.startsWith("sabr-video://", ignoreCase = true)) {
             return false
         }
-        currentVideoId = Regex("[?&]v=([a-zA-Z0-9_-]+)").find(url)?.groupValues?.get(1) ?: ""
+        currentVideoId = videoIdPattern.find(url)?.groupValues?.get(1) ?: ""
         val useRangeStream = shouldUseRangeStreamForVideoUrl(url)
         streamSourceDescription =
             when {
@@ -401,7 +404,7 @@ actual class VideoPlayer actual constructor(
         val grabberInput: SeekableMediaSource? =
             if (useRangeStream) {
                 val clen =
-                    Regex("[?&]clen=([0-9]+)")
+                    mediaLengthPattern
                         .find(url)
                         ?.groupValues
                         ?.get(1)
@@ -1185,7 +1188,8 @@ actual class VideoPlayer actual constructor(
         }
     }
 
-    private val frameHolders = Array(8) { FrameBitmapHolder() }
+    // Keep room for a draw, the published frame and the decoder's next write.
+    private val frameHolders = Array(3) { FrameBitmapHolder() }
     private var nextFrameHolderIndex = 0
     private var cachedW = 0
     private var cachedH = 0

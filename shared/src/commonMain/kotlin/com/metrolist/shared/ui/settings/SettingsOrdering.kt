@@ -100,7 +100,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "autoDownloadOnLike",
                         "autoDownloadSavedCollections",
                         "persistentQueue",
-                        "promptContinuePlayback",
+                        "resumeOnOpenMode",
                         "rememberShuffleRepeat",
                         "persistentShuffle",
                         "legacyShuffle",
@@ -165,6 +165,8 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                 SettingsPageId.PLAYER_STYLE to "layout" -> {
                     listOf(
                         "playerType",
+                        "playerActionsAtBottom",
+                        "playerBottomButtons",
                         "playerThumbnailStyle",
                         "roundedPlayButton",
                         "immersivePlayer",

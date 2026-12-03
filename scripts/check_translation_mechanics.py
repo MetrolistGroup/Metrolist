@@ -71,8 +71,9 @@ CATEGORIES = {
     for locale in locales.split()
 }
 FORMAT = re.compile(r"%(?:(\d+)\$([-#+ 0,(<]*\d*(?:\.\d+)?)|([-#+0,(<]*\d*(?:\.\d+)?))([a-zA-Z])")
-# Plurals normally format their selection count first. These callers pass it second.
-COUNT_ARGUMENT = {"download_notification_progress": 2, "queued_songs": 2, "import_playlists_notice": 2}
+# Plurals normally format their selection count first. These callers pass it second or do not format it.
+COUNT_ARGUMENT = {"download_notification_progress": 2, "queued_songs": 2, "import_playlists_notice": 2,
+                  "import_review_playlists": None}
 
 
 def locale_for_directory(directory):
@@ -127,7 +128,7 @@ def catalog_errors(catalog, base, directory):
     for name, element in catalog.items():
         reference = base.get(name)
         if reference is None:
-            yield f"{name}: resource is absent from the base catalog"
+            # Weblate's cleanup add-on drops keys removed from the base catalog; agents must not prune them.
             continue
         if name.startswith("crash_") or name == "database_downgrade":
             if reference.get("translatable") != "false":

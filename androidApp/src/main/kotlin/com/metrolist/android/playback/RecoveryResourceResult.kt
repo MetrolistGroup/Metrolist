@@ -39,7 +39,10 @@ internal suspend fun recoverPlaybackResource(
     category: PlaybackFailureCategory = PlaybackFailureClassifier.fromThrowable(failure),
 ): RecoveryResourceResult {
     val localSong = sourceSong.isLocal || videoId.startsWith("local_")
-    val failedLocalResource = !localSong && currentResource?.url?.let { it.startsWith("content://") || it.startsWith("file:") } == true
+    val failedLocalResource =
+        !localSong && currentResource?.url?.let {
+            it.startsWith("content://") || it.startsWith("file:") || it.startsWith("${LegacyAudioFile.SCHEME}:")
+        } == true
     if (action == PlaybackRecoveryAction.REBUILD_RENDERER || (!failedLocalResource && action == PlaybackRecoveryAction.RETRY_SAME_URL)) {
         val resource =
             if (action == PlaybackRecoveryAction.REBUILD_RENDERER && currentResource?.hasVideo == true &&

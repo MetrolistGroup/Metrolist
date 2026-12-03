@@ -8,8 +8,11 @@ package com.metrolist.shared.ui.theme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.platform.Typeface
+import com.metrolist.shared.utils.desktopSystemLocale
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.ColorAlphaType
@@ -21,6 +24,17 @@ import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Rect
 import java.util.Locale
 import kotlin.math.roundToInt
+import androidx.compose.ui.text.intl.Locale as ComposeLocale
+
+@Composable
+internal actual fun systemLocaleList(): LocaleList {
+    val tag = desktopSystemLocale.toLanguageTag()
+    return if (tag.isBlank() || tag == "und") {
+        LocalLocaleList.current
+    } else {
+        LocaleList(ComposeLocale(tag))
+    }
+}
 
 @Composable
 actual fun localeAwareSystemFontFamily(languageTag: String): FontFamily =

@@ -42,7 +42,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import org.jetbrains.compose.resources.stringResource
 import kotlin.random.Random
 
-private val SupportedDeveloperHandles = listOf("nyxiereal", "mostafaalagamy", "adrielGGmotion", "l6t9")
+private val SupportedDeveloperHandles = listOf("nyxiereal", "mostafaalagamy", "l6t9", "adrielGGmotion")
 private val SupportPromptLaunchRange = 8..20
 
 internal object SupportPromptSchedule {

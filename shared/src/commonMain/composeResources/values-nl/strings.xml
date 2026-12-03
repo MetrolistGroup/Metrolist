@@ -318,9 +318,6 @@
     <string name="theme_palette_monochrome">Één kleurig</string>
     <string name="theme_palette_neutral">Naturel</string>
     <string name="app_icon_original">Origineel</string>
-    <string name="app_icon_arctic_haze">Koude bries</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Pride Speciaal</string>
     <string name="app_icon_static">Staties</string>
     <string name="app_font_choose">Kies font bestand</string>
     <string name="app_font_picker_desc">Selecteer een TTF- of OTF-bestand. Metrolist kopieert het naar de eigen appopslag.</string>
@@ -1263,7 +1260,6 @@
     <string name="lastfm_service_error">Inloggen bij Last.fm is niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="delete_playlist_confirm">Playlist verwijderen?</string>
     <string name="join_room">Kamer bijwonen</string>
-
     <string name="settings_appearance_overview">Thema, lettertypes en weergave van de speler</string>
     <string name="settings_android_auto_overview">Playlists voor in de auto en bestemming voor snel toevoegen</string>
     <string name="settings_about_overview">Bijdragers, communitylinks en licenties</string>

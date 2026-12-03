@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readPlaylistCover
 import com.metrolist.shared.playlist.storeCollectionCover
 import com.metrolist.shared.settings.Settings
@@ -53,7 +54,7 @@ fun CollectionCoverEditor(
         hasCover = Settings.shared.collectionCovers[type] != null,
         busy = busy,
         failed = failed,
-        onChoose = { picker.launch("image/*") },
+        onChoose = { picker.launchSafely(context, "image/*") },
         onRemove = { scope.launch { save(null) } },
         onDismiss = onDismiss,
     )

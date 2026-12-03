@@ -68,6 +68,8 @@ import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
 import com.metrolist.shared.generated.resources.unsubscribe
 import com.metrolist.shared.generated.resources.view_artist
+import com.metrolist.shared.generated.resources.view_artists
+import com.metrolist.shared.generated.resources.you
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -87,6 +89,7 @@ import com.metrolist.shared.ui.components.Material3MenuGroup
 import com.metrolist.shared.ui.components.Material3MenuItemData
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.isInLibraryAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.monthlyAudienceText
@@ -121,6 +124,7 @@ fun artistNavigationMenuAction(
     onDismiss: () -> Unit,
 ): PlayerMenuAction? {
     val viewArtistLabel = stringResource(Res.string.view_artist)
+    val viewArtistsLabel = stringResource(Res.string.view_artists)
     val artistsLabel = stringResource(Res.string.artists)
     val artists = songArtists.filter { !it.id.isNullOrBlank() }.distinctBy { it.id }
     var choosingArtist by remember(artists) { mutableStateOf(false) }
@@ -157,8 +161,8 @@ fun artistNavigationMenuAction(
     if (onGoToArtist == null || artists.isEmpty()) return null
     return PlayerMenuAction(
         MetrolistIcons.Outlined.Person,
-        if (artists.size > 1) artistsLabel else viewArtistLabel,
-        description = artists.singleOrNull()?.displayName,
+        if (artists.size > 1) viewArtistsLabel else viewArtistLabel,
+        description = artists.joinToString(", ") { it.displayName },
         onClick = {
             if (artists.size == 1) {
                 CollectionPreviews.record(artists.single())
@@ -213,7 +217,7 @@ fun songMediaMenuModel(
     val unlikeLabel = stringResource(Res.string.unlike)
     val libraryAction =
         if (showLibraryAction && SongLibraryState.canToggle(song)) {
-            val inLibrary = SongLibraryState.isInLibrary(song)
+            val inLibrary = SongLibraryState.isInLibraryAsState(song)
             action(
                 if (inLibrary) MetrolistIcons.Outlined.LibraryMusic else MetrolistIcons.Outlined.LibraryAdd,
                 stringResource(if (inLibrary) Res.string.remove_from_library else Res.string.add_to_library),
@@ -583,7 +587,7 @@ fun playlistMediaMenuModel(
 
     return collectionMediaMenuModel(
         title = playlist.title,
-        subtitle = playlist.author?.let { ArtistNameAliases.resolve(null, it) },
+        subtitle = if (playlist.isLocal) stringResource(Res.string.you) else playlist.author?.let { ArtistNameAliases.resolve(null, it) },
         thumbnail = playlist.thumbnail,
         fallbackIcon = fallbackIcon,
         onDismiss = onDismiss,

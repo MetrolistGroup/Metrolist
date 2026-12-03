@@ -8,11 +8,15 @@ Shared definitions live in `shared/src/commonMain/kotlin/com/metrolist/shared/ui
 
 Android queue ordering uses `QueueMediaMenuModel.kt` and `QueueMenuSheetContent.kt`. iOS uses shared mobile song menus; desktop queue hosts supply occurrence-specific callbacks. The Swift host mounts `MobileApp`, whose item and player menus live in common code; it defines no separate media menus. TV queue controls also live in common code with their remote-control interaction model. Lyrics editors, artwork-card overflow entry points and account menus are separate from these models.
 
+Android and iOS use the shared lyrics menu. Android supplies web search, a new AI translation action and copy feedback, and keeps its adaptive TV sheet host. Menu rows share haptics, TV focus and popup anchoring.
+
 ## Capabilities
 
 Unavailable episodes remain visible for management and sharing. Disable playback, queue insertion and new downloads while keeping removal of existing downloads.
 
 Keep downloads, storage permissions, confirmation, native sharing, clipboard modifiers, file export and System equalizer as platform callbacks. Guests cannot start radio or bypass host transport restrictions.
+
+Player copy actions confirm success only after the clipboard write completes. Android clipboard permission denials show an error and keep the Share icon. Desktop completion callbacks run after either the AWT write or the asynchronous Wayland write.
 
 Android and iOS song, queue and player menus use the shared player session for dislikes. Disliking the current song invokes the player's Next command, including room restrictions and remote playback routing. Removing a dislike or disliking another song does not advance playback. Queue occurrences stay in place.
 
@@ -27,9 +31,9 @@ Built-in collections use the Speed Dial pin action and playlist rows: Liked song
 | Surface | Difference and reason |
 | --- | --- |
 | Item menus | Android chooses a sheet or cursor menu from the input source. Desktop uses cursor menus. iOS uses sheets. All use shared item models and renderers. |
-| Android player | Owns volume, video resolution, system equalizer, notification permission, downloads and Toast integration. Its primary row includes radio and its navigation group includes song details. |
+| Android player | Owns volume, video resolution, system equalizer, notification permission, downloads and Toast integration. Its primary row includes radio and its navigation group includes song details. Sleep timer uses the shared playback session and is available to non-guests in the audio/settings group. |
 | Desktop player | Owns window queue, lyrics and fullscreen controls, Shift-sharing, sleep-timer cancellation and desktop download integration. Its primary row has radio, playlist and share actions. Radio uses the playback controller, which forwards Device Connect commands and protects guest playback; unavailable songs disable it. Edit uses the song-row metadata editor, including its busy and failure states. Details are in the audio/settings group. |
-| iOS player | Uses the shared mobile song model, including the like header and radio action. View artist, View album and Song details precede downloads, dislike and block actions, matching Android. Equalizer, tempo and pitch and room navigation follow. Sleep timer is in the menu and also in the main player and queue, using the same playback session. The tempo and pitch action uses Playback speed when varispeed is enabled. |
+| iOS player | Uses the shared mobile song model, including the like header and radio action. View artist, View album and Song details precede downloads, dislike and block actions, matching Android. Equalizer, tempo and pitch and room navigation follow. Sleep timer is in the menu and queue, using the same playback session. Portrait Standard and Vintage hide its main-player button when Player actions at the bottom is on; other layouts retain their timer controls. The tempo and pitch action uses Playback speed when varispeed is enabled. |
 | Queue menus | Android uses queue-first ordering, a duration header, a download-only action and room navigation. iOS uses song-menu ordering and download removal. Desktop uses occurrence removal callbacks supplied by the queue host. |
 | Collection loading | Android's Media3 launchers also manage queue titles and album/playlist loading. Desktop resolves auto collections and stored membership; mobile uses its database and remote loaders. These stay host adapters. |
 | Episode and library-only menus | Desktop has saved-episode and compact library management actions with no matching mobile menu. Their model composition stays in the desktop host. |
@@ -56,6 +60,8 @@ Playlist pages show one cover. Shared mobile playlists use the same sort, direct
 Album and playlist pages have no playback FABs. Editable playlists have an Add song FAB. It collapses its label on forward scrolling and hides near the list end or during search. It uses the host's player and navigation padding and stays inside the desktop content pane.
 
 Back, More and cover editing sit in the top bar. Like and Remove from library are also in the top-bar menu, and desktop header right-click opens that menu. Search sits at the right end of the sort row, aligned with the artwork and title card. Download, download progress, removal, editing and other collection actions are in the menus.
+
+Saving a cover change on an editable YouTube Music playlist asks whether to apply it only in Metrolist on this device or sync it with YouTube Music. Only the synced option requires a Google account verified with a phone number. Read-only and signed-out playlists offer local cover editing through the playlist menu. Removing a local override keeps the YouTube cover. Cover-only edits do not send a rename or description request, and success feedback appears after the selected operation completes.
 
 Collection margins are 16 dp in single-column layouts and 24 dp at the outer edges of the wide layout. Background loading stays top-centered without shifting the header or tracks.
 

@@ -65,7 +65,7 @@ internal fun DesktopDropdownMenu(
     ) {
         Surface(
             shape = ComponentShapes.MenuExteriorShape,
-            color = if (tonalElevation > 0.dp) MaterialTheme.colorScheme.surface else MenuDefaults.containerColor,
+            color = MenuDefaults.containerColor,
             tonalElevation = tonalElevation,
             shadowElevation = MenuDefaults.ShadowElevation,
         ) {

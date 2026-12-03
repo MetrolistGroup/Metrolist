@@ -26,6 +26,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.metrolist.android.backup.BackupRestoreManager
@@ -70,7 +72,9 @@ import com.metrolist.shared.discord.DiscordTokenStore
 import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
+import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
@@ -221,7 +225,7 @@ class App :
     private var widgetThemeObservationStarted = false
 
     private fun refreshWidgetsAfterRestore() {
-        val manager = AppWidgetManager.getInstance(this)
+        val manager = AppWidgetManager.getInstance(this) ?: return
         listOf(
             MusicWidgetReceiver::class.java,
             ExpressiveWidgetReceiver::class.java,
@@ -293,9 +297,9 @@ class App :
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
         playbackNetworkMonitor.start()
         AppLocale.sync(this)
-        onboardingManager = OnboardingManager(this)
         legacyInstallMigration = LegacyInstallMigration(this)
         hadLegacyInstallationAtStartup = legacyInstallMigration.hasLegacyInstallation()
+        onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
         applyTvContinuePlaybackDefault()
         if (hadLegacyInstallationAtStartup) Settings.shared.migrateLegacyV13AccountSettings()
         setPlaybackServicesEnabled(onboardingManager.isComplete)
@@ -324,6 +328,14 @@ class App :
         )
 
         get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
+            ProcessLifecycleOwner
+                .get()
+                .lifecycle.currentStateFlow
+                .map { it.isAtLeast(Lifecycle.State.STARTED) }
+                .distinctUntilChanged()
+                .collect(DiscordRpcManager::setForeground)
+        }
+        get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
             observeDiscordInitialization {
                 DiscordTokenStore.init(this@App)
                 DiscordRpcManager.init(GlobalYouTube.client)
@@ -338,14 +350,8 @@ class App :
             BlockedContent.refreshAiSlopBlocklist()
         }
 
+        AppUpdateManager.ensureNotificationChannel(this)
         val nm = NotificationManagerCompat.from(this)
-        nm.createNotificationChannel(
-            NotificationChannelCompat
-                .Builder(AppUpdateManager.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-                .setName(getString(R.string.updates_channel_name))
-                .setDescription(getString(R.string.updates_channel_description))
-                .build(),
-        )
         nm.createNotificationChannel(
             NotificationChannelCompat
                 .Builder(SongDownloadManager.CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
@@ -401,7 +407,7 @@ class App :
                 migrationApplied = applied,
             )
         ) {
-            Settings.shared.promptContinuePlayback = true
+            Settings.shared.resumeOnOpenMode = ResumeOnOpenMode.ASK
             preferences.edit { putBoolean("tv_continue_playback_default_v1", true) }
         }
     }
@@ -443,7 +449,9 @@ class App :
                 try {
                     TileService.requestListeningState(this@App, ComponentName(this@App, MusicRecognizerTileService::class.java))
                 } catch (_: IllegalArgumentException) {
-                    // Secondary profiles such as MIUI's Dual Apps (user 999) cannot host Quick Settings tiles.
+                    // Android rejects tile refreshes from a profile that is not the current user.
+                } catch (error: SecurityException) {
+                    Timber.tag(TAG).w(error, "Quick Settings tile refresh denied for this app or profile")
                 }
             }
         }
@@ -454,6 +462,7 @@ class App :
         }
         observeWidgetThemeChanges()
         SongMetadataState.bind(get<MusicDatabase>(), get<CoroutineScope>())
+        PendingPlaylistAdds.bind(get<MusicDatabase>(), get<CoroutineScope>())
         get<SongDownloadManager>().observeTrackedPlaylists(get<CoroutineScope>())
         get<CoroutineScope>().launch {
             PlaybackNetworkStateStore.state

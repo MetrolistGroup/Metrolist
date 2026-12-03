@@ -314,10 +314,10 @@ expect fun Modifier.artworkHorizontalProgressiveBlur(
 
 @Composable
 expect fun Modifier.artworkVerticalProgressiveBlur(
-    topStartFraction: Float = 0f,
-    topEndFraction: Float = 0f,
-    bottomStartFraction: Float = 0.55f,
-    bottomEndFraction: Float = 0.70f,
+    topStartFraction: () -> Float = { 0f },
+    topEndFraction: () -> Float = { 0f },
+    bottomStartFraction: () -> Float = { 0.55f },
+    bottomEndFraction: () -> Float = { 0.70f },
     maxRadius: Dp = 56.dp,
     enabled: Boolean = true,
 ): Modifier

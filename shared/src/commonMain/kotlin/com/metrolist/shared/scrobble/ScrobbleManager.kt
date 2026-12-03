@@ -28,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -82,7 +83,11 @@ class ScrobbleManager internal constructor(
         if (startRetryLoop) {
             var previousAccounts = currentAccounts() to currentAccounts(nowPlaying = true)
             scope.launch {
-                snapshotFlow { currentAccounts() to currentAccounts(nowPlaying = true) }.collect { accounts ->
+                combine(
+                    snapshotFlow { currentAccounts() to currentAccounts(nowPlaying = true) },
+                    ScrobbleSessions.lastFmAccount,
+                    ScrobbleSessions.listenBrainzAccount,
+                ) { _, _, _ -> currentAccounts() to currentAccounts(nowPlaying = true) }.collect { accounts ->
                     if (accounts != previousAccounts) {
                         previousAccounts = accounts
                         retryChanges.trySend(Unit)

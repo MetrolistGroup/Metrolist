@@ -14,6 +14,12 @@ enum class ThemeMode {
     PURE_BLACK,
 }
 
+enum class ResumeOnOpenMode {
+    NOTHING,
+    CONTINUE,
+    ASK,
+}
+
 enum class KeepScreenOnMode {
     NEVER,
     PLAYER,
@@ -80,6 +86,7 @@ enum class ThemePaletteStyle {
     MONOCHROME,
     NEUTRAL,
     CONTENT,
+    DYNAMIC,
 }
 
 enum class LibraryViewType {

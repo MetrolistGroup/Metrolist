@@ -688,27 +688,13 @@ internal class LyricsSyncEngine(
             }
         val groupEndItem = items[lastActiveGroupEndItemIndex.coerceIn(0, itemsLen - 1)]
 
-        val activeLines = ArrayList<Int>(currentActiveIndices.size)
-        for (i in currentActiveIndices.indices) {
-            val item = items[currentActiveIndices[i]]
-            if (!item.isGap && item.lineIndex >= 0) {
-                activeLines.add(item.lineIndex)
-            }
-        }
-
-        val snapshot =
-            LyricsSyncSnapshot(
-                playbackListIndex = playbackListIndex,
-                primaryLineIndex = primaryLineIndex,
-                lastActiveGroupEndListIndex = groupEndItem.listIndex,
-                activeLineIndices = activeLines,
-                scrollLookAheadMs = -suggestedLineOffsetMs,
-                scrollDurationMs = effectiveScrollDurationMs,
-                scrollGapT = scrollGapT,
-                isSeek = isSeek,
-            )
-        cachedSnapshot = snapshot
-        return snapshot
+        return snapshotFor(
+            playbackListIndex = playbackListIndex,
+            primaryLineIndex = primaryLineIndex,
+            lastActiveGroupEndListIndex = groupEndItem.listIndex,
+            scrollDurationMs = effectiveScrollDurationMs,
+            isSeek = isSeek,
+        )
     }
 
     private fun updateByRealTiming(
@@ -898,27 +884,69 @@ internal class LyricsSyncEngine(
             }
         val groupEndItem = items[lastActiveGroupEndItemIndex.coerceIn(0, itemsLen - 1)]
 
-        val activeLines = ArrayList<Int>(currentActiveIndices.size)
+        return snapshotFor(
+            playbackListIndex = playbackListIndex,
+            primaryLineIndex = primaryLineIndex,
+            lastActiveGroupEndListIndex = groupEndItem.listIndex,
+            scrollDurationMs = effectiveScrollDurationMs,
+            isSeek = isSeek,
+        )
+    }
+
+    private fun snapshotFor(
+        playbackListIndex: Int,
+        primaryLineIndex: Int,
+        lastActiveGroupEndListIndex: Int,
+        scrollDurationMs: Long,
+        isSeek: Boolean,
+    ): LyricsSyncSnapshot {
+        val existing = cachedSnapshot
+        val existingLines = existing?.activeLineIndices
+        var activeLinesUnchanged = existingLines != null
+        var activeLineCount = 0
         for (i in currentActiveIndices.indices) {
             val item = items[currentActiveIndices[i]]
             if (!item.isGap && item.lineIndex >= 0) {
-                activeLines.add(item.lineIndex)
+                if (existingLines?.getOrNull(activeLineCount) != item.lineIndex) activeLinesUnchanged = false
+                activeLineCount++
             }
         }
+        activeLinesUnchanged = activeLinesUnchanged && activeLineCount == existingLines?.size
 
-        val snapshot =
-            LyricsSyncSnapshot(
-                playbackListIndex = playbackListIndex,
-                primaryLineIndex = primaryLineIndex,
-                lastActiveGroupEndListIndex = groupEndItem.listIndex,
-                activeLineIndices = activeLines,
-                scrollLookAheadMs = -suggestedLineOffsetMs,
-                scrollDurationMs = effectiveScrollDurationMs,
-                scrollGapT = scrollGapT,
-                isSeek = isSeek,
-            )
-        cachedSnapshot = snapshot
-        return snapshot
+        if (existing != null &&
+            activeLinesUnchanged &&
+            existing.playbackListIndex == playbackListIndex &&
+            existing.primaryLineIndex == primaryLineIndex &&
+            existing.lastActiveGroupEndListIndex == lastActiveGroupEndListIndex &&
+            existing.scrollLookAheadMs == -suggestedLineOffsetMs &&
+            existing.scrollDurationMs == scrollDurationMs &&
+            existing.scrollGapT == scrollGapT &&
+            existing.isSeek == isSeek
+        ) {
+            return existing
+        }
+
+        val activeLines =
+            if (activeLinesUnchanged) {
+                existingLines!!
+            } else {
+                ArrayList<Int>(activeLineCount).also { lines ->
+                    for (i in currentActiveIndices.indices) {
+                        val item = items[currentActiveIndices[i]]
+                        if (!item.isGap && item.lineIndex >= 0) lines.add(item.lineIndex)
+                    }
+                }
+            }
+        return LyricsSyncSnapshot(
+            playbackListIndex = playbackListIndex,
+            primaryLineIndex = primaryLineIndex,
+            lastActiveGroupEndListIndex = lastActiveGroupEndListIndex,
+            activeLineIndices = activeLines,
+            scrollLookAheadMs = -suggestedLineOffsetMs,
+            scrollDurationMs = scrollDurationMs,
+            scrollGapT = scrollGapT,
+            isSeek = isSeek,
+        ).also { cachedSnapshot = it }
     }
 
     private fun getItemIndexAtTime(

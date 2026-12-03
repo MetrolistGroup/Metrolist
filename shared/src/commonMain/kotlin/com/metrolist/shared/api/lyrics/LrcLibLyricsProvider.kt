@@ -41,16 +41,19 @@ class LrcLibLyricsProvider(
         artist: String,
         duration: Long?,
         album: String? = null,
+        singleAttempt: Boolean = false,
     ): String? {
         val knownDuration = duration?.takeIf { it > 0 }
         val trimmedAlbum = album?.trim()?.takeIf { it.isNotEmpty() }
-        searchCandidates(title, artist, knownDuration, trimmedAlbum)
+        searchCandidates(title, artist, knownDuration, trimmedAlbum, singleAttempt)
             .firstNotNullOfOrNull { candidateToMlx(it, title, artist) }
             ?.let { return it }
 
+        if (singleAttempt) return null
+
         val fallbackTitle = stripFeatAndDecorators(title)
         if (trimmedAlbum == null && fallbackTitle == title) return null
-        return searchCandidates(fallbackTitle, artist, knownDuration, album = null)
+        return searchCandidates(fallbackTitle, artist, knownDuration, album = null, singleAttempt = false)
             .firstNotNullOfOrNull { candidateToMlx(it, title, artist) }
     }
 
@@ -82,6 +85,7 @@ class LrcLibLyricsProvider(
         artist: String,
         knownDuration: Long?,
         album: String?,
+        singleAttempt: Boolean,
     ): List<LrcLibResponse> {
         val responseText =
             httpClient
@@ -91,7 +95,7 @@ class LrcLibLyricsProvider(
                     if (artist.isNotBlank()) parameter("artist_name", artist)
                     if (album != null) parameter("album_name", album)
                     if (knownDuration != null) parameter("duration", knownDuration / 1000)
-                }.readLyricsText() ?: return emptyList()
+                }.readLyricsText(singleAttempt = singleAttempt) ?: return emptyList()
 
         val response = json.decodeFromString<List<LrcLibResponse>>(responseText)
         val normTitle = MusicVideoMatcher.normalizeTitle(queryTitle)

@@ -94,6 +94,11 @@ jobs:
           check-latest: true
           architecture: x64
 
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: macosx-${{ matrix.native_arch }}
+
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:

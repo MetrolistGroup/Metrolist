@@ -16,6 +16,8 @@ data class MusicQueueEntry(
 data class MusicQueueState(
     val entries: List<MusicQueueEntry> = emptyList(),
     val currentIndex: Int = -1,
+    val playbackQueueSize: Int = entries.size,
+    val hasQueueContinuation: Boolean = false,
 )
 
 class MusicQueue {

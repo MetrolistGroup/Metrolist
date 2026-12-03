@@ -168,6 +168,8 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isDislikedAsState
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorContextMenuState
@@ -307,8 +309,8 @@ fun SongContextMenu(
     }
     MediaContextMenu(expanded = expanded && !showEditDialog && !showDetails, offset = offset, onDismiss = onDismiss) {
         val playback = LocalPlaybackController.current
-        val isLiked = PlayerState.isLiked(song.id)
-        val isDisliked = PlayerState.isDisliked(song.id)
+        val isLiked = SongLikeState.isLikedAsState(song.id)
+        val isDisliked = SongLikeState.isDislikedAsState(song.id)
         val isGuest = PlayerState.isListenTogetherGuest()
         val downloadState = mediaDownloadState(song.id)
         val isPinned = song.id in HomeState.uiState.speedDialPinnedIds
@@ -421,7 +423,7 @@ fun AlbumContextMenu(
             onTogglePin = {
                 if (isPinned) HomeState.unpinSpeedDialItem(album.id) else HomeState.pinSpeedDialItem(album)
             },
-            onDownload = { withMediaSongs(album, songs) { loaded -> loaded.forEach(DownloadManager::download) } },
+            onDownload = { withMediaSongs(album, songs, DownloadManager::downloadAll) },
             onHideFromLibrary = onHideFromLibrary,
             onGoToArtist = ArtistState::fetchArtistData,
             additionalActions = additionalActions,
@@ -746,7 +748,7 @@ fun PodcastContextMenu(
             },
             onToggleSaved = onToggleSaved,
             onRemoveFromLibrary = onRemoveFromLibrary,
-            onDownload = { withMediaSongs(podcast, songs) { loaded -> loaded.forEach(DownloadManager::download) } },
+            onDownload = { withMediaSongs(podcast, songs, DownloadManager::downloadAll) },
             additionalActions = additionalActions,
         )
     }

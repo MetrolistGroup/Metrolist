@@ -64,6 +64,8 @@ The browse IDs are `VLPLPFNXelFU5pPeamFpCnM6plwdHA1fJ27V` for Hann's public WOOF
 
 To refresh, POST to `https://music.youtube.com/youtubei/v1/browse` with the browse ID and a signed-out `WEB_REMIX` client context. The fixtures use client version `1.20260615.03.00`, `hl=en` and `gl=PL` as explicit probe parameters. Keep only the header renderer and its containing path before committing a fixture. The album supplies a real strapline shape for comparison; it does not change album parsing.
 
+`playlist-header-visitor.json` reduces signed-out responses captured on 2026-12-01 for `VLRDCLAK5uy_kJWGcrtTC_zrbD6rKkBvOcht_vzijhX1A`, using `WEB_REMIX` version `1.20260707.12.00` and explicit `hl=fr-FR`, `gl=FR`. The first page lists 100 of 138 tracks. Its continuation returns the remaining 38 when the request retains `responseContext.visitorData`. Omitting that visitor returns overlapping tracks and eventually repeats the token. The fixture retains the header, track and continuation paths, reduces each page to one track, and replaces visitor IDs, tokens, song IDs and titles with test values. It includes the terminal response with the matching visitor and the repeated-token response without it. No cookies or telemetry are retained.
+
 ## Artist audience counts
 
 `shared/src/jvmSharedTest/resources/youtube/artist-counts/*.json` contains 27 signed-out WEB_REMIX artist header captures from 2026-11-15. They retain only `subscriberCountText`, `longSubscriberCountText` and `monthlyListenerCount` under their original header paths, including text runs and accessibility labels. No cookies, account data, visitor data, menus or track bodies were saved.
@@ -76,6 +78,13 @@ The file names identify the request pairs. They cover en/US, de/DE, fr/FR, es/ES
 
 ## Glyphmind dictionary downloads
 
-`shared/src/jvmSharedTest/resources/glyphmind/mandarin.bin` is the unmodified [dict-v1 Mandarin pack](https://github.com/nyxiereal/glyphmind/releases/download/dict-v1/mandarin.bin). It is 264,352 bytes with SHA-256 `ed3f75c21aadf72819f226ab47d17ccc35166c1acc2e2d0ae1d0801ea77f4fa0`. The backend wiring tests serve it through Ktor MockEngine and install it in temporary storage. Only test runtimes include this fixture; production still downloads it on demand.
+`shared/src/jvmSharedTest/resources/glyphmind/` contains the unmodified packs pinned by glyphmind 0.2.0:
 
-The table combines Unicode Unihan 17.0.0 and houbb/pinyin 0.4.0 data. Its attribution and retained Unicode and Apache license texts are in [glyphmind's bundled notice](../shared/src/commonMain/composeResources/files/licenses/glyphmind/NOTICE.md) and the adjacent `licenses/` directory. Replacing the fixture requires verifying the published pack against glyphmind's pinned manifest.
+| Fixture | Release | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `core.gmd` | [dict-v2](https://github.com/nyxiereal/glyphmind/releases/download/dict-v2/core.gmd) | 706,349 | `0829fe3116cf0b04f490fc249ba552c54b4b203f40cb06aad5280d6264d7adfd` |
+| `mandarin.bin` | [dict-v1](https://github.com/nyxiereal/glyphmind/releases/download/dict-v1/mandarin.bin) | 264,352 | `ed3f75c21aadf72819f226ab47d17ccc35166c1acc2e2d0ae1d0801ea77f4fa0` |
+
+The backend wiring tests serve them through Ktor MockEngine and install them in temporary storage. Only test runtimes include these fixtures; production still downloads them on demand.
+
+The Mandarin table combines Unicode Unihan 17.0.0 and houbb/pinyin 0.4.0 data. Core contains romanization lookup tables, Unicode data and the model derived from Tatoeba and FLORES-200. Their attribution and retained license texts are in [glyphmind's bundled notice](../shared/src/commonMain/composeResources/files/licenses/glyphmind/NOTICE.md) and the adjacent `licenses/` directory. Replacing a fixture requires verifying the published pack against glyphmind's pinned manifest. Regenerate core in the Glyphmind repository with its pack builder, then copy `build/dict-packs/core.gmd` only after verifying its size and SHA-256 against `Dictionaries.core`.

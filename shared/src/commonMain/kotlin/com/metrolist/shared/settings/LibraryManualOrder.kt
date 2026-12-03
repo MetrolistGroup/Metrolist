@@ -36,7 +36,8 @@ internal fun moveLibraryOrder(
     from: HiddenLibraryItemKey,
     to: HiddenLibraryItemKey,
 ): String {
-    val order = normalizedLibraryOrder(available, storedOrder)
+    // Albums outside the selected filter still need their saved positions.
+    val order = (decodeLibraryOrder(storedOrder) + available).distinct()
     val moved = order.filter { it in visible }.toMutableList()
     val fromIndex = moved.indexOf(from)
     val toIndex = moved.indexOf(to)

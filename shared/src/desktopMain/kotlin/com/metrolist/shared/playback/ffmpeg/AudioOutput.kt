@@ -1,11 +1,110 @@
 package com.metrolist.shared.playback.ffmpeg
 
+import com.metrolist.shared.youtube.playback.PlaybackEventKind
+import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.DataLine
+import javax.sound.sampled.FloatControl
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.Mixer
 import javax.sound.sampled.SourceDataLine
+
+internal interface AudioSink {
+    val isOpen: Boolean
+    val isActive: Boolean
+    val isRunning: Boolean
+    val bufferSize: Int
+    val longFramePosition: Long
+    val masterGainControl: FloatControl? get() = null
+
+    fun available(): Int
+
+    fun write(
+        data: ByteArray,
+        offset: Int,
+        length: Int,
+    ): Int
+
+    fun start()
+
+    fun stop()
+
+    fun flush()
+
+    fun close()
+}
+
+internal class JavaSoundSink(
+    private val line: SourceDataLine,
+) : AudioSink {
+    override val isOpen get() = line.isOpen
+    override val isActive get() = line.isActive
+    override val isRunning get() = line.isRunning
+    override val bufferSize get() = line.bufferSize
+    override val longFramePosition get() = line.longFramePosition
+    override val masterGainControl: FloatControl?
+        get() =
+            if (line.isControlSupported(
+                    FloatControl.Type.MASTER_GAIN,
+                )
+            ) {
+                line.getControl(FloatControl.Type.MASTER_GAIN) as? FloatControl
+            } else {
+                null
+            }
+
+    override fun available() = line.available()
+
+    override fun write(
+        data: ByteArray,
+        offset: Int,
+        length: Int,
+    ) = line.write(data, offset, length)
+
+    override fun start() = line.start()
+
+    override fun stop() = line.stop()
+
+    override fun flush() = line.flush()
+
+    override fun close() = line.close()
+}
+
+object LinuxAudioOutput {
+    private val legacyOutput = MutableStateFlow(false)
+    private val noticeShown = AtomicBoolean(false)
+    val usingLegacyOutput = legacyOutput.asStateFlow()
+
+    fun claimFallbackNotice(): Boolean = legacyOutput.value && noticeShown.compareAndSet(false, true)
+
+    internal fun fallBack(error: Throwable) {
+        if (legacyOutput.compareAndSet(false, true)) {
+            PlaybackEventLog.warn(PlaybackEventKind.PLAYER, "PipeWire output unavailable; using Java Sound.", error = error)
+        }
+    }
+
+    internal fun open(
+        format: AudioFormat,
+        bufferSize: Int,
+        target: String?,
+    ): AudioSink {
+        if (System.getProperty("os.name").equals("Linux", ignoreCase = true) && !legacyOutput.value) {
+            try {
+                return PipeWireAudioSink(format, bufferSize, target)
+            } catch (error: LinkageError) {
+                fallBack(error)
+            } catch (error: Exception) {
+                if (error is InterruptedException) throw error
+                fallBack(error)
+            }
+        }
+        return JavaSoundSink(openAudioLine(format, bufferSize))
+    }
+}
 
 internal fun openAudioLine(
     format: AudioFormat,

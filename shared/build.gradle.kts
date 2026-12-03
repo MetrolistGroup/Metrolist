@@ -3,10 +3,11 @@
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.OutputDirectory
-import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -56,6 +57,9 @@ val jdkVendor =
     }
 
 val ffmpegVersion = "8.1.2-1.5.14"
+val cachedFfmpegJar = providers.environmentVariable("METROLIST_FFMPEG_JAR").orNull?.let(::File)
+val isCi = providers.environmentVariable("CI").orNull == "true"
+val useBytedecoFfmpeg = cachedFfmpegJar == null && !isCi
 val javacppPlatform =
     System.getProperty("org.bytedeco.javacpp.platform") ?: run {
         val osName = System.getProperty("os.name").lowercase()
@@ -74,13 +78,15 @@ val javacppPlatform =
 val ffmpegNativeSource = configurations.create("ffmpegNativeSource") { isTransitive = false }
 // Bytedeco publishes no windows-arm64 natives; build its JNI libraries from the platform-neutral preset classes instead.
 val windowsArm64FfmpegClasspath =
-    if (javacppPlatform == "windows-arm64") {
+    if (useBytedecoFfmpeg && javacppPlatform == "windows-arm64") {
         configurations.create("windowsArm64FfmpegClasspath") { isTransitive = false }.also {
             dependencies.add(it.name, "org.bytedeco:ffmpeg:$ffmpegVersion")
             dependencies.add(it.name, "org.bytedeco:javacpp:${ffmpegVersion.substringAfter('-')}")
         }
     } else {
-        dependencies.add(ffmpegNativeSource.name, "org.bytedeco:ffmpeg:$ffmpegVersion:$javacppPlatform")
+        if (useBytedecoFfmpeg) {
+            dependencies.add(ffmpegNativeSource.name, "org.bytedeco:ffmpeg:$ffmpegVersion:$javacppPlatform")
+        }
         null
     }
 val ffmpegNativeSourceJar = ffmpegNativeSource.elements.map { it.single().asFile }
@@ -90,6 +96,7 @@ interface ArchiveOps {
     val archiveOperations: ArchiveOperations
 }
 val archiveOps = objects.newInstance<ArchiveOps>().archiveOperations
+
 val windowsArm64FfmpegNatives =
     windowsArm64FfmpegClasspath?.incoming?.files?.let { classpath ->
         val java =
@@ -136,12 +143,32 @@ val desktopFfmpegNatives =
     tasks.register<Jar>("desktopFfmpegNatives") {
         // JavaCPP caches natives by JAR name; keep old cached audio libraries out of the new extraction directory.
         val audioSuffix = if (javacppPlatform.startsWith("linux-")) "-system-audio" else ""
-        archiveFileName.set("ffmpeg-$ffmpegVersion-$javacppPlatform$audioSuffix.jar")
+        check(cachedFfmpegJar != null || !isCi) {
+            "CI desktop jobs must run the .github/actions/desktop-ffmpeg action before Gradle to set METROLIST_FFMPEG_JAR"
+        }
+        if (cachedFfmpegJar != null) {
+            check(cachedFfmpegJar.isFile) { "METROLIST_FFMPEG_JAR does not point to a file: $cachedFfmpegJar" }
+        }
+        val cacheSuffix =
+            cachedFfmpegJar
+                ?.nameWithoutExtension
+                ?.substringAfter("ffmpeg-$ffmpegVersion-$javacppPlatform-")
+                ?.let {
+                    "-minimal-$it"
+                }.orEmpty()
+        archiveFileName.set("ffmpeg-$ffmpegVersion-$javacppPlatform$cacheSuffix$audioSuffix.jar")
         destinationDirectory.set(layout.buildDirectory.dir("platform-libs"))
         isPreserveFileTimestamps = false
         isReproducibleFileOrder = true
         manifest.attributes["Multi-Release"] = "true"
-        if (windowsArm64FfmpegNatives != null) {
+        if (cachedFfmpegJar != null) {
+            from(archiveOps.zipTree(cachedFfmpegJar)) {
+                exclude("META-INF/MANIFEST.MF")
+                if (javacppPlatform.startsWith("linux-")) {
+                    exclude("**/libasound.so*", "**/libpulse*.so*", "**/libjack*.so*", "**/libpipewire-*.so*", "**/libspa-*.so*")
+                }
+            }
+        } else if (windowsArm64FfmpegNatives != null) {
             from(windowsArm64FfmpegNatives)
         } else {
             from(ffmpegNativeSourceJar.map(archiveOps::zipTree)) {
@@ -325,7 +352,7 @@ kotlin {
         }
         getByName("commonMain") {
             dependencies {
-                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.1.0")
+                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.2.0")
                 api("com.github.MetrolistGroup.innertubex:innertubex:$innerTubeXVersion")
                 api(libs.runtime)
                 api(libs.foundation)
@@ -402,6 +429,7 @@ kotlin {
                 dependsOn(getByName("commonMain"))
                 dependencies {
                     implementation(project(":listenTogetherProto"))
+                    compileOnly(libs.sentry)
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
                     implementation(libs.okhttp)

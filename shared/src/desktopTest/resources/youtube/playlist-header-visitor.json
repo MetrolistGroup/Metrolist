@@ -1,0 +1,196 @@
+{
+  "first": {
+    "responseContext": {
+      "visitorData": "page-visitor"
+    },
+    "contents": {
+      "twoColumnBrowseResultsRenderer": {
+        "tabs": [
+          {
+            "tabRenderer": {
+              "content": {
+                "sectionListRenderer": {
+                  "contents": [
+                    {
+                      "musicResponsiveHeaderRenderer": {
+                        "title": {
+                          "runs": [
+                            {
+                              "text": "Playlist"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "secondaryContents": {
+          "sectionListRenderer": {
+            "contents": [
+              {
+                "musicPlaylistShelfRenderer": {
+                  "contents": [
+                    {
+                      "musicResponsiveListItemRenderer": {
+                        "flexColumns": [
+                          {
+                            "musicResponsiveListItemFlexColumnRenderer": {
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "Song"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        "fixedColumns": [
+                          {
+                            "musicResponsiveListItemFixedColumnRenderer": {
+                              "text": {
+                                "runs": [
+                                  {
+                                    "text": "5:24"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ],
+                        "playlistItemData": {
+                          "videoId": "first-song",
+                          "playlistSetVideoId": "first-occurrence"
+                        }
+                      }
+                    },
+                    {
+                      "continuationItemRenderer": {
+                        "continuationEndpoint": {
+                          "continuationCommand": {
+                            "token": "track-page",
+                            "request": "CONTINUATION_REQUEST_TYPE_BROWSE"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "continuation": {
+    "responseContext": {
+      "visitorData": "page-visitor"
+    },
+    "onResponseReceivedActions": [
+      {
+        "appendContinuationItemsAction": {
+          "continuationItems": [
+            {
+              "musicResponsiveListItemRenderer": {
+                "flexColumns": [
+                  {
+                    "musicResponsiveListItemFlexColumnRenderer": {
+                      "text": {
+                        "runs": [
+                          {
+                            "text": "Song"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "fixedColumns": [
+                  {
+                    "musicResponsiveListItemFixedColumnRenderer": {
+                      "text": {
+                        "runs": [
+                          {
+                            "text": "3:35"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "playlistItemData": {
+                  "videoId": "last-song",
+                  "playlistSetVideoId": "last-occurrence"
+                }
+              }
+            }
+          ],
+          "targetId": "RDCLAK5uy_kJWGcrtTC_zrbD6rKkBvOcht_vzijhX1A"
+        }
+      }
+    ]
+  },
+  "withoutVisitor": {
+    "responseContext": {
+      "visitorData": "another-visitor"
+    },
+    "onResponseReceivedActions": [
+      {
+        "appendContinuationItemsAction": {
+          "continuationItems": [
+            {
+              "musicResponsiveListItemRenderer": {
+                "flexColumns": [
+                  {
+                    "musicResponsiveListItemFlexColumnRenderer": {
+                      "text": {
+                        "runs": [
+                          {
+                            "text": "Song"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "fixedColumns": [
+                  {
+                    "musicResponsiveListItemFixedColumnRenderer": {
+                      "text": {
+                        "runs": [
+                          {
+                            "text": "5:24"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "playlistItemData": {
+                  "videoId": "first-song",
+                  "playlistSetVideoId": "first-occurrence"
+                }
+              }
+            },
+            {
+              "continuationItemRenderer": {
+                "continuationEndpoint": {
+                  "continuationCommand": {
+                    "token": "track-page",
+                    "request": "CONTINUATION_REQUEST_TYPE_BROWSE"
+                  }
+                }
+              }
+            }
+          ],
+          "targetId": "RDCLAK5uy_kJWGcrtTC_zrbD6rKkBvOcht_vzijhX1A"
+        }
+      }
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ButtonDefaults
@@ -42,7 +43,7 @@ import com.metrolist.desktop.ui.components.PodcastContextMenu
 import com.metrolist.desktop.ui.components.RetryableError
 import com.metrolist.desktop.ui.components.SongContextMenu
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.home_unavailable
+import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.refetch_desc
@@ -63,9 +64,11 @@ import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.MediaContextMenu
 import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.homeContentText
@@ -91,8 +94,9 @@ fun HomeScreen() {
         return
     }
 
-    if (uiState.error != null && uiState.hasNoHomeContent()) {
-        RetryableError(stringResource(Res.string.home_unavailable), HomeState::refresh)
+    val homeError = uiState.error?.localizedYouTubeRequestError(Res.string.home_load_failed)
+    if (homeError != null && uiState.hasNoHomeContent()) {
+        RetryableError(homeError, HomeState::refresh)
         return
     }
 
@@ -158,14 +162,18 @@ fun HomeScreen() {
                 if (uiState.chips.isNotEmpty()) {
                     item(key = "chips") {
                         val scrollState = rememberScrollState()
-                        DesktopHorizontalScrollControls(scrollState) {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = uiState.selectedChip,
-                                onSelectionChange = HomeState::toggleChip,
-                                label = { it.title },
-                                scrollState = scrollState,
-                            )
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                            Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
+                                DesktopHorizontalScrollControls(scrollState) {
+                                    ChipShelf(
+                                        options = uiState.chips,
+                                        selectedOption = uiState.selectedChip,
+                                        onSelectionChange = HomeState::toggleChip,
+                                        label = { it.title },
+                                        scrollState = scrollState,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -173,10 +181,10 @@ fun HomeScreen() {
                     item(key = "home_loading") {
                         HomeLoadingPlaceholder(Modifier.fillMaxWidth().height(600.dp), horizontalShelves)
                     }
-                } else if (!uiState.error.isNullOrBlank() && uiState.hasNoHomeContent()) {
+                } else if (!homeError.isNullOrBlank() && uiState.hasNoHomeContent()) {
                     item(key = "home_error") {
                         Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(homeContentText().homeUnavailable)
+                            Text(homeError)
                             TextButton(onClick = HomeState::refresh, shapes = ButtonDefaults.shapes()) {
                                 Text(homeContentText().tryAgain)
                             }

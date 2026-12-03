@@ -376,10 +376,6 @@ class LyricsRepository(
         val lookupVideoId = videoId.takeUnless { ignoreVideoIdentity }
         val preferWordSynced = Settings.shared.preferWordSyncedLyrics
         val preferredTiming = if (preferWordSynced) LyricsTimingKind.WORD_SYNCED else LyricsTimingKind.LINE_SYNCED
-        val providers =
-            (preferredProviders + if (isVideoContext) listOf(LyricsProvider.SIMPMUSIC) else emptyList())
-                .filter { it != LyricsProvider.AUTO }
-                .distinct()
         val lookupKey =
             lyricsLookupKey(
                 lookupVideoId.orEmpty(),
@@ -391,7 +387,7 @@ class LyricsRepository(
                 isVideoContext,
                 preferVideoProviders,
             )
-        val fetchOrder = lookupKey.providers
+        val providers = lookupKey.providers
         val cachedLyrics =
             databaseDao?.cachedLyrics(videoId)?.let { cached ->
                 if (skipCache && cached.provider == LyricsEntity.LYRICS_NOT_FOUND) {
@@ -460,17 +456,12 @@ class LyricsRepository(
         // Offline, provider requests only time out; keep what is saved and cache no miss.
         if (!isOnline()) return finalResult
 
-        for ((fetchIndex, provider) in fetchOrder.withIndex()) {
-            val index = providers.indexOf(provider).takeIf { it >= 0 } ?: Int.MAX_VALUE
+        for ((index, provider) in providers.withIndex()) {
             currentCoroutineContext().ensureActive()
             if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) continue
             val fetch = fetchProviderLyrics(lookupVideoId, title, artist, duration, album, provider, isVideoContext = isVideoContext)
             acceptFetch(fetch, index)
-            if (bestTimingKind >= preferredTiming &&
-                fetchOrder.drop(fetchIndex + 1).none { providerPriority(it.name, providers) < bestProviderIndex }
-            ) {
-                break
-            }
+            if (bestTimingKind >= preferredTiming && index >= bestProviderIndex) break
         }
 
         val selectedResult = finalResult
@@ -604,7 +595,16 @@ class LyricsRepository(
                             lyricsClient.getLyricsResults(title, artist, duration, album, normalizedVideoId, provider, isVideoContext)
                         } else {
                             listOfNotNull(
-                                lyricsClient.getLyrics(title, artist, duration, album, normalizedVideoId, provider, isVideoContext),
+                                lyricsClient.getLyrics(
+                                    title,
+                                    artist,
+                                    duration,
+                                    album,
+                                    normalizedVideoId,
+                                    provider,
+                                    isVideoContext,
+                                    singleAttempt = provider in LyricsProvider.lyprioFallbacks,
+                                ),
                             )
                         },
                 )
@@ -694,8 +694,17 @@ class LyricsRepository(
                     } else {
                         it
                     }
-                }
-        return LyricsLookupKey(videoId, title, artist, duration, album, providers, isVideoContext, Settings.shared.preferWordSyncedLyrics)
+                }.let(LyricsProvider::automaticFetchOrder)
+        return LyricsLookupKey(
+            videoId,
+            title,
+            artist,
+            duration,
+            album,
+            providers,
+            isVideoContext,
+            Settings.shared.preferWordSyncedLyrics,
+        )
     }
 
     @Serializable
@@ -969,7 +978,7 @@ class LyricsRepository(
         ) {
             validateSavedAiModels()
         }
-        val configKey = buildTranslationConfigKey() + if (translationStyle != "Romanized") "|glyphmind-v1|$skipLanguageDetection" else ""
+        val configKey = buildTranslationConfigKey() + if (translationStyle != "Romanized") "|glyphmind-v2|$skipLanguageDetection" else ""
 
         if (Settings.shared.lyricsAiTranslationEnabled && targetLanguage.isNotBlank()) {
             val activationMode = Settings.shared.lyricsAiActivationMode
@@ -1257,8 +1266,12 @@ class LyricsRepository(
                 (
                     !entity.translationNotNeeded && entity.translationConfigKey.let { storedKey ->
                         completedTranslationConfigKeys(configKey).any { key ->
-                            storedKey.split('|').filterIndexed { index, _ -> index != 4 } ==
-                                key.split('|').filterIndexed { index, _ -> index != 4 }
+                            if (translationStyle == "Romanized") {
+                                storedKey == key
+                            } else {
+                                storedKey.split('|').filterIndexed { index, _ -> index != 4 } ==
+                                    key.split('|').filterIndexed { index, _ -> index != 4 }
+                            }
                         }
                     } == true
                 )
@@ -1475,14 +1488,18 @@ class LyricsRepository(
         val baseKey =
             configKey
                 .removeSuffix(
-                    "|glyphmind-v1|false",
-                ).removeSuffix("|glyphmind-v1|true")
+                    "|glyphmind-v2|false",
+                ).removeSuffix("|glyphmind-v2|true")
+                .removeSuffix("|glyphmind-v1|false")
+                .removeSuffix("|glyphmind-v1|true")
                 .removeSuffix("|passages-v1|false")
                 .removeSuffix("|passages-v1|true")
         val keys =
             if (baseKey != configKey) {
                 listOf(
                     baseKey,
+                    "$baseKey|glyphmind-v2|false",
+                    "$baseKey|glyphmind-v2|true",
                     "$baseKey|glyphmind-v1|false",
                     "$baseKey|glyphmind-v1|true",
                     "$baseKey|passages-v1|false",
@@ -1507,7 +1524,7 @@ class LyricsRepository(
             Settings.shared.lyricsAiProvider,
             Settings.shared.lyricsAiCredentials(Settings.shared.lyricsAiProvider).second,
             Settings.shared.lyricsAiModel,
-            "glyphmind-0.1.0",
+            "glyphmind-0.2.0",
             Settings.shared.lyricsAiSystemPrompt
                 .hashCode()
                 .toString(),
@@ -1591,8 +1608,8 @@ class LyricsRepository(
     }
 
     private companion object {
-        const val AI_TRANSLATION_CACHE_VERSION = "v5"
-        val LEGACY_AI_TRANSLATION_CACHE_VERSIONS = listOf("v2", "v3", "v4")
+        const val AI_TRANSLATION_CACHE_VERSION = "v6"
+        val LEGACY_AI_TRANSLATION_CACHE_VERSIONS = listOf("v2", "v3", "v4", "v5")
         const val SYNCED_TRANSLATION_PREFIX = "METROLIST_TRANSLATION_V2:"
         const val PROVIDER_TIMEOUT_MS = 10_000L
         const val PROVIDER_RESULTS_CONCURRENCY = 12

@@ -265,7 +265,7 @@ class PlaylistViewModel(
                         val id = playlistId ?: return@launch
 
                         if (id == "liked") {
-                            val liked = SongLikeState.likedSongs.toList()
+                            val liked = SongLikeState.likedSongs.value.toList()
                             val likedTitle = getString(Res.string.liked_songs)
                             val author = getString(Res.string.you)
                             publishLoadedSongs(liked) {
@@ -538,7 +538,7 @@ class PlaylistViewModel(
                     if (playlistId == "liked") {
                         SongLikeState.removeLikes(songs.map { it.id })
                         if (_playlistId.value == playlistId) {
-                            val liked = SongLikeState.likedSongs.toList()
+                            val liked = SongLikeState.likedSongs.value.toList()
                             publishLoadedSongs(liked) { _playlistTrackCount.intValue = liked.size }
                         }
                     } else {
@@ -632,7 +632,7 @@ class PlaylistViewModel(
                     if (playlistId == "liked") {
                         SongLikeState.addLike(song)
                         if (_playlistId.value == playlistId) {
-                            val liked = SongLikeState.likedSongs.toList()
+                            val liked = SongLikeState.likedSongs.value.toList()
                             publishLoadedSongs(liked) { _playlistTrackCount.intValue = liked.size }
                         }
                     } else {
@@ -984,15 +984,19 @@ class PlaylistViewModel(
                 thumbnailHint = null
                 val current = _playlistInfo.value
                 if (current != null) {
-                    val effective = remoteThumbnail?.takeIf { it.isNotBlank() } ?: current.thumbnail
-                    _playlistInfo.value = current.copy(thumbnail = effective, customThumbnail = effective)
+                    val effective = remoteThumbnail?.takeIf { it.isNotBlank() }
+                    val thumbnail = effective ?: database.dao().findPlaylistEntity(id)?.thumbnailUrl
+                    _playlistInfo.value = current.copy(thumbnail = thumbnail, customThumbnail = effective)
                 }
             }
             result
         }
     }
 
-    fun removePlaylistCover(onResult: (Result<String?>) -> Unit) {
+    fun removePlaylistCover(
+        removeFromYouTube: Boolean,
+        onResult: (Result<String?>) -> Unit,
+    ) {
         val id = _playlistId.value
         launchMutation(onResult) {
             if (id == null) {
@@ -1005,7 +1009,7 @@ class PlaylistViewModel(
                         null
                     }
                 } else {
-                    removeStoredPlaylistCover(database, repositoryProvider(), id)
+                    removeStoredPlaylistCover(database, repositoryProvider(), id, removeFromYouTube = removeFromYouTube)
                 }
             result.onSuccess { fallback ->
                 thumbnailHint = null

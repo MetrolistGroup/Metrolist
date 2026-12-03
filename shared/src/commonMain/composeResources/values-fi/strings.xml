@@ -319,13 +319,7 @@
     <string name="theme_palette_monochrome">Monochrome (Harmaasävy)</string>
     <string name="theme_palette_neutral">Neutral (Neutraali)</string>
     <string name="app_icon_original">Alkuperäinen</string>
-    <string name="app_icon_arctic_haze">Arctic Haze (Jäinen usva)</string>
-    <string name="app_icon_lavender_leap">Lavender Leap (Laventeliloikka)</string>
-    <string name="app_icon_metromallow">Metromallow (Metromalva)</string>
-    <string name="app_icon_pride_special">Pride Special (Pride-spesiaali)</string>
     <string name="app_icon_static">Static (Staattinen)</string>
-    <string name="app_icon_zenith_black">Zenith Black (Zeniitinmusta)</string>
-    <string name="app_icon_zenith_white">Zenith White (Zeniitinvalkoinen)</string>
     <string name="app_font_choose">Valitse fonttitiedosto</string>
     <string name="app_font_picker_desc">Valitse TTF- tai OTF-tiedosto. Metrolist kopioi sen omaan sovellustallennustilaansa.</string>
     <string name="app_font_system">Järjestelmän oletus</string>
@@ -2242,6 +2236,5 @@
     <string name="devtools_render_backend_metal">Metal</string>
     <string name="theme_palette_content">Sisältö</string>
     <string name="settings_more_options">Muut asetukset</string>
-    <string name="app_icon_gradient">Liukuväri</string>
     <string name="appearance_floating_bottom_nav">Kelluva navigointipalkki</string>
 </resources>

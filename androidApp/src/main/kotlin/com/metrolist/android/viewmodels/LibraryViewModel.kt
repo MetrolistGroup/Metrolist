@@ -9,30 +9,13 @@ import com.metrolist.shared.playlist.createStoredPlaylist
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.renameStoredPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.viewmodels.LibraryViewModel
 import kotlinx.coroutines.launch
+import com.metrolist.shared.viewmodels.LibraryViewModel as SharedLibraryViewModel
 
 class LibraryViewModel(
     private val database: MusicDatabase,
 ) : ViewModel() {
-    private val sharedViewModel =
-        LibraryViewModel(viewModelScope, database)
-    val uiState = sharedViewModel.uiState
-    val presentation = sharedViewModel.presentation
-    val contentMatchedSongs = sharedViewModel.contentMatchedSongs
-    val contentSearchHasMore = sharedViewModel.contentSearchHasMore
-
-    fun loadMoreContentMatches() = sharedViewModel.loadMoreContentMatches()
-
-    fun setSearchDescending(descending: Boolean) = sharedViewModel.setSearchDescending(descending)
-
-    fun setSearchQuery(query: String) = sharedViewModel.setSearchQuery(query)
-
-    fun setActive(active: Boolean) = sharedViewModel.setActive(active)
-
-    fun refresh(force: Boolean = true) = sharedViewModel.refresh(force)
-
-    fun refreshAfterHomeLoaded() = sharedViewModel.refreshAfterHomeLoaded()
+    val shared = SharedLibraryViewModel(viewModelScope, database)
 
     fun createPlaylist(
         name: String,
@@ -51,7 +34,7 @@ class LibraryViewModel(
                         Result.failure(IllegalStateException())
                     }
                 }
-            if (result.isSuccess) refresh()
+            if (result.isSuccess) shared.refresh()
             onResult(result)
         }
     }
@@ -63,7 +46,7 @@ class LibraryViewModel(
     ) {
         viewModelScope.launch {
             val result = renameStoredPlaylist(database, GlobalYouTubeRepository.instance, playlist.id, name)
-            if (result.isSuccess) refresh()
+            if (result.isSuccess) shared.refresh()
             onResult(result)
         }
     }
@@ -74,8 +57,8 @@ class LibraryViewModel(
     ) = viewModelScope.launch {
         val result = deleteStoredPlaylist(database, GlobalYouTubeRepository.instance, playlist.id)
         if (result.isSuccess) {
-            sharedViewModel.onItemDeleted(playlist)
-            refresh(force = true)
+            shared.onItemDeleted(playlist)
+            shared.refresh(force = true)
         }
         onResult(result)
     }

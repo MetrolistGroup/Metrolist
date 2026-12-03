@@ -79,6 +79,40 @@ internal class PlaybackPersistenceWriter(
     private var lastState: PersistPlayerState? = null
     private var lastCheckpoint: PlayerPositionCheckpoint? = null
 
+    fun currentRevision(): Long = revision.get()
+
+    fun consumePlayWhenReady(
+        expectedWriterRevision: Long,
+        expectedStateRevision: String?,
+        readState: () -> String,
+        readPosition: () -> String,
+        shouldCommit: () -> Boolean = { true },
+    ): Boolean {
+        synchronized(lock) {
+            if (revision.get() != expectedWriterRevision || !shouldCommit()) return false
+            val rawState = readState()
+            if (rawState.isBlank()) return true
+            val state =
+                runCatching {
+                    playbackPersistenceJson.decodeFromString(PersistPlayerState.serializer(), rawState)
+                }.getOrNull() ?: return true
+            if (state.revision != expectedStateRevision) return true
+            val checkpoint = state.validCheckpointOrNull(readPosition())
+            if (checkpoint != null) {
+                if (checkpoint.playWhenReady) {
+                    val updated = checkpoint.copy(playWhenReady = false, playbackState = 1)
+                    writePosition(playbackPersistenceJson.encodeToString(PlayerPositionCheckpoint.serializer(), updated))
+                    if (lastCheckpoint == checkpoint) lastCheckpoint = updated
+                }
+            } else if (state.playWhenReady) {
+                val updated = state.copy(playWhenReady = false, playbackState = 1)
+                writeStoredValue(playbackPersistenceJson.encodeToString(PersistPlayerState.serializer(), updated))
+                if (lastState == state) lastState = updated
+            }
+            return true
+        }
+    }
+
     fun write(request: Request) {
         synchronized(lock) {
             if (request.revision != revision.get()) return
@@ -147,19 +181,24 @@ internal data class PlayerPositionCheckpoint(
     val volume: Float,
 )
 
+private fun PersistPlayerState.validCheckpointOrNull(position: String): PlayerPositionCheckpoint? =
+    runCatching {
+        if (position.isBlank()) {
+            null
+        } else {
+            playbackPersistenceJson.decodeFromString(PlayerPositionCheckpoint.serializer(), position)
+        }
+    }.getOrNull()?.takeIf {
+        it.revision == revision &&
+            it.currentIndex in (queueSnapshot?.displayedItems ?: queueSongs).indices
+    }
+
 internal fun decodePersistPlayerState(
     raw: String,
     position: String,
 ): PersistPlayerState {
     val state = playbackPersistenceJson.decodeFromString(PersistPlayerState.serializer(), raw)
-    val checkpoint =
-        runCatching {
-            playbackPersistenceJson.decodeFromString(PlayerPositionCheckpoint.serializer(), position)
-        }.getOrNull()?.takeIf {
-            it.revision == state.revision &&
-                it.currentIndex in (state.queueSnapshot?.displayedItems ?: state.queueSongs).indices
-        }
-            ?: return state
+    val checkpoint = state.validCheckpointOrNull(position) ?: return state
     return state.copy(
         currentPosition = checkpoint.positionMs,
         currentMediaItemIndex = checkpoint.currentIndex,

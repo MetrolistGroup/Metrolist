@@ -31,7 +31,9 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
             val artistIds =
                 buildSet {
                     items.filterIsInstance<ArtistItem>().forEach { add(it.id) }
-                    items.filterIsInstance<SongItem>().forEach { song -> song.artists.mapNotNullTo(this) { it.id } }
+                    items.filterIsInstance<SongItem>().forEach { song ->
+                        (song.canonicalArtists ?: song.artists).mapNotNullTo(this) { it.id }
+                    }
                     albumItems.forEach { album ->
                         album.artists.forEachIndexed { index, artist ->
                             add(artist.id?.takeIf(String::isNotBlank) ?: "LA:${album.id}:$index")
@@ -68,16 +70,17 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
 
                     is SongItem -> {
                         val existing = songs[item.id]
+                        val bookmark = if ("song:${item.id}" in preserveBookmarkKeys) existing?.inLibrary else existing?.inLibrary ?: now
                         songs[item.id] =
                             existing?.copy(
-                                title = item.title,
+                                title = item.canonicalTitle ?: item.title,
                                 duration = item.duration?.toInt() ?: existing.duration,
                                 thumbnailUrl = item.thumbnail ?: existing.thumbnailUrl,
                                 albumId = item.album?.id ?: existing.albumId,
                                 albumName = item.album?.name ?: existing.albumName,
                                 explicit = item.isExplicit,
                                 explicitness = item.artworkExplicitness,
-                                inLibrary = existing.inLibrary ?: now,
+                                inLibrary = bookmark,
                                 libraryAddToken = item.libraryAddToken,
                                 libraryRemoveToken = item.libraryRemoveToken,
                                 isUploaded = existing.isUploaded || item.isUploaded,
@@ -85,21 +88,21 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 uploadEntityId = item.uploadEntityId ?: existing.uploadEntityId,
                             ) ?: SongEntity(
                                 id = item.id,
-                                title = item.title,
+                                title = item.canonicalTitle ?: item.title,
                                 duration = item.duration?.toInt() ?: -1,
                                 thumbnailUrl = item.thumbnail,
                                 albumId = item.album?.id,
                                 albumName = item.album?.name,
                                 explicit = item.isExplicit,
                                 explicitness = item.artworkExplicitness,
-                                inLibrary = now,
+                                inLibrary = bookmark,
                                 libraryAddToken = item.libraryAddToken,
                                 libraryRemoveToken = item.libraryRemoveToken,
                                 isUploaded = item.isUploaded,
                                 isLocal = item.isLocal,
                                 uploadEntityId = item.uploadEntityId,
                             )
-                        item.artists.forEachIndexed { index, artist ->
+                        (item.canonicalArtists ?: item.artists).forEachIndexed { index, artist ->
                             val artistId = artist.id ?: return@forEachIndexed
                             val old = artists[artistId]
                             artists[artistId] =
@@ -160,6 +163,16 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
             dao.upsertSongEntities(songs.values.toList())
             dao.upsertArtistEntities(artists.values.toList())
             dao.upsertAlbumEntities(albums.values.toList())
+            items
+                .filterIsInstance<SongItem>()
+                .filter { song ->
+                    val credits = song.canonicalArtists ?: song.artists
+                    credits.isNotEmpty() && credits.all { !it.id.isNullOrBlank() }
+                }.map { it.id }
+                .distinct()
+                .chunked(999)
+                .forEach { dao.clearSongArtists(it) }
+            albumItems.filter { it.artists.isNotEmpty() }.forEach { dao.clearAlbumArtists(it.id) }
             dao.upsertSongArtists(songArtists)
             dao.upsertAlbumArtists(albumArtists)
         }

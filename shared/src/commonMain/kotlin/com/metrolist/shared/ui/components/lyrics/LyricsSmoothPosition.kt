@@ -114,7 +114,8 @@ internal fun smoothLyricsPositions(
             if (isCasting) CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS else DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
         val shouldInterpolate = isPlaying && !isBuffering
         visibility.collectLatest { shown ->
-            if (!enabled || !shown || !shouldInterpolate) {
+            if (!shown) return@collectLatest
+            if (!enabled || !shouldInterpolate) {
                 positionFlow.collect { sample ->
                     val position = if (enabled && shown) effectiveReader?.invoke() ?: sample else sample
                     send(position.coerceIn(0L, maxPosition))

@@ -147,6 +147,7 @@ import com.metrolist.shared.ui.components.PlaylistDeleteConfirmation
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingAddButton
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
@@ -209,9 +210,9 @@ fun LibraryScreen(
     val libraryGridState = rememberLazyGridState()
     val activeLibraryGridState = rememberLibrarySearchScrollState(searchQuery, libraryGridState)
     val currentLibraryGridState by rememberUpdatedState(activeLibraryGridState)
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val contentMatchedSongs by viewModel.contentMatchedSongs.collectAsStateWithLifecycle()
-    val contentSearchHasMore by viewModel.contentSearchHasMore.collectAsStateWithLifecycle()
+    val uiState by viewModel.shared.uiState.collectAsStateWithLifecycle()
+    val contentMatchedSongs by viewModel.shared.contentMatchedSongs.collectAsStateWithLifecycle()
+    val contentSearchHasMore by viewModel.shared.contentSearchHasMore.collectAsStateWithLifecycle()
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
 
     var lastScrollToTopEvent by rememberSaveable { mutableLongStateOf(-1L) }
@@ -343,7 +344,7 @@ fun LibraryScreen(
         val songs =
             when (type) {
                 "liked" -> {
-                    SongLikeState.likedSongs.ifEmpty {
+                    SongLikeState.likedSongs.value.ifEmpty {
                         database
                             .dao()
                             .likedSongsByCreateDateAsc()
@@ -442,7 +443,7 @@ fun LibraryScreen(
             observedOffline = true
         } else if (observedOffline) {
             observedOffline = false
-            viewModel.refresh(force = true)
+            viewModel.shared.refresh(force = true)
         }
     }
 
@@ -483,14 +484,15 @@ fun LibraryScreen(
             }
         } else {
             LibraryContent(
-                presentation = viewModel.presentation,
+                presentation = viewModel.shared.presentation,
                 text = libraryContentText(),
                 items = uiState.items,
+                albumItems = uiState.albums,
                 autoPlaylists = autoPlaylists,
                 hiddenItemKeys = hiddenItemKeys,
                 isLoading = uiState.isLoading,
                 error = uiState.error,
-                onRetry = { viewModel.refresh() },
+                onRetry = { viewModel.shared.refresh() },
                 isGridView = isGridView,
                 selectedFilter = selectedFilter,
                 manualOrder = manualOrder,
@@ -530,13 +532,13 @@ fun LibraryScreen(
                 isSearchOpen = isSearchOpen,
                 onSearchQueryChange = {
                     searchQuery = it
-                    viewModel.setSearchQuery(it)
+                    viewModel.shared.setSearchQuery(it)
                 },
                 onSearchToggle = { isSearchOpen = !isSearchOpen },
                 contentMatchedSongs = contentMatchedSongs,
                 contentSearchHasMore = contentSearchHasMore,
-                onLoadMoreContentMatches = viewModel::loadMoreContentMatches,
-                onSearchDescendingChange = viewModel::setSearchDescending,
+                onLoadMoreContentMatches = viewModel.shared::loadMoreContentMatches,
+                onSearchDescendingChange = viewModel.shared::setSearchDescending,
                 itemContainer = { hiddenItem, item, isGridView, onClick, itemContent ->
                     val content: @Composable () -> Unit = {
                         LibraryItemContainer(
@@ -616,7 +618,7 @@ fun LibraryScreen(
             item is SongItem -> {
                 SongMenu(
                     song = item,
-                    isLiked = SongLikeState.isLiked(item.id),
+                    isLiked = SongLikeState.isLikedAsState(item.id),
                     onDismiss = { menuItem = null },
                     onPlay = { playSong(item, playerConnection, scope) },
                     onStartRadio = { playerConnection?.startRadio(item) },
@@ -784,7 +786,7 @@ fun LibraryScreen(
                 isRefreshing = userRefreshing,
                 onRefresh = {
                     userRefreshing = true
-                    if (networkAvailable && !isLoadingNow) viewModel.refresh()
+                    if (networkAvailable && !isLoadingNow) viewModel.shared.refresh()
                 },
                 state = refreshState,
                 indicator = {

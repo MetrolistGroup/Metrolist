@@ -36,6 +36,7 @@ jobs:
       - name: Check scripts and hooks
         run: |
           node --test .github/scripts/*.test.cjs
+          python3 scripts/ffmpeg/build.py check
           bash -n scripts/build_ios.sh
           python3 scripts/check_compose_resource_escapes.py
           python3 scripts/test_compose_resource_escapes.py

@@ -42,6 +42,7 @@ internal fun ReorderMenu(
     onMoveToBottom: (() -> Unit)? = null,
     onArtwork: Boolean = false,
     expandedState: MutableState<Boolean> = remember { mutableStateOf(false) },
+    contentDescription: String? = null,
 ) {
     var expanded by expandedState
     Box(modifier) {
@@ -61,7 +62,7 @@ internal fun ReorderMenu(
         ) {
             Icon(
                 MetrolistIcons.Outlined.DragIndicator,
-                stringResource(Res.string.playlist_reorder),
+                contentDescription ?: stringResource(Res.string.playlist_reorder),
             )
         }
         DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {

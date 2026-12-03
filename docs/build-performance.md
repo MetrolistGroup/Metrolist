@@ -24,15 +24,45 @@ Packaging jobs always keep the macOS architecture inspection, APK signature chec
 
 ## Caches
 
-Pull requests restore caches without saving them.
+Pull requests restore Gradle, compiler and FFmpeg caches without saving them.
 
 Room's schema argument is an `InputDirectory` with relative path sensitivity, following the [Room schema export example](https://developer.android.com/training/data-storage/room/migrating-db-versions#export-schemas), so KSP does not treat the checkout's absolute path as an input. Compare every file under `shared/schemas` after generation. Android string catalogs and shared Compose accessors are cacheable Gradle tasks.
 
-Gradle setup restores dependencies and the local task cache, including the Windows FFmpeg and WebView outputs. Configuration-cache keys include the runner, cache scope, a configuration fingerprint and the commit SHA; restores fall back only within the same fingerprint. Credential-bearing jobs never persist the configuration cache, and release packaging runs with `--no-configuration-cache`. Kotlin/Native keeps separate test and package caches keyed by OS, architecture, Kotlin, Xcode and a dependency fingerprint. Fallback restores keep the full OS, architecture, Kotlin, Xcode and task-graph prefix. NuGet keys use the SDK configuration and project dependencies; compiled helper outputs are not cached. Linux WebView keys use the actual distribution and native library versions.
+Gradle setup restores dependencies and the local task cache, including WebView outputs. Configuration-cache keys include the runner, cache scope, a configuration fingerprint and the commit SHA; restores fall back only within the same fingerprint. Credential-bearing jobs never persist the configuration cache, and release packaging runs with `--no-configuration-cache`. Kotlin/Native keeps separate test and package caches keyed by OS, architecture, Kotlin, Xcode and a dependency fingerprint. Fallback restores keep the full OS, architecture, Kotlin, Xcode and task-graph prefix. NuGet keys use the SDK configuration and project dependencies; compiled helper outputs are not cached. Linux WebView keys use the actual distribution and native library versions.
 
 Compose disables jlink caching because it does not declare the JDK tools as inputs. The runtime task fingerprints the full packaging JDK with relative paths, OS and host architecture, plus Compose's module and option inputs and the CDS JVM flags, so the linked runtime and base CDS archive can use the task cache. Verification builds use an empty source revision to avoid rebuilding on every commit; published binaries carry the real revision. Do not substitute timestamps or credentials to get cache hits.
 
 [Blacksmith's cache documentation](https://docs.blacksmith.sh/blacksmith-caching/dependencies-actions) states that upstream cache actions already use its colocated backend. Keep the pinned upstream actions. [Sticky disks](https://docs.blacksmith.sh/blacksmith-caching/dependencies-sticky-disks) are not used because they allow PR writes unless dashboard branch protection is enabled, which workflow code cannot enforce.
+
+## FFmpeg cache
+
+The [desktop-ffmpeg action](../.github/actions/desktop-ffmpeg/action.yml) restores a minimal FFmpeg JAR for Linux x64/ARM64, Windows x64/ARM64 or macOS x64/ARM64. Its Actions cache key contains the runner OS and architecture, the compiler identity (Apple clang on macOS, the Visual Studio version on Windows; Linux uses the container image pinned in `config.json`), the JavaCPP platform and `hashFiles` over `scripts/ffmpeg/**`, the action and the Linux audio-library verifier. It uses the repository's pinned `actions/cache` v6. Blacksmith runners route that action to Blacksmith's cache backend automatically. Sticky disks are Linux-only and are not used.
+
+Every desktop CI and packaging job runs the action before Gradle. A miss installs the platform toolchain, builds FFmpeg and runs the existing ABI, component and JNI probes, then saves the JAR, checksums and exact source bundle unless the run is a pull request. A hit skips the toolchain installers and build. The action exports the absolute JAR path as `METROLIST_FFMPEG_JAR`; Gradle repackages that file and fails if it is missing. A CI desktop task without that variable fails with an instruction to run the action. Local and source builds outside CI, including AUR and Flatpak recipes, use Bytedeco's Maven FFmpeg by default. Windows ARM64 keeps its existing BtbN/JNI source-build path.
+
+[build-ffmpeg-cache.yml](../.github/workflows/build-ffmpeg-cache.yml) warms all six platforms after changes to the build inputs on main, weekly, or by manual dispatch. The weekly restore refreshes cache access before eviction; a missing entry rebuilds. All jobs use `contents: read` and create no releases or tags.
+
+[GitHub cache scoping](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache) limits caches written by PR runs to that PR's merge ref. Main and tag builds can read main's caches and cannot read PR caches. Pull request runs restore main's entries but never save, so a recipe change rebuilds FFmpeg in each PR run until it merges and the warmer saves it on main. A branch dispatch warms only that branch's cache. The cache never contains credentials or app outputs. Cache eviction can cause any job to rebuild, so packaging does not depend on a warmer finishing first.
+
+[config.json](../scripts/ffmpeg/config.json) pins FFmpeg 8.1.2, matching Bytedeco `8.1.2-1.5.14`, every source archive and the original JNI JARs by SHA-256. The configuration starts with `--disable-everything` and keeps shared libraries and the API entry points imported by the preset JNI. It disables programs, documentation and all devices. Windows ARM64 generates JNI against the same reduced FFmpeg headers; other targets reuse the preset's JNI. A cold macOS x64 build on Apple Silicon cross-compiles with Clang and Meson and runs its x64 JNI probe through Rosetta. Linux builds use a digest-pinned Ubuntu 22.04 container to retain the upstream glibc 2.35 floor. The build rejects any higher per-library glibc requirement or Linux `DT_NEEDED` entry absent from the same upstream library, checks every JNI FFmpeg import against the reduced libraries' exports with `nm` or LLVM's COFF tools, and loads all seven JNI libraries in a Java probe. That probe also checks the required decoders, download muxers, AAC encoder and audio filters. Each binary has a checksum and a bundle containing its exact source archives and build recipes.
+
+Windows uses the OS SChannel TLS backend; Linux and macOS use static OpenSSL. Windows builds use MSYS2 make and Bash with MSVC. Windows ARM64 builds dav1d with its supported clang-cl backend and keeps MSVC for FFmpeg and JNI. Linux x64 retains the upstream libva/libva-drm/libdrm bundle; ARM64 keeps those host dependencies. The removed audio-device and Broadcom/MMAL components bring no bundled libraries. The build also verifies that each classifier bundles exactly the remaining upstream support libraries.
+
+ZIP entries have fixed timestamps, permissions and ordering. The cache keeps each binary beside its SHA-256 file and exact source bundle. The checked-in recipe pins the upstream source archives for license and source access.
+
+The retained components follow `FFmpegFrameGrabber`, `VideoPlayer`, `AudioTempoProcessor` and `AudioDownloadTranscoder`:
+
+| Use | Components |
+| --- | --- |
+| YouTube and cached streams | Matroska/WebM, MOV/MP4/M4A, Ogg, HLS and MPEG-TS demuxers; file, pipe, HTTP, HTTPS, TCP, TLS, crypto and data protocols. UDP supplies the helper symbols required by FFmpeg 8.1.2's TLS backends. Custom AVIO remains part of libavformat's public API. |
+| Audio and local containers | Opus, AAC, Vorbis, MP3/MP2, FLAC, ALAC, PCM and ADPCM variants, WavPack, APE, TTA, TAK, Windows Media Audio, AMR, AC3/EAC3, DTS, TrueHD/MLP and DSD. WAV, AIFF, ASF and the corresponding standalone audio demuxers remain enabled. The exact parser and demuxer lists are in the configuration. |
+| Video and animated covers | H.264, HEVC, VP8, VP9, AV1 with static dav1d, MPEG-1/2/4, MJPEG, PNG/APNG, GIF, WebP, BMP and raw video; swscale remains enabled. Linux retains VAAPI and CUDA/NVDEC, with VDPAU/Xlib disabled to match the upstream dependency set; Windows retains D3D11VA and DXVA2; macOS retains VideoToolbox. |
+| Audio processing | swresample, atempo, asetrate, aresample and aformat. FFmpeg always includes its public abuffer/abuffersink sources and sinks. |
+| Downloads | Ogg/Opus and M4A/AAC stream copy through the Ogg and ipod/MP4 muxers; the native AAC encoder for fallback transcoding. Other encoders and muxers are disabled. |
+
+To update FFmpeg, change `shared/build.gradle.kts` and `config.json` together when the preset changes. Keep the FFmpeg source version equal to the preset's version, refresh source/JNI URLs and SHA-256 values, and review the component lists against their callers. Changes to the hashed inputs select a new cache automatically. Push the inputs to main or dispatch `gh workflow run build-ffmpeg-cache.yml --ref <branch>`, then repeat the run to verify all six platforms hit the cache.
+
+Verify the app packages on every platform, including Native Image and Windows ARM64, and exercise YouTube audio/video, tempo/pitch, local formats and tagged downloads before release. The JNI probe does not replace playback or hardware checks.
 
 ## Runners
 

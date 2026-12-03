@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -75,6 +76,8 @@ import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
+import com.metrolist.shared.ui.utils.forLazyRow
+import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
@@ -129,7 +132,7 @@ fun AlbumContent(
     onSearchQueryChange: ((String) -> Unit)? = null,
     searchAvailable: Boolean = true,
     sortAvailable: Boolean = true,
-    onTrackLongClick: ((SongItem) -> Unit)? = null,
+    onTrackLongClick: ((SongItem, List<SongItem>) -> Unit)? = null,
     selectionActive: Boolean = false,
     selectionControls: @Composable (() -> Unit)? = null,
     trackTrailingContent: @Composable ((SongItem, Int) -> Unit)? = null,
@@ -165,13 +168,14 @@ fun AlbumContent(
         }
     }
     NavigationBackHandler(enabled = isSearchOpen, onBack = toggleSearch)
-    val listeningTimes = if (sort == PlaylistSongSort.LISTENING_TIME) SongMetadataState.listeningTimes else emptyMap()
+    val listeningTimes = SongMetadataState.listeningTimes(sort == PlaylistSongSort.LISTENING_TIME)
     val sortedSongs =
         remember(songs, sortAvailable, sort, sortDirection, listeningTimes) {
             if (sortAvailable) songs.sortedForPlaylist(sort, sortDirection, listeningTimes = listeningTimes) else songs
         }
+    val songMetadataRevision by SongMetadataState.revision.collectAsState()
     val displayedSongs =
-        remember(sortedSongs, effectiveQuery) {
+        remember(sortedSongs, effectiveQuery, songMetadataRevision) {
             sortedSongs.filterForPlaylistSearch(effectiveQuery)
         }
     val orderText =
@@ -381,7 +385,7 @@ fun AlbumContent(
                                                                 },
                                                                 onShowMenu = { onTrackMenuClick(song) },
                                                                 onArtistClick = onArtistClick,
-                                                                onLongClick = onTrackLongClick?.let { { it(song) } },
+                                                                onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
                                                                 trailingContent = trackTrailingContent?.let { { it(song, index) } },
                                                                 showThumbnail = false,
                                                                 showAlbum = false,
@@ -406,11 +410,13 @@ fun AlbumContent(
 
                                                 item(key = "other_versions_list") {
                                                     val otherRowState = rememberLazyListState()
+                                                    val otherRowFling = rememberGalleryFlingBehavior()
                                                     LazyRow(
                                                         state = otherRowState,
+                                                        flingBehavior = otherRowFling.forLazyRow(),
                                                         contentPadding = PaddingValues(horizontal = 16.dp),
                                                         horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                                        modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState),
+                                                        modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),
                                                     ) {
                                                         items(otherVersions, key = { it.id }, contentType = { "album" }) { other ->
                                                             OtherVersionItem(
@@ -547,7 +553,7 @@ fun AlbumContent(
                                                 onClick = { onTrackClick(song, sortedSongs, sortedSongs.indexOfPlaylistOccurrence(song)) },
                                                 onShowMenu = { onTrackMenuClick(song) },
                                                 onArtistClick = onArtistClick,
-                                                onLongClick = onTrackLongClick?.let { { it(song) } },
+                                                onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
                                                 trailingContent = trackTrailingContent?.let { { it(song, index) } },
                                                 showThumbnail = false,
                                                 showAlbum = false,
@@ -575,11 +581,13 @@ fun AlbumContent(
                                 item(key = "other_versions_list") {
                                     Box(itemModifier) {
                                         val otherRowState = rememberLazyListState()
+                                        val otherRowFling = rememberGalleryFlingBehavior()
                                         LazyRow(
                                             state = otherRowState,
+                                            flingBehavior = otherRowFling.forLazyRow(),
                                             contentPadding = PaddingValues(horizontal = 16.dp),
                                             horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                            modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState),
+                                            modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),
                                         ) {
                                             items(otherVersions, key = { it.id }, contentType = { "album" }) { other ->
                                                 OtherVersionItem(

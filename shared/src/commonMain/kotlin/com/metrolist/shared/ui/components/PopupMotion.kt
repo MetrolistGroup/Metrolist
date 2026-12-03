@@ -16,10 +16,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntOffset
@@ -92,10 +94,13 @@ private fun rememberPopupSession(visible: Boolean): PopupSession {
 fun PopupVisibility(
     visible: Boolean,
     onHidden: (() -> Unit)? = null,
+    onFullyVisible: ((Boolean) -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val session = rememberPopupSession(visible)
     val hidden = rememberUpdatedState(onHidden)
+    val fullyVisible = visible && !session.state.running
+    SideEffect { onFullyVisible?.invoke(fullyVisible) }
     var requested by remember { mutableStateOf(false) }
     LaunchedEffect(visible, session.state.retained, session.sheetVisible.value) {
         if (visible) requested = true
@@ -128,6 +133,7 @@ internal fun Modifier.popupWindowBounds(
 ): Modifier {
     val origin = LocalPopupSession.current?.origin ?: return this
     var contentBounds by remember { mutableStateOf(Rect.Zero) }
+    var popupScreenOrigin by remember { mutableStateOf<Offset?>(null) }
     val acceptsInput = LocalPopupSession.current?.state?.acceptsInput != false
     return blockInput(!acceptsInput)
         .resetPopupSource(LocalNavigationContainerState.current)
@@ -135,13 +141,19 @@ internal fun Modifier.popupWindowBounds(
             detectTapGestures { position ->
                 if (dismissOnClickOutside && !contentBounds.contains(position)) onDismissRequest()
             }
+        }.onGloballyPositioned { coordinates ->
+            val screenOrigin = coordinates.localToScreen(Offset.Zero)
+            popupScreenOrigin = screenOrigin.takeIf { it.x.isFinite() && it.y.isFinite() }
         }.layout { measurable, constraints ->
             val width = constraints.constrainWidth(windowSize.width)
             val height = constraints.constrainHeight(windowSize.height)
             val child = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = width, maxHeight = height))
+            // The popup is its own window, which the platform can place away from the app window's origin (on Android
+            // below the status bar), so the anchor is taken from screen coordinates into the popup's own.
+            val anchorBounds = popupScreenOrigin?.let { origin.screenBounds.translate(-it) } ?: origin.windowBounds
             val offset =
                 positionProvider?.calculatePosition(
-                    origin.windowBounds.roundToIntRect(),
+                    anchorBounds.roundToIntRect(),
                     IntSize(width, height),
                     layoutDirection,
                     IntSize(child.width, child.height),

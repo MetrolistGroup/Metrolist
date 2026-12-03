@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -43,6 +43,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -52,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.constants.GridRowSpacing
 import com.metrolist.shared.constants.GridTileSpacing
+import com.metrolist.shared.constants.SectionGridCells
 import com.metrolist.shared.constants.currentGridCells
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
@@ -69,6 +73,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.homeSectionLayout
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GenreCard
 import com.metrolist.shared.ui.components.SectionTitle
@@ -114,6 +119,17 @@ fun BrowseContent(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
+    val isTv = LocalIsTv.current
+    val contentFocusRequester = remember { FocusRequester() }
+    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
+    // Phones keep two category cards per row; desktop and TV fit as many as the width allows.
+    val fitCategories = isDesktop || isTv
+    // Loading and empty states have nothing to focus, so Down keeps the default search (for example to the mini player).
+    // Retry buttons for the first page and for a failed next page count as content.
+    val hasFocusableContent =
+        page.sections.any { it.items.isNotEmpty() } ||
+            (error != null && page.sections.isEmpty()) ||
+            (hasMore && !isLoadingMore && loadMoreError != null)
     val categoriesOnly =
         page.sections.any { it.items.isNotEmpty() } && page.sections.all { section -> section.items.all { it is BrowseItem } }
     Scaffold(
@@ -144,7 +160,12 @@ fun BrowseContent(
                 },
                 navigationIcon = {
                     if (onBackClick != null) {
-                        IconButton(onClick = onBackClick, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(
+                            onClick = onBackClick,
+                            // The grid starts behind this bar, so D-pad focus search never treats it as below.
+                            modifier = Modifier.focusProperties { if (isTv && hasFocusableContent) down = contentFocusRequester },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                         }
                     }
@@ -163,7 +184,7 @@ fun BrowseContent(
         when {
             error != null && page.sections.isEmpty() -> {
                 Column(
-                    Modifier.fillMaxSize().padding(padding),
+                    Modifier.fillMaxSize().padding(padding).then(contentFocus),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -176,8 +197,8 @@ fun BrowseContent(
                 val loadingLabel = stringResource(Res.string.loading)
                 val isSongList = browseId?.startsWith("VLOL") == true
                 DragScrollableGrid(
-                    columns = if (sectionPage) GridCells.Fixed(2) else currentGridCells(),
-                    modifier = Modifier.fillMaxSize().semantics { contentDescription = loadingLabel },
+                    columns = if (sectionPage) SectionGridCells else currentGridCells(),
+                    modifier = Modifier.fillMaxSize().semantics { contentDescription = loadingLabel }.then(contentFocus),
                     contentPadding =
                         PaddingValues(
                             start = padding.calculateLeftPadding(layoutDirection) + 16.dp,
@@ -232,7 +253,7 @@ fun BrowseContent(
             }
 
             page.sections.all { it.items.isEmpty() } && !hasMore && !isLoadingMore -> {
-                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize().padding(padding).then(contentFocus), contentAlignment = Alignment.Center) {
                     Text(stringResource(Res.string.nothing_to_show), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -244,16 +265,17 @@ fun BrowseContent(
                         maxWidth - padding.calculateLeftPadding(layoutDirection) - padding.calculateRightPadding(layoutDirection) -
                             categoryInset * 2
                     val categoryColumns =
-                        if (isDesktop) ((categoryWidth + GridTileSpacing) / (240.dp + GridTileSpacing)).toInt().coerceAtLeast(1) else 2
+                        if (fitCategories) ((categoryWidth + GridTileSpacing) / (240.dp + GridTileSpacing)).toInt().coerceAtLeast(1) else 2
                     val gridState = rememberLazyGridState()
                     DragScrollableGrid(
                         state = gridState,
-                        columns = if (sectionPage) GridCells.Fixed(2) else currentGridCells(),
+                        columns = if (sectionPage) SectionGridCells else currentGridCells(),
                         modifier =
                             Modifier
                                 .fillMaxSize()
                                 .padding(horizontal = if (categoriesOnly) 16.dp else 0.dp)
-                                .desktopArrowScroll(gridState),
+                                .desktopArrowScroll(gridState)
+                                .then(contentFocus),
                         contentPadding =
                             PaddingValues(
                                 start = padding.calculateLeftPadding(layoutDirection) + if (categoriesOnly) 0.dp else 16.dp,
@@ -313,7 +335,9 @@ fun BrowseContent(
                                                 modifier = Modifier.weight(1f),
                                             )
                                         }
-                                        if (!isDesktop && items.size == 1) Spacer(Modifier.weight(1f))
+                                        // Hold the empty columns of a short last row so its cards keep the grid width.
+                                        val emptyColumns = categoryColumns - items.size
+                                        if (!isDesktop && emptyColumns > 0) Spacer(Modifier.weight(emptyColumns.toFloat()))
                                     }
                                 }
                             } else {
