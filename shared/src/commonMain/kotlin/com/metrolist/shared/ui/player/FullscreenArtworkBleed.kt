@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -172,8 +171,16 @@ internal fun FullscreenArtworkBleed(
         }
         val contrast =
             withContext(Dispatchers.Default) {
-                val source = artwork.toPixelMap()
-                val continuation = preview.toPixelMap()
+                // Reads single pixels: a full-size copy of the cover here ran small-heap phones out of memory.
+                val pixel = IntArray(1)
+
+                fun ImageBitmap.colorAt(
+                    x: Int,
+                    y: Int,
+                ): Color {
+                    readPixels(pixel, x.coerceIn(0, width - 1), y.coerceIn(0, height - 1), 1, 1)
+                    return Color(pixel[0])
+                }
 
                 fun samples(bounds: Rect): List<Color> =
                     buildList {
@@ -182,16 +189,18 @@ internal fun FullscreenArtworkBleed(
                                 val px = bounds.left + bounds.width * (x + 0.5f) / 8 + (container.width - viewport.width) / 2f
                                 val py = bounds.top + bounds.height * (y + 0.5f) / 8
                                 val sourceColor =
-                                    source[
-                                        (px * source.width / container.width).toInt().coerceIn(0, source.width - 1),
-                                        (py * source.height / artHeight).toInt().coerceIn(0, source.height - 1),
-                                    ].compositeOver(tone)
+                                    artwork
+                                        .colorAt(
+                                            (px * artwork.width / container.width).toInt(),
+                                            (py * artwork.height / artHeight).toInt(),
+                                        ).compositeOver(tone)
                                 add(
                                     if (py >= detailTop) {
-                                        continuation[
-                                            (px / SOFT_DIVISOR).toInt().coerceIn(0, continuation.width - 1),
-                                            ((py - detailTop) / SOFT_DIVISOR).toInt().coerceIn(0, continuation.height - 1),
-                                        ].compositeOver(sourceColor)
+                                        preview
+                                            .colorAt(
+                                                (px / SOFT_DIVISOR).toInt(),
+                                                ((py - detailTop) / SOFT_DIVISOR).toInt(),
+                                            ).compositeOver(sourceColor)
                                     } else {
                                         sourceColor
                                     },
