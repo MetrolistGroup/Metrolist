@@ -806,20 +806,43 @@ internal class AutomotiveMediaLibrary(
                 val local =
                     async {
                         val qTrim = query.trim()
+                        val dao = database.dao()
                         val searchSongs =
-                            database
-                                .dao()
+                            dao
                                 .searchSongs(qTrim, SEARCH_LIMIT)
                                 .first()
                                 .map { it.toSongItem() }
-                        val songsCustomMetadata =
-                            database
-                                .dao()
-                                .getSongsWithCustomMetadataInUserCollections()
+                        val matchingCustomIds =
+                            dao
+                                .customMetadataCandidates()
                                 .first()
-                                .map { it.toSongItem() }
-                                .filter { it.matchesSongQuery(qTrim) }
-                                .take(SEARCH_LIMIT)
+                                .groupBy { it.id }
+                                .mapNotNull { (id, rows) ->
+                                    val candidate = rows.first()
+                                    val item =
+                                        SongItem(
+                                            id = id,
+                                            title = candidate.title,
+                                            thumbnail = null,
+                                            artists =
+                                                rows.mapNotNull { r ->
+                                                    r.artistName?.let { ArtistTiny(null, it) }
+                                                },
+                                            album = candidate.albumName?.let { AlbumTiny(null, it) },
+                                            customTitle = candidate.customTitle,
+                                            customArtist = candidate.customArtist,
+                                        )
+                                    id.takeIf { item.matchesSongQuery(qTrim) }
+                                }
+                        val songsCustomMetadata =
+                            buildList {
+                                for (ids in matchingCustomIds.chunked(SEARCH_LIMIT)) {
+                                    val songsById = dao.getSongsByIds(ids).associateBy { it.id }
+                                    val playable = filterSongs(ids.mapNotNull { songsById[it]?.toSongItem() })
+                                    addAll(playable.take(SEARCH_LIMIT - size))
+                                    if (size == SEARCH_LIMIT) break
+                                }
+                            }
                         val likedSongs =
                             SongLikeState.likedSongsFlow.value
                                 .map(SongMetadataState::apply)
