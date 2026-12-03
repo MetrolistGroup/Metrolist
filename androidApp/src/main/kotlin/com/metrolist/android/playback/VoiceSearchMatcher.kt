@@ -174,8 +174,8 @@ internal object VoiceSearchMatcher {
         artistName: String,
         query: String,
     ): Boolean {
-        val artistTokens = tokenize(normalizedLowercase(artistName)).toSet()
-        val queryTokens = tokenize(normalizedLowercase(query)).toSet()
+        val artistTokens = tokenize(normalizedLowercase(artistName)).groupingBy { it }.eachCount()
+        val queryTokens = tokenize(normalizedLowercase(query)).groupingBy { it }.eachCount()
         return artistTokens.isNotEmpty() && artistTokens == queryTokens
     }
 
