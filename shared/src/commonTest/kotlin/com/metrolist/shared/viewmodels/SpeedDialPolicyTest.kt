@@ -79,8 +79,9 @@ class SpeedDialPolicyTest {
             assertEquals(candidates.size, shuffled.size)
             assertEquals(1, shuffled.indexOfFirst { it.id == "s2" })
             val visible = SPEED_DIAL_ITEM_LIMIT - 1 - pinnedIds.size
-            val window = candidates.filter { it.id !in pinnedIds }.take(visible).map { it.id }.toSet()
-            assertEquals(window, shuffled.filter { it.id !in pinnedIds }.take(visible).map { it.id }.toSet())
+            val unpinnedBefore = candidates.filter { it.id !in pinnedIds }
+            val unpinnedAfter = shuffled.filter { it.id !in pinnedIds }
+            assertEquals(unpinnedBefore.take(visible).map { it.id }.toSet(), unpinnedAfter.take(visible).map { it.id }.toSet())
         }
     }
 
