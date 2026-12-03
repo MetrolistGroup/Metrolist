@@ -692,6 +692,31 @@ interface SongDao {
     @Query("SELECT * FROM song WHERE customTitle IS NOT NULL OR customArtist IS NOT NULL")
     fun allSongsWithCustomMetadata(): Flow<List<Song>>
 
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM song
+        WHERE (customTitle IS NOT NULL OR customArtist IS NOT NULL)
+          AND (
+              inLibrary IS NOT NULL
+              OR EXISTS (SELECT 1 FROM playlist_song_map m WHERE m.songId = song.id)
+              OR liked = 1
+              OR isDownloaded = 1
+              OR isCached = 1
+          )
+          AND (
+              instr(lower(customTitle), lower(:query)) > 0
+              OR instr(lower(customArtist), lower(:query)) > 0
+          )
+        ORDER BY COALESCE(customTitle, title), id
+        LIMIT :limit
+        """,
+    )
+    fun searchSongsWithCustomMetadataInUserCollections(
+        query: String,
+        limit: Int,
+    ): Flow<List<Song>>
+
     @Query("SELECT id, duration FROM song WHERE duration > 0")
     fun knownSongDurations(): Flow<List<SongDuration>>
 

@@ -28,6 +28,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.matchesSongQuery
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.AutomotiveAutoPlaylist
@@ -35,6 +36,7 @@ import com.metrolist.shared.settings.AutomotivePinnedPlaylist
 import com.metrolist.shared.settings.AutomotivePinnedPlaylistPlaybackMode
 import com.metrolist.shared.settings.AutomotivePlaylistSource
 import com.metrolist.shared.settings.AutomotiveSongPlaybackMode
+import com.metrolist.shared.settings.AutomotiveVoiceSearchNameConflict
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SongBlockSnapshot
@@ -802,11 +804,10 @@ internal class AutomotiveMediaLibrary(
             coroutineScope {
                 val local =
                     async {
-                        database
-                            .dao()
-                            .searchSongs(query.trim(), SEARCH_LIMIT)
-                            .first()
-                            .map { it.toSongItem() }
+                        (
+                            database.dao().searchSongs(query.trim(), SEARCH_LIMIT).first() +
+                                database.dao().searchSongsWithCustomMetadataInUserCollections(query.trim(), SEARCH_LIMIT).first()
+                        ).map { it.toSongItem() }
                     }
                 val remote =
                     async {
@@ -887,6 +888,8 @@ internal class AutomotiveMediaLibrary(
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
         }
+        var voiceSongs: List<SongItem> = emptyList()
+        var artistQuery = false
         if (request.focus == VoiceSearchFocus.SONG || request.focus == VoiceSearchFocus.ANY) {
             val localSongs =
                 database
@@ -895,8 +898,27 @@ internal class AutomotiveMediaLibrary(
                     .first()
                     .map { it.toSongItem() }
                     .let(::filterSongs)
-            val candidates = filterSongs(localSongs + searchSongs(request.searchQuery)).distinctBy { it.id }
-            request.bestMatch(candidates)?.let { return AutomotiveVoiceQueue(listOf(it)) }
+            val searchedSongs = searchSongs(request.searchQuery)
+            voiceSongs = filterSongs(localSongs + searchedSongs).distinctBy { it.id }
+            if (request.focus == VoiceSearchFocus.ANY) {
+                val relevant =
+                    (localSongs.filter { it.matchesSongQuery(request.searchQuery) } + searchedSongs)
+                        .distinctBy { it.id }
+                artistQuery =
+                    when (Settings.shared.androidAutoVoiceSearchNameConflict) {
+                        AutomotiveVoiceSearchNameConflict.PREFER_SONG -> {
+                            !VoiceSearchMatcher.hasExactTitleMatch(request.searchQuery, relevant) &&
+                                VoiceSearchMatcher.looksLikeArtistQuery(request.searchQuery, relevant)
+                        }
+
+                        AutomotiveVoiceSearchNameConflict.PREFER_ARTIST -> {
+                            VoiceSearchMatcher.looksLikeArtistQuery(request.searchQuery, relevant)
+                        }
+                    }
+            }
+            if (!artistQuery) {
+                request.bestMatch(voiceSongs)?.let { return AutomotiveVoiceQueue(listOf(it)) }
+            }
             if (request.focus == VoiceSearchFocus.SONG) return AutomotiveVoiceQueue(emptyList())
         }
         if (request.focus == VoiceSearchFocus.ARTIST || request.focus == VoiceSearchFocus.ANY) {
@@ -914,8 +936,12 @@ internal class AutomotiveMediaLibrary(
                         .mapNotNull(::cachedOrTaggedSong)
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
+            if (artistQuery && !isNetworkConnected()) {
+                val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery)
+                if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
+            }
         }
-        if (request.focus == VoiceSearchFocus.ALBUM || request.focus == VoiceSearchFocus.ANY) {
+        if (request.focus == VoiceSearchFocus.ALBUM || (request.focus == VoiceSearchFocus.ANY && !artistQuery)) {
             val albums =
                 database
                     .dao()
@@ -931,20 +957,41 @@ internal class AutomotiveMediaLibrary(
         }
         if (!isNetworkConnected()) return AutomotiveVoiceQueue(emptyList())
         val filters =
-            when (request.focus) {
-                VoiceSearchFocus.ARTIST -> listOf(SearchFilter.ARTIST)
-                VoiceSearchFocus.ALBUM -> listOf(SearchFilter.ALBUM)
-                VoiceSearchFocus.PLAYLIST -> listOf(SearchFilter.FEATURED_PLAYLIST, SearchFilter.COMMUNITY_PLAYLIST)
-                else -> listOf(SearchFilter.ARTIST, SearchFilter.ALBUM, SearchFilter.FEATURED_PLAYLIST, SearchFilter.COMMUNITY_PLAYLIST)
+            if (artistQuery) {
+                listOf(SearchFilter.ARTIST)
+            } else {
+                when (request.focus) {
+                    VoiceSearchFocus.ARTIST -> listOf(SearchFilter.ARTIST)
+                    VoiceSearchFocus.ALBUM -> listOf(SearchFilter.ALBUM)
+                    VoiceSearchFocus.PLAYLIST -> listOf(SearchFilter.FEATURED_PLAYLIST, SearchFilter.COMMUNITY_PLAYLIST)
+                    else -> listOf(SearchFilter.ARTIST, SearchFilter.ALBUM, SearchFilter.FEATURED_PLAYLIST, SearchFilter.COMMUNITY_PLAYLIST)
+                }
             }
         val candidates = filters.flatMap { repository.searchFiltered(request.searchQuery, it).items }
+        if (artistQuery) {
+            request.bestMatch(candidates.filterIsInstance<ArtistItem>())?.let { artist ->
+                val songs = repository.getArtistSongs(artist.id)
+                if (songs.isNotEmpty()) return AutomotiveVoiceQueue(filterSongs(songs))
+            }
+            val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery)
+            if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
+            return AutomotiveVoiceQueue(emptyList())
+        }
         return when (val match = request.bestMatch(candidates)) {
-            is ArtistItem -> repository.startArtistRadio(match.id).ifEmpty { repository.getArtistSongs(match.id) }
+            is ArtistItem -> repository.getArtistSongs(match.id)
             is AlbumItem -> repository.getAlbum(match.id)?.songs.orEmpty()
             is PlaylistItem -> return remoteVoicePlaylist(match.id)
             else -> emptyList()
         }.let(::filterSongs).let(::AutomotiveVoiceQueue)
     }
+
+    private fun artistSongsFromVoiceResults(
+        songs: List<SongItem>,
+        query: String,
+    ): List<SongItem> =
+        songs.filter { song ->
+            song.artists.any { artist -> VoiceSearchMatcher.artistMatchesQuery(artist.name, query) }
+        }
 
     private suspend fun remoteVoicePlaylist(id: String): AutomotiveVoiceQueue {
         if (!isNetworkConnected()) return AutomotiveVoiceQueue(playlistSongs(id, null).let(::filterSongs))
