@@ -807,7 +807,8 @@ internal class AutomotiveMediaLibrary(
                         (
                             database.dao().searchSongs(query.trim(), SEARCH_LIMIT).first() +
                                 database.dao().searchSongsWithCustomMetadataInUserCollections(query.trim(), SEARCH_LIMIT).first()
-                        ).map { it.toSongItem() }
+                        ).map { it.toSongItem() } +
+                            SongLikeState.likedSongsFlow.value.filter { it.matchesSongQuery(query.trim()) }
                     }
                 val remote =
                     async {
@@ -930,14 +931,15 @@ internal class AutomotiveMediaLibrary(
                     .first()
                     .filterNot { it.id.isNotBlank() && it.id in blockedArtistIds }
                     .map { ArtistItem(it.id, it.title, it.thumbnailUrl) }
-            request.bestMatch(artists)?.let { artist ->
+            val localArtist = request.bestMatch(artists)
+            localArtist?.let { artist ->
                 val songs =
                     collectionChildren(AutomotiveMediaIds.artist(artist.id), Int.MAX_VALUE, false)
                         .mapNotNull(::cachedOrTaggedSong)
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
             if (artistQuery && !isNetworkConnected()) {
-                val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery)
+                val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery, localArtist)
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
         }
@@ -969,11 +971,12 @@ internal class AutomotiveMediaLibrary(
             }
         val candidates = filters.flatMap { repository.searchFiltered(request.searchQuery, it).items }
         if (artistQuery) {
-            request.bestMatch(candidates.filterIsInstance<ArtistItem>())?.let { artist ->
+            val matchedArtist = request.bestMatch(candidates.filterIsInstance<ArtistItem>())
+            matchedArtist?.let { artist ->
                 val songs = filterSongs(repository.getArtistSongs(artist.id))
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
-            val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery)
+            val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery, matchedArtist)
             if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             return AutomotiveVoiceQueue(emptyList())
         }
@@ -988,9 +991,16 @@ internal class AutomotiveMediaLibrary(
     private fun artistSongsFromVoiceResults(
         songs: List<SongItem>,
         query: String,
+        matchedArtist: ArtistItem? = null,
     ): List<SongItem> =
         songs.filter { song ->
-            song.artists.any { artist -> VoiceSearchMatcher.artistMatchesQuery(artist.name, query) }
+            song.artists.any { artist ->
+                when {
+                    matchedArtist == null -> VoiceSearchMatcher.artistMatchesQuery(artist.name, query)
+                    artist.id != null -> artist.id == matchedArtist.id
+                    else -> artist.name.equals(matchedArtist.title, ignoreCase = true)
+                }
+            }
         }
 
     private suspend fun remoteVoicePlaylist(id: String): AutomotiveVoiceQueue {
