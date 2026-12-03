@@ -2844,4 +2844,7 @@
     <string name="wrapped_longest_session">Cea mai lungă sesiune a ta</string>
     <string name="wrapped_biggest_day">Cea mai mare zi a ta</string>
     <string name="linux_audio_legacy_fallback">Metrolist folosește PipeIre pentru audio pe Linux. PipeWire este indisponibil, așadar redarea se face folosind ieșirea audio moștenită. Utilizatorii PulseAudio pot asculta în continuare sau pot trece la PipeWire.</string>
+    <string name="wrapped_listening_age_eyebrow">Vârsta ta de ascultare</string>
+    <string name="wrapped_listening_age_headline">Asculți ca și cum ai avea %1$d (de) ani</string>
+    <string name="wrapped_listening_age_detail">Fluxurile tale au o medie de %1$d, cu o energide de %2$ds în frunte.</string>
 </resources>
