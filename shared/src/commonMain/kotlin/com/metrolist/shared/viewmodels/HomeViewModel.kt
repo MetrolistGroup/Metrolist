@@ -483,7 +483,7 @@ class HomeViewModel(
                     }
                     publishedPrimaryChipContent.update { primary ->
                         primary?.let { (generation, state) ->
-                            generation to state.withSpeedDialPins(pinned, speedDialRecommendationsFor(state))
+                            generation to state.withSpeedDialPins(pinned, state.speedDialUnpinnedItems())
                         }
                     }
                 }
