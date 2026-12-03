@@ -113,7 +113,7 @@
     <string name="shuffle">Shuffle</string>
     <!-- Translators: Imperative action label for reset in the settings. -->
     <string name="reset">Reset</string>
-    <!-- Translators: Action or icon button label that restores a setting's default value. -->
+    <!-- Translators: Content description of the icon button that restores a setting's default value. -->
     <string name="settings_reset_to_default">Reset to default</string>
     <!-- Translators: Label for mix in the Home and browse screens. -->
     <string name="mix">Mix</string>
@@ -732,7 +732,7 @@
     <!-- Translators: Imperative action label for dismiss in the playlist import and integration settings. -->
     <string name="dismiss">Dismiss</string>
     <string name="bottom_sheet_pane_title">Bottom sheet</string>
-    <!-- Translators: Heading above a preview of how a setting will look. -->
+    <!-- Translators: Label for preview; retained for translation compatibility but not currently referenced by app code. -->
     <string name="preview">Preview</string>
 
     <!-- Translators: Settings destination containing app information and credits. -->
@@ -1783,14 +1783,6 @@
     <string name="player_actions_at_bottom">Player actions at the bottom</string>
     <!-- Translators: Supporting text beneath the player actions at the bottom option. -->
     <string name="player_actions_at_bottom_description">Move collapse, cast and video into the bottom controls, within reach of your thumb</string>
-    <!-- Translators: Settings page for configuring the buttons in the bottom row of the player. -->
-    <string name="player_bottom_buttons">Player buttons</string>
-    <!-- Translators: Supporting text beneath the Player buttons settings entry and page. -->
-    <string name="player_bottom_buttons_description">Choose the order and visibility of the buttons at the bottom of the player</string>
-    <!-- Translators: Note beneath the preview of the player's bottom buttons in the Player buttons settings. -->
-    <string name="player_bottom_buttons_preview_description">Some buttons appear only when available. Buttons that do not fit move to the overflow menu.</string>
-    <!-- Translators: Accessibility label for the drag handle of a player button. %1$s is the button name, such as Queue or Shuffle. -->
-    <string name="player_bottom_button_reorder">Reorder %1$s</string>
     <!-- Translators: Option or section label for artwork in the settings. -->
     <string name="artwork">Artwork</string>
     <!-- Translators: Heading for artwork in the Apple Music playlist import. -->
@@ -2233,7 +2225,7 @@
     <!-- Translators: Empty-state message for not found in the downloads. -->
     <string name="download_not_found">Download not found</string>
     <!-- Translators: Label for notifications required in the downloads. -->
-    <!-- Translators: Hint or heading for a list the user can reorder by dragging. -->
+    <!-- Translators: Label for drag to reorder in the playback queue. -->
     <string name="drag_to_reorder">Drag to reorder</string>
     <!-- Translators: Label for duplicate song in the playlist screen. -->
     <string name="duplicate_song">Duplicate song</string>

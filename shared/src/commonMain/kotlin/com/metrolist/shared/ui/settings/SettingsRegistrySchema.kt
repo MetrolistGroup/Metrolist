@@ -41,7 +41,6 @@ enum class SettingsPageId {
     CAR_LIGHTS,
     FONTS,
     PLAYER_STYLE,
-    PLAYER_BUTTONS,
     PLAYER_ARTWORK,
     MINI_PLAYER_STYLE,
     LYRICS_SOURCES,
