@@ -660,14 +660,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         description = stringResource(Res.string.settings_player_control_summary),
                     ) { settings.showPlayerCastButton = it }
                     videoPlaybackSettings(host)
-                    switch(
-                        id = "showPlayerVideoButton",
-                        title = stringResource(Res.string.show_player_video_button),
-                        checked = settings.showPlayerVideoButton,
-                        enabled = settings.musicVideoPlaybackEnabled,
-                        description = stringResource(Res.string.settings_player_control_summary),
-                    ) { settings.showPlayerVideoButton = it }
                 }
+                switch(
+                    id = "showPlayerVideoButton",
+                    title = stringResource(Res.string.show_player_video_button),
+                    checked = settings.showPlayerVideoButton,
+                    enabled = settings.musicVideoPlaybackEnabled,
+                    description = stringResource(Res.string.settings_player_control_summary),
+                ) { settings.showPlayerVideoButton = it }
 
                 if (host.platform != SettingsPlatform.DESKTOP) {
                     choice(
