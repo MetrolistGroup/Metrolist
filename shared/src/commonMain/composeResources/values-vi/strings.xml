@@ -727,14 +727,7 @@
     <string name="theme_palette_monochrome">Đơn sắc</string>
     <string name="theme_palette_neutral">Trung tính</string>
     <string name="app_icon_original">Nguyên bản</string>
-    <string name="app_icon_arctic_haze">Arctic Haze</string>
-    <string name="app_icon_lavender_leap">Lavender Leap</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Pride Special</string>
     <string name="app_icon_static">Tĩnh</string>
-    <string name="app_icon_zenith_black">Zenith Black</string>
-    <string name="app_icon_zenith_white">Zenith White</string>
-    <string name="app_icon_gradient">Chuyển sắc</string>
     <string name="app_font_choose">Chọn tệp phông chữ</string>
     <string name="app_font_picker_desc">Chọn tệp TTF hoặc OTF. Metrolist sao chép tệp vào bộ nhớ riêng của ứng dụng.</string>
     <string name="app_font_applied">Đang dùng %1$s</string>

@@ -327,13 +327,7 @@
     <string name="theme_palette_monochrome">Monocrom</string>
     <string name="theme_palette_neutral">Neutru</string>
     <string name="app_icon_original">Originală</string>
-    <string name="app_icon_arctic_haze">Ceață arctică</string>
-    <string name="app_icon_lavender_leap">Salt de lavandă</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Special pentru Pride</string>
     <string name="app_icon_static">Statică</string>
-    <string name="app_icon_zenith_black">Negru Zenith</string>
-    <string name="app_icon_zenith_white">Alb Zenith</string>
     <string name="app_font_choose">Alege fișierul fontului</string>
     <string name="app_font_picker_desc">Selectează un fișier TTF sau OTF. Metrolist îl va copia în stocarea privată a aplicației.</string>
     <string name="app_font_system">Prestabilit de sistem</string>
@@ -607,7 +601,7 @@
     <string name="updates_installer_failed">Instalatorul de pachete al Android este indisponibil sau instalarea aplicațiilor este restricționată pe acest dispozitiv.</string>
     <string name="updates_release_unavailable">Această lansare nu include un APK compatibil.</string>
     <string name="updates_release_notes_title">Ce este nou în Metrolist %1$s</string>
-    <string name="device_connect_title">Conectare dispozitiv</string>
+    <string name="device_connect_title">Conectare dispozitive</string>
     <string name="device_connect_summary">Asociază-ți dispozitivele de încredere din rețeaua ta locală. Conexiunile sunt criptate.</string>
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Activează</string>
@@ -1861,7 +1855,7 @@
     <string name="no_device_connected">Niciun dispozitiv conectat</string>
     <string name="no_device_found">Niciun dispozitiv găsit</string>
     <string name="no_compatible_devices">Nu a fost găsit niciun dispozitiv compatibil cu Google Cast, FCast, DLNA sau Metrolist.</string>
-    <string name="show_player_cast_button">Button de difuzare</string>
+    <string name="show_player_cast_button">Buton de difuzare</string>
     <string name="show_player_video_button">Selector audio/video</string>
     <string name="onboarding_language_lyrics_description">Alege limba aplicației și cum sunt afișate versurile.</string>
     <string name="onboarding_playback_description">Alege dacă vrei să redai muzică pe televizoare și difuzoare.</string>
@@ -2003,8 +1997,8 @@
     <string name="file_size_unit_terabyte">TB</string>
     <string name="partial_song_count">≥ %1$s</string>
     <string name="http_status_code">HTTP %1$d</string>
-    <string name="lyrics_offset_decrease">−%1$d ms</string>
-    <string name="lyrics_offset_increase">+%1$d ms</string>
+    <string name="lyrics_offset_decrease">−%1$d ms</string>
+    <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">S-au procesat %1$d din %2$d (de) piese</string>
     <string name="playlist_add_stopped">%1$d (de) piese au fost adăugate sau erau deja prezente; adăugarea a %2$d (de) piese rămâne neconfirmată. Piesele adăugate au fost păstrate.</string>
@@ -2012,7 +2006,7 @@
     <string name="upload_sign_in_required">Autentifică-te la YouTube Music înainte de a încărca melodii.</string>
     <string name="upload_unsupported_type">YouTube Music nu acceptă acest format de fișier. Convertește-l la MP3, M4A, WMA, FLAC sau OGG înainte de a-l încărca. Fișierele OGG Opus (.opus) sunt de asemenea acceptate.</string>
     <string name="upload_empty_file">Fișierul selectat este gol sau dimensiunea lui nu este disponibilă.</string>
-    <string name="upload_too_large">Fișierele încărcate pe YouTube Music trebuie să fie mai mici de 300 MB.</string>
+    <string name="upload_too_large">Fișierele încărcate pe YouTube Music trebuie să fie mai mici de 300 MB.</string>
     <string name="upload_http_error">Încărcarea a eșuat (%1$d).</string>
     <string name="upload_already_exists">Această melodie este deja printre încărcările tale de pe YouTube Music.</string>
     <string name="delete_upload">Șterge încărcarea</string>
@@ -2022,7 +2016,7 @@
     <string name="downloads_empty">Nicio descărcare în progres</string>
     <string name="downloads_empty_hint">Melodiile pe care le salvezi pentru ascultare offline vor apărea aici în timp ce se descarcă.</string>
     <string name="edit_playlist_cover">Editează coperta playlistului</string>
-    <string name="edit_playlist_cover_note">Contul tău trebuie să fie asociat cu un număr de telefon și verificat pe YouTube Music pentru a schimba coperta playlistului</string>
+    <string name="edit_playlist_cover_note">Sincronizarea unei coperte a unui playlist cu YouTube Music necesită un cont Google verificat cu un număr de telefon.</string>
     <string name="edit_playlist_cover_note_wait">După selectarea unei imagini, așteaptă un moment pentru ca coperta nouă să apară la playlistul tău</string>
     <string name="choose_from_library">Alege din bibliotecă</string>
     <string name="remove_custom_image">Elimină imaginea personalizată</string>
@@ -2066,7 +2060,7 @@
     <string name="recognition_match_found">Potrivire găsită</string>
     <string name="recognition_listening_hint">Ține-ți telefonul aproape de muzică</string>
     <string name="no_recognized_songs_hint">Melodiile pe care le identifici vor apărea aici.</string>
-    <string name="recognition_no_match_message">Nu am putut identifica melodia.</string>
+    <string name="recognition_no_match_message">Nu am putut identifica această melodie.</string>
     <string name="recognition_history_earlier">Mai devreme</string>
     <string name="import_error_playlist_tracks_unavailable">Nu s-au putut încărca piesele playlistului din %1$s. Exportă playlistul și lipește lista cu piesele.</string>
     <string name="import_error_album_tracks_unavailable">Nu s-au putut încărca piesele albumului din %1$s. Exportă albumul și lipește lista cu piese.</string>
@@ -2205,7 +2199,6 @@
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="settings_sound">Sunet</string>
-    <string name="app_icon_gradient">Gradient</string>
     <string name="lyrics_accessibility">Accesibilitate</string>
     <string name="privacy_diagnostics">Diagnostice</string>
     <string name="scrobble_create_account">Creează cont</string>
@@ -2235,8 +2228,8 @@
     <string name="lyrics_offset_in_sync">În sincron</string>
     <plurals name="import_review_playlists">
         <item quantity="one">Examinează playlist %1$s</item>
-        <item quantity="few">Examinează playlisturi %1$s</item>
-        <item quantity="other">Examinează playlisturi %1$s</item>
+        <item quantity="few">Examinează %1$s playlisturi</item>
+        <item quantity="other">Examinează %1$s de playlisturi</item>
     </plurals>
     <plurals name="import_playlists">
         <item quantity="one">Importă playlist</item>
@@ -2458,7 +2451,7 @@
     <string name="settings_system_font_summary">Folosește fontul furnizat de sistemul de operare</string>
     <string name="settings_thumbnail_shape_summary">Alege forma coperților în playerul extins</string>
     <string name="settings_audio_quality_summary">Calitatea mai mare consumă mai multe date și spațiu</string>
-    <string name="settings_resume_prompt_summary">Întreabă înainte de a relua coada salvată la pornirea aplicației</string>
+    <string name="settings_resume_prompt_summary">Se aplică doar dacă redarea a fost activă în timp ce aplicația a fost închisă</string>
     <string name="settings_player_layout_summary">Modifică aranjamentul copertelor și a comenzilor de redare</string>
     <string name="settings_filter_q_summary">Q controlează lungimea sau rezonanța filtrului selectat</string>
     <string name="lyrics_song_artist">Artistul melodiei</string>
@@ -2680,7 +2673,7 @@
     <string name="clear_fetched_lyrics_description">Preia din nou versurile de la furnizorii actuali. Versurile proprii, versurile pe care le-ai ales pentru o melodie și decalajele versurilor rămân.</string>
     <string name="clear_fetched_lyrics_confirm">Ștergi toate versurile preluate de la furnizori? Acestea sunt preluate din nou data viitoare când fiecare melodie este redată.</string>
     <string name="updates_install_method">Instalează actualizări cu</string>
-    <string name="updates_install_method_desc">Root și Shizuku instalează actualizări fără prompt.</string>
+    <string name="updates_install_method_desc">Root și Shizuku instalează actualizări fără solicitare.</string>
     <string name="updates_install_method_system">Instalatorul de pachete Android</string>
     <string name="updates_install_method_root">Root</string>
     <string name="updates_install_method_shizuku">Shizuku</string>
@@ -2788,4 +2781,24 @@
     <string name="lastfm_session_expired_description">Autentificarea ta la Last.fm nu mai este validă. Redările sunt salvate și trimise după ce te autentifici din nou.</string>
     <string name="tray_hide_miniplayer">Ascunde miniplayerul</string>
     <string name="lyrics_share_story_style">Personalizează imaginea</string>
+    <string name="application_failure_log_raw_description">Evenimentele de redare și erorile aplicației sunt înregistrate aici. Evenimentele interfeței de utilizator sunt excluse.</string>
+    <string name="application_failure_log_raw_empty">Nu există încă evenimente înregistrate.</string>
+    <string name="playlist_cover_local">Doar pe Metrolist</string>
+    <string name="playlist_cover_local_description">Modifică coperta pe acest dispozitiv fără a o modifica pe YouTube Music.</string>
+    <string name="playlist_cover_youtube">Sincronizează cu YouTube Music</string>
+    <string name="app_icon_aurum_dark">Aurum întunecat</string>
+    <string name="app_icon_aurum_light">Aurum luminos</string>
+    <string name="app_icon_haze_dark">Ceață întunecată</string>
+    <string name="app_icon_haze_light">Ceață luminoasă</string>
+    <string name="app_icon_leap_dark">Salt întunecat</string>
+    <string name="app_icon_leap_light">Salt luminos</string>
+    <string name="app_icon_pride_aurora">Pride aurora</string>
+    <string name="app_icon_pride_spectrum">Pride spectrum</string>
+    <string name="app_icon_zenith_dark">Zentih întunecat</string>
+    <string name="app_icon_zenith_light">Zenith luminos</string>
+    <string name="learn_more">Află mai multe</string>
+    <string name="desktop_omarchy_unsupported">Metrolist nu rulează pe Omarchy. Folosește o altă distribuție Linux, Windows 10 sau mai recent sau macOS.</string>
+    <string name="clipboard_copy_failed">Nu s-a putut copia în clipboard</string>
+    <string name="external_activity_unavailable">Nicio aplicație disponibilă nu poate face această acțiune sau accesul a fost refuzat.</string>
+    <string name="theme_palette_dynamic">Dinamică</string>
 </resources>
