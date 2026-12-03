@@ -98,6 +98,14 @@ object AiProviderPresets {
                 modelsDevId = "groq",
             ),
             AiProviderPreset(
+                "AIMLAPI",
+                AiProviderGroup.GATEWAY,
+                endpoint = "https://api.aimlapi.com/v1/chat/completions",
+                defaultModel = "google/gemini-3.1-flash-lite",
+                modelsDevId = "aimlapi",
+                publicModelList = true,
+            ),
+            AiProviderPreset(
                 "OpenAI",
                 AiProviderGroup.DIRECT,
                 endpoint = "https://api.openai.com/v1/chat/completions",

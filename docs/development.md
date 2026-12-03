@@ -427,6 +427,8 @@ See OpenRouter's [model catalog](https://openrouter.ai/api/v1/models), [limits](
 
 Kilo (`https://ai-gateway.kilo.ai/api/v1/chat/completions`) is a keyless OpenAI-compatible gateway preset whose `Authorization` header is omitted when the API key is left blank. Its default model `kilo-auto/free` is rotated server-side across active free models (anonymous limit: 200 requests/hour/IP), while free models from its public `/models` catalog remain selectable and an optional key unlocks paid models.
 
+AI/ML API (`https://api.aimlapi.com/v1/chat/completions`) is an OpenAI-compatible gateway preset with bearer authorization and the default model `google/gemini-3.1-flash-lite`. Its public `/models` catalog lists one entry per endpoint `type`, so the picker keeps only `openai/chat-completions` entries and takes prices from the models.dev `aimlapi` provider.
+
 iOS lyrics support long-press selection and the shared image editor. Images are shared as temporary PNG files that are removed when sharing finishes.
 
 ## Persistence

@@ -508,6 +508,7 @@ internal fun lyricsAiProviderLabel(provider: String): String =
         "OpenCodeGo" -> stringResource(Res.string.brand_opencode_go)
         "Kilo" -> stringResource(Res.string.brand_kilo)
         "Groq" -> stringResource(Res.string.brand_groq)
+        "AIMLAPI" -> stringResource(Res.string.brand_aimlapi)
         "DeepSeek" -> stringResource(Res.string.brand_deepseek)
         "Inception" -> stringResource(Res.string.brand_inception)
         "DeepL" -> stringResource(Res.string.brand_deepl)

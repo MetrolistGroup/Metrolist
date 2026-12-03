@@ -2001,6 +2001,7 @@
     <string name="brand_kilo" translatable="false">Kilo</string>
     <string name="brand_opencode_go" translatable="false">OpenCode Go</string>
     <string name="brand_groq" translatable="false">Groq</string>
+    <string name="brand_aimlapi" translatable="false">AI/ML API</string>
     <string name="brand_deepseek" translatable="false">DeepSeek</string>
     <string name="brand_inception" translatable="false">Inception</string>
     <string name="ai_provider_group_gateways">Gateways</string>

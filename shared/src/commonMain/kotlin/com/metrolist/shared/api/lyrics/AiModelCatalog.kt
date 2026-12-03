@@ -438,6 +438,9 @@ class AiModelCatalog(
         ): Boolean {
             val input = entry.modalities("input")
             val output = entry.modalities("output")
+            // AI/ML API lists one entry per endpoint type, such as openai/chat-completions or openai/image-generations.
+            val type = entry.string("type")
+            if (type != null && '/' in type && type != "openai/chat-completions") return false
             val endpoints = entry["endpoints"] as? JsonArray
             if (endpoints != null && endpoints.none { it.jsonPrimitive.contentOrNull?.endsWith("/chat/completions") == true }) return false
             if (input.isEmpty() && output.isEmpty()) return !requireMetadata
