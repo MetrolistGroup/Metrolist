@@ -77,9 +77,9 @@ internal class YouTubePlaylistEdits(
         playlistId: String,
         requireEditableId: Boolean = true,
         reconcileNotFound: Boolean = true,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
         block: suspend (InnerTube, String, InnerTube.SessionSnapshot) -> Unit,
     ) {
-        val session = innerTube.sessionSnapshot()
         val requestTube = innerTube.createIsolatedSession(true)
         requestTube.replaceSession(
             session.cookie,
@@ -447,9 +447,10 @@ internal class YouTubePlaylistEdits(
         playlistId: String,
         videoId: String,
         allowDuplicate: Boolean = true,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
     ): Result<Unit> =
         try {
-            runSessionPlaylistEdit(playlistId) { requestTube, id, requestSession ->
+            runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, requestSession ->
                 require(innerTube.hasSapCookieAuth(requestSession))
                 currentEditSession(requestSession)
                 val alreadyPresent = !allowDuplicate && playlistContainsSong(playlistId, videoId)

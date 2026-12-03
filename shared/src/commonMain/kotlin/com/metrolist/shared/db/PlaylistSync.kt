@@ -154,6 +154,11 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
             ),
         )
     }
+    // Adds still waiting to be resent stay listed after the snapshot unless it already contains them.
+    val listed = songs.mapTo(HashSet()) { it.id }
+    val pending = existingMappings.filter { it.pendingAccountKey != null && it.songId !in listed }
+    pending.forEachIndexed { index, mapping -> dao.insert(mapping.copy(position = songs.size + index)) }
+    if (pending.isNotEmpty()) dao.update(entity.copy(remoteSongCount = songs.size + pending.size))
 }
 
 internal suspend fun MusicDatabase.repairRemotePlaylistMembership(

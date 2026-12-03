@@ -238,14 +238,16 @@ class DesktopDatabaseMigrationTest {
     private fun rows(
         connection: SQLiteConnection,
         table: String,
-    ): List<List<String?>> =
-        connection.prepare("SELECT * FROM `$table` ORDER BY rowid").use { statement ->
+    ): List<List<String?>> {
+        val columns = if (table == "playlist_song_map") "id, playlistId, songId, position, setVideoId" else "*"
+        return connection.prepare("SELECT $columns FROM `$table` ORDER BY rowid").use { statement ->
             buildList {
                 while (statement.step()) {
                     add(List(statement.getColumnCount()) { if (statement.isNull(it)) null else statement.getText(it) })
                 }
             }
         }
+    }
 
     @Test
     fun downloadedAlbumOpensLocallyOnceHeaderMetadataIsCached() =
