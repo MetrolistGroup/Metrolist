@@ -18,6 +18,7 @@ data class CsvColumnMapping(
 class CsvPlaylist(
     val rows: List<List<String>>,
     internal val delimiter: Char = ',',
+    internal val hasQuotedCells: Boolean = false,
 ) {
     val columnCount = rows.maxOfOrNull { it.size } ?: 0
 
@@ -87,6 +88,7 @@ class CsvPlaylist(
             val cell = StringBuilder()
             var quoted = false
             var closedQuote = false
+            var hasQuotedCells = false
             var index = directive?.range?.last?.plus(1) ?: 0
 
             fun endCell() {
@@ -128,6 +130,7 @@ class CsvPlaylist(
 
                     char == '"' && cell.isEmpty() && !closedQuote -> {
                         quoted = true
+                        hasQuotedCells = true
                     }
 
                     char == '"' || closedQuote -> {
@@ -144,7 +147,7 @@ class CsvPlaylist(
             if (cell.isNotEmpty() || row.isNotEmpty() || closedQuote) {
                 endRow()
             }
-            return CsvPlaylist(rows, delimiter)
+            return CsvPlaylist(rows, delimiter, hasQuotedCells)
         }
 
         private fun detectDelimiter(

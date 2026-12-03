@@ -341,6 +341,28 @@ class UniversalPlaylistParserTest {
         assertEquals(listOf("Intro - Live", "Outro - Live"), semicolonTracks.map { it.title })
         assertEquals(listOf("Band A", "Band B"), semicolonTracks.map { it.artist })
         assertNotNull(UniversalPlaylistParser.prepareFile(semicolon, "pasted.list", "Semicolon", "File").csv)
+
+        val singleRowTsv = "Blue Sky\tThe Band"
+        val singleTsvTracks = UniversalPlaylistParser.parse(singleRowTsv)
+        assertEquals(listOf("Blue Sky"), singleTsvTracks.map { it.title })
+        assertEquals(listOf("The Band"), singleTsvTracks.map { it.artist })
+        assertNotNull(UniversalPlaylistParser.prepareFile(singleRowTsv, "pasted.list", "TSV", "File").csv)
+
+        val pastedTitleOnlyWithCommas = "Hello, Goodbye\nPaint It, Black"
+        val pastedTitleOnlyTracks = UniversalPlaylistParser.parse(pastedTitleOnlyWithCommas)
+        assertEquals(listOf("Hello, Goodbye", "Paint It, Black"), pastedTitleOnlyTracks.map { it.title })
+        assertEquals(listOf("", ""), pastedTitleOnlyTracks.map { it.artist })
+
+        val quotedHeaderlessCsv = "\"Song A - Live\",Band A\n\"Song B - Live\",Band B"
+        val quotedCsvTracks = UniversalPlaylistParser.parse(quotedHeaderlessCsv)
+        assertEquals(listOf("Song A - Live", "Song B - Live"), quotedCsvTracks.map { it.title })
+        assertEquals(listOf("Band A", "Band B"), quotedCsvTracks.map { it.artist })
+        assertNotNull(UniversalPlaylistParser.prepareFile(quotedHeaderlessCsv, "pasted.list", "Quoted", "File").csv)
+
+        val quotedMultilineCsv = "\"Song A\n- Live\",Band A\n\"Song B\n- Live\",Band B"
+        val quotedMultilineTracks = UniversalPlaylistParser.parse(quotedMultilineCsv)
+        assertEquals(listOf("Song A\n- Live", "Song B\n- Live"), quotedMultilineTracks.map { it.title })
+        assertEquals(listOf("Band A", "Band B"), quotedMultilineTracks.map { it.artist })
     }
 
     @Test
