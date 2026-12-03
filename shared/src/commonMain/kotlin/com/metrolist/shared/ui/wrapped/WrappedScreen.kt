@@ -202,6 +202,8 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -278,6 +280,11 @@ private fun accumulateListeningAge(
     )
 }
 
+private fun listeningAgeWeight(
+    playTimeMs: Long,
+    playCount: Int,
+): Double = (if (playTimeMs > 0L) playTimeMs else playCount.toLong() * 60_000L).toDouble()
+
 private fun computeListeningAge(
     songs: List<HistoryStatGroup>,
     albums: List<HistoryAlbumStatistic>,
@@ -290,15 +297,13 @@ private fun computeListeningAge(
         songs.map { song ->
             val albumId = song.albumId ?: songAlbumIds[song.songId]
             val year = songYears[song.songId] ?: albumId?.let { albumYears[it] }
-            val weight = song.playTimeMs.coerceAtLeast(song.playCount.toLong() * 60_000L).toDouble()
-            year to weight
+            year to listeningAgeWeight(song.playTimeMs, song.playCount)
         }
     return accumulateListeningAge(songEntries, minCount = 3, wrappedYear = wrappedYear)
         ?: accumulateListeningAge(
             albums.map { album ->
                 val year = album.id?.let { albumYears[it] }
-                val weight = album.playTimeMs.coerceAtLeast(album.playCount.toLong() * 60_000L).toDouble()
-                year to weight
+                year to listeningAgeWeight(album.playTimeMs, album.playCount)
             },
             minCount = 2,
             wrappedYear = wrappedYear,
@@ -563,10 +568,11 @@ private fun WrappedReport(
                     StatisticsItem(it.id ?: it.name, it.name, statisticsPlayCountDuration(it.playCount, it.playTimeMs), it.thumbnailUrl)
                 },
         )
+    val youtubeSession = Settings.shared.innerTubeCookie
     var songYears by remember(database, range) { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var albumYears by remember(database, range) { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var songAlbumIds by remember(database, range) { mutableStateOf<Map<String, String>>(emptyMap()) }
-    LaunchedEffect(database, snapshot.songs, snapshot.albums) {
+    LaunchedEffect(database, snapshot.songs, snapshot.albums, youtubeSession) {
         if (snapshot.songs.isEmpty() && snapshot.albums.isEmpty()) {
             songYears = emptyMap()
             albumYears = emptyMap()
@@ -580,10 +586,16 @@ private fun WrappedReport(
 
         val wrappedYear = range.start.year
         val localSongs =
-            database
-                .dao()
-                .getSongsByIds(snapshot.songs.map { it.songId })
-                .associateBy { it.id }
+            try {
+                database
+                    .dao()
+                    .getSongsByIds(snapshot.songs.map { it.songId })
+                    .associateBy { it.id }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                emptyMap()
+            }
 
         for (song in localSongs.values) {
             val album = song.album ?: continue
@@ -611,9 +623,15 @@ private fun WrappedReport(
 
         if (candidateAlbumIds.isNotEmpty()) {
             val fetchedLocalAlbums =
-                candidateAlbumIds
-                    .chunked(500)
-                    .flatMap { database.dao().albumEntitiesByIds(it) }
+                try {
+                    candidateAlbumIds
+                        .chunked(500)
+                        .flatMap { database.dao().albumEntitiesByIds(it) }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    emptyList()
+                }
             for (album in fetchedLocalAlbums) {
                 album.year.validReleaseYear(wrappedYear)?.let { resolvedAlbums[album.id] = it }
             }
@@ -645,15 +663,12 @@ private fun WrappedReport(
                                         try {
                                             withTimeoutOrNull(4_000L) {
                                                 GlobalYouTubeRepository.instance
-                                                    .getAlbum(albumId, loadAllPages = false)
-                                                    ?.album
-                                                    ?.year
-                                                    ?.trim()
-                                                    ?.toIntOrNull()
+                                                    .getAlbumYear(albumId)
                                                     .validReleaseYear(wrappedYear)
                                             }
-                                        } catch (error: CancellationException) {
-                                            throw error
+                                        } catch (_: CancellationException) {
+                                            currentCoroutineContext().ensureActive()
+                                            null
                                         } catch (_: Exception) {
                                             null
                                         }
@@ -803,8 +818,9 @@ private fun WrappedReport(
         return
     }
     WrappedStatusBarAppearance(palette.background.luminance() > 0.5f)
+    val settledChapter = chapters.getOrNull(pager.settledPage)
     val retiredMessage = stringResource(Res.string.wrapped_home_card_dismissed, range.start.year.toString())
-    LaunchedEffect(pager.settledPage) {
+    LaunchedEffect(settledChapter, chapters.lastIndex) {
         // Reaching the last chapter finishes Wrapped, so its December Home card has done its job.
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         if (pager.settledPage == chapters.lastIndex && wrappedHomeCardPending(today)) {
@@ -818,10 +834,10 @@ private fun WrappedReport(
     val scrolling by remember(pageScroll) { derivedStateOf { pageScroll.isScrollInProgress } }
     val reading by remember(pageScroll) { derivedStateOf { pageScroll.isScrollInProgress || pageScroll.value > 0 } }
     val progress = remember { Animatable(0f) }
-    var progressPage by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(pager.settledPage, held && !scrolling, reading, pager.isScrollInProgress, motionEnabled) {
-        if (progressPage != pager.settledPage) {
-            progressPage = pager.settledPage
+    var progressChapter by remember { mutableStateOf<WrappedChapter?>(null) }
+    LaunchedEffect(settledChapter, chapters.lastIndex, held && !scrolling, reading, pager.isScrollInProgress, motionEnabled) {
+        if (progressChapter != settledChapter) {
+            progressChapter = settledChapter
             progress.snapTo(0f)
         }
         // Chapters advance on their own like stories. Holding still pauses one; scrolling through it runs 4x slower.
