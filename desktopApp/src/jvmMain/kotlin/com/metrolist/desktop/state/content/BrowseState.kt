@@ -30,7 +30,8 @@ object BrowseState {
     var selectedBrowseId by mutableStateOf<String?>(null)
     var selectedBrowseParams by mutableStateOf<String?>(null)
     var selectedBrowseTitle by mutableStateOf<String?>(null)
-    private var selectedArtistId: String? = null
+    var selectedArtistId: String? = null
+        private set
     var browsePageData by mutableStateOf(BrowsePageData())
     private var unfilteredBrowsePageData = BrowsePageData()
     var isBrowseLoading by mutableStateOf(false)
