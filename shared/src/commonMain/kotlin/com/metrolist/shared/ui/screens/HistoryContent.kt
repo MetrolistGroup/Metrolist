@@ -236,7 +236,8 @@ fun HistoryContent(
     Column(
         modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            // Without a composed bar the behavior has no height limit and would swallow upward scrolls.
+            .then(if (largeTopBar) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier)
             .windowInsetsPadding(if (largeTopBar) WindowInsets(0) else WindowInsets.statusBars),
     ) {
         if (isSelectMode) {
