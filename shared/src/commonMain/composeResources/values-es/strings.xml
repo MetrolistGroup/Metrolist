@@ -2770,4 +2770,15 @@
     <string name="youtube_request_failed">No se pudo cargar contenido desde YouTube Music. Inténtalo de nuevo.</string>
     <string name="youtube_request_failed_http">YouTube Music no pudo completar la solicitud (HTTP %1$d). Inténtalo de nuevo más tarde.</string>
     <string name="linux_audio_legacy_fallback">Metrolist utiliza PipeWire para el audio en Linux. PipeWire no está disponible, por lo que la reproducción se realiza a través de la salida de audio tradicional. Los usuarios de PulseAudio pueden seguir escuchando o cambiar a PipeWire.</string>
+    <string name="discord_browsing">Navegando</string>
+    <string name="wrapped_listening_age_eyebrow">Tu edad de escucha</string>
+    <string name="wrapped_listening_age_headline">Escuchas música como si tuvieras %1$d</string>
+    <string name="wrapped_listening_age_detail">Tu media es de %1$d, y la energía %2$d lleva la delantera.</string>
+    <string name="car_lights_enable_description">Envía los colores del tema a las luces de tu coche mediante Bluetooth</string>
+    <string name="car_lights_auto_connect_description">Conectarse a las luces cercanas guardadas mientras Metrolist esté abierto</string>
+    <string name="car_lights_location_off">Android 11 y versiones anteriores requieren la ubicación para buscar dispositivos Bluetooth</string>
+    <string name="car_lights_vivid_description">Aumentar la saturación de los colores claros del tema en los LED</string>
+    <string name="car_lights_send_now_description">Enviar los colores del tema actual de nuevo</string>
+    <string name="wrapped_short">Wrapped</string>
+    <string name="car_lights_auto_connect_description_legacy">Conectar mientras Metrolist esté abierto o reproduciendo. Android 10 y 11 restringen las búsquedas en segundo plano.</string>
 </resources>
