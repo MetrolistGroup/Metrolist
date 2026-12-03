@@ -13,7 +13,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.util.Base64
+import kotlin.io.encoding.Base64
 
 // localhost.run: `ssh -R 80:localhost:<port> nokey@localhost.run -- --output json` prints one JSON event per line.
 private const val PROVIDER_HOST = "localhost.run"
@@ -39,7 +39,7 @@ actual class TunnelSession {
     ) {
         withContext(Dispatchers.IO) {
             val jsch = JSch()
-            val pinned = Base64.getDecoder().decode(PROVIDER_RSA_HOST_KEY)
+            val pinned = Base64.decode(PROVIDER_RSA_HOST_KEY)
             jsch.hostKeyRepository.add(HostKey(PROVIDER_HOST, pinned), null)
             val session = jsch.getSession(PROVIDER_USER, PROVIDER_HOST, PROVIDER_PORT)
             session.setConfig("StrictHostKeyChecking", "yes")
@@ -57,7 +57,7 @@ actual class TunnelSession {
             try {
                 session.connect(CONNECT_TIMEOUT_MS)
                 // Strict checking already refuses other keys; this keeps the pin explicit.
-                if (!pinned.contentEquals(Base64.getDecoder().decode(session.hostKey.key))) {
+                if (!pinned.contentEquals(Base64.decode(session.hostKey.key))) {
                     throw IOException("The tunnel provider presented an unexpected host key.")
                 }
                 session.setPortForwardingR("localhost", 80, "127.0.0.1", localPort)

@@ -93,7 +93,11 @@ fun RemoteApiHost(
     }
     // The public link reaches a second, loopback-only listener that only serves the MCP path with the link's secret.
     DisposableEffect(tunnelEnabled, service, tunnelClientName) {
-        if (!tunnelEnabled) return@DisposableEffect onDispose {}
+        if (!tunnelEnabled) {
+            // A link left over from a process that was killed while it was on stops working here.
+            clients.revokeTunnelClients()
+            return@DisposableEffect onDispose {}
+        }
         val listener = RemoteApiServer()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val tunnel = RemoteApiTunnel(scope, clients, tunnelClientName)
