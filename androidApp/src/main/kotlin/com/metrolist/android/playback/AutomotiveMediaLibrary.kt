@@ -931,7 +931,16 @@ internal class AutomotiveMediaLibrary(
                     .first()
                     .filterNot { it.id.isNotBlank() && it.id in blockedArtistIds }
                     .map { ArtistItem(it.id, it.title, it.thumbnailUrl) }
-            val localArtist = request.bestMatch(artists)
+            val exactArtist =                                                    // 934
+                voiceSongs
+                    .asSequence()
+                    .flatMap { it.artists.asSequence() }
+                    .firstNotNullOfOrNull { artist ->
+                        artist.id
+                            ?.takeIf { artist.name.equals(request.searchQuery, ignoreCase = true) }
+                            ?.let { ArtistItem(it, artist.name, null) }
+                    }
+            val localArtist = exactArtist ?: request.bestMatch(artists)
             localArtist?.let { artist ->
                 val songs =
                     collectionChildren(AutomotiveMediaIds.artist(artist.id), Int.MAX_VALUE, false)
@@ -939,7 +948,8 @@ internal class AutomotiveMediaLibrary(
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
             if (artistQuery && !isNetworkConnected()) {
-                val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery, localArtist)
+                val fallbackArtist = exactArtist ?: localArtist?.takeIf { it.title.equals(request.searchQuery, ignoreCase = true) }
+                val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery, fallbackArtist)
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
         }
@@ -996,7 +1006,7 @@ internal class AutomotiveMediaLibrary(
         songs.filter { song ->
             song.artists.any { artist ->
                 when {
-                    matchedArtist == null -> VoiceSearchMatcher.artistMatchesQuery(artist.name, query)
+                    matchedArtist == null -> artist.name.equals(query, ignoreCase = true)
                     artist.id != null -> artist.id == matchedArtist.id
                     else -> artist.name.equals(matchedArtist.title, ignoreCase = true)
                 }
