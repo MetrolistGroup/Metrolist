@@ -954,6 +954,7 @@ fun PlayerScreen(
     NavigationBackHandler(enabled = isPlayerBackHandlerEnabled) {
         when {
             showLyricsOffsetEditor -> showLyricsOffsetEditor = false
+            uiState.isLyricsExpanded -> viewModel.setLyricsExpanded(false)
             uiState.isQueueVisible -> viewModel.setQueueVisible(false)
             isFullscreen && !uiState.isLyricsVisible -> viewModel.toggleFullscreen()
             else -> onClose()
@@ -982,7 +983,10 @@ fun PlayerScreen(
         !isInPipMode &&
             (
                 (isFullscreen && isPlayerContentVisible) ||
-                    (bottomSheetState.isExpanded && (isImmersive || uiState.isLyricsExpanded))
+                    (
+                        bottomSheetState.isExpanded &&
+                            (isImmersive || (uiState.isLyricsExpanded && Settings.shared.lyricsHideStatusBarInFullscreen))
+                    )
             )
 
     val playerType = Settings.shared.playerType
@@ -1056,8 +1060,8 @@ fun PlayerScreen(
     val playerBackground = Settings.shared.playerBackgroundStyle
     val useRoundedRectPlayButton = Settings.shared.useRoundedRectPlayButton
     val playPauseFocusRequester = remember { FocusRequester() }
-    val showControlsInFullscreen = !Settings.shared.lyricsHideStatusBarInFullscreen
-    val controlsVisible = !uiState.isLyricsExpanded || showControlsInFullscreen
+    val lyricsFullscreen = uiState.isLyricsVisible && uiState.isLyricsExpanded
+    val controlsVisible = !lyricsFullscreen
     var wasLyricsOffsetEditorOpen by remember { mutableStateOf(false) }
     LaunchedEffect(showLyricsOffsetEditor) {
         if (wasLyricsOffsetEditorOpen && !showLyricsOffsetEditor && isTv && bottomSheetState.isExpanded && controlsVisible) {
@@ -1272,12 +1276,6 @@ fun PlayerScreen(
             LaunchedEffect(useLandscapeLayout, queueSheetState.isSettledExpanded) {
                 if (!useLandscapeLayout && queueSheetState.isSettledExpanded && uiState.isLyricsExpanded) {
                     viewModel.setLyricsVisible(false)
-                }
-            }
-
-            LaunchedEffect(useLandscapeLayout, uiState.isLyricsExpanded) {
-                if (useLandscapeLayout && uiState.isLyricsExpanded) {
-                    viewModel.setLyricsExpanded(false)
                 }
             }
 
@@ -2630,30 +2628,22 @@ fun PlayerScreen(
                                     }
                                 }
 
-                                playerControlsTransition.AnimatedVisibility(
-                                    visible = { (expanded, _) -> !expanded || showControlsInFullscreen },
-                                    enter = canvasControlsEnter,
-                                    exit = canvasControlsExit,
-                                ) {
-                                    Column {
-                                        Spacer(modifier = Modifier.height(12.dp))
-                                        PlayerProgressSlider(
-                                            viewModel = viewModel,
-                                            duration = duration,
-                                            isPlaying = isPlaying,
-                                            textBackgroundColor = textBackgroundColor,
-                                            canSeek = !isListenTogetherGuest,
-                                            isCasting = castState.isConnected,
-                                            songId = currentSong?.id,
-                                            progressColor = textBackgroundColor.takeIf { playerType == PlayerType.CLASSIC },
-                                            isLive = uiState.isLive || playbackResource?.isLive == true,
-                                        )
-                                    }
-                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                                PlayerProgressSlider(
+                                    viewModel = viewModel,
+                                    duration = duration,
+                                    isPlaying = isPlaying,
+                                    textBackgroundColor = textBackgroundColor,
+                                    canSeek = !isListenTogetherGuest,
+                                    isCasting = castState.isConnected,
+                                    songId = currentSong?.id,
+                                    progressColor = textBackgroundColor.takeIf { playerType == PlayerType.CLASSIC },
+                                    isLive = uiState.isLive || playbackResource?.isLive == true,
+                                )
 
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, minimalUi) ->
-                                        (!expanded || showControlsInFullscreen) &&
+                                        !expanded &&
                                             !minimalUi
                                     },
                                     enter = canvasControlsEnter,
@@ -2806,7 +2796,7 @@ fun PlayerScreen(
                                 }
 
                                 playerControlsTransition.AnimatedVisibility(
-                                    visible = { (_, minimalUi) -> !minimalUi },
+                                    visible = { (_, minimalUi) -> !minimalUi && !lyricsFullscreen },
                                     enter = canvasControlsEnter,
                                     exit = canvasControlsExit,
                                 ) {
@@ -2833,7 +2823,7 @@ fun PlayerScreen(
 
                     if (!useLandscapeLayout) {
                         playerControlsTransition.AnimatedVisibility(
-                            visible = { (_, minimalUi) -> !minimalUi },
+                            visible = { (_, minimalUi) -> !minimalUi && !lyricsFullscreen },
                             enter =
                                 fadeIn(canvasEffectsSpec) +
                                     slideInVertically(canvasSlideSpec) { it },

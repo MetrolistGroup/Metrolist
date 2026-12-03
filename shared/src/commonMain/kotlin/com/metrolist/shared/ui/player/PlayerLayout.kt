@@ -20,6 +20,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -246,6 +247,7 @@ internal fun TabletPlayerContent(
     val isTv = LocalIsTv.current
     val hapticManager = rememberMetrolistHaptics()
     val platform = LocalPlayerPlatform.current
+    val lyricsFullscreen = uiState.isLyricsVisible && uiState.isLyricsExpanded
     val playerConnection = LocalPlayerSession.current
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive()
     val artworkSeekStepMs = Settings.shared.seekDurationSeconds * 1000L
@@ -699,6 +701,107 @@ internal fun TabletPlayerContent(
                     }
                 }
             }
+
+            if (lyricsFullscreen) {
+                val lyricsTextColor = MaterialTheme.colorScheme.onSurface
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.surface)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = {},
+                            ).padding(horizontal = horizontalPadding),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (playerType == PlayerType.CLASSIC) {
+                            VintageClassicActionButtons(
+                                isLyricsVisible = true,
+                                isLyricsExpanded = true,
+                                shareDescription = stringResource(Res.string.share),
+                                expandDescription = stringResource(Res.string.expand),
+                                collapseDescription = stringResource(Res.string.collapse),
+                                moreDescription = stringResource(Res.string.more_options),
+                                moreLyricsDescription = stringResource(Res.string.more_lyrics_options),
+                                onToggleLyricsExpanded = { viewModel.setLyricsExpanded(false) },
+                                onShowLyricsMenu = onShowLyricsMenu,
+                                onShareClick = onShareSong,
+                                onShowPlayerMenu = onShowPlayerMenu,
+                                buttonColor = lyricsTextColor,
+                                onButtonColor = vintageOnButtonColor(lyricsTextColor),
+                            )
+                        } else {
+                            PlayerActionRow(
+                                isLyricsVisible = true,
+                                isLyricsExpanded = true,
+                                onToggleLyricsExpanded = { viewModel.setLyricsExpanded(false) },
+                                onShowLyricsMenu = onShowLyricsMenu,
+                                isLiked = isLiked,
+                                onLikeClick = onToggleLike,
+                                onShareClick = onShareSong,
+                                onAltShareClick = onAltShareSong,
+                            )
+                        }
+                    }
+                    LyricsViewWithPosition(
+                        viewModel = viewModel,
+                        lyrics = uiState.lyrics,
+                        songwriters = uiState.lyricsSongwriters,
+                        agents = uiState.lyricsAgents,
+                        provider = uiState.lyricsProvider,
+                        timingOffsetMs = uiState.lyricsOffsetMs,
+                        onSeek = viewModel::seekToPosition,
+                        isLoading = uiState.isLyricsLoading,
+                        textColor = lyricsTextColor,
+                        isCasting = castState.isConnected,
+                        isBuffering = castState.isBuffering,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = currentSong?.title ?: stringResource(Res.string.unknown),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = lyricsTextColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        PlayerArtistLine(
+                            artists = currentSong?.artists,
+                            onNavigateToArtist = onNavigateToArtist,
+                            iterations = if (LocalPlayerContentActive.current) 1 else 0,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = lyricsTextColor.copy(alpha = 0.72f),
+                            centered = true,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    PlayerProgressSlider(
+                        viewModel = viewModel,
+                        duration = duration,
+                        isPlaying = isPlaying,
+                        textBackgroundColor = lyricsTextColor,
+                        canSeek = !isListenTogetherGuest,
+                        isCasting = castState.isConnected,
+                        songId = currentSong?.id,
+                        progressColor = lyricsTextColor.takeIf { playerType == PlayerType.CLASSIC },
+                        timerTextStyle = MaterialTheme.typography.labelLarge,
+                        isLive = uiState.isLive,
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+            }
         }
     }
 }
@@ -935,7 +1038,8 @@ internal fun LandscapePlayerContent(
     )
     val hapticManager = rememberMetrolistHaptics()
     val platform = LocalPlayerPlatform.current
-    val controlsVisible = !uiState.isLyricsExpanded || !Settings.shared.lyricsHideStatusBarInFullscreen
+    val lyricsFullscreen = uiState.isLyricsVisible && uiState.isLyricsExpanded
+    val controlsVisible = !lyricsFullscreen
     val playerConnection = LocalPlayerSession.current
     val artworkSeekStepMs = Settings.shared.seekDurationSeconds * 1000L
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive()
@@ -1463,13 +1567,13 @@ internal fun LandscapePlayerContent(
                                 if (isClassic) {
                                     VintageClassicActionButtons(
                                         isLyricsVisible = uiState.isLyricsVisible,
-                                        isLyricsExpanded = false,
+                                        isLyricsExpanded = uiState.isLyricsExpanded,
                                         shareDescription = stringResource(Res.string.share),
                                         expandDescription = stringResource(Res.string.expand),
                                         collapseDescription = stringResource(Res.string.collapse),
                                         moreDescription = stringResource(Res.string.more_options),
                                         moreLyricsDescription = stringResource(Res.string.more_lyrics_options),
-                                        onToggleLyricsExpanded = {},
+                                        onToggleLyricsExpanded = { viewModel.setLyricsExpanded(!uiState.isLyricsExpanded) },
                                         onShowLyricsMenu = {
                                             hapticManager.perform(HapticEvent.PRESS)
                                             onShowLyricsMenu()
@@ -1484,7 +1588,17 @@ internal fun LandscapePlayerContent(
                                         },
                                         buttonColor = controlsColor,
                                         onButtonColor = vintageOnButtonColor(controlsColor),
-                                        showExpandButton = false,
+                                    )
+                                } else if (uiState.isLyricsVisible) {
+                                    PlayerActionRow(
+                                        isLyricsVisible = true,
+                                        isLyricsExpanded = uiState.isLyricsExpanded,
+                                        onToggleLyricsExpanded = { viewModel.setLyricsExpanded(!uiState.isLyricsExpanded) },
+                                        onShowLyricsMenu = onShowLyricsMenu,
+                                        isLiked = isLiked,
+                                        onLikeClick = onToggleLike,
+                                        onShareClick = onShareSong,
+                                        onAltShareClick = onAltShareSong,
                                     )
                                 } else {
                                     PlayerActionButtons(
