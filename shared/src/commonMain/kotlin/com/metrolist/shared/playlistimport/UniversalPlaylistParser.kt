@@ -43,11 +43,12 @@ object UniversalPlaylistParser {
     fun parse(
         text: String,
         resolveLocalReference: (String) -> String? = { null },
-    ): List<PlaylistImportManager.CsvTrack> = parseInternal(text, allowDelimited = true, resolveLocalReference)
+    ): List<PlaylistImportManager.CsvTrack> =
+        parseInternal(text, allowHeaderlessUnquotedComma = true, resolveLocalReference)
 
     private fun parseInternal(
         text: String,
-        allowDelimited: Boolean,
+        allowHeaderlessUnquotedComma: Boolean,
         resolveLocalReference: (String) -> String?,
     ): List<PlaylistImportManager.CsvTrack> {
         if (text.length > PlaylistImportManager.MAX_CSV_CHARACTERS) throw ImportException(ImportErrorKey.FileReadFailed)
@@ -64,12 +65,10 @@ object UniversalPlaylistParser {
             if (fromM3u.isNotEmpty()) return fromM3u
         }
 
-        if (allowDelimited) {
-            val raw = text.removePrefix("\uFEFF")
-            detectDelimitedPlaylist(raw)?.let { csv ->
-                val fromDelimited = csv.tracks(csv.guessMapping(), resolveLocalReference)
-                if (fromDelimited.isNotEmpty()) return fromDelimited
-            }
+        val raw = text.removePrefix("\uFEFF")
+        detectDelimitedPlaylist(raw, allowHeaderlessUnquotedComma = allowHeaderlessUnquotedComma)?.let { csv ->
+            val fromDelimited = csv.tracks(csv.guessMapping(), resolveLocalReference)
+            if (fromDelimited.isNotEmpty()) return fromDelimited
         }
 
         return parsePlainTextLines(trimmed, resolveLocalReference)
@@ -95,8 +94,8 @@ object UniversalPlaylistParser {
         val csv =
             when {
                 explicitCsv -> CsvPlaylist.parse(text, preferTabs = extension == "tsv")
-                extension == "txt" || structured -> null
-                else -> detectDelimitedPlaylist(text)
+                structured -> null
+                else -> detectDelimitedPlaylist(text, allowHeaderlessUnquotedComma = extension != "txt")
             }
         val needsMapping = explicitCsv || csv != null
         if (needsMapping && csv?.rows.orEmpty().none { row -> row.any(String::isNotBlank) }) {
@@ -105,7 +104,12 @@ object UniversalPlaylistParser {
         return ImportedPlaylistData(
             title = title,
             source = source,
-            tracks = if (needsMapping) emptyList() else parseInternal(text, allowDelimited = extension != "txt", resolveLocalReference),
+            tracks =
+                if (needsMapping) {
+                    emptyList()
+                } else {
+                    parseInternal(text, allowHeaderlessUnquotedComma = extension != "txt", resolveLocalReference)
+                },
             csv = csv.takeIf { needsMapping },
         )
     }
@@ -258,20 +262,25 @@ object UniversalPlaylistParser {
         return results
     }
 
-    private fun detectDelimitedPlaylist(text: String): CsvPlaylist? {
+    private fun detectDelimitedPlaylist(
+        text: String,
+        allowHeaderlessUnquotedComma: Boolean = true,
+    ): CsvPlaylist? {
         val input = text.removePrefix("\uFEFF")
         if (!input.any { it in ",;\t" }) return null
         val csv = runCatching { CsvPlaylist.parse(input) }.getOrNull() ?: return null
         val nonBlankRows = csv.rows.filter { row -> row.any(String::isNotBlank) }
-        if (nonBlankRows.isEmpty() || csv.columnCount <= 1) return null
+        if (nonBlankRows.isEmpty()) return null
 
         if (csvSeparatorDirective.containsMatchIn(input)) return csv
+        if (csv.columnCount <= 1) return null
 
         val hasHeader = csv.guessMapping().hasHeader
         if (nonBlankRows.size == 1 && !hasHeader && csv.delimiter == ',' && !csv.hasQuotedCells) return null
-        if (!nonBlankRows.all { it.size == csv.columnCount }) return null
+        if (!hasHeader && !nonBlankRows.all { it.size == csv.columnCount }) return null
 
         if (csv.delimiter == ',' && !csv.hasQuotedCells) {
+            if (!hasHeader && !allowHeaderlessUnquotedComma) return null
             if (looksLikePlainTextTrackLines(input)) return null
             if (!hasHeader && looksLikeCommaPunctuatedText(nonBlankRows)) return null
         }
@@ -281,8 +290,15 @@ object UniversalPlaylistParser {
     private fun looksLikeCommaPunctuatedText(rows: List<List<String>>): Boolean =
         rows.all { row ->
             row.drop(1).all { cell -> cell.firstOrNull()?.isWhitespace() == true } &&
-                row.none { cell -> looksLikeDirectReference(cell.trim()) }
+                row.none { cell -> isStrictReferenceCell(cell.trim()) }
         }
+
+    private fun isStrictReferenceCell(value: String): Boolean {
+        if (value.isBlank()) return false
+        val scheme = uriScheme(value)?.lowercase()
+        if (scheme in setOf("http", "https", "file", "content", "spotify", "applemusic", "tidal", "deezer")) return true
+        return value.startsWith("/") || (pathFileExtensionRegex.containsMatchIn(value) && ('/' in value || '\\' in value))
+    }
 
     private fun looksLikePlainTextTrackLines(text: String): Boolean {
         val lines =

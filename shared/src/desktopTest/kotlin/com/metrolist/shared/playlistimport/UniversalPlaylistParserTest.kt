@@ -358,6 +358,22 @@ class UniversalPlaylistParserTest {
         assertEquals(listOf("Hello, Abracadabra", "Paint It, Black"), pastedTitleOnlyTracks.map { it.title })
         assertEquals(listOf("", ""), pastedTitleOnlyTracks.map { it.artist })
 
+        val punctuatedCommas = "Hello, Goodbye: Remastered\nPaint It, Black: Live"
+        val punctuatedTracks = UniversalPlaylistParser.parse(punctuatedCommas)
+        assertEquals(listOf("Hello, Goodbye: Remastered", "Paint It, Black: Live"), punctuatedTracks.map { it.title })
+        assertEquals(listOf("", ""), punctuatedTracks.map { it.artist })
+
+        val raggedHeaderedCsv = "title,artist,album\nHello,The Beatles,Help!\nHey Jude,The Beatles"
+        val raggedTracks = UniversalPlaylistParser.parse(raggedHeaderedCsv)
+        assertEquals(listOf("Hello", "Hey Jude"), raggedTracks.map { it.title })
+        assertEquals(listOf("The Beatles", "The Beatles"), raggedTracks.map { it.artist })
+        assertNotNull(UniversalPlaylistParser.prepareFile(raggedHeaderedCsv, "playlist.txt", "Ragged", "File").csv)
+
+        val singleColumnDirective = "sep=,\nSong A\nSong B"
+        val directiveTracks = UniversalPlaylistParser.parse(singleColumnDirective)
+        assertEquals(listOf("Song A", "Song B"), directiveTracks.map { it.title })
+        assertNotNull(UniversalPlaylistParser.prepareFile(singleColumnDirective, "playlist.txt", "Directive", "File").csv)
+
         val quotedHeaderlessCsv = "\"Song A - Live\",Band A\n\"Song B - Live\",Band B"
         val quotedCsvTracks = UniversalPlaylistParser.parse(quotedHeaderlessCsv)
         assertEquals(listOf("Song A - Live", "Song B - Live"), quotedCsvTracks.map { it.title })
