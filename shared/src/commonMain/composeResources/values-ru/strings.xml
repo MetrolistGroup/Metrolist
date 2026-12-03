@@ -2898,10 +2898,6 @@
     <string name="app_icon_gradient_light">Светлый градиент</string>
     <string name="app_icon_train_black">Чёрный поезд</string>
     <string name="app_icon_train_white">Белый поезд</string>
-    <string name="player_bottom_buttons">Кнопки плеера</string>
-    <string name="player_bottom_buttons_description">Выберите порядок и видимость кнопок в нижней части плеера</string>
-    <string name="player_bottom_buttons_preview_description">Некоторые кнопки отображаются, только когда они доступны. Кнопки, которые не помещаются, переносятся в дополнительное меню.</string>
-    <string name="player_bottom_button_reorder">Изменить порядок: %1$s</string>
     <string name="desktop_show_taskbar_progress">Показывать прогресс воспроизведения на панели задач</string>
     <string name="desktop_show_taskbar_progress_desc">Отображать прогресс текущего трека на значке панели задач</string>
     <string name="multiline_song_titles">Многострочные названия песен</string>
