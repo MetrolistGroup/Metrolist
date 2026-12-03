@@ -931,7 +931,7 @@ internal class AutomotiveMediaLibrary(
                     .first()
                     .filterNot { it.id.isNotBlank() && it.id in blockedArtistIds }
                     .map { ArtistItem(it.id, it.title, it.thumbnailUrl) }
-            val exactArtist =                                                    // 934
+            val exactArtist =
                 voiceSongs
                     .asSequence()
                     .flatMap { it.artists.asSequence() }
@@ -948,7 +948,9 @@ internal class AutomotiveMediaLibrary(
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
             if (artistQuery && !isNetworkConnected()) {
-                val fallbackArtist = exactArtist ?: localArtist?.takeIf { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
+                val fallbackArtist =
+                    exactArtist ?: localArtist
+                        ?.takeIf { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
                 val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery, fallbackArtist)
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
