@@ -241,7 +241,6 @@ private suspend fun MusicDatabase.statGroups(
     untilMs: Long,
     catalogArtistIds: Boolean,
     songsOnly: Boolean = false,
-    mergeSourcesByDay: Boolean = false,
     groupByDay: Boolean = false,
     includeExcluded: Boolean = false,
 ): List<HistoryStatGroup> =
@@ -269,7 +268,8 @@ private suspend fun MusicDatabase.statGroups(
                         (if (groupByDay) ", strftime('%Y-%m-%d', e.timestamp / 1000, 'unixepoch', 'localtime')" else "") +
                         " ORDER BY lastPlayedAt DESC"
                 },
-                mergeSourcesByDay = mergeSourcesByDay,
+                // Statistics and Wrapped share one play count, so a local play and its synced YouTube copy count once.
+                mergeSourcesByDay = true,
                 includeExcluded = includeExcluded,
             ),
         )
@@ -396,6 +396,7 @@ private suspend fun MusicDatabase.timeBuckets(
                 untilMs,
                 catalogArtistIds,
                 "$precisionFilter GROUP BY bucket ORDER BY bucket",
+                mergeSourcesByDay = !hourly,
             ),
         )
     }
@@ -507,27 +508,27 @@ suspend fun MusicDatabase.historyStatisticsSnapshot(
     catalogArtistIds: Boolean = false,
     localTime: Boolean = true,
     lastFm: List<LastFmListen> = emptyList(),
-): HistoryStatisticsSnapshot = statisticsSnapshot(sinceMs, untilMs, catalogArtistIds, localTime, mergeSourcesByDay = false, lastFm = lastFm)
+): HistoryStatisticsSnapshot = statisticsSnapshot(sinceMs, untilMs, catalogArtistIds, localTime, wrapped = false, lastFm = lastFm)
 
 suspend fun MusicDatabase.wrappedStatisticsSnapshot(
     sinceMs: Long,
     untilMs: Long,
     lastFm: List<LastFmListen> = emptyList(),
 ): HistoryStatisticsSnapshot =
-    statisticsSnapshot(sinceMs, untilMs, catalogArtistIds = true, localTime = true, mergeSourcesByDay = true, lastFm = lastFm)
+    statisticsSnapshot(sinceMs, untilMs, catalogArtistIds = true, localTime = true, wrapped = true, lastFm = lastFm)
 
 private suspend fun MusicDatabase.statisticsSnapshot(
     sinceMs: Long,
     untilMs: Long,
     catalogArtistIds: Boolean,
     localTime: Boolean,
-    mergeSourcesByDay: Boolean,
+    wrapped: Boolean,
     lastFm: List<LastFmListen> = emptyList(),
 ): HistoryStatisticsSnapshot =
     withContext(Dispatchers.Default) {
         withHistoryStatExclusions(sinceMs, untilMs) {
             val stored =
-                statGroups(sinceMs, untilMs, catalogArtistIds, mergeSourcesByDay = mergeSourcesByDay, groupByDay = lastFm.isNotEmpty())
+                statGroups(sinceMs, untilMs, catalogArtistIds, groupByDay = lastFm.isNotEmpty())
             val storedMetadata = artistMetadata(stored)
             val allGroups = if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds, includeExcluded = true)
             val visibleGroups = if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds)
@@ -569,7 +570,7 @@ private suspend fun MusicDatabase.statisticsSnapshot(
                 artistStatistics(groups, metadata),
                 albumStatistics(groups, metadata.groupBy({ it.songId }, { it.name }), catalogArtistIds),
                 HistoryTotals(groups.sumOf { it.playCount }, groups.sumOf { it.playTimeMs }),
-                if (mergeSourcesByDay) {
+                if (wrapped) {
                     wrappedDays(sinceMs, untilMs, catalogArtistIds, merged.includedPlays)
                 } else {
                     timeBuckets(sinceMs, untilMs, false, localTime, catalogArtistIds).withPlays(merged.addedPlayTimes, localTime)
@@ -579,7 +580,7 @@ private suspend fun MusicDatabase.statisticsSnapshot(
                 songItems = statisticsSongs(songs.filterNot { it.songId.startsWith("lastfm:") }.take(500)).distinctBy { it.id },
                 lastFmPlays = merged.included,
                 lastFmAmbiguousPlays = merged.ambiguous,
-                longestSession = if (mergeSourcesByDay) longestSession(sinceMs, untilMs, catalogArtistIds) else null,
+                longestSession = if (wrapped) longestSession(sinceMs, untilMs, catalogArtistIds) else null,
             )
         }
     }
