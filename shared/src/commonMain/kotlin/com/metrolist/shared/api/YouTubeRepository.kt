@@ -1596,6 +1596,30 @@ class YouTubeRepository(
             emit(refreshed ?: throw IllegalStateException())
         }
 
+    suspend fun getAlbumYear(albumId: String): Int? {
+        val requestSession = innerTube.sessionSnapshot()
+        currentPageSession(requestSession)
+        if (!PlaybackNetworkStateStore.current.connected) return null
+        return try {
+            val response =
+                readAccountBrowse(requestSession, albumId) {
+                    innerTube.browse(YouTubeClient.WEB_REMIX, browseId = albumId, setLogin = true)
+                }
+            requireCurrentSession(requestSession)
+            YouTubeAlbumParser
+                .parseAlbumHeader(response, albumId)
+                ?.item
+                ?.year
+                ?.trim()
+                ?.toIntOrNull()
+        } catch (error: CancellationException) {
+            if (canRetrySessionRead(requestSession)) return getAlbumYear(albumId)
+            throw error
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     suspend fun getAlbum(
         albumId: String,
         loadAllPages: Boolean = true,

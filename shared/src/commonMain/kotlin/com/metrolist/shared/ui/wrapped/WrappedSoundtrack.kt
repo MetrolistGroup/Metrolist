@@ -18,7 +18,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -59,6 +61,7 @@ fun rememberWrappedSoundtrack(
         controller.playbackVolume?.collect { soundtrack.updateVolume() }
     }
     LaunchedEffect(soundtrack, chapter, cycleExcerpts) { soundtrack.selectChapter(chapter, cycleExcerpts) }
+    LaunchedEffect(soundtrack, chapterSongs) { soundtrack.syncChapterSongs() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { soundtrack.stop() }
     DisposableEffect(soundtrack) { onDispose { soundtrack.stop() } }
     return soundtrack
@@ -92,6 +95,8 @@ class WrappedSoundtrack internal constructor(
     private var player: WrappedAudioPlayer? = null
     private var incoming: WrappedAudioPlayer? = null
     private var library: WrappedAudioLibrary? = null
+    private var sessionDownloadScope: CoroutineScope? = null
+    private var sessionSlots: Semaphore? = null
     private var prepared: List<Deferred<String>> = emptyList()
     private var transitionJob: Job? = null
     private var excerptJob: Job? = null
@@ -184,6 +189,42 @@ class WrappedSoundtrack internal constructor(
         if (player == null) fail() else loading = false
     }
 
+    internal fun syncChapterSongs() {
+        if (!enabled) return
+        val knownIds = sessionSongs.map { it.id }.toSet()
+        val additions =
+            songs()
+                .distinctBy { it.id }
+                .filter { it.id !in knownIds }
+                .take((12 - sessionSongs.size).coerceAtLeast(0))
+        if (additions.isNotEmpty()) {
+            sessionSongs = sessionSongs + additions
+            if (prepared.isNotEmpty()) {
+                val files = library
+                val dlScope = sessionDownloadScope
+                val slots = sessionSlots
+                if (files != null && dlScope != null && slots != null) {
+                    val session = sessionId
+                    val extra =
+                        additions.map { song ->
+                            dlScope.async {
+                                try {
+                                    slots.withPermit { files.prepare(song) }
+                                } catch (error: CancellationException) {
+                                    throw error
+                                } catch (error: Exception) {
+                                    if (session == sessionId) failed = true
+                                    throw error
+                                }
+                            }
+                        }
+                    prepared = prepared + extra
+                }
+            }
+        }
+        if (!cycleExcerpts) selectChapter(chapter, false)
+    }
+
     fun toggle() {
         if (enabled) {
             stop()
@@ -192,7 +233,9 @@ class WrappedSoundtrack internal constructor(
         if (!available) return
         failed = false
         val session = ++sessionId
-        sessionSongs = songs().distinctBy { it.id }.take(10)
+        sessionSongs = songs().distinctBy { it.id }.take(12)
+        sessionSlots = Semaphore(2)
+        sessionDownloadScope = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
         enabled = true
         loading = true
         songIndex = if (cycleExcerpts) 0 else songIndexFor(chapter) ?: 0
@@ -240,7 +283,7 @@ class WrappedSoundtrack internal constructor(
                             return@supervisorScope
                         }
                         files.activate()
-                        val slots = Semaphore(2)
+                        val slots = sessionSlots ?: Semaphore(2).also { sessionSlots = it }
                         prepared =
                             sessionSongs.indices.map { index ->
                                 if (index == songIndex) {
@@ -447,6 +490,9 @@ class WrappedSoundtrack internal constructor(
         excerptJob = null
         prepared.forEach { it.cancel() }
         prepared = emptyList()
+        sessionDownloadScope?.cancel()
+        sessionDownloadScope = null
+        sessionSlots = null
         incoming?.close()
         incoming = null
         runCatching { player?.close() }.onFailure { failed = true }
