@@ -109,6 +109,16 @@ class UniversalPlaylistParserTest {
     }
 
     @Test
+    fun readsVideoIdsFromShortsLinks() {
+        val tracks = UniversalPlaylistParser.parse("#EXTM3U\nhttps://www.youtube.com/shorts/dQw4w9WgXcQ?feature=share")
+
+        assertEquals("dQw4w9WgXcQ", tracks.single().videoId)
+        assertEquals("dQw4w9WgXcQ", UniversalPlaylistParser.extractVideoId("https://youtube.com/shorts/dQw4w9WgXcQ/"))
+        assertNull(UniversalPlaylistParser.extractVideoId("https://www.youtube.com/shorts/"))
+        assertNull(UniversalPlaylistParser.extractVideoId("https://example.invalid/shorts/dQw4w9WgXcQ"))
+    }
+
+    @Test
     fun resolvesM3uFilesWithoutSearchingForLookalikeYouTubeIds() {
         val tracks =
             UniversalPlaylistParser.parse(
