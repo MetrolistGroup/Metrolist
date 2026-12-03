@@ -120,21 +120,28 @@ internal class MdnsDiscoverySession<A, T : Closeable>(
                 Thread(group, task, "Metrolist-mDNS-close").apply { isDaemon = true }.start()
                 resource to task
             }
+        val deadlineNanos = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
         var failure: Throwable? = null
+
+        fun recordFailure(cause: Throwable) {
+            val current = failure
+            if (current == null) {
+                failure = cause
+            } else if (current !== cause) {
+                current.addSuppressed(cause)
+            }
+        }
+
         pending.forEach { (resource, task) ->
             try {
-                task.get(3, TimeUnit.SECONDS)
+                val remainingNanos = (deadlineNanos - System.nanoTime()).coerceAtLeast(0L)
+                task.get(remainingNanos, TimeUnit.NANOSECONDS)
                 resources.remove(resource)
             } catch (error: ExecutionException) {
-                val cause = error.cause ?: error
-                if (failure == null) {
-                    failure = cause
-                } else if (failure !== cause) {
-                    failure.addSuppressed(cause)
-                }
-            } catch (_: TimeoutException) {
+                recordFailure(error.cause ?: error)
+            } catch (error: TimeoutException) {
                 task.cancel(true)
-                resources.remove(resource)
+                recordFailure(error)
             }
         }
         failure?.let { throw it }
