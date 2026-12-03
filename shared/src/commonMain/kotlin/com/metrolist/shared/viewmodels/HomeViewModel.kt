@@ -15,9 +15,9 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.albums
 import com.metrolist.shared.generated.resources.filter_featured_playlists
 import com.metrolist.shared.generated.resources.forgotten_favorites
+import com.metrolist.shared.generated.resources.keep_listening
 import com.metrolist.shared.generated.resources.most_viewed_videos
 import com.metrolist.shared.generated.resources.new_releases
-import com.metrolist.shared.generated.resources.keep_listening
 import com.metrolist.shared.generated.resources.quick_picks
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
@@ -986,7 +986,10 @@ class HomeViewModel(
                                 null
                             } else {
                                 SpeedDialPool(
-                                    listenAgain = listenAgainSections.map { SpeedDialShelf(it.items, listOf(keepListeningGate, it.speedDialGate())) },
+                                    listenAgain =
+                                        listenAgainSections.map {
+                                            SpeedDialShelf(it.items, listOf(keepListeningGate, it.speedDialGate()))
+                                        },
                                     quickPicks = listOf(SpeedDialShelf(findQuickPickSongs(speedDialSections), listOf(quickPicksGate))),
                                     localHistory =
                                         listOf(
@@ -2057,7 +2060,11 @@ class HomeViewModel(
             selectSpeedDialRecommendations(pool, cachedAllContent ?: _uiState.value, seed, pins)
         speedDialRecommendationItems = recommendations
         _uiState.update { state ->
-            if (shouldApplyGlobalSpeedDialPins(state.selectedChip)) state.withSpeedDialPins(pins, recommendations).withoutBlockedContent() else state
+            if (shouldApplyGlobalSpeedDialPins(state.selectedChip)) {
+                state.withSpeedDialPins(pins, recommendations).withoutBlockedContent()
+            } else {
+                state
+            }
         }
         cachedAllContent = cachedAllContent?.withSpeedDialPins(pins, recommendations)
         publishedPrimaryAllContent.update { primary ->
