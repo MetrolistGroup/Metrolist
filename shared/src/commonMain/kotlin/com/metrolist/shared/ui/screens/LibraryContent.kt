@@ -402,6 +402,7 @@ fun LibraryContent(
         fun moveItem(
             from: YTItem,
             to: YTItem,
+            persist: Boolean = true,
         ) {
             scrollState.requestScrollToItem(scrollState.firstVisibleItemIndex, scrollState.firstVisibleItemScrollOffset)
             reorderOrder =
@@ -413,7 +414,7 @@ fun LibraryContent(
                     HiddenLibraryItem.from(to).key,
                 )
             haptics.perform(HapticEvent.DRAG_SNAP)
-            onManualOrderChange(reorderOrder)
+            if (persist) onManualOrderChange(reorderOrder)
         }
         val sizedGrid = isGridView && useGridItemSize && pinchColumns == 0
         val gridGap = if (isGridView) (14 - (if (pinchColumns > 0) pinchColumns else gridColumns) * 2).dp else 8.dp
@@ -463,9 +464,14 @@ fun LibraryContent(
                             if (reorderEnabled) {
                                 val fromItem = searchedItems.firstOrNull { it.libraryReorderKey == from.key }
                                 val toItem = searchedItems.firstOrNull { it.libraryReorderKey == to.key }
-                                if (fromItem != null && toItem != null) moveItem(fromItem, toItem)
+                                if (fromItem != null && toItem != null) moveItem(fromItem, toItem, persist = false)
                             }
                         }
+                    // Saving on every swap re-prepares the list mid-drag and makes the rows jump, so save once the drag ends.
+                    val dragging = reorderState.isAnyItemDragging
+                    LaunchedEffect(dragging) {
+                        if (!dragging && reorderOrder != manualOrder) onManualOrderChange(reorderOrder)
+                    }
                     val reorderScrollConnection =
                         remember(reorderState) { LibraryReorderScrollConnection { reorderState.isAnyItemDragging } }
                     DragScrollableGrid(
