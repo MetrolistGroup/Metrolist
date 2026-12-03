@@ -162,9 +162,12 @@ internal object VoiceSearchMatcher {
         artistName: String,
         query: String,
     ): Boolean {
-        val artistTokens = tokenize(normalizedLowercase(artistName)).toSet()
-        val queryTokens = tokenize(normalizedLowercase(query)).toSet()
-        if (artistTokens.isEmpty() || queryTokens.isEmpty()) return false
+        val artistWords = tokenize(normalizedLowercase(artistName))
+        val queryWords = tokenize(normalizedLowercase(query))
+        if (artistWords.isEmpty() || queryWords.isEmpty()) return false
+        if (artistWords.size != queryWords.size) return false
+        val artistTokens = artistWords.toSet()
+        val queryTokens = queryWords.toSet()
         if (artistTokens == queryTokens) return true
         return queryTokens.all { q -> artistTokens.any { a -> strictArtistTokenMatch(q, a) } } &&
             artistTokens.all { a -> queryTokens.any { q -> strictArtistTokenMatch(q, a) } }
@@ -194,10 +197,10 @@ internal object VoiceSearchMatcher {
         query: String,
         songs: List<SongItem>,
     ): Boolean {
-        val queryTokens = tokenize(normalizedLowercase(query)).toSet()
+        val queryTokens = tokenize(normalizedLowercase(query)).groupingBy { it }.eachCount()
         return queryTokens.isNotEmpty() &&
             songs.any { song ->
-                tokenize(normalizedLowercase(song.title)).toSet() == queryTokens
+                tokenize(normalizedLowercase(song.title)).groupingBy { it }.eachCount() == queryTokens
             }
     }
 }
