@@ -1261,7 +1261,13 @@
     <string name="no_new_playlist_suggestions">没有新的播放列表建议</string>
     <string name="share_song_to_story">分享到故事</string>
     <string name="song_share_link">歌曲链接</string>
-    <string name="content_undo_hint"></string>
-    <string name="content_undo_path"></string>
-    <string name="playlist_direction_descending"></string>
+    <string name="content_undo_hint">您可以在 %1$s 中撤销此操作。</string>
+    <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
+    <string name="playlist_direction_descending">方向：降序</string>
+    <string name="view_artists">查看艺人</string>
+    <string name="android_auto_song_playback_mode">搜索歌曲播放</string>
+    <string name="android_auto_play_queue">搜索结果队列</string>
+    <string name="android_auto_play_single_song">仅限所选歌曲</string>
+    <string name="android_auto_play_radio">所选歌曲电台合辑</string>
+    <string name="android_auto_song_playback_mode_desc">选择点击搜索结果中的歌曲时播放的内容</string>
 </resources>
