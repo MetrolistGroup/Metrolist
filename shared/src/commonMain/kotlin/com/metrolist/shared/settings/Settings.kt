@@ -201,6 +201,7 @@ import com.metrolist.shared.constants.RemoteApiClientsKey
 import com.metrolist.shared.constants.RemoteApiEnabledKey
 import com.metrolist.shared.constants.RemoteApiMcpEnabledKey
 import com.metrolist.shared.constants.RemoteApiPortKey
+import com.metrolist.shared.constants.RemoteApiTunnelEnabledKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
@@ -811,6 +812,7 @@ class Settings(
     var remoteApiAllowNetwork by preference(RemoteApiAllowNetworkKey, false)
     var remoteApiPort by preference(RemoteApiPortKey, DEFAULT_REMOTE_API_PORT)
     var remoteApiClients by preference(RemoteApiClientsKey, "")
+    var remoteApiTunnelEnabled by preference(RemoteApiTunnelEnabledKey, false)
 
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)
@@ -1541,6 +1543,7 @@ class Settings(
                     RemoteApiEnabledKey,
                     RemoteApiMcpEnabledKey,
                     RemoteApiAllowNetworkKey,
+                    RemoteApiTunnelEnabledKey,
                     "deviceConnectDeviceId",
                     "deviceConnectLastUsedDeviceId",
                     "listenTogetherAutoJoinPairedRoom",

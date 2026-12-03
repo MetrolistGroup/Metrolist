@@ -326,16 +326,13 @@ class RemoteApi(
                 songsForVideoIds(videoIds)
             }
         if (songs.isEmpty()) throw ApiException("There are no songs to play.")
+        // Without "shuffle" the queue plays in order, even when the player keeps shuffle on across queues.
         val shuffle = arguments.boolean("shuffle") == true
         withContext(Dispatchers.Main) {
             if (playback.explicitPlaybackGeneration != generation) {
                 throw ApiException("Playback was changed before this request finished, so it was not applied.")
             }
-            if (shuffle) {
-                playback.shuffleQueueAtGeneration(generation, songs)
-            } else {
-                playback.playQueueAtGeneration(generation, songs)
-            }
+            playback.playQueueAtGeneration(generation, songs, shuffle)
         }
         return buildJsonObject { put("queued_songs", songs.size) }
     }

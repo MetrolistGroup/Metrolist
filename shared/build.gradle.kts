@@ -442,6 +442,7 @@ kotlin {
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
                     implementation(libs.okhttp)
+                    implementation(libs.jsch)
                 }
             }
         getByName("androidMain") {

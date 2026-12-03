@@ -22,6 +22,8 @@ data class ApiClient(
     val tokenHash: String,
     val createdAt: Long,
     val lastUsedAt: Long? = null,
+    /** The client behind the public link: it is only accepted as a secret in the tunnel path, never as a header token. */
+    val tunnel: Boolean = false,
 )
 
 /** A freshly added client with its token, the only time the token is available. */
@@ -42,13 +44,28 @@ class ApiClientStore(
     fun clients(): List<ApiClient> = read(settings.remoteApiClients)
 
     /** Returns null when the name is blank or the client limit is reached. */
-    fun add(name: String): NewApiClient? {
+    fun add(name: String): NewApiClient? = create(name, tunnel = false)
+
+    /** Adds the client for the public link, revoking the one a previous link used. */
+    fun replaceTunnelClient(name: String): NewApiClient? = create(name, tunnel = true)
+
+    fun revokeTunnelClients() {
+        synchronized(lock) {
+            val current = read(settings.remoteApiClients)
+            if (current.any { it.tunnel }) write(current.filterNot { it.tunnel })
+        }
+    }
+
+    private fun create(
+        name: String,
+        tunnel: Boolean,
+    ): NewApiClient? {
         val clean = name.trim().take(MAX_NAME_LENGTH)
         if (clean.isEmpty()) return null
         val token = randomHex(TOKEN_BYTES)
-        val client = ApiClient(randomHex(ID_BYTES), clean, hash(token), now())
+        val client = ApiClient(randomHex(ID_BYTES), clean, hash(token), now(), tunnel = tunnel)
         synchronized(lock) {
-            val current = read(settings.remoteApiClients)
+            val current = read(settings.remoteApiClients).let { list -> if (tunnel) list.filterNot { it.tunnel } else list }
             if (current.size >= MAX_CLIENTS) return null
             write(current + client)
         }
@@ -65,10 +82,20 @@ class ApiClientStore(
     /** Returns the client the `Authorization` header belongs to, or null when it matches none. */
     fun authenticate(authorization: String?): ApiClient? {
         val token = authorization?.takeIf { it.startsWith(BEARER_PREFIX) }?.substring(BEARER_PREFIX.length)?.takeIf(String::isNotEmpty)
-        if (token == null) return null
+        return if (token == null) null else find(token, tunnel = false)
+    }
+
+    /** Returns the public-link client the secret from the tunnel path belongs to, or null when it matches none. */
+    fun authenticateTunnel(secret: String): ApiClient? = if (secret.isEmpty()) null else find(secret, tunnel = true)
+
+    // Every client is compared, so the time taken does not show which prefix of a token was right.
+    private fun find(
+        token: String,
+        tunnel: Boolean,
+    ): ApiClient? {
         val presented = hash(token)
         var match: ApiClient? = null
-        clients().forEach { client -> if (constantTimeEquals(client.tokenHash, presented)) match = client }
+        clients().forEach { client -> if (constantTimeEquals(client.tokenHash, presented) && client.tunnel == tunnel) match = client }
         return match?.also(::recordUse)
     }
 

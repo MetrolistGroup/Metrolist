@@ -13,10 +13,14 @@ expect val remoteApiSupported: Boolean
  * [ApiResponse] back; routing and authorization belong to [RemoteApiService].
  */
 expect class RemoteApiServer() {
-    /** Starts listening and returns the bound port. */
+    /**
+     * Starts listening and returns the bound port; port 0 picks a free one. A failure that happens after start-up
+     * is reported to [onFailure] instead of reaching the uncaught-exception handler.
+     */
     fun start(
         port: Int,
         allowNetwork: Boolean,
+        onFailure: (Throwable) -> Unit,
         handler: suspend (ApiRequest) -> ApiResponse,
     ): Int
 
