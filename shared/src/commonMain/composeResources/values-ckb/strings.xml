@@ -1,3 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="home">سەرەکی</string>
+    <string name="offline_mode">دۆخی ئۆفلاین</string>
+    <string name="songs">گۆرانی</string>
+    <string name="artists">هونەرمەندان</string>
+    <string name="verified_artists">هونەرمەندانی پشتڕاستکراوە</string>
+    <string name="albums">‬‬‬‫‌⁩‌‌ئەلبوومەکان</string>
+    <string name="playlists">پلەی لیستەکان</string>
 </resources>
