@@ -1361,8 +1361,8 @@
     <string name="token_login_title">登录令牌</string>
     <string name="sync_playlist">同步播放列表</string>
     <string name="legacy_shuffle_desc">旧版随机播放模式会将当前歌曲置于首位，并且还会随机播放已播放过的歌曲。关闭此功能后，仅对即将播放的歌曲进行随机播放。标记为自动合辑或推荐的条目在两种模式下都保持其原有顺序。</string>
-    <string name="unmute"></string>
-    <string name="mute"></string>
+    <string name="unmute">取消静音</string>
+    <string name="mute">静音</string>
     <string name="menu_account"></string>
     <string name="song_type"></string>
     <string name="menu_miniplayer"></string>
