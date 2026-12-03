@@ -170,7 +170,7 @@ fun ArtistScreenHost() {
                 itemMenu.open()
             }
         },
-        onSectionClick = { browseId, params, title -> BrowseState.fetchBrowseData(browseId, params, title) },
+        onSectionClick = { browseId, params, title -> BrowseState.fetchBrowseData(browseId, params, title, artistId = artistId) },
         onPlayItem = { if (it is AlbumItem) PlaylistAlbumState.playAlbum(it.id) },
         isSongLiked = { songId -> songId.isNotBlank() && songId in likedSongIds },
         onLikeSong = PlayerState::toggleLike,

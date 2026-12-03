@@ -288,6 +288,8 @@ internal object YouTubeArtistParser {
                     }
                 }
         }
+        val videoSections = ArtistPageResult(sections, sectionBrowseIds).videoSections
+        videoSections.forEach { key -> sections[key] = sections.getValue(key).withoutUncreditedArtistVideos(channelId) }
         return BlockedContent.filterArtistPage(ArtistPageResult(sections, sectionBrowseIds)).let { page ->
             page.copy(sections = artistSectionsWithLatestRelease(page.sections))
         }

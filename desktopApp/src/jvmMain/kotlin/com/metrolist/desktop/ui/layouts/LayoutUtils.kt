@@ -60,7 +60,7 @@ object LayoutUtils {
             }
 
             is Screen.Browse -> {
-                BrowseState.fetchBrowseData(route.browseId, route.params, route.title, addToHistory = false)
+                BrowseState.fetchBrowseData(route.browseId, route.params, route.title, addToHistory = false, artistId = route.artistId)
             }
 
             is Screen.Podcast -> {
@@ -188,7 +188,7 @@ object LayoutUtils {
                     BrowseState.selectedBrowseId != route.browseId ||
                     BrowseState.selectedBrowseParams != route.params
                 ) {
-                    BrowseState.fetchBrowseData(route.browseId, route.params, route.title, addToHistory = false)
+                    BrowseState.fetchBrowseData(route.browseId, route.params, route.title, addToHistory = false, artistId = route.artistId)
                 }
             }
 

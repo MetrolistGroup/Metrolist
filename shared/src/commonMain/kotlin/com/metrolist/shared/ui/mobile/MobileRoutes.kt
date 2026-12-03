@@ -362,7 +362,7 @@ internal val MobileRoute.motionScreen: Screen
             is MobileRoute.AboutArtist -> Screen.AboutArtist(artist.id, artist.title, artist)
             is MobileRoute.Playlist -> Screen.Playlist(id)
             is MobileRoute.Podcast -> Screen.Podcast(id)
-            is MobileRoute.Browse -> Screen.Browse(destination.id, destination.params, destination.title)
+            is MobileRoute.Browse -> Screen.Browse(destination.id, destination.params, destination.title, artistId = destination.artistId)
             is MobileRoute.LocalShelf -> Screen.HomeSection(key, section.title, section)
             is MobileRoute.SongCollection -> Screen.AutoPlaylist(type)
         }

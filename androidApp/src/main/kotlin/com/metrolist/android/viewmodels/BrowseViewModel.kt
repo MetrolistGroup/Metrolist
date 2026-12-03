@@ -8,6 +8,7 @@ class BrowseViewModel(
     browseId: String,
     params: String?,
     title: String?,
+    artistId: String?,
 ) : ViewModel() {
-    val shared = SharedBrowseViewModel(browseId, params, title, viewModelScope)
+    val shared = SharedBrowseViewModel(browseId, params, title, viewModelScope, artistId = artistId)
 }

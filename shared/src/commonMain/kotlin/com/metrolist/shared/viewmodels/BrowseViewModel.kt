@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.loadBrowsePage
+import com.metrolist.shared.api.withoutUncreditedArtistVideos
 import com.metrolist.shared.model.BrowsePageData
 import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.SongItem
@@ -22,6 +23,7 @@ class BrowseViewModel(
     private val scope: CoroutineScope,
     private val repository: YouTubeRepository = GlobalYouTubeRepository.instance,
     private val initialSection: HomeSection? = null,
+    private val artistId: String? = null,
 ) {
     var page by mutableStateOf(BrowsePageData(title = title, sections = listOfNotNull(initialSection)))
         private set
@@ -121,13 +123,14 @@ class BrowseViewModel(
     }
 
     private fun applyPageTransforms(page: BrowsePageData): BrowsePageData {
-        if (excludedItemIds.isEmpty() && updatedSongs.isEmpty()) return page
+        if (excludedItemIds.isEmpty() && updatedSongs.isEmpty() && artistId == null) return page
         return page.copy(
             sections =
                 page.sections.mapNotNull { section ->
                     val items =
                         section.items
                             .filterNot { canonicalHomeItemId(it) in excludedItemIds }
+                            .let { if (artistId == null) it else it.withoutUncreditedArtistVideos(artistId) }
                             .map { item ->
                                 if (item is SongItem) updatedSongs[item.id]?.let(item::withUpdatedMetadata) ?: item else item
                             }

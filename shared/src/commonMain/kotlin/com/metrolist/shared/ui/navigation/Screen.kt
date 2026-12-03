@@ -112,6 +112,7 @@ sealed class Screen : NavKey {
         val params: String? = null,
         val title: String? = null,
         val startVideo: Boolean = false,
+        val artistId: String? = null,
     ) : Screen()
 
     @Serializable
