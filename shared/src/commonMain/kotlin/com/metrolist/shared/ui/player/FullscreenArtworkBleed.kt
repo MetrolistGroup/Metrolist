@@ -171,36 +171,45 @@ internal fun FullscreenArtworkBleed(
         }
         val contrast =
             withContext(Dispatchers.Default) {
-                // Reads single pixels: a full-size copy of the cover here ran small-heap phones out of memory.
-                val pixel = IntArray(1)
-
-                fun ImageBitmap.colorAt(
-                    x: Int,
-                    y: Int,
-                ): Color {
-                    readPixels(pixel, x.coerceIn(0, width - 1), y.coerceIn(0, height - 1), 1, 1)
-                    return Color(pixel[0])
+                // Reads only the sampled region, once per bitmap: a full-size pixel copy ran small-heap phones out of
+                // memory, and on Android every readPixels call copies a whole hardware bitmap.
+                fun ImageBitmap.grid(
+                    xs: List<Int>,
+                    ys: List<Int>,
+                ): (Int, Int) -> Color {
+                    val cx = xs.map { it.coerceIn(0, width - 1) }
+                    val cy = ys.map { it.coerceIn(0, height - 1) }
+                    val left = cx.min()
+                    val top = cy.min()
+                    val regionWidth = cx.max() - left + 1
+                    val pixels = IntArray(regionWidth * (cy.max() - top + 1))
+                    readPixels(pixels, left, top, regionWidth, pixels.size / regionWidth)
+                    return { x, y -> Color(pixels[(cy[y] - top) * regionWidth + cx[x] - left]) }
                 }
 
-                fun samples(bounds: Rect): List<Color> =
-                    buildList {
+                fun samples(bounds: Rect): List<Color> {
+                    val pxs = List(8) { x -> bounds.left + bounds.width * (x + 0.5f) / 8 + (container.width - viewport.width) / 2f }
+                    val pys = List(8) { y -> bounds.top + bounds.height * (y + 0.5f) / 8 }
+                    val source =
+                        artwork.grid(
+                            pxs.map { (it * artwork.width / container.width).toInt() },
+                            pys.map { (it * artwork.height / artHeight).toInt() },
+                        )
+                    val continuation =
+                        pys.filter { it >= detailTop }.takeIf { it.isNotEmpty() }?.let { rows ->
+                            preview.grid(
+                                pxs.map { (it / SOFT_DIVISOR).toInt() },
+                                rows.map { ((it - detailTop) / SOFT_DIVISOR).toInt() },
+                            )
+                        }
+                    val firstContinuationRow = pys.indexOfFirst { it >= detailTop }
+                    return buildList {
                         repeat(8) { y ->
                             repeat(8) { x ->
-                                val px = bounds.left + bounds.width * (x + 0.5f) / 8 + (container.width - viewport.width) / 2f
-                                val py = bounds.top + bounds.height * (y + 0.5f) / 8
-                                val sourceColor =
-                                    artwork
-                                        .colorAt(
-                                            (px * artwork.width / container.width).toInt(),
-                                            (py * artwork.height / artHeight).toInt(),
-                                        ).compositeOver(tone)
+                                val sourceColor = source(x, y).compositeOver(tone)
                                 add(
-                                    if (py >= detailTop) {
-                                        preview
-                                            .colorAt(
-                                                (px / SOFT_DIVISOR).toInt(),
-                                                ((py - detailTop) / SOFT_DIVISOR).toInt(),
-                                            ).compositeOver(sourceColor)
+                                    if (continuation != null && y >= firstContinuationRow) {
+                                        continuation(x, y - firstContinuationRow).compositeOver(sourceColor)
                                     } else {
                                         sourceColor
                                     },
@@ -208,6 +217,7 @@ internal fun FullscreenArtworkBleed(
                             }
                         }
                     }
+                }
                 val backgrounds = samples(textBounds)
                 val darkAlpha = lyricsContrastScrimAlpha(Color.Black, backgrounds)
                 val lightAlpha = lyricsContrastScrimAlpha(Color.White, backgrounds)
