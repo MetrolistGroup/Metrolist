@@ -1306,6 +1306,7 @@ fun PlayerScreen(
                 derivedStateOf { !useLandscapeLayout && queueSheetState.progress > 0.2f }
             }
             val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed
+            val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
             // Phone landscape has no room above the controls, so cast and the audio/video switch move into the player menu.
             val landscapeMenuActions =
                 if (useLandscapeLayout && !isTv && !landscapeQueueVisible) {
@@ -1525,6 +1526,7 @@ fun PlayerScreen(
                                             alpha = 1f,
                                             transitionBounds = transitionBounds,
                                             isLandscape = useLandscapeLayout,
+                                            controlsBesideArtwork = controlsBesideArtwork,
                                             canvasReady = animatedCoverReady && isArtworkCover,
                                             canvasKey = currentCanvasLayer?.key,
                                             canvasTall = currentCanvasLayer?.tall == true,
@@ -1599,7 +1601,9 @@ fun PlayerScreen(
                                             onError = { layer -> viewModel.retryMusicVideoCanvas(layer.songId, layer.url) },
                                             modifier = Modifier.fillMaxSize(),
                                         )
-                                        if (usesCanvasThumbnail) {
+                                        if (usesCanvasThumbnail && controlsBesideArtwork) {
+                                            Box(Modifier.fillMaxSize().landscapeControlsScrim(Color.Black, { 0.2f }, 0.65f))
+                                        } else if (usesCanvasThumbnail) {
                                             Box(
                                                 Modifier
                                                     .fillMaxSize()
