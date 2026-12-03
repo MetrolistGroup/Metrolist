@@ -2813,10 +2813,6 @@
     <string name="resume_on_open_continue">Continuă la deschiderea aplicației</string>
     <string name="player_actions_at_bottom">Acțiuni player în partea de jos</string>
     <string name="player_actions_at_bottom_description">Mută butoanele pentru restrângere, difuzare și video în zona cu comenzile din partea de jos, la îndemâna degetului mare</string>
-    <string name="player_bottom_buttons">Butoane player</string>
-    <string name="player_bottom_buttons_description">Alege ordinea și vizibilitatea butoanelor din partea de jos a playerului</string>
-    <string name="player_bottom_buttons_preview_description">Unele butoane apar doar atunci când sunt disponibile. Butoanele care nu mai încap vor fi mutate în meniul suplimentar.</string>
-    <string name="player_bottom_button_reorder">Reordonează %1$s</string>
     <string name="updates_installing_prompt_description">Confirmă solicitarea sistemului dacă aceasta apare. Metrolist se va închide pentru scurt timp în timp ce Android aplică actualizarea.</string>
     <string name="updates_install_prompt_notification_title">Actualizare pregătită pentru instalare</string>
     <string name="updates_install_prompt_notification_text">Atinge pentru a confirma solicitarea pentru actualizare de la Android</string>

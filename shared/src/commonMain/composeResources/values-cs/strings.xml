@@ -2881,10 +2881,6 @@
     <string name="resume_on_open_continue">Pokračovat po otevření aplikace</string>
     <string name="player_actions_at_bottom">Možnosti ve spodní části přehrávače</string>
     <string name="player_actions_at_bottom_description">Přesune tlačítka pro sbalení, odesílání a video do spodní lišty na dosah palce</string>
-    <string name="player_bottom_buttons">Tlačítka přehrávače</string>
-    <string name="player_bottom_buttons_description">Zvolit pořadí a viditelnost tlačítek ve spodní části přehrávače</string>
-    <string name="player_bottom_buttons_preview_description">Některá tlačítka se zobrazí jen tehdy, když jsou dostupná. Tlačítka, která se nevejdou, se přesunou do rozbalovací nabídky.</string>
-    <string name="player_bottom_button_reorder">Změnit pořadí %1$s</string>
     <string name="updates_installing_prompt_description">Pokud se zobrazí systémová výzva k aktualizaci, potvrďte ji. Během instalace v systému Android se Metrolist na chvíli zavře.</string>
     <string name="updates_install_prompt_notification_title">Aktualizace připravena k instalaci</string>
     <string name="updates_install_prompt_notification_text">Klepnutím potvrdíte výzvu k aktualizaci systému Android</string>

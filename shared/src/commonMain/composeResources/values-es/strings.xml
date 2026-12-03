@@ -2622,10 +2622,6 @@
     <string name="app_icon_gradient_light">Gradiente de luz</string>
     <string name="app_icon_train_black">Tren Negro</string>
     <string name="app_icon_train_white">Tren blanco</string>
-    <string name="player_bottom_buttons">Botones de reproducción</string>
-    <string name="player_bottom_buttons_description">Elija el orden y la visibilidad de los botones en la parte inferior del reproductor</string>
-    <string name="player_bottom_buttons_preview_description">Algunos botones aparecen sólo cuando están disponibles. Los botones que no encajan se mueven al menú desbordamiento.</string>
-    <string name="player_bottom_button_reorder">Reordenar%1$s</string>
     <plurals name="days">
         <item quantity="one">%1$d día</item>
         <item quantity="many">%1$d días</item>
