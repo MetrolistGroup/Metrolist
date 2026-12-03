@@ -44,6 +44,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -808,7 +809,9 @@ internal class AutomotiveMediaLibrary(
                             database.dao().searchSongs(query.trim(), SEARCH_LIMIT).first() +
                                 database.dao().searchSongsWithCustomMetadataInUserCollections(query.trim(), SEARCH_LIMIT).first()
                         ).map { it.toSongItem() } +
-                            SongLikeState.likedSongsFlow.value.filter { it.matchesSongQuery(query.trim()) }
+                            SongLikeState.likedSongsFlow.value
+                                .map(SongMetadataState::apply)
+                                .filter { it.matchesSongQuery(query.trim()) }
                     }
                 val remote =
                     async {
@@ -934,6 +937,7 @@ internal class AutomotiveMediaLibrary(
             val exactArtist =
                 voiceSongs
                     .asSequence()
+                    .filter { it.customArtist.isNullOrBlank() }
                     .flatMap { it.artists.asSequence() }
                     .firstNotNullOfOrNull { artist ->
                         artist.id

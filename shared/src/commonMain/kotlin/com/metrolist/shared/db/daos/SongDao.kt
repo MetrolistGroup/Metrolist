@@ -732,6 +732,11 @@ interface SongDao {
               OR liked = 1
               OR isDownloaded = 1
               OR isCached = 1
+              OR EXISTS (SELECT 1 FROM song_album_map sam JOIN album a ON a.id = sam.albumId
+                         WHERE sam.songId = song.id AND a.bookmarkedAt IS NOT NULL)
+              OR EXISTS (SELECT 1 FROM album a WHERE a.id = song.albumId AND a.bookmarkedAt IS NOT NULL)
+              OR EXISTS (SELECT 1 FROM song_artist_map sar JOIN artist ar ON ar.id = sar.artistId
+                         WHERE sar.songId = song.id AND ar.bookmarkedAt IS NOT NULL)
           )
           AND (
               instr(lower(customTitle), lower(:query)) > 0
