@@ -9,8 +9,10 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.serverConfig
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.EmbeddedServer
+import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.request.contentLength
 import io.ktor.server.request.httpMethod
@@ -21,6 +23,10 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.utils.io.readAvailable
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayOutputStream
 import java.net.Inet4Address
@@ -32,53 +38,104 @@ actual val remoteApiSupported: Boolean = true
 actual class RemoteApiServer {
     private val lock = Any()
     private var engine: EmbeddedServer<*, *>? = null
+    private var serverScope: CoroutineScope? = null
+
+    @Volatile
+    private var generation = 0L
 
     actual fun start(
         port: Int,
         allowNetwork: Boolean,
+        onFailure: (Throwable) -> Unit,
         handler: suspend (ApiRequest) -> ApiResponse,
     ): Int {
         stop()
-        val server =
-            embeddedServer(CIO, port = port, host = if (allowNetwork) "0.0.0.0" else "127.0.0.1") {
-                routing {
-                    route("{path...}") {
-                        handle {
-                            val request =
-                                ApiRequest(
-                                    method = call.request.httpMethod.value,
-                                    path = call.request.path(),
-                                    fromLoopback = call.isFromLoopback(),
-                                    hasOrigin = call.request.headers[HttpHeaders.Origin] != null,
-                                    authorization = call.request.headers[HttpHeaders.Authorization],
-                                    readBody = { call.readBodyWithinLimit() },
-                                )
-                            val response = handler(request)
-                            val body = response.body
-                            if (body == null) {
-                                call.respond(HttpStatusCode.fromValue(response.status))
-                            } else {
-                                call.respondText(body, ContentType.Application.Json, HttpStatusCode.fromValue(response.status))
+        val currentGeneration = synchronized(lock) { ++generation }
+        // The engine runs in this scope, so a bind failure ends up in the handler below instead of the process.
+        val scope =
+            CoroutineScope(
+                SupervisorJob() +
+                    CoroutineExceptionHandler { _, error ->
+                        if (generation == currentGeneration) onFailure(error)
+                    },
+            )
+        // Same reflection-free setup as LocalDeviceServer; see docs/kotlin-reflect.md.
+        val config =
+            serverConfig {
+                parentCoroutineContext = scope.coroutineContext
+                developmentMode = false
+                watchPaths = emptyList()
+                module {
+                    routing {
+                        route("{path...}") {
+                            handle {
+                                val request =
+                                    ApiRequest(
+                                        method = call.request.httpMethod.value,
+                                        path = call.request.path(),
+                                        fromLoopback = call.isFromLoopback(),
+                                        hasOrigin = call.request.headers[HttpHeaders.Origin] != null,
+                                        authorization = call.request.headers[HttpHeaders.Authorization],
+                                        readBody = { call.readBodyWithinLimit() },
+                                    )
+                                val response = handler(request)
+                                val body = response.body
+                                if (body == null) {
+                                    call.respond(HttpStatusCode.fromValue(response.status))
+                                } else {
+                                    call.respondText(body, ContentType.Application.Json, HttpStatusCode.fromValue(response.status))
+                                }
                             }
                         }
                     }
                 }
             }
-        server.start(wait = false)
-        val boundPort =
-            runBlocking {
-                server.engine
-                    .resolvedConnectors()
-                    .first()
-                    .port
+        val server =
+            embeddedServer(CIO, config) {
+                connector {
+                    host = if (allowNetwork) "0.0.0.0" else "127.0.0.1"
+                    this.port = port
+                }
             }
-        synchronized(lock) { engine = server }
-        return boundPort
+        try {
+            server.start(wait = false)
+            val boundPort =
+                runBlocking {
+                    server.engine
+                        .resolvedConnectors()
+                        .first()
+                        .port
+                }
+            synchronized(lock) {
+                check(generation == currentGeneration) { "Server start was cancelled." }
+                engine = server
+                serverScope = scope
+            }
+            return boundPort
+        } catch (error: Throwable) {
+            synchronized(lock) {
+                if (generation == currentGeneration) generation++
+            }
+            runCatching { server.stop(0, 0) }
+            scope.cancel()
+            throw error
+        }
     }
 
     actual fun stop() {
-        val current = synchronized(lock) { engine.also { engine = null } } ?: return
-        current.stop(gracePeriodMillis = 0, timeoutMillis = 1_000)
+        val (stoppingEngine, stoppingScope) =
+            synchronized(lock) {
+                generation++
+                (engine to serverScope).also {
+                    engine = null
+                    serverScope = null
+                }
+            }
+        try {
+            stoppingEngine?.stop(gracePeriodMillis = 0, timeoutMillis = 1_000)
+        } finally {
+            stoppingScope?.cancel()
+        }
     }
 }
 

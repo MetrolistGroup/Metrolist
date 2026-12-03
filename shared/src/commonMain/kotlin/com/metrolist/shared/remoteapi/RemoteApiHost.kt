@@ -10,12 +10,19 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.remote_api_tunnel_client_name
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.playback.PlaybackController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface RemoteApiState {
     data object Stopped : RemoteApiState
@@ -51,25 +58,30 @@ fun RemoteApiHost(
     val mcpEnabled = settings.remoteApiMcpEnabled
     val allowNetwork = settings.remoteApiAllowNetwork
     val port = settings.remoteApiPort
+    val tunnelEnabled = settings.remoteApiTunnelEnabled && enabled && mcpEnabled
+    val tunnelClientName = stringResource(Res.string.remote_api_tunnel_client_name)
     val operations =
         remember(database, playbackController) { RemoteApi(database, GlobalYouTubeRepository.instance, playbackController).operations }
     val clients = remember { ApiClientStore(settings) }
-    DisposableEffect(enabled, mcpEnabled, allowNetwork, port, operations) {
+    // Both listeners share one service. It reads the flags per request, so toggling one never restarts the other.
+    val service =
+        remember(operations, clients) {
+            RemoteApiService(
+                api = operations,
+                clients = clients,
+                mcp = McpAdapter(operations, BuildConfig.APP_VERSION),
+                allowNetwork = { settings.remoteApiAllowNetwork },
+                mcpEnabled = { settings.remoteApiMcpEnabled },
+            )
+        }
+    DisposableEffect(enabled, allowNetwork, port, service) {
         val server = RemoteApiServer()
         if (enabled) {
-            val service =
-                RemoteApiService(
-                    api = operations,
-                    clients = clients,
-                    mcp = McpAdapter(operations, BuildConfig.APP_VERSION),
-                    allowNetwork = { allowNetwork },
-                    mcpEnabled = { mcpEnabled },
-                )
             try {
-                server.start(port, allowNetwork, service::handle)
+                server.start(port, allowNetwork, { error -> failed(error) }, service::handle)
                 RemoteApiStatus.update(RemoteApiState.Running(port, allowNetwork))
             } catch (error: Exception) {
-                RemoteApiStatus.update(RemoteApiState.Failed(error.message ?: error::class.simpleName.orEmpty()))
+                failed(error)
             }
         } else {
             RemoteApiStatus.update(RemoteApiState.Stopped)
@@ -79,4 +91,28 @@ fun RemoteApiHost(
             if (RemoteApiStatus.state.value is RemoteApiState.Running) RemoteApiStatus.update(RemoteApiState.Stopped)
         }
     }
+    // The public link reaches a second, loopback-only listener that only serves the MCP path with the link's secret.
+    DisposableEffect(tunnelEnabled, service, tunnelClientName) {
+        if (!tunnelEnabled) return@DisposableEffect onDispose {}
+        val listener = RemoteApiServer()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val tunnel = RemoteApiTunnel(scope, clients, tunnelClientName)
+        try {
+            val listenerPort =
+                listener.start(0, false, ::tunnelFailed, service::handleTunnel)
+            tunnel.start(listenerPort)
+        } catch (error: Exception) {
+            tunnelFailed(error)
+        }
+        onDispose {
+            tunnel.stop()
+            listener.stop()
+            scope.cancel()
+        }
+    }
 }
+
+private fun tunnelFailed(error: Throwable) =
+    RemoteApiTunnelStatus.update(RemoteApiTunnelState.Failed(error.message ?: error::class.simpleName.orEmpty()))
+
+private fun failed(error: Throwable) = RemoteApiStatus.update(RemoteApiState.Failed(error.message ?: error::class.simpleName.orEmpty()))

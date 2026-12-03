@@ -134,6 +134,18 @@ interface PlaybackController {
         if (explicitPlaybackGeneration == expectedGeneration) shuffleQueue(songs, queueTitle, songsOnly)
     }
 
+    /**
+     * Replaces the queue for an API request while [expectedGeneration] is still current. Playback always starts,
+     * whatever the "keep paused" preference says, and shuffle is forced on or off instead of following the current mode.
+     */
+    fun playQueueAtGeneration(
+        expectedGeneration: Long,
+        songs: List<SongItem>,
+        shuffle: Boolean,
+    ) {
+        if (shuffle) shuffleQueueAtGeneration(expectedGeneration, songs) else playQueueAtGeneration(expectedGeneration, songs)
+    }
+
     fun togglePlayPause()
 
     /** Whether playback should be running, which stays true while a track loads, unlike [PlaybackUiState.isPlaying]. */

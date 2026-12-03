@@ -17,6 +17,10 @@
 -dontwarn kotlin.reflect.full.KClassifiers
 -dontwarn kotlin.reflect.jvm.ReflectJvmMapping
 
+# JSch (public link tunnel) loads its algorithms by class name, and its JNA, BouncyCastle and logging hooks are optional.
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn com.jcraft.jsch.**
+
 # ScrobbleManager uses coroutine lambdas that R8 may strip as unreachable.
 -keep class com.metrolist.shared.scrobble.ScrobbleManager$** { *; }
 

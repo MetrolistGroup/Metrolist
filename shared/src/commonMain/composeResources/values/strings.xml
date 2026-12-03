@@ -5880,6 +5880,13 @@
     <!-- Translators: %1$s is the date and time a client last used the API. -->
     <string name="remote_api_client_last_used">Last used %1$s</string>
     <string name="remote_api_client_never_used">Never used</string>
+    <string name="remote_api_local_network_denied">Other devices cannot reach Metrolist without the local network permission. Allow it in the system settings to turn this on.</string>
+    <string name="remote_api_tunnel">Public link for ChatGPT</string>
+    <string name="remote_api_tunnel_summary">Create an internet link so ChatGPT can reach the MCP adapter through an encrypted tunnel to localhost.run. Needs the MCP adapter. Anyone with the link can control playback, so keep it private.</string>
+    <string name="remote_api_tunnel_client_name">ChatGPT (public link)</string>
+    <string name="remote_api_tunnel_link">Public link</string>
+    <string name="remote_api_tunnel_connecting">Connecting to the tunnel provider…</string>
+    <string name="remote_api_tunnel_failed">The public link is not connected</string>
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
