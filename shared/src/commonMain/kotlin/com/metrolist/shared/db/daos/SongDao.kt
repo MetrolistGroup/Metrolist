@@ -738,18 +738,10 @@ interface SongDao {
               OR EXISTS (SELECT 1 FROM song_artist_map sar JOIN artist ar ON ar.id = sar.artistId
                          WHERE sar.songId = song.id AND ar.bookmarkedAt IS NOT NULL)
           )
-          AND (
-              instr(lower(customTitle), lower(:query)) > 0
-              OR instr(lower(customArtist), lower(:query)) > 0
-          )
         ORDER BY COALESCE(customTitle, title), id
-        LIMIT :limit
         """,
     )
-    fun searchSongsWithCustomMetadataInUserCollections(
-        query: String,
-        limit: Int,
-    ): Flow<List<Song>>
+    fun getSongsWithCustomMetadataInUserCollections(): Flow<List<Song>>
 
     @Query("SELECT id, totalPlayTime FROM song WHERE totalPlayTime > 0")
     fun songPlayTimes(): Flow<List<SongPlayTime>>

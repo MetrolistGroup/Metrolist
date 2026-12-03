@@ -805,13 +805,26 @@ internal class AutomotiveMediaLibrary(
             coroutineScope {
                 val local =
                     async {
-                        (
-                            database.dao().searchSongs(query.trim(), SEARCH_LIMIT).first() +
-                                database.dao().searchSongsWithCustomMetadataInUserCollections(query.trim(), SEARCH_LIMIT).first()
-                        ).map { it.toSongItem() } +
+                        val qTrim = query.trim()
+                        val searchSongs =
+                            database
+                                .dao()
+                                .searchSongs(qTrim, SEARCH_LIMIT)
+                                .first()
+                                .map { it.toSongItem() }
+                        val songsCustomMetadata =
+                            database
+                                .dao()
+                                .getSongsWithCustomMetadataInUserCollections()
+                                .first()
+                                .map { it.toSongItem() }
+                                .filter { it.matchesSongQuery(qTrim) }
+                                .take(SEARCH_LIMIT)
+                        val likedSongs =
                             SongLikeState.likedSongsFlow.value
                                 .map(SongMetadataState::apply)
-                                .filter { it.matchesSongQuery(query.trim()) }
+                                .filter { it.matchesSongQuery(qTrim) }
+                        searchSongs + songsCustomMetadata + likedSongs
                     }
                 val remote =
                     async {
@@ -1013,6 +1026,7 @@ internal class AutomotiveMediaLibrary(
             song.artists.any { artist ->
                 when {
                     matchedArtist == null -> VoiceSearchMatcher.exactArtistNameMatch(artist.name, query)
+                    !song.customArtist.isNullOrBlank() -> VoiceSearchMatcher.exactArtistNameMatch(artist.name, matchedArtist.title)
                     artist.id != null -> artist.id == matchedArtist.id
                     else -> VoiceSearchMatcher.exactArtistNameMatch(artist.name, matchedArtist.title)
                 }
