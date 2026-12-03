@@ -105,10 +105,15 @@ internal class MdnsDiscoverySession<A, T : Closeable>(
 
     private fun closeResources() {
         val pending =
-            resources.map { resource ->
+            resources.toList().mapNotNull { resource ->
+                val lock = resourceLocks[resource]
+                if (lock == null) {
+                    resources.remove(resource)
+                    return@mapNotNull null
+                }
                 val task =
                     FutureTask {
-                        synchronized(checkNotNull(resourceLocks[resource])) {
+                        synchronized(lock) {
                             try {
                                 beforeClose(resource)
                             } finally {
@@ -166,16 +171,24 @@ internal class MdnsDiscoverySession<A, T : Closeable>(
                 renewal?.cancel(false)
                 closing ?: executor
                     .submit {
-                        closeResources()
-                        onReset()
-                        onClosed()
-                        executor.shutdown()
+                        try {
+                            closeResources()
+                        } finally {
+                            try {
+                                onReset()
+                            } finally {
+                                try {
+                                    onClosed()
+                                } finally {
+                                    executor.shutdown()
+                                }
+                            }
+                        }
                     }.also { closing = it }
             }
         try {
             pending.get(5, TimeUnit.SECONDS)
         } catch (error: ExecutionException) {
-            synchronized(closeLock) { if (closing === pending) closing = null }
             throw error.cause ?: error
         }
     }
