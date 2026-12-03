@@ -79,14 +79,18 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
             ) { host.onUpdateName(it.trim()) }
             text(
                 id = "deviceConnectServerPort",
-                title = "Fixed Server Port",
+                title = stringResource(Res.string.device_connect_server_port_label),
                 description =
                     Settings.shared.deviceConnectServerPort
                         .takeIf { it in 1024..65535 }
                         ?.toString()
-                        ?: if (state.serverRunning) "Auto (${state.serverPort})" else "Auto (random)",
+                        ?: if (state.serverRunning) {
+                            stringResource(Res.string.device_connect_server_port_auto_active, state.serverPort)
+                        } else {
+                            stringResource(Res.string.device_connect_server_port_auto)
+                        },
                 value = Settings.shared.deviceConnectServerPort.takeIf { it in 1024..65535 }?.toString() ?: "",
-                placeholder = "0 (Auto) or 1024–65535",
+                placeholder = stringResource(Res.string.device_connect_server_port_hint),
             ) { raw ->
                 val parsed = raw.trim().toIntOrNull()
                 val nextPort = if (parsed != null && parsed in 1024..65535) parsed else 0
