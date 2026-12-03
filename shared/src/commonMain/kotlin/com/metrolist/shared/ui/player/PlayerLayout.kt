@@ -949,7 +949,7 @@ internal fun LandscapePlayerContent(
                 .landscapePlayerInsets(),
     ) {
         val compactHeight = maxHeight < 520.dp
-        val centerControls = !isTv && maxHeight >= 600.dp
+        val centerControls = !isTv
         val primaryControlSize = if (compactHeight) 64.dp else 104.dp
         val horizontalPadding = if (compactHeight) 16.dp else LandscapePlayerHorizontalPadding
         val verticalPadding = if (compactHeight) 8.dp else LandscapePlayerVerticalPadding
@@ -1517,7 +1517,7 @@ internal fun LandscapePlayerContent(
                             )
 
                             if (centerControls) {
-                                Spacer(Modifier.height(24.dp))
+                                Spacer(Modifier.height(if (compactHeight) 12.dp else 24.dp))
                             } else if (!isTv) {
                                 Spacer(Modifier.weight(1f))
                             }

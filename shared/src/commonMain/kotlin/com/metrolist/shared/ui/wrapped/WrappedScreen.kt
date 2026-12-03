@@ -146,18 +146,14 @@ import com.metrolist.shared.generated.resources.wrapped_biggest_day
 import com.metrolist.shared.generated.resources.wrapped_chapter
 import com.metrolist.shared.generated.resources.wrapped_cover_heading
 import com.metrolist.shared.generated.resources.wrapped_empty
-import com.metrolist.shared.generated.resources.wrapped_history_scope
 import com.metrolist.shared.generated.resources.wrapped_home_card_dismissed
-import com.metrolist.shared.generated.resources.wrapped_lastfm_coverage
 import com.metrolist.shared.generated.resources.wrapped_lastfm_failed
-import com.metrolist.shared.generated.resources.wrapped_lastfm_loading
 import com.metrolist.shared.generated.resources.wrapped_listening_age_detail
 import com.metrolist.shared.generated.resources.wrapped_listening_age_eyebrow
 import com.metrolist.shared.generated.resources.wrapped_listening_age_headline
 import com.metrolist.shared.generated.resources.wrapped_longest_session
 import com.metrolist.shared.generated.resources.wrapped_longest_streak
 import com.metrolist.shared.generated.resources.wrapped_measured_time
-import com.metrolist.shared.generated.resources.wrapped_merge_note
 import com.metrolist.shared.generated.resources.wrapped_minutes_listened
 import com.metrolist.shared.generated.resources.wrapped_peak_hour
 import com.metrolist.shared.generated.resources.wrapped_share_history_note
@@ -322,7 +318,6 @@ fun WrappedScreen(
     showBackButton: Boolean = false,
     onHomeCardRetired: (message: String) -> Unit = {},
 ) {
-    val formatter = rememberStatisticsFormatter()
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     val range = remember(today) { StatisticsDateRange(LocalDate(today.year, 1, 1), today) }
     val lastFmUser =
@@ -444,31 +439,6 @@ fun WrappedScreen(
                     }
                 }
             } else {
-                val notes =
-                    listOfNotNull(
-                        stringResource(Res.string.wrapped_sync_failed).takeIf { syncFailed },
-                        when {
-                            lastFmLoading || (lastFmLoaded && appliedLastFm !== lastFm) -> {
-                                stringResource(Res.string.wrapped_lastfm_loading)
-                            }
-
-                            lastFmFailed -> {
-                                stringResource(Res.string.wrapped_lastfm_failed)
-                            }
-
-                            lastFmLoaded -> {
-                                stringResource(
-                                    Res.string.wrapped_lastfm_coverage,
-                                    formatter.number(result.lastFmPlays.toLong()),
-                                    formatter.number(result.lastFmAmbiguousPlays.toLong()),
-                                )
-                            }
-
-                            else -> {
-                                null
-                            }
-                        },
-                    )
                 WrappedReport(
                     result,
                     database,
@@ -480,7 +450,6 @@ fun WrappedScreen(
                     bottomContentPadding,
                     onBack,
                     showBackButton,
-                    notes,
                     listOfNotNull(
                         stringResource(Res.string.wrapped_share_history_note),
                         stringResource(Res.string.wrapped_share_sync_failed).takeIf { syncFailed },
@@ -535,7 +504,6 @@ private fun WrappedReport(
     bottomContentPadding: Dp,
     onBack: () -> Unit,
     showBackButton: Boolean,
-    notes: List<String>,
     shareFooter: String,
     onHomeCardRetired: (message: String) -> Unit,
 ) {
@@ -809,7 +777,6 @@ private fun WrappedReport(
                                     listeningAge,
                                     title,
                                     measuredPlays,
-                                    notes,
                                     true,
                                     motionEnabled,
                                     Modifier.padding(28.dp),
@@ -918,7 +885,6 @@ private fun WrappedReport(
                             listeningAge,
                             title,
                             measuredPlays,
-                            notes,
                             visible,
                             motionEnabled,
                             Modifier
@@ -1074,7 +1040,6 @@ private fun WrappedChapterContent(
     listeningAge: ListeningAgeData?,
     title: String,
     measuredPlays: Int,
-    notes: List<String>,
     visible: Boolean,
     motionEnabled: Boolean,
     modifier: Modifier = Modifier,
@@ -1093,7 +1058,7 @@ private fun WrappedChapterContent(
                 WrappedChapter.DAY -> WrappedBiggestDay(snapshot, palette, visible, motionEnabled, spin)
                 WrappedChapter.MIX -> WrappedMix(state, snapshot, palette, visible, motionEnabled, spin)
                 WrappedChapter.LISTENING_AGE -> WrappedListeningAge(checkNotNull(listeningAge), palette, visible, motionEnabled, spin)
-                WrappedChapter.SUMMARY -> WrappedSummary(state, palette, title, notes, visible, motionEnabled, spin, onShare)
+                WrappedChapter.SUMMARY -> WrappedSummary(state, palette, title, visible, motionEnabled, spin, onShare)
                 else -> WrappedLeaders(chapter, state, snapshot, palette, visible, motionEnabled, spin)
             }
         }
@@ -1856,7 +1821,6 @@ private fun WrappedSummary(
     state: StatisticsUiState,
     palette: WrappedPalette,
     title: String,
-    notes: List<String>,
     visible: Boolean,
     motionEnabled: Boolean,
     spin: () -> Float,
@@ -1920,8 +1884,5 @@ private fun WrappedSummary(
         Icon(MetrolistIcons.Outlined.Share, null)
         Spacer(Modifier.width(10.dp))
         Text(stringResource(Res.string.wrapped_share_summary), style = wrappedLabelStyle(), maxLines = 1)
-    }
-    (notes + stringResource(Res.string.wrapped_history_scope) + stringResource(Res.string.wrapped_merge_note)).forEach {
-        Text(it, style = MaterialTheme.typography.bodySmall)
     }
 }
