@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -228,10 +229,12 @@ private fun AppIconPreview(
                 modifier = Modifier.matchParentSize(),
             )
         }
+        // Adaptive foreground uses a 108dp canvas; launchers crop to the inner 72dp viewport.
+        val foregroundScale = if (icon == AppIcon.ORIGINAL) 1.5f else 1f
         Image(
             painter = painterResource(icon.previewRes),
             contentDescription = null,
-            modifier = Modifier.matchParentSize(),
+            modifier = Modifier.matchParentSize().scale(foregroundScale),
         )
     }
 }
