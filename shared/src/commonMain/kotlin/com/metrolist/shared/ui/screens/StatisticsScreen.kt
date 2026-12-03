@@ -54,13 +54,14 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.carousel.CarouselDefaults
 import androidx.compose.material3.carousel.CarouselState
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
@@ -70,9 +71,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -86,8 +85,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -331,24 +329,17 @@ fun StatisticsScreen(
             } else {
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize()) {
-                        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-                            val titleBottom = remember { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
-                            val appBarBottom = remember { mutableFloatStateOf(0f) }
-                            val showAppBarTitle by remember(listState) {
-                                derivedStateOf { listState.firstVisibleItemIndex > 0 || titleBottom.floatValue <= appBarBottom.floatValue }
-                            }
+                        val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+                        Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
                             val showWrapped =
                                 (today.month == Month.DECEMBER && today.day >= 3) || (today.month == Month.JANUARY && today.day == 1)
-                            TopAppBar(
+                            LargeFlexibleTopAppBar(
                                 title = {
-                                    AnimatedVisibility(showAppBarTitle) {
-                                        Text(
-                                            stringResource(Res.string.statistics),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.semantics { heading() },
-                                        )
-                                    }
+                                    Text(
+                                        stringResource(Res.string.statistics),
+                                        fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
+                                        modifier = Modifier.semantics { heading() },
+                                    )
                                 },
                                 navigationIcon = { onNavigateBack?.let { BackButton(it) } },
                                 actions = {
@@ -359,13 +350,18 @@ fun StatisticsScreen(
                                                 shapes = ButtonDefaults.shapes(),
                                                 modifier = Modifier.padding(end = 16.dp),
                                             ) {
-                                                Text(stringResource(if (showAppBarTitle) Res.string.wrapped_short else Res.string.wrapped))
+                                                val collapsed = scrollBehavior.state.collapsedFraction > 0.5f
+                                                Text(stringResource(if (collapsed) Res.string.wrapped_short else Res.string.wrapped))
                                             }
                                         }
                                     }
                                 },
-                                modifier = Modifier.onGloballyPositioned { appBarBottom.floatValue = it.boundsInWindow().bottom },
-                                windowInsets = WindowInsets(0),
+                                colors =
+                                    TopAppBarDefaults.topAppBarColors(
+                                        containerColor = MaterialTheme.colorScheme.surface,
+                                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    ),
+                                scrollBehavior = scrollBehavior,
                             )
                             StatisticsRefreshIndicator(state.isLoading && state.hasLoaded)
                             state.errorMessage?.let {
@@ -417,14 +413,6 @@ fun StatisticsScreen(
                                 ) {
                                     item {
                                         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Text(
-                                                stringResource(Res.string.statistics),
-                                                style = MaterialTheme.typography.headlineLarge,
-                                                modifier =
-                                                    Modifier
-                                                        .onGloballyPositioned { titleBottom.floatValue = it.boundsInWindow().bottom }
-                                                        .semantics { heading() },
-                                            )
                                             Text(
                                                 statisticsSummary(state),
                                                 style = MaterialTheme.typography.bodyMedium,
