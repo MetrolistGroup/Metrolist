@@ -2622,7 +2622,7 @@
     <string name="ai_api_key_optional">Optionnel, les modèles gratuits fonctionnent sans clé</string>
     <string name="lastfm_session_expired_title">La connexion à Last.fm a expiré</string>
     <string name="lastfm_session_expired">Se reconnecter à Last.fm</string>
-    <string name="support_prompt_never_show">Ne plus afficher cette fenêtre</string>
+    <string name="support_prompt_never_show">Ne plus afficher</string>
     <string name="support_prompt_message">Aidez au développement de Metrolist en soutenant ses développeurs. Appuyez sur l'un deux pour accéder à sa page de soutien.</string>
     <string name="support_prompt_title">L'application vous plait ?</string>
     <string name="duration_two_units">%1$s, %2$s</string>
