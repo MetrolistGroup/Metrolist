@@ -169,7 +169,7 @@
     <string name="persistent_queue">Restaurar la cola al iniciar</string>
     <string name="persistent_queue_desc">Restaura tu última cola al iniciar la aplicación</string>
     <string name="auto_load_more">Añadir canciones similares automáticamente</string>
-    <string name="auto_load_more_desc">Añade automáticamente canciones similares a las colas de radio y mezclas cuando se acercan al final.</string>
+    <string name="auto_load_more_desc">Añade automáticamente canciones similares a las colas de radio y mezclas cuando se acercan al final</string>
     <string name="skip_silence">Omitir silencios</string>
     <string name="audio_normalization">Normalización del audio</string>
     <string name="auto_skip_next_on_error">Saltar automáticamente a la siguiente canción cuando se produce un error</string>
