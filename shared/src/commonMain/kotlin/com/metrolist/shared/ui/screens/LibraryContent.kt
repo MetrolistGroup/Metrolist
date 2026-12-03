@@ -48,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -297,6 +298,10 @@ fun LibraryContent(
             }
         }
     var reorderOrder by remember(manualOrder) { mutableStateOf(manualOrder) }
+    val savedManualOrder by rememberUpdatedState(manualOrder)
+    val saveManualOrder by rememberUpdatedState(onManualOrderChange)
+    // Drags save on release; keep swaps from a drag cut short by leaving the screen.
+    DisposableEffect(Unit) { onDispose { if (reorderOrder != savedManualOrder) saveManualOrder(reorderOrder) } }
     val reorderEnabled = effectiveSortType == LibrarySortType.MANUAL && searchQuery.isBlank()
     val artistAliases =
         if (effectiveSortType == LibrarySortType.NAME && (effectiveFilter == null || effectiveFilter == LibraryFilter.ARTISTS)) {
