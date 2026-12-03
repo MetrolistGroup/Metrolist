@@ -254,8 +254,9 @@ class WrappedSoundtrack internal constructor(
                             try {
                                 await()
                                 true
-                            } catch (error: CancellationException) {
-                                throw error
+                            } catch (_: CancellationException) {
+                                currentCoroutineContext().ensureActive()
+                                false
                             } catch (_: Exception) {
                                 false
                             }
