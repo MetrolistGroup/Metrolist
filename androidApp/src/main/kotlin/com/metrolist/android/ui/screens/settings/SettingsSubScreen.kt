@@ -61,7 +61,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
@@ -315,11 +314,7 @@ internal fun SettingsSubScreenItemRow(
                 Text(
                     text = if (item.isBeta) "${item.title} ${stringResource(Res.string.beta_tag)}" else item.title,
                     style =
-                        MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.W500,
-                            fontSize = 16.sp,
-                            lineHeight = 24.sp,
-                            letterSpacing = 0.15.sp,
+                        MaterialTheme.typography.bodyLarge.copy(
                             color =
                                 if (!item.enabled) {
                                     MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
@@ -336,11 +331,7 @@ internal fun SettingsSubScreenItemRow(
                     Text(
                         text = desc,
                         style =
-                            MaterialTheme.typography.bodySmall.copy(
-                                fontWeight = FontWeight.W400,
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp,
-                                letterSpacing = 0.4.sp,
+                            MaterialTheme.typography.bodyMedium.copy(
                                 color =
                                     if (!item.enabled) {
                                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
