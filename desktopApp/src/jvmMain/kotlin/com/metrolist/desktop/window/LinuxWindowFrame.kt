@@ -2,9 +2,10 @@ package com.metrolist.desktop.window
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
@@ -12,13 +13,18 @@ import androidx.compose.ui.window.WindowState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.shared.settings.Settings
 
+private val LinuxCaptionControlsWidth = 46.dp * 3
+
 @Composable
 internal fun LinuxWindowFrame(
     onCloseRequest: () -> Unit,
     darkTheme: Boolean,
     state: WindowState,
-    content: @Composable (onMaximized: () -> Unit) -> Unit,
+    content: @Composable (captionBarInset: WindowInsets, onMaximized: () -> Unit) -> Unit,
 ) {
+    val showCustomControls = state.placement != WindowPlacement.Fullscreen && !Settings.shared.enableSystemWindowFrame
+    val captionBarInset = if (showCustomControls) WindowInsets(right = LinuxCaptionControlsWidth) else WindowInsets(0)
+
     Box {
         fun onMaximized() {
             state.placement =
@@ -30,10 +36,9 @@ internal fun LinuxWindowFrame(
             UiState.isMaximized =
                 state.placement == WindowPlacement.Maximized || state.placement == WindowPlacement.Fullscreen
         }
-        content { onMaximized() }
-        if (state.placement != WindowPlacement.Fullscreen && !Settings.shared.enableSystemWindowFrame) {
-            Row(modifier = Modifier.fillMaxWidth().height(32.dp)) {
-                Box(Modifier.weight(1f))
+        content(captionBarInset) { onMaximized() }
+        if (showCustomControls) {
+            Row(modifier = Modifier.align(AbsoluteAlignment.TopRight).height(32.dp)) {
                 CaptionButton(
                     onClick = {
                         state.isMinimized = true
