@@ -603,16 +603,20 @@ private fun WrappedReport(
         }
 
         val candidateAlbumIds = LinkedHashSet<String>()
+        val fallbackAlbumIds = LinkedHashSet<String>()
         for (entry in snapshot.songs) {
             val song = localSongs[entry.songId]
             val year = song?.song?.year.validReleaseYear(wrappedYear) ?: song?.album?.year.validReleaseYear(wrappedYear)
             if (year != null) {
                 resolvedSongs[entry.songId] = year
             } else {
-                val albumId = entry.albumId ?: song?.album?.id
+                val preferredAlbumId = entry.albumId ?: song?.album?.id
+                val albumId = preferredAlbumId ?: song?.song?.albumId
                 if (!albumId.isNullOrBlank()) {
                     resolvedSongAlbums[entry.songId] = albumId
-                    if (albumId !in resolvedAlbums) candidateAlbumIds.add(albumId)
+                    if (albumId !in resolvedAlbums) {
+                        if (preferredAlbumId != null) candidateAlbumIds.add(albumId) else fallbackAlbumIds.add(albumId)
+                    }
                 }
             }
         }
@@ -620,6 +624,7 @@ private fun WrappedReport(
             val albumId = album.id?.takeIf { it.isNotBlank() } ?: continue
             if (albumId !in resolvedAlbums) candidateAlbumIds.add(albumId)
         }
+        candidateAlbumIds.addAll(fallbackAlbumIds)
 
         if (candidateAlbumIds.isNotEmpty()) {
             val fetchedLocalAlbums =
