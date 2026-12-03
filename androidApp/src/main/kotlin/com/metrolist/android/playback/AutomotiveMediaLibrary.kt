@@ -937,7 +937,7 @@ internal class AutomotiveMediaLibrary(
                     .flatMap { it.artists.asSequence() }
                     .firstNotNullOfOrNull { artist ->
                         artist.id
-                            ?.takeIf { artist.name.equals(request.searchQuery, ignoreCase = true) }
+                            ?.takeIf { VoiceSearchMatcher.exactArtistNameMatch(artist.name, request.searchQuery) }
                             ?.let { ArtistItem(it, artist.name, null) }
                     }
             val localArtist = exactArtist ?: request.bestMatch(artists)
@@ -948,7 +948,7 @@ internal class AutomotiveMediaLibrary(
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
             if (artistQuery && !isNetworkConnected()) {
-                val fallbackArtist = exactArtist ?: localArtist?.takeIf { it.title.equals(request.searchQuery, ignoreCase = true) }
+                val fallbackArtist = exactArtist ?: localArtist?.takeIf { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
                 val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery, fallbackArtist)
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
@@ -1006,9 +1006,9 @@ internal class AutomotiveMediaLibrary(
         songs.filter { song ->
             song.artists.any { artist ->
                 when {
-                    matchedArtist == null -> artist.name.equals(query, ignoreCase = true)
+                    matchedArtist == null -> VoiceSearchMatcher.exactArtistNameMatch(artist.name, query)
                     artist.id != null -> artist.id == matchedArtist.id
-                    else -> artist.name.equals(matchedArtist.title, ignoreCase = true)
+                    else -> VoiceSearchMatcher.exactArtistNameMatch(artist.name, matchedArtist.title)
                 }
             }
         }

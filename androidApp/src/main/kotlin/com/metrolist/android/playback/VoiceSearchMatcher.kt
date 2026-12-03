@@ -170,6 +170,15 @@ internal object VoiceSearchMatcher {
             artistTokens.all { a -> queryTokens.any { q -> strictArtistTokenMatch(q, a) } }
     }
 
+    fun exactArtistNameMatch(
+        artistName: String,
+        query: String,
+    ): Boolean {
+        val artistTokens = tokenize(normalizedLowercase(artistName)).toSet()
+        val queryTokens = tokenize(normalizedLowercase(query)).toSet()
+        return artistTokens.isNotEmpty() && artistTokens == queryTokens
+    }
+
     fun looksLikeArtistQuery(
         query: String,
         songs: List<SongItem>,
