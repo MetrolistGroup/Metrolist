@@ -411,14 +411,22 @@ class DeviceConnectRemote(
     }
 
     private suspend fun pullBack() {
-        if (!isFollowing) return
-        val target = state.value.targetId ?: return
         if (transferBlocked()) return fail(DcSyncError.NOT_ALLOWED)
-        if (!send(target, DcSyncMessage(DcSyncMessageType.PULL, sessionId = state.value.sessionId))) {
-            fail(DcSyncError.UNAVAILABLE)
+        if (isFollowing) {
+            val target = state.value.targetId ?: return
+            if (!send(target, DcSyncMessage(DcSyncMessageType.PULL, sessionId = state.value.sessionId))) {
+                fail(DcSyncError.UNAVAILABLE)
+                return
+            }
+            startPendingTimeout(target, pullingBack = true)
             return
         }
-        startPendingTimeout(target, pullingBack = true)
+
+        // Not currently following: request handoff from a connected peer that may be playing locally.
+        val candidates = peers.toList()
+        if (candidates.isEmpty()) return fail(DcSyncError.UNAVAILABLE)
+        val sent = candidates.any { send(it, DcSyncMessage(DcSyncMessageType.PULL)) }
+        if (!sent) fail(DcSyncError.UNAVAILABLE)
     }
 
     private suspend fun beginControlling(
@@ -661,8 +669,40 @@ class DeviceConnectRemote(
         peerId: String,
         message: DcSyncMessage,
     ) {
-        if (isFollowing || peerId !in controllers || message.sessionId != state.value.sessionId) return
-        val current = canonical ?: return
+        if (isFollowing || transferBlocked()) {
+            sendError(peerId, DcSyncError.NOT_ALLOWED)
+            return
+        }
+
+        val current =
+            if (peerId in controllers && message.sessionId == state.value.sessionId) {
+                canonical
+            } else if (message.sessionId == null) {
+                val local = port?.snapshot()?.forWire()
+                if (local != null && local.queue.displayedItems.isNotEmpty() &&
+                    validDcPlayback(local) && local.isShareableDeviceConnectState()
+                ) {
+                    DcPlaybackSnapshot(
+                        sessionId = newId(),
+                        revision = 1L,
+                        queueRevision = 1L,
+                        trackRevision = 1L,
+                        playback = local,
+                        anchorTimeMs = monotonicClockMs(),
+                        queueStateId = newId(),
+                    )
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
+
+        if (current == null) {
+            sendError(peerId, DcSyncError.UNAVAILABLE)
+            return
+        }
+
         val handoff = current.copy(playback = current.playback.copy(positionMs = targetPosition(current)))
         if (!send(peerId, DcSyncMessage(DcSyncMessageType.TRANSFER, sessionId = current.sessionId, snapshot = handoff))) {
             fail(DcSyncError.UNAVAILABLE)
