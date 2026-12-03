@@ -565,10 +565,14 @@ private suspend fun MusicDatabase.statisticsSnapshot(
                             measuredPlayCount = plays.sumOf { it.measuredPlayCount },
                         )
                     }.sortedWith(compareByDescending<HistoryStatGroup> { it.playCount }.thenByDescending { it.lastPlayedAt })
+                    .let { ranked -> if (wrapped) ranked.sortedByDescending { it.playTimeMs } else ranked }
+            val artists = artistStatistics(groups, metadata)
+            val albums = albumStatistics(groups, metadata.groupBy({ it.songId }, { it.name }), catalogArtistIds)
+            // Wrapped ranks by listening time, so plays without measured playback (YouTube history, imports) cannot outrank real listening.
             HistoryStatisticsSnapshot(
                 songs,
-                artistStatistics(groups, metadata),
-                albumStatistics(groups, metadata.groupBy({ it.songId }, { it.name }), catalogArtistIds),
+                if (wrapped) artists.sortedByDescending { it.playTimeMs } else artists,
+                if (wrapped) albums.sortedByDescending { it.playTimeMs } else albums,
                 HistoryTotals(groups.sumOf { it.playCount }, groups.sumOf { it.playTimeMs }),
                 if (wrapped) {
                     wrappedDays(sinceMs, untilMs, catalogArtistIds, merged.includedPlays)
