@@ -59,13 +59,16 @@ suspend fun toggleAlbumInLibrary(
     val songs =
         try {
             // Removal keeps the stored album row, so only adding needs the tracklist.
-            if (inLibrary) emptyList() else loadMediaItemSongs(album)
+            if (inLibrary) emptyList() else GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            onError()
-            return
+            null
         }
+    if (songs == null) {
+        onError()
+        return
+    }
     AlbumLikeState.toggleAlbumLike(album, songs) { result ->
         if (result.isFailure && result.exceptionOrNull() !is AlbumLikeToggleAlreadyInProgressException) onError()
     }
