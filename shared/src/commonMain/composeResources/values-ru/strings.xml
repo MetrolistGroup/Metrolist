@@ -2915,4 +2915,6 @@
     <string name="wrapped_longest_streak">Самая длинная серия</string>
     <string name="wrapped_longest_session">Самая долгая сессия</string>
     <string name="wrapped_biggest_day">Ваш рекордный день</string>
+    <string name="wrapped_listening_age_eyebrow">Твой музыкальный возраст</string>
+    <string name="wrapped_listening_age_headline">Слушаешь музыку, будто тебе %1$d</string>
 </resources>
