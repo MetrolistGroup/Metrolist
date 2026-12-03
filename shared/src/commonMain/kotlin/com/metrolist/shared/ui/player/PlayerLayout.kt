@@ -172,7 +172,6 @@ import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionSt
 import com.metrolist.shared.ui.components.lyrics.resolveLyricsTextColor
 import com.metrolist.shared.ui.components.nextArtworkUrl
 import com.metrolist.shared.ui.components.playbackMarquee
-import com.metrolist.shared.ui.components.playerBottomButtonOrder
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.previousArtworkUrl
 import com.metrolist.shared.ui.components.rememberTrackMarquee
@@ -652,7 +651,6 @@ internal fun TabletPlayerContent(
                         isListenTogetherGuest = isListenTogetherGuest,
                         controlHeight = if (compactHeight) 48.dp else 56.dp,
                         touchTarget = if (compactWidth) 40.dp else 48.dp,
-                        buttonOrder = playerBottomButtonOrder(isTv),
                     )
                 }
             }
@@ -1091,7 +1089,6 @@ internal fun LandscapePlayerContent(
                                     ?.let(::formatSleepTimerRemaining),
                             sleepTimerContentDescription = sleepTimerContentDescription(sleepTimerState),
                             touchTarget = if (compactHeight) 36.dp else 40.dp,
-                            buttonOrder = playerBottomButtonOrder(isTv),
                         )
 
                         overflowButton()

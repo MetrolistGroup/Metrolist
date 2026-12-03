@@ -1445,7 +1445,6 @@ fun MobileApp(
                                                         SettingsPageId.LYRICS,
                                                         SettingsPageId.PRIVACY,
                                                         SettingsPageId.PLAYER_STYLE,
-                                                        SettingsPageId.PLAYER_BUTTONS,
                                                         SettingsPageId.PLAYER_ARTWORK,
                                                         SettingsPageId.MINI_PLAYER_STYLE,
                                                         SettingsPageId.LYRICS_SOURCES,
