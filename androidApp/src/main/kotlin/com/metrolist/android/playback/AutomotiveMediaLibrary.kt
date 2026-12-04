@@ -850,8 +850,15 @@ internal class AutomotiveMediaLibrary(
                                     if (size == SEARCH_LIMIT) break
                                 }
                             }
+                        val likedSource =
+                            automotiveLikedSongs(
+                                liked = SongLikeState.likedSongsFlow.value,
+                                signedOut = signedOutLocalLibrary,
+                            ) {
+                                dao.likedSongsByCreateDateAsc().first().map { it.toSongItem() }
+                            }
                         val likedSongs =
-                            SongLikeState.likedSongsFlow.value
+                            likedSource
                                 .map(SongMetadataState::apply)
                                 .filter { song ->
                                     song.matchesSongQuery(qTrim) ||
@@ -860,9 +867,14 @@ internal class AutomotiveMediaLibrary(
                                             VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
                                         } == true
                                 }
-                        (filterSongs(songsCustomMetadata + likedSongs) + searchSongs)
-                            .distinctBy { it.id }
-                            .take(SEARCH_LIMIT)
+                        val localCandidates =
+                            filterSongs(songsCustomMetadata + likedSongs + searchSongs)
+                                .distinctBy { it.id }
+                        val (exactTitleMatches, otherMatches) =
+                            localCandidates.partition { candidate ->
+                                VoiceSearchMatcher.hasExactTitleMatch(qTrim, listOf(candidate))
+                            }
+                        (exactTitleMatches + otherMatches).take(SEARCH_LIMIT)
                     }
                 val remote =
                     async {
