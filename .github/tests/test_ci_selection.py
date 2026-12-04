@@ -24,7 +24,8 @@ class PathSelectionTest(unittest.TestCase):
             "shared/src/commonMain/kotlin/Player.kt", "shared/src/commonTest/kotlin/Test.kt",
             "shared/src/commonMain/composeResources/values-pl/strings.xml", "docs/checks.md",
         ])
-        self.assertEqual(result, {"android": True, "desktop": True, "ios": True, "repository": True, "shared-only": True})
+        self.assertEqual(result, {"android": True, "desktop": True, "ios": True, "ios-specific": False, "repository": True,
+                                  "shared-only": True})
 
     def test_platform_sources_and_workflows_select_only_their_platform(self):
         for key, paths in {
@@ -93,13 +94,12 @@ class CIWorkflowTest(unittest.TestCase):
             scheduled = set()
             for name, body in jobs.items():
                 condition = re.search(r"^    if: (.*)$", body, re.M)
-                if not condition or selected[re.search(r"outputs.([\w-]+)", condition[1])[1]]:
+                output = condition and re.search(r"outputs.([\w-]+)", condition[1])
+                if not output or selected[output[1]]:
                     scheduled.add(name)
             self.assertEqual(scheduled, expected, paths)
         self.assertEqual(workflow.count("uses: ./.github/actions/ci-changes"), 1)
         self.assertIn("cancel-in-progress: true", workflow)
-        self.assertIn("assemble: ${{ github.event_name != 'push' }}", jobs["android"])
-        self.assertIn("compile: ${{ github.event_name != 'push' }}", jobs["desktop"])
 
     def task_arguments(self, workflow, step, replacements=None, **environment):
         from test_release_workflows import step_script

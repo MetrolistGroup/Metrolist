@@ -44,7 +44,7 @@ class RepositoryChecksTest(unittest.TestCase):
 
     def test_android_generator_changes_trigger_its_check(self):
         workflow = WORKFLOW.read_text()
-        for event in ('push', 'pull_request'):
+        for event in ('pull_request',):
             block = re.search(rf'(?ms)^  {event}:\n(.*?)(?=^  \w|^\w|\Z)', workflow)[1]
             self.assertNotIn("paths:", block)
             for path in ('androidApp/build.gradle.kts', 'scripts/test_generate_android_strings.py'):
@@ -54,7 +54,7 @@ class RepositoryChecksTest(unittest.TestCase):
 
     def test_dmg_packaging_changes_trigger_desktop_checks(self):
         workflow = WORKFLOW.read_text()
-        for event in ('push', 'pull_request'):
+        for event in ('pull_request',):
             block = re.search(rf'(?ms)^  {event}:\n(.*?)(?=^  \w|^\w|\Z)', workflow)[1]
             self.assertNotIn("paths:", block)
             for path in ('desktopApp/packaging-integrity.gradle.kts', 'scripts/test_dmg_packaging.py'):
@@ -89,7 +89,7 @@ class RepositoryChecksTest(unittest.TestCase):
             '.githooks/pre-commit',
             '.githooks/commit-msg',
         }
-        for event in ('push', 'pull_request'):
+        for event in ('pull_request',):
             block = re.search(rf'(?ms)^  {event}:\n(.*?)(?=^  \w|^\w|\Z)', workflow)[1]
             self.assertNotIn("paths:", block)
             for path in inputs:

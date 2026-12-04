@@ -30,13 +30,13 @@ def evaluate(expression, bindings):
 
 
 class NativeWorkflowTest(unittest.TestCase):
-    def test_platforms_only_run_for_dispatch_or_tester_push(self):
+    def test_platforms_never_run_for_pull_requests(self):
         text=(ROOT/'.github/workflows/reusable-desktop-native.yml').read_text()
         condition=guard(text,'package')
         for event in ['push','pull_request','schedule','workflow_dispatch']:
             for target in ['linux-x64','windows-x64','linux-arm64','macos-arm64','windows-arm64','macos-x64']:
                 bindings={'github.event_name':event,'inputs.platform':target}
-                expected=event in ['workflow_dispatch','push'] and target in ['linux-x64','windows-x64','linux-arm64','macos-arm64']
+                expected=event in ['workflow_dispatch','push','schedule'] and target in ['linux-x64','windows-x64','linux-arm64','macos-arm64']
                 self.assertEqual(evaluate(condition,bindings),expected,(event,target))
 
     def test_launch_probes_only_run_for_manual_packages(self):
