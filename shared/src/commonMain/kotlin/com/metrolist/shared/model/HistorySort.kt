@@ -1,8 +1,7 @@
 package com.metrolist.shared.model
 
 enum class HistorySortMode {
-    NEWEST,
-    OLDEST,
+    DATE_LISTENED,
     TITLE,
     ARTIST,
     PLAY_TIME,
@@ -34,21 +33,12 @@ fun <T> List<T>.filterAndSortHistory(
         }
     val sorted =
         when (sortMode) {
-            HistorySortMode.NEWEST -> {
+            HistorySortMode.DATE_LISTENED -> {
                 filtered.sortedWith(
                     compareByDescending<T> {
                         checkCancelled()
                         extractPlayedAt(it)
                     }.thenByDescending(extractRemoteOrder),
-                )
-            }
-
-            HistorySortMode.OLDEST -> {
-                filtered.sortedWith(
-                    compareBy<T> {
-                        checkCancelled()
-                        extractPlayedAt(it)
-                    }.thenBy(extractRemoteOrder),
                 )
             }
 
@@ -79,7 +69,7 @@ fun <T> List<T>.filterAndSortHistory(
 val HistorySortMode.defaultDirection: SortDirection
     get() =
         if (this in
-            setOf(HistorySortMode.TITLE, HistorySortMode.ARTIST, HistorySortMode.OLDEST)
+            setOf(HistorySortMode.TITLE, HistorySortMode.ARTIST)
         ) {
             SortDirection.ASCENDING
         } else {

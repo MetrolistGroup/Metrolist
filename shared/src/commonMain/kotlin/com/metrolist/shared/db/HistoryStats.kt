@@ -852,7 +852,7 @@ internal suspend fun MusicDatabase.visibleHistoryRows(
     before: HistoryCursor?,
     catalogArtistIds: Boolean,
     query: String = "",
-    sortMode: HistorySortMode = HistorySortMode.NEWEST,
+    sortMode: HistorySortMode = HistorySortMode.DATE_LISTENED,
     direction: SortDirection = SortDirection.DESCENDING,
     offset: Int = 0,
     preserveUnicodeOrder: Boolean = false,
@@ -872,7 +872,7 @@ internal suspend fun MusicDatabase.visibleHistoryRows(
             val context = currentCoroutineContext()
             val pageIds =
                 if (preserveUnicodeOrder &&
-                    (query.isNotBlank() || sortMode != HistorySortMode.NEWEST || direction != SortDirection.DESCENDING)
+                    (query.isNotBlank() || sortMode != HistorySortMode.DATE_LISTENED || direction != SortDirection.DESCENDING)
                 ) {
                     dao()
                         .historyOrderRows(
@@ -977,13 +977,13 @@ private fun historyOrder(
 ): String {
     val column =
         when (sortMode) {
-            HistorySortMode.NEWEST, HistorySortMode.OLDEST -> "e.timestamp"
+            HistorySortMode.DATE_LISTENED -> "e.timestamp"
             HistorySortMode.TITLE -> "$HISTORY_TITLE COLLATE NOCASE"
             HistorySortMode.ARTIST -> "$HISTORY_ARTISTS COLLATE NOCASE"
             HistorySortMode.PLAY_TIME -> "CASE WHEN e.playTimeKnown = 1 THEN e.playTime ELSE 0 END"
         }
     val order = if (direction == SortDirection.ASCENDING) "ASC" else "DESC"
-    val dateOrder = if (sortMode == HistorySortMode.OLDEST || sortMode == HistorySortMode.NEWEST) order else "DESC"
+    val dateOrder = if (sortMode == HistorySortMode.DATE_LISTENED) order else "DESC"
     return "$column $order, e.timestamp DESC, e.remoteOrder $dateOrder, e.id DESC"
 }
 
@@ -1022,7 +1022,7 @@ suspend fun MusicDatabase.visibleHistoryIds(
                         ),
                     ).filterAndSortHistory(
                         query,
-                        HistorySortMode.NEWEST,
+                        HistorySortMode.DATE_LISTENED,
                         HistoryOrderRow::title,
                         HistoryOrderRow::artists,
                         HistoryOrderRow::album,
