@@ -200,7 +200,14 @@ class AiModelCatalog(
                 val rootObject = Json.parseToJsonElement(text).jsonObject
                 val entries = rootObject[if (preset.protocol == AiProtocol.GEMINI) "models" else "data"].asObjects()
                 val idKey = if (preset.protocol == AiProtocol.GEMINI) "name" else "id"
-                val ids = entries.mapNotNull { it.string(idKey)?.removePrefix("models/") }.toSet()
+                val chatTypesOnly = preset.id == "AIMLAPI"
+                val ids =
+                    if (chatTypesOnly) {
+                        // A model stays usable under its aliases, but only through its chat-completions entry.
+                        entries.filter(::chatCompletionsType).flatMap { listOfNotNull(it.string("id")) + it.aliases() }.toSet()
+                    } else {
+                        entries.mapNotNull { it.string(idKey)?.removePrefix("models/") }.toSet()
+                    }
                 val incomplete =
                     rootObject["has_more"]?.jsonPrimitive?.booleanOrNull == true ||
                         !rootObject.string("nextPageToken").isNullOrBlank()
@@ -211,7 +218,7 @@ class AiModelCatalog(
                     when (preset.protocol) {
                         AiProtocol.ANTHROPIC -> parseAnthropicModels(rootObject)
                         AiProtocol.GEMINI -> parseGeminiModels(rootObject)
-                        AiProtocol.OPENAI -> parseOpenAiModels(rootObject, textOnly = preset.id == "OpenRouter")
+                        AiProtocol.OPENAI -> parseOpenAiModels(rootObject, preset.id == "OpenRouter", chatTypesOnly)
                     },
                 )
             }
@@ -282,14 +289,17 @@ class AiModelCatalog(
         fun parseOpenAiModels(
             body: String,
             textOnly: Boolean = false,
-        ): List<AiModelInfo> = parseOpenAiModels(Json.parseToJsonElement(body).jsonObject, textOnly)
+            chatTypesOnly: Boolean = false,
+        ): List<AiModelInfo> = parseOpenAiModels(Json.parseToJsonElement(body).jsonObject, textOnly, chatTypesOnly)
 
         private fun parseOpenAiModels(
             root: JsonObject,
             textOnly: Boolean,
+            chatTypesOnly: Boolean,
         ): List<AiModelInfo> =
             root["data"]
                 .asObjects()
+                .filter { !chatTypesOnly || chatCompletionsType(it) }
                 .filter { openAiTextModel(it, requireMetadata = textOnly) && activeModel(it) }
                 .mapNotNull { entry ->
                     val id = entry.string("id") ?: return@mapNotNull null
@@ -432,15 +442,21 @@ class AiModelCatalog(
                 (entry.modalities?.input?.contains("text") != false) &&
                 (entry.modalities?.output == null || entry.modalities.output == listOf("text"))
 
+        // AI/ML API lists one entry per endpoint type, such as openai/chat-completions or openai/image-generations.
+        private fun chatCompletionsType(entry: JsonObject): Boolean = entry.string("type") == "openai/chat-completions"
+
+        private fun JsonObject.aliases(): List<String> =
+            (this["aliases"] as? JsonArray)
+                ?.mapNotNull {
+                    (it as? JsonPrimitive)?.contentOrNull
+                }.orEmpty()
+
         private fun openAiTextModel(
             entry: JsonObject,
             requireMetadata: Boolean,
         ): Boolean {
             val input = entry.modalities("input")
             val output = entry.modalities("output")
-            // AI/ML API lists one entry per endpoint type, such as openai/chat-completions or openai/image-generations.
-            val type = entry.string("type")
-            if (type != null && '/' in type && type != "openai/chat-completions") return false
             val endpoints = entry["endpoints"] as? JsonArray
             if (endpoints != null && endpoints.none { it.jsonPrimitive.contentOrNull?.endsWith("/chat/completions") == true }) return false
             if (input.isEmpty() && output.isEmpty()) return !requireMetadata
