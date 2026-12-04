@@ -3,6 +3,7 @@
 package com.metrolist.android.ui.screens
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.widget.Toast
@@ -245,17 +246,30 @@ fun RecognitionScreen(
 
     var hasActiveOrPendingSession by remember { mutableStateOf(false) }
 
+    fun stopRecognition() {
+        hasActiveOrPendingSession = false
+        RecognitionWidgetService.stop(context)
+    }
+
     LaunchedEffect(status) {
-        if (status is RecognitionStatus.NoMatch || status is RecognitionStatus.Error || status is RecognitionStatus.Success) {
-            hasActiveOrPendingSession = false
+        when (status) {
+            RecognitionStatus.Listening, RecognitionStatus.Processing -> {
+                hasActiveOrPendingSession = true
+            }
+            is RecognitionStatus.NoMatch, is RecognitionStatus.Error, is RecognitionStatus.Success -> {
+                hasActiveOrPendingSession = false
+            }
+            RecognitionStatus.Ready -> Unit
         }
     }
 
     DisposableEffect(Unit) {
         onDispose {
-            if (hasActiveOrPendingSession) {
-                hasActiveOrPendingSession = false
-                RecognitionWidgetService.stop(context)
+            val isChangingConfigurations = (context as? Activity)?.isChangingConfigurations == true
+            if (!isChangingConfigurations &&
+                (hasActiveOrPendingSession || status is RecognitionStatus.Listening || status is RecognitionStatus.Processing)
+            ) {
+                stopRecognition()
             }
         }
     }
@@ -314,8 +328,7 @@ fun RecognitionScreen(
 
     BackHandler(enabled = status !is RecognitionStatus.Ready) {
         if (status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
-            hasActiveOrPendingSession = false
-            RecognitionWidgetService.stop(context)
+            stopRecognition()
         } else {
             MusicRecognitionService.reset()
         }
@@ -356,7 +369,7 @@ fun RecognitionScreen(
                 kind = status.heroKind(hasMicrophone),
                 isListening = status is RecognitionStatus.Listening,
                 onCapture = {
-                    if (status is RecognitionStatus.Listening) RecognitionWidgetService.stop(context) else startRecognition()
+                    if (status is RecognitionStatus.Listening) stopRecognition() else startRecognition()
                 },
             )
             AnimatedContent(
@@ -387,7 +400,7 @@ fun RecognitionScreen(
                         if (hasMicrophone) {
                             RecognitionCaptureFooter(
                                 isListening = current is RecognitionStatus.Listening,
-                                onCancel = { RecognitionWidgetService.stop(context) },
+                                onCancel = { stopRecognition() },
                             )
                         } else {
                             RecognitionMessageContent(
