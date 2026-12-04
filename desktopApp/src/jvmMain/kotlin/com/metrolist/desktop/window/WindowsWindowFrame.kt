@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.FontLoadResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.FrameWindowScope
@@ -71,7 +72,6 @@ import com.metrolist.desktop.ui.components.DesktopTitleBarHeight
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.TaskbarProgressManager
 import com.metrolist.desktop.window.jna.ComposeWindowProcedure
-import com.metrolist.desktop.window.jna.User32Extend
 import com.metrolist.desktop.window.jna.structure.WinUserConst.HTCLIENT
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
@@ -94,6 +94,7 @@ import dev.nucleusframework.launcher.windows.WindowsThumbnailToolbar
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
+import com.sun.jna.platform.win32.WinDef.RECT as NativeRect
 
 val MinimizeIcon: ImageVector =
     ImageVector
@@ -371,12 +372,15 @@ val ExitFullscreenIcon: ImageVector =
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FrameWindowScope.WindowsWindowFrame(
+internal fun FrameWindowScope.WindowsWindowFrame(
     onCloseRequest: () -> Unit,
     state: WindowState,
     captionBarHeight: Dp = 32.dp,
     darkTheme: Boolean,
     lastNormalPlacement: WindowPlacement,
+    miniplayer: Boolean,
+    miniplayerSize: DpSize,
+    miniplayerState: MiniplayerWindowState,
     content: @Composable (
         windowInset: WindowInsets,
         captionBarInset: WindowInsets,
@@ -393,17 +397,90 @@ fun FrameWindowScope.WindowsWindowFrame(
     val layoutHitTestOwner = rememberLayoutHitTestOwner()
     val contentPaddingInset = remember { MutableWindowInsets() }
     val captionHeight = if (PlayerState.isExpanded) captionBarHeight else DesktopTitleBarHeight
+    val currentMiniplayer by rememberUpdatedState(miniplayer)
 
     val procedure =
         remember(window) {
             ComposeWindowProcedure(
                 window = window,
                 hitTest = { x, y ->
-                    captionHitTest.hitTest(x, y, PlayerState.isExpanded, layoutHitTestOwner::overlayHitTest, layoutHitTestOwner::hitTest)
+                    if (currentMiniplayer) {
+                        HTCLIENT
+                    } else {
+                        captionHitTest.hitTest(
+                            x,
+                            y,
+                            PlayerState.isExpanded,
+                            layoutHitTestOwner::overlayHitTest,
+                            layoutHitTestOwner::hitTest,
+                        )
+                    }
                 },
                 onWindowInsetUpdate = { paddingInset.insets = it },
             )
         }
+
+    MiniplayerWindowMode(state, miniplayerState, miniplayer, miniplayerSize, window, null) {
+        val user32 = User32.INSTANCE
+        val hwnd = procedure.windowHandle
+        val style = user32.GetWindowLong(hwnd, WinUser.GWL_STYLE)
+        val extendedStyle = user32.GetWindowLong(hwnd, WinUser.GWL_EXSTYLE)
+        val placement = WinUser.WINDOWPLACEMENT().also { user32.GetWindowPlacement(hwnd, it) }
+        val bounds = NativeRect().also { user32.GetWindowRect(hwnd, it) }
+        val nativeFullscreen = procedure.isFullscreen
+        object : MiniplayerNativePlacement {
+            override fun enter() {
+                procedure.isFullscreen = false
+                user32.ShowWindow(hwnd, WinUser.SW_RESTORE)
+                user32.SetWindowLong(
+                    hwnd,
+                    WinUser.GWL_STYLE,
+                    style and
+                        (
+                            WinUser.WS_CAPTION or WinUser.WS_THICKFRAME or WinUser.WS_MAXIMIZEBOX or
+                                WinUser.WS_MAXIMIZE or WinUser.WS_MINIMIZE
+                        ).inv(),
+                )
+                user32.SetWindowPos(
+                    hwnd,
+                    null,
+                    0,
+                    0,
+                    0,
+                    0,
+                    WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE or WinUser.SWP_NOZORDER or WinUser.SWP_FRAMECHANGED,
+                )
+            }
+
+            override fun restore() {
+                procedure.isFullscreen = nativeFullscreen
+                user32.SetWindowLong(hwnd, WinUser.GWL_STYLE, style)
+                user32.SetWindowLong(hwnd, WinUser.GWL_EXSTYLE, extendedStyle)
+                user32.SetWindowPlacement(hwnd, placement)
+                if (nativeFullscreen) {
+                    user32.SetWindowPos(
+                        hwnd,
+                        null,
+                        bounds.left,
+                        bounds.top,
+                        bounds.right - bounds.left,
+                        bounds.bottom - bounds.top,
+                        WinUser.SWP_NOZORDER or WinUser.SWP_FRAMECHANGED,
+                    )
+                } else {
+                    user32.SetWindowPos(
+                        hwnd,
+                        null,
+                        0,
+                        0,
+                        0,
+                        0,
+                        WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE or WinUser.SWP_NOZORDER or WinUser.SWP_FRAMECHANGED,
+                    )
+                }
+            }
+        }
+    }
 
     val previousIcon = remember { TaskbarIconSource.FromFile(IconResources.toTempFile("previous.ico")) }
     val playIcon = remember { TaskbarIconSource.FromFile(IconResources.toTempFile("play.ico")) }
@@ -501,6 +578,10 @@ fun FrameWindowScope.WindowsWindowFrame(
     val playerFullscreenPlacement = remember { PlayerFullscreenPlacement() }
 
     fun windowsToggleFullscreen() {
+        if (miniplayer) {
+            PlayerState.showMiniplayer = false
+            return
+        }
         val user32 = User32.INSTANCE
         val nativeFullscreen = procedure.isFullscreen || state.placement == WindowPlacement.Fullscreen
         val currentPlacement = WinUser.WINDOWPLACEMENT()
@@ -589,11 +670,12 @@ fun FrameWindowScope.WindowsWindowFrame(
     ) {
         val hoveringFullscreen = remember { mutableStateOf(false) }
         content(
-            WindowInsets(top = captionHeight),
-            contentPaddingInset.union(WindowInsets(top = captionHeight)),
+            if (miniplayer) WindowInsets(0) else WindowInsets(top = captionHeight),
+            if (miniplayer) WindowInsets(0) else contentPaddingInset.union(WindowInsets(top = captionHeight)),
             {},
             ::windowsToggleFullscreen,
         )
+        if (miniplayer) return@Box
         if (PlayerState.isExpanded) {
             CaptionButton(
                 onClick = {
@@ -959,70 +1041,6 @@ enum class CaptionButtonIcon(
         glyph = '\uE73F',
         imageVector = ExitFullscreenIcon,
     ),
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun FrameWindowScope.WindowsMiniPlayerWindowFrame(
-    onCloseRequest: () -> Unit,
-    state: WindowState,
-    captionBarHeight: Dp = 32.dp,
-    darkTheme: Boolean,
-    content: @Composable () -> Unit,
-) {
-    LaunchedEffect(window) {
-        window.findSkiaLayer()?.transparency = true
-    }
-
-    val paddingInset = remember { MutableWindowInsets() }
-    val layoutHitTestOwner = rememberLayoutHitTestOwner()
-    val contentPaddingInset = remember { MutableWindowInsets() }
-
-    val procedure =
-        remember(window) {
-            ComposeWindowProcedure(
-                window = window,
-                hitTest = { x, y ->
-                    HTCLIENT
-                },
-                onWindowInsetUpdate = { paddingInset.insets = it },
-            )
-        }
-
-    LaunchedEffect(window) {
-        val hwnd = procedure.windowHandle
-        val user32 = User32Extend.instance ?: return@LaunchedEffect
-
-        val wsExToolWindow = 0x00000080
-        val wsExAppWindow = 0x00040000
-
-        val exStyle = user32.GetWindowLong(hwnd, WinUser.GWL_EXSTYLE)
-        val newExStyle = (exStyle or wsExToolWindow) and wsExAppWindow.inv()
-        user32.SetWindowLong(hwnd, WinUser.GWL_EXSTYLE, newExStyle)
-
-        user32.SetWindowPos(
-            hwnd,
-            null,
-            0,
-            0,
-            0,
-            0,
-            WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE or
-                WinUser.SWP_NOZORDER or WinUser.SWP_FRAMECHANGED,
-        )
-
-        val oldStyle = user32.GetWindowLong(hwnd, WinUser.GWL_STYLE)
-        val newStyle = oldStyle and (WinUser.WS_THICKFRAME or WinUser.WS_MAXIMIZEBOX).inv()
-        user32.SetWindowLong(hwnd, WinUser.GWL_STYLE, newStyle)
-    }
-
-    Box(
-        modifier =
-            Modifier
-                .windowInsetsPadding(if (state.placement == WindowPlacement.Maximized) paddingInset else WindowInsets()),
-    ) {
-        content()
-    }
 }
 
 object IconResources {

@@ -34,10 +34,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,7 +137,6 @@ import com.metrolist.shared.utils.XdgUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
@@ -172,7 +173,7 @@ fun PlaylistScreen(
     val sortDirection = sorting.direction
     val isEditable = playlistInfo.isUserCreatedPlaylist() && !PlaylistAlbumState.playlistHasMore
     val reorderMode = sortMode.isReordering(Settings.shared.playlistEditLock, isEditable)
-    var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
+    var searchQuery by key(route.id) { rememberSaveable { mutableStateOf("") } }
     val selection = rememberSelectionState(playlistInfo?.id)
     val metadataRevision by SongMetadataState.revision.collectAsState()
     val listeningTimes = SongMetadataState.listeningTimes(sortMode == PlaylistSongSort.LISTENING_TIME)
@@ -250,7 +251,7 @@ fun PlaylistScreen(
     val coverUpdatedText = stringResource(Res.string.playlist_cover_updated)
 
     fun showCoverUpdated() {
-        coverScope.launch { AppState.snackbarHostState.showSnackbar(coverUpdatedText) }
+        AppState.scope.launch { AppState.snackbarHostState.showSnackbar(coverUpdatedText) }
     }
 
     fun coverFiles(id: String): List<File> {
@@ -279,7 +280,7 @@ fun PlaylistScreen(
         PlaylistAlbumState.removeSelectedPlaylistCover(uploadToYouTube) { result ->
             result.onSuccess {
                 showCoverUpdated()
-                coverScope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
+                AppState.scope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
             }
             result.onFailure { coverError = true }
         }
@@ -307,7 +308,7 @@ fun PlaylistScreen(
         val bytes = stagedDesktopCoverBytes ?: return
         val previousCovers = coverFiles(info.id)
         if (!uploadToYouTube) {
-            coverScope.launch {
+            AppState.scope.launch {
                 val path = withContext(Dispatchers.IO) { persistDesktopCoverBytes(bytes, info.id) }
                 if (PlaylistAlbumState.selectedPlaylistId != info.id) {
                     if (path != null) withContext(Dispatchers.IO) { File(path).delete() }
@@ -320,11 +321,11 @@ fun PlaylistScreen(
                 PlaylistAlbumState.setSelectedPlaylistCover(path) { result ->
                     result.onFailure {
                         coverError = true
-                        coverScope.launch(Dispatchers.IO) { File(path).delete() }
+                        AppState.scope.launch(Dispatchers.IO) { File(path).delete() }
                     }
                     result.onSuccess {
                         showCoverUpdated()
-                        coverScope.launch(Dispatchers.IO) {
+                        AppState.scope.launch(Dispatchers.IO) {
                             previousCovers.forEach { it.delete() }
                         }
                     }
@@ -335,7 +336,7 @@ fun PlaylistScreen(
                 result.onFailure { coverError = true }
                 result.onSuccess {
                     showCoverUpdated()
-                    coverScope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
+                    AppState.scope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
                 }
             }
         }
@@ -427,27 +428,6 @@ fun PlaylistScreen(
             }
     }
     val navigator = LocalNavigator.current
-    val playbackScope = rememberCoroutineScope()
-    val latestPlaylistPlayback = remember(route) { mutableStateOf<Any?>(null) }
-
-    fun withCompletePlaylistPlayback(action: (List<SongItem>) -> Unit) {
-        if (!playbackScope.isActive || navigator.state.currentRoute != route) return
-        val request = Any()
-        latestPlaylistPlayback.value = request
-        val generation = PlayerState.explicitPlaybackGeneration
-        val navigationChange = navigator.state.containers.change
-        PlaylistAlbumState.withCompletePlaylist { all ->
-            if (
-                playbackScope.isActive &&
-                navigator.state.currentRoute == route &&
-                navigator.state.containers.change === navigationChange &&
-                latestPlaylistPlayback.value === request &&
-                PlayerState.explicitPlaybackGeneration == generation
-            ) {
-                action(all)
-            }
-        }
-    }
 
     Box(
         Modifier
@@ -506,7 +486,7 @@ fun PlaylistScreen(
             onEdit = null,
             text = playlistContentText(),
             onPlayAll = {
-                withCompletePlaylistPlayback { all ->
+                PlaylistAlbumState.withCompletePlaylistPlayback(navigator, route) { all ->
                     val queue =
                         all
                             .sortedForPlaylist(
@@ -518,7 +498,7 @@ fun PlaylistScreen(
                 }
             },
             onShuffle = {
-                withCompletePlaylistPlayback { all ->
+                PlaylistAlbumState.withCompletePlaylistPlayback(navigator, route) { all ->
                     PlayerState.shuffleQueue(
                         all
                             .sortedForPlaylist(
@@ -541,7 +521,7 @@ fun PlaylistScreen(
                 } else if (selection.active) {
                     selection.toggle(occurrenceKey(song))
                 } else {
-                    withCompletePlaylistPlayback { all ->
+                    PlaylistAlbumState.withCompletePlaylistPlayback(navigator, route) { all ->
                         PlayerState.playTrack(
                             song,
                             if (reorderMode) all else all.sortedForPlaylist(sortMode, sortDirection, listeningTimes = latestListeningTimes),

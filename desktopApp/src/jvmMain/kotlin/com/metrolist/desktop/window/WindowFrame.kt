@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowState
@@ -14,12 +15,15 @@ import com.metrolist.desktop.window.jna.structure.isWindows10OrLater
 import com.metrolist.shared.utils.OsUtil
 
 @Composable
-fun DesktopFrameWindowScope.WindowFrame(
+internal fun DesktopFrameWindowScope.WindowFrame(
     onCloseRequest: () -> Unit,
     darkTheme: Boolean,
     state: WindowState,
     captionBarHeight: Dp = 32.dp,
     lastNormalPlacement: WindowPlacement,
+    miniplayer: Boolean,
+    miniplayerSize: DpSize,
+    miniplayerState: MiniplayerWindowState,
     content: @Composable (
         windowInset: WindowInsets,
         captionBarInset: WindowInsets,
@@ -33,12 +37,16 @@ fun DesktopFrameWindowScope.WindowFrame(
         LaunchedEffect(state.placement) {
             if (PlayerState.isFullscreen && state.placement != WindowPlacement.Fullscreen) {
                 PlayerState.isFullscreen = false
-                playerFullscreenPlacement.cancel()
+                if (!miniplayer) playerFullscreenPlacement.cancel()
             }
         }
     }
 
     fun toggleFullscreen() {
+        if (miniplayer) {
+            PlayerState.showMiniplayer = false
+            return
+        }
         val transition =
             playerFullscreenPlacement.toggle(
                 from = state,
@@ -68,18 +76,24 @@ fun DesktopFrameWindowScope.WindowFrame(
                 captionBarHeight = captionBarHeight,
                 darkTheme = darkTheme,
                 lastNormalPlacement = lastNormalPlacement,
+                miniplayer = miniplayer,
+                miniplayerSize = miniplayerSize,
+                miniplayerState = miniplayerState,
             )
         }
 
         OsUtil.isMac -> {
+            MiniplayerWindowMode(state, miniplayerState, miniplayer, miniplayerSize, awtFrame, taoWindow)
             content(WindowInsets(0), WindowInsets(0), { }, { toggleFullscreen() })
         }
 
         else -> {
+            MiniplayerWindowMode(state, miniplayerState, miniplayer, miniplayerSize, awtFrame, taoWindow)
             LinuxWindowFrame(
                 onCloseRequest = onCloseRequest,
                 darkTheme = darkTheme,
                 state = state,
+                miniplayer = miniplayer,
             ) { onMaximized ->
                 content(WindowInsets(0), WindowInsets(0), onMaximized, { toggleFullscreen() })
             }

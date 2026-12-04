@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -28,6 +30,7 @@ import androidx.compose.ui.input.pointer.isForwardPressed
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.state.app.DesktopNavigation
@@ -56,13 +59,15 @@ import javax.swing.text.JTextComponent
 import java.awt.event.KeyEvent as AwtKeyEvent
 
 internal fun triggerSearchShortcut() {
+    val wasMiniplayer = PlayerState.showMiniplayer
+    PlayerState.showMiniplayer = false
     if (Settings.shared.floatingSearch) {
-        UiState.showFloatingSearch = !UiState.showFloatingSearch
+        UiState.showFloatingSearch = wasMiniplayer || !UiState.showFloatingSearch
     } else {
         if (UiState.isInlineSearchAvailable && !PlayerState.isExpanded) {
             UiState.focusInlineSearchTrigger++
         } else {
-            UiState.showFloatingSearch = !UiState.showFloatingSearch
+            UiState.showFloatingSearch = wasMiniplayer || !UiState.showFloatingSearch
         }
     }
 }
@@ -125,6 +130,11 @@ fun DesktopShortcutLayer(
             }
         }
     val useTaoWayland = WaylandScale.isNativeWaylandActive()
+    val composePressed = remember { ShortcutPressTracker() }
+    val windowInfo = LocalWindowInfo.current
+    LaunchedEffect(windowInfo.isWindowFocused) {
+        if (!windowInfo.isWindowFocused) composePressed.clear()
+    }
     if (!useTaoWayland) {
         DisposableEffect(Unit) {
             val dispatcher =
@@ -162,33 +172,38 @@ fun DesktopShortcutLayer(
                         }
                     }
                 }.onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown || event.key == Key.Escape) return@onPreviewKeyEvent false
-                    if (event.key == Key.Tab ||
-                        ((event.key == Key.DirectionUp || event.key == Key.DirectionDown) && !backgroundFocused())
-                    ) {
-                        keyFocus.keyboardNavigation = true
+                    if (event.key == Key.Escape) return@onPreviewKeyEvent false
+                    composePressed.dispatch(event) {
+                        if (event.key == Key.Tab ||
+                            ((event.key == Key.DirectionUp || event.key == Key.DirectionDown) && !backgroundFocused())
+                        ) {
+                            keyFocus.keyboardNavigation = true
+                        }
+                        val editableInputActive =
+                            !PlayerState.showMiniplayer && (
+                                keyFocus.textInputActive || UiState.isTextInputFocused || UiState.isSearchFocused
+                            )
+                        val modalActive = isComposeModalActive()
+                        if (event.key == Key.F5 && modalActive) return@dispatch false
+                        val pairingApprovalPending =
+                            DesktopDeviceConnect.manager.state.value.pairingRequests
+                                .any { it.requiresApproval }
+                        handleShortcut(
+                            ctrl = event.isCtrlPressed,
+                            meta = event.isMetaPressed,
+                            shift = event.isShiftPressed,
+                            keyCode = ShortcutKeyCode.Compose(event.key),
+                            suppressUnmodified = editableInputActive || modalActive,
+                            modalActive = modalActive,
+                            onRefresh = { refresh() },
+                            toggleWindowFullscreen = { toggleFullscreen() },
+                            pairingApprovalPending = pairingApprovalPending,
+                            isPlaybackBackgroundFocused = backgroundFocused(),
+                            mediaKeysAllowed = keyFocus.allowsMediaKeys(backgroundFocused()),
+                            alt = event.isAltPressed,
+                            cancelLyricsSelection = LyricsState.cancelSelection.takeUnless { modalActive },
+                        )
                     }
-                    val editableInputActive = keyFocus.textInputActive || UiState.isTextInputFocused || UiState.isSearchFocused
-                    val modalActive = isComposeModalActive()
-                    if (event.key == Key.F5 && modalActive) return@onPreviewKeyEvent false
-                    val pairingApprovalPending =
-                        DesktopDeviceConnect.manager.state.value.pairingRequests
-                            .any { it.requiresApproval }
-                    handleShortcut(
-                        ctrl = event.isCtrlPressed,
-                        meta = event.isMetaPressed,
-                        shift = event.isShiftPressed,
-                        keyCode = ShortcutKeyCode.Compose(event.key),
-                        suppressUnmodified = editableInputActive || modalActive,
-                        modalActive = modalActive,
-                        onRefresh = { refresh() },
-                        toggleWindowFullscreen = { toggleFullscreen() },
-                        pairingApprovalPending = pairingApprovalPending,
-                        isPlaybackBackgroundFocused = backgroundFocused(),
-                        mediaKeysAllowed = keyFocus.allowsMediaKeys(backgroundFocused()),
-                        alt = event.isAltPressed,
-                        cancelLyricsSelection = LyricsState.cancelSelection.takeUnless { modalActive },
-                    )
                 }
         } else {
             modifier
@@ -423,12 +438,19 @@ private fun handleAwtKeyEvent(
 }
 
 private fun editableInputActive(owner: Component?): Boolean =
-    (owner as? JTextComponent)?.isEditable == true || owner?.inputMethodRequests != null ||
-        UiState.isTextInputFocused || UiState.isSearchFocused
+    !PlayerState.showMiniplayer && (
+        (owner as? JTextComponent)?.isEditable == true || owner?.inputMethodRequests != null ||
+            UiState.isTextInputFocused || UiState.isSearchFocused
+    )
 
 private fun isPlaybackModalActive(): Boolean {
     val window = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
-    return window is Dialog || window?.type == Window.Type.POPUP || UiState.showFloatingSearch || UiState.showShortcutsDialog ||
+    if (window is Dialog || window?.type == Window.Type.POPUP) return true
+    if (PlayerState.showMiniplayer) {
+        return PlayerState.showPlayerError || UiState.showSignIn || UiState.showSwitchChannel ||
+            UiState.showTokenLogin || UiState.showCrashLogs
+    }
+    return UiState.showFloatingSearch || UiState.showShortcutsDialog ||
         UiState.showSignIn || UiState.showSwitchChannel || UiState.showTokenLogin || UiState.showLogViewer ||
         (UiState.showDeviceConnectPanel && UiState.isDeviceConnectPanelModal) || PlayerState.showAddToPlaylistSong != null ||
         PlayerState.showPlayerError || PlayerState.showContinuePlaybackPrompt
@@ -454,6 +476,17 @@ internal fun handleShortcut(
     cancelLyricsSelection: (() -> Unit)? = null,
     modalActive: Boolean = isComposeModalActive(),
 ): Boolean {
+    if (PlayerState.showMiniplayer && !modalActive && !pairingApprovalPending) {
+        if (keyCodeMatches(keyCode, Key.Escape, AwtKeyEvent.VK_ESCAPE) ||
+            (
+                !ctrl && !meta && !alt && !shift &&
+                    (keyCodeMatches(keyCode, Key.F, AwtKeyEvent.VK_F) || keyCodeMatches(keyCode, Key.T, AwtKeyEvent.VK_T))
+            )
+        ) {
+            PlayerState.showMiniplayer = false
+            return true
+        }
+    }
     if (pairingApprovalPending) return false
     val primary = isPrimaryModifier(ctrl, meta)
     if (modalActive && !keyCodeMatches(keyCode, Key.Escape, AwtKeyEvent.VK_ESCAPE)) {
@@ -483,16 +516,19 @@ internal fun handleShortcut(
     }
 
     if (primary && !alt && keyCodeMatches(keyCode, Key.Slash, AwtKeyEvent.VK_SLASH)) {
+        PlayerState.showMiniplayer = false
         UiState.showShortcutsDialog = true
         return true
     }
 
     if (primary && shift && keyCodeMatches(keyCode, Key.L, AwtKeyEvent.VK_L)) {
+        PlayerState.showMiniplayer = false
         UiState.showLogViewer = true
         return true
     }
 
     if (primary && keyCodeMatches(keyCode, Key.Comma, AwtKeyEvent.VK_COMMA)) {
+        PlayerState.showMiniplayer = false
         UiState.showSettings = true
         return true
     }
@@ -500,7 +536,9 @@ internal fun handleShortcut(
     if (primary &&
         (keyCodeMatches(keyCode, Key.Grave, AwtKeyEvent.VK_BACK_QUOTE) || keyCode.isAwtCode(AwtKeyEvent.VK_DEAD_GRAVE))
     ) {
-        UiState.showShortcutsDialog = !UiState.showShortcutsDialog
+        val wasMiniplayer = PlayerState.showMiniplayer
+        PlayerState.showMiniplayer = false
+        UiState.showShortcutsDialog = wasMiniplayer || !UiState.showShortcutsDialog
         return true
     }
 
@@ -567,6 +605,7 @@ internal fun handleShortcut(
     }
 
     if (!ctrl && !meta && !shift && keyCodeMatches(keyCode, Key.F5, AwtKeyEvent.VK_F5)) {
+        PlayerState.showMiniplayer = false
         onRefresh()
         return true
     }
@@ -609,6 +648,7 @@ internal fun handleShortcut(
 
     return when {
         !ctrl && !meta && !shift && keyCodeMatches(keyCode, Key.D, AwtKeyEvent.VK_D) -> {
+            PlayerState.showMiniplayer = false
             UiState.toggleDeviceConnectPanel()
             true
         }
@@ -663,6 +703,7 @@ internal fun handleShortcut(
 
         keyCodeMatches(keyCode, Key.V, AwtKeyEvent.VK_V) -> {
             if (!Settings.shared.musicVideoPlaybackEnabled) return true
+            PlayerState.showMiniplayer = false
             if (PlayerState.isVideoActive) {
                 PlayerState.closeVideoViewer()
             } else {
@@ -686,6 +727,7 @@ internal fun handleShortcut(
         }
 
         keyCodeMatches(keyCode, Key.L, AwtKeyEvent.VK_L) -> {
+            PlayerState.showMiniplayer = false
             if (UiState.showVideoFullscreen) {
                 val showLyrics = !UiState.showVideoFullscreenLyrics
                 UiState.showVideoFullscreenLyrics = showLyrics
@@ -699,6 +741,7 @@ internal fun handleShortcut(
         }
 
         keyCodeMatches(keyCode, Key.Q, AwtKeyEvent.VK_Q) -> {
+            PlayerState.showMiniplayer = false
             if (UiState.showVideoFullscreen) {
                 val showQueue = !UiState.showVideoFullscreenQueue
                 UiState.showVideoFullscreenQueue = showQueue
@@ -851,13 +894,16 @@ internal fun handleShortcut(
 
 private class DesktopTextInputSession
 
-private fun isComposeModalActive(): Boolean =
-    UiState.showShortcutsDialog ||
+private fun isComposeModalActive(): Boolean {
+    if (PlayerState.showPlayerError || PlayerState.showContinuePlaybackPrompt || UiState.showSignIn || UiState.showSwitchChannel ||
+        UiState.showTokenLogin || UiState.showCrashLogs
+    ) {
+        return true
+    }
+    if (PlayerState.showMiniplayer) return false
+    return UiState.showShortcutsDialog ||
         UiState.showSettings ||
-        UiState.showSignIn ||
-        UiState.showSwitchChannel ||
         UiState.showLogViewer ||
-        UiState.showTokenLogin ||
         UiState.showFloatingSearch ||
         (UiState.showDeviceConnectPanel && UiState.isDeviceConnectPanelModal) ||
         UiState.showAppearanceSettings ||
@@ -869,9 +915,8 @@ private fun isComposeModalActive(): Boolean =
         UiState.showContentSettings ||
         UiState.showLyricsSettings ||
         UiState.showPrivacySettings ||
-        PlayerState.showAddToPlaylistSong != null ||
-        PlayerState.showPlayerError ||
-        PlayerState.showContinuePlaybackPrompt
+        PlayerState.showAddToPlaylistSong != null
+}
 
 internal fun isVolumeDecreaseShortcut(keyCode: ShortcutKeyCode): Boolean =
     keyCodeMatches(keyCode, Key.Minus, AwtKeyEvent.VK_MINUS) ||
@@ -948,7 +993,7 @@ internal fun windowsPhysicalPositionForScanCode(
     }
 
 internal class ShortcutPressTracker {
-    private val handled = mutableSetOf<Int>()
+    private val handled = mutableSetOf<Long>()
 
     fun clear() = handled.clear()
 
@@ -958,12 +1003,6 @@ internal class ShortcutPressTracker {
         physicalPositionsAvailable: Boolean,
         action: () -> Boolean,
     ): Boolean {
-        if (event.id == AwtKeyEvent.KEY_RELEASED) {
-            return handled.remove(event.keyCode)
-        }
-        if (event.id != AwtKeyEvent.KEY_PRESSED) return false
-        if (event.keyCode in handled) return true
-        val consumed = action()
         // Layouts can report a physical slash as VK_MINUS, so repeat follows the captured position when known.
         val repeatable =
             if (physicalPositionsAvailable && physicalPosition != null) {
@@ -971,11 +1010,54 @@ internal class ShortcutPressTracker {
             } else {
                 event.keyCode in REPEATABLE_AWT_KEY_CODES
             }
-        if (consumed && !repeatable) handled.add(event.keyCode)
+        return dispatch(
+            event.keyCode.toLong(),
+            event.id == AwtKeyEvent.KEY_PRESSED,
+            event.id == AwtKeyEvent.KEY_RELEASED,
+            repeatable,
+            action,
+        )
+    }
+
+    fun dispatch(
+        event: KeyEvent,
+        action: () -> Boolean,
+    ): Boolean =
+        dispatch(
+            event.key.keyCode,
+            event.type == KeyEventType.KeyDown,
+            event.type == KeyEventType.KeyUp,
+            event.key in REPEATABLE_COMPOSE_KEYS,
+            action,
+        )
+
+    private fun dispatch(
+        keyCode: Long,
+        keyDown: Boolean,
+        keyUp: Boolean,
+        repeatable: Boolean,
+        action: () -> Boolean,
+    ): Boolean {
+        if (keyUp) return handled.remove(keyCode)
+        if (!keyDown) return false
+        if (keyCode in handled) return true
+        val consumed = action()
+        if (consumed && !repeatable) handled.add(keyCode)
         return consumed
     }
 
     private companion object {
+        val REPEATABLE_COMPOSE_KEYS =
+            setOf(
+                Key.DirectionLeft,
+                Key.DirectionRight,
+                Key.DirectionUp,
+                Key.DirectionDown,
+                Key.Equals,
+                Key.Plus,
+                Key.Minus,
+                Key.NumPadSubtract,
+            )
         val REPEATABLE_PHYSICAL_POSITIONS =
             setOf(
                 PhysicalKeyPosition.MINUS,

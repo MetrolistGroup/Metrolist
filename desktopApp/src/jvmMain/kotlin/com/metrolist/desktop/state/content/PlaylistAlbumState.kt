@@ -50,6 +50,7 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -69,6 +70,7 @@ import org.koin.core.context.GlobalContext
 object PlaylistAlbumState {
     private val database: MusicDatabase by lazy { GlobalContext.get().get() }
     private var playlistLoadJob: Job? = null
+    private var latestPlaylistPlayback: Any? = null
     private var albumLoadJob: Job? = null
     private var albumSession: InnerTube.SessionSnapshot? = null
 
@@ -329,6 +331,29 @@ object PlaylistAlbumState {
             val complete = awaitCompletePlaylist(playlistLoadJob) { playlistHasMore }
             if (selectedPlaylistId == id && complete) {
                 action(playlistData.playlistSongs())
+            }
+        }
+    }
+
+    fun withCompletePlaylistPlayback(
+        navigator: Navigator,
+        route: Screen.Playlist,
+        action: (List<SongItem>) -> Unit,
+    ) {
+        if (!AppState.scope.isActive || navigator.state.currentRoute != route) return
+        val request = Any()
+        latestPlaylistPlayback = request
+        val generation = PlayerState.explicitPlaybackGeneration
+        val navigationChange = navigator.state.containers.change
+        withCompletePlaylist { all ->
+            if (
+                AppState.scope.isActive &&
+                navigator.state.currentRoute == route &&
+                navigator.state.containers.change === navigationChange &&
+                latestPlaylistPlayback === request &&
+                PlayerState.explicitPlaybackGeneration == generation
+            ) {
+                action(all)
             }
         }
     }

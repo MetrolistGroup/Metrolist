@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -69,31 +68,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.WindowPosition
-import androidx.compose.ui.window.WindowState
 import com.materialkolor.ktx.isLight
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
-import com.metrolist.desktop.ui.DesktopDensityProvider
-import com.metrolist.desktop.ui.theme.MetrolistTheme
 import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.WindowDragHandle
-import com.metrolist.desktop.window.DesktopWindow
-import com.metrolist.desktop.window.WindowVisibility
-import com.metrolist.desktop.window.WindowsMiniPlayerWindowFrame
-import com.metrolist.desktop.window.asComposeFrameWindowScope
+import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cd_playback_position
 import com.metrolist.shared.generated.resources.close_miniplayer
 import com.metrolist.shared.generated.resources.enter_focus_mode
 import com.metrolist.shared.generated.resources.exit_focus_mode
 import com.metrolist.shared.generated.resources.loading
-import com.metrolist.shared.generated.resources.miniplayer
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.no_track_playing
 import com.metrolist.shared.generated.resources.pause
@@ -115,78 +105,13 @@ import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun MiniplayerWindow() {
-    if (!PlayerState.showMiniplayer) return
-
-    val isFocusMode = PlayerState.miniplayerFocusMode
-    val windowSize =
-        when {
-            isFocusMode -> DpSize(300.dp, 300.dp)
-            Settings.shared.showLyricsOnPlayer -> DpSize(420.dp, 240.dp)
-            else -> DpSize(420.dp, 160.dp)
-        }
-    val windowState =
-        remember {
-            WindowState(
-                position = WindowPosition.Aligned(Alignment.BottomEnd),
-                size = windowSize,
-            )
-        }
-
+fun DesktopWindowScope.Miniplayer(onCloseRequest: () -> Unit) {
     val isNightMode = Settings.shared.isPureBlackTheme()
-    // Linux backends can consume the render loop without drawing transparent undecorated windows.
-    val transparentWindow = !(OsUtil.isLinux || OsUtil.isWindows)
-
-    DesktopWindow(
-        onCloseRequest = { PlayerState.showMiniplayer = false },
-        title = stringResource(Res.string.miniplayer),
-        resizable = false,
-        visible = true,
-        undecorated = !OsUtil.isWindows,
-        transparent = transparentWindow,
-        state = windowState,
-        alwaysOnTop = true,
-    ) {
-        val windowDensity = LocalDensity.current.density
-        MetrolistTheme {
-            DesktopDensityProvider {
-                val scale = LocalDensity.current.density / windowDensity
-                LaunchedEffect(windowSize, scale) {
-                    windowState.size = DpSize(windowSize.width * scale, windowSize.height * scale)
-                }
-                WindowVisibility(this@DesktopWindow, windowState) {
-                    val composeFrameScope = asComposeFrameWindowScope()
-                    if (OsUtil.isWindows && composeFrameScope != null) {
-                        val areWeInDarkMode = remember { mutableStateOf(false) }
-                        composeFrameScope.WindowsMiniPlayerWindowFrame(
-                            onCloseRequest = { PlayerState.showMiniplayer = false },
-                            content = {
-                                val colorScheme = MaterialTheme.colorScheme
-                                areWeInDarkMode.value = !MaterialTheme.colorScheme.background.isLight()
-                                composeFrameScope.WindowDraggableArea {
-                                    if (isFocusMode) {
-                                        FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
-                                    } else {
-                                        StandardMiniplayer(colorScheme, isNightMode, transparentWindow)
-                                    }
-                                }
-                            },
-                            state = windowState,
-                            darkTheme = areWeInDarkMode.value,
-                        )
-                    } else {
-                        val colorScheme = MaterialTheme.colorScheme
-
-                        WindowDragHandle(isMaximized = false, onRestoreFromMaximized = {}) {
-                            if (isFocusMode) {
-                                FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
-                            } else {
-                                StandardMiniplayer(colorScheme, isNightMode, transparentWindow)
-                            }
-                        }
-                    }
-                }
-            }
+    WindowDragHandle(isMaximized = false, onRestoreFromMaximized = {}) {
+        if (PlayerState.miniplayerFocusMode) {
+            FocusModeMiniplayer(MaterialTheme.colorScheme, isNightMode, onCloseRequest)
+        } else {
+            StandardMiniplayer(MaterialTheme.colorScheme, isNightMode, onCloseRequest)
         }
     }
 }
@@ -195,14 +120,14 @@ fun MiniplayerWindow() {
 private fun StandardMiniplayer(
     colorScheme: ColorScheme,
     isNightMode: Boolean,
-    transparentWindow: Boolean,
+    onCloseRequest: () -> Unit,
 ) {
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     Surface(
         modifier =
             Modifier
                 .fillMaxSize(),
-        shape = RoundedCornerShape(if (transparentWindow) 16.dp else 0.dp),
+        shape = RoundedCornerShape(0.dp),
         color = if (isNightMode) Color.Black else colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.3f)),
         tonalElevation = 0.dp,
@@ -379,7 +304,7 @@ private fun StandardMiniplayer(
                     )
                 }
                 IconButton(
-                    onClick = { PlayerState.showMiniplayer = false },
+                    onClick = onCloseRequest,
                     modifier = Modifier.size(40.dp),
                     shapes = IconButtonDefaults.shapes(),
                 ) {
@@ -400,7 +325,7 @@ private fun StandardMiniplayer(
 private fun FocusModeMiniplayer(
     colorScheme: ColorScheme,
     isNightMode: Boolean,
-    transparentWindow: Boolean,
+    onCloseRequest: () -> Unit,
 ) {
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val interactionSource = remember { MutableInteractionSource() }
@@ -414,7 +339,7 @@ private fun FocusModeMiniplayer(
                 .hoverable(interactionSource)
                 .onFocusChanged { hasFocus = it.hasFocus }
                 .focusable(interactionSource = interactionSource),
-        shape = RoundedCornerShape(if (transparentWindow) 12.dp else 0.dp),
+        shape = RoundedCornerShape(0.dp),
         color = Color.Transparent,
         border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.2f)),
     ) {
@@ -468,7 +393,7 @@ private fun FocusModeMiniplayer(
                             )
                         }
                         IconButton(
-                            onClick = { PlayerState.showMiniplayer = false },
+                            onClick = onCloseRequest,
                             modifier = Modifier.size(40.dp),
                             shapes = IconButtonDefaults.shapes(),
                         ) {
