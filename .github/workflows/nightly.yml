@@ -1,13 +1,9 @@
 name: Nightly
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - 'fastlane/**'
-      - 'assets/**'
+  # Daily instead of per push: main gets many pushes a day and each nightly bills about 30 runner minutes.
+  schedule:
+    - cron: '0 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +21,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       value: ${{ steps.version.outputs.value }}
+      changed: ${{ steps.changed.outputs.value }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -40,8 +37,26 @@ jobs:
           # Build metadata keeps nightlies equal to their base release in update checks, unlike a prerelease suffix.
           echo "value=${version%%+*}+${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
 
+      - name: Skip a scheduled run when main has not moved
+        id: changed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          # A draft means the last publication failed, so it must be rebuilt even for the same commit.
+          built="$(gh release view nightly --json targetCommitish,isDraft --jq 'select(.isDraft | not) | .targetCommitish' 2>/dev/null)" || built=""
+          if [[ "$EVENT_NAME" == schedule && "$built" == "$GITHUB_SHA" ]]; then
+            echo "The nightly already holds $GITHUB_SHA."
+            echo "value=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=true" >> "$GITHUB_OUTPUT"
+          fi
+
   android:
     needs: version
+    if: needs.version.outputs.changed == 'true'
     uses: ./.github/workflows/reusable-android-build.yml
     permissions:
       contents: read
@@ -64,6 +79,7 @@ jobs:
 
   linux:
     needs: version
+    if: needs.version.outputs.changed == 'true'
     uses: ./.github/workflows/reusable-desktop-native.yml
     permissions:
       contents: read
@@ -78,6 +94,7 @@ jobs:
 
   windows:
     needs: version
+    if: needs.version.outputs.changed == 'true'
     uses: ./.github/workflows/reusable-desktop-native.yml
     permissions:
       contents: read
@@ -93,6 +110,7 @@ jobs:
   notes:
     name: Write nightly notes
     needs: version
+    if: needs.version.outputs.changed == 'true'
     runs-on: blacksmith-2vcpu-ubuntu-2604
     timeout-minutes: 10
     permissions:

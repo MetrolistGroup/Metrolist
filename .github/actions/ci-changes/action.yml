@@ -10,6 +10,9 @@ outputs:
   ios:
     description: Verify iOS on macOS
     value: ${{ steps.paths.outputs.ios }}
+  ios-specific:
+    description: Verify iOS on pull requests, set when changes beyond common code need it
+    value: ${{ steps.paths.outputs.ios-specific }}
   repository:
     description: Verify repository scripts and catalogs
     value: ${{ steps.paths.outputs.repository }}

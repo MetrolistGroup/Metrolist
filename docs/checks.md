@@ -281,7 +281,7 @@ python3 scripts/test_generate_android_strings.py
 python3 scripts/test_find_unused_strings.py
 ```
 
-CI runs the cheap repository checks in its selection job on every push and PR, including docs-only changes. The workflow tests cover path selection, manual packaging, task arguments and release verification without starting builds.
+CI runs the cheap repository checks in its selection job on every PR and scheduled run, including docs-only changes. The workflow tests cover path selection, manual packaging, task arguments and release verification without starting builds.
 
 `test_generate_android_strings.py` compiles the production task and source filters in an isolated Gradle build, then checks scanning, missing keys, XML escaping and stale output removal. It runs in Android debug CI. Set `GRADLE` to use a different Gradle executable.
 
@@ -321,15 +321,15 @@ Each attempted launch uploads a `desktop-smoke-<platform>-<arch>` artifact, with
 
 ## CI path selection
 
-[CI](../.github/workflows/ci.yml) handles PRs and pushes to main with one selection job. That job also runs the cheap repository checks, including translation validation. Docs-only changes stop there. New runs cancel unfinished checks for the same PR or branch.
+[CI](../.github/workflows/ci.yml) handles PRs, a daily 02:00 UTC run on main and manual dispatches with one selection job. Pushes to main start no CI; the scheduled run checks every platform and writes the Gradle caches that PRs only read. Draft PRs skip CI until they are marked ready for review. That job also runs the cheap repository checks, including translation validation. Docs-only changes stop there. New runs cancel unfinished checks for the same PR or branch.
 
 `.github/scripts/ci_paths.py` owns the path rules. Common production code and Compose resources select Android, desktop and iOS. Common tests and JVM shared sources select Android and desktop. Platform source sets select their platform. Gradle scripts, catalogs, wrapper files, shared actions, release workflows and unknown paths select every platform. Deleted paths and both sides of renames count. An unreadable diff selects every platform. Version-only release bumps reuse the source revision's checks through the [release gate](releasing.md#reuse-verification).
 
-Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. Desktop verifies Linux x64 with ktlint, shared and desktop tests, and integrity checks. PRs also request desktop compilation. On main, Nightly supplies Android APK and Linux/Windows native builds, so CI omits debug APK assembly and the separate desktop compile task. Tests still compile their dependencies. iOS runs Swift validation and simulator backend tests on macOS for common production, iOS or build-input changes. Linux cannot compile Apple SDK targets.
+Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. Desktop verifies Linux x64 with ktlint, shared and desktop tests, and integrity checks. PRs also request desktop compilation. On the daily run, Nightly supplies Android APK and Linux/Windows native builds, so CI omits debug APK assembly and the separate desktop compile task. Tests still compile their dependencies. iOS runs Swift validation and simulator backend tests on macOS. PRs run it only for iOS, Apple, build-input or iOS workflow changes, because macOS minutes cost about ten times Linux ones; common-code changes get iOS coverage from the daily and release runs. Linux cannot compile Apple SDK targets.
 
 ARM64 desktop verification, macOS and Windows packaging, Arch builds, Flatpak validation and packaged launch checks run only through manual workflows or the existing release paths. Native Nightly builds skip launch probes; native stable release jobs run them. Arch compilation can take an hour and Flatpak validation installs extra tools, so neither runs automatically for packaging edits. Dispatch `build-desktop.yml`, `verify-aur-package.yml` or `verify-repository-checks.yml` when changing their inputs. `release.yml` keeps its verification gate, signing, Sentry finalization and publication steps.
 
-The table counts jobs that acquire a runner, including selection jobs and Nightly's five jobs on eligible main pushes. It excludes skipped jobs, tags and manual runs. The before counts use the former path rules. The [main desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43665327533) had both Linux architectures. The [sample PR desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43663069470) had Linux x64 only; its four sibling Verify workflows added five runner jobs.
+The table counts jobs that acquire a runner, including selection jobs and Nightly's five jobs on eligible main pushes. It excludes skipped jobs, tags and manual runs. The before counts use the former path rules. The table predates daily CI and Nightly; main pushes now start no runner jobs. The [main desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43665327533) had both Linux architectures. The [sample PR desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43663069470) had Linux x64 only; its four sibling Verify workflows added five runner jobs.
 
 | Change | Before | After |
 | --- | ---: | ---: |

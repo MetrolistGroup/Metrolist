@@ -52,16 +52,23 @@ def api(path):
                    "A renamed workflow file needs a CHECKS update in release_verification.py. Retry after recovery; verification stays required.")
 
 
+def trusted_refs():
+    # Main pushes no longer run CI, so a run dispatched on the release tag itself also counts.
+    tag = os.environ.get("GITHUB_REF_NAME") if os.environ.get("GITHUB_REF_TYPE") == "tag" else None
+    return {"main", tag} - {None}
+
+
 def verify_run(repository, sha, workflow, job_name, get=api, required=True):
     pages = get(f"repos/{repository}/actions/workflows/{workflow}/runs?head_sha={sha}&per_page=100")
+    refs = trusted_refs()
     runs = [run for page in pages for run in page["workflow_runs"] if
-            run["head_sha"] == sha and run["head_branch"] == "main" and
-            run["event"] in ("push", "workflow_dispatch") and
+            run["head_sha"] == sha and run["head_branch"] in refs and
+            run["event"] in ("push", "schedule", "workflow_dispatch") and
             run["path"] == f".github/workflows/{workflow}"]
     if not runs:
         if not required:
             return None
-        raise ValueError(f"{workflow}: no trusted main-branch verification for {sha}.")
+        raise ValueError(f"{workflow}: no trusted verification on main or the release tag for {sha}.")
     run = max(runs, key=lambda item: (item["run_number"], item.get("run_attempt", 1)))
     if run["status"] != "completed" or run["conclusion"] != "success":
         raise ValueError(f"{workflow}: latest run is {run['status']}/{run['conclusion']}: {run['html_url']}")
@@ -105,7 +112,7 @@ def main():
                 stream.write(summary)
         return
     raise ValueError("Release blocked before packaging. " + " ".join(errors) +
-                     " Run CI on main at the release revision, then retry the release. See docs/releasing.md.")
+                     " Dispatch CI on the release tag, then retry the release. See docs/releasing.md.")
 
 
 if __name__ == "__main__":
