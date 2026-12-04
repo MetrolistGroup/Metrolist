@@ -948,12 +948,21 @@ internal class AutomotiveMediaLibrary(
                     .first()
                     .map { it.toSongItem() }
                     .let(::filterSongs)
-            val searchedSongs = searchSongs(request.searchQuery)
+            val searchedSongs =
+                if (request.matchQuery.isNotBlank() && request.matchQuery != request.searchQuery) {
+                    (searchSongs(request.searchQuery) + searchSongs(request.matchQuery)).distinctBy { it.id }
+                } else {
+                    searchSongs(request.searchQuery)
+                }
             voiceSongs = filterSongs(localSongs + searchedSongs).distinctBy { it.id }
             if (request.focus == VoiceSearchFocus.ANY) {
                 val relevant =
-                    (localSongs.filter { it.matchesSongQuery(request.searchQuery) } + searchedSongs)
-                        .distinctBy { it.id }
+                    (
+                        localSongs.filter {
+                            it.matchesSongQuery(request.searchQuery) ||
+                                it.artists.any { a -> VoiceSearchMatcher.exactArtistNameMatch(a.name, request.searchQuery) }
+                        } + searchedSongs
+                    ).distinctBy { it.id }
                 artistQuery =
                     when (Settings.shared.androidAutoVoiceSearchNameConflict) {
                         AutomotiveVoiceSearchNameConflict.PREFER_SONG -> {
@@ -966,19 +975,41 @@ internal class AutomotiveMediaLibrary(
                                 // if there is in fact a conflict between exact matches
                                 VoiceSearchMatcher.hasExactTitleMatch(request.searchQuery, relevant) &&
                                     relevant.any { song ->
-                                        song.customArtist.isNullOrBlank() &&
-                                            song.artists.any { artist ->
-                                                VoiceSearchMatcher.exactArtistNameMatch(artist.name, request.searchQuery)
-                                            }
+                                        song.artists.any { artist ->
+                                            VoiceSearchMatcher.exactArtistNameMatch(artist.name, request.searchQuery)
+                                        }
                                     }
                             ) || VoiceSearchMatcher.looksLikeArtistQuery(request.searchQuery, relevant)
                         }
                     }
             }
             if (!artistQuery) {
+                if (
+                    request.focus == VoiceSearchFocus.ANY &&
+                    Settings.shared.androidAutoVoiceSearchNameConflict == AutomotiveVoiceSearchNameConflict.PREFER_ARTIST &&
+                    VoiceSearchMatcher.hasExactTitleMatch(request.searchQuery, voiceSongs)
+                ) {
+                    database
+                        .dao()
+                        .artistsByNameAsc(includeBookmarked = true)
+                        .first()
+                        .firstOrNull { artist ->
+                            artist.id.isNotBlank() &&
+                                artist.id !in BlockedContent.artistIds() &&
+                                VoiceSearchMatcher.exactArtistNameMatch(artist.title, request.searchQuery)
+                        }?.let { artist ->
+                            val songs =
+                                collectionChildren(AutomotiveMediaIds.artist(artist.id), Int.MAX_VALUE, false)
+                                    .mapNotNull(::cachedOrTaggedSong)
+                            if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
+                        }
+                }
                 request.bestMatch(voiceSongs)?.let { return AutomotiveVoiceQueue(listOf(it)) }
             }
             if (request.focus == VoiceSearchFocus.SONG) return AutomotiveVoiceQueue(emptyList())
+        }
+        if (request.focus == VoiceSearchFocus.ARTIST) {
+            voiceSongs = searchSongs(request.searchQuery)
         }
         if (request.focus == VoiceSearchFocus.ARTIST || request.focus == VoiceSearchFocus.ANY) {
             val blockedArtistIds = BlockedContent.artistIds()
@@ -1006,7 +1037,7 @@ internal class AutomotiveMediaLibrary(
                         .mapNotNull(::cachedOrTaggedSong)
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
-            if (artistQuery && !isNetworkConnected()) {
+            if ((artistQuery || request.focus == VoiceSearchFocus.ARTIST) && !isNetworkConnected()) {
                 val fallbackArtist =
                     exactArtist ?: localArtist
                         ?.takeIf { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
@@ -1041,7 +1072,7 @@ internal class AutomotiveMediaLibrary(
                 }
             }
         val candidates = filters.flatMap { repository.searchFiltered(request.searchQuery, it).items }
-        if (artistQuery) {
+        if (artistQuery || request.focus == VoiceSearchFocus.ARTIST) {
             val matchedArtist = request.bestMatch(candidates.filterIsInstance<ArtistItem>())
             matchedArtist?.let { artist ->
                 val songs = filterSongs(repository.getArtistSongs(artist.id))
