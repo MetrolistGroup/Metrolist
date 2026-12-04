@@ -1106,7 +1106,7 @@
     <string name="downloads_empty">Tiada muat turun sedang dijalankan</string>
     <string name="downloads_empty_hint">Lagu yang anda simpan untuk didengari di luar talian akan dipaparkan di sini semasa ia dimuat turun.</string>
     <string name="edit_playlist_cover">Edit kulit senarai main</string>
-    <string name="edit_playlist_cover_note">Akaun anda mesti dipautkan ke nombor telefon dan disahkan di YouTube Music untuk menukar kulit senarai main</string>
+    <string name="edit_playlist_cover_note">Akaun anda mesti dipautkan ke nombor telefon dan disahkan di YouTube Music untuk menukar kulit senarai main.</string>
     <string name="song_cache_location_custom">Folder tersuai</string>
     <string name="song_cache_location_custom_desc">Folder tersuai dipilih melalui Rangka Kerja Akses Storan</string>
     <string name="settings_history_playlists">Senarai main sejarah pendengaran</string>
@@ -1337,7 +1337,7 @@
     <string name="video_stats_dropped_frames"></string>
     <string name="ai_translation_failed_minute"></string>
     <string name="credits_collaborators_section"></string>
-    <string name="player_canvas_desc"></string>
+    <string name="player_canvas_desc">Mainkan Kanvas Spotify dan YouTube di belakang pemain dikembangkan apabila perlu. Menggunakan lebih banyak storan dan data mudah alih.</string>
     <string name="import_status_fetching_metadata"></string>
     <string name="lyrics_editor_revert"></string>
     <string name="settings_floating_search"></string>
@@ -1346,7 +1346,7 @@
     <string name="sign_in_to_add_playlists"></string>
     <string name="statistics_custom_dates"></string>
     <string name="login_successful_syncing"></string>
-    <string name="sleep_timer_minute"></string>
+    <string name="sleep_timer_minute">Minit</string>
     <string name="import_provider_file"></string>
     <string name="video_stats_stream_source"></string>
     <string name="user"></string>
@@ -1452,7 +1452,7 @@
     <string name="create_backup"></string>
     <string name="linear"></string>
     <string name="queue_select_hint"></string>
-    <string name="sleep_timer_set_default"></string>
+    <string name="sleep_timer_set_default">Tetapkan sebagai lalai</string>
     <string name="force_bottom_navbar"></string>
     <string name="blocked_songs"></string>
     <string name="stands_with_palestine"></string>
@@ -1556,7 +1556,7 @@
     <string name="desktop_tray_toggle_on_click_desc"></string>
     <string name="update_downloading_manager"></string>
     <string name="liked_songs_subtitle"></string>
-    <string name="choose_from_library"></string>
+    <string name="choose_from_library">Pilih dari pustaka</string>
     <string name="tray_pause"></string>
     <string name="spotify_import_review"></string>
     <string name="cast_connection_failed"></string>
@@ -1649,7 +1649,7 @@
     <string name="description"></string>
     <string name="import_notification_channel_name"></string>
     <string name="lastfm_logged_in_as"></string>
-    <string name="disable_animated_artwork_on_mobile_data_desc"></string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">Tunjukkan karya statik pada data mudah alih, walaupun animasi telah dicache</string>
     <string name="unlike"></string>
     <string name="spotify_login_ready"></string>
     <string name="menu_exit_full_screen"></string>
@@ -1760,7 +1760,7 @@
         <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
         <item quantity="many">Remover %1$d músicas deste dispositivo?</item>
     </plurals>
-    <string name="hide_recent_searches"></string>
+    <string name="hide_recent_searches">Sembunyikan “Daripada carian terkini”</string>
     <string name="audio_track_playback_params_description"></string>
     <string name="lyrics_plus_lighter"></string>
     <string name="settings_layouts"></string>
@@ -1788,7 +1788,7 @@
     <string name="display_gaps_between_sections"></string>
     <string name="move_to_top"></string>
     <string name="press_x_or_esc_to_dismiss"></string>
-    <string name="playlist_cover_update_failed"></string>
+    <string name="playlist_cover_update_failed">Tidak dapat segerakkan kulit senarai main</string>
     <string name="search_shortcuts"></string>
     <string name="menu"></string>
     <string name="import_youtube_playlist"></string>
@@ -1930,7 +1930,7 @@
     <string name="account_sign_in"></string>
     <string name="filter_channels"></string>
     <string name="ai_model_free"></string>
-    <string name="disable_animated_artwork_on_mobile_data"></string>
+    <string name="disable_animated_artwork_on_mobile_data">Nyahdaya karya animasi dalam data mudah alih</string>
     <string name="playback_error_message"></string>
     <string name="menu_love_song"></string>
     <string name="previous"></string>
@@ -2080,7 +2080,7 @@
     <string name="token_login_error_missing_auth_cookie"></string>
     <string name="account_update_available"></string>
     <string name="spotify_import_error_import_failed"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">Tambah ke pustaka</string>
     <string name="downloading_count"></string>
     <string name="widget_turntable"></string>
     <string name="favorites"></string>
@@ -2124,7 +2124,7 @@
     <string name="no_lyrics_for_this_track"></string>
     <string name="device_connect_this_device_label"></string>
     <string name="make_available_offline"></string>
-    <string name="lyrics_curated_by"></string>
+    <string name="lyrics_curated_by">(Dihantar oleh %1$s)</string>
     <string name="queue_move"></string>
     <string name="device_connect_available"></string>
     <string name="widget_music_player"></string>
@@ -2380,7 +2380,7 @@
     <string name="reject"></string>
     <string name="device_connect_pair_hint"></string>
     <string name="show_on_home"></string>
-    <string name="sleep_timer_hour"></string>
+    <string name="sleep_timer_hour">Jam</string>
     <string name="video_stats_render_latency"></string>
     <plurals name="stored_remove_selected_title">
         <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
@@ -2416,7 +2416,7 @@
     <string name="top_playlist_empty"></string>
     <string name="unmute"></string>
     <string name="devtools_render_backend_direct3d"></string>
-    <string name="remove_custom_image"></string>
+    <string name="remove_custom_image">Buang imej tersuai</string>
     <string name="settings_crop_album_art_description"></string>
     <string name="no_bio_hint"></string>
     <string name="player_type_expressive"></string>
@@ -2551,4 +2551,17 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="recently_played">Baru Dimainkan</string>
+    <string name="view_artists">Lihat artis</string>
+    <string name="search_online_short">Talian</string>
+    <string name="clipboard_copy_failed">Tidak dapat disalin ke papan keratan</string>
+    <string name="lyrics_search_online_query">%1$s %2$s lirik</string>
+    <string name="playlist_cover_local">Hanya dalam Metrolist</string>
+    <string name="playlist_cover_local_description">Mengubah kulit dalam peranti ini tanpa mengubah YouTube Music.</string>
+    <string name="playlist_cover_youtube">Segerakkan dengan YouTube Music</string>
+    <string name="external_activity_unavailable">Tiada apl yang boleh membuka tindakan ini, atau akses terhalang.</string>
+    <string name="classic_recommendations">Pengesyoran klasik</string>
+    <string name="classic_recommendations_desc">Bina pilihan pantas dari sejarah pendengaran anda sendiri dan mainkan YouTube peribadi anda pada giliran seterusnya, seperti Metrolist 13</string>
+    <string name="classic_recommendations_desc_desktop">Main YouTube peribadi anda dalam giliran seterusnya, seperti Metrolist 13</string>
+    <string name="clearing_search_history">Membersihkan sejarah carian…</string>
 </resources>
