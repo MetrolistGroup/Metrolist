@@ -3,13 +3,15 @@ package com.metrolist.shared.playback
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
-import com.metrolist.innertubex.sabr.SabrAudioStream
 import com.metrolist.innertubex.sabr.SabrChunk
+import com.metrolist.innertubex.sabr.SabrFailureKind
+import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import com.metrolist.shared.youtube.playback.sabrAudioPlaybackChunks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -30,13 +32,15 @@ suspend fun downloadSabrAudio(
         renewingSabrDownload(
             resource,
             openStream = { current, positionMs ->
-                SabrAudioStream(
-                    GlobalYouTube.client,
-                    checkNotNull(current.sabrBootstrap),
+                sabrAudioPlaybackChunks(
+                    httpClient = GlobalYouTube.client,
+                    bootstrap = checkNotNull(current.sabrBootstrap),
+                    playbackPositionMs = null,
                     initialPlayerTimeMs = positionMs,
                     tokenSupplier = current.sabrTokenSupplier,
                     logger = MetrolistInnerTubeLogger,
-                ).chunks()
+                    onAttestationPending = current.onSabrAttestationPending,
+                )
             },
             renew = { current ->
                 val resolver =
@@ -54,7 +58,14 @@ suspend fun downloadSabrAudio(
                 )
             },
         )
-    writeSabrAudio(chunks, destination, bootstrap.contentLengthBytes ?: resource.contentLengthBytes, awaitReady, onProgress, maxBytes)
+    try {
+        writeSabrAudio(chunks, destination, bootstrap.contentLengthBytes ?: resource.contentLengthBytes, awaitReady, onProgress, maxBytes)
+    } catch (error: SabrProtocolException) {
+        if (error.kind == SabrFailureKind.ATTESTATION_REQUIRED) {
+            GlobalYouTubeRepository.streamResolver?.invalidateAttestation()
+        }
+        throw error
+    }
 }
 
 internal suspend fun writeSabrAudio(

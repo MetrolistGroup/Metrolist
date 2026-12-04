@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.flow
 fun sabrAudioPlaybackChunks(
     httpClient: HttpClient,
     bootstrap: SabrBootstrap,
-    playbackPositionMs: () -> Long,
+    playbackPositionMs: (() -> Long)?,
     initialPlayerTimeMs: Long,
     onResponse: ((SabrResponseDiagnostics) -> Unit)? = null,
     requestRetryDelay: suspend (Long) -> Unit = { delay(it) },

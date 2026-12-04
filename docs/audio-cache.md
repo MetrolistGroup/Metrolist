@@ -20,6 +20,8 @@ Android's **Cache whole song while playing** setting fetches the missing ranges 
 
 Restore download queues before accepting mutations or draining work. Retain completed files when a later transfer or metadata write fails. Preserve existing destinations during replacement and migration. Reconcile missing files without replacing complete remote playlist membership with an offline snapshot.
 
+Android downloads allow up to three resource attempts. HTTP rejections reach the stream resolver so it can exclude failed profiles and refresh rejected attestation. SABR downloads on Android and desktop use playback's attestation-rejection handler and invalidate attestation before returning a rejection to the retry loop. After a web-token rejection, Android retries use automatic client selection so tokenless audio remains reachable.
+
 Desktop saves audio before fetching optional artwork. If saving the artwork path fails with an I/O error, it logs a warning, retains the completed audio and its previous catalog entry, and attempts to delete the unreferenced thumbnail. Cancellation still stops enrichment and runs its cleanup.
 
 Download queues stay on the device and are excluded from portable settings backups. Android stores the queue separately from the main settings file and migrates an existing queue on first use.
