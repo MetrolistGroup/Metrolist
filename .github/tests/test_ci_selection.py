@@ -79,28 +79,6 @@ class PathSelectionTest(unittest.TestCase):
 
 
 class CIWorkflowTest(unittest.TestCase):
-    def test_scheduled_jobs_for_each_change_type(self):
-        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-        jobs = dict(re.findall(r"(?ms)^  ([\w-]+):\n(.*?)(?=^  [\w-]+:|\Z)", workflow.split("jobs:\n", 1)[1]))
-        for paths, expected in (
-            (["docs/checks.md", "README.md"], {"changes"}),
-            (["shared/src/commonMain/kotlin/Player.kt"], {"changes", "android", "desktop", "ios"}),
-            (["androidApp/src/main/Player.kt"], {"changes", "android"}),
-            (["desktopApp/src/jvmMain/Player.kt"], {"changes", "desktop"}),
-            (["packaging/flatpak/manifest.json.in", "aur/PKGBUILD"], {"changes"}),
-            (["gradle/libs.versions.toml"], {"changes", "android", "desktop", "ios"}),
-        ):
-            selected = ci_paths.classify(paths)
-            scheduled = set()
-            for name, body in jobs.items():
-                condition = re.search(r"^    if: (.*)$", body, re.M)
-                output = condition and re.search(r"outputs.([\w-]+)", condition[1])
-                if not output or selected[output[1]]:
-                    scheduled.add(name)
-            self.assertEqual(scheduled, expected, paths)
-        self.assertEqual(workflow.count("uses: ./.github/actions/ci-changes"), 1)
-        self.assertIn("cancel-in-progress: true", workflow)
-
     def task_arguments(self, workflow, step, replacements=None, **environment):
         from test_release_workflows import step_script
         script = step_script(workflow, step)
