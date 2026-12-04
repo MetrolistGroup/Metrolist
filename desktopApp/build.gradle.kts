@@ -934,8 +934,11 @@ afterEvaluate {
 
 if (platform == "linux") {
     gradle.projectsEvaluated {
-        project.tasks.named<AbstractJPackageTask>("packageReleaseRpm") {
-            iconFile.set(rootProject.layout.projectDirectory.file("assets/app-icons/gradient/dark/full.png"))
+        val gradientIcon = rootProject.layout.projectDirectory.file("assets/app-icons/gradient/dark/full.png")
+        listOf("createReleaseDistributableImpl", "packageReleaseRpm").forEach { taskName ->
+            project.tasks.named<AbstractJPackageTask>(taskName) {
+                iconFile.set(gradientIcon)
+            }
         }
     }
 }
