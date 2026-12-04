@@ -31,6 +31,18 @@ This does not remove launchers already present.
 
 On Arch Linux, install the community-maintained [`metrolist-desktop-bin`](https://aur.archlinux.org/packages/metrolist-desktop-bin) package, which wraps the x86_64 release AppImage, for example with `yay -S metrolist-desktop-bin`. Update it through your AUR helper instead of replacing the AppImage.
 
+## Fedora RPM
+
+Fedora and Fedora-derived distributions can build an RPM from source on the target architecture. Install `rpm-build`, then follow the repository's [desktop build setup](../development.md#desktop) and run:
+
+```sh
+sudo dnf install rpm-build
+./scripts/build_rpm.sh
+sudo dnf install ./dist/metrolist-desktop-linux-x64-VERSION.rpm
+```
+
+Use the generated filename in place of `VERSION`; ARM64 builds use `arm64` instead of `x64`. The RPM includes its Java runtime. This is a local build, not a published release download.
+
 ## Homebrew
 
 On x86_64 or ARM64 Linux with [Homebrew](https://brew.sh), the [Metrolist tap](https://github.com/MetrolistGroup/homebrew-tap) installs the release AppImage:
