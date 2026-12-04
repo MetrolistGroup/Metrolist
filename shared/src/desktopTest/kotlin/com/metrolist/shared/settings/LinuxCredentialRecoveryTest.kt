@@ -16,6 +16,7 @@ import com.metrolist.shared.utils.LogBridge
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.io.File
@@ -644,6 +645,23 @@ class LinuxCredentialRecoveryTest {
                     ),
                 )
                 assertEquals("explicit-sync", Settings.shared.dataSyncId)
+
+                assertTrue(
+                    authManager.validateAndSaveCredentials(
+                        cookie = "SAPISID=timeout-fallback",
+                        visitorData = "",
+                        dataSyncId = "",
+                        authUser = "0",
+                        fetchAccountInfo = { accountInfo },
+                        fetchAccounts = {
+                            delay(500)
+                            listOf(personal)
+                        },
+                        accountLookupTimeoutMs = 20L,
+                    ),
+                )
+                assertEquals("SAPISID=timeout-fallback", Settings.shared.innerTubeCookie)
+                assertEquals("", Settings.shared.dataSyncId)
 
                 Settings.shared.applyStringBatch(
                     mapOf("innerTubeCookie" to "SAPISID=stored", "dataSyncId" to "", "innerTubeAuthUser" to "0"),

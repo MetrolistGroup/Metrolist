@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -232,6 +233,7 @@ class AuthManager {
         authUser: String,
         fetchAccountInfo: suspend () -> AccountInfo?,
         fetchAccounts: suspend () -> List<AccountsListResponse.Account> = { emptyList() },
+        accountLookupTimeoutMs: Long = 2_500L,
     ): Boolean {
         currentCoroutineContext().ensureActive()
         val accountInfo = fetchAccountInfo() ?: return false
@@ -239,7 +241,7 @@ class AuthManager {
             if (sanitizeDataSyncId(dataSyncId).isBlank()) {
                 val accounts =
                     try {
-                        fetchAccounts()
+                        withTimeoutOrNull(accountLookupTimeoutMs) { fetchAccounts() }.orEmpty()
                     } catch (e: CancellationException) {
                         throw e
                     } catch (error: Exception) {
@@ -349,9 +351,9 @@ class AuthManager {
                 cookie == Settings.shared.innerTubeCookie &&
                 expectedDataSyncId == Settings.shared.dataSyncId &&
                 authUser == Settings.shared.innerTubeAuthUser
-        if (!credentialsUnchanged(dataSyncId)) return false
         val dataSyncIdUpdated = resolvedDataSyncId != dataSyncId
         delegatedSessionLock.withLock {
+            if (!credentialsUnchanged(dataSyncId)) return false
             // Keychain writes can fail separately, so invalidate the old association before replacing its page.
             Settings.shared.delegatedSessionDataSyncId = ""
             Settings.shared.applyStringBatch(
