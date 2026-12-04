@@ -2635,4 +2635,5 @@
     <string name="wrapped_longest_streak">Tu racha más larga</string>
     <string name="wrapped_longest_session">Su sesión más larga</string>
     <string name="wrapped_biggest_day">Tu día más grande</string>
+    <string name="settings_car_lights_overview">Colores del tema Magico CarLight por Bluetooth</string>
 </resources>
