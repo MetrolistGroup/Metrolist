@@ -14,7 +14,7 @@ Desktop tries enabled Spotify Canvas and Apple Music providers in the configured
 
 Artwork lookups reject title, artist or album fields longer than 4,096 characters before normalization. Album suffix parsing is iterative and does not use recursive regular-expression matching.
 
-The portrait full-screen artwork continuation starts before a wide thumbnail's bottom edge. Its preview and detailed blur keep their fades, with no uncovered band between the image and continuation. Zero-width or zero-height viewports skip artwork rendering until both dimensions are positive.
+The portrait full-screen artwork bleed applies to square and portrait covers. Wide static thumbnails (`width > height`) bypass the portrait bleed and instead render with the blurred backdrop and a fit sharp-canvas cover. Zero-width or zero-height viewports skip artwork rendering until both dimensions are positive.
 
 Fullscreen continuation buffers use at most 1080 pixels on their longest side, including the cover used to generate them. The original artwork draws at display resolution; the cache retains only the continuation bitmaps. Blur generation is serialized across crossfading covers to bound temporary allocations during track changes.
 
