@@ -857,7 +857,8 @@ internal class AutomotiveMediaLibrary(
                                             VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
                                         } == true
                                 }
-                        searchSongs + songsCustomMetadata + likedSongs
+                        val prioritized = songsCustomMetadata + likedSongs
+                        searchSongs.take((SEARCH_LIMIT - prioritized.size).coerceAtLeast(0)) + prioritized
                     }
                 val remote =
                     async {
@@ -1003,13 +1004,20 @@ internal class AutomotiveMediaLibrary(
                                     .mapNotNull(::cachedOrTaggedSong)
                             if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
                         }
+                    if (isNetworkConnected()) {
+                        repository
+                            .searchFiltered(request.searchQuery, SearchFilter.ARTIST)
+                            .items
+                            .filterIsInstance<ArtistItem>()
+                            .firstOrNull { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
+                            ?.let { filterSongs(repository.getArtistSongs(it.id)) }
+                            ?.takeIf { it.isNotEmpty() }
+                            ?.let { return AutomotiveVoiceQueue(it) }
+                    }
                 }
                 request.bestMatch(voiceSongs)?.let { return AutomotiveVoiceQueue(listOf(it)) }
             }
             if (request.focus == VoiceSearchFocus.SONG) return AutomotiveVoiceQueue(emptyList())
-        }
-        if (request.focus == VoiceSearchFocus.ARTIST) {
-            voiceSongs = searchSongs(request.searchQuery)
         }
         if (request.focus == VoiceSearchFocus.ARTIST || request.focus == VoiceSearchFocus.ANY) {
             val blockedArtistIds = BlockedContent.artistIds()
@@ -1020,6 +1028,15 @@ internal class AutomotiveMediaLibrary(
                     .first()
                     .filterNot { it.id.isNotBlank() && it.id in blockedArtistIds }
                     .map { ArtistItem(it.id, it.title, it.thumbnailUrl) }
+            if (request.focus == VoiceSearchFocus.ARTIST) {
+                artists
+                    .firstOrNull { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
+                    ?.let { collectionChildren(AutomotiveMediaIds.artist(it.id), Int.MAX_VALUE, false) }
+                    ?.mapNotNull(::cachedOrTaggedSong)
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { return AutomotiveVoiceQueue(it) }
+                voiceSongs = searchSongs(request.searchQuery)
+            }
             val exactArtist =
                 voiceSongs
                     .asSequence()
