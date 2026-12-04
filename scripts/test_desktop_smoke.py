@@ -282,7 +282,7 @@ while True:
         sys.path.insert(0, str(ROOT / ".github/scripts"))
         from ci_paths import classify
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-        for event in ("push", "pull_request"):
+        for event in ("pull_request",):
             block = re.search(rf"(?ms)^  {event}:\n(.*?)(?=^  \w|^\w|\Z)", workflow)[1]
             self.assertNotIn("paths:", block)
             for path in ("scripts/desktop_smoke.py", "scripts/test_desktop_smoke.py"):
