@@ -55,7 +55,6 @@ gradle="${GRADLE:-$root_dir/gradlew}"
     -Pmetrolist.debug=false \
     --no-daemon \
     --no-configuration-cache \
-    --rerun-tasks \
     "$@"
 
 rpm_dir="$root_dir/desktopApp/build/compose/binaries/main-release"
