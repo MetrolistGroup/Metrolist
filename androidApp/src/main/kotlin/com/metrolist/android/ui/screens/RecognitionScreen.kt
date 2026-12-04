@@ -312,7 +312,7 @@ fun RecognitionScreen(
     SettingsSubScreen(
         title = stringResource(Res.string.recognition),
         onNavigateBack = {
-            if (status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
+            if (status is RecognitionStatus.Ready || status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
                 RecognitionWidgetService.stop(context)
             }
             onNavigateBack()
