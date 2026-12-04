@@ -293,11 +293,18 @@ fun RecognitionScreen(
         if (!isTv && hasMicrophone && status is RecognitionStatus.Ready) startRecognition()
     }
 
-    BackHandler(enabled = status !is RecognitionStatus.Ready) {
-        if (status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
-            RecognitionWidgetService.stop(context)
-        } else {
-            MusicRecognitionService.reset()
+    BackHandler {
+        when (status) {
+            RecognitionStatus.Ready -> {
+                RecognitionWidgetService.stop(context)
+                onNavigateBack()
+            }
+            RecognitionStatus.Listening, RecognitionStatus.Processing -> {
+                RecognitionWidgetService.stop(context)
+            }
+            else -> {
+                MusicRecognitionService.reset()
+            }
         }
     }
 
