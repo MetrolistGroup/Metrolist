@@ -1257,10 +1257,9 @@ fun PlayerScreen(
             val queueSheetState =
                 rememberBottomSheetState(
                     dismissedBound = 0.dp,
-                    collapsedBound = queuePeekHeight,
+                    collapsedBound = queuePeekHeight + 1.dp,
                     expandedBound = if (useLandscapeLayout) maxHeight else maxHeight - queueSheetTopPadding,
                     initialAnchor = COLLAPSED_ANCHOR,
-                    isDismissible = false,
                 )
 
             fun openQueueSheet() {
