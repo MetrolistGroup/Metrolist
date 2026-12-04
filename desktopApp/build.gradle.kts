@@ -650,6 +650,14 @@ tasks.named<ProcessResources>("jvmProcessResources") {
     from(sentryDebugMetaProperties)
     from(layout.projectDirectory.dir("src/desktopMain/resources")) {
         include("logo.svg", "logo.png", "logo_dark.png", "logo.icns", "logo.ico", "nucleus/nucleus-app.properties")
+        if (platform == "linux") {
+            exclude("logo.png")
+        }
+    }
+    if (platform == "linux") {
+        from(rootProject.file("assets/app-icons/gradient/dark/full.png")) {
+            rename { "logo.png" }
+        }
     }
 }
 
@@ -908,10 +916,12 @@ afterEvaluate {
                 .metadata.installationPath.asFile.absolutePath,
         )
     }
-    tasks.withType<AbstractJPackageTask>().configureEach {
-        if (platform == "linux" && name == "packageReleaseRpm") {
+    if (platform == "linux") {
+        tasks.named<AbstractJPackageTask>("packageReleaseRpm") {
             iconFile.set(rootProject.layout.projectDirectory.file("assets/app-icons/gradient/dark/full.png"))
         }
+    }
+    tasks.withType<AbstractJPackageTask>().configureEach {
         if (name == "packageReleaseAppImage") {
             runtimeImage.set(tasks.named<AbstractJLinkTask>("createReleaseRuntimeImage").flatMap { it.destinationDir })
         }
