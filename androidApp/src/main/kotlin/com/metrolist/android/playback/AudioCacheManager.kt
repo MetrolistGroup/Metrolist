@@ -41,6 +41,7 @@ import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
+import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.audioCacheBudget
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -216,6 +217,7 @@ internal suspend fun <T : Any> downloadWithRangeFallback(
     single: suspend () -> T,
     onRangeFailure: (Exception) -> Unit = {},
 ): T {
+    var rangeHttpStatus: Int? = null
     val ranged =
         try {
             range()
@@ -224,11 +226,24 @@ internal suspend fun <T : Any> downloadWithRangeFallback(
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
             if (control?.isCancelled == true) throw e
+            rangeHttpStatus = e.findPlaybackHttpStatusCode()?.takeIf { it in 400..599 }
             onRangeFailure(e)
             null
         }
     if (ranged == null && control?.isCancelled == true) error("Download cancelled")
-    return ranged ?: single()
+    return ranged ?: try {
+        single()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        if (control?.isCancelled == true) throw e
+        val status = rangeHttpStatus
+        if (status != null && e.findPlaybackHttpStatusCode() == null) {
+            throw DownloadHttpStatusException(status, e)
+        }
+        throw e
+    }
 }
 
 internal suspend fun <T> withCancellableAudioCall(
@@ -1799,7 +1814,8 @@ internal class DownloadTransferException(
 
 private class DownloadHttpStatusException(
     override val playbackHttpStatusCode: Int,
-) : IOException("Audio download returned HTTP $playbackHttpStatusCode"),
+    cause: Exception? = null,
+) : IOException("Audio download returned HTTP $playbackHttpStatusCode", cause),
     PlaybackHttpStatusCarrier
 
 class AudioDownloadControl {
