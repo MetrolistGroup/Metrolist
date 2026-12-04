@@ -1341,23 +1341,24 @@
     <string name="updates_install_status_invalid">下载的 APK 无效或已损坏。</string>
     <string name="updates_install_status_storage">存储空间不足，无法安装更新。</string>
     <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。Metrolist 将在 Android 应用更新时短暂关闭。</string>
-    <string name="clear_song_cache_dialog">确定要清除所有已缓存的歌曲吗？</string>
-    <string name="clear_image_cache_dialog">确定要清除所有已缓存的图片吗？</string>
+    <string name="clear_song_cache_dialog">要清除所有已缓存的歌曲吗？</string>
+    <string name="clear_image_cache_dialog">要清除所有已缓存的图片吗？</string>
     <string name="export_failed">无法导出播放列表</string>
-    <string name="openrouter_signed_in_description"></string>
-    <string name="save_changes"></string>
-    <string name="token_login_show_token"></string>
-    <string name="legacy_shuffle"></string>
-    <string name="account_picker_title"></string>
-    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation"></string>
-    <string name="openrouter_sign_in_title"></string>
-    <string name="auto_download_saved_collections"></string>
-    <string name="account_picker_subtitle"></string>
-    <string name="token_login_error_missing_auth_cookie"></string>
-    <string name="token_login_sensitive_warning_title"></string>
-    <string name="openrouter_sign_in_description"></string>
-    <string name="statistics"></string>
-    <string name="token_login_sensitive_warning_generic"></string>
-    <string name="token_login_title"></string>
-    <string name="sync_playlist"></string>
+    <string name="openrouter_signed_in_description">已登录。在您保持登录状态时，应用会忽略您的 API 密钥。</string>
+    <string name="save_changes">保存更改</string>
+    <string name="token_login_show_token">显示令牌</string>
+    <string name="legacy_shuffle">旧版随机播放</string>
+    <string name="account_picker_title">选择 YouTube 频道</string>
+    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">要清除所有已缓存的音乐视频分辨率吗？</string>
+    <string name="openrouter_sign_in_title">浏览器登录</string>
+    <string name="auto_download_saved_collections">自动下载已保存的专辑和播放列表</string>
+    <string name="account_picker_subtitle">此 Google 账号拥有多个频道。请选择您要使用的频道。</string>
+    <string name="token_login_error_missing_auth_cookie">包含非空 SAPISID、__Secure-1PAPISID 或 __Secure-3PAPISID Cookie。</string>
+    <string name="token_login_sensitive_warning_title">此令牌包含敏感数据。</string>
+    <string name="openrouter_sign_in_description">在浏览器中登录，或在下方输入 API 密钥</string>
+    <string name="statistics">统计</string>
+    <string name="token_login_sensitive_warning_generic">请勿分享该令牌。</string>
+    <string name="token_login_title">登录令牌</string>
+    <string name="sync_playlist">同步播放列表</string>
+    <string name="legacy_shuffle_desc">旧版随机播放模式会将当前歌曲置于首位，并且还会随机播放已播放过的歌曲。关闭此功能后，仅对即将播放的歌曲进行随机播放。标记为自动合辑或推荐的条目在两种模式下都保持其原有顺序。</string>
 </resources>
