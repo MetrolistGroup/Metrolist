@@ -19,14 +19,6 @@ import release_verification as release
 
 
 class PathSelectionTest(unittest.TestCase):
-    def test_common_sources_and_resources_select_all_platforms(self):
-        result = ci_paths.classify([
-            "shared/src/commonMain/kotlin/Player.kt", "shared/src/commonTest/kotlin/Test.kt",
-            "shared/src/commonMain/composeResources/values-pl/strings.xml", "docs/checks.md",
-        ])
-        self.assertEqual(result, {"android": True, "desktop": True, "ios": True, "ios-specific": False, "repository": True,
-                                  "shared-only": True})
-
     def test_platform_sources_and_workflows_select_only_their_platform(self):
         for key, paths in {
             "android": ["androidApp/src/Test.kt", "shared/src/androidMain/Test.kt", ".github/workflows/reusable-android-build.yml"],

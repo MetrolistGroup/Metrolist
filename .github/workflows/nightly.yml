@@ -45,7 +45,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          built="$(gh release view nightly --json targetCommitish --jq .targetCommitish 2>/dev/null)" || built=""
+          # A draft means the last publication failed, so it must be rebuilt even for the same commit.
+          built="$(gh release view nightly --json targetCommitish,isDraft --jq 'select(.isDraft | not) | .targetCommitish' 2>/dev/null)" || built=""
           if [[ "$EVENT_NAME" == schedule && "$built" == "$GITHUB_SHA" ]]; then
             echo "The nightly already holds $GITHUB_SHA."
             echo "value=false" >> "$GITHUB_OUTPUT"
