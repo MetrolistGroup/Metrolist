@@ -51,6 +51,11 @@ private data class BrokerSession(
 
 private class RevocationOperationInProgressException : Exception("Google account revocation is in progress")
 
+private data class RevocationOperation(
+    val id: UUID,
+    val resumed: Boolean,
+)
+
 class TokenRepository(
     private val dataSource: DataSource,
     private val encryptionKey: ByteArray,
@@ -82,6 +87,10 @@ class TokenRepository(
                 lockSubject(connection, account.subject)
                 cleanupStaleRevocations(connection)
                 rejectPendingRevocation(connection, account.subject)
+                if (isRejectedGrant(connection, account.subject, account.clientId, grantHash(account.refreshToken))) {
+                    connection.rollback()
+                    return SessionCreationResult.StaleCredentials
+                }
                 if (hasRevocationSince(connection, account.subject, tokenIssuedAt)) {
                     connection.rollback()
                     return SessionCreationResult.StaleCredentials
@@ -277,7 +286,7 @@ class TokenRepository(
             val subject: String,
             val clientId: String,
             val account: DriveAccount?,
-            val operationId: UUID?,
+            val operation: RevocationOperation?,
         )
         val plan =
             dataSource.connection.use { connection ->
@@ -311,7 +320,7 @@ class TokenRepository(
                         } else {
                             DriveAccount(subject, clientId, null, refreshToken)
                         }
-                    val operationId = accountToRevoke?.let { beginRevocation(connection, subject) }
+                    val operation = accountToRevoke?.let { beginRevocation(connection, subject) }
                     if (accountToRevoke == null) {
                         connection.prepareStatement("DELETE FROM google_drive_sessions WHERE token_hash = ?").use { statement ->
                             statement.setBytes(1, tokenHash)
@@ -320,7 +329,7 @@ class TokenRepository(
                         if (!hasSession(connection, subject, clientId)) deleteAccount(connection, subject, clientId)
                     }
                     connection.commit()
-                    RevocationPlan(subject, clientId, accountToRevoke, operationId)
+                    RevocationPlan(subject, clientId, accountToRevoke, operation)
                 } catch (error: Exception) {
                     connection.rollback()
                     throw error
@@ -331,8 +340,8 @@ class TokenRepository(
         try {
             revoke(plan.account)
         } catch (error: Exception) {
-            if (error !is GoogleRevocationAmbiguousException && error !is CancellationException) {
-                runCatching { clearPendingRevocation(plan.subject, checkNotNull(plan.operationId)) }
+            if (error !is GoogleRevocationAmbiguousException && error !is CancellationException && plan.operation?.resumed != true) {
+                runCatching { clearPendingRevocation(plan.subject, checkNotNull(plan.operation).id) }
                     .exceptionOrNull()
                     ?.let(error::addSuppressed)
             }
@@ -348,7 +357,7 @@ class TokenRepository(
                     statement.setString(1, plan.subject)
                     statement.executeUpdate()
                 }
-                finishRevocation(connection, plan.subject, checkNotNull(plan.operationId))
+                finishRevocation(connection, plan.subject, checkNotNull(plan.operation).id)
                 connection.commit()
                 return true
             } catch (error: Exception) {
@@ -366,8 +375,8 @@ class TokenRepository(
             try {
                 lockSubject(connection, account.subject)
                 revocationPending = hasPendingRevocation(connection, account.subject)
+                recordRejectedGrant(connection, account.subject, account.clientId, rejectedGrantHash)
                 retireSessionsFromRejectedGrant(connection, account.subject, account.clientId, rejectedGrantHash)
-                if (!revocationPending) finishRejectedGrant(connection, account.subject)
                 connection.commit()
             } catch (error: Exception) {
                 connection.rollback()
@@ -423,19 +432,37 @@ class TokenRepository(
             }
     }
 
-    private fun finishRejectedGrant(
+    private fun isRejectedGrant(
         connection: Connection,
         subject: String,
+        clientId: String,
+        rejectedGrantHash: ByteArray,
+    ): Boolean =
+        connection
+            .prepareStatement(
+                """SELECT 1 FROM google_drive_rejected_grants
+                   WHERE google_subject = ? AND oauth_client_id = ? AND refresh_token_hash = ?""",
+            ).use { statement ->
+                statement.setString(1, subject)
+                statement.setString(2, clientId)
+                statement.setBytes(3, rejectedGrantHash)
+                statement.executeQuery().use { it.next() }
+            }
+
+    private fun recordRejectedGrant(
+        connection: Connection,
+        subject: String,
+        clientId: String,
+        rejectedGrantHash: ByteArray,
     ) {
         connection
             .prepareStatement(
-                """INSERT INTO google_drive_revocations (google_subject, started_at, finished_at)
-                   VALUES (?, clock_timestamp(), clock_timestamp())
-                   ON CONFLICT (google_subject) DO UPDATE
-                   SET started_at = clock_timestamp(), finished_at = clock_timestamp(), operation_id = NULL, lease_expires_at = NULL
-                   WHERE google_drive_revocations.finished_at IS NOT NULL""",
+                """INSERT INTO google_drive_rejected_grants (google_subject, oauth_client_id, refresh_token_hash)
+                   VALUES (?, ?, ?) ON CONFLICT DO NOTHING""",
             ).use { statement ->
                 statement.setString(1, subject)
+                statement.setString(2, clientId)
+                statement.setBytes(3, rejectedGrantHash)
                 statement.executeUpdate()
             }
     }
@@ -569,7 +596,7 @@ class TokenRepository(
     private fun beginRevocation(
         connection: Connection,
         subject: String,
-    ): UUID {
+    ): RevocationOperation {
         cleanupStaleRevocations(connection)
         val operationId = UUID.randomUUID()
         val marker =
@@ -594,7 +621,7 @@ class TokenRepository(
                     statement.setObject(2, operationId)
                     statement.executeUpdate()
                 }
-            return operationId
+            return RevocationOperation(operationId, resumed = false)
         }
         if (marker.first == null && marker.second) throw RevocationOperationInProgressException()
         connection
@@ -608,7 +635,7 @@ class TokenRepository(
                 statement.setString(2, subject)
                 check(statement.executeUpdate() == 1) { "Google account revocation marker disappeared" }
             }
-        return operationId
+        return RevocationOperation(operationId, resumed = marker.first == null)
     }
 
     private fun finishRevocation(
