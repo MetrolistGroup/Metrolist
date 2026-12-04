@@ -935,10 +935,28 @@ afterEvaluate {
 if (platform == "linux") {
     gradle.projectsEvaluated {
         val gradientIcon = rootProject.layout.projectDirectory.file("assets/app-icons/gradient/dark/full.png")
-        listOf("createReleaseDistributableImpl", "packageReleaseRpm").forEach { taskName ->
-            project.tasks.named<AbstractJPackageTask>(taskName) {
-                iconFile.set(gradientIcon)
+        val stagedIcon = layout.buildDirectory.file("compose/binaries/main-release/app/Metrolist/lib/Metrolist.png")
+        val stageRpmIcon =
+            tasks.register("stageReleaseRpmIcon") {
+                group = "distribution"
+                description = "Stages the Gradient Dark icon into the Linux release application image."
+                dependsOn("createReleaseDistributableImpl")
+                inputs.file(gradientIcon)
+                doLast {
+                    val source = gradientIcon.asFile
+                    val destination = stagedIcon.get().asFile
+                    check(source.isFile) { "Missing Linux RPM application icon: ${source.absolutePath}" }
+                    destination.parentFile.mkdirs()
+                    source.copyTo(destination, overwrite = true)
+                    check(source.readBytes().contentEquals(destination.readBytes())) {
+                        "Failed to stage the Gradient Dark icon at ${destination.absolutePath}"
+                    }
+                    logger.lifecycle("Staged RPM application icon: ${destination.absolutePath}")
+                }
             }
+        tasks.named<AbstractJPackageTask>("packageReleaseRpm") {
+            dependsOn(stageRpmIcon)
+            iconFile.set(gradientIcon)
         }
     }
 }
