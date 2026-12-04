@@ -2446,10 +2446,10 @@
     <string name="settings_reset_download_folder_summary">Folosește folderul prestabilit pentru melodiile descărcate</string>
     <string name="settings_diagnostic_logs_summary">Citește și copiază jurnalul de diagnosticare al aplicației</string>
     <string name="settings_log_directory_summary">Răsfoiește jurnalele salvate în managerul tău de fișiere</string>
-    <string name="settings_check_releases_summary">Caută o versiune mai nouă de Metrolist pe GitHub</string>
+    <string name="settings_check_releases_summary">Caută o versiune mai recentă de Metrolist pe GitHub</string>
     <string name="settings_share_apk_summary">Partajează pachetul aplicației instalate ca fișier</string>
     <string name="settings_system_font_summary">Folosește fontul furnizat de sistemul de operare</string>
-    <string name="settings_thumbnail_shape_summary">Alege forma coperților în playerul extins</string>
+    <string name="settings_thumbnail_shape_summary">Alege forma copertelor în playerul extins</string>
     <string name="settings_audio_quality_summary">Calitatea mai mare consumă mai multe date și spațiu</string>
     <string name="settings_resume_prompt_summary">Se aplică doar dacă redarea a fost activă în timp ce aplicația a fost închisă</string>
     <string name="settings_player_layout_summary">Modifică aranjamentul copertelor și a comenzilor de redare</string>
