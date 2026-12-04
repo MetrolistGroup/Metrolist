@@ -909,6 +909,9 @@ afterEvaluate {
         )
     }
     tasks.withType<AbstractJPackageTask>().configureEach {
+        if (platform == "linux" && name == "packageReleaseRpm") {
+            iconFile.set(rootProject.layout.projectDirectory.file("assets/app-icons/gradient/dark/full.png"))
+        }
         if (name == "packageReleaseAppImage") {
             runtimeImage.set(tasks.named<AbstractJLinkTask>("createReleaseRuntimeImage").flatMap { it.destinationDir })
         }

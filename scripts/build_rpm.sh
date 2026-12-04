@@ -38,6 +38,10 @@ if ! command -v rpm >/dev/null 2>&1; then
     echo "rpm is required to verify the generated package" >&2
     exit 1
 fi
+if ! command -v rpm2cpio >/dev/null 2>&1 || ! command -v cpio >/dev/null 2>&1; then
+    echo "rpm2cpio and cpio are required to verify the packaged application icon" >&2
+    exit 1
+fi
 
 icon_file="$root_dir/assets/app-icons/gradient/dark/full.png"
 if [[ ! -f "$icon_file" ]]; then
@@ -87,6 +91,12 @@ if ! grep -Eq '/[^/]+\.desktop$' <<< "$package_files"; then
 fi
 if ! grep -Fxq '/opt/metrolist/lib/Metrolist.png' <<< "$package_files"; then
     echo "RPM is missing the application icon at /opt/metrolist/lib/Metrolist.png" >&2
+    exit 1
+fi
+if ! rpm2cpio "${matching_rpms[0]}" |
+    cpio -i --to-stdout ./opt/metrolist/lib/Metrolist.png |
+    cmp - "$icon_file"; then
+    echo "RPM application icon does not match $icon_file" >&2
     exit 1
 fi
 
