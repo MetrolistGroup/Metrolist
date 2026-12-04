@@ -11,8 +11,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -133,14 +133,14 @@ fun AppIconSelectorDialog(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     LazyVerticalGrid(
-                        columns = GridCells.Fixed(4),
+                        columns = GridCells.Adaptive(minSize = 64.dp),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 120.dp, max = 260.dp)
                                 .selectableGroup(),
                         contentPadding = PaddingValues(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(AppIcon.entries, key = { it.name }) { icon ->
@@ -153,8 +153,7 @@ fun AppIconSelectorDialog(
                                             selected = isSelected,
                                             role = Role.RadioButton,
                                             onClick = { selectedIcon = icon },
-                                        )
-                                        .padding(4.dp),
+                                        ).padding(4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Box(
@@ -200,14 +199,14 @@ fun AppIconSelectorDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     TextButton(onClick = onDismiss) {
                         Text(stringResource(Res.string.cancel))
                     }
-                    Spacer(modifier = Modifier.size(8.dp))
                     Button(onClick = { onApply(selectedIcon) }) {
                         Text(stringResource(Res.string.apply))
                     }
