@@ -855,6 +855,7 @@ internal class AutomotiveMediaLibrary(
                                 .map(SongMetadataState::apply)
                                 .filter { song ->
                                     song.matchesSongQuery(qTrim) ||
+                                        VoiceSearchMatcher.hasExactTitleMatch(qTrim, listOf(song)) ||
                                         song.customArtist?.let {
                                             VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
                                         } == true
