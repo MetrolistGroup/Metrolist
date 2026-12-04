@@ -26,6 +26,8 @@ Official YouTube artwork hosts keep system DNS results, including VPN mappings; 
 
 Notification requests decode at 512 px but fetch the canonical source when they use its disk-cache key, so full-player requests do not reuse a smaller encoded cover. Online requests refresh undersized images left under larger cache keys by earlier notification loads; offline requests and failed online refreshes retain their cached fallback. Refreshes replace the saved disk bytes only after the new response decodes, so an invalid HTTP 200 response cannot destroy a valid offline cover. Successful image decodes record their source in memory and disk metadata. A source that remains small then reuses its verified cache across loads and restarts instead of refreshing again.
 
+Android session artwork also respects a ROM's positive `android:integer/config_maxBitmapSizePx`, capped by Media3's normal bitmap limit. Media3 scales decoded artwork before caching or publishing metadata, avoiding ROM scalers that recycle a bitmap shared by multiple metadata fields. ROMs without that integer retain Media3's normal limit.
+
 Dimension-based recovery requires positive image dimensions. Prefetch requests keep cached bytes without attempting that recovery. Cache lookups preserve explicit precision and bitmap limits, including iOS now-playing artwork at 600 px.
 
 Android, desktop and iOS use the same artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
