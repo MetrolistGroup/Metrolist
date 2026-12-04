@@ -243,12 +243,31 @@ fun RecognitionScreen(
             if (granted) recognitionRequested = true
         }
 
+    var hasActiveOrPendingSession by remember { mutableStateOf(false) }
+
+    LaunchedEffect(status) {
+        if (status is RecognitionStatus.NoMatch || status is RecognitionStatus.Error || status is RecognitionStatus.Success) {
+            hasActiveOrPendingSession = false
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            if (hasActiveOrPendingSession) {
+                hasActiveOrPendingSession = false
+                RecognitionWidgetService.stop(context)
+            }
+        }
+    }
+
     LaunchedEffect(recognitionRequested, lifecycle) {
         if (recognitionRequested) {
             lifecycle.withResumed {
                 recognitionRequested = false
                 if (MusicRecognitionService.hasRecordPermission(context)) {
-                    RecognitionWidgetService.start(context)
+                    if (RecognitionWidgetService.start(context)) {
+                        hasActiveOrPendingSession = true
+                    }
                 } else {
                     permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
@@ -293,18 +312,12 @@ fun RecognitionScreen(
         if (!isTv && hasMicrophone && status is RecognitionStatus.Ready) startRecognition()
     }
 
-    BackHandler {
-        when (status) {
-            RecognitionStatus.Ready -> {
-                RecognitionWidgetService.stop(context)
-                onNavigateBack()
-            }
-            RecognitionStatus.Listening, RecognitionStatus.Processing -> {
-                RecognitionWidgetService.stop(context)
-            }
-            else -> {
-                MusicRecognitionService.reset()
-            }
+    BackHandler(enabled = status !is RecognitionStatus.Ready) {
+        if (status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
+            hasActiveOrPendingSession = false
+            RecognitionWidgetService.stop(context)
+        } else {
+            MusicRecognitionService.reset()
         }
     }
 
@@ -318,12 +331,7 @@ fun RecognitionScreen(
 
     SettingsSubScreen(
         title = stringResource(Res.string.recognition),
-        onNavigateBack = {
-            if (status is RecognitionStatus.Ready || status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
-                RecognitionWidgetService.stop(context)
-            }
-            onNavigateBack()
-        },
+        onNavigateBack = onNavigateBack,
         actions = {
             IconButton(onClick = onNavigateToHistory, shapes = IconButtonDefaults.shapes()) {
                 Icon(
