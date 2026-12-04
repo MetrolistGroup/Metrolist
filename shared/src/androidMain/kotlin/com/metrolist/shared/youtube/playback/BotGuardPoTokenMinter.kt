@@ -307,6 +307,7 @@ internal class BotGuardPoTokenMinter private constructor(
                         requireNotNull(WEB_PAGE_URL.toHttpUrlOrNull())
                             .newBuilder()
                             .addQueryParameter("v", challengeVideoId)
+                            .addQueryParameter("app", "desktop")
                             .build(),
                     ).header("User-Agent", USER_AGENT)
                     .header("Accept", "text/html")
