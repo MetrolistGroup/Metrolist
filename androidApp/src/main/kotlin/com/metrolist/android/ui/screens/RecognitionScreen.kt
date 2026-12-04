@@ -311,7 +311,12 @@ fun RecognitionScreen(
 
     SettingsSubScreen(
         title = stringResource(Res.string.recognition),
-        onNavigateBack = onNavigateBack,
+        onNavigateBack = {
+            if (status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
+                RecognitionWidgetService.stop(context)
+            }
+            onNavigateBack()
+        },
         actions = {
             IconButton(onClick = onNavigateToHistory, shapes = IconButtonDefaults.shapes()) {
                 Icon(
