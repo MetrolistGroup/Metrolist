@@ -36,10 +36,13 @@ internal fun isExpiredYouTubeSessionResponse(
 
 fun InnerTube.SessionSnapshot.isDelegationInstallationOf(previous: InnerTube.SessionSnapshot): Boolean {
     val visitorPublished = previous.visitorData == null && visitorData != null
-    return previous.delegatedSessionId == null && delegatedSessionId != null &&
+    val dataSyncIdBackfilled = previous.dataSyncId == null && dataSyncId != null
+    val delegationInstalled = previous.delegatedSessionId == null && delegatedSessionId != null
+    return (delegationInstalled || dataSyncIdBackfilled) &&
         generation in (previous.generation + 1)..(previous.generation + if (visitorPublished) 2 else 1) &&
         previous.copy(
-            delegatedSessionId = delegatedSessionId,
+            dataSyncId = if (dataSyncIdBackfilled) dataSyncId else previous.dataSyncId,
+            delegatedSessionId = if (delegationInstalled) delegatedSessionId else previous.delegatedSessionId,
             visitorData = if (visitorPublished) visitorData else previous.visitorData,
             generation = generation,
         ) == this

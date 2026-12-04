@@ -1,5 +1,6 @@
 package com.metrolist.shared.settings
 
+import com.metrolist.innertubex.models.AccountInfo
 import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.auth.invalidateYouTubeSession
@@ -8,6 +9,7 @@ import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.resolveDelegatedSessionSafely
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
+import com.metrolist.shared.deviceconnect.AccountIdentity
 import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.utils.LogBridge
@@ -592,6 +594,85 @@ class LinuxCredentialRecoveryTest {
                 AuthManager().restorePersistedSession()
                 assertTrue(AuthManager().resolveDelegatedSession { listOf(brand) })
                 assertEquals("brand-page", GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
+            } finally {
+                GlobalInnerTube.instance.replaceSession(
+                    previous.cookie,
+                    previous.visitorData,
+                    previous.dataSyncId,
+                    previous.authUser,
+                    previous.useLoginForBrowse,
+                    previous.delegatedSessionId,
+                )
+                Settings.replaceSharedForTest(null)
+            }
+        }
+
+    @Test
+    fun cookieOnlySessionBackfillsAccountIdentity() =
+        runBlocking {
+            val previous = GlobalInnerTube.instance.sessionSnapshot()
+            val personal = AccountsListResponse.Account("Personal", null, null, null, true, null, "", "||personal-user")
+            val brand = AccountsListResponse.Account("Brand", null, null, null, false, null, "brand-page", "brand-page||personal-user")
+            val selectedBrand = brand.copy(isSelected = true)
+            val unselectedPersonal = personal.copy(isSelected = false)
+            val accountInfo = AccountInfo("Personal", "personal@example.com", "@personal", null)
+            try {
+                Settings.replaceSharedForTest(Settings(MapSettings()))
+                val authManager = AuthManager()
+
+                assertTrue(
+                    authManager.validateAndSaveCredentials(
+                        cookie = "SAPISID=stored",
+                        visitorData = "",
+                        dataSyncId = "",
+                        authUser = "0",
+                        fetchAccountInfo = { accountInfo },
+                        fetchAccounts = { listOf(personal, brand) },
+                    ),
+                )
+                assertEquals("personal-user", Settings.shared.dataSyncId)
+                assertTrue(AccountIdentity.snapshot().resolved)
+
+                assertTrue(
+                    authManager.validateAndSaveCredentials(
+                        cookie = "SAPISID=stored",
+                        visitorData = "",
+                        dataSyncId = "explicit-sync",
+                        authUser = "0",
+                        fetchAccountInfo = { accountInfo },
+                        fetchAccounts = { error("Explicit dataSyncId must not query accounts list") },
+                    ),
+                )
+                assertEquals("explicit-sync", Settings.shared.dataSyncId)
+
+                Settings.shared.applyStringBatch(
+                    mapOf("innerTubeCookie" to "SAPISID=stored", "dataSyncId" to "", "innerTubeAuthUser" to "0"),
+                )
+                authManager.restorePersistedSession()
+                assertFalse(AccountIdentity.snapshot().resolved)
+
+                val unresolved = GlobalInnerTube.instance.sessionSnapshot()
+                assertFalse(resolveDelegatedSessionSafely { listOf(personal, brand) })
+                assertEquals("personal-user", Settings.shared.dataSyncId)
+                assertTrue(AccountIdentity.snapshot().resolved)
+                val resolved = GlobalInnerTube.instance.sessionSnapshot()
+                assertEquals("personal-user", resolved.dataSyncId)
+                assertNull(resolved.delegatedSessionId)
+                assertTrue(resolved.isDelegationInstallationOf(unresolved))
+
+                Settings.shared.applyStringBatch(
+                    mapOf(
+                        "innerTubeCookie" to "SAPISID=stored",
+                        "dataSyncId" to "",
+                        DelegatedSessionIdKey to "",
+                        DelegatedSessionDataSyncIdKey to "",
+                    ),
+                )
+                authManager.restorePersistedSession()
+                assertTrue(resolveDelegatedSessionSafely { listOf(unselectedPersonal, selectedBrand) })
+                assertEquals("brand-page", Settings.shared.dataSyncId)
+                assertEquals("brand-page", GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
+                assertTrue(AccountIdentity.snapshot().resolved)
             } finally {
                 GlobalInnerTube.instance.replaceSession(
                     previous.cookie,
