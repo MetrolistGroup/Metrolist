@@ -812,7 +812,7 @@ internal class AutomotiveMediaLibrary(
                                 .searchSongs(qTrim, SEARCH_LIMIT)
                                 .first()
                                 .map { it.toSongItem() }
-                        val matchingCustomIds =
+                        val matchingCustom =
                             dao
                                 .customMetadataCandidates()
                                 .first()
@@ -833,14 +833,16 @@ internal class AutomotiveMediaLibrary(
                                             customArtist = candidate.customArtist,
                                         )
                                     val title = item.customTitle?.takeIf(String::isNotBlank) ?: item.title
-                                    id.takeIf {
-                                        item.matchesSongQuery(qTrim) ||
-                                            VoiceSearchMatcher.exactArtistNameMatch(title, qTrim) ||
-                                            item.customArtist?.let {
-                                                VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
-                                            } == true
-                                    }
+                                    id
+                                        .takeIf {
+                                            item.matchesSongQuery(qTrim) ||
+                                                VoiceSearchMatcher.exactArtistNameMatch(title, qTrim) ||
+                                                item.customArtist?.let {
+                                                    VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
+                                                } == true
+                                        }?.let { it to VoiceSearchMatcher.exactArtistNameMatch(title, qTrim) }
                                 }
+                        val matchingCustomIds = matchingCustom.sortedByDescending { it.second }.map { it.first }
                         val songsCustomMetadata =
                             buildList {
                                 for (ids in matchingCustomIds.chunked(SEARCH_LIMIT)) {
@@ -882,10 +884,15 @@ internal class AutomotiveMediaLibrary(
                         repository.searchFiltered(query.trim(), SearchFilter.SONG)
                     }
                 val page = remote.await()
-                val combined =
+                val combinedCandidates =
                     filterSongs(
                         local.await() + page?.items.orEmpty().filterIsInstance<SongItem>(),
-                    ).distinctBy { it.id }.take(SEARCH_LIMIT)
+                    ).distinctBy { it.id }
+                val (combinedExact, combinedRest) =
+                    combinedCandidates.partition { candidate ->
+                        VoiceSearchMatcher.hasExactTitleMatch(query.trim(), listOf(candidate))
+                    }
+                val combined = (combinedExact + combinedRest).take(SEARCH_LIMIT)
                 combined to (page?.onlineSearchFailed == false)
             }
         songs.forEach { song(it) }
@@ -965,6 +972,12 @@ internal class AutomotiveMediaLibrary(
                     .first()
                     .map { it.toSongItem() }
                     .let(::filterSongs)
+            if (request.focus == VoiceSearchFocus.SONG) {
+                request
+                    .bestMatch(localSongs)
+                    ?.takeIf { VoiceSearchMatcher.hasExactTitleMatch(request.matchQuery, listOf(it)) }
+                    ?.let { return AutomotiveVoiceQueue(listOf(it)) }
+            }
             val searchedSongs =
                 if (request.matchQuery.isNotBlank() && request.matchQuery != request.searchQuery) {
                     (searchSongs(request.searchQuery) + searchSongs(request.matchQuery)).distinctBy { it.id }
@@ -1063,7 +1076,14 @@ internal class AutomotiveMediaLibrary(
                             ?.takeIf { VoiceSearchMatcher.exactArtistNameMatch(artist.name, request.searchQuery) }
                             ?.let { ArtistItem(it, artist.name, null) }
                     }
-            val localArtist = exactArtist ?: artists.firstOrNull { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
+            val localArtist =
+                exactArtist
+                    ?: artists.firstOrNull { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
+                    ?: if (request.focus == VoiceSearchFocus.ARTIST) {
+                        request.bestMatch(artists)
+                    } else {
+                        null
+                    }
             localArtist?.let { artist ->
                 val songs =
                     collectionChildren(AutomotiveMediaIds.artist(artist.id), Int.MAX_VALUE, false)
