@@ -66,8 +66,6 @@ import com.metrolist.shared.generated.resources.artist
 import com.metrolist.shared.generated.resources.artists
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
-import com.metrolist.shared.generated.resources.collection_sort_newest
-import com.metrolist.shared.generated.resources.collection_sort_oldest
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_selected_count
 import com.metrolist.shared.generated.resources.edit
@@ -86,6 +84,7 @@ import com.metrolist.shared.generated.resources.history_no_search_results
 import com.metrolist.shared.generated.resources.history_refresh
 import com.metrolist.shared.generated.resources.history_remote_delete_unavailable
 import com.metrolist.shared.generated.resources.history_remove_item_message
+import com.metrolist.shared.generated.resources.history_sort_date_listened
 import com.metrolist.shared.generated.resources.history_sort_listening_time
 import com.metrolist.shared.generated.resources.last_week
 import com.metrolist.shared.generated.resources.menu
