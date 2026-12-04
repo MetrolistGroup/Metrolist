@@ -244,7 +244,8 @@ fun RecognitionScreen(
             if (granted) recognitionRequested = true
         }
 
-    var hasActiveOrPendingSession by remember { mutableStateOf(false) }
+    var hasActiveOrPendingSession by rememberSaveable { mutableStateOf(false) }
+    var isExitingRoute by remember { mutableStateOf(false) }
 
     fun stopRecognition() {
         hasActiveOrPendingSession = false
@@ -266,7 +267,7 @@ fun RecognitionScreen(
     DisposableEffect(Unit) {
         onDispose {
             val isChangingConfigurations = (context as? Activity)?.isChangingConfigurations == true
-            if (!isChangingConfigurations &&
+            if ((isExitingRoute || !isChangingConfigurations) &&
                 (hasActiveOrPendingSession || status is RecognitionStatus.Listening || status is RecognitionStatus.Processing)
             ) {
                 stopRecognition()
@@ -344,9 +345,18 @@ fun RecognitionScreen(
 
     SettingsSubScreen(
         title = stringResource(Res.string.recognition),
-        onNavigateBack = onNavigateBack,
+        onNavigateBack = {
+            isExitingRoute = true
+            onNavigateBack()
+        },
         actions = {
-            IconButton(onClick = onNavigateToHistory, shapes = IconButtonDefaults.shapes()) {
+            IconButton(
+                onClick = {
+                    isExitingRoute = true
+                    onNavigateToHistory()
+                },
+                shapes = IconButtonDefaults.shapes(),
+            ) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.History,
                     contentDescription = stringResource(Res.string.recognition_history),
