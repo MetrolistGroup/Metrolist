@@ -1334,4 +1334,11 @@
     <string name="updates_install_prompt_notification_text">点击确认 Android 更新提示</string>
     <string name="updates_install_failed_title">无法安装更新</string>
     <string name="updates_install_failed_notification_title">Metrolist 更新失败</string>
+    <string name="updates_install_failed_notification_text">点击查看更新详情并重试</string>
+    <string name="updates_install_status_blocked">安装被系统或设备安全设置阻止。</string>
+    <string name="updates_install_status_conflict">下载的安装包与当前已安装的应用冲突。</string>
+    <string name="updates_install_status_incompatible">此 APK 与您的设备不兼容。</string>
+    <string name="updates_install_status_invalid">下载的 APK 无效或已损坏。</string>
+    <string name="updates_install_status_storage">存储空间不足，无法安装更新。</string>
+    <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。Metrolist 将在 Android 应用更新时短暂关闭。</string>
 </resources>
