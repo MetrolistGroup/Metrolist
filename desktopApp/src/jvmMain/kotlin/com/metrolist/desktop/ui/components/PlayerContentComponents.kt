@@ -83,6 +83,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.playbackMarquee
+import com.metrolist.shared.ui.components.rememberVolumeWheelFeedback
 import com.metrolist.shared.ui.components.volumeWheelScroll
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -148,6 +149,7 @@ fun PlayerCoreContent(
     var showSleepDialog by remember { mutableStateOf(false) }
     var volumeWheelActivity by remember { mutableLongStateOf(0L) }
     val onVolumeWheel: () -> Unit = { volumeWheelActivity++ }
+    val showVolumeFeedback = rememberVolumeWheelFeedback(volumeWheelActivity)
 
     val artworkRatio =
         if (PlayerState.animatedCoverUrl != null) 1f else (currentTrack?.previewAspectRatio ?: 1f).coerceAtLeast(1f)
@@ -167,7 +169,7 @@ fun PlayerCoreContent(
             modifier =
                 Modifier
                     .desktopPlayerArtwork(currentTrack?.id)
-                    .volumeWheelScroll(PlayerState.volume, PlayerState::setVolumeLevel, onVolumeWheel),
+                    .volumeWheelScroll({ PlayerState.volume }, PlayerState::setVolumeLevel, onVolumeWheel),
             contentAlignment = Alignment.Center,
         ) {
             var hasAnimatedFrame by remember(PlayerState.animatedCoverUrl) { mutableStateOf(false) }
@@ -381,8 +383,10 @@ fun PlayerCoreContent(
                     onRepeatClick = if (!isListenTogetherGuest) ({ PlayerState.cycleRepeatMode() }) else null,
                     repeatMode = PlayerState.repeatMode,
                     volume = PlayerState.volume,
+                    currentVolume = { PlayerState.volume },
                     onVolumeChange = { PlayerState.setVolumeLevel(it) },
-                    volumeWheelActivity = volumeWheelActivity,
+                    showVolumeFeedback = showVolumeFeedback,
+                    onVolumeWheel = onVolumeWheel,
                     onQueueClick = UiState::togglePersistentPlayerDrawer,
                     onLyricsClick = {
                         LyricsState.toggleLyricsDrawer()

@@ -94,25 +94,51 @@ import java.text.NumberFormat
 import java.util.Locale
 
 fun Modifier.volumeWheelScroll(
-    volume: Float,
+    currentVolume: () -> Float,
     onVolumeChange: (Float) -> Unit,
     onVolumeWheel: () -> Unit = {},
 ): Modifier =
     onPointerEvent(PointerEventType.Scroll) { event ->
         if (event.changes.any { it.isConsumed }) return@onPointerEvent
 
+        val volume = currentVolume()
         val delta =
             event.changes
                 .firstOrNull()
                 ?.scrollDelta
                 ?.y ?: 0f
         val newVolume = (volume - delta * 0.05f).coerceIn(0f, 1f)
-        if (delta != 0f && newVolume != volume) {
-            onVolumeChange(newVolume)
-            onVolumeWheel()
+        if (delta != 0f) {
+            if (newVolume != volume) {
+                onVolumeChange(newVolume)
+                onVolumeWheel()
+            }
             event.changes.forEach { it.consume() }
         }
     }
+
+@Composable
+fun rememberVolumeWheelFeedback(
+    activity: Long,
+    popupActivity: Long = 0L,
+): Boolean {
+    var previousActivity by remember { mutableLongStateOf(activity) }
+    var previousPopupActivity by remember { mutableLongStateOf(popupActivity) }
+    var isVisible by remember { mutableStateOf(false) }
+
+    LaunchedEffect(activity, popupActivity) {
+        val hasNewActivity = activity != previousActivity || popupActivity != previousPopupActivity
+        previousActivity = activity
+        previousPopupActivity = popupActivity
+        if (!hasNewActivity) return@LaunchedEffect
+
+        isVisible = true
+        delay(2_000)
+        isVisible = false
+    }
+
+    return isVisible
+}
 
 @Composable
 fun DesktopPlayerConnectedButtonGroup(
@@ -123,8 +149,12 @@ fun DesktopPlayerConnectedButtonGroup(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     volume: Float = 1f,
+    currentVolume: () -> Float = { volume },
     onVolumeChange: (Float) -> Unit = {},
     volumeWheelActivity: Long = 0L,
+    showVolumeFeedback: Boolean = false,
+    onVolumeWheel: () -> Unit = {},
+    volumeWheelOnButton: Boolean = true,
     onMiniplayerClick: (() -> Unit)? = null,
     showMiniplayer: Boolean = false,
     onFullscreenClick: (() -> Unit)? = null,
@@ -244,28 +274,20 @@ fun DesktopPlayerConnectedButtonGroup(
             },
         )
     val volumeLabel = stringResource(Res.string.volume)
-    val volumeLocale = currentAppLocaleList()[0].toLanguageTag()
-    val volumeFormat = remember(volumeLocale) { NumberFormat.getPercentInstance(Locale.forLanguageTag(volumeLocale)) }
     val volumeHover = remember { MutableInteractionSource() }
-    val popupHover = remember { MutableInteractionSource() }
-    val sliderInteraction = remember { MutableInteractionSource() }
     val hovered by volumeHover.collectIsHoveredAsState()
-    val popupHovered by popupHover.collectIsHoveredAsState()
-    val dragging by sliderInteraction.collectIsDraggedAsState()
     var keyboardVolume by remember { mutableStateOf(false) }
     var showVolume by remember { mutableStateOf(false) }
     var previousVolume by remember { mutableStateOf(0.5f) }
     var popupVolumeWheelActivity by remember { mutableLongStateOf(0L) }
-    var showVolumeAfterWheel by remember { mutableStateOf(false) }
-    LaunchedEffect(hovered, popupHovered, dragging) {
-        delay(if (hovered || popupHovered || dragging) 200 else 300)
-        showVolume = hovered || popupHovered || dragging
+    val showVolumeAfterWheel = rememberVolumeWheelFeedback(volumeWheelActivity, popupVolumeWheelActivity)
+    LaunchedEffect(hovered) {
+        delay(if (hovered) 200 else 300)
+        showVolume = hovered
     }
-    LaunchedEffect(volumeWheelActivity, popupVolumeWheelActivity) {
-        if (volumeWheelActivity == 0L && popupVolumeWheelActivity == 0L) return@LaunchedEffect
-        showVolumeAfterWheel = true
-        delay(2_000)
-        showVolumeAfterWheel = false
+    val onVolumeWheelInput: () -> Unit = {
+        popupVolumeWheelActivity++
+        onVolumeWheel()
     }
     val volumeAction =
         PlayerControlAction(
@@ -285,12 +307,7 @@ fun DesktopPlayerConnectedButtonGroup(
             },
             false,
         )
-    val sliderState = rememberSliderState(value = volume)
-    sliderState.value = volume
-    val volumeScrollModifier =
-        Modifier.volumeWheelScroll(volume, onVolumeChange) {
-            popupVolumeWheelActivity++
-        }
+    val volumeScrollModifier = Modifier.volumeWheelScroll(currentVolume, onVolumeChange, onVolumeWheelInput)
     val filledTonalToggleButtonDefaults = FilledTonalToggleButtonDefaults.colors()
     val minimumTouchTarget = LocalMinimumInteractiveComponentSize.current.takeOrElse { 0.dp }
 
@@ -421,6 +438,8 @@ fun DesktopPlayerConnectedButtonGroup(
                                                             }
                                                         }.hoverable(
                                                             volumeHover,
+                                                        ).then(
+                                                            if (volumeWheelOnButton) volumeScrollModifier else Modifier,
                                                         )
                                                 } else {
                                                     Modifier
@@ -444,59 +463,18 @@ fun DesktopPlayerConnectedButtonGroup(
                                     }
                                 }
                                 if (action === volumeAction) {
-                                    // Fade and scale like the app's other popups instead of appearing at once.
-                                    PopupVisibility(visible = showVolume || showVolumeAfterWheel || keyboardVolume) {
-                                        Popup(
-                                            popupPositionProvider = remember { VolumePopupPosition },
-                                            onDismissRequest = {
-                                                showVolume = false
-                                                keyboardVolume = false
-                                            },
-                                            properties = PopupProperties(focusable = keyboardVolume),
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(20.dp),
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(0.75f),
-                                                contentColor = MaterialTheme.colorScheme.onSurface,
-                                                modifier =
-                                                    Modifier
-                                                        .popupMotion()
-                                                        .hoverable(popupHover)
-                                                        .padding(bottom = 8.dp)
-                                                        .then(volumeScrollModifier),
-                                            ) {
-                                                Column(
-                                                    modifier = Modifier.padding(12.dp),
-                                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                                ) {
-                                                    Text(
-                                                        text = volumeFormat.format(sliderState.value.toDouble()),
-                                                        style = MaterialTheme.typography.labelLarge,
-                                                        maxLines = 1,
-                                                    )
-                                                    VerticalSlider(
-                                                        state = sliderState,
-                                                        onValueChange = onVolumeChange,
-                                                        topToBottom = false,
-                                                        interactionSource = sliderInteraction,
-                                                        modifier =
-                                                            Modifier.height(200.dp).semantics {
-                                                                contentDescription =
-                                                                    volumeLabel
-                                                            },
-                                                        track = {
-                                                            SliderDefaults.Track(
-                                                                sliderState = it,
-                                                                trackCornerSize = Dp.Unspecified,
-                                                                modifier = Modifier.width(32.dp),
-                                                            )
-                                                        },
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
+                                    DesktopPlayerVolumePopup(
+                                        visible = showVolume || showVolumeFeedback || showVolumeAfterWheel || keyboardVolume,
+                                        volume = volume,
+                                        currentVolume = currentVolume,
+                                        onVolumeChange = onVolumeChange,
+                                        onVolumeWheel = onVolumeWheelInput,
+                                        focusable = keyboardVolume,
+                                        onDismissRequest = {
+                                            showVolume = false
+                                            keyboardVolume = false
+                                        },
+                                    )
                                 }
                             }
                         },
@@ -524,6 +502,77 @@ fun DesktopPlayerConnectedButtonGroup(
                                     menu.dismiss()
                                 },
                                 enabled = action.enabled,
+                            )
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DesktopPlayerVolumePopup(
+    visible: Boolean,
+    volume: Float,
+    currentVolume: () -> Float,
+    onVolumeChange: (Float) -> Unit,
+    onVolumeWheel: () -> Unit = {},
+    focusable: Boolean = false,
+    onDismissRequest: () -> Unit = {},
+) {
+    val volumeLabel = stringResource(Res.string.volume)
+    val volumeLocale = currentAppLocaleList()[0].toLanguageTag()
+    val volumeFormat = remember(volumeLocale) { NumberFormat.getPercentInstance(Locale.forLanguageTag(volumeLocale)) }
+    val popupHover = remember { MutableInteractionSource() }
+    val sliderInteraction = remember { MutableInteractionSource() }
+    val popupHovered by popupHover.collectIsHoveredAsState()
+    val dragging by sliderInteraction.collectIsDraggedAsState()
+    val sliderState = rememberSliderState(value = volume)
+    sliderState.value = volume
+    val volumeScrollModifier = Modifier.volumeWheelScroll(currentVolume, onVolumeChange, onVolumeWheel)
+
+    PopupVisibility(visible = visible || popupHovered || dragging) {
+        Popup(
+            popupPositionProvider = remember { VolumePopupPosition },
+            onDismissRequest = onDismissRequest,
+            properties = PopupProperties(focusable = focusable),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(0.75f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                modifier =
+                    Modifier
+                        .popupMotion()
+                        .hoverable(popupHover)
+                        .padding(bottom = 8.dp)
+                        .then(volumeScrollModifier),
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = volumeFormat.format(sliderState.value.toDouble()),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                    )
+                    VerticalSlider(
+                        state = sliderState,
+                        onValueChange = onVolumeChange,
+                        topToBottom = false,
+                        interactionSource = sliderInteraction,
+                        modifier =
+                            Modifier.height(200.dp).semantics {
+                                contentDescription = volumeLabel
+                            },
+                        track = {
+                            SliderDefaults.Track(
+                                sliderState = it,
+                                trackCornerSize = Dp.Unspecified,
+                                modifier = Modifier.width(32.dp),
                             )
                         },
                     )

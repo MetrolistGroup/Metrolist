@@ -123,6 +123,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
+import com.metrolist.shared.ui.components.DesktopPlayerVolumePopup
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
@@ -131,6 +132,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
+import com.metrolist.shared.ui.components.rememberVolumeWheelFeedback
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.components.volumeWheelScroll
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -558,10 +560,12 @@ fun StandardBottomPlayer(
     var showCastDialog by remember { mutableStateOf(false) }
     var volumeWheelActivity by remember { mutableLongStateOf(0L) }
     val onVolumeWheel: () -> Unit = { volumeWheelActivity++ }
+    val showVolumeFeedback = rememberVolumeWheelFeedback(volumeWheelActivity)
 
     // Switch during composition so open popups dispose before Compose measures their owners.
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val width = with(LocalDensity.current) { windowWidth.toDp() }
+    val isCompact = width < 600.dp
 
     Box(
         modifier =
@@ -569,7 +573,7 @@ fun StandardBottomPlayer(
                 .fillMaxWidth()
                 .cursorContextMenu(playerMenu)
                 .background(colorScheme.surfaceContainer)
-                .volumeWheelScroll(PlayerState.volume, PlayerState::setVolumeLevel, onVolumeWheel),
+                .volumeWheelScroll({ PlayerState.volume }, PlayerState::setVolumeLevel, onVolumeWheel),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             StandardPlayerProgress(colorScheme)
@@ -586,7 +590,6 @@ fun StandardBottomPlayer(
             val isLiked = PlayerState.currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true
 
             // Component fit: the labeled controls and like and share buttons need 960 dp beside the track info.
-            val isCompact = width < 600.dp
             val isMedium = width >= 600.dp && width < 960.dp
             val isExpanded = width >= 960.dp && width < 1280.dp
             val isLargeOrExtraLarge = width >= 1280.dp
@@ -1116,8 +1119,11 @@ fun StandardBottomPlayer(
                             modifier = Modifier.widthIn(max = 300.dp),
                             compact = true,
                             volume = PlayerState.volume,
+                            currentVolume = { PlayerState.volume },
                             onVolumeChange = { PlayerState.setVolumeLevel(it) },
-                            volumeWheelActivity = volumeWheelActivity,
+                            showVolumeFeedback = showVolumeFeedback,
+                            onVolumeWheel = onVolumeWheel,
+                            volumeWheelOnButton = false,
                             onMiniplayerClick = { PlayerState.showMiniplayer = !PlayerState.showMiniplayer },
                             showMiniplayer = PlayerState.showMiniplayer,
                             onFullscreenClick = toggleWindowFullscreen,
@@ -1146,6 +1152,19 @@ fun StandardBottomPlayer(
                         )
                     }
                 }
+            }
+        }
+        if (isCompact) {
+            Box(
+                modifier = Modifier.align(Alignment.BottomEnd).size(1.dp),
+            ) {
+                DesktopPlayerVolumePopup(
+                    visible = showVolumeFeedback,
+                    volume = PlayerState.volume,
+                    currentVolume = { PlayerState.volume },
+                    onVolumeChange = PlayerState::setVolumeLevel,
+                    onVolumeWheel = onVolumeWheel,
+                )
             }
         }
     }

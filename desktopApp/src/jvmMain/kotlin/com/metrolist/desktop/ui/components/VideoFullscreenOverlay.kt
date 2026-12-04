@@ -907,6 +907,7 @@ private fun FullscreenVideoControls(
                         modifier = Modifier,
                         compact = false,
                         volume = PlayerState.volume,
+                        currentVolume = { PlayerState.volume },
                         onVolumeChange = {
                             onUserInteract()
                             PlayerState.setVolumeLevel(it)
