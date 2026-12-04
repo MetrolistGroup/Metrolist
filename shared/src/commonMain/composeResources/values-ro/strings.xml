@@ -2851,7 +2851,7 @@
     <string name="discord_time_left">%1$s rămas(e)</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <string name="wrapped">Retrospectiva Metrolist</string>
-    <string name="wrapped_cover_heading">Ai apăsat redă.</string>
+    <string name="wrapped_cover_heading">Ai apăsat pe butonul de redare.</string>
     <string name="wrapped_time_heading">Timp bine petrecut</string>
     <string name="wrapped_year">Retrospectiva ta pentru %1$s</string>
     <string name="wrapped_chapter">%1$s din %2$s</string>
@@ -2862,7 +2862,7 @@
     <string name="wrapped_share_summary">Distribuie rezumatul tău</string>
     <string name="wrapped_soundtrack">Coloană sonoră</string>
     <string name="wrapped_share_history_note">Istoric salvat; redările mai vechi de pe YouTube pot lipsi. Suprapunerile zilnice pot duce la subestimarea numărului.</string>
-    <string name="wrapped_share_sync_failed">Actualizarea YouTube a eșuat.</string>
+    <string name="wrapped_share_sync_failed">Reîmprospătarea YouTube a eșuat.</string>
     <string name="wrapped_share_lastfm_loading">Istoricul Last.fm încă se încarcă.</string>
     <string name="wrapped_share_lastfm_failed">Actualizarea Last.fm a eșuat; rezultatele salvate pot fi folosite.</string>
     <string name="wrapped_share_lastfm_included">Last.fm este inclus; potrivirile ambigue sunt excluse.</string>
