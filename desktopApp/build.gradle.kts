@@ -918,7 +918,16 @@ afterEvaluate {
     }
     if (platform == "linux") {
         tasks.named<AbstractJPackageTask>("packageReleaseRpm") {
-            iconFile.set(rootProject.layout.projectDirectory.file("assets/app-icons/gradient/dark/full.png"))
+            val gradientIcon = rootProject.layout.projectDirectory.file("assets/app-icons/gradient/dark/full.png")
+            iconFile.set(gradientIcon)
+            doFirst {
+                iconFile.set(gradientIcon)
+                val resolvedIcon = iconFile.get().asFile.canonicalFile
+                check(resolvedIcon == gradientIcon.asFile.canonicalFile) {
+                    "RPM must use the Gradient Dark icon at ${gradientIcon.asFile}"
+                }
+                logger.lifecycle("RPM launcher icon: $resolvedIcon")
+            }
         }
     }
     tasks.withType<AbstractJPackageTask>().configureEach {
