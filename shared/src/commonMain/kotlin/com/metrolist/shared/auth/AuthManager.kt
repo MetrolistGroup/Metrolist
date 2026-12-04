@@ -87,18 +87,16 @@ internal fun InnerTube.replaceSessionWithStoredDelegation(
  * [delegatedSessionRetryInterval] between attempts for the same account.
  */
 internal fun requestDelegatedSessionResolution() {
+    val cookie = Settings.shared.innerTubeCookie
+    if (!hasSupportedYouTubeAuthCookie(cookie)) return
     val dataSyncId = Settings.shared.dataSyncId
-    if (dataSyncId.isBlank() ||
-        Settings.shared.delegatedSessionDataSyncId == dataSyncId ||
-        !hasSupportedYouTubeAuthCookie(Settings.shared.innerTubeCookie)
-    ) {
-        return
-    }
+    if (dataSyncId.isNotBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId) return
+    val attemptKey = dataSyncId.ifBlank { cookie }
     val due =
         delegatedSessionLock.withLock {
             val last = lastDelegatedSessionAttempt
-            (last == null || last.first != dataSyncId || last.second.elapsedNow() >= delegatedSessionRetryInterval).also { due ->
-                if (due) lastDelegatedSessionAttempt = dataSyncId to TimeSource.Monotonic.markNow()
+            (last == null || last.first != attemptKey || last.second.elapsedNow() >= delegatedSessionRetryInterval).also { due ->
+                if (due) lastDelegatedSessionAttempt = attemptKey to TimeSource.Monotonic.markNow()
             }
         }
     if (due) launchDelegatedSessionResolution(waitIfRunning = false)
@@ -140,10 +138,10 @@ internal suspend fun resolveDelegatedSessionSafely(
  * are not reported to the personal account while a brand page may still be found.
  */
 internal fun isDelegatedSessionLookupPending(): Boolean {
-    val dataSyncId = Settings.shared.dataSyncId
-    if (dataSyncId.isBlank() || !hasSupportedYouTubeAuthCookie(Settings.shared.innerTubeCookie)) return false
+    if (!hasSupportedYouTubeAuthCookie(Settings.shared.innerTubeCookie)) return false
     return delegatedSessionLock.withLock {
-        Settings.shared.delegatedSessionDataSyncId != dataSyncId
+        val dataSyncId = Settings.shared.dataSyncId
+        dataSyncId.isBlank() || Settings.shared.delegatedSessionDataSyncId != dataSyncId
     }
 }
 
@@ -179,18 +177,20 @@ class AuthManager {
         LibraryDeletionTracker.clear()
         val sanitizedCookie = sanitizeCookieString(cookie)
         val sanitizedAuthUser = sanitizeAuthUser(authUser)
-        Settings.shared.applyStringBatch(
-            mapOf(
-                "innerTubeCookie" to sanitizedCookie,
-                "visitorData" to visitorData,
-                "dataSyncId" to dataSyncId,
-                "innerTubeAuthUser" to sanitizedAuthUser,
-                "accountName" to accountInfo.name,
-                "accountEmail" to accountInfo.email.orEmpty(),
-                "accountChannelHandle" to accountInfo.channelHandle.orEmpty(),
-                "accountThumbnail" to accountInfo.thumbnailUrl.orEmpty(),
-            ),
-        )
+        delegatedSessionLock.withLock {
+            Settings.shared.applyStringBatch(
+                mapOf(
+                    "innerTubeCookie" to sanitizedCookie,
+                    "visitorData" to visitorData,
+                    "dataSyncId" to dataSyncId,
+                    "innerTubeAuthUser" to sanitizedAuthUser,
+                    "accountName" to accountInfo.name,
+                    "accountEmail" to accountInfo.email.orEmpty(),
+                    "accountChannelHandle" to accountInfo.channelHandle.orEmpty(),
+                    "accountThumbnail" to accountInfo.thumbnailUrl.orEmpty(),
+                ),
+            )
+        }
         syncToInnerTube(sanitizedCookie, visitorData, dataSyncId, sanitizedAuthUser, useLoginForBrowse = true)
         SongLikeState.activateCurrentAccount()
     }
