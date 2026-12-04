@@ -2601,4 +2601,11 @@
     <string name="search_online_short">Online</string>
     <string name="lyrics_search_online_query">%1$s %2$s letra</string>
     <string name="clearing_search_history">Limpando histórico de busca…</string>
+    <string name="wrapped_measured_time">Tempo de escuta mensurado</string>
+    <string name="wrapped_year">Sua retrospectiva de %1$s</string>
+    <string name="wrapped_chapter">%1$s de %2$s</string>
+    <string name="wrapped_summary">Seu ano na música</string>
+    <string name="wrapped_empty">Não existem reproduções salvas para este ano ainda. Escute músicas ou sincronize seu histórico do YouTube para construir sua Retrospectiva.</string>
+    <string name="view_artists">Ver artistas</string>
+    <string name="clipboard_copy_failed">Não foi possível copiar para a área de transferência</string>
 </resources>
