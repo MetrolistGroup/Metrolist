@@ -76,6 +76,8 @@ import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
+import com.metrolist.shared.ui.utils.forLazyRow
+import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isDesktop
 import org.jetbrains.compose.resources.stringResource
@@ -408,11 +410,13 @@ fun AlbumContent(
 
                                                 item(key = "other_versions_list") {
                                                     val otherRowState = rememberLazyListState()
+                                                    val otherRowFling = rememberGalleryFlingBehavior()
                                                     LazyRow(
                                                         state = otherRowState,
+                                                        flingBehavior = otherRowFling.forLazyRow(),
                                                         contentPadding = PaddingValues(horizontal = 16.dp),
                                                         horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                                        modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState),
+                                                        modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),
                                                     ) {
                                                         items(otherVersions, key = { it.id }, contentType = { "album" }) { other ->
                                                             OtherVersionItem(
@@ -577,11 +581,13 @@ fun AlbumContent(
                                 item(key = "other_versions_list") {
                                     Box(itemModifier) {
                                         val otherRowState = rememberLazyListState()
+                                        val otherRowFling = rememberGalleryFlingBehavior()
                                         LazyRow(
                                             state = otherRowState,
+                                            flingBehavior = otherRowFling.forLazyRow(),
                                             contentPadding = PaddingValues(horizontal = 16.dp),
                                             horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                            modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState),
+                                            modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),
                                         ) {
                                             items(otherVersions, key = { it.id }, contentType = { "album" }) { other ->
                                                 OtherVersionItem(

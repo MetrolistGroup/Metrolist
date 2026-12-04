@@ -5,6 +5,7 @@
 
 package com.metrolist.desktop.state.app
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -127,6 +128,8 @@ object AppState {
                 snackbarHostState.showSnackbar(
                     message = getString(Res.string.updates_available_title, release.version),
                     actionLabel = getString(Res.string.updates_title),
+                    withDismissAction = true,
+                    duration = SnackbarDuration.Long,
                 )
             if (result == SnackbarResult.ActionPerformed) {
                 UiState.selectedSettingsPage = SettingsPageId.UPDATES

@@ -159,6 +159,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
@@ -199,6 +200,7 @@ import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.highResolutionArtworkUrl
 import com.metrolist.shared.utils.isPullToRefreshSupported
@@ -1411,8 +1413,8 @@ private fun ArtistSectionContent(
         )
     } else if (isLibrary) {
         val carouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 }
-        // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
-        val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(carouselState)
+        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
         HorizontalMultiBrowseCarousel(
             state = carouselState,
             flingBehavior = carouselFling,
@@ -1507,8 +1509,8 @@ private fun ArtistSectionContent(
                 CarouselItemSize
             }
         val carouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 }
-        // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
-        val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(carouselState)
+        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
         HorizontalMultiBrowseCarousel(
             state = carouselState,
             flingBehavior = carouselFling,
@@ -1686,6 +1688,7 @@ private fun ArtistSongListItem(
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 color = contentColor,
+                maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
             )
             if (SongMetadataState.isInLibraryAsState(song)) {
                 Icon(

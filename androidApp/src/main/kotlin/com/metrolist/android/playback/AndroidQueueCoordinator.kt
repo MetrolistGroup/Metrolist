@@ -121,6 +121,8 @@ internal class AndroidQueueCoordinator(
             _playlistPage.value = value
         }
     private var playlistPageJob: Job? = null
+    private var playlistSkipJob: Job? = null
+    private var playlistSkipEntryKey: Long? = null
     private var lastAutoLoadedSongId: String? = null
 
     @Volatile
@@ -361,6 +363,9 @@ internal class AndroidQueueCoordinator(
         recommendationBootstrapJob?.cancel()
         recommendationBootstrapJob = null
         pendingRadioBootstrapSeedId = null
+        playlistSkipJob?.cancel()
+        playlistSkipJob = null
+        playlistSkipEntryKey = null
         playlistPageJob?.cancel()
         playlistPageJob = null
         playlistPage = null
@@ -530,14 +535,22 @@ internal class AndroidQueueCoordinator(
     fun extendPlaylistBeforeSkip(resumePlayback: Boolean? = null): Boolean {
         if (!PlaybackNetworkStateStore.current.connected) return false
         if (playlistPage?.hasMore != true || player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) return false
+        val entryKey = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+        if (playlistSkipJob?.isActive == true && playlistSkipEntryKey == entryKey) return true
+        playlistSkipJob?.cancel()
+        playlistSkipEntryKey = entryKey
         val sessionId = queueSessionId
         schedulePlaylistPage()
-        scope.launch {
-            playlistPageJob?.join()
-            if (sessionId == queueSessionId && player.currentMediaItemIndex.value < player.songQueue.value.lastIndex) {
-                player.skipToNext(resumePlayback ?: player.wantsPlayback)
+        playlistSkipJob =
+            scope.launch {
+                playlistPageJob?.join()
+                if (sessionId == queueSessionId &&
+                    player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key } == entryKey &&
+                    player.currentMediaItemIndex.value < player.songQueue.value.lastIndex
+                ) {
+                    player.skipToNext(resumePlayback ?: player.wantsPlayback)
+                }
             }
-        }
         return true
     }
 

@@ -319,13 +319,7 @@
     <string name="theme_palette_monochrome">एकवर्णी (Monochrome)</string>
     <string name="theme_palette_neutral">तटस्थ (Neutral)</string>
     <string name="app_icon_original">मूल</string>
-    <string name="app_icon_arctic_haze">हिमाचल की बर्फ (Artic Haze)</string>
-    <string name="app_icon_lavender_leap">लैवेंडर छलांग (Lavender Leap)</string>
-    <string name="app_icon_metromallow">मेट्रोमेलो</string>
-    <string name="app_icon_pride_special">प्राइड विशेष</string>
     <string name="app_icon_static">स्थिर</string>
-    <string name="app_icon_zenith_black">जेनिथ काला</string>
-    <string name="app_icon_zenith_white">ज़ेनिथ सफेद</string>
     <string name="app_font_choose">फ़ॉन्ट फ़ाइल चुनें</string>
     <string name="app_font_picker_desc">TTF या OTF फ़ाइल चुनें। Metrolist इसे प्राइवेट ऐप स्टोरेज में कॉपी करता है।</string>
     <string name="app_font_system">सिस्टम डिफ़ॉल्ट</string>
@@ -1186,7 +1180,6 @@
     <string name="ai_provider_group_services">अनुवाद सेवाएं</string>
     <string name="ai_connection">कनेक्शन</string>
     <string name="itag">Itag</string>
-
     <string name="settings_appearance_overview">थीम, फ़ॉन्ट और प्लेयर का रूप</string>
     <string name="settings_android_auto_overview">कार की प्लेलिस्ट और झटपट जोड़ने की मंज़िल</string>
     <string name="settings_about_overview">योगदानकर्ता, समुदाय के लिंक और लाइसेंस</string>

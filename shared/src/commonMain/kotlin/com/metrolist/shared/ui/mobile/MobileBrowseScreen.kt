@@ -31,6 +31,7 @@ internal data class MobileBrowseDestination(
     val id: String,
     val params: String?,
     val title: String,
+    val artistId: String? = null,
 )
 
 internal fun YTItem.mobileBrowseDestination(): MobileBrowseDestination? {

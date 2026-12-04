@@ -315,13 +315,7 @@
     <string name="theme_palette_monochrome">Svartvit</string>
     <string name="theme_palette_neutral">Neutral</string>
     <string name="app_icon_original">Original</string>
-    <string name="app_icon_arctic_haze">Arktisk dis</string>
-    <string name="app_icon_lavender_leap">Lavendelsprång</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Pride-special</string>
     <string name="app_icon_static">Statisk</string>
-    <string name="app_icon_zenith_black">Zenith Svart</string>
-    <string name="app_icon_zenith_white">Zenith White</string>
     <string name="app_font_choose">Välj typsnittsfil</string>
     <string name="app_font_picker_desc">Välj en TTF- eller OTF-fil. Metrolist kopierar den till appens privata lagringsutrymme.</string>
     <string name="app_font_system">Systemets standardinställning</string>

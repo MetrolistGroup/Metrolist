@@ -149,6 +149,7 @@ import com.metrolist.desktop.utils.STOP_OMARCHY_URL
 import com.metrolist.desktop.utils.SentryManager
 import com.metrolist.desktop.utils.SkiaCacheCleaner
 import com.metrolist.desktop.utils.SystemMediaManager
+import com.metrolist.desktop.utils.TaskbarProgressManager
 import com.metrolist.desktop.utils.ThemeUtils
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.WindowsAppIdentity
@@ -203,6 +204,7 @@ import com.metrolist.shared.generated.resources.technical_information
 import com.metrolist.shared.generated.resources.window_title_now_playing
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
+import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.LibraryFilterType
@@ -822,6 +824,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 runCatching { SongCacheManager.release() }
                 runCatching { DownloadManager.release() }
                 runCatching { SystemMediaManager.shutdown() }
+                runCatching { TaskbarProgressManager.shutdown() }
                 runCatching { AppState.release() }
                 runCatching { PlayerState.player.release() }
                 runCatching { DesktopImageLoader.release() }
@@ -1146,6 +1149,7 @@ private fun runDesktopApp(args: Array<String>) {
             runBlocking { SongLikeState.recoverDatabaseLikes(database) }
             DesktopAutomaticBackupScheduler.start(applicationScope)
             SongMetadataState.bind(database, applicationScope)
+            PendingPlaylistAdds.bind(database, applicationScope)
             applicationScope.launch(Dispatchers.IO) {
                 runCatching { HistoryRepository.clearQueuedScrobbles() }
                     .onFailure { AppLogger.warning("Main", "Failed to clear legacy queued scrobbles", it) }
@@ -1735,6 +1739,7 @@ private fun runDesktopApp(args: Array<String>) {
                 }
                 SystemMediaManager.initialize()
                 SystemMediaManager.onRaise = ComposeTrayManager::showWindow
+                TaskbarProgressManager.initialize(awtFrame)
             }
 
             LaunchedEffect(awtFrame, taoWindow) {

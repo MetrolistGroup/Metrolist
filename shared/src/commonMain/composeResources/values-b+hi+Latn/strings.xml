@@ -319,13 +319,7 @@
     <string name="theme_palette_monochrome">Ek rang (Monochrome)</string>
     <string name="theme_palette_neutral">Madhyam (Neutral)</string>
     <string name="app_icon_original">Mool (Original)</string>
-    <string name="app_icon_arctic_haze">Himachali barf (Arctic Haze)</string>
-    <string name="app_icon_lavender_leap">Baigni Uchhal (Lavender Leap)</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Khaas Pride</string>
     <string name="app_icon_static">Sthir (Static)</string>
-    <string name="app_icon_zenith_black">Kaala Shikhar (Zenith Black)</string>
-    <string name="app_icon_zenith_white">Ujla Shikhar (Zenith White)</string>
     <string name="app_font_choose">Akshar ki file chune</string>
     <string name="app_font_picker_desc">Koi TTF ya OTF file chune. Metrolist ise niji app storage me copy karta hai.</string>
     <string name="app_font_system">System ki akshar</string>
@@ -857,7 +851,6 @@
     <string name="sponsorblock_skipped">Prachar wala hissa chhod diya</string>
     <string name="episode_played">Sun liya</string>
     <string name="lastfm_service_error">Last.fm mein sign in uplabdh nahi hai. Kripya baad mein phir se koshish karein.</string>
-
     <string name="settings_appearance_overview">Theme, fonts aur player ka roop</string>
     <string name="settings_android_auto_overview">Car ki playlists aur jaldi jodne ki manzil</string>
     <string name="settings_about_overview">Yogdan dene wale, samuday ke links aur license</string>

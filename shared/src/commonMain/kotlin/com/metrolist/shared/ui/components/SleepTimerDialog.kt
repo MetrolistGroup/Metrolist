@@ -7,22 +7,13 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.exponentialDecay
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
@@ -42,12 +34,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndSelectAll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
@@ -60,43 +46,33 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.ScrollField
+import androidx.compose.material3.ScrollFieldDefaults
+import androidx.compose.material3.ScrollFieldState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberScrollFieldState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.generated.resources.Res
@@ -121,8 +97,6 @@ import com.metrolist.shared.generated.resources.sleep_timer_separator
 import com.metrolist.shared.generated.resources.sleep_timer_set_default
 import com.metrolist.shared.playback.SleepTimerDefaults
 import com.metrolist.shared.playback.SleepTimerState
-import com.metrolist.shared.playback.sleepTimerDurationMs
-import com.metrolist.shared.playback.sleepTimerFieldValue
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -130,12 +104,7 @@ import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.utils.formatDuration
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.abs
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 @Composable
 fun SleepTimerDialog(
@@ -152,13 +121,12 @@ fun SleepTimerDialog(
         displayedState = state
     }
     val defaults = remember { Settings.shared.sleepTimerDefaults }
-    val hours = rememberTextFieldState((defaults.durationMinutes / 60).toString().padStart(2, '0'))
-    val minutes = rememberTextFieldState((defaults.durationMinutes % 60).toString().padStart(2, '0'))
+    val hours = rememberScrollFieldState(24, defaults.durationMinutes / 60)
+    val minutes = rememberScrollFieldState(60, defaults.durationMinutes % 60)
     var finishCurrentSong by rememberSaveable { mutableStateOf(defaults.finishCurrentSong) }
     var fadeOut by rememberSaveable { mutableStateOf(defaults.fadeOut) }
     var expanded by rememberSaveable { mutableStateOf(true) }
-    var resetSignal by remember { mutableIntStateOf(0) }
-    val durationMs = sleepTimerDurationMs(hours.text.toString(), minutes.text.toString())
+    val durationMs = ((hours.targetOption * 60L + minutes.targetOption) * 60_000L).takeIf { it > 0L }
 
     SleepTimerDialogWindow(onDismiss) {
         Surface(
@@ -196,26 +164,11 @@ fun SleepTimerDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.Top,
                         ) {
-                            DurationField(
-                                hours,
-                                stringResource(Res.string.sleep_timer_hour),
-                                23,
-                                Modifier.weight(1f),
-                                resetSignal = { resetSignal },
-                            )
-                            Text(
-                                stringResource(Res.string.sleep_timer_separator),
-                                modifier = Modifier.padding(top = 20.dp),
-                                style = MaterialTheme.typography.displayMedium,
-                            )
-                            DurationField(
-                                minutes,
-                                stringResource(Res.string.sleep_timer_minute),
-                                59,
-                                Modifier.weight(1f),
-                                last = true,
-                                resetSignal = { resetSignal },
-                            )
+                            DurationField(hours, stringResource(Res.string.sleep_timer_hour), Modifier.weight(1f))
+                            Box(Modifier.height(ScrollFieldDefaults.ScrollFieldHeight), contentAlignment = Alignment.Center) {
+                                Text(stringResource(Res.string.sleep_timer_separator), style = MaterialTheme.typography.displayMedium)
+                            }
+                            DurationField(minutes, stringResource(Res.string.sleep_timer_minute), Modifier.weight(1f))
                         }
                         if (allowEndOfSong) {
                             FilledTonalButton(
@@ -286,7 +239,6 @@ fun SleepTimerDialog(
                         }
                         Surface(
                             onClick = {
-                                resetSignal++
                                 durationMs?.let {
                                     Settings.shared.sleepTimerDefaults =
                                         SleepTimerDefaults((it / 60_000L).toInt(), finishCurrentSong, fadeOut)
@@ -314,12 +266,9 @@ fun SleepTimerDialog(
                     if (!displayedState.isActive) {
                         OutlinedButton(
                             onClick = {
-                                resetSignal++
                                 val saved = Settings.shared.sleepTimerDefaults
-                                val savedHours = (saved.durationMinutes / 60).toString().padStart(2, '0')
-                                val savedMinutes = (saved.durationMinutes % 60).toString().padStart(2, '0')
-                                if (hours.text.toString() != savedHours) hours.setTextAndSelectAll(savedHours)
-                                if (minutes.text.toString() != savedMinutes) minutes.setTextAndSelectAll(savedMinutes)
+                                hours.selectedOption = saved.durationMinutes / 60
+                                minutes.selectedOption = saved.durationMinutes % 60
                                 finishCurrentSong = saved.finishCurrentSong
                                 fadeOut = saved.fadeOut
                             },
@@ -398,202 +347,27 @@ private fun SleepTimerDialogWindow(
 
 @Composable
 private fun DurationField(
-    input: TextFieldState,
+    state: ScrollFieldState,
     label: String,
-    maximum: Int,
     modifier: Modifier,
-    last: Boolean = false,
-    resetSignal: () -> Int = { 0 },
 ) {
     val focusManager = LocalFocusManager.current
-    val hapticFeedback = LocalHapticFeedback.current
-    val coroutineScope = rememberCoroutineScope()
-    val currentResetSignal = resetSignal()
-    var lastResetSignal by remember { mutableIntStateOf(currentResetSignal) }
-    val value = input.text.toString()
-    var isFocused by remember { mutableStateOf(false) }
-    var lastDirection by remember { mutableIntStateOf(1) }
-    var flingJob by remember { mutableStateOf<Job?>(null) }
-
-    SideEffect {
-        if (currentResetSignal != lastResetSignal) {
-            lastResetSignal = currentResetSignal
-            flingJob?.cancel()
-            flingJob = null
-        }
-    }
-
-    fun stepValue(steps: Int) {
-        if (steps == 0) return
-        lastDirection = if (steps > 0) 1 else -1
-        val current = input.text.toString()
-        val updated = stepDurationFieldValue(current, steps, maximum)
-        if (updated != current) {
-            input.setTextAndSelectAll(updated)
-            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        }
-    }
-
-    val isError = sleepTimerFieldValue(value)?.let { it > maximum } == true
-
-    Column(
-        modifier =
-            modifier
-                .pointerInput(maximum) {
-                    val stepPx = 20.dp.toPx()
-                    val velocityTracker = VelocityTracker()
-                    val decay = exponentialDecay<Float>(frictionMultiplier = 2.6f)
-                    var accumulatedDrag = 0f
-                    var lastDragMark: TimeMark? = null
-                    detectVerticalDragGestures(
-                        onDragStart = {
-                            flingJob?.cancel()
-                            focusManager.clearFocus()
-                            velocityTracker.resetTracking()
-                            accumulatedDrag = 0f
-                            lastDragMark = null
-                        },
-                        onDragCancel = {
-                            velocityTracker.resetTracking()
-                            accumulatedDrag = 0f
-                            lastDragMark = null
-                        },
-                        onVerticalDrag = { change, dragAmount ->
-                            change.consume()
-                            if (lastDragMark == null) {
-                                velocityTracker.addPosition(change.previousUptimeMillis, change.previousPosition)
-                            }
-                            velocityTracker.addPointerInputChange(change)
-                            lastDragMark = TimeSource.Monotonic.markNow()
-                            accumulatedDrag += dragAmount
-                            val steps = (-accumulatedDrag / stepPx).toInt()
-                            if (steps != 0) {
-                                accumulatedDrag += steps * stepPx
-                                stepValue(steps)
-                            }
-                        },
-                        onDragEnd = {
-                            val isRecentDrag = lastDragMark?.elapsedNow()?.inWholeMilliseconds?.let { it < 100L } == true
-                            val velocityY = if (isRecentDrag) velocityTracker.calculateVelocity().y else 0f
-                            velocityTracker.resetTracking()
-                            lastDragMark = null
-                            val startOffset = accumulatedDrag
-                            accumulatedDrag = 0f
-                            if (abs(velocityY) > stepPx * 3f) {
-                                val flingResetSignal = resetSignal()
-                                flingJob =
-                                    coroutineScope.launch {
-                                        var lastAnimValue = startOffset
-                                        var carry = startOffset
-                                        Animatable(startOffset).animateDecay(velocityY, decay) {
-                                            if (resetSignal() != flingResetSignal) {
-                                                flingJob?.cancel()
-                                                return@animateDecay
-                                            }
-                                            val delta = this.value - lastAnimValue
-                                            lastAnimValue = this.value
-                                            carry += delta
-                                            val steps = (-carry / stepPx).toInt()
-                                            if (steps != 0) {
-                                                carry += steps * stepPx
-                                                stepValue(steps)
-                                            }
-                                        }
-                                    }
-                            }
-                        },
-                    )
-                }.pointerInput(maximum) {
-                    var accumulatedScroll = 0f
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            if (event.type == PointerEventType.Scroll) {
-                                val scrollY = event.changes.fold(0f) { acc, change -> acc + change.scrollDelta.y }
-                                if (scrollY != 0f) {
-                                    event.changes.forEach { it.consume() }
-                                    flingJob?.cancel()
-                                    accumulatedScroll += scrollY
-                                    val steps = (-accumulatedScroll).toInt()
-                                    if (steps != 0) {
-                                        accumulatedScroll += steps
-                                        stepValue(steps)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }.padding(vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center,
-        ) {
-            OutlinedTextField(
-                state = input,
-                inputTransformation =
-                    InputTransformation {
-                        if (sleepTimerFieldValue(asCharSequence().toString()) == null) revertAllChanges()
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        ScrollField(
+            state = state,
+            contentDescription = label,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(ScrollFieldDefaults.ScrollFieldHeight)
+                    .retainPlaybackKeyFocus()
+                    // ScrollField consumes Up and Down, so the select key is the way out for D-pad users.
+                    .onKeyEvent { event ->
+                        if (event.key != Key.DirectionCenter && event.key != Key.Enter) return@onKeyEvent false
+                        if (event.type == KeyEventType.KeyUp) focusManager.moveFocus(FocusDirection.Down)
+                        true
                     },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .retainPlaybackKeyFocus()
-                        .onFocusChanged {
-                            isFocused = it.isFocused
-                            if (it.isFocused) {
-                                flingJob?.cancel()
-                                input.edit { selection = TextRange(0, length) }
-                            }
-                        }.semantics { contentDescription = label },
-                textStyle = MaterialTheme.typography.displayMedium.copy(textAlign = TextAlign.Center),
-                lineLimits = TextFieldLineLimits.SingleLine,
-                isError = isError,
-                shape = MaterialTheme.shapes.small,
-                colors =
-                    OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        focusedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        unfocusedTextColor = Color.Transparent,
-                        errorTextColor = if (isFocused) MaterialTheme.colorScheme.error else Color.Transparent,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = Color.Transparent,
-                    ),
-                keyboardOptions =
-                    KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = if (last) ImeAction.Done else ImeAction.Next,
-                    ),
-                onKeyboardAction = {
-                    if (last) focusManager.clearFocus() else focusManager.moveFocus(FocusDirection.Next)
-                },
-            )
-            if (!isFocused) {
-                AnimatedContent(
-                    targetState = value,
-                    modifier = Modifier.clipToBounds().clearAndSetSemantics {},
-                    transitionSpec = {
-                        val slideOffset: (Int) -> Int = { height ->
-                            if (lastDirection > 0) (height * 0.65f).toInt() else -(height * 0.65f).toInt()
-                        }
-                        (slideInVertically(tween(220, easing = FastOutSlowInEasing), slideOffset) + fadeIn(tween(180)))
-                            .togetherWith(
-                                slideOutVertically(tween(220, easing = FastOutSlowInEasing)) { height -> -slideOffset(height) } +
-                                    fadeOut(tween(150)),
-                            )
-                    },
-                    label = "duration_digit_roll",
-                ) { displayValue ->
-                    Text(
-                        text = displayValue,
-                        style = MaterialTheme.typography.displayMedium.copy(textAlign = TextAlign.Center),
-                        color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-        }
+        )
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -634,14 +408,3 @@ private fun TimerCheckboxRow(
 }
 
 fun formatSleepTimerRemaining(remainingMs: Long?): String = remainingMs?.let { formatDuration(it, hideLeadingZeroUnits = true) } ?: "--:--"
-
-internal fun stepDurationFieldValue(
-    current: String,
-    steps: Int,
-    maximum: Int,
-): String {
-    val range = maximum + 1
-    val base = (current.toIntOrNull() ?: 0).coerceIn(0, maximum)
-    val next = ((base + steps) % range + range) % range
-    return next.toString().padStart(2, '0')
-}

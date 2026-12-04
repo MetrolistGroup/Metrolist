@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.api.lyrics
 
+import com.metrolist.shared.api.lyrics.romanizer.LyricsRomanizer
 import com.metrolist.shared.network.ExpectedHttpFailureStatusCodes
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.settings.Settings
@@ -214,13 +215,20 @@ class LyricsTranslationClient(
         targetLanguage: String,
     ): Result<List<Boolean>> =
         withContext(Dispatchers.Default) {
-            val decisions = mutableMapOf<String, Boolean>()
-            Result.success(
-                lines.map { line ->
-                    currentCoroutineContext().ensureActive()
-                    decisions.getOrPut(line) { LanguageDetector.hasForeignPassage(line, targetLanguage) }
-                },
-            )
+            try {
+                check(LyricsRomanizer.prepareLanguageDetector()) { "Glyphmind language detection data is unavailable" }
+                val decisions = mutableMapOf<String, Boolean>()
+                Result.success(
+                    lines.map { line ->
+                        currentCoroutineContext().ensureActive()
+                        decisions.getOrPut(line) { LanguageDetector.hasForeignPassage(line, targetLanguage) }
+                    },
+                )
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
         }
 
     private suspend fun translateWithAiProvider(

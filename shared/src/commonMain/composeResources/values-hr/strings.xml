@@ -261,7 +261,6 @@
     <string name="song_artwork_colors">Boje naslovnice</string>
     <string name="song_artwork_colors_description">Zamijeni boje aplikacije naslovnicom trenutne pjesme kada je dostupno</string>
     <string name="theme_palette_style">Stil palete</string>
-    <string name="app_icon_zenith_white">Zenit Bijela</string>
     <string name="app_font_choose">Odaberi font</string>
     <string name="app_font_picker_desc">Odaberi TTF ili OTF datoteku. Metrolist će ju kopirati u privatni prostor za pohranu aplikacije.</string>
     <string name="app_font_system">Zadano sustavom</string>

@@ -36,7 +36,9 @@ Export the playback log immediately after a jump. Android's 500-event buffer rec
 
 Lyrics taps include line indices, timestamps and offsets. Media-session seeks identify the command. Warm replacements remain muted until the outgoing player releases, while intentional crossfades keep their gain ramps.
 
-Android keeps silent preloads out of system audio-effect session registration. A secondary player uses its own session ID and registers when overlap starts or when it becomes the primary player, which then adopts that ID. Silent preparation and cancellation send no effect-session broadcasts.
+Android keeps silent preloads out of system audio-effect session registration. A secondary player shares the primary player's session ID except on Xiaomi devices, where separate sessions prevent a muted preload from stalling background playback. It registers when overlap starts or when it becomes the primary player. Releasing the outgoing player keeps a shared session open; a separate session becomes the current ID on promotion. Silent preparation and cancellation send no effect-session broadcasts.
+
+Separate-player next-track preloads that share the current session are skipped while offload is requested or active, so their PCM output cannot take effects away from the playing track. Queue advancement then prepares the next source normally. Shared-session secondary players also prevent the primary from switching to offload while they exist. Native gapless playlist preloads keep their offload support.
 
 Seek-bar release requires a changed value and the same song and duration as the gesture. Track/duration changes cancel pending gestures. Unknown-duration and live tracks cannot use the shared scrubber.
 

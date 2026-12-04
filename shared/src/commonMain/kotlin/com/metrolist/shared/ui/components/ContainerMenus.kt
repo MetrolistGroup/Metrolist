@@ -10,11 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -22,7 +21,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
-import com.metrolist.shared.ui.theme.ComponentShapes
 import androidx.compose.material3.DropdownMenuPopup as MaterialDropdownMenuPopup
 
 internal class PopupMenuAnchorState {
@@ -53,8 +51,9 @@ fun FabMenuPopup(
 ) {
     if (useAnchoredPopup(expanded)) {
         PopupVisibility(expanded) {
+            val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
             val positionProvider =
-                remember {
+                remember(gap) {
                     object : PopupPositionProvider {
                         override fun calculatePosition(
                             anchorBounds: IntRect,
@@ -62,17 +61,19 @@ fun FabMenuPopup(
                             layoutDirection: LayoutDirection,
                             popupContentSize: IntSize,
                         ): IntOffset {
+                            // Like a Material FAB menu: aligned to the button's end edge, opening upward with a small gap,
+                            // and only below the button when there is no room above.
                             val x =
                                 if (layoutDirection == LayoutDirection.Ltr) {
-                                    anchorBounds.left
-                                } else {
                                     anchorBounds.right - popupContentSize.width
+                                } else {
+                                    anchorBounds.left
                                 }
                             val y =
-                                if (anchorBounds.bottom + popupContentSize.height <= windowSize.height) {
-                                    anchorBounds.bottom
+                                if (anchorBounds.top - gap - popupContentSize.height >= 0) {
+                                    anchorBounds.top - gap - popupContentSize.height
                                 } else {
-                                    anchorBounds.top - popupContentSize.height
+                                    anchorBounds.bottom + gap
                                 }
                             return IntOffset(
                                 x.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0)),
@@ -82,25 +83,19 @@ fun FabMenuPopup(
                     }
                 }
             Popup(positionProvider, onDismissRequest) {
-                Surface(
-                    modifier = Modifier.popupMotion(),
-                    shape = ComponentShapes.MenuExteriorShape,
-                    color = MenuDefaults.containerColor,
-                    tonalElevation = MenuDefaults.TonalElevation,
-                    shadowElevation = MenuDefaults.ShadowElevation,
-                ) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .widthIn(
-                                    min = 200.dp,
-                                    max = 400.dp,
-                                ).width(IntrinsicSize.Max)
-                                .heightIn(max = 720.dp)
-                                .padding(8.dp),
-                        content = content,
-                    )
-                }
+                // No container: the DropdownMenuGroup inside draws its own, as with Material's DropdownMenuPopup.
+                Column(
+                    modifier =
+                        Modifier
+                            .popupMotion()
+                            .widthIn(
+                                min = 200.dp,
+                                max = 400.dp,
+                            ).width(IntrinsicSize.Max)
+                            .heightIn(max = 720.dp)
+                            .padding(8.dp),
+                    content = content,
+                )
             }
         }
     } else {

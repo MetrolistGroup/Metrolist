@@ -305,13 +305,7 @@
     <string name="theme_palette_monochrome">Monokrom</string>
     <string name="theme_palette_neutral">Neutral</string>
     <string name="app_icon_original">Asal</string>
-    <string name="app_icon_arctic_haze">Jerebu Artik</string>
-    <string name="app_icon_lavender_leap">Lompatan Lavender</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Istimewa Kebanggaan</string>
     <string name="app_icon_static">Statik</string>
-    <string name="app_icon_zenith_black">Hitam Zenit</string>
-    <string name="app_icon_zenith_white">Putih Zenit</string>
     <string name="app_font_choose">Pilih fail fon</string>
     <string name="app_font_picker_desc">Pilih fail TTF atau OTF. Metrolist menyalinnya ke storan aplikasi peribadi.</string>
     <string name="app_font_system">Sistem lalai</string>

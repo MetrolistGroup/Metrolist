@@ -116,7 +116,8 @@ fun FloatingTopAppBar(
             ) {
                 title()
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
-                    Row(modifier = Modifier.padding(start = 8.dp)) { subtitle() }
+                    // The pill has a fixed height, so the subtitle takes only the space left after the title.
+                    Row(modifier = Modifier.weight(1f, fill = false).padding(start = 8.dp)) { subtitle() }
                 }
             }
         }

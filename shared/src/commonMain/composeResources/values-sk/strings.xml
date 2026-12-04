@@ -569,13 +569,7 @@
     <string name="theme_palette_fruit_salad">Ovocný šalát</string>
     <string name="theme_palette_monochrome">Monochromatická</string>
     <string name="theme_palette_neutral">Neutrálna</string>
-    <string name="app_icon_arctic_haze">Arktický opar</string>
-    <string name="app_icon_lavender_leap">Levanduľový skok</string>
-    <string name="app_icon_metromallow">Metromellow</string>
-    <string name="app_icon_pride_special">Špeciál Pride</string>
     <string name="app_icon_static">Statický</string>
-    <string name="app_icon_zenith_black">Zenith čierna</string>
-    <string name="app_icon_zenith_white">Zenith biela</string>
     <string name="mysterious_fourth_tab_description">Ostatné karty sú skryté. Otvorte ponuku účtu, prejdite do Nastavení a znova ich pridajte.</string>
     <string name="backup_sensitive_title">Citlivá záloha</string>
     <string name="scrobble_max_delay_description">Maximálny počet sekúnd pred vynúteným scrobbleom</string>

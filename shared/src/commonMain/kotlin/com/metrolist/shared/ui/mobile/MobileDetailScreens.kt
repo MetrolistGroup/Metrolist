@@ -400,7 +400,7 @@ internal fun MobileArtistScreen(
         onSectionClick =
             onBrowse?.let { browse ->
                 { browseId, params, title ->
-                    browse(MobileBrowseDestination(browseId, params, title))
+                    browse(MobileBrowseDestination(browseId, params, title, artistId))
                 }
             },
         isSubscribed = subscription.isSubscribed,

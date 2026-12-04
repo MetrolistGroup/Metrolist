@@ -118,6 +118,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.displayThumbnailUrl
 import com.metrolist.shared.model.filterAvailableSearchFilters
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -163,6 +164,8 @@ import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.artworkBlur
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.forLazyRow
+import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.monthlyAudienceText
@@ -459,9 +462,11 @@ private fun SearchEmptyState(
                             )
                         } else {
                             val recentSearchState = rememberLazyListState()
+                            val recentSearchFling = rememberGalleryFlingBehavior()
                             LazyRow(
                                 state = recentSearchState,
-                                modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentSearchState),
+                                flingBehavior = recentSearchFling.forLazyRow(),
+                                modifier = Modifier.focusGroup().focusRestorer().carouselScroll(recentSearchState, recentSearchFling),
                                 horizontalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 12.dp),
                                 contentPadding = PaddingValues(horizontal = 16.dp),
                             ) {
@@ -1559,7 +1564,15 @@ private fun TopResultCard(
                                             style =
                                                 if (isWide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
                                             fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
+                                            maxLines =
+                                                if (mainItem is SongItem &&
+                                                    !mainItem.isPodcast &&
+                                                    Settings.shared.multilineSongTitles
+                                                ) {
+                                                    3
+                                                } else {
+                                                    1
+                                                },
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1814,7 +1827,12 @@ private fun TopResultItem(
                 text = item.displayTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                maxLines =
+                    if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) {
+                        3
+                    } else {
+                        1
+                    },
                 overflow = TextOverflow.Ellipsis,
                 color = if (isCurrentSong) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             )

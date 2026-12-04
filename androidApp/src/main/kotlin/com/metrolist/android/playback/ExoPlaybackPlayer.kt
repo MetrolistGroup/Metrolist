@@ -553,6 +553,7 @@ class ExoPlaybackPlayer(
         silenceSupport.remove(player)?.close()
         player.release()
         recordPlayerOutput(player, "released")
+        if (player !== exo && exo in silenceSupport) updateOffloadPreferences(exo)
     }
 
     private fun recordPlayerOutput(
@@ -1776,12 +1777,22 @@ class ExoPlaybackPlayer(
                     null
                 }
             }
+            val separateAudioSession = Build.MANUFACTURER.equals("Xiaomi", ignoreCase = true)
+            // A PCM preload can move system effects off an offloaded track sharing its session.
+            if (!separateAudioSession && (offloadRequested() || audioTrackConfigurations[exo]?.offload == true)) {
+                return@withContext null
+            }
             val candidate =
                 createPlayer(
                     bufferForPlaybackMs = SWITCH_READY_BUFFER_MS.toInt(),
                     role = AndroidPlaybackPlayerRole.SECONDARY,
-                    // Some ROMs (HyperOS) stall a whole session after a muted track idles on it for 60s in the background.
-                    audioSessionId = Util.generateAudioSessionId(context),
+                    // Xiaomi can stall a shared session after a muted preload idles in the background.
+                    audioSessionId =
+                        if (separateAudioSession) {
+                            Util.generateAudioSessionId(context)
+                        } else {
+                            sharedAudioSessionId
+                        },
                 )
             normalizationProcessors[candidate]?.resource = resource
             var candidateAudioSource: SeekableMediaSource? = null
@@ -2040,6 +2051,7 @@ class ExoPlaybackPlayer(
         val normalizationGain = normalizationProcessors[player]?.normalizationGain
         val canOffload =
             player === exo && normalizationGain != null &&
+                silenceSupport.keys.none { it !== player && it.audioSessionId == player.audioSessionId } &&
                 (nextPlaylistIndex == C.INDEX_UNSET || nextResource.normalizationGain() == 1f) &&
                 AudioOffloadEligibility(
                     equalizer = EqualizerProfiles.configuration,

@@ -108,6 +108,7 @@ internal class MobileDetailState(
             destination.title,
             scope,
             repository,
+            artistId = destination.artistId,
         ).also { browseLoader = it }
 
     fun shelf(section: HomeSection): BrowseViewModel =

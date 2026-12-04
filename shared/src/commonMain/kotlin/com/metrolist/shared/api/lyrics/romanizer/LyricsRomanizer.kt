@@ -18,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import meow.nyx.glyphmind.DictionaryPacks
+import meow.nyx.glyphmind.LanguageDetector
 import meow.nyx.glyphmind.LyricsRomanizer as GlyphmindRomanizer
 import meow.nyx.glyphmind.WordTimestamp as GlyphmindWord
 
@@ -28,7 +29,11 @@ internal expect fun removeLegacyJapaneseDictionary()
 object LyricsRomanizer {
     private val rules = GlyphmindRomanizer()
     private val httpClient by lazy { createHttpClient() }
-    private val stored by lazy { createDictionaryRomanizer(glyphmindStorageDirectory(), httpClient) }
+    private val dictionaries by lazy { createGlyphmindDictionaries(glyphmindStorageDirectory(), httpClient) }
+    private val stored by lazy { GlyphmindRomanizer(dictionaries) }
+
+    internal suspend fun prepareLanguageDetector(dictionaries: DictionaryPacks = this.dictionaries): Boolean =
+        withContext(Dispatchers.Default) { LanguageDetector.prepare(dictionaries) }
 
     private fun engine(): GlyphmindRomanizer =
         try {
@@ -97,24 +102,22 @@ object LyricsRomanizer {
     fun romanizeKana(text: String): String = rules.romanizeKana(text)
 }
 
-internal fun createDictionaryRomanizer(
+internal fun createGlyphmindDictionaries(
     storageDirectory: String,
     httpClient: HttpClient,
-): GlyphmindRomanizer =
-    GlyphmindRomanizer(
-        DictionaryPacks(storageDirectory) { pack ->
-            httpClient
-                .prepareGet(pack.url) {
-                    timeout {
-                        requestTimeoutMillis = 60_000
-                        socketTimeoutMillis = 30_000
-                    }
-                }.execute { response ->
-                    check(response.status.isSuccess()) { "Dictionary request failed: ${response.status}" }
-                    checkNotNull(response.bodyAsBytesLimited(pack.size.toInt())) { "Dictionary exceeds pinned size" }
+): DictionaryPacks =
+    DictionaryPacks(storageDirectory) { pack ->
+        httpClient
+            .prepareGet(pack.url) {
+                timeout {
+                    requestTimeoutMillis = 60_000
+                    socketTimeoutMillis = 30_000
                 }
-        },
-    )
+            }.execute { response ->
+                check(response.status.isSuccess()) { "Dictionary request failed: ${response.status}" }
+                checkNotNull(response.bodyAsBytesLimited(pack.size.toInt())) { "Dictionary exceeds pinned size" }
+            }
+    }
 
 internal suspend fun prepareRomanizationDictionaries(
     fullText: String,

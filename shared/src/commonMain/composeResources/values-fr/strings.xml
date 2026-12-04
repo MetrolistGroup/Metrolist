@@ -326,13 +326,7 @@
     <string name="theme_palette_monochrome">Monochrome</string>
     <string name="theme_palette_neutral">Neutre</string>
     <string name="app_icon_original">Par défaut</string>
-    <string name="app_icon_arctic_haze">Mont Blanc</string>
-    <string name="app_icon_lavender_leap">Lavande provençale</string>
-    <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_special">Fiertés</string>
     <string name="app_icon_static">Bruit statique</string>
-    <string name="app_icon_zenith_black">Blanc astral</string>
-    <string name="app_icon_zenith_white">Noir céleste</string>
     <string name="app_font_choose">Choisir un fichier de police</string>
     <string name="app_font_picker_desc">Sélectionnez un fichier TTF ou OTF. Metrolist le copiera dans l\u0027espace de stockage privé de l\u0027application.</string>
     <string name="app_font_system">Police par défaut</string>
@@ -519,10 +513,10 @@
     <string name="scrobble_connecting">Connexion…</string>
     <string name="scrobble_connection_failed">Échec de la connexion</string>
     <string name="scrobble_delay">Délai du scrobble</string>
-    <string name="scrobble_delay_description">Taux de lecture du titre à atteindre pour scrobbler</string>
-    <string name="scrobble_min_duration_description">Durée minimale de lecture en seconde avant de scrobbler</string>
+    <string name="scrobble_delay_description">Les titres sont scrobblés seulement une fois ce taux de lecture atteint</string>
+    <string name="scrobble_min_duration_description">Les titres d'une durée inférieure à ce seuil ne sont jamais scrobblés</string>
     <string name="scrobble_max_delay">Délai maximum</string>
-    <string name="scrobble_max_delay_description">Durée maximum en secondes avant de forcer le scrobble</string>
+    <string name="scrobble_max_delay_description">Les titres sont scrobblés de force si leur durée de lecture dépasse ce seuil</string>
     <string name="lastfm_connect_account">Se connecter à Last.fm</string>
     <string name="lastfm_enable_description">Partagez vos écoutes sur Last.fm</string>
     <string name="lastfm_now_playing_description">Affiche le titre en cours de lecture sur Last.fm</string>
@@ -779,7 +773,7 @@
     <string name="remove_recent_search_item_action">Effacer des recherches récentes</string>
     <string name="cancel">Annuler</string>
     <string name="spotify_import_canceled">Importation Spotify annulée après %1$d sur %2$d playlists.</string>
-    <string name="import_cancel">Annuler l\u0027importation</string>
+    <string name="import_cancel">Annuler l'importation</string>
     <string name="listen_together_android_user">Utilisateur Android</string>
     <string name="username">Nom d'utilisateur</string>
     <string name="username_to_block">Nom d\u0027utilisateur à bloquer</string>
@@ -985,13 +979,13 @@
     <string name="lyrics_romanization_display">Affichage</string>
     <string name="lyrics_romanization_enable">Afficher les paroles dans l'alphabet latin</string>
     <string name="lyrics_romanization_enable_description">Affiche la transcription des paroles dans l\u0027alphabet latin pour les langues qui utilisent un alphabet différent</string>
-    <string name="lyrics_romanize_title">Romanisation</string>
-    <string name="lyrics_romanization_languages_description">Les paroles en caractères chinois requièrent la romanisation par IA pour une transcription précise</string>
-    <string name="lyrics_romanization_syllable_title">Romanisation par syllabes sous les mots</string>
-    <string name="lyrics_romanization_syllable_description">Affiche la romanisation sous chaque mot pour les paroles synchronisées mot par mot</string>
+    <string name="lyrics_romanize_title">Transcription</string>
+    <string name="lyrics_romanization_languages_description">Les paroles en caractères chinois (hànzì) requièrent l'IA pour une transcription précise</string>
+    <string name="lyrics_romanization_syllable_title">Transcription par syllabes sous chaque mots</string>
+    <string name="lyrics_romanization_syllable_description">Affiche la transcription des syllabes sous chaque mot pour les paroles synchronisées mot par mot (style Apple Music)</string>
     <string name="add_romanization_below_lyrics">Affiche la romanisation sous les paroles</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Utile pour les titres mélangeant différentes langues qui utilisent l\u0027alphabet cyrillique</string>
-    <string name="lyrics_romanization_detect_cyrillic_per_line">Détecter le cyrillique ligne par ligne</string>
+    <string name="lyrics_romanization_detect_cyrillic_per_line">Améliorer la détection du cyrillique</string>
     <string name="lyrics_romanization_as_main_description">Affiche les paroles originales au-dessous. Le surlignage mot par mot ne s\u0027applique qu\u0027au texte original.</string>
     <string name="history_duration">Durée minimale pour ajouter à l\u0027historique</string>
     <string name="information">Informations</string>
@@ -1367,7 +1361,7 @@
     <string name="loudness_level_aggressive">Agressif (-7 dB)</string>
     <string name="loudness_level">Niveau de normalisation</string>
     <string name="clear_artist_alias">Réinitialiser le nom de l\u0027artiste</string>
-    <string name="artist_name">Nom de l\u0027artiste</string>
+    <string name="artist_name">Nom de l'artiste</string>
     <string name="edit_artist">Renommer l'artiste</string>
     <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
     <string name="lyrics_share_save_image">Sauvegarder le PNG</string>
@@ -1424,7 +1418,7 @@
     <string name="beta_tag">[BÊTA]</string>
     <string name="lyrics_offset">Décalage des paroles</string>
     <string name="update_available_title">Mise à jour disponible</string>
-    <string name="lyrics_romanize_as_main">Afficher d\u0027abord les paroles romanisées</string>
+    <string name="lyrics_romanize_as_main">Afficher d'abord la transcription</string>
     <string name="cache_size_warning_title">Réduire la taille du cache ?</string>
     <string name="cache_size_warning_message">Vous avez sélectionné une taille maximale de cache inférieure à ce que l'application utilise actuellement (%1$s). L'application va vider une partie du %2$s pour se conformer à la nouvelle limite.</string>
     <string name="error_title">Erreur</string>
@@ -1694,7 +1688,7 @@
     <string name="hide_queue">Masquer la file d'attente</string>
     <string name="lyrics_menu">Menu des paroles</string>
     <string name="remove_from_saved_podcasts">Retirer des podcasts sauvegardés</string>
-    <string name="romanize_track">Romanisation</string>
+    <string name="romanize_track">Transcription</string>
     <string name="save_podcast">Sauvegarder le podcast</string>
     <string name="show_lyrics">Afficher les paroles</string>
     <string name="show_queue">Afficher la file d\u0027attente</string>
@@ -1727,7 +1721,7 @@
     <string name="ui_enhancements">Améliorations de l\u0027interface</string>
     <string name="ui_enhancements_description">Angles des pochettes plus arrondis, formes d\u0027images d\u0027artistes expressives et indicateurs de lecture améliorés</string>
     <string name="updates_installing_title">Installation de la mise à jour</string>
-    <string name="updates_installing_description">Téléchargement de la mise à jour</string>
+    <string name="updates_installing_description">Téléchargement et installation de la mise à jour</string>
     <string name="ai_provider_group_gateways">Passerelles</string>
     <string name="ai_provider_group_direct">Fournisseurs directs</string>
     <string name="ai_provider_group_custom">Fournisseurs personnalisés</string>
@@ -2147,7 +2141,6 @@
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="settings_sound">Audio</string>
-    <string name="app_icon_gradient">Dégradé</string>
     <string name="appearance_floating_bottom_nav">Barre de navigation flottante</string>
     <string name="appearance_floating_bottom_nav_description">Affiche une barre de navigation flottante avec les boutons Accueil et Bibliothèque, et un bouton de recherche séparé</string>
     <string name="lyrics_provider_lrcred_description">Base de données de paroles ligne par ligne et mot par mot avec horodatage ou synchronisation automatique</string>
@@ -2600,9 +2593,9 @@
     <string name="density_huge">175 % – Giga élevée</string>
     <string name="density_extra_large">150 % – Méga élevée</string>
     <string name="lyrics_romanization_show_original">Afficher les paroles originales</string>
-    <string name="lyrics_romanization_show_original_description">Affiche les paroles originales sous les paroles romanisées</string>
-    <string name="lyrics_romanization_show_romanization">Afficher les paroles romanisées</string>
-    <string name="lyrics_romanization_show_romanization_description">Affiche les paroles romanisées sous les paroles originales</string>
+    <string name="lyrics_romanization_show_original_description">Affiche les paroles originales sous la transcription</string>
+    <string name="lyrics_romanization_show_romanization">Afficher la transcription</string>
+    <string name="lyrics_romanization_show_romanization_description">Affiche la transcription sous les paroles originales</string>
     <string name="listen_together_location_poland">Pologne</string>
     <string name="listen_together_location_custom">Personnalisé</string>
     <string name="listen_together_custom_server_name">Serveur personnalisé</string>
@@ -2715,4 +2708,5 @@
     <string name="updates_install_method_desc">Les mises à jour via l'accès root ou Shizuku s'installent sans demander de confirmation</string>
     <string name="lastfm_session_expired_description">Vous avez été déconnecté de Last.fm. Vos lectures sont sauvegardées et seront envoyées quand vous serez de nouveau connecté.</string>
     <string name="matugen_colors">Couleurs Matugen</string>
+    <string name="lyrics_romanization_larger_text_description">Choisissez quel texte apparait en plus grand entre les paroles originales et la transcription quand les deux sont affichées</string>
 </resources>

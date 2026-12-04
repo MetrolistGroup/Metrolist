@@ -186,6 +186,8 @@
     <string name="add_to_playlist">Add to playlist</string>
     <!-- Translators: Imperative action label for view artist in the multiple app screens. -->
     <string name="view_artist">View artist</string>
+    <!-- Translators: Imperative action label that opens the artist list for a song with several artists. -->
+    <string name="view_artists">View artists</string>
     <!-- Translators: Imperative action label for view song info in the player menu. -->
     <string name="view_song_info">View song information</string>
     <!-- Translators: Imperative action label for view album in the multiple app screens. -->
@@ -740,7 +742,7 @@
     <!-- Translators: Label for credits android lead in the About screen. -->
     <string name="credits_android_lead">Lead Android developer</string>
     <!-- Translators: Label for credits desktop lead in the About screen. -->
-    <string name="credits_desktop_lead">Lead desktop developer</string>
+    <string name="credits_desktop_lead">Lead Desktop developer</string>
     <!-- Translators: Label for credits creator in the About screen. -->
     <string name="credits_creator">Creator of Metrolist</string>
     <!-- Translators: Heading for Rich Presence in the Discord integration. -->
@@ -824,6 +826,8 @@
     <string name="discord_error_connection_failed">Could not connect to Discord. Metrolist will retry automatically.</string>
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
+    <string name="discord_browsing">Browsing</string>
+    <string name="discord_paused_details">Paused: %1$s</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">Token exchange failed. Try again.</string>
     <!-- Translators: Error message about token refresh in the Discord integration. -->
@@ -1055,7 +1059,10 @@
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_zenith_light">Zenith Light</string>
-    <string name="app_icon_gradient">Gradient</string>
+    <string name="app_icon_gradient_dark">Gradient Dark</string>
+    <string name="app_icon_gradient_light">Gradient Light</string>
+    <string name="app_icon_train_black">Train Black</string>
+    <string name="app_icon_train_white">Train White</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
@@ -4655,6 +4662,8 @@
     <string name="desktop_tray_toggle_on_click">Hide or show on tray click</string>
     <string name="desktop_tray_toggle_on_click_desc">Left-clicking the tray icon will open or close the Metrolist window</string>
     <string name="desktop_tray_toggle_on_click_desc_mac">Right-clicking the tray icon will open or close the Metrolist window</string>
+    <string name="desktop_show_taskbar_progress">Show playback progress on taskbar</string>
+    <string name="desktop_show_taskbar_progress_desc">Display the current track progress on the taskbar icon</string>
     <!-- Translators: Imperative action label for show miniplayer in the desktop system tray. -->
     <string name="tray_show_miniplayer">Show miniplayer</string>
     <!-- Translators: Imperative action label for hide miniplayer in the desktop system tray. -->
@@ -5114,6 +5123,10 @@
     <string name="display_density">Display density</string>
     <string name="enable_landscape_scaling">Landscape scaling</string>
     <string name="enable_landscape_scaling_desc">Scale the interface for larger screens in landscape mode</string>
+    <!-- Translators: Title of the appearance switch that allows song titles to wrap in lists. -->
+    <string name="multiline_song_titles">Multiline song titles</string>
+    <!-- Translators: Supporting text beneath the multiline song titles switch in appearance settings. -->
+    <string name="multiline_song_titles_description">Allow long song titles in lists to wrap up to 3 lines instead of truncating</string>
     <string name="force_bottom_navbar">Force bottom navigation bar</string>
     <string name="density_massive">Massive (200%)</string>
     <string name="density_huge">Huge (175%)</string>
@@ -5746,42 +5759,49 @@
     <string name="discord_example_artist_name" translatable="false">Rick Astley</string>
     <string name="discord_example_album_name" translatable="false">Whenever You Need Somebody</string>
     <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">You pressed play.</string>
     <string name="wrapped_time_heading">Time well spent</string>
-    <string name="wrapped_history_scope">Saved Metrolist and YouTube history, plus Last.fm when connected and loaded. The recent YouTube feed may omit older plays.</string>
     <string name="wrapped_year">Your %1$s Wrapped</string>
     <string name="wrapped_chapter">%1$s of %2$s</string>
     <string name="wrapped_summary">Your year in music</string>
     <string name="wrapped_empty">There are no saved plays for this year yet. Listen to music or sync your YouTube history to build your Wrapped.</string>
     <string name="wrapped_measured_time">Measured listening time</string>
     <string name="wrapped_time_coverage">Based on %1$s plays with recorded durations, out of %2$s combined plays. Imported durations may be incomplete.</string>
-    <string name="wrapped_merge_note">Includes saved Metrolist and YouTube history, plus Last.fm when connected and loaded. Uniquely matched artist and title pairs use the largest daily count. Unmatched Last.fm songs add plays; ambiguous matches are excluded. This can undercount separate plays. Listening time includes recorded durations only.</string>
     <string name="wrapped_share_summary">Share your summary</string>
     <string name="wrapped_soundtrack">Soundtrack</string>
-    <string name="wrapped_lastfm_loading">Loading this year of Last.fm history…</string>
     <string name="wrapped_share_history_note">Saved history; older YouTube plays may be missing. Daily overlap may undercount.</string>
     <string name="wrapped_share_sync_failed">YouTube refresh failed.</string>
     <string name="wrapped_share_lastfm_loading">Last.fm history is still loading.</string>
     <string name="wrapped_share_lastfm_failed">Last.fm refresh failed; saved results may be used.</string>
     <string name="wrapped_share_lastfm_included">Last.fm included; ambiguous matches are excluded.</string>
     <string name="wrapped_lastfm_failed">Last.fm could not refresh. This recap uses the last complete result from this visit, if available.</string>
-    <string name="wrapped_lastfm_coverage">%1$s Last.fm scrobbles included; %2$s ambiguous scrobbles excluded. Metadata differences can leave some overlap undetected.</string>
     <string name="wrapped_sync_failed">YouTube history could not refresh. This recap uses history already saved on this device.</string>
     <string name="wrapped_top_song">Your top song</string>
     <string name="wrapped_top_artist">Your top artist</string>
     <string name="wrapped_top_album">Your top album</string>
+    <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
+    <string name="wrapped_listening_age_eyebrow">Your listening age</string>
+    <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
+    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
+    <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
     <string name="wrapped_minutes_listened">minutes listened</string>
+    <string name="wrapped_peak_hour">Your peak hour</string>
+    <string name="wrapped_longest_streak">Your longest streak</string>
+    <string name="wrapped_longest_session">Your longest session</string>
+    <string name="wrapped_biggest_day">Your biggest day</string>
     <string name="wrapped_home_title">Your %1$s Wrapped is here</string>
     <string name="wrapped_home_body">See your year in music and share it.</string>
     <string name="wrapped_home_card_dismissed">You can find your %1$s Wrapped in Statistics until December 31.</string>
     <string name="car_lights_title">Car lights</string>
-    <string name="settings_car_lights_overview">Match Magic CarLight strips to your theme colors</string>
+    <string name="settings_car_lights_overview">Magic CarLight theme colors over Bluetooth</string>
     <string name="car_lights_enable">Enable car lights</string>
-    <string name="car_lights_enable_description">Send the app theme colors to your car lights over Bluetooth</string>
+    <string name="car_lights_enable_description">Send theme colors to your car lights over Bluetooth</string>
     <string name="car_lights_auto_connect">Auto-connect</string>
-    <string name="car_lights_auto_connect_description">Connect to the saved lights automatically whenever they are in range</string>
-    <string name="car_lights_auto_connect_description_legacy">Connect to the saved lights while Metrolist is playing or open. Android 10 and 11 block background scanning without extra location access</string>
+    <string name="car_lights_auto_connect_description">Connect to saved lights in range while Metrolist is running</string>
+    <string name="car_lights_auto_connect_description_legacy">Connect while Metrolist is open or playing. Android 10 and 11 restrict background scans.</string>
     <string name="car_lights_zone_all">Light color</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Not connected</string>
@@ -5802,7 +5822,7 @@
     <string name="car_lights_bluetooth_off">Bluetooth is turned off</string>
     <string name="car_lights_turn_on_bluetooth">Turn on Bluetooth</string>
     <string name="car_lights_turn_on_location">Turn on Location</string>
-    <string name="car_lights_location_off">Android 11 and older need Location on to find Bluetooth devices</string>
+    <string name="car_lights_location_off">Android 11 and older require Location for Bluetooth scans</string>
     <string name="car_lights_zones_section">Zones</string>
     <string name="car_lights_zone_central">Center console</string>
     <string name="car_lights_zone_doors">Doors</string>
@@ -5813,9 +5833,9 @@
     <string name="car_lights_role_tertiary">Tertiary</string>
     <string name="car_lights_roles_section">Theme colors</string>
     <string name="car_lights_vivid">Vivid colors</string>
-    <string name="car_lights_vivid_description">Boost saturation so soft theme colors stay colorful on LEDs</string>
+    <string name="car_lights_vivid_description">Increase saturation for pale theme colors on LEDs</string>
     <string name="car_lights_send_now">Send colors now</string>
-    <string name="car_lights_send_now_description">Push the current theme colors to the lights</string>
+    <string name="car_lights_send_now_description">Send the current theme colors again</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
     <string name="diagnostics_report" translatable="false">Metrolist: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Discord [%6$s], Last.fm [%7$s]\nCrashes: %8$s\nDevtools: %9$s, %10$s</string>
     <string name="diagnostics_logged_in" translatable="false">Logged in</string>

@@ -25,7 +25,6 @@ import com.russhwolf.settings.Settings as KmpSettings
 private const val LEGACY_MIGRATION_VERSION_KEY = "settingsMigrationVersion"
 private const val LEGACY_VALUE_MIGRATION_VERSION = 2
 private const val LEGACY_MIGRATION_VERSION = 14
-private const val PALETTE_STYLE_DYNAMIC_MIGRATION_KEY = "themePaletteStyleDynamicMigration"
 
 private val localeSettingKeys = setOf("appLanguage", "contentLanguage", "contentCountry")
 
@@ -412,14 +411,6 @@ internal fun migrateLegacySettings(settings: KmpSettings) {
     settings.remove("similarContent")
     removedLegacyKeys.forEach(settings::remove)
     settings.putInt(LEGACY_MIGRATION_VERSION_KEY, LEGACY_MIGRATION_VERSION)
-}
-
-internal fun migratePaletteStyleToDynamic(settings: KmpSettings) {
-    if (settings.hasKey(PALETTE_STYLE_DYNAMIC_MIGRATION_KEY)) return
-    if (settings.hasKey("themePaletteStyle")) {
-        settings.putInt("themePaletteStyle", ThemePaletteStyle.DYNAMIC.ordinal)
-    }
-    settings.putBoolean(PALETTE_STYLE_DYNAMIC_MIGRATION_KEY, true)
 }
 
 internal fun combinedAnimatedArtworkCacheLimit(

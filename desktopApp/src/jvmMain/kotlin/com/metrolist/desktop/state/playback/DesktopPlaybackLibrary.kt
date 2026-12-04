@@ -100,9 +100,9 @@ internal class DesktopPlaybackLibrary(
     private val addSong: suspend (String, SongItem, Boolean) -> Result<Unit> = { playlistId, song, local ->
         val storedDatabase = database()
         if (local || storedDatabase.dao().findPlaylistEntity(playlistId) != null) {
-            addSongToStoredPlaylist(storedDatabase, repository(), playlistId, song, allowDuplicate = !local)
+            addSongToStoredPlaylist(storedDatabase, repository(), playlistId, song)
         } else {
-            repository().addToPlaylist(playlistId, song.id, allowDuplicate = true)
+            repository().addToPlaylist(playlistId, song.id, allowDuplicate = false)
         }
     },
 ) {
@@ -284,8 +284,14 @@ internal class DesktopPlaybackLibrary(
                         if (local) {
                             null
                         } else {
-                            withTimeoutOrNull(PLAYLIST_ADD_TIMEOUT) { playlistSongIds(playlistId).toMutableSet() }
-                                ?: throw PlaylistAdditionStopped(0, songs.size, false)
+                            // Membership only skips known songs; when it cannot load, as offline, non-duplicate adds still skip them.
+                            try {
+                                withTimeoutOrNull(PLAYLIST_ADD_TIMEOUT) { playlistSongIds(playlistId).toMutableSet() }
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                null
+                            }
                         }
                     while (playlistAddCompleted < songs.size) {
                         currentCoroutineContext().ensureActive()

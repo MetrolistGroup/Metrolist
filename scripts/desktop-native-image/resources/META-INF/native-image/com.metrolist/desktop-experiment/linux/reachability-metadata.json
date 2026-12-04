@@ -12,11 +12,6 @@
       }
     },
     {
-      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireProcessCallback",
-      "jniAccessible": true,
-      "allDeclaredMethods": true
-    },
-    {
       "type": "com.metrolist.shared.playback.ffmpeg.PipeWireStateCallback",
       "jniAccessible": true,
       "allDeclaredMethods": true

@@ -111,6 +111,7 @@ import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.LibraryViewType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.initialLibraryFilter
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.FabMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
@@ -124,6 +125,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.menu.toggleAlbumInLibrary
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 import com.metrolist.shared.ui.screens.LibraryContent
@@ -309,10 +311,21 @@ fun LibraryScreen(
                         }
 
                         is AlbumItem -> {
+                            val isFavorite by remember(item.id) { AlbumLikeState.albumLiked(item.id) }.collectAsState(false)
                             AlbumContextMenu(
                                 album = item,
                                 expanded = contextMenu.expanded,
                                 offset = contextMenu.offset,
+                                isFavorite = isFavorite,
+                                onFavorite = {
+                                    AppState.scope.launch {
+                                        toggleAlbumInLibrary(item, isFavorite) {
+                                            AppState.scope.launch {
+                                                AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+                                            }
+                                        }
+                                    }
+                                },
                                 onHideFromLibrary = hideFromLibrary,
                                 pinnedId = pinnedId,
                                 onDismiss = contextMenu::dismiss,

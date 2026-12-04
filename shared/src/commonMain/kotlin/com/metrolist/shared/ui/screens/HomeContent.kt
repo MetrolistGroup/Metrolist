@@ -79,6 +79,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.CarouselItemSize
 import com.metrolist.shared.constants.CarouselItemSpacing
+import com.metrolist.shared.constants.GridCaptionSafeSpace
 import com.metrolist.shared.constants.GridScreenPadding
 import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.currentGridThumbnailHeight
@@ -96,6 +97,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
@@ -118,6 +120,7 @@ import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.viewmodels.HomePaginationTrigger
@@ -755,8 +758,8 @@ private fun HomeCarouselShelf(
     val imageSize = CarouselItemSize
     val state = rememberCarouselState { shelf.items.size }
     DesktopHorizontalScrollControls(state) {
-        // Material 3 1.13 defaults to one item per fling; keep momentum with snapping.
-        val carouselFling = CarouselDefaults.multiBrowseFlingBehavior(state)
+        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
+        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(state))
         HorizontalMultiBrowseCarousel(
             state = state,
             flingBehavior = carouselFling,
@@ -1023,15 +1026,38 @@ private fun HomeGallery(
     content: @Composable (Int, YTItem) -> Unit,
 ) {
     val pageCount = (shelf.items.size + rows - 1) / rows
+    val standardCaptionHeight = gridCaptionHeight(isWide)
+    val artworkHeight = (rowHeight - standardCaptionHeight).coerceAtLeast(0.dp)
+    val multilineCaptionHeight =
+        with(LocalDensity.current) {
+            val titleStyle = if (isWide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
+            val subtitleStyle =
+                MaterialTheme.typography.labelSmall.copy(
+                    fontSize = if (isWide) 12.sp else 10.sp,
+                    lineHeight = if (isWide) 16.sp else 12.sp,
+                )
+            titleStyle.lineHeight.toDp() * 3 + subtitleStyle.lineHeight.toDp() +
+                4.dp +
+                GridCaptionSafeSpace
+        }
+    val multilineRowHeight = artworkHeight + multilineCaptionHeight
+    val effectiveRowHeight =
+        if (Settings.shared.multilineSongTitles &&
+            shelf.items.any { it is SongItem && !it.isPodcast }
+        ) {
+            rowHeight.coerceAtLeast(multilineRowHeight)
+        } else {
+            rowHeight
+        }
     val galleryModifier =
-        Modifier.fillMaxWidth().height(rowHeight * rows + rowSpacing * (rows - 1)).clipToBounds()
+        Modifier.fillMaxWidth().height(effectiveRowHeight * rows + rowSpacing * (rows - 1)).clipToBounds()
     val contentPadding = PaddingValues(horizontal = if (isWide) 24.dp else GridScreenPadding)
     val pageContent: @Composable (Int) -> Unit = { page ->
         Column(Modifier.width(itemWidth), verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
             repeat(rows) { row ->
                 val index = page * rows + row
                 shelf.items.getOrNull(index)?.let { item ->
-                    Box(Modifier.fillMaxWidth().height(rowHeight).clipToBounds()) {
+                    Box(Modifier.fillMaxWidth().height(effectiveRowHeight).clipToBounds()) {
                         content(index, item)
                     }
                 }
@@ -1040,12 +1066,13 @@ private fun HomeGallery(
     }
     if (isDesktop) {
         val state = rememberLazyListState()
+        val flingBehavior = rememberGalleryFlingBehavior()
         DesktopHorizontalScrollControls(state) {
             LazyRow(
                 state = state,
                 horizontalArrangement = Arrangement.spacedBy(pageSpacing),
                 contentPadding = contentPadding,
-                modifier = galleryModifier.carouselScroll(state),
+                modifier = galleryModifier.carouselScroll(state, flingBehavior),
             ) {
                 items(pageCount, key = { page -> shelf.items[page * rows].homeKey(shelf.key, page * rows) }) { page ->
                     pageContent(page)
@@ -1055,7 +1082,8 @@ private fun HomeGallery(
         return
     }
     val state = rememberPagerState { pageCount }
-    val flingBehavior = PagerDefaults.flingBehavior(state, pagerSnapDistance = PagerSnapDistance.atMost(pageCount))
+    val flingBehavior =
+        rememberGalleryFlingBehavior(PagerDefaults.flingBehavior(state, pagerSnapDistance = PagerSnapDistance.atMost(pageCount)))
     HorizontalPager(
         state = state,
         pageSize = PageSize.Fixed(itemWidth),

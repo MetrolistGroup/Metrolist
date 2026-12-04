@@ -16,6 +16,7 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import meow.nyx.glyphmind.Dictionaries
+import meow.nyx.glyphmind.LanguageDetector
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -26,12 +27,24 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import meow.nyx.glyphmind.LyricsRomanizer as GlyphmindRomanizer
 
 class GlyphmindDictionaryWiringTest {
     private val pack = Dictionaries.mandarin
+    private val core = Dictionaries.core
     private val packBytes by lazy {
         assertNotNull(javaClass.getResourceAsStream("/glyphmind/mandarin.bin")).use { it.readBytes() }
     }
+    private val coreBytes by lazy {
+        assertNotNull(javaClass.getResourceAsStream("/glyphmind/core.gmd")).use { it.readBytes() }
+    }
+
+    private fun responseBytes(url: String): ByteArray =
+        when (url) {
+            pack.url -> packBytes
+            core.url -> coreBytes
+            else -> error("Unexpected pack URL: $url")
+        }
 
     @Test
     fun installsVerifiedResponseBeforeCleaningLegacyDirectoryAndReusesItOffline() =
@@ -40,8 +53,7 @@ class GlyphmindDictionaryWiringTest {
             withFixture(
                 MockEngine { request ->
                     requests++
-                    assertEquals(pack.url, request.url.toString())
-                    respond(packBytes)
+                    respond(responseBytes(request.url.toString()))
                 },
             ) { fixture ->
                 assertTrue(fixture.prepare())
@@ -50,11 +62,15 @@ class GlyphmindDictionaryWiringTest {
                 assertFalse(fixture.legacy.exists())
                 assertEquals(1, fixture.cleanupCalls)
                 assertTrue(fixture.prepare())
-                assertEquals(1, requests)
+                assertEquals(2, requests)
                 HttpClient(MockEngine { error("An installed pack must load without a request") }).use { offline ->
-                    val restarted = createDictionaryRomanizer(fixture.storage.absolutePath, offline)
+                    val dictionaries = createGlyphmindDictionaries(fixture.storage.absolutePath, offline)
+                    val restarted = GlyphmindRomanizer(dictionaries)
                     assertTrue(LyricsRomanizer.prepare("你好", setOf("Chinese"), romanizer = { restarted }, removeLegacyDictionary = {}))
                     assertEquals("nǐ hǎo", restarted.romanizeMandarin("你好"))
+                    assertTrue(LyricsRomanizer.prepareLanguageDetector(dictionaries))
+                    assertTrue(LanguageDetector.isReady)
+                    assertTrue(LanguageDetector.hasForeignPassage("こんにちは世界", "pl"))
                 }
                 assertTrue(PlaybackEventLog.events.value.isEmpty())
             }
@@ -64,9 +80,15 @@ class GlyphmindDictionaryWiringTest {
     fun nonSuccessStatusPreservesLegacyAndCanRetry() =
         runBlocking {
             var status = HttpStatusCode.ServiceUnavailable
-            withFixture(MockEngine { respond(packBytes, status) }) { fixture ->
+            withFixture(
+                MockEngine { request ->
+                    val url = request.url.toString()
+                    respond(responseBytes(url), if (url == pack.url) status else HttpStatusCode.OK)
+                },
+            ) { fixture ->
                 assertFalse(fixture.prepare())
                 fixture.assertUninstalled()
+                assertContentEquals(coreBytes, fixture.installedCore.readBytes())
                 assertPreparationFailure("IllegalStateException")
                 status = HttpStatusCode.OK
                 assertTrue(fixture.prepare())
@@ -79,8 +101,9 @@ class GlyphmindDictionaryWiringTest {
     fun rejectsOversizedContentLengthBeforeAcceptingAnOtherwiseValidPack() =
         runBlocking {
             withFixture(
-                MockEngine {
-                    respond(packBytes, headers = headersOf(HttpHeaders.ContentLength, (pack.size + 1).toString()))
+                MockEngine { request ->
+                    val bytes = responseBytes(request.url.toString())
+                    respond(bytes, headers = headersOf(HttpHeaders.ContentLength, (bytes.size + 1).toString()))
                 },
             ) { fixture ->
                 assertFalse(fixture.prepare())
@@ -92,7 +115,12 @@ class GlyphmindDictionaryWiringTest {
     @Test
     fun rejectsOversizedStreamWithoutContentLength() =
         runBlocking {
-            withFixture(MockEngine { respond(packBytes.copyOf(packBytes.size + 1)) }) { fixture ->
+            withFixture(
+                MockEngine { request ->
+                    val bytes = responseBytes(request.url.toString())
+                    respond(bytes.copyOf(bytes.size + 1))
+                },
+            ) { fixture ->
                 assertFalse(fixture.prepare())
                 fixture.assertUninstalled()
                 // The HTTP limit fails before the dictionary installer's size/hash validation.
@@ -101,10 +129,78 @@ class GlyphmindDictionaryWiringTest {
         }
 
     @Test
+    fun rejectsCorruptedPackWithoutCleaningLegacy() =
+        runBlocking {
+            withFixture(
+                MockEngine { request ->
+                    val bytes = responseBytes(request.url.toString()).copyOf()
+                    bytes[bytes.lastIndex] = (bytes.last().toInt() xor 1).toByte()
+                    respond(bytes)
+                },
+            ) { fixture ->
+                assertFalse(fixture.prepare())
+                fixture.assertUninstalled()
+                assertPreparationFailure("IllegalArgumentException")
+            }
+        }
+
+    @Test
+    fun detectorDownloadFailurePropagatesAndCanRetry() =
+        runBlocking {
+            var status = HttpStatusCode.ServiceUnavailable
+            withFixture(
+                MockEngine { request ->
+                    assertEquals(core.url, request.url.toString())
+                    respond(coreBytes, status)
+                },
+            ) { fixture ->
+                assertFailsWith<IllegalStateException> { LyricsRomanizer.prepareLanguageDetector(fixture.dictionaries) }
+                fixture.assertUninstalled()
+                status = HttpStatusCode.OK
+                assertTrue(LyricsRomanizer.prepareLanguageDetector(fixture.dictionaries))
+                assertContentEquals(coreBytes, fixture.installedCore.readBytes())
+                assertTrue(fixture.legacy.exists())
+                assertTrue(PlaybackEventLog.events.value.isEmpty())
+            }
+        }
+
+    @Test
+    fun installationFailurePreservesExistingStorageAndLegacy() =
+        runBlocking {
+            withFixture(MockEngine { request -> respond(responseBytes(request.url.toString())) }) { fixture ->
+                fixture.storage.writeText("existing file")
+                assertFalse(fixture.prepare())
+                fixture.assertUninstalled()
+                assertEquals("existing file", fixture.storage.readText())
+                assertPreparationFailure()
+            }
+        }
+
+    @Test
+    fun downloadsCoreForKoreanWithoutJapaneseOrMandarin() =
+        runBlocking {
+            withFixture(
+                MockEngine { request ->
+                    assertEquals(core.url, request.url.toString())
+                    respond(coreBytes)
+                },
+            ) { fixture ->
+                assertTrue(
+                    LyricsRomanizer.prepare("한글", setOf("Korean"), romanizer = { fixture.romanizer }, removeLegacyDictionary = {}),
+                )
+                assertContentEquals(coreBytes, fixture.installedCore.readBytes())
+                assertEquals("hangeul", fixture.romanizer.romanize("한글", "한글", setOf("Korean"), false))
+                assertFalse(fixture.installed.exists())
+                assertTrue(PlaybackEventLog.events.value.isEmpty())
+            }
+        }
+
+    @Test
     fun propagatesCancellationWithoutCleaningOrLoggingAFailure() =
         runBlocking {
             withFixture(MockEngine { throw CancellationException("download cancelled") }) { fixture ->
                 assertFailsWith<CancellationException> { fixture.prepare() }
+                assertFailsWith<CancellationException> { LyricsRomanizer.prepareLanguageDetector(fixture.dictionaries) }
                 fixture.assertUninstalled()
                 assertTrue(PlaybackEventLog.events.value.isEmpty())
             }
@@ -151,10 +247,10 @@ class GlyphmindDictionaryWiringTest {
         }
     }
 
-    private fun assertPreparationFailure(exceptionType: String) {
+    private fun assertPreparationFailure(exceptionType: String? = null) {
         val event = PlaybackEventLog.events.value.single()
         assertTrue(event.message.startsWith("[Glyphmind] Dictionary preparation failed"))
-        assertEquals(exceptionType, event.details["exceptionTypes"])
+        if (exceptionType != null) assertEquals(exceptionType, event.details["exceptionTypes"])
     }
 
     private inner class Fixture(
@@ -165,7 +261,9 @@ class GlyphmindDictionaryWiringTest {
         val legacy = File(root, "japanese-dictionary").apply { mkdirs() }
         val legacyFile = File(legacy, "old-pack").apply { writeText("retained until success") }
         val installed = File(storage, "${pack.id}/pack.bin")
-        val romanizer = createDictionaryRomanizer(storage.absolutePath, client)
+        val installedCore = File(storage, "${core.id}/pack.bin")
+        val dictionaries = createGlyphmindDictionaries(storage.absolutePath, client)
+        val romanizer = GlyphmindRomanizer(dictionaries)
         var cleanupCalls = 0
 
         suspend fun prepare(languages: Set<String> = setOf("Chinese")): Boolean =
@@ -173,6 +271,7 @@ class GlyphmindDictionaryWiringTest {
 
         fun cleanup() {
             assertContentEquals(packBytes, installed.readBytes())
+            assertContentEquals(coreBytes, installedCore.readBytes())
             cleanupCalls++
             assertTrue(legacy.deleteRecursively())
         }
@@ -180,6 +279,7 @@ class GlyphmindDictionaryWiringTest {
         fun assertUninstalled() {
             assertFalse(installed.exists())
             assertFalse(File(storage, ".${pack.id}.staging").exists())
+            assertFalse(File(storage, ".${core.id}.staging").exists())
             assertEquals("retained until success", legacyFile.readText())
             assertEquals(0, cleanupCalls)
         }

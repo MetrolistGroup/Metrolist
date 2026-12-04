@@ -354,6 +354,12 @@ interface PlaylistDao {
         mappingIds.chunked(SQLITE_MAX_BIND_PARAMETERS - 1).forEach { deletePlaylistMappingsChunk(playlistId, it) }
     }
 
+    @Query("SELECT * FROM playlist_song_map WHERE pendingAccountKey = :accountKey ORDER BY playlistId, position")
+    suspend fun pendingPlaylistAdds(accountKey: String): List<PlaylistSongMap>
+
+    @Query("UPDATE playlist_song_map SET pendingAccountKey = NULL WHERE id = :mappingId")
+    suspend fun clearPendingPlaylistAdd(mappingId: Int)
+
     @Query("UPDATE playlist_song_map SET position = :position WHERE id = :mappingId")
     suspend fun updatePlaylistMappingPosition(
         mappingId: Int,
