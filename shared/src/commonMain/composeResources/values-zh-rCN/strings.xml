@@ -2129,12 +2129,12 @@
     <string name="clear_recent_searches_question">要清除最近的搜索记录吗？</string>
     <string name="ai_test_detection_result">检测：需要翻译 = %1$s</string>
     <string name="settings_home_section_items"></string>
-    <string name="hidden_from_home"></string>
+    <string name="hidden_from_home">%1$s 已从首页隐藏</string>
     <string name="system_equalizer_unavailable"></string>
     <string name="ai_setup_privacy_hint"></string>
     <string name="listen_together_log_host_changed">房主已更换</string>
     <string name="lyrics_editor_limit_error"></string>
-    <string name="ui_enhancements_description"></string>
+    <string name="ui_enhancements_description">更圆润的专辑封面、更生动的艺人头像，并用播放指示器取代播放按钮</string>
     <string name="keep_paused_on_song_change_description"></string>
     <string name="ai_setup_credit_hint"></string>
     <string name="lyrics_offset_in_sync"></string>
@@ -2143,7 +2143,7 @@
     <string name="scrobble_login_failed"></string>
     <string name="playback_error">播放错误</string>
     <string name="lyrics_editor_later"></string>
-    <string name="devtools_render_backend_software"></string>
+    <string name="devtools_render_backend_software">软件渲染</string>
     <string name="auto_playlist_liked_subtitle"></string>
     <string name="top_results">热门结果</string>
     <string name="lyrics_romanization_larger_text">大字显示：罗马拼音或歌词</string>
@@ -2152,7 +2152,7 @@
     <string name="errors"></string>
     <string name="max_delay"></string>
     <string name="artist_photo_position"></string>
-    <string name="credits_creator_section"></string>
+    <string name="credits_creator_section">创作者</string>
     <string name="ai_connection">连接</string>
     <string name="stored_remove_all_message">这将从该设备中删除已存储的音频文件。</string>
     <string name="ai_translation_failed_minute"></string>
@@ -2179,9 +2179,9 @@
     </plurals>
     <string name="ai_setup_privacy_settings"></string>
     <string name="stored_clear_collection">清空收藏</string>
-    <string name="devtools_render_backend_opengl"></string>
+    <string name="devtools_render_backend_opengl">OpenGL</string>
     <string name="themed">主题</string>
-    <string name="devtools_render_backend_description"></string>
+    <string name="devtools_render_backend_description">变动将在重启后生效。环境和JVM渲染API覆盖项将优先。如果选择的后端无法初始化，Skiko 有可能会回退。</string>
     <string name="cached_audio">缓存音频</string>
     <string name="ai_system_prompt_label">系统提示词</string>
     <string name="youtube_sync_failed"></string>
@@ -2235,9 +2235,9 @@
     <string name="import_status_matching_tracks"></string>
     <string name="ai_setup_title"></string>
     <string name="spotify_import_create_new_playlist">创建一个新的 YouTube Music 播放列表</string>
-    <string name="hidden_home_items_empty"></string>
+    <string name="hidden_home_items_empty">首页暂无隐藏项</string>
     <string name="menu_show_playing_next"></string>
-    <string name="credits_leads_section"></string>
+    <string name="credits_leads_section">项目主导</string>
     <string name="choose_lyrics">选的歌词提供者</string>
     <string name="canvas"></string>
     <string name="itag">标签</string>
@@ -2266,7 +2266,7 @@
     <string name="lyrics_plus_lighter_desc">在液态背景上使用加亮混合效果提亮歌词</string>
     <string name="statistics_share"></string>
     <string name="recognition_no_match_message"></string>
-    <string name="settings_history_playlists_desc"></string>
+    <string name="settings_history_playlists_desc">从您的播放历史中生成每周和每月歌单。这些歌单会自动更新，并显示在您的曲库中。</string>
     <string name="top_playlist_empty_hint"></string>
     <string name="settings_queue_description"></string>
     <string name="blocked_songs_empty">没有被屏蔽的歌曲</string>
@@ -2298,7 +2298,7 @@
     <string name="lyrics_active_by_real_timing">按时间戳高亮显示歌词</string>
     <string name="spotify_import_limit_warning">Spotify 导入功能仅限每个播放列表的前 5000 首歌曲。</string>
     <string name="ai_translation_trigger_automatic_description">检测语言，然后仅在需要时进行翻译</string>
-    <string name="disable_animated_artwork_on_mobile_data_desc"></string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">流量时显示静态画作，即便动画已被缓存</string>
     <string name="unlike"></string>
     <string name="spotify_login_ready">准备打开Spotify登录界面。</string>
     <string name="listen_together_leave">离开</string>
@@ -2333,7 +2333,7 @@
         <item quantity="many">До «%2$s» додано %1$d пісень</item>
         <item quantity="other">已添加%1$d首歌到%2$s</item>
     </plurals>
-    <string name="devtools_render_backend_auto"></string>
+    <string name="devtools_render_backend_auto">自动</string>
     <string name="ai_prompt_line_count_description">可选。使用 {lineCount} 可在提示中包含确切的输入行数。</string>
     <string name="ai_translation_failed_invalid"></string>
     <string name="shortcut_toggle_shortcuts"></string>
@@ -2355,7 +2355,7 @@
     <string name="recognition_match_found"></string>
     <string name="ai_translation_trigger_manual_description">使用每首歌曲的歌词菜单切换</string>
     <string name="listen_together_create_room_title">创建一个房间</string>
-    <string name="hide_recent_searches"></string>
+    <string name="hide_recent_searches">从“最近搜索”中隐藏</string>
     <string name="lyrics_plus_lighter">更轻便</string>
     <string name="add_to_top_of_queue"></string>
     <string name="mini_player_progress_overlay"></string>
@@ -2385,7 +2385,7 @@
     <string name="selected"></string>
     <string name="theme_palette_content">内容</string>
     <string name="appearance_floating_bottom_nav">浮动导航栏</string>
-    <string name="settings_sound"></string>
+    <string name="settings_sound">音效</string>
     <string name="spotify_import_picker_title">选择Spotify播放列表</string>
     <string name="ai_provider_group_services">翻译服务</string>
     <string name="artwork">作品</string>
@@ -2411,7 +2411,7 @@
     <string name="download_filter_not_in_playlist"></string>
     <string name="listen_together_copy_code">复制房间号</string>
     <string name="romanize_track"></string>
-    <string name="history_playlist_weekly"></string>
+    <string name="history_playlist_weekly">每周热门歌曲</string>
     <string name="settings_home_section_dynamic"></string>
     <string name="mini_player_artwork_playback"></string>
     <string name="settings_storage_used"></string>
@@ -2428,7 +2428,7 @@
     <string name="recognition_history_earlier"></string>
     <string name="playlist_order_original"></string>
     <string name="ai_model_same_as_translation">与翻译模型相同</string>
-    <string name="ui_enhancements"></string>
+    <string name="ui_enhancements">UI 优化</string>
     <string name="metroeq_preset_flat"></string>
     <string name="settings_default"></string>
     <string name="leave"></string>
@@ -2436,7 +2436,7 @@
     <string name="stored_clear_cache_title">清除所有缓存歌曲？</string>
     <string name="spotify_login_open">登录已打开</string>
     <string name="ai_model_free">免费</string>
-    <string name="disable_animated_artwork_on_mobile_data"></string>
+    <string name="disable_animated_artwork_on_mobile_data">使用流量时禁用动态画作</string>
     <string name="menu_love_song"></string>
     <string name="back_again_to_exit"></string>
     <plurals name="import_playlists">
@@ -2453,7 +2453,7 @@
     <string name="listen_together_waiting_for_approval">等待房主批准您的请求……</string>
     <string name="playback_error_explicit_sign_in"></string>
     <string name="lyrics_editor_save_error"></string>
-    <string name="history_playlist_monthly"></string>
+    <string name="history_playlist_monthly">每月热门歌曲</string>
     <string name="device_connect_default_device_description"></string>
     <string name="token_login_saving"></string>
     <string name="settings_navigation_gestures"></string>
@@ -2489,7 +2489,7 @@
     <string name="manual">手动</string>
     <string name="mini_player_play_pause_button"></string>
     <string name="artist_lastfm_listeners"></string>
-    <string name="settings_history_playlists"></string>
+    <string name="settings_history_playlists">播放历史歌单</string>
     <string name="lyrics_editor_import_error"></string>
     <string name="tempo_pitch_increase"></string>
     <string name="tempo_pitch_delete_preset"></string>
@@ -2527,12 +2527,12 @@
     <string name="settings_disable_wayland_fix_description"></string>
     <string name="auto_playlist_downloaded_title"></string>
     <string name="genre"></string>
-    <string name="hidden_home_items"></string>
+    <string name="hidden_home_items">已从首页隐藏</string>
     <string name="artist_similar_artists"></string>
     <string name="lyrics_editor_more"></string>
     <string name="download_error_incomplete"></string>
     <string name="no_other_devices_nearby"></string>
-    <string name="bottom_sheet_pane_title"></string>
+    <string name="bottom_sheet_pane_title">底部面板</string>
     <string name="artist_lastfm_read_more"></string>
     <string name="lyrics_offset_later"></string>
     <string name="statistics_monday_week"></string>
@@ -2578,7 +2578,7 @@
     <string name="playlist_picker_library_order"></string>
     <string name="dislike_this_song_on_youtube_music"></string>
     <string name="lyrics_accessibility">无障碍</string>
-    <string name="hidden_home_items_desc"></string>
+    <string name="hidden_home_items_desc">重新显示在首页隐藏的歌手和播客。Speed Dial 中的手动置顶项保持显示。</string>
     <string name="ai_test_connection_description">使用您当前的设置发送歌词样本请求</string>
     <string name="blocked_users"></string>
     <string name="lyrics_capability_line_syllable_unsynced">歌词与音节未同步</string>
@@ -2632,7 +2632,7 @@
     <string name="offset"></string>
     <string name="lyrics_editor_invalid_timestamp"></string>
     <string name="ai_translation_failed_model"></string>
-    <string name="hide_from_home"></string>
+    <string name="hide_from_home">从首页中隐藏</string>
     <string name="appearance_floating_bottom_nav_description">在系统导航区域上方显示一个浮动栏。该浮动栏包含“首页”、“媒体库”和一个单独的“搜索”按钮。</string>
     <string name="ai_provider_group_direct">直接供应商</string>
     <string name="mini_player_shape_motion"></string>
@@ -2645,9 +2645,9 @@
     <string name="genres"></string>
     <string name="device_connect_direct_title"></string>
     <string name="album_save_to_account"></string>
-    <string name="devtools_render_backend"></string>
+    <string name="devtools_render_backend">渲染后端</string>
     <string name="ai_test_connection_running">正在测试...…</string>
-    <string name="show_on_home"></string>
+    <string name="show_on_home">首页中显示</string>
     <string name="spotify_import_imported_none">无法导入任何选定的Spotify播放列表。</string>
     <string name="ai_model_search">搜索模型</string>
     <string name="spotify_import_existing_playlists">现有播放列表</string>
@@ -2662,7 +2662,7 @@
     <string name="statistics_friday_week"></string>
     <string name="simple_style"></string>
     <string name="listen_together_settings_description">设置服务器和用户名</string>
-    <string name="devtools_render_backend_direct3d"></string>
+    <string name="devtools_render_backend_direct3d">Direct3D</string>
     <string name="no_bio_hint"></string>
     <string name="player_type_expressive">富有表现力</string>
     <string name="ai_model_load_failed">无法加载模型</string>
@@ -2710,7 +2710,7 @@
     <string name="privacy_diagnostics">诊断</string>
     <string name="playlist_removed_from_youtube"></string>
     <string name="appearance_floating_top_bar_description">将顶部栏显示为单独的浮动圆形按钮，而非固定在屏幕顶部的栏。</string>
-    <string name="devtools_render_backend_metal"></string>
+    <string name="devtools_render_backend_metal">Metal</string>
     <string name="ai_setup_sign_in"></string>
     <string name="menu_history"></string>
     <string name="listen_together_guest_choice_message">将此音乐添加到房间播放列表，还是退出“一起听”模式独自收听？</string>
@@ -2790,4 +2790,13 @@
     </plurals>
     <string name="lyrics_romanization_show_original_description">用拉丁字母在歌词发音下方显示原始歌词</string>
     <string name="lyrics_romanization_show_romanization_description">在原始歌词下方显示歌词的拉丁字母发音</string>
+    <string name="support_prompt_title">Metrolist 用的顺手吗？</string>
+    <string name="support_prompt_message">通过支持其背后的开发者来支持 Metrolist 的开发。点击任意一位即可打开他们的支持页面。</string>
+    <string name="support_prompt_never_show">不再显示</string>
+    <string name="discord_browsing">浏览中</string>
+    <string name="devtools_playback_log_title">应用事件日志</string>
+    <string name="devtools_playback_log_count">已捕获 %1$d 个事件</string>
+    <string name="devtools_playback_log_cleared">应用日志已清空</string>
+    <string name="devtools_playback_log_export_failed">应用日志导出失败</string>
+    <string name="devtools_playback_log_share_title">导出应用日志</string>
 </resources>
