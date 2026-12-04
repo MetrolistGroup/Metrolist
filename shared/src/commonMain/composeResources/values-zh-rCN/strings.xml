@@ -1809,7 +1809,7 @@
     <string name="listen_together_log_user_left"></string>
     <string name="listen_together_log_server_error"></string>
     <string name="listen_together_log_joined_room"></string>
-    <string name="credits_wearos_designer"></string>
+    <string name="credits_wearos_designer">WearOS 设计师</string>
     <string name="listen_together_add_custom_server"></string>
     <string name="listen_together_servers"></string>
     <string name="playlist_lock"></string>
