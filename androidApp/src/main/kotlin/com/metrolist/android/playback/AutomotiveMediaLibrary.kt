@@ -857,7 +857,10 @@ internal class AutomotiveMediaLibrary(
                                             VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
                                         } == true
                                 }
-                        val prioritized = songsCustomMetadata + likedSongs
+                        val prioritized =
+                            filterSongs(songsCustomMetadata + likedSongs)
+                                .distinctBy { it.id }
+                                .take(SEARCH_LIMIT)
                         searchSongs.take((SEARCH_LIMIT - prioritized.size).coerceAtLeast(0)) + prioritized
                     }
                 val remote =

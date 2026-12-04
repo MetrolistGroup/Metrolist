@@ -168,7 +168,7 @@ internal object VoiceSearchMatcher {
         if (artistWords.size != queryWords.size) return false
         val artistTokens = artistWords.toSet()
         val queryTokens = queryWords.toSet()
-        if (artistTokens == queryTokens) return true
+        if (artistTokens == queryTokens) return exactArtistNameMatch(artistName, query)
         return queryTokens.all { q -> artistTokens.any { a -> strictArtistTokenMatch(q, a) } } &&
             artistTokens.all { a -> queryTokens.any { q -> strictArtistTokenMatch(q, a) } }
     }
