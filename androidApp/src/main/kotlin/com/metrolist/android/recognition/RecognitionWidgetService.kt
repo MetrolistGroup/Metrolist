@@ -64,6 +64,7 @@ class RecognitionWidgetService : Service() {
     }
 
     private fun finish() {
+        isActiveOrPending = false
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -115,12 +116,17 @@ class RecognitionWidgetService : Service() {
     }
 
     companion object {
+        @Volatile
+        var isActiveOrPending: Boolean = false
+            private set
+
         fun start(
             context: Context,
             action: String = ACTION_START,
         ): Boolean =
             try {
                 ContextCompat.startForegroundService(context, Intent(context, RecognitionWidgetService::class.java).setAction(action))
+                isActiveOrPending = true
                 true
             } catch (error: RuntimeException) {
                 if (!isRecognitionStartDenied(error)) throw error
@@ -129,8 +135,13 @@ class RecognitionWidgetService : Service() {
             }
 
         fun stop(context: Context) {
+            isActiveOrPending = false
             context.startService(Intent(context, RecognitionWidgetService::class.java).setAction(ACTION_STOP))
             MusicRecognitionService.reset()
+        }
+
+        fun stopIfActive(context: Context) {
+            if (isActiveOrPending) stop(context)
         }
 
         const val ACTION_STOP = "com.metrolist.music.recognizer.STOP"

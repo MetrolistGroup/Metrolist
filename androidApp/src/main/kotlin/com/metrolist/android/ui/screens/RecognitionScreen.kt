@@ -244,42 +244,13 @@ fun RecognitionScreen(
             if (granted) recognitionRequested = true
         }
 
-    var hasActiveOrPendingSession by rememberSaveable { mutableStateOf(false) }
-    var hasSeenActiveStatus by rememberSaveable { mutableStateOf(false) }
     var isExitingRoute by remember { mutableStateOf(false) }
-
-    fun stopRecognition() {
-        hasActiveOrPendingSession = false
-        hasSeenActiveStatus = false
-        RecognitionWidgetService.stop(context)
-    }
-
-    LaunchedEffect(status) {
-        when (status) {
-            RecognitionStatus.Listening, RecognitionStatus.Processing -> {
-                hasActiveOrPendingSession = true
-                hasSeenActiveStatus = true
-            }
-            is RecognitionStatus.NoMatch, is RecognitionStatus.Error, is RecognitionStatus.Success -> {
-                hasActiveOrPendingSession = false
-                hasSeenActiveStatus = false
-            }
-            RecognitionStatus.Ready -> {
-                if (hasSeenActiveStatus) {
-                    hasActiveOrPendingSession = false
-                    hasSeenActiveStatus = false
-                }
-            }
-        }
-    }
 
     DisposableEffect(Unit) {
         onDispose {
             val isChangingConfigurations = (context as? Activity)?.isChangingConfigurations == true
-            if ((isExitingRoute || !isChangingConfigurations) &&
-                (hasActiveOrPendingSession || status is RecognitionStatus.Listening || status is RecognitionStatus.Processing)
-            ) {
-                stopRecognition()
+            if (isExitingRoute || !isChangingConfigurations) {
+                RecognitionWidgetService.stopIfActive(context)
             }
         }
     }
@@ -289,9 +260,7 @@ fun RecognitionScreen(
             lifecycle.withResumed {
                 recognitionRequested = false
                 if (MusicRecognitionService.hasRecordPermission(context)) {
-                    if (RecognitionWidgetService.start(context)) {
-                        hasActiveOrPendingSession = true
-                    }
+                    RecognitionWidgetService.start(context)
                 } else {
                     permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
@@ -338,7 +307,7 @@ fun RecognitionScreen(
 
     BackHandler(enabled = status !is RecognitionStatus.Ready) {
         if (status is RecognitionStatus.Listening || status is RecognitionStatus.Processing) {
-            stopRecognition()
+            RecognitionWidgetService.stop(context)
         } else {
             MusicRecognitionService.reset()
         }
@@ -388,7 +357,7 @@ fun RecognitionScreen(
                 kind = status.heroKind(hasMicrophone),
                 isListening = status is RecognitionStatus.Listening,
                 onCapture = {
-                    if (status is RecognitionStatus.Listening) stopRecognition() else startRecognition()
+                    if (status is RecognitionStatus.Listening) RecognitionWidgetService.stop(context) else startRecognition()
                 },
             )
             AnimatedContent(
@@ -419,7 +388,7 @@ fun RecognitionScreen(
                         if (hasMicrophone) {
                             RecognitionCaptureFooter(
                                 isListening = current is RecognitionStatus.Listening,
-                                onCancel = { stopRecognition() },
+                                onCancel = { RecognitionWidgetService.stop(context) },
                             )
                         } else {
                             RecognitionMessageContent(
