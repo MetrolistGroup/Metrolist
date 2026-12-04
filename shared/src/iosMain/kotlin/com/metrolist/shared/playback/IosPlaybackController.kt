@@ -1285,11 +1285,13 @@ internal class IosPlaybackController(
                             }
                         } ?: return@launch
                     val hints =
-                        videoSong.toContentHints(wantVideo = true).withIosAudioCapabilities(
-                            allowHls = true,
-                            allowSabr = false,
-                            allowBoundedRange = false,
-                        )
+                        videoSong
+                            .toContentHints(wantVideo = true)
+                            .withIosAudioCapabilities(
+                                allowHls = true,
+                                allowSabr = false,
+                                allowBoundedRange = false,
+                            ).withVideoCodecPrefixes(setOf("avc1", "avc3"))
                     val refreshFailedResource = videoSong.id in failedVideoResourceIds
                     val resource =
                         withContext(videoPlaybackDispatcher) {
