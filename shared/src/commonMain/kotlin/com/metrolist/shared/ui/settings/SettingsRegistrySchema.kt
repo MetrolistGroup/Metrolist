@@ -416,6 +416,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         title: String,
         description: String? = null,
         valueLabel: String? = null,
+        choices: List<SettingsChoice> = emptyList(),
         confirmationMessage: String? = null,
         enabled: Boolean = true,
         onClick: () -> Unit,
@@ -428,6 +429,7 @@ class SettingsGroupRegistryBuilder internal constructor(
                 control = SettingsControl.ACTION,
                 enabled = enabled,
                 valueLabel = valueLabel,
+                choices = choices,
                 confirmationMessage = confirmationMessage,
                 onClick = onClick,
             )
