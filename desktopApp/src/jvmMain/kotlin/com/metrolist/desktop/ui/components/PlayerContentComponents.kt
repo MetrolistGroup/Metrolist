@@ -83,6 +83,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.playbackMarquee
+import com.metrolist.shared.ui.components.volumeWheelScroll
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.player.PlayerArtistLine
@@ -145,6 +146,8 @@ fun PlayerCoreContent(
     var showCastDialog by remember { mutableStateOf(false) }
     var showDetailsDialog by remember { mutableStateOf(false) }
     var showSleepDialog by remember { mutableStateOf(false) }
+    var volumeWheelActivity by remember { mutableLongStateOf(0L) }
+    val onVolumeWheel: () -> Unit = { volumeWheelActivity++ }
 
     val artworkRatio =
         if (PlayerState.animatedCoverUrl != null) 1f else (currentTrack?.previewAspectRatio ?: 1f).coerceAtLeast(1f)
@@ -161,7 +164,10 @@ fun PlayerCoreContent(
 
     val content = @Composable {
         Box(
-            modifier = Modifier.desktopPlayerArtwork(currentTrack?.id),
+            modifier =
+                Modifier
+                    .desktopPlayerArtwork(currentTrack?.id)
+                    .volumeWheelScroll(PlayerState.volume, PlayerState::setVolumeLevel, onVolumeWheel),
             contentAlignment = Alignment.Center,
         ) {
             var hasAnimatedFrame by remember(PlayerState.animatedCoverUrl) { mutableStateOf(false) }
@@ -376,6 +382,7 @@ fun PlayerCoreContent(
                     repeatMode = PlayerState.repeatMode,
                     volume = PlayerState.volume,
                     onVolumeChange = { PlayerState.setVolumeLevel(it) },
+                    volumeWheelActivity = volumeWheelActivity,
                     onQueueClick = UiState::togglePersistentPlayerDrawer,
                     onLyricsClick = {
                         LyricsState.toggleLyricsDrawer()

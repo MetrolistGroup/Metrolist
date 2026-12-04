@@ -132,6 +132,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
+import com.metrolist.shared.ui.components.volumeWheelScroll
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.SongDetailsContent
 import com.metrolist.shared.ui.menu.cursorContextMenu
@@ -555,6 +556,8 @@ fun StandardBottomPlayer(
     var showSleepDialog by remember { mutableStateOf(false) }
     var showDetailsDialog by remember { mutableStateOf(false) }
     var showCastDialog by remember { mutableStateOf(false) }
+    var volumeWheelActivity by remember { mutableLongStateOf(0L) }
+    val onVolumeWheel: () -> Unit = { volumeWheelActivity++ }
 
     // Switch during composition so open popups dispose before Compose measures their owners.
     val windowWidth = LocalWindowInfo.current.containerSize.width
@@ -565,7 +568,8 @@ fun StandardBottomPlayer(
             Modifier
                 .fillMaxWidth()
                 .cursorContextMenu(playerMenu)
-                .background(colorScheme.surfaceContainer),
+                .background(colorScheme.surfaceContainer)
+                .volumeWheelScroll(PlayerState.volume, PlayerState::setVolumeLevel, onVolumeWheel),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             StandardPlayerProgress(colorScheme)
@@ -1113,6 +1117,7 @@ fun StandardBottomPlayer(
                             compact = true,
                             volume = PlayerState.volume,
                             onVolumeChange = { PlayerState.setVolumeLevel(it) },
+                            volumeWheelActivity = volumeWheelActivity,
                             onMiniplayerClick = { PlayerState.showMiniplayer = !PlayerState.showMiniplayer },
                             showMiniplayer = PlayerState.showMiniplayer,
                             onFullscreenClick = toggleWindowFullscreen,

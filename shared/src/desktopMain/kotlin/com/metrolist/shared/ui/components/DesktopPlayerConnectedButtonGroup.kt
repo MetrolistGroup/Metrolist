@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -92,6 +93,27 @@ import org.jetbrains.compose.resources.stringResource
 import java.text.NumberFormat
 import java.util.Locale
 
+fun Modifier.volumeWheelScroll(
+    volume: Float,
+    onVolumeChange: (Float) -> Unit,
+    onVolumeWheel: () -> Unit = {},
+): Modifier =
+    onPointerEvent(PointerEventType.Scroll) { event ->
+        if (event.changes.any { it.isConsumed }) return@onPointerEvent
+
+        val delta =
+            event.changes
+                .firstOrNull()
+                ?.scrollDelta
+                ?.y ?: 0f
+        val newVolume = (volume - delta * 0.05f).coerceIn(0f, 1f)
+        if (delta != 0f && newVolume != volume) {
+            onVolumeChange(newVolume)
+            onVolumeWheel()
+            event.changes.forEach { it.consume() }
+        }
+    }
+
 @Composable
 fun DesktopPlayerConnectedButtonGroup(
     onQueueClick: () -> Unit,
@@ -102,6 +124,7 @@ fun DesktopPlayerConnectedButtonGroup(
     compact: Boolean = false,
     volume: Float = 1f,
     onVolumeChange: (Float) -> Unit = {},
+    volumeWheelActivity: Long = 0L,
     onMiniplayerClick: (() -> Unit)? = null,
     showMiniplayer: Boolean = false,
     onFullscreenClick: (() -> Unit)? = null,
@@ -232,9 +255,17 @@ fun DesktopPlayerConnectedButtonGroup(
     var keyboardVolume by remember { mutableStateOf(false) }
     var showVolume by remember { mutableStateOf(false) }
     var previousVolume by remember { mutableStateOf(0.5f) }
+    var popupVolumeWheelActivity by remember { mutableLongStateOf(0L) }
+    var showVolumeAfterWheel by remember { mutableStateOf(false) }
     LaunchedEffect(hovered, popupHovered, dragging) {
         delay(if (hovered || popupHovered || dragging) 200 else 300)
         showVolume = hovered || popupHovered || dragging
+    }
+    LaunchedEffect(volumeWheelActivity, popupVolumeWheelActivity) {
+        if (volumeWheelActivity == 0L && popupVolumeWheelActivity == 0L) return@LaunchedEffect
+        showVolumeAfterWheel = true
+        delay(2_000)
+        showVolumeAfterWheel = false
     }
     val volumeAction =
         PlayerControlAction(
@@ -257,14 +288,8 @@ fun DesktopPlayerConnectedButtonGroup(
     val sliderState = rememberSliderState(value = volume)
     sliderState.value = volume
     val volumeScrollModifier =
-        Modifier.onPointerEvent(PointerEventType.Scroll) { event ->
-            val delta =
-                event.changes
-                    .firstOrNull()
-                    ?.scrollDelta
-                    ?.y ?: 0f
-            onVolumeChange((volume - delta * 0.05f).coerceIn(0f, 1f))
-            event.changes.forEach { it.consume() }
+        Modifier.volumeWheelScroll(volume, onVolumeChange) {
+            popupVolumeWheelActivity++
         }
     val filledTonalToggleButtonDefaults = FilledTonalToggleButtonDefaults.colors()
     val minimumTouchTarget = LocalMinimumInteractiveComponentSize.current.takeOrElse { 0.dp }
@@ -396,7 +421,7 @@ fun DesktopPlayerConnectedButtonGroup(
                                                             }
                                                         }.hoverable(
                                                             volumeHover,
-                                                        ).then(volumeScrollModifier)
+                                                        )
                                                 } else {
                                                     Modifier
                                                 },
@@ -420,7 +445,7 @@ fun DesktopPlayerConnectedButtonGroup(
                                 }
                                 if (action === volumeAction) {
                                     // Fade and scale like the app's other popups instead of appearing at once.
-                                    PopupVisibility(visible = showVolume || keyboardVolume) {
+                                    PopupVisibility(visible = showVolume || showVolumeAfterWheel || keyboardVolume) {
                                         Popup(
                                             popupPositionProvider = remember { VolumePopupPosition },
                                             onDismissRequest = {
