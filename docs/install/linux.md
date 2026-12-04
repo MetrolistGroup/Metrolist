@@ -33,7 +33,7 @@ On Arch Linux, install the community-maintained [`metrolist-desktop-bin`](https:
 
 ## Fedora RPM
 
-Fedora and Fedora-derived distributions can build an RPM from source on the target architecture. Install `rpm-build`, then follow the repository's [desktop build setup](../development.md#desktop) and run:
+Fedora and Fedora-derived distributions can build an RPM from source on the target architecture. The installed package adds Metrolist to the desktop app menu under Audio/Video. Install `rpm-build`, then follow the repository's [desktop build setup](../development.md#desktop) and run:
 
 ```sh
 sudo dnf install rpm-build

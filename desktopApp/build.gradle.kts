@@ -852,6 +852,9 @@ compose.desktop {
             }
             linux {
                 iconFile.set(project.file("src/desktopMain/resources/logo.png"))
+                shortcut = true
+                menuGroup = "AudioVideo"
+                appCategory = "AudioVideo"
                 jvmArgs += listOf("-Djava.locale.providers=CLDR,SPI", "-Dwebkit.disable.dmabuf.renderer=1")
             }
             macOS {
