@@ -832,8 +832,10 @@ internal class AutomotiveMediaLibrary(
                                             customTitle = candidate.customTitle,
                                             customArtist = candidate.customArtist,
                                         )
+                                    val title = item.customTitle?.takeIf(String::isNotBlank) ?: item.title
                                     id.takeIf {
                                         item.matchesSongQuery(qTrim) ||
+                                            VoiceSearchMatcher.exactArtistNameMatch(title, qTrim) ||
                                             item.customArtist?.let {
                                                 VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
                                             } == true
@@ -857,11 +859,9 @@ internal class AutomotiveMediaLibrary(
                                             VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
                                         } == true
                                 }
-                        val prioritized =
-                            filterSongs(songsCustomMetadata + likedSongs)
-                                .distinctBy { it.id }
-                                .take(SEARCH_LIMIT)
-                        searchSongs.take((SEARCH_LIMIT - prioritized.size).coerceAtLeast(0)) + prioritized
+                        (filterSongs(songsCustomMetadata + likedSongs) + searchSongs)
+                            .distinctBy { it.id }
+                            .take(SEARCH_LIMIT)
                     }
                 val remote =
                     async {
@@ -1050,7 +1050,7 @@ internal class AutomotiveMediaLibrary(
                             ?.takeIf { VoiceSearchMatcher.exactArtistNameMatch(artist.name, request.searchQuery) }
                             ?.let { ArtistItem(it, artist.name, null) }
                     }
-            val localArtist = exactArtist ?: request.bestMatch(artists)
+            val localArtist = exactArtist ?: artists.firstOrNull { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
             localArtist?.let { artist ->
                 val songs =
                     collectionChildren(AutomotiveMediaIds.artist(artist.id), Int.MAX_VALUE, false)
