@@ -39,6 +39,13 @@ if ! command -v rpm >/dev/null 2>&1; then
     exit 1
 fi
 
+icon_file="$root_dir/assets/app-icons/gradient/dark/full.png"
+if [[ ! -f "$icon_file" ]]; then
+    echo "Missing Linux RPM application icon: $icon_file" >&2
+    echo "Add the Gradient Dark PNG as assets/app-icons/gradient/dark/full.png" >&2
+    exit 1
+fi
+
 gradle="${GRADLE:-$root_dir/gradlew}"
 "$gradle" :desktopApp:packageReleaseRpm \
     -Pmetrolist.debug=false \
@@ -77,8 +84,8 @@ if ! grep -Eq '/[^/]+\.desktop$' <<< "$package_files"; then
     echo "RPM is missing its desktop application entry" >&2
     exit 1
 fi
-if ! grep -Eq '/Metrolist\.png$' <<< "$package_files"; then
-    echo "RPM is missing the Metrolist application icon" >&2
+if ! grep -Fxq '/opt/metrolist/lib/Metrolist.png' <<< "$package_files"; then
+    echo "RPM is missing the application icon at /opt/metrolist/lib/Metrolist.png" >&2
     exit 1
 fi
 

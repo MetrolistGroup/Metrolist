@@ -851,7 +851,7 @@ compose.desktop {
                 iconFile.set(project.file("src/desktopMain/resources/logo.ico"))
             }
             linux {
-                iconFile.set(project.file("src/desktopMain/resources/logo.png"))
+                iconFile.set(rootProject.file("assets/app-icons/gradient/dark/full.png"))
                 shortcut = true
                 menuGroup = "AudioVideo"
                 appCategory = "AudioVideo"

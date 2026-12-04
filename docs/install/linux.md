@@ -41,6 +41,8 @@ sudo dnf install rpm-build
 sudo dnf install ./dist/metrolist-desktop-linux-x64-VERSION.rpm
 ```
 
+The RPM uses the Gradient Dark icon. Place its 512×512 PNG at `assets/app-icons/gradient/dark/full.png` before building.
+
 Use the generated filename in place of `VERSION`; ARM64 builds use `arm64` instead of `x64`. The RPM includes its Java runtime. This is a local build, not a published release download.
 
 ## Homebrew
