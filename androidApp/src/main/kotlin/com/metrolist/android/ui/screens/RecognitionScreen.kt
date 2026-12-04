@@ -245,10 +245,12 @@ fun RecognitionScreen(
         }
 
     var hasActiveOrPendingSession by rememberSaveable { mutableStateOf(false) }
+    var hasSeenActiveStatus by rememberSaveable { mutableStateOf(false) }
     var isExitingRoute by remember { mutableStateOf(false) }
 
     fun stopRecognition() {
         hasActiveOrPendingSession = false
+        hasSeenActiveStatus = false
         RecognitionWidgetService.stop(context)
     }
 
@@ -256,11 +258,18 @@ fun RecognitionScreen(
         when (status) {
             RecognitionStatus.Listening, RecognitionStatus.Processing -> {
                 hasActiveOrPendingSession = true
+                hasSeenActiveStatus = true
             }
             is RecognitionStatus.NoMatch, is RecognitionStatus.Error, is RecognitionStatus.Success -> {
                 hasActiveOrPendingSession = false
+                hasSeenActiveStatus = false
             }
-            RecognitionStatus.Ready -> Unit
+            RecognitionStatus.Ready -> {
+                if (hasSeenActiveStatus) {
+                    hasActiveOrPendingSession = false
+                    hasSeenActiveStatus = false
+                }
+            }
         }
     }
 
