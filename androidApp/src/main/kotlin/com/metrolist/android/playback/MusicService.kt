@@ -205,49 +205,75 @@ internal suspend fun observeAndroidScrobbles(
         player.queuePlaybackRequests.replayCache
             .lastOrNull()
             ?.requestId
-    merge(
-        combine(
-            player.currentSong,
-            player.isPlaying,
-            player.queueState,
-            player.playbackInstanceId,
-            player.duration,
-        ) { _, _, _, _, _ -> Unit },
-        player.queuePlaybackRequests.map { Unit },
-    ).map {
-        val queue = player.queueState.value
-        val queueKey = queue.entries.getOrNull(queue.currentIndex)?.key
-        Triple(
-            player.currentSong.value?.let { song ->
-                val duration =
-                    player.duration.value
-                        .takeIf { it > 0L }
-                        ?.div(1000L)
-                        ?.takeIf { it > 0L }
-                if (!song.isLive && song.duration?.takeIf { it > 0L } == null && duration != null) song.copy(duration = duration) else song
-            } to player.isPlaying.value,
-            Triple(queueKey, queue.currentIndex, player.currentPlaybackInstanceId),
-            player.queuePlaybackRequests.replayCache
-                .lastOrNull()
-                ?.requestId,
-        )
-    }.distinctUntilChanged()
-        .collect { (songAndPlaying, queueAndInstance, requestId) ->
-            val (song, playing) = songAndPlaying
-            val (queueKey, queueIndex, instance) = queueAndInstance
-            val queueOccurrenceChanged = queueIndex != previousQueueIndex && queueKey != previousQueueKey
-            val newPlayback = requestId != previousRequestId || (queueOccurrenceChanged && instance != previousInstance)
-            onState(song, playing, newPlayback)
-            // Queue and instance flows may arrive in either order; retain the old occurrence until both change.
-            if (!queueOccurrenceChanged || newPlayback) {
-                if (queueKey != previousQueueKey || queueIndex != previousQueueIndex || requestId != previousRequestId) {
-                    previousInstance = instance
+    val repeatGeneration = MutableStateFlow(0L)
+    var previousRepeatGeneration = 0L
+    val repeatListener =
+        object : Player.Listener {
+            override fun onMediaItemTransition(
+                mediaItem: MediaItem?,
+                reason: Int,
+            ) {
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
+                    repeatGeneration.update { it + 1L }
                 }
-                previousQueueKey = queueKey
-                previousQueueIndex = queueIndex
             }
-            previousRequestId = requestId
         }
+    player.addPlayerListener(repeatListener)
+    try {
+        merge(
+            combine(
+                player.currentSong,
+                player.isPlaying,
+                player.queueState,
+                player.playbackInstanceId,
+                player.duration,
+            ) { _, _, _, _, _ -> Unit },
+            player.queuePlaybackRequests.map { Unit },
+            repeatGeneration.map { Unit },
+        ).map {
+            val queue = player.queueState.value
+            val queueKey = queue.entries.getOrNull(queue.currentIndex)?.key
+            Triple(
+                player.currentSong.value?.let { song ->
+                    val duration =
+                        player.duration.value
+                            .takeIf { it > 0L }
+                            ?.div(1000L)
+                            ?.takeIf { it > 0L }
+                    if (!song.isLive && song.duration?.takeIf { it > 0L } == null && duration != null) song.copy(duration = duration) else song
+                } to player.isPlaying.value,
+                Triple(queueKey, queue.currentIndex, player.currentPlaybackInstanceId),
+                (
+                    player.queuePlaybackRequests.replayCache
+                        .lastOrNull()
+                        ?.requestId
+                ) to repeatGeneration.value,
+            )
+        }.distinctUntilChanged()
+            .collect { (songAndPlaying, queueAndInstance, requestAndRepeat) ->
+                val (song, playing) = songAndPlaying
+                val (queueKey, queueIndex, instance) = queueAndInstance
+                val (requestId, currentRepeatGeneration) = requestAndRepeat
+                val queueOccurrenceChanged = queueIndex != previousQueueIndex && queueKey != previousQueueKey
+                val newPlayback =
+                    requestId != previousRequestId ||
+                        currentRepeatGeneration != previousRepeatGeneration ||
+                        (queueOccurrenceChanged && instance != previousInstance)
+                onState(song, playing, newPlayback)
+                // Queue and instance flows may arrive in either order; retain the old occurrence until both change.
+                if (!queueOccurrenceChanged || newPlayback) {
+                    if (queueKey != previousQueueKey || queueIndex != previousQueueIndex || requestId != previousRequestId) {
+                        previousInstance = instance
+                    }
+                    previousQueueKey = queueKey
+                    previousQueueIndex = queueIndex
+                }
+                previousRequestId = requestId
+                previousRepeatGeneration = currentRepeatGeneration
+            }
+    } finally {
+        player.removePlayerListener(repeatListener)
+    }
 }
 
 class MusicService :
