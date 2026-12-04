@@ -832,7 +832,12 @@ internal class AutomotiveMediaLibrary(
                                             customTitle = candidate.customTitle,
                                             customArtist = candidate.customArtist,
                                         )
-                                    id.takeIf { item.matchesSongQuery(qTrim) }
+                                    id.takeIf {
+                                        item.matchesSongQuery(qTrim) ||
+                                            item.customArtist?.let {
+                                                VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
+                                            } == true
+                                    }
                                 }
                         val songsCustomMetadata =
                             buildList {
@@ -846,7 +851,12 @@ internal class AutomotiveMediaLibrary(
                         val likedSongs =
                             SongLikeState.likedSongsFlow.value
                                 .map(SongMetadataState::apply)
-                                .filter { it.matchesSongQuery(qTrim) }
+                                .filter { song ->
+                                    song.matchesSongQuery(qTrim) ||
+                                        song.customArtist?.let {
+                                            VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
+                                        } == true
+                                }
                         searchSongs + songsCustomMetadata + likedSongs
                     }
                 val remote =
@@ -952,7 +962,16 @@ internal class AutomotiveMediaLibrary(
                         }
 
                         AutomotiveVoiceSearchNameConflict.PREFER_ARTIST -> {
-                            VoiceSearchMatcher.looksLikeArtistQuery(request.searchQuery, relevant)
+                            (
+                                // if there is in fact a conflict between exact matches
+                                VoiceSearchMatcher.hasExactTitleMatch(request.searchQuery, relevant) &&
+                                    relevant.any { song ->
+                                        song.customArtist.isNullOrBlank() &&
+                                            song.artists.any { artist ->
+                                                VoiceSearchMatcher.exactArtistNameMatch(artist.name, request.searchQuery)
+                                            }
+                                    }
+                            ) || VoiceSearchMatcher.looksLikeArtistQuery(request.searchQuery, relevant)
                         }
                     }
             }
