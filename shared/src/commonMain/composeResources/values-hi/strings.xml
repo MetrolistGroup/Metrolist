@@ -1866,7 +1866,7 @@
     <string name="menu_close_window"></string>
     <string name="close_video_fullscreen"></string>
     <string name="menu_show_album_in_library"></string>
-    <string name="settings_reset_to_default"></string>
+    <string name="settings_reset_to_default">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="apple_music_session_sign_in"></string>
     <string name="statistics_overview"></string>
     <string name="import_notification_success"></string>
@@ -1980,7 +1980,7 @@
     <string name="discord_logged_in"></string>
     <string name="token_login_error_missing_auth_cookie"></string>
     <string name="account_update_available"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">लाइब्रेरी में जोड़ें</string>
     <string name="downloading_count"></string>
     <string name="widget_turntable"></string>
     <string name="favorites"></string>
@@ -2102,7 +2102,7 @@
     <string name="scrobble_create_account"></string>
     <string name="ai_setup_sign_in_again"></string>
     <string name="ai_setup_verifying"></string>
-    <string name="lyrics_song_artist"></string>
+    <string name="lyrics_song_artist">गाने के कलाकार</string>
     <string name="app_language_system"></string>
     <string name="statistics_calendar_year"></string>
     <string name="discord_activity_name"></string>
@@ -2221,7 +2221,7 @@
     <string name="crossfade"></string>
     <string name="theme_mode_light"></string>
     <string name="mini_player_shape_motion"></string>
-    <string name="remove_all_downloads"></string>
+    <string name="remove_all_downloads">सभी डाउनलोड हटाएं</string>
     <string name="lastfm_profile_hint"></string>
     <string name="artist_photo_view_author"></string>
     <string name="auto_playlist_cached_subtitle"></string>
@@ -2410,4 +2410,7 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="recently_played">हाल ही में सुने गए</string>
+    <string name="view_artists">कलाकार देखें</string>
+    <string name="search_online_short">ऑनलाइन</string>
 </resources>
