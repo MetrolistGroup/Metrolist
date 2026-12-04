@@ -917,7 +917,7 @@ afterEvaluate {
         )
     }
     tasks.withType<AbstractJPackageTask>().configureEach {
-        if (name == "packageReleaseAppImage") {
+        if (name == "packageReleaseAppImage" || name == "packageReleaseRpm") {
             runtimeImage.set(tasks.named<AbstractJLinkTask>("createReleaseRuntimeImage").flatMap { it.destinationDir })
         }
         if (name.startsWith("createReleaseDistributable") || name.startsWith("packageRelease")) {

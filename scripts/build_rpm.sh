@@ -59,8 +59,13 @@ gradle="${GRADLE:-$root_dir/gradlew}"
 
 rpm_dir="$root_dir/desktopApp/build/compose/binaries/main-release"
 version="$(sed -n 's/^appVersion=//p' "$root_dir/gradle.properties" | head -n 1)"
+for argument in "$@"; do
+    case "$argument" in
+        -PappVersion=*) version="${argument#*=}" ;;
+    esac
+done
 if [[ ! "$version" =~ ^([0-9]+\.[0-9]+\.[0-9]+) ]]; then
-    echo "Could not read a valid appVersion from gradle.properties" >&2
+    echo "Could not read a valid appVersion from Gradle properties or arguments" >&2
     exit 1
 fi
 rpm_version="${BASH_REMATCH[1]}"
