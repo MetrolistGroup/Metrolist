@@ -35,6 +35,7 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -412,7 +413,8 @@ internal fun FullscreenThumbnailBackground(
 
         PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
             val artworkBitmap = rememberFullscreenArtworkBitmap(currentUrl, artworkSize)
-            if (usesArtworkBleed) {
+            val isWideArtwork = artworkBitmap != null && artworkBitmap.width > artworkBitmap.height
+            if (usesArtworkBleed && !isWideArtwork) {
                 FullscreenArtworkBleed(
                     url = currentUrl,
                     artwork = artworkBitmap,
@@ -424,8 +426,11 @@ internal fun FullscreenThumbnailBackground(
                 )
                 return@PlayerBackgroundArtwork
             }
+            if (usesArtworkBleed) {
+                LaunchedEffect(currentUrl) { onContrastChanged(currentUrl, null) }
+            }
             val backdropBitmap = if (canvasTall) null else canvasFrame ?: artworkBitmap
-            if (backdropBitmap != null && hasVideo) {
+            if (backdropBitmap != null && (hasVideo || isWideArtwork)) {
                 FullscreenBlurredBackdropCanvas(
                     artwork = backdropBitmap,
                     scrimAlpha = BLURRED_ARTWORK_SCRIM_ALPHA,
@@ -438,6 +443,7 @@ internal fun FullscreenThumbnailBackground(
                         artwork = artworkBitmap,
                         mirrorSeamFraction = seam,
                         alphaMask = artworkFadeMask,
+                        fitToZone = isWideArtwork,
                     )
                 }
 
@@ -900,6 +906,7 @@ private fun DrawScope.drawFullscreenCrop(
         image = artwork,
         dstOffset = IntOffset(transform.offsetX.roundToInt(), transform.offsetY.roundToInt()),
         dstSize = IntSize(transform.width.roundToInt(), transform.height.roundToInt()),
+        filterQuality = FilterQuality.High,
     )
 }
 
@@ -960,6 +967,7 @@ private fun FullscreenSharpArtworkCanvas(
     artwork: ImageBitmap,
     mirrorSeamFraction: Float,
     alphaMask: Brush,
+    fitToZone: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier =
@@ -989,7 +997,21 @@ private fun FullscreenSharpArtworkCanvas(
             }
 
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawFullscreenCrop(artwork, artworkTransform)
+            if (fitToZone) {
+                val scale = minOf(fullWidthPx / artwork.width, zoneHeightPx / artwork.height)
+                val dstW = (artwork.width * scale).toInt().coerceAtLeast(1)
+                val dstH = (artwork.height * scale).toInt().coerceAtLeast(1)
+                val dstX = ((fullWidthPx - dstW) / 2f).toInt()
+                val dstY = ((zoneHeightPx - dstH) / 2f).toInt()
+                drawImage(
+                    image = artwork,
+                    dstOffset = IntOffset(dstX, dstY),
+                    dstSize = IntSize(dstW, dstH),
+                    filterQuality = FilterQuality.High,
+                )
+            } else {
+                drawFullscreenCrop(artwork, artworkTransform)
+            }
         }
     }
 }
