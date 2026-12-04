@@ -2534,4 +2534,8 @@
     <string name="listen_together_custom_server_maintainer">Pengguna</string>
     <string name="account_keyring_required">Metrolist perlu akses ke keyring sistem Anda untuk memulihkan akun Anda. Buka kunci keyring tersebut. Metrolist akan mencoba kembali secara otomatis.</string>
     <string name="account_linux_keyring_required">Metrolist membutuhkan keyring sistem untuk memulihkan Anda. Pasang libsecret-tools atau paket distribusi Anda yang menyediakan secret-tool, dan pastikan keyring Anda berjalan dan tidak terkunci. Metrolist akan mencoba kembali dengan otomatis.</string>
+    <string name="view_artists">Lihat Artis</string>
+    <string name="clipboard_copy_failed">Tidak dapat disalin ke papan klip</string>
+    <string name="playlist_cover_local">Hanya di Metrolist</string>
+    <string name="playlist_cover_local_description"></string>
 </resources>
