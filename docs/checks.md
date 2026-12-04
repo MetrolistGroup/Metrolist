@@ -359,6 +359,8 @@ When importing a custom playlist cover on Android 7/8 and Android 9+, select cam
 
 On Android, play a live broadcast and inspect media notifications and Android Auto. The session should report a live item without a seek bar or rewind/fast-forward commands, while Play/Pause and track navigation remain available. Switch to an ordinary track or an ended broadcast with a known duration and verify seeking returns. Repeat while casting.
 
+On an affected Android 15 ROM, including crDroid builds that use `config_maxBitmapSizePx`, play tracks with artwork larger than that limit. Skip rapidly, pause/resume, reconnect Android Auto and update lock-screen controls. Artwork must remain visible without a recycled-bitmap crash. Repeat on stock Android and with cached offline covers.
+
 On Android Auto, play music with the phone screen off, mute from the car and switch the car's source to radio. Playback must stay paused until an explicit Play command. Repeat with the screen on, then check Play/Pause from the app and car controls. A transient navigation or assistant interruption should resume only after focus returns; pausing during that interruption must keep playback paused. Repeat during a crossfade to check both players.
 
 ### Desktop direct-audio read ahead

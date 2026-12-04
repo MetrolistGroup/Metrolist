@@ -36,6 +36,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Rating
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
@@ -46,6 +47,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
+import androidx.media3.session.SizeLimitedBitmapLoader
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.FutureCallback
 import com.google.common.util.concurrent.Futures
@@ -1256,7 +1258,17 @@ class MusicService :
         )
     }
 
+    @SuppressLint("DiscouragedApi")
     private fun setupMediaSession() {
+        val platformBitmapLimit = MediaSession.getBitmapDimensionLimit(this)
+        // Some ROMs use this integer instead of Media3's dimension resource and recycle oversized artwork.
+        val romBitmapLimitId = resources.getIdentifier("config_maxBitmapSizePx", "integer", "android")
+        val bitmapLimit =
+            if (romBitmapLimitId == 0) {
+                platformBitmapLimit
+            } else {
+                resources.getInteger(romBitmapLimitId).takeIf { it > 0 }?.coerceAtMost(platformBitmapLimit) ?: platformBitmapLimit
+            }
         val sessionActivityPendingIntent =
             PendingIntent.getActivity(
                 this,
@@ -1271,7 +1283,16 @@ class MusicService :
         mediaSession =
             MediaLibrarySession
                 .Builder(this, media3Player!!, AutomotiveSessionCallback())
-                .setCommandButtonsForMediaItems(
+                .setBitmapLoader(
+                    SizeLimitedBitmapLoader(
+                        DataSourceBitmapLoader
+                            .Builder(this)
+                            .setMaximumOutputDimension(bitmapLimit * 2 - 1)
+                            .build(),
+                        bitmapLimit,
+                        false,
+                    ),
+                ).setCommandButtonsForMediaItems(
                     listOf(
                         CommandButton
                             .Builder(CommandButton.ICON_QUEUE_ADD)
