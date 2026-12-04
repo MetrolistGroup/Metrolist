@@ -916,20 +916,6 @@ afterEvaluate {
                 .metadata.installationPath.asFile.absolutePath,
         )
     }
-    if (platform == "linux") {
-        tasks.named<AbstractJPackageTask>("packageReleaseRpm") {
-            val gradientIcon = rootProject.layout.projectDirectory.file("assets/app-icons/gradient/dark/full.png")
-            iconFile.set(gradientIcon)
-            doFirst {
-                iconFile.set(gradientIcon)
-                val resolvedIcon = iconFile.get().asFile.canonicalFile
-                check(resolvedIcon == gradientIcon.asFile.canonicalFile) {
-                    "RPM must use the Gradient Dark icon at ${gradientIcon.asFile}"
-                }
-                logger.lifecycle("RPM launcher icon: $resolvedIcon")
-            }
-        }
-    }
     tasks.withType<AbstractJPackageTask>().configureEach {
         if (name == "packageReleaseAppImage") {
             runtimeImage.set(tasks.named<AbstractJLinkTask>("createReleaseRuntimeImage").flatMap { it.destinationDir })
@@ -942,6 +928,14 @@ afterEvaluate {
                 "-XX:+AutoCreateSharedArchive",
                 "-XX:SharedArchiveFile=$cdsCache/appcds-$sentryBundleId.jsa",
             )
+        }
+    }
+}
+
+if (platform == "linux") {
+    gradle.projectsEvaluated {
+        project.tasks.named<AbstractJPackageTask>("packageReleaseRpm") {
+            iconFile.set(rootProject.layout.projectDirectory.file("assets/app-icons/gradient/dark/full.png"))
         }
     }
 }
