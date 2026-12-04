@@ -112,6 +112,8 @@ After a web-token rejection, audio requests try tokenless VISIONOS first. A fail
 
 Android and desktop playback allow InnerTubeX's progressive transport, which iOS, downloads and canvas requests do not. `IOS_PRODUCER` needs no PO token, but YouTube only returns muxed 360p itag 18 for it, so selection tries it after every other healthy client. `PlaybackResource.isMuxedProgressive` keeps those files out of the persistent song caches, so a later play resolves a full-quality stream again.
 
+iOS playback capabilities exclude WebM video for AVPlayer. The format constraint applies before ranking and cipher processing, so a WebM stream cannot displace compatible MP4 video when available. HLS remains available, and video selection does not change the active audio stream's quality.
+
 YouTube Music video canvas over SABR plays from the start only. Short-clip seeks and clip preparation stay disabled for SABR because mid-video requests often stay on protection status 2 with no media and fail as `ATTESTATION_REQUIRED`. Direct video canvas can still use short clips.
 
 Token callbacks keep request-local results. A canceled Kotlin caller does not cancel a WebView promise; late results cannot overwrite another request. Check this with `node --test scripts/test_page_bound_po_token.mjs`.
