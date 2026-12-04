@@ -72,6 +72,16 @@ if [[ "${#matching_rpms[@]}" -ne 1 ]]; then
     exit 1
 fi
 
+package_files="$(rpm -qpl "${matching_rpms[0]}")"
+if ! grep -Eq '/[^/]+\.desktop$' <<< "$package_files"; then
+    echo "RPM is missing its desktop application entry" >&2
+    exit 1
+fi
+if ! grep -Eq '/Metrolist\.png$' <<< "$package_files"; then
+    echo "RPM is missing the Metrolist application icon" >&2
+    exit 1
+fi
+
 output="$root_dir/dist/metrolist-desktop-linux-${architecture}-${version}.rpm"
 mkdir -p "$(dirname "$output")"
 cp -- "${matching_rpms[0]}" "$output"
