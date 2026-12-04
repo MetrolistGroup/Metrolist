@@ -44,6 +44,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -93,15 +94,30 @@ import org.jetbrains.compose.resources.stringResource
 import java.text.NumberFormat
 import java.util.Locale
 
+private const val MAX_PENDING_VOLUME_REQUESTS = 128
+
+@Composable
 fun Modifier.volumeWheelScroll(
     currentVolume: () -> Float,
     onVolumeChange: (Float) -> Unit,
     onVolumeWheel: () -> Unit = {},
-): Modifier =
-    onPointerEvent(PointerEventType.Scroll) { event ->
+): Modifier {
+    val latestCurrentVolume by rememberUpdatedState(currentVolume)
+    val latestOnVolumeChange by rememberUpdatedState(onVolumeChange)
+    val latestOnVolumeWheel by rememberUpdatedState(onVolumeWheel)
+    val accumulator = remember { VolumeWheelAccumulator(currentVolume()) }
+    var activity by remember { mutableLongStateOf(0L) }
+
+    LaunchedEffect(activity) {
+        if (activity == 0L) return@LaunchedEffect
+        delay(2_000)
+        accumulator.reset()
+    }
+
+    return onPointerEvent(PointerEventType.Scroll) { event ->
         if (event.changes.any { it.isConsumed }) return@onPointerEvent
 
-        val volume = currentVolume()
+        val volume = accumulator.volumeForEvent(latestCurrentVolume())
         val delta =
             event.changes
                 .firstOrNull()
@@ -110,12 +126,57 @@ fun Modifier.volumeWheelScroll(
         val newVolume = (volume - delta * 0.05f).coerceIn(0f, 1f)
         if (delta != 0f) {
             if (newVolume != volume) {
-                onVolumeChange(newVolume)
-                onVolumeWheel()
+                accumulator.recordRequest(newVolume)
+                activity++
+                latestOnVolumeChange(newVolume)
+                latestOnVolumeWheel()
             }
             event.changes.forEach { it.consume() }
         }
     }
+}
+
+// Device Connect can echo earlier queued levels; keep the latest wheel value until state catches up.
+private class VolumeWheelAccumulator(
+    initialVolume: Float,
+) {
+    private var pendingVolume: Float? = null
+    private var lastReportedVolume = initialVolume
+    private val requestedVolumes = mutableListOf<Float>()
+
+    fun volumeForEvent(reportedVolume: Float): Float {
+        val pending = pendingVolume ?: return reportedVolume.also { lastReportedVolume = it }
+        when {
+            reportedVolume == pending -> {
+                reset()
+                lastReportedVolume = reportedVolume
+                return reportedVolume
+            }
+
+            reportedVolume != lastReportedVolume && reportedVolume !in requestedVolumes -> {
+                reset()
+                lastReportedVolume = reportedVolume
+                return reportedVolume
+            }
+
+            else -> {
+                lastReportedVolume = reportedVolume
+                return pending
+            }
+        }
+    }
+
+    fun recordRequest(volume: Float) {
+        pendingVolume = volume
+        if (volume !in requestedVolumes) requestedVolumes.add(volume)
+        if (requestedVolumes.size > MAX_PENDING_VOLUME_REQUESTS) requestedVolumes.removeAt(0)
+    }
+
+    fun reset() {
+        pendingVolume = null
+        requestedVolumes.clear()
+    }
+}
 
 @Composable
 fun rememberVolumeWheelFeedback(
@@ -335,6 +396,7 @@ fun DesktopPlayerConnectedButtonGroup(
                 remember(measuredWidth, actions.size, itemWidthPx, spacingPx, overflowWidthPx) {
                     playerControlLastVisibleIndex(measuredWidth.toFloat(), actions.size, itemWidthPx, spacingPx, overflowWidthPx)
                 }
+            val volumeActionIndex = actions.indexOfFirst { it === volumeAction }
             ButtonGroup(
                 overflowIndicator = { menuState ->
                     ButtonGroupDefaults.OverflowIndicator(
@@ -462,7 +524,7 @@ fun DesktopPlayerConnectedButtonGroup(
                                         Icon(action.icon, action.contentDescription, Modifier.size(iconSize))
                                     }
                                 }
-                                if (action === volumeAction) {
+                                if (action === volumeAction && index <= lastVisibleIndex) {
                                     DesktopPlayerVolumePopup(
                                         visible = showVolume || showVolumeFeedback || showVolumeAfterWheel || keyboardVolume,
                                         volume = volume,
@@ -503,6 +565,22 @@ fun DesktopPlayerConnectedButtonGroup(
                                 },
                                 enabled = action.enabled,
                             )
+                        },
+                    )
+                }
+            }
+            if (volumeActionIndex > lastVisibleIndex) {
+                Box(Modifier.size(1.dp)) {
+                    DesktopPlayerVolumePopup(
+                        visible = showVolume || showVolumeFeedback || showVolumeAfterWheel || keyboardVolume,
+                        volume = volume,
+                        currentVolume = currentVolume,
+                        onVolumeChange = onVolumeChange,
+                        onVolumeWheel = onVolumeWheelInput,
+                        focusable = keyboardVolume,
+                        onDismissRequest = {
+                            showVolume = false
+                            keyboardVolume = false
                         },
                     )
                 }
