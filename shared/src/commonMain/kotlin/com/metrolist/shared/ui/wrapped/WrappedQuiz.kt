@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.innertubex.extraction.AudioQuality
@@ -80,7 +81,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.wrapped_quiz_breakdown_audio
 import com.metrolist.shared.generated.resources.wrapped_quiz_breakdown_bonus
 import com.metrolist.shared.generated.resources.wrapped_quiz_breakdown_duel
@@ -119,6 +119,8 @@ import com.metrolist.shared.generated.resources.wrapped_quiz_rule_audio
 import com.metrolist.shared.generated.resources.wrapped_quiz_rule_duel
 import com.metrolist.shared.generated.resources.wrapped_quiz_rule_lyrics
 import com.metrolist.shared.generated.resources.wrapped_quiz_score_label
+import com.metrolist.shared.generated.resources.wrapped_quiz_skip_to_options
+import com.metrolist.shared.generated.resources.wrapped_quiz_snippet_failed
 import com.metrolist.shared.generated.resources.wrapped_quiz_start
 import com.metrolist.shared.generated.resources.wrapped_quiz_start_round
 import com.metrolist.shared.generated.resources.wrapped_quiz_subtitle
@@ -132,6 +134,8 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.PlaybackController
+import com.metrolist.shared.ui.screens.statisticsPlayCountDuration
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -144,9 +148,9 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToLong
+import kotlin.time.TimeSource
 
 private const val QUIZ_QUESTIONS_PER_ROUND = 3
 private const val QUIZ_SNIPPET_MS = 3_000L
@@ -202,12 +206,7 @@ private data class QuizDuelQuestion(
     val sideB: QuizDuelSide,
 ) {
     val winnerId: String
-        get() =
-            if (sideA.playTimeMs != sideB.playTimeMs) {
-                if (sideA.playTimeMs > sideB.playTimeMs) sideA.id else sideB.id
-            } else {
-                if (sideA.playCount >= sideB.playCount) sideA.id else sideB.id
-            }
+        get() = if (sideA.playTimeMs > sideB.playTimeMs) sideA.id else sideB.id
 }
 
 @Composable
@@ -239,6 +238,8 @@ internal fun WrappedQuizChapter(
     var snippetPlaysRemaining by remember { mutableIntStateOf(2) }
     var snippetBuffering by remember { mutableStateOf(false) }
     var snippetPlaying by remember { mutableStateOf(false) }
+    var snippetFailed by remember { mutableStateOf(false) }
+    var snippetSkipped by remember { mutableStateOf(false) }
     val snippetProgress = remember { Animatable(0f) }
     var activeSnippetJob by remember { mutableStateOf<Job?>(null) }
     var activeSnippetPlayer by remember { mutableStateOf<WrappedAudioPlayer?>(null) }
@@ -261,6 +262,7 @@ internal fun WrappedQuizChapter(
         activeSnippetJob = null
         runCatching { activeSnippetPlayer?.close() }
         activeSnippetPlayer = null
+        runCatching { quizLibrary?.releaseFocus() }
         snippetBuffering = false
         snippetPlaying = false
     }
@@ -286,6 +288,8 @@ internal fun WrappedQuizChapter(
         snippetPlaysRemaining = 2
         snippetBuffering = false
         snippetPlaying = false
+        snippetFailed = false
+        snippetSkipped = false
         round2Index = 0
         round2Score = 0
         round2SelectedId = null
@@ -310,37 +314,42 @@ internal fun WrappedQuizChapter(
 
     fun startQuiz() {
         if (stage == QuizStage.LOADING || stage == QuizStage.LOADING_LYRICS) return
-        if (soundtrack.enabled) soundtrack.stop(resume = false)
+        soundtrack.suspendForQuiz()
         resetStateForNewQuiz()
 
         val playableSongs = extractPlayableSongs(snapshot)
-        if (playableSongs.size < 4) {
-            stage = QuizStage.INSUFFICIENT_STATS
-            return
-        }
-
-        stage = QuizStage.LOADING
         duelQuestions = prepareDuelRound(snapshot, playableSongs)
+        stage = QuizStage.LOADING
 
         startJob =
             scope.launch {
-                val library = runCatching { createWrappedAudioLibrary {} }.getOrNull()
+                val library = runCatching { createWrappedAudioLibrary { stopSnippetPlayer() } }.getOrNull()
                 quizLibrary = library
 
                 // Pipeline Round 2 lyrics in the background while Round 1 loads & plays.
                 val bgLyrics =
                     async(Dispatchers.Default) {
-                        prepareLyricsRound(playableSongs, lyricsRepository)
+                        if (playableSongs.size >= 3) {
+                            prepareLyricsRound(playableSongs, lyricsRepository)
+                        } else {
+                            emptyList()
+                        }
                     }
                 lyricsDeferred = bgLyrics
 
-                val loadedAudio = prepareAudioRound(playableSongs)
+                val loadedAudio =
+                    if (library != null && playableSongs.size >= 3) {
+                        prepareAudioRound(playableSongs)
+                    } else {
+                        emptyList()
+                    }
                 audioQuestions = loadedAudio
 
                 if (loadedAudio.isNotEmpty()) {
                     stage = QuizStage.ROUND_1_AUDIO
                 } else {
-                    // No audio snippets available; wait briefly for lyrics or skip to duels.
+                    runCatching { quizLibrary?.close() }
+                    quizLibrary = null
                     val loadedLyrics = bgLyrics.await()
                     proceedToRound2OrLater(loadedLyrics)
                 }
@@ -352,26 +361,28 @@ internal fun WrappedQuizChapter(
     }
 
     DisposableEffect(Unit) {
-        onDispose { releaseQuizResources() }
+        onDispose {
+            releaseQuizResources()
+            soundtrack.restoreAfterQuiz()
+            onQuizActiveChanged(false)
+        }
     }
 
-    // 3-second lyric reveal timer
+    // Real-time 3-second lyric reveal timer (independent of system animator scale)
     LaunchedEffect(stage, round2Index, lyricsRevealed) {
         if (stage == QuizStage.ROUND_2_LYRICS && lyricsRevealed) {
             lyricsVisible = true
-            lyricsCountdown.snapTo(1f)
-            lyricsCountdown.animateTo(0f, tween(QUIZ_LYRICS_VISIBLE_MS.toInt(), easing = LinearEasing))
+            runRealTimeCountdown(QUIZ_LYRICS_VISIBLE_MS, countDown = true, lyricsCountdown)
             lyricsVisible = false
         }
     }
 
-    // 5-second continuous duel timer + auto-advance
+    // Real-time 5-second continuous duel timer + auto-advance
     LaunchedEffect(stage, round3Index, round3SelectedId, round3TimedOut) {
         if (stage != QuizStage.ROUND_3_DUEL) return@LaunchedEffect
         val answered = round3SelectedId != null || round3TimedOut
         if (!answered) {
-            duelCountdown.snapTo(1f)
-            duelCountdown.animateTo(0f, tween(QUIZ_DUEL_LIMIT_MS.toInt(), easing = LinearEasing))
+            runRealTimeCountdown(QUIZ_DUEL_LIMIT_MS, countDown = false, duelCountdown)
             round3TimedOut = true
         } else {
             delay(QUIZ_DUEL_FEEDBACK_MS)
@@ -386,7 +397,7 @@ internal fun WrappedQuizChapter(
         }
     }
 
-    val stageSpatial = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
+    val stageSpatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val stageEffects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     Column(
         modifier = modifier,
@@ -450,11 +461,16 @@ internal fun WrappedQuizChapter(
                             playsRemaining = snippetPlaysRemaining,
                             snippetBuffering = snippetBuffering,
                             snippetPlaying = snippetPlaying,
+                            snippetFailed = snippetFailed,
+                            snippetSkipped = snippetSkipped,
                             snippetProgress = snippetProgress.value,
                             palette = palette,
                             onPlaySnippet = {
-                                if (snippetPlaysRemaining <= 0 || snippetBuffering || snippetPlaying) return@QuizRound1Content
+                                if (qIndex != round1Index || snippetPlaysRemaining <= 0 || snippetBuffering || snippetPlaying) {
+                                    return@QuizRound1Content
+                                }
                                 snippetPlaysRemaining--
+                                snippetFailed = false
                                 stopSnippetPlayer()
                                 snippetBuffering = true
                                 activeSnippetJob =
@@ -479,32 +495,41 @@ internal fun WrappedQuizChapter(
                                             player.playAndAwaitStart()
                                             snippetBuffering = false
                                             snippetPlaying = true
-                                            snippetProgress.snapTo(0f)
-                                            snippetProgress.animateTo(
-                                                1f,
-                                                tween(QUIZ_SNIPPET_MS.toInt(), easing = LinearEasing),
-                                            )
+                                            runRealTimeCountdown(QUIZ_SNIPPET_MS, countDown = false, snippetProgress)
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (_: Throwable) {
+                                            snippetFailed = true
                                         } finally {
                                             runCatching { player?.close() }
                                             if (activeSnippetPlayer === player) activeSnippetPlayer = null
+                                            runCatching { quizLibrary?.releaseFocus() }
                                             snippetBuffering = false
                                             snippetPlaying = false
                                         }
                                     }
                             },
+                            onSkipToOptions = {
+                                if (qIndex == round1Index) snippetSkipped = true
+                            },
                             onSelectOption = { picked ->
-                                if (round1SelectedId != null) return@QuizRound1Content
+                                if (qIndex != round1Index || round1SelectedId != null) return@QuizRound1Content
                                 stopSnippetPlayer()
                                 round1SelectedId = picked.id
                                 if (picked.id == question.song.id) round1Score++
                             },
                             onNext = {
+                                if (qIndex != round1Index || round1SelectedId == null) return@QuizRound1Content
                                 stopSnippetPlayer()
                                 if (round1Index + 1 < audioQuestions.size) {
                                     round1Index++
                                     round1SelectedId = null
                                     snippetPlaysRemaining = 2
+                                    snippetFailed = false
+                                    snippetSkipped = false
                                 } else {
+                                    runCatching { quizLibrary?.close() }
+                                    quizLibrary = null
                                     val bgLyrics = lyricsDeferred
                                     if (bgLyrics == null) {
                                         proceedToRound2OrLater(emptyList())
@@ -543,15 +568,16 @@ internal fun WrappedQuizChapter(
                             countdown = lyricsCountdown.value,
                             palette = palette,
                             onRevealLyrics = {
-                                if (!lyricsRevealed) lyricsRevealed = true
+                                if (qIndex == round2Index && !lyricsRevealed) lyricsRevealed = true
                             },
                             onSelectOption = { picked ->
-                                if (round2SelectedId != null) return@QuizRound2Content
+                                if (qIndex != round2Index || round2SelectedId != null) return@QuizRound2Content
                                 lyricsVisible = false
                                 round2SelectedId = picked.id
                                 if (picked.id == question.song.id) round2Score++
                             },
                             onNext = {
+                                if (qIndex != round2Index || round2SelectedId == null) return@QuizRound2Content
                                 if (round2Index + 1 < lyricsQuestions.size) {
                                     round2Index++
                                     round2SelectedId = null
@@ -601,7 +627,7 @@ internal fun WrappedQuizChapter(
                             countdown = duelCountdown.value,
                             palette = palette,
                             onPickSong = { pickedId ->
-                                if (round3SelectedId != null || round3TimedOut) return@QuizRound3DuelContent
+                                if (qIndex != round3Index || round3SelectedId != null || round3TimedOut) return@QuizRound3DuelContent
                                 round3SelectedId = pickedId
                                 if (pickedId == duel.winnerId) round3Score++
                             },
@@ -779,13 +805,16 @@ private fun QuizRound1Content(
     playsRemaining: Int,
     snippetBuffering: Boolean,
     snippetPlaying: Boolean,
+    snippetFailed: Boolean,
+    snippetSkipped: Boolean,
     snippetProgress: Float,
     palette: WrappedPalette,
     onPlaySnippet: () -> Unit,
+    onSkipToOptions: () -> Unit,
     onSelectOption: (SongItem) -> Unit,
     onNext: () -> Unit,
 ) {
-    val hasListenedOnce = playsRemaining < 2 && !snippetBuffering && !snippetPlaying
+    val hasListenedOnce = playsRemaining < 2 && !snippetBuffering && !snippetPlaying && !snippetFailed
     val canPlay = playsRemaining > 0 && !snippetBuffering && !snippetPlaying && selectedId == null
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
@@ -853,11 +882,29 @@ private fun QuizRound1Content(
                         trackColor = palette.ink.copy(alpha = 0.16f),
                     )
                 }
+                if (snippetFailed) {
+                    Text(
+                        stringResource(Res.string.wrapped_quiz_snippet_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                    if (!snippetSkipped && selectedId == null) {
+                        OutlinedButton(
+                            onClick = onSkipToOptions,
+                            shape = CircleShape,
+                            border = BorderStroke(1.dp, palette.ink.copy(alpha = 0.3f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.ink),
+                        ) {
+                            Text(stringResource(Res.string.wrapped_quiz_skip_to_options))
+                        }
+                    }
+                }
             }
         }
 
         AnimatedVisibility(
-            visible = hasListenedOnce || selectedId != null,
+            visible = hasListenedOnce || snippetSkipped || selectedId != null,
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
                 expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
                 slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it / 4 },
@@ -1333,11 +1380,8 @@ private fun QuizDuelCard(
                     )
                 }
                 if (revealed) {
-                    val playsLabel = pluralStringResource(Res.plurals.n_song, side.playCount, side.playCount)
-                    val minutes = (side.playTimeMs / 60_000L).coerceAtLeast(0L)
-                    val statText = if (minutes > 0L) "$playsLabel · ${minutes}m" else playsLabel
                     Text(
-                        statText,
+                        statisticsPlayCountDuration(side.playCount, side.playTimeMs),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = palette.sticker,
@@ -1498,6 +1542,22 @@ private fun extractPlayableSongs(snapshot: HistoryStatisticsSnapshot): List<Rank
     }
 }
 
+private suspend fun runRealTimeCountdown(
+    durationMs: Long,
+    countDown: Boolean,
+    progress: Animatable<Float, *>,
+) {
+    val startMark = TimeSource.Monotonic.markNow()
+    progress.snapTo(if (countDown) 1f else 0f)
+    while (true) {
+        val elapsedMs = startMark.elapsedNow().inWholeMilliseconds
+        val fraction = (elapsedMs.toFloat() / durationMs).coerceIn(0f, 1f)
+        progress.snapTo(if (countDown) 1f - fraction else fraction)
+        if (elapsedMs >= durationMs) break
+        delay(50L.coerceAtMost(durationMs - elapsedMs))
+    }
+}
+
 private suspend fun prepareAudioRound(
     playableSongs: List<RankedWrappedSong>,
 ): List<QuizAudioQuestion> =
@@ -1524,7 +1584,9 @@ private suspend fun prepareAudioRound(
                                             resolver.resolve(candidate.song.id, hints, quality, candidate.song)
                                         }.getOrNull()
                                     } ?: return@async null
-                                if (resource.isLive || resource.url.isBlank()) return@async null
+                                if (resource.isLive || resource.url.isBlank() || resource.url.startsWith("legacy-audio:", ignoreCase = true)) {
+                                    return@async null
+                                }
                                 candidate to resource
                             }
                         }
@@ -1534,9 +1596,12 @@ private suspend fun prepareAudioRound(
                 if (questions.size >= QUIZ_QUESTIONS_PER_ROUND) break
                 val (candidate, resource) = pair ?: continue
                 val durationSec = candidate.song.duration?.toLong() ?: resource.durationSeconds ?: 0L
+                val durationMs = durationSec * 1_000L
+                if (durationMs in 1L until QUIZ_SNIPPET_MS) continue
                 val startMs =
-                    if (durationSec > 15L) {
-                        ((durationSec * 1000L) * 0.30).roundToLong().coerceIn(5_000L, (durationSec * 1000L) - 5_000L)
+                    if (durationMs > QUIZ_SNIPPET_MS) {
+                        val maxStart = durationMs - QUIZ_SNIPPET_MS
+                        (durationMs * 0.30).roundToLong().coerceIn(0L, maxStart)
                     } else {
                         10_000L
                     }
@@ -1606,16 +1671,20 @@ private suspend fun prepareLyricsRound(
             addIfValid(candidate, cached?.lyrics, requireSynced = true)
         }
 
-        // Network pass 2 (parallel, bounded budget): Top 1 -> Top 50 synced lyrics
+        // Network pass 2 (parallel, bounded budget, reserving fallback budget for Top 100): Top 1 -> Top 50 synced lyrics
         var remainingBudget = QUIZ_LYRICS_NETWORK_BUDGET
+        val attemptedIds = mutableSetOf<String>()
         if (questions.size < QUIZ_QUESTIONS_PER_ROUND) {
-            val uncachedTop50 = top50.filter { it.song.id !in chosenIds }.take(remainingBudget)
-            remainingBudget -= uncachedTop50.size
+            val top50NetworkCap = 12.coerceAtMost(remainingBudget)
+            val uncachedTop50 = top50.filter { it.song.id !in chosenIds }.take(top50NetworkCap)
             for (batch in uncachedTop50.chunked(4)) {
-                if (questions.size >= QUIZ_QUESTIONS_PER_ROUND) break
+                if (questions.size >= QUIZ_QUESTIONS_PER_ROUND || remainingBudget <= 0) break
+                val allowedBatch = batch.take(remainingBudget)
+                remainingBudget -= allowedBatch.size
+                allowedBatch.forEach { attemptedIds += it.song.id }
                 val fetched =
                     coroutineScope {
-                        batch.map { candidate ->
+                        allowedBatch.map { candidate ->
                             async {
                                 val artists = candidate.song.artists.joinToString(", ") { it.name }
                                 val result =
@@ -1625,7 +1694,7 @@ private suspend fun prepareLyricsRound(
                                                 videoId = candidate.song.id,
                                                 title = candidate.song.title,
                                                 artist = artists,
-                                                duration = candidate.song.duration?.toLong(),
+                                                duration = candidate.song.duration?.toLong()?.times(1_000L),
                                             )
                                         }.getOrNull()
                                     }
@@ -1650,12 +1719,14 @@ private suspend fun prepareLyricsRound(
         }
 
         if (questions.size < QUIZ_QUESTIONS_PER_ROUND && remainingBudget > 0) {
-            val remainingCandidates = top100.filter { it.song.id !in chosenIds }.take(remainingBudget)
+            val remainingCandidates = top100.filter { it.song.id !in chosenIds && it.song.id !in attemptedIds }.take(remainingBudget)
             for (batch in remainingCandidates.chunked(4)) {
-                if (questions.size >= QUIZ_QUESTIONS_PER_ROUND) break
+                if (questions.size >= QUIZ_QUESTIONS_PER_ROUND || remainingBudget <= 0) break
+                val allowedBatch = batch.take(remainingBudget)
+                remainingBudget -= allowedBatch.size
                 val fetched =
                     coroutineScope {
-                        batch.map { candidate ->
+                        allowedBatch.map { candidate ->
                             async {
                                 val artists = candidate.song.artists.joinToString(", ") { it.name }
                                 val result =
@@ -1665,7 +1736,7 @@ private suspend fun prepareLyricsRound(
                                                 videoId = candidate.song.id,
                                                 title = candidate.song.title,
                                                 artist = artists,
-                                                duration = candidate.song.duration?.toLong(),
+                                                duration = candidate.song.duration?.toLong()?.times(1_000L),
                                             )
                                         }.getOrNull()
                                     }
@@ -1690,33 +1761,31 @@ private fun prepareDuelRound(
 
     fun addDuelsFrom(sides: List<QuizDuelSide>) {
         if (duelQuestions.size >= QUIZ_QUESTIONS_PER_ROUND || sides.size < 2) return
-        val sorted =
-            sides.sortedWith(
-                compareByDescending<QuizDuelSide> { it.playTimeMs }
-                    .thenByDescending { it.playCount },
-            )
+        val sorted = sides.sortedByDescending { it.playTimeMs }
+        val half = (sorted.size / 2).coerceAtLeast(1)
         val usedIds = mutableSetOf<String>()
-        val upperPool = sorted.take((sorted.size / 2).coerceAtLeast(1)).shuffled()
-        val lowerPool = sorted.drop((sorted.size / 2).coerceAtLeast(1)).ifEmpty { sorted }.shuffled()
-        for (high in upperPool) {
-            if (duelQuestions.size >= QUIZ_QUESTIONS_PER_ROUND) break
+        val candidates = mutableListOf<QuizDuelQuestion>()
+        for (i in 0 until half) {
+            if (duelQuestions.size + candidates.size >= QUIZ_QUESTIONS_PER_ROUND) break
+            val high = sorted[i]
             if (high.id in usedIds) continue
+            val preferred = sorted.getOrNull(i + half)
             val partner =
-                (lowerPool + sorted)
-                    .firstOrNull { low ->
-                        low.id != high.id &&
-                            low.id !in usedIds &&
-                            (high.playTimeMs != low.playTimeMs || high.playCount != low.playCount)
-                    } ?: continue
+                if (preferred != null && preferred.id !in usedIds && preferred.playTimeMs != high.playTimeMs) {
+                    preferred
+                } else {
+                    sorted.lastOrNull { it.id != high.id && it.id !in usedIds && it.playTimeMs != high.playTimeMs }
+                } ?: continue
             usedIds += high.id
             usedIds += partner.id
-            duelQuestions +=
+            candidates +=
                 if (listOf(true, false).random()) {
                     QuizDuelQuestion(partner, high)
                 } else {
                     QuizDuelQuestion(high, partner)
                 }
         }
+        duelQuestions += candidates.shuffled().take(QUIZ_QUESTIONS_PER_ROUND - duelQuestions.size)
     }
 
     // 1) Try song duels

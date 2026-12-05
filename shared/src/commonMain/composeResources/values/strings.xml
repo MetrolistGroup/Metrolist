@@ -5815,6 +5815,8 @@
     <string name="wrapped_quiz_loading_snippet">Loading snippet…</string>
     <string name="wrapped_quiz_playing_snippet">Playing…</string>
     <string name="wrapped_quiz_played_snippet">Snippet played</string>
+    <string name="wrapped_quiz_snippet_failed">Couldn’t play snippet. Try again or skip to options.</string>
+    <string name="wrapped_quiz_skip_to_options">Skip to options</string>
     <string name="wrapped_quiz_round_2_title">Round 2: Lyric Flash</string>
     <string name="wrapped_quiz_round_2_subtitle">Lyrics stay visible for 3 seconds only. Reveal when ready.</string>
     <string name="wrapped_quiz_reveal_lyrics">Reveal Lyrics (3s)</string>

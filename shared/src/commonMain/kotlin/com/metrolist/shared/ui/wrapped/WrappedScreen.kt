@@ -702,16 +702,16 @@ private fun WrappedReport(
     val pager = rememberPagerState { chapters.size }
     val chapterSongs = remember(snapshot, chapters) { wrappedChapterSongs(snapshot, chapters) }
     val soundtrack = rememberWrappedSoundtrack(playbackController, chapterSongs, pager.settledPage, desktopLayout)
+    val motionEnabled = wrappedMotionEnabled()
+    var quizActive by remember { mutableStateOf(false) }
     var soundtrackStarted by rememberSaveable { mutableStateOf(false) }
     // The soundtrack starts by itself once, as soon as playback allows it; turning it off is respected.
-    LaunchedEffect(soundtrack.available) {
-        if (!soundtrackStarted && soundtrack.available) {
+    LaunchedEffect(soundtrack.available, quizActive) {
+        if (!soundtrackStarted && soundtrack.available && !quizActive) {
             soundtrackStarted = true
             soundtrack.toggle()
         }
     }
-    val motionEnabled = wrappedMotionEnabled()
-    var quizActive by remember { mutableStateOf(false) }
     var sharing by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(Res.string.wrapped_year, range.start.year.toString())
     val dateLabel = statisticsDateRangeLabel(range)
@@ -934,7 +934,7 @@ private fun WrappedReport(
                     }
                 }
                 WrappedChapterRail(chapters.size, pager.currentPage, { progress.value }, Modifier.weight(1f)) { moveTo(it) }
-                WrappedSoundtrackButton(soundtrack, foreground, palette.background)
+                WrappedSoundtrackButton(soundtrack, foreground, palette.background, enabled = !quizActive)
             }
         }
     }
@@ -989,12 +989,13 @@ private fun WrappedSoundtrackButton(
     soundtrack: WrappedSoundtrack,
     foreground: Color,
     background: Color,
+    enabled: Boolean = true,
 ) {
     val label = stringResource(Res.string.wrapped_soundtrack)
     FilledIconToggleButton(
         checked = soundtrack.enabled,
         onCheckedChange = { soundtrack.toggle() },
-        enabled = soundtrack.enabled || (soundtrack.available && !soundtrack.loading),
+        enabled = enabled && (soundtrack.enabled || (soundtrack.available && !soundtrack.loading)),
         shapes = IconButtonDefaults.toggleableShapes(),
         colors =
             IconButtonDefaults.filledIconToggleButtonColors(

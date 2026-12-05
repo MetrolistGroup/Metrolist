@@ -109,11 +109,22 @@ private class AndroidWrappedAudioLibrary(
         return if (uri.scheme == "content") checkNotNull(context.contentResolver.openInputStream(uri)) else super.openLocalAudio(url)
     }
 
+    override fun releaseFocus() {
+        if (closed || !focused) return
+        focused = false
+        if (Build.VERSION.SDK_INT >= 26) {
+            audio.abandonAudioFocusRequest(checkNotNull(request))
+        } else {
+            audio.abandonAudioFocus(listener)
+        }
+    }
+
     override fun close() {
         if (closed) return
         closed = true
         context.unregisterReceiver(noisy)
         if (focused) {
+            focused = false
             if (Build.VERSION.SDK_INT >= 26) audio.abandonAudioFocusRequest(checkNotNull(request)) else audio.abandonAudioFocus(listener)
         }
         super.close()
@@ -162,6 +173,7 @@ private class AndroidWrappedAudioPlayer(
         headers: Map<String, String>,
         startPositionMs: Long,
     ) {
+        require(!url.startsWith("legacy-audio:", ignoreCase = true)) { "Unsupported quiz stream URI" }
         val isHttp = url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
         val uriString = if (url.contains("://")) url else File(url).toURI().toString()
         prepareMediaItem(MediaItem.fromUri(uriString), headers, isHttp = isHttp, startPositionMs = startPositionMs)
@@ -229,7 +241,7 @@ private class AndroidWrappedAudioPlayer(
         try {
             player.play()
             if (!player.isPlaying) {
-                withTimeoutOrNull(5_000) { started.await() }
+                checkNotNull(withTimeoutOrNull(5_000) { started.await() })
             }
         } finally {
             player.removeListener(listener)

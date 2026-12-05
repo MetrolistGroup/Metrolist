@@ -91,6 +91,7 @@ class WrappedSoundtrack internal constructor(
     private var normalGeneration = 0L
     private var normalCommandGeneration: Long? = null
     private var pausedPositionMs: Long? = null
+    private var heldNormalPlaybackForQuiz = false
     private var job: Job? = null
     private var player: WrappedAudioPlayer? = null
     private var incoming: WrappedAudioPlayer? = null
@@ -476,9 +477,28 @@ class WrappedSoundtrack internal constructor(
             pausedPositionMs?.let { abs(controller.currentPositionMs() - it) <= 1_000L } != false
     }
 
-    internal fun stop(resume: Boolean = true) {
+    internal fun suspendForQuiz() {
         if (!enabled) return
-        val resumeNormalPlayback = resume && normalPlayback?.isPlaying == true && ownsPausedPlayback()
+        stop(resume = false, preserveForQuiz = true)
+    }
+
+    internal fun restoreAfterQuiz() {
+        if (!heldNormalPlaybackForQuiz) return
+        val shouldResume = normalPlayback?.isPlaying == true && ownsPausedPlayback()
+        heldNormalPlaybackForQuiz = false
+        normalPlayback = null
+        normalCommandGeneration = null
+        pausedPositionMs = null
+        if (shouldResume) controller.togglePlayPause()
+    }
+
+    internal fun stop(
+        resume: Boolean = true,
+        preserveForQuiz: Boolean = false,
+    ) {
+        if (!enabled) return
+        val keepForQuiz = preserveForQuiz && normalPlayback?.isPlaying == true && ownsPausedPlayback()
+        val resumeNormalPlayback = !keepForQuiz && resume && normalPlayback?.isPlaying == true && ownsPausedPlayback()
         sessionId++
         enabled = false
         loading = false
@@ -506,9 +526,14 @@ class WrappedSoundtrack internal constructor(
         sessionSongs = emptyList()
         pendingSelection?.cancel()
         pendingSelection = null
-        normalPlayback = null
-        normalCommandGeneration = null
-        pausedPositionMs = null
+        if (keepForQuiz) {
+            heldNormalPlaybackForQuiz = true
+        } else {
+            heldNormalPlaybackForQuiz = false
+            normalPlayback = null
+            normalCommandGeneration = null
+            pausedPositionMs = null
+        }
         // The normal player stays loaded, preserving duplicate queue entries, radio state and shuffle order.
         if (resumeNormalPlayback) controller.togglePlayPause()
     }
