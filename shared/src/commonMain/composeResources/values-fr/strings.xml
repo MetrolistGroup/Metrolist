@@ -2711,4 +2711,19 @@
     <string name="lyrics_romanization_larger_text_description">Choisissez quel texte apparait en plus grand entre les paroles originales et la transcription quand les deux sont affichées</string>
     <string name="view_artists">Voir les artistes</string>
     <string name="clipboard_copy_failed">Impossible de copier dans le presse-papiers</string>
+    <string name="app_icon_aurum_dark">Aurum Sombre</string>
+    <string name="app_icon_aurum_light">Aurum Clair</string>
+    <string name="app_icon_haze_light">Brume Clair</string>
+    <string name="app_icon_leap_dark">Leap Sombre</string>
+    <string name="app_icon_leap_light">Leap Clair</string>
+    <string name="app_icon_metromallow">Metromallow</string>
+    <string name="app_icon_pride_aurora">Pride Aurora</string>
+    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
+    <string name="app_icon_zenith_dark">Zénith Sombre</string>
+    <string name="app_icon_zenith_light">Zénith Clair</string>
+    <string name="app_icon_gradient_dark">Dégradé Sombre</string>
+    <string name="app_icon_gradient_light">Dégradé Clair</string>
+    <string name="app_icon_train_black">Train Noir</string>
+    <string name="app_icon_train_white">Train Blanc</string>
+    <string name="resume_on_open_nothing">Ne rien faire</string>
 </resources>
