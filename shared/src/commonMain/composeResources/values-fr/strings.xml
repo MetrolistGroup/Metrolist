@@ -2726,4 +2726,5 @@
     <string name="app_icon_train_white">Métro Blanc</string>
     <string name="resume_on_open_nothing">Ne rien faire</string>
     <string name="theme_palette_dynamic">Dynamique</string>
+    <string name="app_icon_haze_dark">Brume Sombre</string>
 </resources>
