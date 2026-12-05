@@ -17,6 +17,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -71,9 +72,11 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -92,8 +95,13 @@ import com.metrolist.shared.generated.resources.display_density
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.library_albums_liked_empty
+import com.metrolist.shared.generated.resources.library_item_count
 import com.metrolist.shared.generated.resources.library_load_failed
 import com.metrolist.shared.generated.resources.liked
+import com.metrolist.shared.generated.resources.n_album
+import com.metrolist.shared.generated.resources.n_artist
+import com.metrolist.shared.generated.resources.n_playlist
+import com.metrolist.shared.generated.resources.n_podcast
 import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.song_count
@@ -166,6 +174,7 @@ import sh.calvin.reorderable.DragGestureDetector
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ScrollMoveMode
 import sh.calvin.reorderable.rememberReorderableLazyGridState
+import kotlin.math.roundToInt
 
 enum class LibraryFilter {
     TRACKS,
@@ -511,6 +520,7 @@ fun LibraryContent(
                                 selectedFilter = effectiveFilter,
                                 isGridView = isGridView,
                                 sortType = effectiveSortType,
+                                itemCount = searchedItems.size + searchedAutoPlaylists.size,
                                 isSearchOpen = isSearchOpen,
                                 onSearchToggle = toggleSearch,
                                 onFilterChange = onFilterChange,
@@ -707,6 +717,7 @@ private fun LibraryHeader(
     selectedFilter: LibraryFilter?,
     isGridView: Boolean,
     sortType: LibrarySortType,
+    itemCount: Int,
     isSearchOpen: Boolean,
     onSearchToggle: () -> Unit,
     onFilterChange: (LibraryFilter?) -> Unit,
@@ -870,6 +881,52 @@ private fun LibraryHeader(
                     Icon(
                         if (isSearchOpen) MetrolistIcons.Default.Close else MetrolistIcons.Default.Search,
                         contentDescription = text.search,
+                    )
+                }
+            }
+            val countPlural =
+                when (selectedFilter) {
+                    LibraryFilter.TRACKS -> Res.plurals.song_count
+                    LibraryFilter.PLAYLISTS -> Res.plurals.n_playlist
+                    LibraryFilter.ARTISTS -> Res.plurals.n_artist
+                    LibraryFilter.ALBUMS -> Res.plurals.n_album
+                    LibraryFilter.PODCASTS -> Res.plurals.n_podcast
+                    null -> null
+                }
+            if (countPlural != null) {
+                val countLabel = pluralStringResource(countPlural, itemCount, itemCount)
+                val countStyle = MaterialTheme.typography.titleSmall
+                val textMeasurer = rememberTextMeasurer()
+                BoxWithConstraints(
+                    // Row measures this text before the weighted sort and search controls, so cap its share of the width.
+                    modifier =
+                        Modifier.layout { measurable, constraints ->
+                            val maxWidth =
+                                if (constraints.hasBoundedWidth) {
+                                    (constraints.maxWidth * 0.3f).roundToInt().coerceAtLeast(constraints.minWidth)
+                                } else {
+                                    constraints.maxWidth
+                                }
+                            val placeable = measurable.measure(constraints.copy(maxWidth = maxWidth))
+                            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                        },
+                ) {
+                    val numberOnly =
+                        textMeasurer
+                            .measure(
+                                text = countLabel,
+                                style = countStyle,
+                                maxLines = 1,
+                                softWrap = false,
+                                constraints = constraints,
+                            ).hasVisualOverflow
+                    Text(
+                        text = if (numberOnly) stringResource(Res.string.library_item_count, itemCount) else countLabel,
+                        style = countStyle,
+                        color = MaterialTheme.colorScheme.secondary,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
