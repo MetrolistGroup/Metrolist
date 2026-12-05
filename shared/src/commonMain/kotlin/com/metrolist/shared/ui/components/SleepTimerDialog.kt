@@ -8,12 +8,19 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateDecay
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -46,33 +53,48 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ScrollField
 import androidx.compose.material3.ScrollFieldDefaults
-import androidx.compose.material3.ScrollFieldState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberScrollFieldState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.generated.resources.Res
@@ -104,7 +126,16 @@ import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.utils.formatDuration
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sign
+import kotlin.math.sqrt
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 @Composable
 fun SleepTimerDialog(
@@ -121,8 +152,8 @@ fun SleepTimerDialog(
         displayedState = state
     }
     val defaults = remember { Settings.shared.sleepTimerDefaults }
-    val hours = rememberScrollFieldState(24, defaults.durationMinutes / 60)
-    val minutes = rememberScrollFieldState(60, defaults.durationMinutes % 60)
+    val hours = rememberWheelPickerState(24, defaults.durationMinutes / 60)
+    val minutes = rememberWheelPickerState(60, defaults.durationMinutes % 60)
     var finishCurrentSong by rememberSaveable { mutableStateOf(defaults.finishCurrentSong) }
     var fadeOut by rememberSaveable { mutableStateOf(defaults.fadeOut) }
     var expanded by rememberSaveable { mutableStateOf(true) }
@@ -267,8 +298,8 @@ fun SleepTimerDialog(
                         OutlinedButton(
                             onClick = {
                                 val saved = Settings.shared.sleepTimerDefaults
-                                hours.selectedOption = saved.durationMinutes / 60
-                                minutes.selectedOption = saved.durationMinutes % 60
+                                hours.requestOption(saved.durationMinutes / 60)
+                                minutes.requestOption(saved.durationMinutes % 60)
                                 finishCurrentSong = saved.finishCurrentSong
                                 fadeOut = saved.fadeOut
                             },
@@ -345,29 +376,366 @@ private fun SleepTimerDialogWindow(
     }
 }
 
+@Stable
+private class WheelPickerState(
+    val itemCount: Int,
+    initialOption: Int,
+) {
+    private val clampedInitial = initialOption.coerceIn(0, itemCount - 1)
+
+    var position by mutableFloatStateOf(clampedInitial.toFloat())
+    var velocity by mutableFloatStateOf(0f)
+    var targetOption by mutableIntStateOf(clampedInitial)
+    var requestedOption by mutableIntStateOf(clampedInitial)
+        private set
+    var requestVersion by mutableIntStateOf(0)
+        private set
+
+    fun requestOption(option: Int) {
+        val wrapped = wrapOption(option)
+        requestedOption = wrapped
+        targetOption = wrapped
+        requestVersion++
+    }
+
+    fun wrapOption(index: Int): Int = ((index % itemCount) + itemCount) % itemCount
+
+    companion object {
+        val Saver: Saver<WheelPickerState, List<Int>> =
+            Saver(
+                save = { listOf(it.itemCount, it.targetOption) },
+                restore = { WheelPickerState(it[0], it[1]) },
+            )
+    }
+}
+
+@Composable
+private fun rememberWheelPickerState(
+    itemCount: Int,
+    initialOption: Int,
+): WheelPickerState =
+    rememberSaveable(itemCount, saver = WheelPickerState.Saver) {
+        WheelPickerState(itemCount, initialOption)
+    }
+
 @Composable
 private fun DurationField(
-    state: ScrollFieldState,
+    state: WheelPickerState,
     label: String,
     modifier: Modifier,
 ) {
     val focusManager = LocalFocusManager.current
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ScrollField(
-            state = state,
-            contentDescription = label,
+    val hapticFeedback = LocalHapticFeedback.current
+    val coroutineScope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val fieldHeight = ScrollFieldDefaults.ScrollFieldHeight
+    val itemHeightDp = fieldHeight / 3f
+    val itemHeightPx = with(density) { itemHeightDp.toPx() }
+    var animationJob by remember { mutableStateOf<Job?>(null) }
+    var activeTarget by remember { mutableStateOf<Float?>(null) }
+
+    val centeredOption by remember(state) {
+        derivedStateOf { state.wrapOption(state.position.roundToInt()) }
+    }
+    var lastHapticOption by remember { mutableIntStateOf(centeredOption) }
+    LaunchedEffect(centeredOption) {
+        if (centeredOption != lastHapticOption) {
+            lastHapticOption = centeredOption
+            state.targetOption = centeredOption
+            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
+
+    fun normalizeSettledPosition(settledIndex: Int) {
+        val wrapped = state.wrapOption(settledIndex)
+        state.position = wrapped.toFloat()
+        state.velocity = 0f
+        state.targetOption = wrapped
+        activeTarget = null
+    }
+
+    fun animateToTarget(
+        destination: Int,
+        stiffness: Float = 360f,
+        dampingRatio: Float = 0.86f,
+        preserveVelocity: Boolean = true,
+    ) {
+        val initialVelocity = if (preserveVelocity) state.velocity else 0f
+        animationJob?.cancel()
+        activeTarget = destination.toFloat()
+        state.targetOption = state.wrapOption(destination)
+        animationJob =
+            coroutineScope.launch {
+                try {
+                    animate(
+                        initialValue = state.position,
+                        targetValue = destination.toFloat(),
+                        initialVelocity = initialVelocity,
+                        animationSpec = spring(dampingRatio = dampingRatio, stiffness = stiffness),
+                    ) { value, velocity ->
+                        state.position = value
+                        state.velocity = velocity
+                    }
+                    normalizeSettledPosition(destination)
+                } catch (_: CancellationException) {
+                }
+            }
+    }
+
+    fun animateBySteps(steps: Int) {
+        if (steps == 0) {
+            animateToTarget(state.position.roundToInt())
+            return
+        }
+        val base = activeTarget?.roundToInt() ?: state.position.roundToInt()
+        animateToTarget(base + steps)
+    }
+
+    LaunchedEffect(state.requestVersion) {
+        if (state.requestVersion == 0) return@LaunchedEffect
+        val currentIndex = state.position.roundToInt()
+        val currentWrapped = state.wrapOption(currentIndex)
+        var delta = state.requestedOption - currentWrapped
+        if (delta > state.itemCount / 2) delta -= state.itemCount
+        if (delta < -state.itemCount / 2) delta += state.itemCount
+        animateToTarget(currentIndex + delta, stiffness = 420f, dampingRatio = 0.88f, preserveVelocity = false)
+    }
+
+    Column(
+        modifier =
+            modifier
+                .pointerInput(state, itemHeightPx) {
+                    val velocityTracker = VelocityTracker()
+                    val decay = exponentialDecay<Float>(frictionMultiplier = 1.45f)
+                    var lastDragMark: TimeMark? = null
+                    detectVerticalDragGestures(
+                        onDragStart = {
+                            animationJob?.cancel()
+                            activeTarget = null
+                            state.velocity = 0f
+                            focusManager.clearFocus()
+                            velocityTracker.resetTracking()
+                            lastDragMark = null
+                        },
+                        onDragCancel = {
+                            velocityTracker.resetTracking()
+                            lastDragMark = null
+                            animateToTarget(state.position.roundToInt())
+                        },
+                        onVerticalDrag = { change, dragAmount ->
+                            change.consume()
+                            if (lastDragMark == null) {
+                                velocityTracker.addPosition(change.previousUptimeMillis, change.previousPosition)
+                            }
+                            velocityTracker.addPointerInputChange(change)
+                            lastDragMark = TimeSource.Monotonic.markNow()
+                            state.position += -dragAmount / itemHeightPx
+                        },
+                        onDragEnd = {
+                            val isRecentDrag = lastDragMark?.elapsedNow()?.inWholeMilliseconds?.let { it < 120L } == true
+                            val velocityY = if (isRecentDrag) velocityTracker.calculateVelocity().y else 0f
+                            velocityTracker.resetTracking()
+                            lastDragMark = null
+                            val velocityItemsPerSec = (-velocityY / itemHeightPx).coerceIn(-65f, 65f)
+                            animationJob?.cancel()
+                            activeTarget = null
+                            animationJob =
+                                coroutineScope.launch {
+                                    try {
+                                        var currentVelocity = velocityItemsPerSec
+                                        if (abs(currentVelocity) > 3.2f) {
+                                            val animState =
+                                                AnimationState(
+                                                    initialValue = state.position,
+                                                    initialVelocity = currentVelocity,
+                                                )
+                                            animState.animateDecay(decay) {
+                                                state.position = value
+                                                state.velocity = velocity
+                                                currentVelocity = velocity
+                                                if (abs(velocity) <= 3.2f) {
+                                                    cancelAnimation()
+                                                }
+                                            }
+                                        }
+                                        val nearest =
+                                            if (abs(currentVelocity) > 0.6f) {
+                                                (state.position + currentVelocity * 0.08f).roundToInt()
+                                            } else {
+                                                state.position.roundToInt()
+                                            }
+                                        activeTarget = nearest.toFloat()
+                                        state.targetOption = state.wrapOption(nearest)
+                                        animate(
+                                            initialValue = state.position,
+                                            targetValue = nearest.toFloat(),
+                                            initialVelocity = currentVelocity,
+                                            animationSpec = spring(dampingRatio = 0.86f, stiffness = 320f),
+                                        ) { value, velocity ->
+                                            state.position = value
+                                            state.velocity = velocity
+                                        }
+                                        normalizeSettledPosition(nearest)
+                                    } catch (_: CancellationException) {
+                                    }
+                                }
+                        },
+                    )
+                }.pointerInput(state) {
+                    var accumulatedScroll = 0f
+                    var lastScrollMark: TimeMark? = null
+                    var lastDirection = 0f
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            if (event.type == PointerEventType.Scroll) {
+                                val scrollY = event.changes.fold(0f) { acc, change -> acc + change.scrollDelta.y }
+                                if (scrollY != 0f) {
+                                    event.changes.forEach { it.consume() }
+                                    val now = TimeSource.Monotonic.markNow()
+                                    val elapsedMs = lastScrollMark?.elapsedNow()?.inWholeMilliseconds ?: Long.MAX_VALUE
+                                    val direction = scrollY.sign
+                                    val reversed = lastDirection != 0f && direction != lastDirection
+                                    if (reversed) {
+                                        accumulatedScroll = 0f
+                                        activeTarget = state.position.roundToInt().toFloat()
+                                        state.velocity = 0f
+                                    }
+                                    val normalizedScroll =
+                                        if (abs(scrollY) <= 1.25f) {
+                                            direction
+                                        } else {
+                                            direction * (1f + (abs(scrollY) - 1f) * 0.25f).coerceAtMost(1.5f)
+                                        }
+                                    val speedMultiplier =
+                                        if (reversed || elapsedMs > 65L) {
+                                            1f
+                                        } else {
+                                            val rapidity = ((65f - elapsedMs.toFloat()) / 65f).coerceIn(0f, 1f)
+                                            1f + sqrt(rapidity) * 0.85f
+                                        }
+                                    lastScrollMark = now
+                                    lastDirection = direction
+
+                                    accumulatedScroll += normalizedScroll * speedMultiplier
+                                    val steps = accumulatedScroll.toInt().coerceIn(-2, 2)
+                                    if (steps != 0) {
+                                        accumulatedScroll = (accumulatedScroll - steps).coerceIn(-1f, 1f)
+                                        val base = activeTarget?.roundToInt() ?: state.position.roundToInt()
+                                        val destination = base + steps
+                                        val wheelStiffness = if (speedMultiplier > 1.35f) 320f else 440f
+                                        animateToTarget(
+                                            destination = destination,
+                                            stiffness = wheelStiffness,
+                                            dampingRatio = 0.88f,
+                                            preserveVelocity = !reversed,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }.padding(horizontal = 6.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(ScrollFieldDefaults.ScrollFieldHeight)
+                    .height(fieldHeight)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                    .clipToBounds()
                     .retainPlaybackKeyFocus()
-                    // ScrollField consumes Up and Down, so the select key is the way out for D-pad users.
+                    .semantics { contentDescription = label }
                     .onKeyEvent { event ->
-                        if (event.key != Key.DirectionCenter && event.key != Key.Enter) return@onKeyEvent false
-                        if (event.type == KeyEventType.KeyUp) focusManager.moveFocus(FocusDirection.Down)
-                        true
+                        if (event.type == KeyEventType.KeyUp) {
+                            when (event.key) {
+                                Key.DirectionUp -> {
+                                    animateBySteps(-1)
+                                    return@onKeyEvent true
+                                }
+
+                                Key.DirectionDown -> {
+                                    animateBySteps(1)
+                                    return@onKeyEvent true
+                                }
+
+                                Key.DirectionCenter, Key.Enter -> {
+                                    focusManager.moveFocus(FocusDirection.Down)
+                                    return@onKeyEvent true
+                                }
+                            }
+                        }
+                        event.key == Key.DirectionUp || event.key == Key.DirectionDown ||
+                            event.key == Key.DirectionCenter || event.key == Key.Enter
+                    }.pointerInput(state, itemHeightPx) {
+                        detectTapGestures { tapOffset ->
+                            val centerY = size.height / 2f
+                            val deltaFromCenter = tapOffset.y - centerY
+                            when {
+                                deltaFromCenter < -itemHeightPx * 0.45f -> animateBySteps(-1)
+                                deltaFromCenter > itemHeightPx * 0.45f -> animateBySteps(1)
+                            }
+                        }
                     },
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            // Subtle center selection pill matching M3 Expressive styling
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp)
+                        .height(itemHeightDp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)),
+            )
+
+            val currentPos = state.position
+            val baseIndex = currentPos.roundToInt()
+            val fractional = currentPos - baseIndex
+
+            for (relativeSlot in -2..2) {
+                val itemIndex = baseIndex + relativeSlot
+                val distanceFromCenter = relativeSlot - fractional
+                val normalizedDistance = (distanceFromCenter / 1.6f).coerceIn(-1f, 1f)
+                val absDist = abs(distanceFromCenter)
+
+                val alpha = (1f - absDist * 0.42f).coerceIn(0.18f, 1f)
+                val scale = (1f - absDist * 0.14f).coerceIn(0.76f, 1f)
+                val rotationDegrees = (normalizedDistance * -34f).coerceIn(-48f, 48f)
+                val translationYPx = distanceFromCenter * itemHeightPx * 0.92f
+                val isCenter = absDist < 0.45f
+
+                val optionValue = state.wrapOption(itemIndex)
+                Text(
+                    text = optionValue.toString().padStart(2, '0'),
+                    style =
+                        MaterialTheme.typography.displayMedium.copy(
+                            fontWeight = if (isCenter) FontWeight.SemiBold else FontWeight.Normal,
+                            textAlign = TextAlign.Center,
+                        ),
+                    color =
+                        if (isCenter) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    maxLines = 1,
+                    modifier =
+                        Modifier.graphicsLayer {
+                            translationY = translationYPx
+                            scaleX = scale
+                            scaleY = scale
+                            rotationX = rotationDegrees
+                            cameraDistance = 12f * density.density
+                            this.alpha = alpha
+                        },
+                )
+            }
+        }
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
