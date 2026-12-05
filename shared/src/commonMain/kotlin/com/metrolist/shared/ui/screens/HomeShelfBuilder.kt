@@ -16,6 +16,38 @@ import com.metrolist.shared.model.isQuickPicksSection
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 
+internal class HomeShelfTitles(
+    val keepListening: String,
+    val quickPicks: String,
+    val forgottenFavorites: String,
+    val newReleases: String,
+    val charts: String,
+    val albumCharts: String,
+    val editorialPlaylists: String,
+)
+
+// Canonical IDs of every item on a hidden shelf. The renderer and the Speed Dial selection share this so they cannot disagree.
+internal fun speedDialHiddenItemIds(
+    state: HomeUiState,
+    titles: HomeShelfTitles,
+    isVisible: (key: String, title: String, legacyKey: String?) -> Boolean,
+): Set<String> =
+    buildSet {
+        (state.data.orEmpty() + state.sections)
+            .filter { it.hasTitle && !isVisible(it.visibilityKey, it.title, it.legacyVisibilityKey) }
+            .forEach { section -> section.items.mapTo(this, ::canonicalHomeItemId) }
+        listOf(
+            Triple("keep_listening", titles.keepListening, state.keepListening),
+            Triple("quick_picks", titles.quickPicks, state.quickPicks),
+            Triple("forgotten_favorites", titles.forgottenFavorites, state.forgottenFavorites),
+            Triple("new_releases", titles.newReleases, state.newReleases),
+            Triple("trending", titles.charts, state.trending),
+            Triple("album_charts", titles.albumCharts, state.albumCharts),
+            Triple("community_playlists", titles.editorialPlaylists, state.communityPlaylist),
+        ).filterNot { (key, title, _) -> isVisible(key, title, null) }
+            .forEach { (_, _, items) -> items.mapTo(this, ::canonicalHomeItemId) }
+    }
+
 object HomeShelfBuilder {
     private const val MIN_KEEP_LISTENING_ITEMS = 5
 
@@ -75,21 +107,20 @@ object HomeShelfBuilder {
                     if (includeHidden) {
                         emptySet()
                     } else {
-                        buildSet {
-                            (state.data.orEmpty() + state.sections)
-                                .filter { it.hasTitle && !isVisible(it.visibilityKey, it.title, it.legacyVisibilityKey) }
-                                .forEach { section -> section.items.mapTo(this, ::canonicalHomeItemId) }
-                            listOf(
-                                Triple("keep_listening", text.keepListening, state.keepListening),
-                                Triple("quick_picks", text.quickPicks, state.quickPicks),
-                                Triple("forgotten_favorites", text.forgottenFavorites, state.forgottenFavorites),
-                                Triple("new_releases", text.newReleases, state.newReleases),
-                                Triple("trending", text.charts, state.trending),
-                                Triple("album_charts", text.albumCharts, state.albumCharts),
-                                Triple("community_playlists", text.editorialPlaylists, state.communityPlaylist),
-                            ).filterNot { (key, title, _) -> isVisible(key, title) }
-                                .forEach { (_, _, items) -> items.mapTo(this, ::canonicalHomeItemId) }
-                        }
+                        speedDialHiddenItemIds(
+                            state = state,
+                            titles =
+                                HomeShelfTitles(
+                                    keepListening = text.keepListening,
+                                    quickPicks = text.quickPicks,
+                                    forgottenFavorites = text.forgottenFavorites,
+                                    newReleases = text.newReleases,
+                                    charts = text.charts,
+                                    albumCharts = text.albumCharts,
+                                    editorialPlaylists = text.editorialPlaylists,
+                                ),
+                            isVisible = { key, title, legacyKey -> isVisible(key, title, legacyKey) },
+                        )
                     }
                 val uniqueSpeedDial =
                     state.speedDialItems
@@ -538,11 +569,11 @@ class HomeShelfCache {
 }
 
 // Title instead of params: YouTube rotates params between loads, while shelves sharing a browse ID differ by title.
-private val HomeSection.visibilityKey: String
+internal val HomeSection.visibilityKey: String
     get() = "section:${browseId ?: headerBrowseId ?: title}:$title"
 
 // Key format before #5195, still read so sections hidden under it stay hidden.
-private val HomeSection.legacyVisibilityKey: String
+internal val HomeSection.legacyVisibilityKey: String
     get() = "section:${browseId ?: headerBrowseId ?: title}:${params.orEmpty()}"
 
 private fun HomeSection.toHomeShelf(
