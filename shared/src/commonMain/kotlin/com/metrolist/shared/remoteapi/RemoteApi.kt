@@ -11,6 +11,7 @@ import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
@@ -416,7 +417,12 @@ class RemoteApi(
                     if (title.isBlank() && videoId == null) return@mapNotNull null
                     PlaylistImportManager.CsvTrack(title, track.string("artist").orEmpty(), videoId)
                 }.orEmpty()
-        val parsed = string("text")?.let(UniversalPlaylistParser::parseImportable).orEmpty()
+        val parsed =
+            try {
+                string("text")?.let(UniversalPlaylistParser::parseImportable).orEmpty()
+            } catch (_: ImportException) {
+                throw ApiException("The playlist text is invalid or unsupported.")
+            }
         return listed + parsed
     }
 

@@ -179,12 +179,14 @@ class RemoteApiServerTest {
                 path: String,
                 method: String = "POST",
                 authorization: String? = null,
-            ) = service.handleTunnel(ApiRequest(method, path, true, false, authorization) { ping })
+                hasOrigin: Boolean = false,
+            ) = service.handleTunnel(ApiRequest(method, path, true, hasOrigin, authorization) { ping })
             val link = assertNotNull(clients.replaceTunnelClient("Link"))
             val script = assertNotNull(clients.add("Script"))
             assertEquals(404, viaTunnel("/mcp/${link.token}").status)
             mcpEnabled = true
             assertEquals(200, viaTunnel("/mcp/${link.token}").status)
+            assertEquals(403, viaTunnel("/mcp/${link.token}", hasOrigin = true).status)
             assertEquals(404, viaTunnel("/mcp/${link.token}x").status)
             assertEquals(404, viaTunnel("/mcp/").status)
             assertEquals(404, viaTunnel("/mcp", authorization = "Bearer ${link.token}").status)
