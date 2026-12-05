@@ -89,6 +89,7 @@ import com.metrolist.shared.constants.DevtoolsUnlockedKey
 import com.metrolist.shared.constants.DisableAnimatedArtworkOnMobileDataKey
 import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
+import com.metrolist.shared.constants.DiscordShowBrowsingKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
@@ -697,7 +698,7 @@ class Settings(
     var blockScreenshots by preference(false)
     var keepScreenOnMode by preference(KeepScreenOnMode.NEVER)
     var enableDiscordIntegration by preference(false)
-    var discordShowBrowsing by preference(true)
+    var discordShowBrowsing by preference(DiscordShowBrowsingKey, true)
     var discordRpcShowArtistIcon by preference(true)
     var discordAdvancedMode by preference(false)
     var discordActivityType by preference("2")
