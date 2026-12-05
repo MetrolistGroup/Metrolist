@@ -34,7 +34,6 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +56,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -408,7 +408,7 @@ internal fun FullscreenThumbnailBackground(
                         artwork = artworkBitmap,
                         mirrorSeamFraction = seam,
                         alphaMask = artworkFadeMask,
-                        fitToZone = isWideArtwork,
+                        fitToZone = usesArtworkBleed && isWideArtwork,
                     )
                 }
 
