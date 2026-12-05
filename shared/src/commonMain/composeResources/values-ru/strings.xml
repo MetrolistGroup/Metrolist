@@ -452,7 +452,7 @@
     <string name="voice_search">Голосовой поиск</string>
     <string name="voice_search_prompt">Что вы хотите послушать?</string>
     <string name="voice_search_unavailable">Голосовой поиск недоступен на этом устройстве.</string>
-    <string name="voice_search_setting_desc">Используйте кнопку микрофона для голосового поиска. Удерживайте элемент навигации Поиск для распознавания музыки, играющей поблизости.</string>
+    <string name="voice_search_setting_desc">Используйте кнопку микрофона для голосового поиска. Удерживайте элемент навигации «Поиск» для распознавания музыки, играющей поблизости.</string>
     <string name="backup_restore_title">Резервные копии и импорт</string>
     <string name="spotify_sign_in">Войти в Spotify</string>
     <string name="spotify_sign_in_again">Войти снова</string>
@@ -578,7 +578,7 @@
     <string name="queue_current_paused">Текущий трек, на паузе</string>
     <string name="lyrics_timing_unsynced">Без синхронизации</string>
     <string name="lyrics_timing_line_synced">Синхронизированный</string>
-    <string name="lyrics_timing_word_synced">Послоговый</string>
+    <string name="lyrics_timing_word_synced">По слогам</string>
     <string name="lyrics_providers_loading">Поиск текста в источниках…</string>
     <string name="use_rounded_rect_play_button">Кнопка воспроизведения в виде скруглённого прямоугольника</string>
     <string name="artwork">Обложка</string>
@@ -673,7 +673,7 @@
     <string name="choose_lyrics">Выбрать источник текста песни</string>
     <string name="clear_recent_from_searches_question">Очистить песни из недавних поисков?</string>
     <string name="clear_recent_searches_question">Очистить недавние поиски?</string>
-    <string name="clear_recognition_history_description">Все распознанные песни будут удалены с этого устройства.</string>
+    <string name="clear_recognition_history_description">Все распознанные треки будут удалены с этого устройства.</string>
     <string name="clear_recognition_history_question">Очистить историю распознавания?</string>
     <string name="clear_section">Очистить %1$s</string>
     <string name="clear_selection">Очистить выделение</string>
@@ -811,7 +811,7 @@
     <string name="no_newer_metadata">Новые метаданные не обнаружены</string>
     <string name="no_playable_items">Не найдено воспроизводимых элементов</string>
     <string name="player_not_ready">Плеер не готов</string>
-    <string name="no_recognized_songs_yet">Распознанных песен ещё нет</string>
+    <string name="no_recognized_songs_yet">Распознанных треков ещё нет</string>
     <string name="no_song_selected">Песня не выбрана</string>
     <string name="nothing_to_show">Нечего показать</string>
     <string name="ok">ОК</string>
@@ -831,9 +831,9 @@
     <string name="recent_from_searches">Из недавних поисков</string>
     <string name="recent_searches">Недавние поиски</string>
     <string name="recognition_failed">Ошибка распознавания</string>
-    <string name="recognition_microphone_permission_not_granted">Разрешение на микрофон не предоставлено</string>
-    <string name="recognition_no_match_try_clearer_section">Ничего не найдено. Попробуйте более громкий или чёткий фрагмент.</string>
-    <string name="recognition_too_many_requests">Слишком много запросов распознавания</string>
+    <string name="recognition_microphone_permission_not_granted">Доступ к микрофону не предоставлен</string>
+    <string name="recognition_no_match_try_clearer_section">Совпадений не найдено. Попробуйте включить более громкий или чёткий фрагмент.</string>
+    <string name="recognition_too_many_requests">Слишком много запросов на распознавание</string>
     <string name="recognize_nearby_music">Распознать музыку рядом</string>
     <string name="recommended">Рекомендуемое</string>
     <string name="refresh">Обновить</string>
@@ -863,8 +863,8 @@
     <string name="saved">Сохранено</string>
     <string name="saved_to_library">Сохранено в библиотеку</string>
     <string name="save_episode">Сохранить выпуск</string>
-    <string name="search_recognized_songs">Поиск песен</string>
-    <string name="search_songs">Поиск песен</string>
+    <string name="search_recognized_songs">Поиск треков</string>
+    <string name="search_songs">Поиск треков</string>
     <string name="search_songs_artists_podcasts">Поиск песен, исполнителей, подкастов</string>
     <string name="see_all">Показать все</string>
     <string name="select_all">Выбрать все</string>
@@ -1750,7 +1750,7 @@
     <string name="import_notification_success">Импортировано %1$d песен в "%2$s"</string>
     <string name="import_notification_partial">Импортировано %1$d песен в "%2$s" (%3$d не найдено)</string>
     <string name="import_notification_failed">Не удалось импортировать "%1$s": %2$s</string>
-    <string name="import_error_unsupported_link">Данная ссылка не распознана или не поддерживается.</string>
+    <string name="import_error_unsupported_link">Эта ссылка не распознана или не поддерживается.</string>
     <string name="import_error_empty_playlist">В плейлисте нет импортируемых песен.</string>
     <string name="import_error_load_failed">Не удалось загрузить плейлист: %1$s</string>
     <string name="import_error_details_title">Данные импорта и ошибки</string>
@@ -1767,7 +1767,7 @@
     <string name="import_error_empty_input">Ввод не может быть пустым</string>
     <string name="import_error_youtube_dedicated_flow">Плейлисты YouTube должны быть импортированы через отдельный поток импорта YouTube</string>
     <string name="import_error_invalid_youtube_url">Неверный URL плейлиста YouTube</string>
-    <string name="import_error_no_tracks_recognized">Не удалось распознать треки по предоставленному тексту или ссылке</string>
+    <string name="import_error_no_tracks_recognized">Не удалось распознать треки по указанному тексту или ссылке</string>
     <string name="import_default_imported_playlist_title">Импортированный плейлист</string>
     <string name="import_source_text_file">Текст / Файл</string>
     <string name="import_error_no_tracks_to_import">Нет треков для импорта</string>
@@ -1863,14 +1863,14 @@
     <string name="tempo_and_pitch">Темп и высота тона</string>
     <string name="playback_pitch">Высота тона (полутоны)</string>
     <string name="widget_recognizer_name">Распознаватель музыки</string>
-    <string name="widget_recognizer_description">Узнавайте, какая музыка играет рядом, с главного экрана</string>
+    <string name="widget_recognizer_description">Узнавайте с главного экрана, какая музыка играет рядом</string>
     <string name="widget_recognizer_tap_to_search">Нажмите, чтобы распознать трек</string>
     <string name="widget_recognizer_processing">Определяем…</string>
     <string name="widget_recognizer_no_match">Совпадений не найдено. Повторите попытку</string>
     <string name="widget_recognizer_mic_desc">Определить трек</string>
     <string name="widget_recognizer_channel_name">Распознавание музыки</string>
     <string name="widget_recognizer_channel_desc">Показывает уведомление при распознавании трека через виджет</string>
-    <string name="widget_recognizer_notification_text">Запись звука для распознавания трека…</string>
+    <string name="widget_recognizer_notification_text">Записываем звук для распознавания трека…</string>
     <string name="connected_devices">Подключённые устройства</string>
     <string name="available_devices">Доступные устройства</string>
     <string name="no_device_connected">Нет подключённых устройств</string>
@@ -1943,7 +1943,7 @@
     <string name="download_error_generic">Не удалось выполнить скачивание. Повторите попытку.</string>
     <string name="amazon_music_marketplace">Выберите региональный рынок Amazon Music</string>
     <string name="import_cancelled_partial">Импорт отменён. Место назначения: %2$s. Сохранено треков: не менее %1$d. Чтобы продолжить, начните импорт заново и выберите это место назначения.</string>
-    <string name="recognition_history_save_failed">Не удалось сохранить эту песню в истории распознавания.</string>
+    <string name="recognition_history_save_failed">Не удалось сохранить этот трек в истории распознавания.</string>
     <string name="device_connect_server_failed">Не удалось запустить Device Connect. Проверьте сеть и повторите попытку.</string>
     <string name="device_connect_discovery_failed">Не удалось обнаружить устройства. Проверьте доступ к локальной сети и повторите поиск.</string>
     <string name="home_offline_empty">Вы не в сети, и содержимое главной страницы не сохранено. Подключитесь к интернету и обновите её, чтобы загрузить рекомендации.</string>
@@ -1955,7 +1955,7 @@
     <string name="import_choose_single_playlist">Выберите плейлист или понравившиеся треки для импорта в отдельное место назначения.</string>
     <string name="import_error_track_limit">Выберите меньше плейлистов. За один импорт можно перенести до %1$d треков.</string>
     <string name="updates_notification_settings">Настройки уведомлений Android</string>
-    <string name="widget_recognizer_open_result">Открыть распознанную песню</string>
+    <string name="widget_recognizer_open_result">Открыть распознанный трек</string>
     <string name="statistics_load_failed">Не удалось обновить статистику. Повторите попытку.</string>
     <string name="desktop_platform_unsupported">Metrolist не поддерживает эту операционную систему. Используйте Windows 10 или новее, macOS или дистрибутив Linux, кроме Omarchy.</string>
     <string name="shortcut_toggle_expanded">Развернуть или свернуть плеер</string>
@@ -2418,7 +2418,7 @@
     <string name="settings_cast_title">Трансляция</string>
     <string name="tap_to_recognize">Нажмите, чтобы распознать</string>
     <string name="processing">Обработка…</string>
-    <string name="no_match_found">Соответствий не найдено</string>
+    <string name="no_match_found">Совпадений не найдено</string>
     <string name="recognition_error">Ошибка распознавания</string>
     <string name="try_again">Попробовать ещё раз</string>
     <string name="play_on_app">Воспроизвести в Metrolist</string>
@@ -2427,9 +2427,9 @@
     <string name="about_play_favorite_song">Включить любимую песню этого участника?</string>
     <string name="recognition_match_found">Найдено совпадение</string>
     <string name="recognition_listening_hint">Поднесите телефон к источнику музыки</string>
-    <string name="no_recognized_songs_hint">Здесь будут отображаться песни, которые вы распознаете.</string>
+    <string name="no_recognized_songs_hint">Здесь будут отображаться распознанные вами треки.</string>
     <string name="recognition_history_earlier">Ранее</string>
-    <string name="recognition_no_match_message">Нам не удалось определить эту песню.</string>
+    <string name="recognition_no_match_message">Нам не удалось определить этот трек.</string>
     <string name="lyrics_offset_earlier">На %1$d мс раньше</string>
     <string name="lyrics_offset_later">На %1$d мс позже</string>
     <string name="lyrics_offset_in_sync">Синхронизировано</string>
@@ -2910,4 +2910,5 @@
     <string name="wrapped_listening_age_eyebrow">Твой музыкальный возраст</string>
     <string name="wrapped_listening_age_headline">Слушаешь музыку, будто тебе %1$d</string>
     <string name="wrapped_listening_age_detail">Средний год твоих прослушиваний — %1$d, а тон задаёт энергия %2$d-х.</string>
+    <string name="history_sort_date_listened">Дата прослушивания</string>
 </resources>
