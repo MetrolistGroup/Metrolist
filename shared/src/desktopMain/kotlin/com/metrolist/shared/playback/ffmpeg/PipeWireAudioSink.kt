@@ -406,6 +406,9 @@ internal class PipeWireAudioSink(
         playedFrames = maxOf(playedFrames, submittedFrames - pending)
     }
 
+    // Largest number of frames PipeWire has requested for one buffer: a whole period
+    private var periodFrames = 0L
+
     private fun submitQueuedAudio(): Int {
         try {
             val currentStream = stream ?: return 0
@@ -415,6 +418,11 @@ internal class PipeWireAudioSink(
             var remainingFrames = (bufferSize / frameSize - time.getLong(32).coerceAtLeast(0L)).coerceAtLeast(0L)
             var requestedFrames = 0L
             while (remainingFrames > 0L && synchronized(queueLock) { queuedBytes > 0 }) {
+                // Without room or audio for a whole period, a dequeued buffer could only go back empty or
+                // short: wait for room, or for the writer to queue a period, instead.
+                if (periodFrames > 0L && remainingFrames < periodFrames) break
+                val periodBytes = (periodFrames * frameSize).toInt()
+                if (!draining && synchronized(queueLock) { queuedBytes < periodBytes }) return periodBytes
                 val buffer = api.pw_stream_dequeue_buffer(currentStream) ?: break
                 val spaBuffer = buffer.getPointer(0) ?: unavailable("PipeWire returned no buffer")
                 if (spaBuffer.getInt(4) != 1) unavailable("PipeWire returned an invalid PCM buffer")
@@ -425,15 +433,23 @@ internal class PipeWireAudioSink(
                 // Reuse the first buffer's graph quantum when filling additional available buffers.
                 if (requestedFrames == 0L) requestedFrames = buffer.getLong(24)
                 val maxFrames = maxBytes / frameSize
+                // The largest request is a whole period at the stream's rate. Bound it by what a buffer and
+                // the ring can hold, or a larger graph quantum could never find room.
+                periodFrames = maxOf(periodFrames, minOf(buffer.getLong(24), maxFrames.toLong(), (bufferSize / frameSize).toLong()))
                 val capacity = minOf(requestedFrames.coerceAtLeast(0L), maxFrames.toLong()).toInt() * frameSize
+                // Fill the buffer with a whole period, not just the requested frames: a resampled stream
+                // requests anything from 0 to a period per buffer, and the limited buffer pool then holds too
+                // little audio to ride out scheduling delays. The converter keeps what a cycle doesn't use.
+                val period = maxOf(requestedFrames, periodFrames)
+                val fill = minOf(maxFrames.toLong(), remainingFrames, period).toInt() * frameSize
                 val count =
                     synchronized(queueLock) {
-                        // Keep whole quanta until EOF so a partial PCM block cannot shrink later requests.
+                        // Keep whole periods until EOF so a partial PCM block cannot shrink later requests.
                         val count =
-                            if (remainingFrames < capacity / frameSize || (!draining && queuedBytes < capacity)) {
+                            if (remainingFrames < capacity / frameSize || (!draining && queuedBytes < fill)) {
                                 0
                             } else {
-                                minOf(capacity, queuedBytes)
+                                minOf(fill, queuedBytes / frameSize * frameSize)
                             }
                         val first = minOf(count, bufferSize - readOffset)
                         destination.write(0, ring, readOffset, first)
@@ -453,7 +469,7 @@ internal class PipeWireAudioSink(
                 remainingFrames -= count / frameSize
                 if (count == 0) {
                     // Sleep until a write or drain can complete this quantum instead of spinning on a partial block.
-                    return if (!draining && synchronized(queueLock) { queuedBytes < capacity }) capacity else 0
+                    return if (!draining && synchronized(queueLock) { queuedBytes < fill }) fill else 0
                 }
             }
             if (draining && synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
