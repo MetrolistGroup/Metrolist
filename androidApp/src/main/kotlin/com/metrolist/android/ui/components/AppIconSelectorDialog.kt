@@ -7,7 +7,6 @@ package com.metrolist.android.ui.components
 
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,6 +65,7 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.ui.components.Dialog
 import org.jetbrains.compose.resources.stringResource
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppIconSelectorDialog(
     currentIcon: AppIcon,
@@ -80,7 +81,7 @@ fun AppIconSelectorDialog(
     }
     val creditAlpha by animateFloatAsState(
         targetValue = if (isAtEnd) 1f else 0f,
-        animationSpec = tween(durationMillis = 300),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
         label = "appIconCreditAlpha",
     )
 
