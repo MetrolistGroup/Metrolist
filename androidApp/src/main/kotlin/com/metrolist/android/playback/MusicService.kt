@@ -2257,8 +2257,8 @@ class MusicService :
                         }
                 }
                 var budget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
-                while (budget.canStart(SystemClock.elapsedRealtime())) {
-                    if (!canCommitSelection()) return@withQueueLoading false
+                // Prepare the resolved replacement even when it consumed the final recovery request.
+                while (canCommitSelection()) {
                     val currentQueueSong =
                         selectionQueueSong(stagedQueueReplacement = stagedShouldCommit != null, sourceSong = sourceSong) {
                             player.songQueue.value
