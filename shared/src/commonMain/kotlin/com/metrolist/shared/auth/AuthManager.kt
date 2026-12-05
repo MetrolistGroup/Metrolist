@@ -190,8 +190,8 @@ class AuthManager {
                     "accountThumbnail" to accountInfo.thumbnailUrl.orEmpty(),
                 ),
             )
+            syncToInnerTube(sanitizedCookie, visitorData, dataSyncId, sanitizedAuthUser, useLoginForBrowse = true)
         }
-        syncToInnerTube(sanitizedCookie, visitorData, dataSyncId, sanitizedAuthUser, useLoginForBrowse = true)
         SongLikeState.activateCurrentAccount()
     }
 
@@ -354,15 +354,22 @@ class AuthManager {
         val dataSyncIdUpdated = resolvedDataSyncId != dataSyncId
         delegatedSessionLock.withLock {
             if (!credentialsUnchanged(dataSyncId)) return false
-            // Keychain writes can fail separately, so invalidate the old association before replacing its page.
-            Settings.shared.delegatedSessionDataSyncId = ""
-            Settings.shared.applyStringBatch(
-                buildMap {
-                    if (dataSyncIdUpdated) put("dataSyncId", resolvedDataSyncId)
-                    put(DelegatedSessionIdKey, delegatedSessionId)
-                    put(DelegatedSessionDataSyncIdKey, resolvedDataSyncId)
-                },
-            )
+            val commitBatch = {
+                // Keychain writes can fail separately, so invalidate the old association before replacing its page.
+                Settings.shared.delegatedSessionDataSyncId = ""
+                Settings.shared.applyStringBatch(
+                    buildMap {
+                        if (dataSyncIdUpdated) put("dataSyncId", resolvedDataSyncId)
+                        put(DelegatedSessionIdKey, delegatedSessionId)
+                        put(DelegatedSessionDataSyncIdKey, resolvedDataSyncId)
+                    },
+                )
+            }
+            if (dataSyncIdUpdated && delegatedSessionId.isEmpty()) {
+                SongLikeState.migrateCookieOrderAccount(cookie, authUser, resolvedDataSyncId, commitBatch)
+            } else {
+                commitBatch()
+            }
             // Installed under the same lock so isDelegatedSessionLookupPending never clears before the brand session is live.
             if (delegatedSessionId.isNotEmpty() || dataSyncIdUpdated) {
                 // Visitor bootstrap can publish while the account-list request is pending.
@@ -442,7 +449,11 @@ class AuthManager {
 
             if (cookie.isNotBlank()) {
                 fetchAndSaveAccountInfo()
-                resolveDelegatedSession()
+                if (Settings.shared.dataSyncId.isBlank()) {
+                    requestDelegatedSessionResolution()
+                } else {
+                    resolveDelegatedSession()
+                }
                 SongLikeState.refreshLikesFromRemoteAsync()
             }
         }

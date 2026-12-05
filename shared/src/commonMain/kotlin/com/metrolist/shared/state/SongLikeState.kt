@@ -219,18 +219,63 @@ object SongLikeState {
     private fun savedCustomOrder(account: String): List<String>? =
         if (account in customOrderUpdates) customOrderUpdates[account]?.map(SongItem::id) else loadCustomOrders()[account]
 
+    private fun cookieOrderAccount(
+        cookie: String,
+        authUser: String,
+    ): String? =
+        supportedYouTubeAuthCredential(cookie)?.let { credential ->
+            val identity =
+                DeviceCrypto
+                    .hmacSha256(credential.encodeToByteArray(), LIKED_ORDER_ACCOUNT_LABEL.encodeToByteArray())
+                    .toBase64()
+            "$identity|$authUser"
+        }
+
     private fun currentOrderAccount(settings: Settings = Settings.shared): String {
         val authUser = settings.innerTubeAuthUser
         val dataSyncId = settings.dataSyncId
         if (dataSyncId.isNotBlank()) return "$dataSyncId|$authUser"
-        val credential = supportedYouTubeAuthCredential(settings.innerTubeCookie)
-        val identity =
-            credential?.let {
-                DeviceCrypto
-                    .hmacSha256(it.encodeToByteArray(), LIKED_ORDER_ACCOUNT_LABEL.encodeToByteArray())
-                    .toBase64()
-            } ?: "signed-out"
-        return "$identity|$authUser"
+        return cookieOrderAccount(settings.innerTubeCookie, authUser) ?: "signed-out|$authUser"
+    }
+
+    internal fun migrateCookieOrderAccount(
+        cookie: String,
+        authUser: String,
+        resolvedDataSyncId: String,
+        commitIdentity: () -> Unit,
+    ) {
+        val oldAccount = cookieOrderAccount(cookie, authUser)
+        val newAccount = resolvedDataSyncId.takeIf(String::isNotBlank)?.let { "$it|$authUser" }
+        if (oldAccount == null || newAccount == null || oldAccount == newAccount) {
+            commitIdentity()
+            return
+        }
+        remoteSyncGate.withLock {
+            commitIdentity()
+            val settings = Settings.shared
+            if (settings.likedSongsOrderAccount != oldAccount) return
+            val orders = loadCustomOrders().toMutableMap()
+            val migratedOrder =
+                if (oldAccount in customOrderUpdates) {
+                    customOrderUpdates[oldAccount]?.map(SongItem::id)
+                } else {
+                    orders[oldAccount]
+                }
+            val existingNewOrder = savedCustomOrder(newAccount)
+            if (migratedOrder != null && existingNewOrder == null) {
+                orders[newAccount] = migratedOrder
+            }
+            orders.remove(oldAccount)
+            customOrderUpdates = customOrderUpdates - oldAccount
+            persistenceGate.withLock {
+                persistenceRevision.incrementAndGet()
+                settings.likedSongsOrderAccount = newAccount
+                settings.likedSongsCustomOrdersJson = Json.encodeToString(orders)
+            }
+            customOrdersCache = orders
+            successfulRefresh = successfulRefresh?.let { if (it.account == oldAccount) it.copy(account = newAccount) else it }
+            activeRefresh = activeRefresh?.let { if (it.account == oldAccount) it.copy(account = newAccount) else it }
+        }
     }
 
     fun activateCurrentAccount() =

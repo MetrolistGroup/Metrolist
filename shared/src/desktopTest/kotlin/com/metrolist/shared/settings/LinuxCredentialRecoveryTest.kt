@@ -10,8 +10,10 @@ import com.metrolist.shared.auth.resolveDelegatedSessionSafely
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.deviceconnect.AccountIdentity
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.GlobalYouTube
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.utils.LogBridge
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.CoroutineStart
@@ -19,6 +21,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.Properties
 import java.util.concurrent.CountDownLatch
@@ -667,6 +670,15 @@ class LinuxCredentialRecoveryTest {
                     mapOf("innerTubeCookie" to "SAPISID=stored", "dataSyncId" to "", "innerTubeAuthUser" to "0"),
                 )
                 authManager.restorePersistedSession()
+                SongLikeState.refreshFromSettings()
+                SongLikeState.activateCurrentAccount()
+                val cookieAccount = Settings.shared.likedSongsOrderAccount
+                val likedSong = SongItem(id = "song-1", title = "Song 1", artists = emptyList(), album = null, thumbnail = "")
+                Settings.shared.likedSongsJson = Json.encodeToString(listOf(likedSong))
+                Settings.shared.likedSongsOrderCustomized = true
+                Settings.shared.likedSongsCustomOrdersJson = Json.encodeToString(mapOf(cookieAccount to listOf("song-1")))
+                Settings.shared.pendingSongVotesJson = Json.encodeToString(mapOf("song-1" to "LIKE"))
+                SongLikeState.refreshFromSettings()
                 assertFalse(AccountIdentity.snapshot().resolved)
                 assertTrue(isDelegatedSessionLookupPending())
                 assertFalse(resolveDelegatedSessionSafely { emptyList() })
@@ -675,6 +687,11 @@ class LinuxCredentialRecoveryTest {
                 val unresolved = GlobalInnerTube.instance.sessionSnapshot()
                 assertFalse(resolveDelegatedSessionSafely { listOf(personal, brand) })
                 assertEquals("personal-user", Settings.shared.dataSyncId)
+                assertEquals("personal-user|0", Settings.shared.likedSongsOrderAccount)
+                SongLikeState.activateCurrentAccount()
+                assertEquals(listOf("song-1"), SongLikeState.likedSongs.value.map(SongItem::id))
+                assertTrue(Settings.shared.pendingSongVotesJson.contains("song-1"))
+                assertTrue(Settings.shared.likedSongsCustomOrdersJson.contains("personal-user|0"))
                 assertTrue(AccountIdentity.snapshot().resolved)
                 assertFalse(isDelegatedSessionLookupPending())
                 val resolved = GlobalInnerTube.instance.sessionSnapshot()
