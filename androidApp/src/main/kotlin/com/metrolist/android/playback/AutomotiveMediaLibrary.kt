@@ -840,7 +840,18 @@ internal class AutomotiveMediaLibrary(
                                                 item.customArtist?.let {
                                                     VoiceSearchMatcher.exactArtistNameMatch(it, qTrim)
                                                 } == true
-                                        }?.let { it to VoiceSearchMatcher.exactArtistNameMatch(title, qTrim) }
+                                        }?.let {
+                                            val exactAlias =
+                                                item.customArtist?.let { artist ->
+                                                    VoiceSearchMatcher.exactArtistNameMatch(artist, qTrim)
+                                                } == true
+                                            it to
+                                                when {
+                                                    VoiceSearchMatcher.exactArtistNameMatch(title, qTrim) -> 2
+                                                    exactAlias -> 1
+                                                    else -> 0
+                                                }
+                                        }
                                 }
                         val matchingCustomIds = matchingCustom.sortedByDescending { it.second }.map { it.first }
                         val songsCustomMetadata =
@@ -980,7 +991,11 @@ internal class AutomotiveMediaLibrary(
             }
             val searchedSongs =
                 if (request.matchQuery.isNotBlank() && request.matchQuery != request.searchQuery) {
-                    (searchSongs(request.searchQuery) + searchSongs(request.matchQuery)).distinctBy { it.id }
+                    coroutineScope {
+                        val byQuery = async { searchSongs(request.searchQuery) }
+                        val byTitle = async { searchSongs(request.matchQuery) }
+                        (byQuery.await() + byTitle.await()).distinctBy { it.id }
+                    }
                 } else {
                     searchSongs(request.searchQuery)
                 }
@@ -1001,15 +1016,16 @@ internal class AutomotiveMediaLibrary(
                         }
 
                         AutomotiveVoiceSearchNameConflict.PREFER_ARTIST -> {
-                            (
-                                // if there is in fact a conflict between exact matches
-                                VoiceSearchMatcher.hasExactTitleMatch(request.searchQuery, relevant) &&
-                                    relevant.any { song ->
-                                        song.artists.any { artist ->
-                                            VoiceSearchMatcher.exactArtistNameMatch(artist.name, request.searchQuery)
-                                        }
+                            // if there is in fact a conflict between exact matches
+                            if (VoiceSearchMatcher.hasExactTitleMatch(request.searchQuery, relevant)) {
+                                relevant.any { song ->
+                                    song.artists.any { artist ->
+                                        VoiceSearchMatcher.exactArtistNameMatch(artist.name, request.searchQuery)
                                     }
-                            ) || VoiceSearchMatcher.looksLikeArtistQuery(request.searchQuery, relevant)
+                                }
+                            } else {
+                                VoiceSearchMatcher.looksLikeArtistQuery(request.searchQuery, relevant)
+                            }
                         }
                     }
             }
@@ -1079,11 +1095,16 @@ internal class AutomotiveMediaLibrary(
             val localArtist =
                 exactArtist
                     ?: artists.firstOrNull { VoiceSearchMatcher.exactArtistNameMatch(it.title, request.searchQuery) }
-                    ?: if (request.focus == VoiceSearchFocus.ARTIST) {
-                        request.bestMatch(artists)
-                    } else {
-                        null
+                    ?: request.bestMatch(artists)
+            if (artistQuery || request.focus == VoiceSearchFocus.ARTIST) {
+                val exactCustomArtistSongs =
+                    voiceSongs.filter { song ->
+                        song.customArtist?.let {
+                            VoiceSearchMatcher.exactArtistNameMatch(it, request.searchQuery)
+                        } == true
                     }
+                if (exactCustomArtistSongs.isNotEmpty()) return AutomotiveVoiceQueue(exactCustomArtistSongs)
+            }
             localArtist?.let { artist ->
                 val songs =
                     collectionChildren(AutomotiveMediaIds.artist(artist.id), Int.MAX_VALUE, false)
