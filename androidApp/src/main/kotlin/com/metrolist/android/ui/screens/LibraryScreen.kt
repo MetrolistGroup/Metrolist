@@ -258,6 +258,7 @@ fun LibraryScreen(
                 },
             )
         }
+    var selectedPodcastTab by rememberSaveable { mutableStateOf<PodcastLibraryTab?>(null) }
 
     BackHandler(enabled = rootActive && selectedFilter != null) {
         selectedFilter = null
@@ -473,13 +474,20 @@ fun LibraryScreen(
             ) {
                 val text = libraryContentText()
                 ChipShelf(
-                    options = LibraryFilter.entries,
+                    options = listOf(LibraryFilter.PODCASTS),
                     selectedOption = selectedFilter,
                     onSelectionChange = onFilterChange,
                     label = { text.filterLabels.getValue(it) },
                     modifier = Modifier.padding(top = 1.dp),
+                    trailingContent = {
+                        PodcastLibraryTabChips(
+                            selectedTab = selectedPodcastTab,
+                            onSelected = { selectedPodcastTab = it },
+                        )
+                    },
                 )
                 PodcastLibraryScreen(
+                    selectedTab = selectedPodcastTab,
                     onNavigateToPodcast = onNavigateToPodcast,
                     onNavigateToArtist = onNavigateToArtist,
                     onNavigateToAutoPlaylist = onNavigateToAutoPlaylist ?: {},
