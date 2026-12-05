@@ -269,15 +269,19 @@ object SongLikeState {
                     orders[newAccount] = existingNewOrder
                     true
                 }
+
                 migratedOrder != null -> {
                     orders[newAccount] = migratedOrder
                     true
                 }
+
                 settings.likedSongsOrderAccount == oldAccount && settings.likedSongsOrderCustomized -> {
                     orders[newAccount] = _likedSongsFlow.value.map(SongItem::id)
                     true
                 }
+
                 else -> {
+                    orders.remove(newAccount)
                     false
                 }
             }
@@ -302,7 +306,7 @@ object SongLikeState {
             settings.likedSongsCustomOrdersJson = cleanedOrdersJson
         }
         customOrdersCache = cleanedOrders
-        customOrderUpdates = customOrderUpdates - oldAccount
+        customOrderUpdates = customOrderUpdates - oldAccount - newAccount
         successfulRefresh = null
         enqueueSnapshot()
     }
