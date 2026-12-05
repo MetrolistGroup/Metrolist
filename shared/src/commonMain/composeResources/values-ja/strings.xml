@@ -596,19 +596,19 @@
     <string name="history_playlist_weekly">週間トップ曲</string>
     <string name="history_playlist_monthly">月間トップ曲</string>
     <string name="queue_youtube_history_when_offline">オフライン時にYouTubeの履歴をキューに追加</string>
-    <string name="remove_from_speed_dial"></string>
-    <string name="lyrics_auto_scroll_desc"></string>
-    <string name="languages"></string>
+    <string name="remove_from_speed_dial">スピードダイヤルから削除</string>
+    <string name="lyrics_auto_scroll_desc">再生に合わせて自動で歌詞がスクロールされます</string>
+    <string name="languages">言語</string>
     <string name="listen_together_how_it_works_body"></string>
     <string name="statistics_time"></string>
     <string name="create_backup_countdown"></string>
-    <string name="backup_created"></string>
-    <string name="ai_setup_busy_hint"></string>
+    <string name="backup_created">バックアップが作成されました</string>
+    <string name="ai_setup_busy_hint">利用可能な無料のモデルは一時的に混み合っています。後ほどお試しください。</string>
     <string name="spotify_login_button"></string>
     <string name="recognition_listening_hint"></string>
     <string name="lyrics_share_scroll_options"></string>
-    <string name="album_saved_to_account"></string>
-    <string name="lyrics_share_failed"></string>
+    <string name="album_saved_to_account">アルバムは選択したYoutube Musicのアカウントに保存されました。</string>
+    <string name="lyrics_share_failed">ファイルの作成、またはエクスポートができませんでした。もう一度お試しください。</string>
     <string name="spotify_import_destination_description"></string>
     <string name="foreign_import_title"></string>
     <string name="settings_layout_stage"></string>
@@ -2395,7 +2395,7 @@
     <string name="display_density"></string>
     <string name="my_top"></string>
     <string name="re_listen"></string>
-    <string name="export_playlist"></string>
+    <string name="export_playlist">プレイリストをエクスポート</string>
     <string name="remember_shuffle_and_repeat"></string>
     <string name="lyrics_auto_scroll"></string>
     <string name="listen_together_logs"></string>
@@ -2486,7 +2486,7 @@
     <string name="hide_video_songs"></string>
     <string name="wavy"></string>
     <string name="widget_turntable"></string>
-    <string name="persistent_shuffle_desc"></string>
+    <string name="persistent_shuffle_desc">新しい曲やプレイリストを再生してもシャッフル再生状態を維持します</string>
     <string name="prevent_duplicate_tracks_in_queue"></string>
     <string name="lyrics_animation_style"></string>
     <string name="kick_user"></string>
@@ -2588,4 +2588,8 @@
     <string name="app_icon_train_black">トレイン　ブラック</string>
     <string name="app_icon_train_white">トレイン　ホワイト</string>
     <string name="app_font_invalid">このフォントは使用できません。有効な TTF または OTF 形式のファイル（20 MB 未満）を選択してください。</string>
+    <string name="clipboard_copy_failed">クリップボードにコピーできませんでした</string>
+    <string name="lyrics_search_online_query">%1$s %2$s の歌詞</string>
+    <string name="car_lights_location_off">Android 11以前のバージョンでは、Bluetoothのスキャンに位置情報が必要です</string>
+    <string name="clear_fetched_lyrics_description">現在のプロパイダから歌詞を再度取得します。ご自身の歌詞、選択した歌詞、歌詞のオフセットは維持されます。</string>
 </resources>
