@@ -131,7 +131,7 @@
     <string name="sleep_timer">Temporizator de somn</string>
     <string name="sleep_timer_end_current_song">Sfârșitul melodiei curente</string>
     <string name="sleep_timer_fade_out">Estompare treptată în ultimul minut</string>
-    <string name="sleep_timer_fade_out_enabled">Audioul va fi estompat pe durata ultimului minut.</string>
+    <string name="sleep_timer_fade_out_enabled">Audioul va fi estompat pe durata ultimului minut</string>
     <string name="sleep_timer_remaining">Rămase: %1$s</string>
     <string name="sleep_timer_cancel">Anulează temporizatorul</string>
     <string name="error_unknown">Eroare necunoscută</string>
@@ -1046,9 +1046,9 @@
     <string name="show_less">Afișează mai puține</string>
     <string name="close">Închide</string>
     <plurals name="n_time">
-        <item quantity="one">%1$d dată</item>
-        <item quantity="few">%1$d ori</item>
-        <item quantity="other">%1$d de ori</item>
+        <item quantity="one">O dată</item>
+        <item quantity="few">De %1$d ori</item>
+        <item quantity="other">De %1$d de ori</item>
     </plurals>
     <string name="seek_duration">Durata derulării</string>
     <string name="seek_duration_description">Numărul de secunde sărite cu tastele săgeți</string>
@@ -2741,9 +2741,9 @@
     <string name="car_lights_zone_central">Consola centrală</string>
     <string name="car_lights_zone_rear">Spate și portbagaj</string>
     <string name="car_lights_role_off">Oprite (lasă nemodificat)</string>
-    <string name="car_lights_role_primary">Primar</string>
-    <string name="car_lights_role_secondary">Secundar</string>
-    <string name="car_lights_role_tertiary">Terțiar</string>
+    <string name="car_lights_role_primary">Primară</string>
+    <string name="car_lights_role_secondary">Secundară</string>
+    <string name="car_lights_role_tertiary">Terțiară</string>
     <string name="car_lights_roles_section">Culori temă</string>
     <string name="car_lights_vivid">Culori vii</string>
     <string name="car_lights_vivid_description">Mărește saturația pentru culorile pale ale temei pe LED-uri</string>
@@ -2876,4 +2876,5 @@
     <string name="wrapped_home_title">Retrospectiva ta pentru %1$s este aici</string>
     <string name="wrapped_home_body">Vezi anul tău în muzică și partajează-l.</string>
     <string name="wrapped_home_card_dismissed">Îți poți găsi retrospectiva pentru %1$s în Statistici până pe 31 decembrie.</string>
+    <string name="history_sort_date_listened">Data ascultării</string>
 </resources>
