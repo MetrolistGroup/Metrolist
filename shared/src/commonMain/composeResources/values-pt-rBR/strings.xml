@@ -20,7 +20,7 @@
     <string name="similar_to">Parecido com</string>
     <string name="new_releases">Novos lançamentos</string>
     <string name="podcasts_for_you">Podcasts para você</string>
-    <string name="recap">Recap</string>
+    <string name="recap">Resumo</string>
     <string name="home_unavailable">Início indisponível</string>
     <string name="today">Hoje</string>
     <string name="yesterday">Ontem</string>
@@ -147,7 +147,7 @@
         <item quantity="other">%1$d músicas · %2$s</item>
     </plurals>
     <string name="suggested_tracks">Sugerido</string>
-    <string name="playback_notification_channel_name">Playback</string>
+    <string name="playback_notification_channel_name">Reprodução</string>
     <string name="settings">Configurações</string>
     <string name="theme_mode">Modo do tema</string>
     <string name="pure_black">Preto profundo</string>
@@ -181,7 +181,7 @@
     <string name="music_video_quality_resolution" tools:ignore="MissingTranslation" translatable="false">%1$sp</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Resolução do vídeo</string>
     <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Muda a resolução para esse videoclipe</string>
-    <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Reproduzindo</string>
+    <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Reproduzindo agora</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache do videoclipe</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Limpar o cache de videoclipe</string>
     <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Remove resoluções salvas de músicas e vídeos</string>
@@ -483,7 +483,7 @@
     <string name="backup_sensitive_message">Backups contém suas chaves de API, credenciais de conta, cookies de autenticação, tokens de sessão, e outras informações sensíveis. Qualquer um com esse arquivo pode acessar suas contas. Guarde com segurança. Nunca o compartilhe.</string>
     <string name="restore_in_progress">Restaurando seu backup...\nO Metrolist irá reiniciar automaticamente.</string>
     <string name="scrobble_tap_to_disconnect">Toque para desconectar</string>
-    <string name="scrobble_enable">Scrobbling</string>
+    <string name="scrobble_enable">Registro de reproduções (Scrobbling)</string>
     <string name="scrobble_now_playing">Atualizações do Now Playing</string>
     <string name="scrobble_connecting">Conectando…</string>
     <string name="scrobble_connection_failed">Falha na conexão</string>
@@ -1080,7 +1080,7 @@
         <item quantity="other">%1$d segundos</item>
     </plurals>
     <string name="beta_tag">[BETA]</string>
-    <string name="crossfade">Crossfade</string>
+    <string name="crossfade">Transição suave</string>
     <string name="crossfade_duration">Duração do crossfade</string>
     <string name="crossfade_gapless">Desativar nos álbuns sem intervalo</string>
     <string name="crossfade_gapless_desc">Não faz o crossfade se o álbum não tiver intervalos</string>
@@ -1228,7 +1228,7 @@
         <item quantity="other">Ignoradas %1$d playlists do Spotify que não tinham músicas importáveis.</item>
     </plurals>
     <string name="settings_localization">Língua e região</string>
-    <string name="settings_layouts">Layouts</string>
+    <string name="settings_layouts">Formatos</string>
     <string name="settings_layout_canvas">Tela</string>
     <string name="settings_layout_stage">Estágio</string>
     <string name="settings_solid">Sólido</string>
@@ -1281,7 +1281,7 @@
     <string name="queued">Em fila</string>
     <string name="search_ellipsis">Buscar…</string>
     <string name="thumbnail">Miniatura</string>
-    <string name="miniplayer">Miniplayer</string>
+    <string name="miniplayer">Mini reprodutor</string>
     <string name="or">ou</string>
     <string name="shortcuts_playback">Reprodução</string>
     <string name="shortcuts_volume">Volume</string>
@@ -2032,7 +2032,7 @@
         <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d min</item>
     </plurals>
-    <string name="varispeed">Varispeed</string>
+    <string name="varispeed">Velocidade variável (Varispeed)</string>
     <string name="varispeed_description">Vincula o tom à velocidade de reprodução para acelerar ou desacelerar o áudio como uma fita</string>
     <string name="audio_track_playback_params">Processamento de áudio do hardware</string>
     <string name="audio_track_playback_params_description">Usa o AudioTrack do Android para mudanças na velocidade da reprodução. O tom muda automaticamente para o processamento do software. Requer uma reinicialização do app.</string>
@@ -2193,7 +2193,7 @@
     <string name="playback_unable_to_play_queued_track">Não é possível reproduzir esta faixa na fila.</string>
     <string name="token_login_sensitive_warning_generic">NÃO compartilhe o token.</string>
     <string name="artist_subscriber_count">%1$s inscritos</string>
-    <string name="settings_cast_title">Cast</string>
+    <string name="settings_cast_title">Transmitir</string>
     <string name="about_play_favorite_song">Você quer tocar a música favorita deles?</string>
     <string name="lyrics_offset_earlier">%1$d ms atrasado</string>
     <string name="lyrics_offset_later">%1$d ms adiantado</string>
@@ -2633,8 +2633,8 @@
     <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <string name="app_icon_zenith_light">Zenith Light</string>
-    <string name="app_icon_gradient_dark">Gradient Dark</string>
-    <string name="app_icon_gradient_light">Gradient Light</string>
+    <string name="app_icon_gradient_dark">Gradiente escuro</string>
+    <string name="app_icon_gradient_light">Gradiente claro</string>
     <string name="app_icon_train_black">Train Black</string>
     <string name="app_icon_train_white">Train White</string>
     <string name="appearance_swipe_song_gesture_queue">Gesto de deslizar na fila</string>
@@ -2821,4 +2821,5 @@
     <string name="car_lights_send_now">Enviar cores agora</string>
     <string name="car_lights_send_now_description">Enviar as cores do tema atual novamente</string>
     <string name="linux_audio_legacy_fallback">O Metrolist usa o PipeWire para áudio no Linux. O PipeWire está indisponível, portanto a reprodução está usando a saída de áudio legada. Usuários do PulseAudio podem continuar ouvindo ou migrar para o PipeWire.</string>
+    <string name="history_sort_date_listened">Data de escuta</string>
 </resources>
