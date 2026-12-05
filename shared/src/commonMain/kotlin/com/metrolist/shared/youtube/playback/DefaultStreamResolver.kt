@@ -219,15 +219,26 @@ class DefaultStreamResolver(
         tokenProvider?.invalidateAttestation()
     }
 
-    override suspend fun refreshPlayerConfigAfterStreamRejection(): Boolean =
-        try {
-            playerConfigRefresh()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            YtLogger.d(TAG, "player config rejection refresh failed type=${error::class.simpleName ?: "unknown"}")
-            false
+    override suspend fun refreshPlayerConfigAfterStreamRejection(): Boolean {
+        val refreshed =
+            try {
+                invalidateAttestation()
+                playerConfigRefresh()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                YtLogger.d(TAG, "player config rejection refresh failed type=${error::class.simpleName ?: "unknown"}")
+                false
+            }
+        stateMutex.withLock {
+            resourceCache.clear()
+            // Keep retries from joining resolutions started before the configuration refresh.
+            (normalFlights.keys + refreshFlights.keys).map { it.videoId }.toSet().forEach { videoId ->
+                videoGenerations[videoId] = (videoGenerations[videoId] ?: 0L) + 1L
+            }
         }
+        return refreshed
+    }
 
     override suspend fun resolve(
         videoId: String,

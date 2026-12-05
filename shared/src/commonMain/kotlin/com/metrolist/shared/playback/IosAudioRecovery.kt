@@ -31,6 +31,9 @@ internal class IosAudioRecovery {
     private var aac = false
     private val failedProfiles = mutableSetOf<String>()
     private var urlRefreshesRemaining = 2
+    private var playerConfigReloaded = false
+    var reloadPlayerConfig = false
+        private set
 
     fun select(id: String) {
         if (videoId == id) return
@@ -38,6 +41,8 @@ internal class IosAudioRecovery {
         aac = false
         failedProfiles.clear()
         urlRefreshesRemaining = 2
+        playerConfigReloaded = false
+        reloadPlayerConfig = false
     }
 
     fun forceAac(id: String): Boolean = videoId == id && aac
@@ -46,11 +51,17 @@ internal class IosAudioRecovery {
 
     fun retry(failure: IosAudioCaptureFailure): Boolean {
         if (videoId != failure.resource.videoId) return false
-        return if (PlaybackRecoveryPolicy.requiresFreshUrl(failure.category) &&
-            (!failure.resource.isSabr || failure.category == PlaybackFailureCategory.URL_EXPIRED)
-        ) {
+        reloadPlayerConfig = false
+        return if (PlaybackRecoveryPolicy.requiresFreshUrl(failure.category)) {
             if (urlRefreshesRemaining <= 0) return false
-            if (failure.shouldExcludeProfile && !failedProfiles.add(failure.resource.profileId)) return false
+            reloadPlayerConfig =
+                failure.category == PlaybackFailureCategory.CDN_FORBIDDEN && !playerConfigReloaded &&
+                !failure.resource.profileId.endsWith("_nopo")
+            if (reloadPlayerConfig) {
+                playerConfigReloaded = true
+            } else if (failure.shouldExcludeProfile && !failedProfiles.add(failure.resource.profileId)) {
+                return false
+            }
             urlRefreshesRemaining--
             true
         } else if (failure.resource.isSabr) {

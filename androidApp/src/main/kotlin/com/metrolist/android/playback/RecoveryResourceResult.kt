@@ -82,7 +82,7 @@ internal suspend fun recoverPlaybackResource(
 
     val nextBudget = budget.consumeRequest()
     val excluded =
-        excludedProfiles + PlaybackRecoveryPolicy.recoveryExclusions(category, currentResource, positionMs)
+        excludedProfiles + PlaybackRecoveryPolicy.recoveryExclusions(category, currentResource, positionMs, action)
     val retryHints =
         if (action == PlaybackRecoveryAction.RETRY_CLIENT ||
             excluded.isNotEmpty()
