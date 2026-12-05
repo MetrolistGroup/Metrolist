@@ -8,9 +8,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
-import android.os.Process
-import android.webkit.WebView
-import com.metrolist.shared.youtube.logging.YtLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -19,11 +16,6 @@ import kotlinx.coroutines.launch
 
 class PoTokenService : Service() {
     private val sessions = mutableMapOf<String, Session>()
-
-    override fun onCreate() {
-        super.onCreate()
-        liveInstances++
-    }
 
     override fun onBind(intent: Intent): IBinder = Session().also { sessions[requireNotNull(intent.action)] = it }.messenger.binder
 
@@ -36,24 +28,10 @@ class PoTokenService : Service() {
         sessions.values.forEach(Session::close)
         sessions.clear()
         super.onDestroy()
-        liveInstances--
-        // Chromium cannot unload; exit this bound-only process instead of retaining roughly 130 MB idle.
-        Handler(Looper.getMainLooper()).post { if (liveInstances == 0) Process.killProcess(Process.myPid()) }
-    }
-
-    private companion object {
-        var liveInstances = 0
     }
 
     private inner class Session {
         private val scope = MainScope()
-        private var prewarmedWebView =
-            try {
-                WebView(applicationContext)
-            } catch (error: Exception) {
-                YtLogger.d("PoTokenService", "WebView prewarm failed type=${error::class.simpleName}")
-                null
-            }
         private var minter: BotGuardPoTokenMinter? = null
         private var visitorData: String? = null
         private var cookie: String? = null
@@ -68,10 +46,20 @@ class PoTokenService : Service() {
             val data = message.data
             val requestedVisitor = data.getString(PoTokenIpc.VISITOR_DATA) ?: return true
             val videoId = data.getString(PoTokenIpc.VIDEO_ID) ?: return true
-            if (busy) return true
+
+            fun reply(response: Bundle) {
+                runCatching {
+                    replyTo.send(Message.obtain(null, PoTokenIpc.MINT, requestId, 0).apply { this.data = response })
+                }
+            }
+            if (busy) {
+                reply(Bundle().apply { putString(PoTokenIpc.FAILURE_STAGE, "busy") })
+                return true
+            }
             busy = true
             scope.launch {
                 val response = Bundle()
+                var stage = "initialization"
                 try {
                     val requestedCookie = data.getString(PoTokenIpc.COOKIE)
                     if (
@@ -83,28 +71,25 @@ class PoTokenService : Service() {
                         playerRequestToken = null
                         visitorData = requestedVisitor
                         cookie = requestedCookie
-                        val webView = prewarmedWebView
-                        prewarmedWebView = null
-                        minter = BotGuardPoTokenMinter.create(this@PoTokenService, requestedVisitor, requestedCookie, videoId, webView)
+                        minter = BotGuardPoTokenMinter.create(this@PoTokenService, requestedVisitor, requestedCookie, videoId)
                     }
                     val activeMinter = requireNotNull(minter)
+                    stage = "session-token"
                     val sessionToken = playerRequestToken ?: activeMinter.generate(requestedVisitor).also { playerRequestToken = it }
+                    stage = "video-token"
                     val videoToken = activeMinter.generate(videoId)
                     response.putString(PoTokenIpc.PLAYER_TOKEN, sessionToken)
                     response.putString(PoTokenIpc.VIDEO_TOKEN, videoToken)
                     response.putString(PoTokenIpc.VISITOR_DATA, requestedVisitor)
                     response.putLong(PoTokenIpc.EXPIRES_AT, activeMinter.expiresAtMs)
-                } catch (error: CancellationException) {
-                    if (!scope.isActive) throw error
-                    resetMinter()
-                } catch (_: Exception) {
+                } catch (error: Exception) {
+                    if (error is CancellationException && !scope.isActive) throw error
+                    response.putString(PoTokenIpc.FAILURE_STAGE, stage)
                     resetMinter()
                 } finally {
                     busy = false
                 }
-                runCatching {
-                    replyTo.send(Message.obtain(null, PoTokenIpc.MINT, requestId, 0).apply { this.data = response })
-                }
+                reply(response)
             }
             return true
         }
@@ -118,8 +103,6 @@ class PoTokenService : Service() {
         }
 
         fun close() {
-            prewarmedWebView?.destroy()
-            prewarmedWebView = null
             scope.cancel()
             resetMinter()
         }
@@ -134,4 +117,5 @@ internal object PoTokenIpc {
     const val PLAYER_TOKEN = "playerRequestToken"
     const val VIDEO_TOKEN = "streamingDataToken"
     const val EXPIRES_AT = "expiresAtMs"
+    const val FAILURE_STAGE = "failureStage"
 }
