@@ -941,10 +941,12 @@ private fun FullscreenSharpArtworkCanvas(
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    drawRect(
-                        brush = alphaMask,
-                        blendMode = BlendMode.DstIn,
-                    )
+                    if (!fitToZone) {
+                        drawRect(
+                            brush = alphaMask,
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
                 },
     ) {
         val density = LocalDensity.current
