@@ -975,6 +975,7 @@ class HomeViewModel(
                         )
                         val keepListeningGate = SpeedDialGate("keep_listening", getString(Res.string.keep_listening))
                         val quickPicksGate = SpeedDialGate("quick_picks", getString(Res.string.quick_picks))
+                        val speedDialHeardInShortsIds = speedDialSections.heardInShortsItemIds()
                         val (listenAgainSections, otherSpeedDialSections) =
                             speedDialSections
                                 .filterNot(HomeSection::isQuickPicksSection)
@@ -990,7 +991,15 @@ class HomeViewModel(
                                         listenAgainSections.map {
                                             SpeedDialShelf(it.items, listOf(keepListeningGate, it.speedDialGate()))
                                         },
-                                    quickPicks = listOf(SpeedDialShelf(findQuickPickSongs(speedDialSections), listOf(quickPicksGate))),
+                                    quickPicks =
+                                        speedDialSections.filter(HomeSection::isQuickPicksSection).map {
+                                            SpeedDialShelf(
+                                                it.items
+                                                    .filterIsInstance<SongItem>()
+                                                    .filterNot { canonicalHomeItemId(it) in speedDialHeardInShortsIds },
+                                                listOf(quickPicksGate, it.speedDialGate()),
+                                            )
+                                        },
                                     localHistory =
                                         listOf(
                                             SpeedDialShelf(localKeepListening, listOf(keepListeningGate)),
@@ -1752,8 +1761,7 @@ class HomeViewModel(
                 )
             val userPlaylistIds = restored.userPlaylists.map { it.id.removePrefix("VL") }.toSet()
             speedDialRecommendationItems =
-                restored
-                    .speedDialUnpinnedItems()
+                speedDialRecommendationsFor(restored)
                     .filterNot { item ->
                         item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in userPlaylistIds)
                     }
@@ -1910,6 +1918,17 @@ class HomeViewModel(
         val updated = song.copy(thumbnail = song.thumbnail.withArtworkCacheRevision(++artworkCacheRevision))
         latestSpeedDialItemMetadata += updated.id to updated
         speedDialRecommendationItems = speedDialRecommendationItems.withUpdatedSongItems(updated)
+        speedDialPool =
+            speedDialPool?.let { pool ->
+                fun List<SpeedDialShelf>.withUpdatedSong() = map { SpeedDialShelf(it.items.withUpdatedSongItems(updated), it.gates) }
+                SpeedDialPool(
+                    listenAgain = pool.listenAgain.withUpdatedSong(),
+                    quickPicks = pool.quickPicks.withUpdatedSong(),
+                    localHistory = pool.localHistory.withUpdatedSong(),
+                    otherShelves = pool.otherShelves.withUpdatedSong(),
+                    excludedPlaylistIds = pool.excludedPlaylistIds,
+                )
+            }
         _uiState.update { it.withUpdatedSongMetadata(updated) }
         publishedPrimaryAllContent.update { primary ->
             primary?.let { (generation, snapshot) ->
@@ -2032,6 +2051,7 @@ class HomeViewModel(
             )
         val filter = HomeContentFilter(HiddenHomeItems.all())
         val blocks = BlockedContent.snapshot()
+        val userPlaylistIds = state.userPlaylists.mapTo(mutableSetOf()) { it.id.removePrefix("VL") }
         val eligible =
             pool.eligible(
                 isGateVisible = { Settings.shared.shouldShowHomeSection(it.key, it.title, it.legacyKey) },
@@ -2039,7 +2059,10 @@ class HomeViewModel(
                     speedDialHiddenItemIds(state, titles) { key, title, legacyKey ->
                         Settings.shared.shouldShowHomeSection(key, title, legacyKey)
                     },
-                isExcluded = { filter.hides(it) || BlockedContent.isBlocked(it, blocks) },
+                isExcluded = {
+                    filter.hides(it) || BlockedContent.isBlocked(it, blocks) ||
+                        (it is PlaylistItem && canonicalHomeItemId(it) in userPlaylistIds)
+                },
             )
         return if (shuffleSeed != null) {
             eligible.shuffledWithinSpeedDial(
