@@ -240,6 +240,7 @@ internal fun WrappedQuizChapter(
 
     var round1Index by remember { mutableIntStateOf(0) }
     var round1Score by remember { mutableIntStateOf(0) }
+    var round1Total by remember { mutableIntStateOf(0) }
     var round1SelectedId by remember { mutableStateOf<String?>(null) }
     var snippetPlaysRemaining by remember { mutableIntStateOf(2) }
     var snippetBuffering by remember { mutableStateOf(false) }
@@ -252,6 +253,7 @@ internal fun WrappedQuizChapter(
 
     var round2Index by remember { mutableIntStateOf(0) }
     var round2Score by remember { mutableIntStateOf(0) }
+    var round2Total by remember { mutableIntStateOf(0) }
     var round2SelectedId by remember { mutableStateOf<String?>(null) }
     var lyricsRevealed by remember { mutableStateOf(false) }
     var lyricsVisible by remember { mutableStateOf(false) }
@@ -259,6 +261,7 @@ internal fun WrappedQuizChapter(
 
     var round3Index by remember { mutableIntStateOf(0) }
     var round3Score by remember { mutableIntStateOf(0) }
+    var round3Total by remember { mutableIntStateOf(0) }
     var round3SelectedId by remember { mutableStateOf<String?>(null) }
     var round3TimedOut by remember { mutableStateOf(false) }
     val duelCountdown = remember { Animatable(1f) }
@@ -290,6 +293,7 @@ internal fun WrappedQuizChapter(
         releaseQuizResources()
         round1Index = 0
         round1Score = 0
+        round1Total = 0
         round1SelectedId = null
         snippetPlaysRemaining = 2
         snippetBuffering = false
@@ -298,17 +302,20 @@ internal fun WrappedQuizChapter(
         snippetSkipped = false
         round2Index = 0
         round2Score = 0
+        round2Total = 0
         round2SelectedId = null
         lyricsRevealed = false
         lyricsVisible = false
         round3Index = 0
         round3Score = 0
+        round3Total = 0
         round3SelectedId = null
         round3TimedOut = false
     }
 
     fun proceedToRound2OrLater(loadedLyrics: List<QuizLyricsQuestion>) {
         lyricsQuestions = loadedLyrics
+        round2Total = loadedLyrics.size
         stage =
             when {
                 loadedLyrics.isNotEmpty() -> QuizStage.ROUND_2_LYRICS
@@ -328,6 +335,7 @@ internal fun WrappedQuizChapter(
 
         val playableSongs = extractPlayableSongs(snapshot)
         duelQuestions = prepareDuelRound(snapshot, playableSongs)
+        round3Total = duelQuestions.size
         stage = QuizStage.LOADING
 
         startJob =
@@ -353,6 +361,7 @@ internal fun WrappedQuizChapter(
                         emptyList()
                     }
                 audioQuestions = loadedAudio
+                round1Total = loadedAudio.size
 
                 if (loadedAudio.isNotEmpty()) {
                     stage = QuizStage.ROUND_1_AUDIO
@@ -562,10 +571,19 @@ internal fun WrappedQuizChapter(
                                         proceedToRound2OrLater(runCatching { bgLyrics.getCompleted() }.getOrDefault(emptyList()))
                                     } else {
                                         stage = QuizStage.LOADING_LYRICS
-                                        scope.launch {
-                                            val loaded = runCatching { bgLyrics.await() }.getOrDefault(emptyList())
-                                            proceedToRound2OrLater(loaded)
-                                        }
+                                        startJob?.cancel()
+                                        startJob =
+                                            scope.launch {
+                                                val loaded =
+                                                    try {
+                                                        bgLyrics.await()
+                                                    } catch (e: CancellationException) {
+                                                        throw e
+                                                    } catch (_: Throwable) {
+                                                        emptyList()
+                                                    }
+                                                proceedToRound2OrLater(loaded)
+                                            }
                                     }
                                 }
                             },
@@ -663,11 +681,11 @@ internal fun WrappedQuizChapter(
                 QuizStage.RESULTS -> {
                     QuizResultsContent(
                         round1Score = round1Score,
-                        round1Total = audioQuestions.size,
+                        round1Total = round1Total,
                         round2Score = round2Score,
-                        round2Total = lyricsQuestions.size,
+                        round2Total = round2Total,
                         round3Score = round3Score,
-                        round3Total = duelQuestions.size,
+                        round3Total = round3Total,
                         palette = palette,
                         onPlayAgain = ::startQuiz,
                         onExit = onExitWrapped,
@@ -1638,14 +1656,7 @@ private suspend fun prepareAudioRound(
                         durationMs == QUIZ_SNIPPET_MS -> 0L
                         else -> 10_000L
                     }
-                val distractors =
-                    playableSongs
-                        .asSequence()
-                        .map { it.song }
-                        .filter { it.id != candidate.song.id }
-                        .shuffled()
-                        .take(2)
-                        .toList()
+                val distractors = pickQuizDistractors(playableSongs, candidate.song)
                 if (distractors.size < 2) continue
                 questions +=
                     QuizAudioQuestion(
@@ -1683,14 +1694,7 @@ private suspend fun prepareLyricsRound(
             if (questions.size >= QUIZ_QUESTIONS_PER_ROUND || rawLyrics == null) return
             if (candidate.song.id in chosenIds) return
             val lines = extractUsableLyricLines(rawLyrics, candidate.song, requireSynced) ?: return
-            val distractors =
-                playableSongs
-                    .asSequence()
-                    .map { it.song }
-                    .filter { it.id != candidate.song.id }
-                    .shuffled()
-                    .take(2)
-                    .toList()
+            val distractors = pickQuizDistractors(playableSongs, candidate.song)
             if (distractors.size < 2) return
             chosenIds += candidate.song.id
             questions +=
@@ -1789,6 +1793,25 @@ private suspend fun prepareLyricsRound(
 
         questions
     }
+
+private fun songDisplayKey(song: SongItem): Pair<String, List<String>> =
+    song.title.trim().lowercase() to song.artists.map { it.name.trim().lowercase() }.sorted()
+
+private fun pickQuizDistractors(
+    playableSongs: List<RankedWrappedSong>,
+    answer: SongItem,
+    count: Int = 2,
+): List<SongItem> {
+    val answerKey = songDisplayKey(answer)
+    return playableSongs
+        .asSequence()
+        .map { it.song }
+        .filter { it.id != answer.id && songDisplayKey(it) != answerKey }
+        .shuffled()
+        .distinctBy(::songDisplayKey)
+        .take(count)
+        .toList()
+}
 
 private fun prepareDuelRound(
     snapshot: HistoryStatisticsSnapshot,

@@ -483,7 +483,8 @@ class WrappedSoundtrack internal constructor(
             if (heldNormalPlaybackForQuiz) return
         }
         val state = controller.state.value
-        if (state.isPlaying) {
+        val activeOrPending = state.isPlaying || state.isLoading || state.isReconnecting || state.isVideoResolving
+        if (activeOrPending) {
             normalPlayback = state
             normalGeneration = controller.playbackReplacementGeneration
             pausedPositionMs = controller.currentPositionMs()
@@ -495,7 +496,10 @@ class WrappedSoundtrack internal constructor(
 
     internal fun restoreAfterQuiz() {
         if (!heldNormalPlaybackForQuiz) return
-        val shouldResume = normalPlayback?.isPlaying == true && ownsPausedPlayback()
+        val saved = normalPlayback
+        val wasActiveOrPending =
+            saved != null && (saved.isPlaying || saved.isLoading || saved.isReconnecting || saved.isVideoResolving)
+        val shouldResume = wasActiveOrPending && ownsPausedPlayback()
         heldNormalPlaybackForQuiz = false
         normalPlayback = null
         normalCommandGeneration = null
