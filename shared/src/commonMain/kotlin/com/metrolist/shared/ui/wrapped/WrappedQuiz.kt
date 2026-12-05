@@ -182,6 +182,10 @@ private data class QuizAudioQuestion(
     val song: SongItem,
     val streamUrl: String,
     val streamHeaders: Map<String, String>,
+    val contentLengthBytes: Long?,
+    val requireBoundedRange: Boolean,
+    val useRangeChunks: Boolean,
+    val rangeChunkSizeBytes: Long,
     val startPositionMs: Long,
     val options: List<SongItem>,
 )
@@ -308,7 +312,10 @@ internal fun WrappedQuizChapter(
                 loadedLyrics.isNotEmpty() -> QuizStage.ROUND_2_LYRICS
                 duelQuestions.isNotEmpty() -> QuizStage.ROUND_3_INTRO
                 audioQuestions.isNotEmpty() -> QuizStage.RESULTS
-                else -> QuizStage.INSUFFICIENT_STATS
+                else -> {
+                    soundtrack.restoreAfterQuiz()
+                    QuizStage.INSUFFICIENT_STATS
+                }
             }
     }
 
@@ -482,7 +489,10 @@ internal fun WrappedQuizChapter(
                                             player =
                                                 createWrappedAudioPlayer(
                                                     onEnded = {},
-                                                    onFailure = {},
+                                                    onFailure = {
+                                                        snippetFailed = true
+                                                        stopSnippetPlayer()
+                                                    },
                                                     onInterrupted = { stopSnippetPlayer() },
                                                     volume = volume,
                                                 )
@@ -491,6 +501,10 @@ internal fun WrappedQuizChapter(
                                                 url = question.streamUrl,
                                                 headers = question.streamHeaders,
                                                 startPositionMs = question.startPositionMs,
+                                                contentLengthBytes = question.contentLengthBytes,
+                                                requireBoundedRange = question.requireBoundedRange,
+                                                useRangeChunks = question.useRangeChunks,
+                                                rangeChunkSizeBytes = question.rangeChunkSizeBytes,
                                             )
                                             player.playAndAwaitStart()
                                             snippetBuffering = false
@@ -1587,6 +1601,11 @@ private suspend fun prepareAudioRound(
                                 if (resource.isLive || resource.url.isBlank() || resource.url.startsWith("legacy-audio:", ignoreCase = true)) {
                                     return@async null
                                 }
+                                if ((resource.requireBoundedRange || resource.useRangeChunks) &&
+                                    (resource.contentLengthBytes == null || resource.contentLengthBytes <= 0L)
+                                ) {
+                                    return@async null
+                                }
                                 candidate to resource
                             }
                         }
@@ -1619,6 +1638,10 @@ private suspend fun prepareAudioRound(
                         song = candidate.song,
                         streamUrl = resource.url,
                         streamHeaders = resource.headers,
+                        contentLengthBytes = resource.contentLengthBytes,
+                        requireBoundedRange = resource.requireBoundedRange,
+                        useRangeChunks = resource.useRangeChunks,
+                        rangeChunkSizeBytes = resource.rangeChunkSizeBytes,
                         startPositionMs = startMs,
                         options = (distractors + candidate.song).shuffled(),
                     )

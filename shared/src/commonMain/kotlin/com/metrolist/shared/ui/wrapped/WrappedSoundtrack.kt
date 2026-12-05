@@ -478,8 +478,19 @@ class WrappedSoundtrack internal constructor(
     }
 
     internal fun suspendForQuiz() {
-        if (!enabled) return
-        stop(resume = false, preserveForQuiz = true)
+        if (enabled) {
+            stop(resume = false, preserveForQuiz = true)
+            return
+        }
+        val state = controller.state.value
+        if (state.isPlaying) {
+            normalPlayback = state
+            normalGeneration = controller.playbackReplacementGeneration
+            normalCommandGeneration = controller.playbackCommandGeneration
+            pausedPositionMs = controller.currentPositionMs()
+            heldNormalPlaybackForQuiz = true
+            controller.togglePlayPause()
+        }
     }
 
     internal fun restoreAfterQuiz() {
@@ -546,6 +557,10 @@ internal interface WrappedAudioPlayer {
         url: String,
         headers: Map<String, String> = emptyMap(),
         startPositionMs: Long = 0L,
+        contentLengthBytes: Long? = null,
+        requireBoundedRange: Boolean = false,
+        useRangeChunks: Boolean = false,
+        rangeChunkSizeBytes: Long = 1_048_576L,
     ) {}
 
     suspend fun playAndAwaitStart() {
