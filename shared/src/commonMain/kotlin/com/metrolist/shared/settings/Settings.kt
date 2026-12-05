@@ -697,6 +697,7 @@ class Settings(
     var blockScreenshots by preference(false)
     var keepScreenOnMode by preference(KeepScreenOnMode.NEVER)
     var enableDiscordIntegration by preference(false)
+    var discordShowBrowsing by preference(true)
     var discordRpcShowArtistIcon by preference(true)
     var discordAdvancedMode by preference(false)
     var discordActivityType by preference("2")
@@ -719,7 +720,6 @@ class Settings(
     var discordExpiresAt by preference(0L)
     var discordDeviceVendorId by preference("")
     var discordClientUuid by preference("")
-
     var lastFmUsername by preference("")
     var lastFmSession by preference("")
     var lastFmSessionExpired by preference(false)
