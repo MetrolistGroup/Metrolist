@@ -5809,7 +5809,7 @@
     <string name="wrapped_quiz_insufficient_title">Not enough stats yet</string>
     <string name="wrapped_quiz_insufficient_body">Your listening history or available lyrics are too limited to build a full quiz right now. Keep listening and check back later!</string>
     <string name="wrapped_quiz_round_1_title">Round 1: 3-Second Snippet</string>
-    <string name="wrapped_quiz_round_1_subtitle">You only get one listen. Tap play when you’re ready.</string>
+    <string name="wrapped_quiz_round_1_subtitle">You get one listen and one replay. Tap play when you’re ready.</string>
     <string name="wrapped_quiz_play_snippet">Play 3s Snippet</string>
     <string name="wrapped_quiz_relisten_snippet">Re-listen (1 left)</string>
     <string name="wrapped_quiz_loading_snippet">Loading snippet…</string>

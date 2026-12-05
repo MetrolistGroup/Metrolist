@@ -237,6 +237,7 @@ internal fun WrappedQuizChapter(
     var duelQuestions by remember { mutableStateOf<List<QuizDuelQuestion>>(emptyList()) }
     var lyricsDeferred by remember { mutableStateOf<Deferred<List<QuizLyricsQuestion>>?>(null) }
     var startJob by remember { mutableStateOf<Job?>(null) }
+    var lyricsWaitJob by remember { mutableStateOf<Job?>(null) }
 
     var round1Index by remember { mutableIntStateOf(0) }
     var round1Score by remember { mutableIntStateOf(0) }
@@ -277,6 +278,8 @@ internal fun WrappedQuizChapter(
     }
 
     fun releaseQuizResources() {
+        lyricsWaitJob?.cancel()
+        lyricsWaitJob = null
         startJob?.cancel()
         startJob = null
         lyricsDeferred?.cancel()
@@ -330,7 +333,7 @@ internal fun WrappedQuizChapter(
 
     fun startQuiz() {
         if (stage == QuizStage.LOADING || stage == QuizStage.LOADING_LYRICS) return
-        soundtrack.suspendForQuiz()
+        if (!soundtrack.suspendForQuiz()) return
         resetStateForNewQuiz()
 
         val playableSongs = extractPlayableSongs(snapshot)
@@ -445,6 +448,7 @@ internal fun WrappedQuizChapter(
                         palette = palette,
                         visible = visible,
                         motionEnabled = motionEnabled,
+                        startEnabled = soundtrack.canStartQuiz,
                         onStart = ::startQuiz,
                         onExit = onExitWrapped,
                     )
@@ -571,8 +575,8 @@ internal fun WrappedQuizChapter(
                                         proceedToRound2OrLater(runCatching { bgLyrics.getCompleted() }.getOrDefault(emptyList()))
                                     } else {
                                         stage = QuizStage.LOADING_LYRICS
-                                        startJob?.cancel()
-                                        startJob =
+                                        lyricsWaitJob?.cancel()
+                                        lyricsWaitJob =
                                             scope.launch {
                                                 val loaded =
                                                     try {
@@ -701,6 +705,7 @@ private fun QuizIdleContent(
     palette: WrappedPalette,
     visible: Boolean,
     motionEnabled: Boolean,
+    startEnabled: Boolean,
     onStart: () -> Unit,
     onExit: () -> Unit,
 ) {
@@ -732,6 +737,7 @@ private fun QuizIdleContent(
         Spacer(Modifier.height(4.dp))
         Button(
             onClick = onStart,
+            enabled = startEnabled,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(containerColor = palette.ink, contentColor = palette.background),
