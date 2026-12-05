@@ -172,25 +172,56 @@ class AuthManager {
         dataSyncId: String,
         accountInfo: AccountInfo,
         authUser: String = Settings.shared.innerTubeAuthUser,
+    ) = saveCredentialsInternal(cookie, visitorData, dataSyncId, accountInfo, authUser, resolvedDelegatedSessionId = null)
+
+    private fun saveCredentialsInternal(
+        cookie: String,
+        visitorData: String,
+        dataSyncId: String,
+        accountInfo: AccountInfo,
+        authUser: String,
+        resolvedDelegatedSessionId: String?,
     ) {
         YouTubeSessionState.dismissExpiredSessionNotice()
         YouTubeSyncState.clear()
         LibraryDeletionTracker.clear()
         val sanitizedCookie = sanitizeCookieString(cookie)
         val sanitizedAuthUser = sanitizeAuthUser(authUser)
+        val hasResolvedDelegation = resolvedDelegatedSessionId != null && sanitizeDataSyncId(dataSyncId).isNotBlank()
         delegatedSessionLock.withLock {
-            Settings.shared.applyStringBatch(
-                mapOf(
-                    "innerTubeCookie" to sanitizedCookie,
-                    "visitorData" to visitorData,
-                    "dataSyncId" to dataSyncId,
-                    "innerTubeAuthUser" to sanitizedAuthUser,
-                    "accountName" to accountInfo.name,
-                    "accountEmail" to accountInfo.email.orEmpty(),
-                    "accountChannelHandle" to accountInfo.channelHandle.orEmpty(),
-                    "accountThumbnail" to accountInfo.thumbnailUrl.orEmpty(),
-                ),
-            )
+            val migrateCookieLikes =
+                sanitizeDataSyncId(Settings.shared.dataSyncId).isBlank() &&
+                    Settings.shared.innerTubeCookie == sanitizedCookie &&
+                    Settings.shared.innerTubeAuthUser == sanitizedAuthUser &&
+                    sanitizeDataSyncId(dataSyncId).isNotBlank() &&
+                    resolvedDelegatedSessionId == ""
+            val commitBatch = {
+                if (hasResolvedDelegation) {
+                    // Keychain writes can fail separately, so invalidate the old association before replacing its page.
+                    Settings.shared.delegatedSessionDataSyncId = ""
+                }
+                Settings.shared.applyStringBatch(
+                    buildMap {
+                        put("innerTubeCookie", sanitizedCookie)
+                        put("visitorData", visitorData)
+                        put("dataSyncId", dataSyncId)
+                        put("innerTubeAuthUser", sanitizedAuthUser)
+                        put("accountName", accountInfo.name)
+                        put("accountEmail", accountInfo.email.orEmpty())
+                        put("accountChannelHandle", accountInfo.channelHandle.orEmpty())
+                        put("accountThumbnail", accountInfo.thumbnailUrl.orEmpty())
+                        if (hasResolvedDelegation) {
+                            put(DelegatedSessionIdKey, resolvedDelegatedSessionId)
+                            put(DelegatedSessionDataSyncIdKey, dataSyncId)
+                        }
+                    },
+                )
+            }
+            if (migrateCookieLikes) {
+                SongLikeState.migrateCookieOrderAccount(sanitizedCookie, sanitizedAuthUser, dataSyncId, commitBatch)
+            } else {
+                commitBatch()
+            }
             syncToInnerTube(sanitizedCookie, visitorData, dataSyncId, sanitizedAuthUser, useLoginForBrowse = true)
         }
         SongLikeState.activateCurrentAccount()
@@ -238,7 +269,7 @@ class AuthManager {
     ): Boolean {
         currentCoroutineContext().ensureActive()
         val accountInfo = fetchAccountInfo() ?: return false
-        val resolvedDataSyncId =
+        val (resolvedDataSyncId, resolvedDelegatedSessionId) =
             if (sanitizeDataSyncId(dataSyncId).isBlank()) {
                 val accounts =
                     try {
@@ -249,12 +280,15 @@ class AuthManager {
                         YtLogger.e("YouTubeAuth", "Account identity lookup failed type=${error::class.simpleName}")
                         emptyList()
                     }
-                activeAccountDataSyncId(dataSyncId, accounts)
+                val resolved = activeAccountDataSyncId(dataSyncId, accounts)
+                resolved to resolved.takeIf { sanitizeDataSyncId(it).isNotBlank() }?.let { delegatedSessionIdFor(it, accounts) }
             } else {
-                dataSyncId
+                dataSyncId to null
             }
         currentCoroutineContext().ensureActive()
-        withContext(Dispatchers.IO) { saveCredentials(cookie, visitorData, resolvedDataSyncId, accountInfo, authUser) }
+        withContext(Dispatchers.IO) {
+            saveCredentialsInternal(cookie, visitorData, resolvedDataSyncId, accountInfo, authUser, resolvedDelegatedSessionId)
+        }
         GlobalYouTubeRepository.instance.lastAccountInfo = accountInfo
         return true
     }
@@ -334,6 +368,13 @@ class AuthManager {
         if (!hasSupportedYouTubeAuthCookie(cookie) ||
             (dataSyncId.isNotBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId)
         ) {
+            if (hasSupportedYouTubeAuthCookie(cookie) &&
+                dataSyncId.isNotBlank() &&
+                Settings.shared.delegatedSessionDataSyncId == dataSyncId &&
+                Settings.shared.delegatedSessionId.isEmpty()
+            ) {
+                SongLikeState.completePendingCookieOrderMigration()
+            }
             return false
         }
         val accounts = fetchAccounts()

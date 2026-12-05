@@ -672,6 +672,7 @@ class LinuxCredentialRecoveryTest {
                 authManager.restorePersistedSession()
                 SongLikeState.refreshFromSettings()
                 SongLikeState.activateCurrentAccount()
+                SongLikeState.refreshFromSettings()
                 val cookieAccount = Settings.shared.likedSongsOrderAccount
                 val likedSong = SongItem(id = "song-1", title = "Song 1", artists = emptyList(), album = null, thumbnail = "")
                 Settings.shared.likedSongsJson = Json.encodeToString(listOf(likedSong))
@@ -712,6 +713,76 @@ class LinuxCredentialRecoveryTest {
                 assertEquals("brand-page", Settings.shared.dataSyncId)
                 assertEquals("brand-page", GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
                 assertTrue(AccountIdentity.snapshot().resolved)
+
+                // Re-saving an existing populated cookie-only personal session preserves likes, pending votes and order.
+                Settings.replaceSharedForTest(Settings(MapSettings()))
+                Settings.shared.applyStringBatch(
+                    mapOf("innerTubeCookie" to "SAPISID=resave", "dataSyncId" to "", "innerTubeAuthUser" to "0"),
+                )
+                authManager.restorePersistedSession()
+                SongLikeState.refreshFromSettings()
+                SongLikeState.activateCurrentAccount()
+                SongLikeState.refreshFromSettings()
+                val resaveCookieAccount = Settings.shared.likedSongsOrderAccount
+                Settings.shared.likedSongsJson = Json.encodeToString(listOf(likedSong))
+                Settings.shared.likedSongsOrderCustomized = true
+                Settings.shared.likedSongsCustomOrdersJson = Json.encodeToString(mapOf(resaveCookieAccount to listOf("song-1")))
+                Settings.shared.pendingSongVotesJson = Json.encodeToString(mapOf("song-1" to "LIKE"))
+                SongLikeState.refreshFromSettings()
+                assertTrue(
+                    authManager.validateAndSaveCredentials(
+                        cookie = "SAPISID=resave",
+                        visitorData = "",
+                        dataSyncId = "",
+                        authUser = "0",
+                        fetchAccountInfo = { accountInfo },
+                        fetchAccounts = { listOf(personal, brand) },
+                    ),
+                )
+                assertEquals("personal-user|0", Settings.shared.likedSongsOrderAccount)
+                assertEquals(listOf("song-1"), SongLikeState.likedSongs.value.map(SongItem::id))
+                assertTrue(Settings.shared.pendingSongVotesJson.contains("song-1"))
+                assertTrue(Settings.shared.likedSongsCustomOrdersJson.contains("personal-user|0"))
+
+                // Switching to a different account still clears the previous account's likes and pending votes.
+                assertTrue(
+                    authManager.validateAndSaveCredentials(
+                        cookie = "SAPISID=other-account",
+                        visitorData = "",
+                        dataSyncId = "",
+                        authUser = "0",
+                        fetchAccountInfo = { accountInfo },
+                        fetchAccounts = { listOf(unselectedPersonal, selectedBrand) },
+                    ),
+                )
+                assertEquals("brand-page|0", Settings.shared.likedSongsOrderAccount)
+                assertTrue(SongLikeState.likedSongs.value.isEmpty())
+                assertEquals("{}", Settings.shared.pendingSongVotesJson)
+
+                // Retaining a destination custom order activates customization and preserves in-flight local likes on restart.
+                Settings.replaceSharedForTest(Settings(MapSettings()))
+                Settings.shared.applyStringBatch(
+                    mapOf("innerTubeCookie" to "SAPISID=dest-order", "dataSyncId" to "", "innerTubeAuthUser" to "0"),
+                )
+                authManager.restorePersistedSession()
+                SongLikeState.refreshFromSettings()
+                SongLikeState.activateCurrentAccount()
+                SongLikeState.refreshFromSettings()
+                Settings.shared.likedSongsOrderCustomized = false
+                Settings.shared.likedSongsCustomOrdersJson =
+                    Json.encodeToString(mapOf("personal-user|0" to listOf("song-2", "song-1")))
+                SongLikeState.refreshFromSettings()
+                val localSong =
+                    SongItem(id = "local-1", title = "Local 1", artists = emptyList(), album = null, thumbnail = "", isLocal = true)
+                assertTrue(SongLikeState.addLike(localSong))
+                assertTrue(resolveDelegatedSessionSafely { listOf(personal, brand) })
+                assertTrue(Settings.shared.likedSongsOrderCustomized)
+                SongLikeState.refreshFromSettings()
+                assertTrue(SongLikeState.likedSongs.value.any { it.id == "local-1" })
+                val remoteSong1 = likedSong
+                val remoteSong2 = SongItem(id = "song-2", title = "Song 2", artists = emptyList(), album = null, thumbnail = "")
+                SongLikeState.replaceLikesFromRemote(listOf(remoteSong1, remoteSong2))
+                assertEquals(listOf("local-1", "song-2", "song-1"), SongLikeState.likedSongs.value.map(SongItem::id))
             } finally {
                 GlobalInnerTube.instance.replaceSession(
                     previous.cookie,
@@ -722,6 +793,134 @@ class LinuxCredentialRecoveryTest {
                     previous.delegatedSessionId,
                 )
                 Settings.replaceSharedForTest(null)
+            }
+        }
+
+    @Test
+    fun cookieOrderMigrationRecoversFromPartialAndAsyncPersistenceFailures() =
+        runBlocking {
+            val previous = GlobalInnerTube.instance.sessionSnapshot()
+            val personal = AccountsListResponse.Account("Personal", null, null, null, true, null, "", "||personal-user")
+            val likedSong = SongItem(id = "song-1", title = "Song 1", artists = emptyList(), album = null, thumbnail = "")
+            val root = createTempDirectory("metrolist-migration-recovery").toFile()
+            try {
+                // 1. Throwing settings adapter failing after identity commit and between order writes stays retryable.
+                for (failStage in listOf("orders-first", "account", "orders-cleanup")) {
+                    val stored = MapSettings()
+                    var ordersWrites = 0
+                    var failEnabled = true
+                    val flaky =
+                        object : KmpSettings by stored {
+                            override fun putString(
+                                key: String,
+                                value: String,
+                            ) {
+                                if (failEnabled) {
+                                    if (key == "likedSongsCustomOrdersJson") {
+                                        ordersWrites++
+                                        if ((failStage == "orders-first" && ordersWrites == 1) ||
+                                            (failStage == "orders-cleanup" && ordersWrites == 2)
+                                        ) {
+                                            error("Simulated write failure at $failStage")
+                                        }
+                                    } else if (failStage == "account" && key == "likedSongsOrderAccount" && value == "personal-user|0") {
+                                        error("Simulated write failure at $failStage")
+                                    }
+                                }
+                                stored.putString(key, value)
+                            }
+                        }
+                    stored.putString("innerTubeCookie", "SAPISID=flaky-$failStage")
+                    stored.putString("dataSyncId", "")
+                    stored.putString("innerTubeAuthUser", "0")
+                    Settings.replaceSharedForTest(Settings(stored))
+                    val authManager = AuthManager()
+                    authManager.restorePersistedSession()
+                    SongLikeState.refreshFromSettings()
+                    SongLikeState.activateCurrentAccount()
+                    SongLikeState.refreshFromSettings()
+                    val cookieAccount = Settings.shared.likedSongsOrderAccount
+                    stored.putString("likedSongsJson", Json.encodeToString(listOf(likedSong)))
+                    stored.putString("likedSongsOrderCustomized", "true")
+                    stored.putString("likedSongsCustomOrdersJson", Json.encodeToString(mapOf(cookieAccount to listOf("song-1"))))
+                    stored.putString("pendingSongVotesJson", Json.encodeToString(mapOf("song-1" to "LIKE")))
+                    Settings.replaceSharedForTest(Settings(flaky))
+                    SongLikeState.refreshFromSettings()
+
+                    assertFailsWith<IllegalStateException> { authManager.resolveDelegatedSession { listOf(personal) } }
+                    assertEquals("personal-user", stored.getString("dataSyncId", ""))
+                    assertEquals("personal-user", stored.getString(DelegatedSessionDataSyncIdKey, ""))
+
+                    failEnabled = false
+                    Settings.replaceSharedForTest(Settings(stored))
+                    SongLikeState.refreshFromSettings()
+                    authManager.resolveDelegatedSession { listOf(personal) }
+                    SongLikeState.activateCurrentAccount()
+                    assertEquals("personal-user|0", Settings.shared.likedSongsOrderAccount)
+                    assertTrue(Settings.shared.likedSongsOrderCustomized)
+                    assertEquals(listOf("song-1"), SongLikeState.likedSongs.value.map(SongItem::id))
+                    assertTrue(Settings.shared.pendingSongVotesJson.contains("song-1"))
+                    val recoveredOrders = Json.decodeFromString<Map<String, List<String>>>(Settings.shared.likedSongsCustomOrdersJson)
+                    assertEquals(listOf("song-1"), recoveredOrders["personal-user|0"])
+                    assertFalse(cookieAccount in recoveredOrders)
+                }
+
+                // 2. Desktop restart where secret identity persisted durably while queued public settings write did not flush.
+                val service = Service().apply {
+                    failure = null
+                    payload = "innerTubeCookie=SAPISID=desktop-async\ninnerTubeAuthUser=0\n"
+                }
+                val secretFile = File(root, "secrets.properties")
+                val settingsFile = File(root, "settings.properties")
+                val firstStore = service.store(secretFile)
+                val firstBacking = DesktopFileSettings(settingsFile, migratedProperties(), firstStore)
+                Settings.replaceSharedForTest(Settings(firstBacking))
+                val authManager = AuthManager()
+                authManager.restorePersistedSession()
+                SongLikeState.refreshFromSettings()
+                SongLikeState.activateCurrentAccount()
+                SongLikeState.refreshFromSettings()
+                val desktopCookieAccount = Settings.shared.likedSongsOrderAccount
+                Settings.shared.likedSongsJson = Json.encodeToString(listOf(likedSong))
+                Settings.shared.likedSongsOrderCustomized = true
+                Settings.shared.likedSongsCustomOrdersJson = Json.encodeToString(mapOf(desktopCookieAccount to listOf("song-1")))
+                Settings.shared.pendingSongVotesJson = Json.encodeToString(mapOf("song-1" to "LIKE"))
+                firstBacking.flush()
+                val preMigrationPublic =
+                    Properties().apply {
+                        settingsFile.inputStream().use(::load)
+                    }
+                SongLikeState.refreshFromSettings()
+                assertTrue(resolveDelegatedSessionSafely { listOf(personal) })
+
+                // Simulate async public disk persistence failing by reloading the durable secret store with pre-migration public properties.
+                val restartedBacking = DesktopFileSettings(settingsFile, preMigrationPublic, service.store(secretFile))
+                Settings.replaceSharedForTest(Settings(restartedBacking))
+                assertEquals("personal-user", Settings.shared.dataSyncId)
+                assertEquals("personal-user", Settings.shared.delegatedSessionDataSyncId)
+                assertEquals(desktopCookieAccount, Settings.shared.likedSongsOrderAccount)
+
+                authManager.restorePersistedSession()
+                SongLikeState.refreshFromSettings()
+                SongLikeState.activateCurrentAccount()
+                assertEquals("personal-user|0", Settings.shared.likedSongsOrderAccount)
+                assertTrue(Settings.shared.likedSongsOrderCustomized)
+                assertEquals(listOf("song-1"), SongLikeState.likedSongs.value.map(SongItem::id))
+                assertTrue(Settings.shared.pendingSongVotesJson.contains("song-1"))
+                val restartedOrders = Json.decodeFromString<Map<String, List<String>>>(Settings.shared.likedSongsCustomOrdersJson)
+                assertEquals(listOf("song-1"), restartedOrders["personal-user|0"])
+                assertFalse(desktopCookieAccount in restartedOrders)
+            } finally {
+                GlobalInnerTube.instance.replaceSession(
+                    previous.cookie,
+                    previous.visitorData,
+                    previous.dataSyncId,
+                    previous.authUser,
+                    previous.useLoginForBrowse,
+                    previous.delegatedSessionId,
+                )
+                Settings.replaceSharedForTest(null)
+                root.deleteRecursively()
             }
         }
 

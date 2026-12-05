@@ -238,6 +238,75 @@ object SongLikeState {
         return cookieOrderAccount(settings.innerTubeCookie, authUser) ?: "signed-out|$authUser"
     }
 
+    private fun isVerifiedPersonalSession(
+        settings: Settings,
+        account: String,
+    ): Boolean {
+        val dataSyncId = settings.dataSyncId
+        return dataSyncId.isNotBlank() &&
+            settings.delegatedSessionId.isEmpty() &&
+            settings.delegatedSessionDataSyncId == dataSyncId &&
+            account == "$dataSyncId|${settings.innerTubeAuthUser}"
+    }
+
+    private fun migrateCookieOrderState(
+        settings: Settings,
+        oldAccount: String,
+        newAccount: String,
+    ) {
+        customOrdersCache = null
+        val orders = loadCustomOrders().toMutableMap()
+        val migratedOrder =
+            if (oldAccount in customOrderUpdates) {
+                customOrderUpdates[oldAccount]?.map(SongItem::id)
+            } else {
+                orders[oldAccount]
+            }
+        val existingNewOrder = savedCustomOrder(newAccount)
+        val hasFinalOrder =
+            when {
+                existingNewOrder != null -> {
+                    orders[newAccount] = existingNewOrder
+                    true
+                }
+                migratedOrder != null -> {
+                    orders[newAccount] = migratedOrder
+                    true
+                }
+                settings.likedSongsOrderAccount == oldAccount && settings.likedSongsOrderCustomized -> {
+                    orders[newAccount] = _likedSongsFlow.value.map(SongItem::id)
+                    true
+                }
+                else -> {
+                    false
+                }
+            }
+        // Keep oldAccount in the order map until newAccount and the current likes snapshot are written so retries stay idempotent.
+        val stagedOrdersJson = Json.encodeToString(orders)
+        val songsJson = Json.encodeToString(_likedSongsFlow.value)
+        val recencyJson = Json.encodeToString(likedSongRecency.value)
+        val songIds = _likedSongsFlow.value.joinToString(",", transform = SongItem::id)
+        persistenceGate.withLock {
+            persistenceRevision.incrementAndGet()
+            settings.likedSongsCustomOrdersJson = stagedOrdersJson
+            settings.likedSongsOrderCustomized = hasFinalOrder
+            settings.likedSongsOrderAccount = newAccount
+            settings.likedSongsJson = songsJson
+            settings.likedSongsRecencyJson = recencyJson
+            settings.likedSongIds = songIds
+        }
+        val cleanedOrders = orders.toMutableMap().apply { remove(oldAccount) }
+        val cleanedOrdersJson = Json.encodeToString(cleanedOrders)
+        persistenceGate.withLock {
+            persistenceRevision.incrementAndGet()
+            settings.likedSongsCustomOrdersJson = cleanedOrdersJson
+        }
+        customOrdersCache = cleanedOrders
+        customOrderUpdates = customOrderUpdates - oldAccount
+        successfulRefresh = null
+        enqueueSnapshot()
+    }
+
     internal fun migrateCookieOrderAccount(
         cookie: String,
         authUser: String,
@@ -254,28 +323,31 @@ object SongLikeState {
             commitIdentity()
             val settings = Settings.shared
             if (settings.likedSongsOrderAccount != oldAccount) return
-            val orders = loadCustomOrders().toMutableMap()
-            val migratedOrder =
-                if (oldAccount in customOrderUpdates) {
-                    customOrderUpdates[oldAccount]?.map(SongItem::id)
-                } else {
-                    orders[oldAccount]
-                }
-            val existingNewOrder = savedCustomOrder(newAccount)
-            if (migratedOrder != null && existingNewOrder == null) {
-                orders[newAccount] = migratedOrder
-            }
-            orders.remove(oldAccount)
-            customOrderUpdates = customOrderUpdates - oldAccount
-            persistenceGate.withLock {
-                persistenceRevision.incrementAndGet()
-                settings.likedSongsOrderAccount = newAccount
-                settings.likedSongsCustomOrdersJson = Json.encodeToString(orders)
-            }
-            customOrdersCache = orders
-            successfulRefresh = null
+            migrateCookieOrderState(settings, oldAccount, newAccount)
         }
     }
+
+    private fun tryCompleteCookieOrderMigration(
+        settings: Settings,
+        previous: String,
+        current: String,
+    ): Boolean {
+        if (!isVerifiedPersonalSession(settings, current)) return false
+        val oldAccount = cookieOrderAccount(settings.innerTubeCookie, settings.innerTubeAuthUser) ?: return false
+        if (oldAccount == current) return false
+        if (previous == oldAccount || (previous == current && oldAccount in loadCustomOrders())) {
+            migrateCookieOrderState(settings, oldAccount, current)
+            return true
+        }
+        return false
+    }
+
+    internal fun completePendingCookieOrderMigration() =
+        remoteSyncGate.withLock {
+            val settings = Settings.shared
+            tryCompleteCookieOrderMigration(settings, settings.likedSongsOrderAccount, currentOrderAccount(settings))
+            Unit
+        }
 
     fun activateCurrentAccount() =
         remoteSyncGate.withLock {
@@ -284,17 +356,18 @@ object SongLikeState {
         }
 
     private fun activateOrderAccount(): Boolean {
-        val current = currentOrderAccount()
-        val previous = Settings.shared.likedSongsOrderAccount
+        val settings = Settings.shared
+        val current = currentOrderAccount(settings)
+        val previous = settings.likedSongsOrderAccount
         loadCustomOrders()
         if (previous.isBlank()) {
-            Settings.shared.likedSongsOrderAccount = current
-            if (Settings.shared.likedSongsOrderCustomized && savedCustomOrder(current) == null) {
+            settings.likedSongsOrderAccount = current
+            if (settings.likedSongsOrderCustomized && savedCustomOrder(current) == null) {
                 saveLikedSongs()
             }
             return false
         }
-        if (previous == current) return false
+        if (tryCompleteCookieOrderMigration(settings, previous, current) || previous == current) return false
 
         val localLikes = _likedSongsFlow.value.takeIf { previous.startsWith("signed-out|") && !current.startsWith("signed-out|") }
         remoteSyncGeneration.begin()
