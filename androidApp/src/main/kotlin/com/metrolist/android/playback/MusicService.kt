@@ -1907,7 +1907,10 @@ class MusicService :
                     PlaybackRecoveryBudget
                         .starting(
                             SystemClock.elapsedRealtime(),
-                        ).copy(urlRefreshesRemaining = budget.urlRefreshesRemaining)
+                        ).copy(
+                            urlRefreshesRemaining = budget.urlRefreshesRemaining,
+                            playerConfigReloaded = budget.playerConfigReloaded,
+                        )
                 return
             }
         }
@@ -2286,6 +2289,7 @@ class MusicService :
                             urlRecoveryBudget =
                                 PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()).copy(
                                     urlRefreshesRemaining = budget.urlRefreshesRemaining,
+                                    playerConfigReloaded = budget.playerConfigReloaded,
                                 )
                         }
                         return@withQueueLoading true

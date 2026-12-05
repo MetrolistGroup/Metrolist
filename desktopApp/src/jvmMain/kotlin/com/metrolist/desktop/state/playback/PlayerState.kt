@@ -1796,6 +1796,7 @@ object PlayerState {
                             streamRecoveryBudgets[videoId] =
                                 PlaybackRecoveryBudget.starting(System.nanoTime() / 1_000_000L).copy(
                                     urlRefreshesRemaining = budget.urlRefreshesRemaining,
+                                    playerConfigReloaded = budget.playerConfigReloaded,
                                 )
                             interruptedNetworkPlaybackInstanceId = null
                             pendingResumePosition = null

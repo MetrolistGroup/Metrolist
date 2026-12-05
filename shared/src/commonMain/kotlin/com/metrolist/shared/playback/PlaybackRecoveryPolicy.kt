@@ -41,6 +41,7 @@ data class PlaybackRecoveryBudget(
         return (if (progressed) starting(nowMs) else this).copy(
             lastFailurePositionMs = positionMs,
             urlRefreshesRemaining = urlRefreshesRemaining,
+            playerConfigReloaded = playerConfigReloaded,
         )
     }
 
