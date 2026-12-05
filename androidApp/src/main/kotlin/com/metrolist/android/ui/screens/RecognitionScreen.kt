@@ -3,7 +3,6 @@
 package com.metrolist.android.ui.screens
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.widget.Toast
@@ -76,6 +75,7 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -188,7 +188,9 @@ import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.LocalContentObscured
+import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.Dispatchers
@@ -244,12 +246,11 @@ fun RecognitionScreen(
             if (granted) recognitionRequested = true
         }
 
-    var isExitingRoute by remember { mutableStateOf(false) }
+    val navigator = LocalNavigator.current
 
     DisposableEffect(Unit) {
         onDispose {
-            val isChangingConfigurations = (context as? Activity)?.isChangingConfigurations == true
-            if (isExitingRoute || !isChangingConfigurations) {
+            if (navigator.state.currentRoute != Screen.Recognition || activity?.isChangingConfigurations != true) {
                 RecognitionWidgetService.stopIfActive(context)
             }
         }
@@ -323,18 +324,9 @@ fun RecognitionScreen(
 
     SettingsSubScreen(
         title = stringResource(Res.string.recognition),
-        onNavigateBack = {
-            isExitingRoute = true
-            onNavigateBack()
-        },
+        onNavigateBack = onNavigateBack,
         actions = {
-            IconButton(
-                onClick = {
-                    isExitingRoute = true
-                    onNavigateToHistory()
-                },
-                shapes = IconButtonDefaults.shapes(),
-            ) {
+            IconButton(onClick = onNavigateToHistory, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.History,
                     contentDescription = stringResource(Res.string.recognition_history),
