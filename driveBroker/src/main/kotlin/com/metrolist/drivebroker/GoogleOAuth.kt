@@ -2,7 +2,7 @@ package com.metrolist.drivebroker
 
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier
-import com.google.api.client.googleapis.javanet.NetHttpTransport
+import com.google.api.client.http.javanet.NetHttpTransport
 import com.google.api.client.json.gson.GsonFactory
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -145,8 +145,13 @@ class GoogleOAuth(
                 return GoogleExchangeResult.Success(DriveAccount(identity.subject, clientId, identity.email, refreshToken))
             }
 
-            GoogleIdentityVerification.Rejected -> return GoogleExchangeResult.Rejected
-            GoogleIdentityVerification.Unavailable -> return GoogleExchangeResult.Unavailable
+            GoogleIdentityVerification.Rejected -> {
+                return GoogleExchangeResult.Rejected
+            }
+
+            GoogleIdentityVerification.Unavailable -> {
+                return GoogleExchangeResult.Unavailable
+            }
         }
     }
 
@@ -234,7 +239,8 @@ private class CachedGoogleIdentityVerifier(
     configuration: BrokerConfiguration,
 ) : GoogleIdentityVerifier {
     private val verifier =
-        GoogleIdTokenVerifier.Builder(NetHttpTransport(), GsonFactory.getDefaultInstance())
+        GoogleIdTokenVerifier
+            .Builder(NetHttpTransport(), GsonFactory.getDefaultInstance())
             .setAudience(listOf(configuration.webClientId, configuration.desktopClientId))
             .build()
 
