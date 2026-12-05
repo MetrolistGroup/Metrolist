@@ -347,7 +347,13 @@ internal fun WrappedQuizChapter(
                 duelQuestions = prepareDuelRound(snapshot, playableSongs)
                 round3Total = duelQuestions.size
 
-                val library = runCatching { createWrappedAudioLibrary { stopSnippetPlayer() } }.getOrNull()
+                val library =
+                    runCatching {
+                        createWrappedAudioLibrary {
+                            if (snippetBuffering || snippetPlaying) snippetFailed = true
+                            stopSnippetPlayer()
+                        }
+                    }.getOrNull()
                 quizLibrary = library
 
                 // Pipeline Round 2 lyrics in the background while Round 1 loads & plays.
@@ -520,7 +526,10 @@ internal fun WrappedQuizChapter(
                                                         snippetFailed = true
                                                         stopSnippetPlayer()
                                                     },
-                                                    onInterrupted = { stopSnippetPlayer() },
+                                                    onInterrupted = {
+                                                        if (snippetBuffering || snippetPlaying) snippetFailed = true
+                                                        stopSnippetPlayer()
+                                                    },
                                                     volume = volume,
                                                 )
                                             activeSnippetPlayer = player
@@ -1858,49 +1867,58 @@ private fun prepareDuelRound(
         duelQuestions += candidates.shuffled().take(QUIZ_QUESTIONS_PER_ROUND - duelQuestions.size)
     }
 
-    // 1) Try song duels
+    // 1) Try song duels (deduplicated by displayed song identity)
     addDuelsFrom(
-        playableSongs.map { (song, stat) ->
-            QuizDuelSide(
-                id = "song:${song.id}",
-                title = song.title,
-                subtitle = song.artists.joinToString(", ") { it.name },
-                thumbnailUrl = song.thumbnail,
-                playCount = stat.playCount,
-                playTimeMs = stat.playTimeMs,
-            )
-        },
+        playableSongs
+            .sortedByDescending { it.stat.playTimeMs }
+            .distinctBy { songDisplayKey(it.song) }
+            .map { (song, stat) ->
+                QuizDuelSide(
+                    id = "song:${song.id}",
+                    title = song.title,
+                    subtitle = song.artists.joinToString(", ") { it.name },
+                    thumbnailUrl = song.thumbnail,
+                    playCount = stat.playCount,
+                    playTimeMs = stat.playTimeMs,
+                )
+            },
     )
 
     // 2) Fallback to artist duels if songs mostly have identical 1-play stats
     if (duelQuestions.size < QUIZ_QUESTIONS_PER_ROUND) {
         addDuelsFrom(
-            snapshot.artists.mapIndexed { index, artist ->
-                QuizDuelSide(
-                    id = "artist:${artist.id ?: artist.name}_$index",
-                    title = artist.name,
-                    subtitle = "",
-                    thumbnailUrl = artist.thumbnailUrl,
-                    playCount = artist.playCount,
-                    playTimeMs = artist.playTimeMs,
-                )
-            },
+            snapshot.artists
+                .sortedByDescending { it.playTimeMs }
+                .distinctBy { it.name.trim().lowercase() }
+                .mapIndexed { index, artist ->
+                    QuizDuelSide(
+                        id = "artist:${artist.id ?: artist.name}_$index",
+                        title = artist.name,
+                        subtitle = "",
+                        thumbnailUrl = artist.thumbnailUrl,
+                        playCount = artist.playCount,
+                        playTimeMs = artist.playTimeMs,
+                    )
+                },
         )
     }
 
     // 3) Fallback to album duels if still needed
     if (duelQuestions.size < QUIZ_QUESTIONS_PER_ROUND) {
         addDuelsFrom(
-            snapshot.albums.mapIndexed { index, album ->
-                QuizDuelSide(
-                    id = "album:${album.id ?: album.name}_$index",
-                    title = album.name,
-                    subtitle = album.artists,
-                    thumbnailUrl = album.thumbnailUrl,
-                    playCount = album.playCount,
-                    playTimeMs = album.playTimeMs,
-                )
-            },
+            snapshot.albums
+                .sortedByDescending { it.playTimeMs }
+                .distinctBy { it.name.trim().lowercase() to it.artists.trim().lowercase() }
+                .mapIndexed { index, album ->
+                    QuizDuelSide(
+                        id = "album:${album.id ?: album.name}_$index",
+                        title = album.name,
+                        subtitle = album.artists,
+                        thumbnailUrl = album.thumbnailUrl,
+                        playCount = album.playCount,
+                        playTimeMs = album.playTimeMs,
+                    )
+                },
         )
     }
 

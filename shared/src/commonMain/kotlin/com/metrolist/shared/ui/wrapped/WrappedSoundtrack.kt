@@ -493,17 +493,25 @@ class WrappedSoundtrack internal constructor(
         if (state.isPlaying) {
             normalPlayback = state
             normalGeneration = controller.playbackReplacementGeneration
+            pausedPositionMs = controller.currentPositionMs()
+            heldNormalPlaybackForQuiz = true
             controller.togglePlayPause()
             normalCommandGeneration = controller.playbackCommandGeneration
-            val paused = withTimeoutOrNull(3_000) { controller.state.first { !it.isPlaying } } != null
+            val paused =
+                try {
+                    withTimeoutOrNull(3_000) { controller.state.first { !it.isPlaying } } != null
+                } catch (e: CancellationException) {
+                    pausedPositionMs = controller.currentPositionMs()
+                    throw e
+                }
             pausedPositionMs = controller.currentPositionMs()
             if (!paused || !ownsPausedPlayback()) {
+                heldNormalPlaybackForQuiz = false
                 normalPlayback = null
                 normalCommandGeneration = null
                 pausedPositionMs = null
                 return false
             }
-            heldNormalPlaybackForQuiz = true
         }
         return true
     }

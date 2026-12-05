@@ -5798,7 +5798,7 @@
     <string name="wrapped_home_card_dismissed">You can find your %1$s Wrapped in Statistics until December 31.</string>
     <string name="wrapped_quiz_eyebrow">Wrapped Quiz</string>
     <string name="wrapped_quiz_title">How well do you know your year?</string>
-    <string name="wrapped_quiz_subtitle">3 rounds, 10 points max. Test your memory on your own top tracks.</string>
+    <string name="wrapped_quiz_subtitle">Up to 3 rounds and 10 points. Test your memory on your own top tracks.</string>
     <string name="wrapped_quiz_rule_audio">3s Audio Snippets — 3 pts</string>
     <string name="wrapped_quiz_rule_lyrics">3s Lyrics Reveal — 3 pts</string>
     <string name="wrapped_quiz_rule_duel">Playtime Duels — 3 pts (+1 perfect bonus)</string>
