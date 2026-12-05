@@ -503,11 +503,22 @@ private fun DurationField(
 
     fun animateBySteps(steps: Int) {
         if (steps == 0) {
-            animateToTarget(state.position.roundToInt())
+            animateToTarget(state.position.roundToInt(), preserveVelocity = false)
             return
         }
-        val base = activeTarget?.roundToInt() ?: state.position.roundToInt()
-        animateToTarget(base + steps)
+        val isReversing =
+            (state.velocity > 0.1f && steps < 0) ||
+                (state.velocity < -0.1f && steps > 0)
+        if (isReversing) {
+            state.velocity = 0f
+        }
+        val base =
+            if (isReversing) {
+                state.position.roundToInt()
+            } else {
+                activeTarget?.roundToInt() ?: state.position.roundToInt()
+            }
+        animateToTarget(base + steps, preserveVelocity = !isReversing)
     }
 
     LaunchedEffect(state.requestVersion) {
