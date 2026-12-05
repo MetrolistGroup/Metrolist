@@ -183,6 +183,10 @@ import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.voiceSearchRequest
+import com.metrolist.android.playlistimport.IncomingPlaylistImport
+import com.metrolist.android.playlistimport.IncomingPlaylistImportQueue
+import com.metrolist.android.playlistimport.incomingPlaylistFile
+import com.metrolist.android.playlistimport.incomingPlaylistText
 import com.metrolist.android.ui.component.BottomSheetMenu
 import com.metrolist.android.ui.component.FloatingTopAppBar
 import com.metrolist.android.ui.component.LocalMenuState
@@ -1347,6 +1351,14 @@ fun MetrolistApp(
                                 }
                             }
 
+                            is IncomingDestination.ImportPlaylist -> {
+                                IncomingPlaylistImportQueue.submit(destination.request)
+                                // Both routes host the import screen, which picks the request up itself.
+                                if (currentRoute != Screen.PlaylistImport && currentRoute != Screen.BackupRestore) {
+                                    navigator.navigate(Screen.PlaylistImport)
+                                }
+                            }
+
                             is IncomingDestination.PlayVideo -> {
                                 val song =
                                     incomingPlaybackSong?.await() ?: resolveIncomingPlaybackSong(
@@ -2338,6 +2350,10 @@ sealed class IncomingDestination {
         val resultMessage: String?,
     ) : IncomingDestination()
 
+    data class ImportPlaylist(
+        val request: IncomingPlaylistImport,
+    ) : IncomingDestination()
+
     object ListenTogetherRoom : IncomingDestination()
 
     data class Updates(
@@ -2402,6 +2418,7 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
     if (action == MainActivity.ACTION_OPEN_WIDGET_TARGET) {
         return widgetTargetDestination()
     }
+    incomingPlaylistFile()?.let { return IncomingDestination.ImportPlaylist(it) }
 
     val urls =
         when (action) {
@@ -2425,7 +2442,21 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
                 emptyList()
             }
         }
+    // A list of videos or an M3U body is a playlist, so the whole text goes to the importer instead of its first link.
+    if (action == Intent.ACTION_SEND && urls.isPlaylistShapedText()) {
+        incomingPlaylistText()?.let { request ->
+            val videos = urls.mapNotNull { incomingUrlDestination(it) as? IncomingDestination.PlayVideo }
+            val text =
+                if (videos.size == urls.size) {
+                    videos.joinToString("\n") { "https://www.youtube.com/watch?v=${it.videoId}" }
+                } else {
+                    request.text
+                }
+            return IncomingDestination.ImportPlaylist(request.copy(text = text))
+        }
+    }
     urls.firstNotNullOfOrNull(::incomingUrlDestination)?.let { return it }
+    incomingPlaylistText()?.let { return IncomingDestination.ImportPlaylist(it) }
 
     return when (action) {
         MainActivity.ACTION_SEARCH -> {
@@ -2480,6 +2511,10 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
         }
     }
 }
+
+private fun List<String>.isPlaylistShapedText(): Boolean =
+    firstOrNull()?.startsWith("#EXTM3U", ignoreCase = true) == true ||
+        count { incomingUrlDestination(it) is IncomingDestination.PlayVideo } > 1
 
 private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
     parseYouTubePodcastId(rawUri)?.let { return IncomingDestination.Podcast(it) }

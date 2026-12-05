@@ -205,6 +205,8 @@ The AppImage script and Windows and macOS release workflows pass `-Pmetrolist.de
 
 On launch, JVM and native AppImages install a per-user `Metrolist.desktop` with the persistent AppImage path and a copied icon. Pinned launchers can reopen it after the temporary mount disappears. An installed system `Metrolist.desktop` takes precedence. Moving the AppImage requires launching it once from its new location to update the entry.
 
+JVM installer packages register Metrolist as a handler for M3U, M3U8, CSV and TSV files so "Open with" can pass a playlist to the importer. Their file associations in `desktopApp/build.gradle.kts` become Windows registry entries, macOS document types and Linux MIME types through jpackage. The AppImage, native AppImage, Arch and Flatpak desktop entries list the matching MIME types, and the native macOS `Info.plist` declares the document types. Windows portable ZIPs do not register playlist file types; open the file from the importer or pass its path to Metrolist. Windows and macOS deliver the file through the open-file event or a command-line argument. A file opened while Settings is already showing switches the window to Backup & Restore and opens the import dialog.
+
 The Arch recipe is in [`aur/`](../aur/). `make aur-install` builds from the local tree. Standalone recipes fetch remote source. `bash aur/test-recipe.sh` checks recipe behavior without building the app.
 
 Windows login uses `metro-wv2-helper`. With the .NET SDK selected by `metro-wv2-helper/global.json`, run `metro-wv2-helper/build_helper.bat`. It copies the self-contained x64 helper into desktop resources. Run `dotnet run --project metro-wv2-helper/tests/LoginCompletion.Tests.csproj` for backend checks.

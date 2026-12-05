@@ -140,6 +140,7 @@ import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.DesktopImageLoader
 import com.metrolist.desktop.utils.DesktopNativeCrashRecovery
+import com.metrolist.desktop.utils.DesktopPlaylistFileHandler
 import com.metrolist.desktop.utils.DesktopSingleInstance
 import com.metrolist.desktop.utils.DesktopStartup
 import com.metrolist.desktop.utils.DesktopUrlHandler
@@ -1028,7 +1029,8 @@ private fun runDesktopApp(args: Array<String>) {
     if (PortableMode.directory != null) {
         System.setProperty("org.bytedeco.javacpp.cachedir", File(XdgUtils.getXdgCacheHome(), "javacpp").path)
     }
-    if (!DesktopSingleInstance.acquire(args)) return
+    // A running instance has another working directory, so forward playlist files as absolute paths.
+    if (!DesktopSingleInstance.acquire(args.map { DesktopPlaylistFileHandler.resolve(it)?.path ?: it }.toTypedArray())) return
     installGracefulShutdownSignals()
     DesktopBackupRestoreManager
         .applyPendingRestore(Settings.shared)
@@ -1048,10 +1050,12 @@ private fun runDesktopApp(args: Array<String>) {
             System.setProperty("skiko.renderApi", "METAL")
         }
         DesktopUrlHandler.install()
+        DesktopPlaylistFileHandler.install()
     }
     args.firstOrNull { DesktopUrlHandler.canHandle(it) }?.let { url ->
         DesktopUrlHandler.handleUrl(url)
     }
+    args.firstNotNullOfOrNull(DesktopPlaylistFileHandler::resolve)?.let(DesktopPlaylistFileHandler::open)
     if (!settings.desktopOnboardingInitialized) {
         settings.desktopOnboardingComplete = File(XdgUtils.getXdgDataHome(), "metrolist/metrolist.db").isFile
         settings.desktopOnboardingInitialized = true
@@ -1753,11 +1757,19 @@ private fun runDesktopApp(args: Array<String>) {
                     ComposeTrayManager.showWindow()
                     if (DesktopUrlHandler.canHandle(payload)) {
                         DesktopUrlHandler.handleUrl(payload)
+                    } else {
+                        DesktopPlaylistFileHandler.handle(payload)
                     }
                 }
                 startup.appFrame.await()
-                if (!OsUtil.isMac) withContext(Dispatchers.IO) { DesktopUrlHandler.install() }
+                if (!OsUtil.isMac) {
+                    withContext(Dispatchers.IO) {
+                        DesktopUrlHandler.install()
+                        DesktopPlaylistFileHandler.install()
+                    }
+                }
                 DesktopUrlHandler.onUiReady()
+                DesktopPlaylistFileHandler.onUiReady()
             }
 
             if (OsUtil.isMac) {
