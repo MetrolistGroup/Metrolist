@@ -2939,4 +2939,5 @@
     <string name="android_auto_play_queue">Cola de resultados de búsqueda</string>
     <string name="android_auto_play_single_song">Solo la canción seleccionada</string>
     <string name="android_auto_play_radio">Mezcla de radio basada en la canción seleccionada</string>
+    <string name="history_sort_date_listened">Fecha de escucha</string>
 </resources>
