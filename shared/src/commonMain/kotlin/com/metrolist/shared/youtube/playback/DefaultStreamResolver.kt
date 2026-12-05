@@ -221,6 +221,7 @@ class DefaultStreamResolver(
 
     override suspend fun refreshPlayerConfigAfterStreamRejection(): Boolean =
         try {
+            invalidateAttestation()
             playerConfigRefresh()
         } catch (error: CancellationException) {
             throw error
