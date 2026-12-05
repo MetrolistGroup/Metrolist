@@ -2893,4 +2893,11 @@
     <string name="updates_install_status_invalid">Stažený soubor APK je neplatný nebo poškozený.</string>
     <string name="updates_install_status_storage">Nedostatek úložiště pro instalaci aktualizace.</string>
     <string name="multiline_song_titles_description">Povolit zalamování dlouhých názvů skladeb v seznamech až na 3 řádky místo jejich zkracování</string>
+    <string name="library_albums_liked_empty">Žádná oblíbená alba. Vyberte Knihovna a zobrazí se alba ze skladeb ve vaší knihovně.</string>
+    <string name="discord_logout_message">Budete odhlášeni z Discordu a Rich Presence se přestane aktualizovat.</string>
+    <string name="account_logout_message">Na tomto zařízení budete odhlášení z vašeho účtu YouTube Music. Stažený a místní obsah zůstane dostupný.</string>
+    <string name="go_forward">Vpřed</string>
+    <string name="desktop_show_taskbar_progress">Zobrazit průběh přehrávání na hlavním panelu</string>
+    <string name="desktop_show_taskbar_progress_desc">Zobrazit průběh skladby na ikoně na hlavním panelu</string>
+    <string name="history_sort_date_listened">Datum poslechu</string>
 </resources>
