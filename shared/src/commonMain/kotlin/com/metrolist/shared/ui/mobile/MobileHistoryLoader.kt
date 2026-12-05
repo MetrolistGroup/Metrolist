@@ -25,12 +25,12 @@ internal class MobileHistoryLoader(
 
     private var generation = 0L
     private var nextOffset = 0L
-    private var filter = Triple("", HistorySortMode.NEWEST, SortDirection.DESCENDING)
+    private var filter = Triple("", HistorySortMode.DATE_LISTENED, SortDirection.DESCENDING)
     private var loadedFilter: Triple<String, HistorySortMode, SortDirection>? = null
 
     suspend fun refresh(
         query: String = "",
-        sortMode: HistorySortMode = HistorySortMode.NEWEST,
+        sortMode: HistorySortMode = HistorySortMode.DATE_LISTENED,
         direction: SortDirection = SortDirection.DESCENDING,
     ): Boolean {
         val requestedFilter = Triple(query, sortMode, direction)

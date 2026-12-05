@@ -2306,6 +2306,7 @@
     <!-- Translators: Dialog or notice body text for remove item in the listening history. %1$s is the song title. -->
     <string name="history_remove_item_message">Remove &quot;%1$s&quot; from your listening history.</string>
     <!-- Translators: Label for sort listening time in the listening history. -->
+    <string name="history_sort_date_listened">Date listened</string>
     <string name="history_sort_listening_time">Listening time</string>
     <!-- Translators: Error message about load item in the Home. %1$s is the home-section title. -->
     <string name="home_load_item_failed">Couldn\u0027t load %1$s</string>
