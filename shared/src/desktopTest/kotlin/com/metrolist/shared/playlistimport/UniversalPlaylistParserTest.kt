@@ -384,6 +384,10 @@ class UniversalPlaylistParserTest {
         val quotedMultilineTracks = UniversalPlaylistParser.parse(quotedMultilineCsv)
         assertEquals(listOf("Song A\n- Live", "Song B\n- Live"), quotedMultilineTracks.map { it.title })
         assertEquals(listOf("Band A", "Band B"), quotedMultilineTracks.map { it.artist })
+
+        val quotedSingleColumnCsv = "\"Hello,\nGoodbye\""
+        assertEquals(listOf("Hello,\nGoodbye"), UniversalPlaylistParser.parse(quotedSingleColumnCsv).map { it.title })
+        assertNotNull(UniversalPlaylistParser.prepareFile(quotedSingleColumnCsv, "pasted.list", "Quoted", "File").csv)
     }
 
     @Test

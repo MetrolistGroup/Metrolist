@@ -43,8 +43,7 @@ object UniversalPlaylistParser {
     fun parse(
         text: String,
         resolveLocalReference: (String) -> String? = { null },
-    ): List<PlaylistImportManager.CsvTrack> =
-        parseInternal(text, allowHeaderlessUnquotedComma = true, resolveLocalReference)
+    ): List<PlaylistImportManager.CsvTrack> = parseInternal(text, allowHeaderlessUnquotedComma = true, resolveLocalReference)
 
     private fun parseInternal(
         text: String,
@@ -273,7 +272,7 @@ object UniversalPlaylistParser {
         if (nonBlankRows.isEmpty()) return null
 
         if (csvSeparatorDirective.containsMatchIn(input)) return csv
-        if (csv.columnCount <= 1) return null
+        if (csv.columnCount <= 1 && !csv.hasQuotedCells) return null
 
         val hasHeader = csv.guessMapping().hasHeader
         if (nonBlankRows.size == 1 && !hasHeader && csv.delimiter == ',' && !csv.hasQuotedCells) return null
