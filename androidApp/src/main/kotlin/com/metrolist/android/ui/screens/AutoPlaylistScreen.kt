@@ -19,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -115,6 +117,10 @@ import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.episodes_for_later
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.filter_downloaded
+import com.metrolist.shared.generated.resources.group_by
+import com.metrolist.shared.generated.resources.group_by_album
+import com.metrolist.shared.generated.resources.group_by_artist
+import com.metrolist.shared.generated.resources.group_by_none
 import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.more
 import com.metrolist.shared.generated.resources.more_actions
@@ -132,6 +138,8 @@ import com.metrolist.shared.generated.resources.stored_remove_all_downloads_titl
 import com.metrolist.shared.generated.resources.stored_remove_all_message
 import com.metrolist.shared.generated.resources.stored_remove_selected_message
 import com.metrolist.shared.generated.resources.stored_remove_selected_title
+import com.metrolist.shared.generated.resources.unknown_album
+import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.upload
 import com.metrolist.shared.generated.resources.upload_failed
 import com.metrolist.shared.generated.resources.uploaded_playlist_name
@@ -142,10 +150,12 @@ import com.metrolist.shared.model.CollectionMeta
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PlaylistSongSort
+import com.metrolist.shared.model.SongGroupBy
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.TopPlaylistPeriod
 import com.metrolist.shared.model.defaultDirection
+import com.metrolist.shared.model.groupedBy
 import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.moveCachedSong
@@ -154,6 +164,7 @@ import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.reconcileCachedCustomOrder
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
@@ -169,6 +180,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionFilterBar
 import com.metrolist.shared.ui.components.CollectionFilterBarText
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -463,7 +475,7 @@ fun AutoPlaylistScreen(
                 emptyList()
             }
         }
-    val displayedSongs =
+    val ungroupedDisplayedSongs =
         if (currentType == "downloaded" &&
             (downloadFilterState.loading || downloadFilterState.failed || preparedDownloadFilter != downloadFilterState)
         ) {
@@ -475,6 +487,39 @@ fun AutoPlaylistScreen(
         } else {
             preparedSongs
         }
+
+    val downloadSongGroupBy = Settings.shared.downloadedSongGroupBy
+    val groupingArtistAliases =
+        if (currentType == "downloaded" && downloadSongGroupBy == SongGroupBy.ARTIST) ArtistNameAliases.aliases else emptyMap()
+    val songGroups =
+        remember(ungroupedDisplayedSongs, downloadSongGroupBy, currentType, groupingArtistAliases) {
+            if (currentType == "downloaded" && downloadSongGroupBy != SongGroupBy.NONE) {
+                ungroupedDisplayedSongs.groupedBy(downloadSongGroupBy, groupingArtistAliases)
+            } else {
+                null
+            }
+        }
+    val displayedSongs = songGroups?.flatMap { it.songs } ?: ungroupedDisplayedSongs
+    val downloadGroupByControl: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(text = stringResource(Res.string.group_by), style = MaterialTheme.typography.labelLarge)
+            listOf(
+                SongGroupBy.NONE to Res.string.group_by_none,
+                SongGroupBy.ARTIST to Res.string.group_by_artist,
+                SongGroupBy.ALBUM to Res.string.group_by_album,
+            ).forEach { (option, label) ->
+                ExpressiveFilterChip(
+                    selected = downloadSongGroupBy == option,
+                    onClick = { Settings.shared.downloadedSongGroupBy = option },
+                    label = { Text(stringResource(label)) },
+                )
+            }
+        }
+    }
 
     suspend fun orderedCachedSongs(): List<SongItem> {
         val committed = commitPendingCachedOrder()
@@ -874,6 +919,18 @@ fun AutoPlaylistScreen(
                             null
                         },
                     songs = displayedSongs,
+                    songGroups = songGroups,
+                    unknownGroupTitle =
+                        stringResource(
+                            if (downloadSongGroupBy ==
+                                SongGroupBy.ALBUM
+                            ) {
+                                Res.string.unknown_album
+                            } else {
+                                Res.string.unknown_artist
+                            },
+                        ),
+                    groupByControl = if (currentType == "downloaded") downloadGroupByControl else null,
                     artworkSongs = songs,
                     downloadedSongIds = downloadedSongIds,
                     text = playlistContentText(useTrackCount = currentType in setOf("podcasts", "SE")),
@@ -907,7 +964,13 @@ fun AutoPlaylistScreen(
                                     .copy(query = "")
                             val title = autoPlaylistTitle(currentType)
                             scope.launch {
-                                val queue = prepareAutoPlaylistSongs(input)
+                                val prepared = prepareAutoPlaylistSongs(input)
+                                val queue =
+                                    if (currentType == "downloaded" && downloadSongGroupBy != SongGroupBy.NONE) {
+                                        prepared.groupedBy(downloadSongGroupBy, groupingArtistAliases).flatMap { it.songs }
+                                    } else {
+                                        prepared
+                                    }
                                 if (playbackRequestGeneration != requestGeneration) return@launch
                                 val target = queue.indexOfPlaylistOccurrence(song)
                                 if (target >= 0) playerConnection?.playQueue(queue, target, title, finite = true)
