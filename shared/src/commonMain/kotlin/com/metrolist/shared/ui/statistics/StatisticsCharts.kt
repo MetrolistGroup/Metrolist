@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -124,6 +125,7 @@ internal fun ActivityHeatmap(
     var selectedDate by remember(today, dailyStats, firstDate, period, dateRange) { mutableStateOf(today) }
     val selectedDay = days.firstOrNull { it.date == selectedDate } ?: days.last()
     val listState = rememberLazyListState()
+    val viewportSize by remember(listState) { derivedStateOf { listState.layoutInfo.viewportSize } }
     val labelHeight =
         with(LocalDensity.current) {
             MaterialTheme.typography.labelMedium.lineHeight
@@ -150,7 +152,7 @@ internal fun ActivityHeatmap(
                 }
             }
         }
-    LaunchedEffect(weeks.size) {
+    LaunchedEffect(weeks.size, viewportSize) {
         if (weeks.isNotEmpty()) {
             listState.scrollToItem(weeks.lastIndex)
         }
