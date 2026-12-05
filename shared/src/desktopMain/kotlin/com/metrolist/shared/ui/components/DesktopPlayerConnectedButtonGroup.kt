@@ -129,6 +129,7 @@ fun DesktopPlayerConnectedButtonGroup(
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
     val height = if (compact) 36.dp else touchTarget
     val iconSize = if (compact) 20.dp else 24.dp
+    val repeatDescription = repeatContentDescription(repeatMode)
     val leftActions =
         listOfNotNull(
             PlayerControlAction(
@@ -162,7 +163,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     } else {
                         MetrolistIcons.Rounded.Repeat
                     },
-                    repeatContentDescription(repeatMode),
+                    repeatDescription,
                     it,
                     repeatMode != RepeatMode.OFF,
                 )
@@ -190,7 +191,14 @@ fun DesktopPlayerConnectedButtonGroup(
             onCastClick
                 ?.takeIf {
                     Settings.shared.isPlayerCastButtonVisible
-                }?.let { PlayerControlAction(MetrolistIcons.Outlined.Cast, stringResource(Res.string.cast), it, isCasting) },
+                }?.let {
+                    PlayerControlAction(
+                        MetrolistIcons.Outlined.Cast,
+                        stringResource(Res.string.cast),
+                        it,
+                        isCasting,
+                    )
+                },
             onVideoClick?.takeIf { Settings.shared.showPlayerVideoButton }?.let {
                 PlayerControlAction(
                     MetrolistIcons.Filled.Movie,
@@ -201,7 +209,12 @@ fun DesktopPlayerConnectedButtonGroup(
                 )
             },
             onSubtitleClick?.let {
-                PlayerControlAction(MetrolistIcons.Default.ClosedCaption, stringResource(Res.string.subtitles), it, isSubtitleActive)
+                PlayerControlAction(
+                    MetrolistIcons.Default.ClosedCaption,
+                    stringResource(Res.string.subtitles),
+                    it,
+                    isSubtitleActive,
+                )
             },
             onMiniplayerClick?.let {
                 PlayerControlAction(
@@ -333,89 +346,91 @@ fun DesktopPlayerConnectedButtonGroup(
                             val startsSegment = index == 0
                             val endsSegment = index == lastVisibleIndex
                             Box {
-                                ToggleButton(
-                                    checked = action.checked == true,
-                                    interactionSource = interactionSource,
-                                    onCheckedChange = { action.onClick() },
-                                    enabled = action.enabled,
-                                    shapes =
-                                        when {
-                                            startsSegment && endsSegment -> {
-                                                ButtonGroupDefaults.connectedLeadingButtonShapes(
-                                                    shape = CircleShape,
-                                                    pressedShape = CircleShape,
-                                                    checkedShape = CircleShape,
-                                                )
-                                            }
+                                HoverTooltip(text = action.contentDescription.takeIf { action.text == null && action !== volumeAction }) {
+                                    ToggleButton(
+                                        checked = action.checked == true,
+                                        interactionSource = interactionSource,
+                                        onCheckedChange = { action.onClick() },
+                                        enabled = action.enabled,
+                                        shapes =
+                                            when {
+                                                startsSegment && endsSegment -> {
+                                                    ButtonGroupDefaults.connectedLeadingButtonShapes(
+                                                        shape = CircleShape,
+                                                        pressedShape = CircleShape,
+                                                        checkedShape = CircleShape,
+                                                    )
+                                                }
 
-                                            startsSegment -> {
-                                                ButtonGroupDefaults.connectedLeadingButtonShapes()
-                                            }
+                                                startsSegment -> {
+                                                    ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                                }
 
-                                            endsSegment -> {
-                                                ButtonGroupDefaults.connectedTrailingButtonShapes()
-                                            }
+                                                endsSegment -> {
+                                                    ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                                }
 
-                                            else -> {
-                                                ButtonGroupDefaults.connectedMiddleButtonShapes()
-                                            }
-                                        }.let { it.copy(pressedShape = it.shape, checkedShape = it.shape) }.withStaticCorners(),
-                                    colors =
-                                        FilledTonalToggleButtonDefaults.colors(
-                                            containerColor =
-                                                filledTonalToggleButtonDefaults.containerColor.copy(
-                                                    alpha = if (darkTheme) 0.5f else 1f,
-                                                ),
-                                        ),
-                                    contentPadding = PaddingValues(horizontal = if (action.text != null) 8.dp else 0.dp),
-                                    modifier =
-                                        Modifier
-                                            .navigationPopupSource()
-                                            .height(height)
-                                            .then(
-                                                if (action.text !=
-                                                    null
-                                                ) {
-                                                    Modifier.widthIn(min = height + 8.dp)
-                                                } else {
-                                                    Modifier.width(height + 8.dp)
-                                                },
-                                            ).then(
-                                                if (action ===
-                                                    volumeAction
-                                                ) {
-                                                    Modifier
-                                                        .onPreviewKeyEvent { event ->
-                                                            if (event.key in
-                                                                listOf(Key.DirectionUp, Key.DirectionDown, Key.Enter, Key.Spacebar)
-                                                            ) {
-                                                                if (event.type == KeyEventType.KeyDown) keyboardVolume = true
-                                                                true
-                                                            } else {
-                                                                false
-                                                            }
-                                                        }.hoverable(
-                                                            volumeHover,
-                                                        ).then(volumeScrollModifier)
-                                                } else {
-                                                    Modifier
-                                                },
+                                                else -> {
+                                                    ButtonGroupDefaults.connectedMiddleButtonShapes()
+                                                }
+                                            }.let { it.copy(pressedShape = it.shape, checkedShape = it.shape) }.withStaticCorners(),
+                                        colors =
+                                            FilledTonalToggleButtonDefaults.colors(
+                                                containerColor =
+                                                    filledTonalToggleButtonDefaults.containerColor.copy(
+                                                        alpha = if (darkTheme) 0.5f else 1f,
+                                                    ),
                                             ),
-                                ) {
-                                    if (action.text !=
-                                        null
+                                        contentPadding = PaddingValues(horizontal = if (action.text != null) 8.dp else 0.dp),
+                                        modifier =
+                                            Modifier
+                                                .navigationPopupSource()
+                                                .height(height)
+                                                .then(
+                                                    if (action.text !=
+                                                        null
+                                                    ) {
+                                                        Modifier.widthIn(min = height + 8.dp)
+                                                    } else {
+                                                        Modifier.width(height + 8.dp)
+                                                    },
+                                                ).then(
+                                                    if (action ===
+                                                        volumeAction
+                                                    ) {
+                                                        Modifier
+                                                            .onPreviewKeyEvent { event ->
+                                                                if (event.key in
+                                                                    listOf(Key.DirectionUp, Key.DirectionDown, Key.Enter, Key.Spacebar)
+                                                                ) {
+                                                                    if (event.type == KeyEventType.KeyDown) keyboardVolume = true
+                                                                    true
+                                                                } else {
+                                                                    false
+                                                                }
+                                                            }.hoverable(
+                                                                volumeHover,
+                                                            ).then(volumeScrollModifier)
+                                                    } else {
+                                                        Modifier
+                                                    },
+                                                ),
                                     ) {
-                                        Text(
-                                            action.text,
-                                            maxLines = 1,
-                                            modifier =
-                                                Modifier.semantics {
-                                                    contentDescription =
-                                                        action.contentDescription
-                                                },
-                                        )
-                                    } else {
-                                        Icon(action.icon, action.contentDescription, Modifier.size(iconSize))
+                                        if (action.text !=
+                                            null
+                                        ) {
+                                            Text(
+                                                action.text,
+                                                maxLines = 1,
+                                                modifier =
+                                                    Modifier.semantics {
+                                                        contentDescription =
+                                                            action.contentDescription
+                                                    },
+                                            )
+                                        } else {
+                                            Icon(action.icon, action.contentDescription, Modifier.size(iconSize))
+                                        }
                                     }
                                 }
                                 if (action === volumeAction) {

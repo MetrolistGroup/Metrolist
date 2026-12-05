@@ -40,6 +40,10 @@ Connected action groups use the shared Material shapes and spacing, with fixed c
 
 On non-QWERTY layouts, mapped symbol shortcuts (backquote, minus, equals, numpad plus, comma and slash) match the physical key position while the app window is active; letter shortcuts match the character the layout produces. Windows captures scan codes with a low-level keyboard hook. macOS listens for key events through a listen-only event tap and requires Input Monitoring permission in System Settings > Privacy & Security. Linux captures physical keys only with the X11 toolkit, including XWayland, and requires the Xtst runtime library. Native Wayland has no physical-key capture. When capture is denied or unavailable, those symbol shortcuts fall back to AWT's key code and character; non-QWERTY layouts may then behave according to the produced character. A captured key without a mapped physical position does not match a physical-position shortcut.
 
+## Hover tooltips
+
+Desktop transport controls and action buttons use `HoverTooltip` to display localized labels on hover after a 500 ms delay. Dismissal clears immediately on pointer press, pointer exit, or when tooltip text transitions to null. Wrapped controls remain mounted within a single `Box(modifier)` across null and non-null transitions so dynamic state in the wrapped subtree is preserved. On Android and iOS, `HoverTooltip` renders as a direct passthrough without pointer listeners.
+
 ## Miniplayer
 
 The Linux miniplayer and player top bar use the main window's X11 drag handler, which avoids Compose's JBR window-move lookup. When Java does not export its X11 peer APIs, the handler falls back to pointer-based window positioning. The player top bar uses it with both system and custom window frames. Both JVM and native packages use this handler. Linux keeps the miniplayer window opaque, because some backends stop drawing transparent undecorated windows, so both layouts use square corners there.
