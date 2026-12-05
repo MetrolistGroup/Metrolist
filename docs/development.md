@@ -231,6 +231,8 @@ Auto playback requests keep their resolved metadata until the session applies th
 
 The **Search song playback** setting picks what plays for a song chosen from Android Auto search: the full result queue, only the selected song, or a delayed radio mix. Single-song stamps the coordinator queue session so bootstrap and autoload skip it. Radio starts a mix from the committed playback song once playing. The mode travels in the request gate and applies only when that request installs a queue; rejected or intercepted selections arm nothing, and a newer selection cancels a pending waiter.
 
+The **Voice search name conflicts** setting decides whether a name matching both a song and an artist starts the song or the artist's songs.
+
 The YouTube playlists folder reads saved remote playlists without a network request while offline. If an online listing fails before returning anything, it falls back to stored playlists; a successful empty listing stays empty.
 
 Android voice playlist requests skip unavailable or blocked songs and page until a playable occurrence is found or the cursor ends, keeping duplicates and the unfiltered cursor.

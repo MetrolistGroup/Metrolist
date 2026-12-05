@@ -1352,6 +1352,14 @@
     <string name="android_auto_play_single_song">Selected song only</string>
     <!-- Translators: Option label for playing a radio mix starting from the selected song in the Android Auto settings. -->
     <string name="android_auto_play_radio">Selected song radio mix</string>
+    <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
+    <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
+    <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
+    <string name="android_auto_voice_search_prefer_song">Prefer song</string>
+    <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
+    <string name="android_auto_voice_search_prefer_artist">Prefer artist</string>
     <!-- Translators: Label for my top 100 in the multiple app screens. -->
     <string name="my_top_100">My top 100</string>
     <!-- Translators: Confirmation message about uploaded playlist name in the multiple app screens. -->

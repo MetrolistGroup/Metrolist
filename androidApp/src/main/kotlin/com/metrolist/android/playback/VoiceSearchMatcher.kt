@@ -1,5 +1,6 @@
 package com.metrolist.android.playback
 
+import com.metrolist.shared.model.SongItem
 import java.text.Normalizer
 
 internal object VoiceSearchMatcher {
@@ -81,10 +82,12 @@ internal object VoiceSearchMatcher {
     // Keep decomposed accents from being split off as punctuation.
     private fun normalizedLowercase(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC).lowercase()
 
+    private val WHITESPACE_REGEX = Regex("\\s+")
+
     private fun tokenize(text: String): List<String> =
         PUNCTUATION_REGEX
             .replace(text, " ")
-            .split(Regex("\\s+"))
+            .split(WHITESPACE_REGEX)
             .filter { it.isNotBlank() }
 
     /** Uses Jaro-Winkler distance for token similarity. */
@@ -137,5 +140,67 @@ internal object VoiceSearchMatcher {
         val p = 0.1
         val boostThreshold = 0.7
         return if (jaro > boostThreshold) jaro + (prefix * p * (1.0 - jaro)) else jaro
+    }
+
+    private const val ARTIST_TOKEN_SIMILARITY = 0.90
+    private const val ARTIST_TOKEN_LENGTH_RATIO = 0.75
+    private const val ARTIST_QUERY_MIN_RATIO = 0.50
+
+    private fun strictArtistTokenMatch(
+        queryToken: String,
+        artistToken: String,
+    ): Boolean {
+        if (queryToken == artistToken) return true
+        if (queryToken.length < 4 || artistToken.length < 4) return false
+        val shorter = minOf(queryToken.length, artistToken.length).toDouble()
+        val longer = maxOf(queryToken.length, artistToken.length).toDouble()
+        if (shorter / longer < ARTIST_TOKEN_LENGTH_RATIO) return false
+        return jaroWinkler(queryToken, artistToken) >= ARTIST_TOKEN_SIMILARITY
+    }
+
+    fun artistMatchesQuery(
+        artistName: String,
+        query: String,
+    ): Boolean {
+        val artistWords = tokenize(normalizedLowercase(artistName))
+        val queryWords = tokenize(normalizedLowercase(query))
+        if (artistWords.isEmpty() || queryWords.isEmpty()) return false
+        if (artistWords.size != queryWords.size) return false
+        val artistTokens = artistWords.toSet()
+        val queryTokens = queryWords.toSet()
+        if (artistTokens == queryTokens) return exactArtistNameMatch(artistName, query)
+        return queryTokens.all { q -> artistTokens.any { a -> strictArtistTokenMatch(q, a) } } &&
+            artistTokens.all { a -> queryTokens.any { q -> strictArtistTokenMatch(q, a) } }
+    }
+
+    fun exactArtistNameMatch(
+        artistName: String,
+        query: String,
+    ): Boolean {
+        val artistTokens = tokenize(normalizedLowercase(artistName)).groupingBy { it }.eachCount()
+        val queryTokens = tokenize(normalizedLowercase(query)).groupingBy { it }.eachCount()
+        return artistTokens.isNotEmpty() && artistTokens == queryTokens
+    }
+
+    fun looksLikeArtistQuery(
+        query: String,
+        songs: List<SongItem>,
+    ): Boolean {
+        if (query.isBlank()) return false
+        val unique = songs.distinctBy { it.id }
+        if (unique.isEmpty()) return false
+        val matches = unique.count { song -> song.artists.any { artistMatchesQuery(it.name, query) } }
+        return matches.toDouble() / unique.size >= ARTIST_QUERY_MIN_RATIO
+    }
+
+    fun hasExactTitleMatch(
+        query: String,
+        songs: List<SongItem>,
+    ): Boolean {
+        val queryTokens = tokenize(normalizedLowercase(query)).groupingBy { it }.eachCount()
+        return queryTokens.isNotEmpty() &&
+            songs.any { song ->
+                tokenize(normalizedLowercase(song.title)).groupingBy { it }.eachCount() == queryTokens
+            }
     }
 }

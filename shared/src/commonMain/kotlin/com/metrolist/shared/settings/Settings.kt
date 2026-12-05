@@ -25,6 +25,7 @@ import com.metrolist.shared.constants.AndroidAutoPinnedPlaylistPlaybackModeKey
 import com.metrolist.shared.constants.AndroidAutoPinnedPlaylistsJsonKey
 import com.metrolist.shared.constants.AndroidAutoSongPlaybackModeKey
 import com.metrolist.shared.constants.AndroidAutoTargetPlaylistKey
+import com.metrolist.shared.constants.AndroidAutoVoiceSearchNameConflictKey
 import com.metrolist.shared.constants.AndroidCustomFontFileKey
 import com.metrolist.shared.constants.AndroidCustomFontNameKey
 import com.metrolist.shared.constants.AndroidLastStorageAuditKey
@@ -509,6 +510,10 @@ class Settings(
     var androidAutoSongPlaybackMode by preference(
         AndroidAutoSongPlaybackModeKey,
         AutomotiveSongPlaybackMode.QUEUE,
+    )
+    var androidAutoVoiceSearchNameConflict by preference(
+        AndroidAutoVoiceSearchNameConflictKey,
+        AutomotiveVoiceSearchNameConflict.PREFER_SONG,
     )
     var carLightsEnabled by preference(CarLightsEnabledKey, false)
     var carLightsAutoConnect by preference(CarLightsAutoConnectKey, true)

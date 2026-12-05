@@ -59,6 +59,15 @@ data class SongPlayTime(
     val totalPlayTime: Long,
 )
 
+data class CustomMetadataCandidate(
+    val id: String,
+    val title: String,
+    val customTitle: String?,
+    val customArtist: String?,
+    val albumName: String?,
+    val artistName: String?,
+)
+
 private const val SQLITE_MAX_BIND_PARAMETERS = 999
 
 @Dao
@@ -720,6 +729,32 @@ interface SongDao {
         """,
     )
     fun songMetadataValues(): Flow<List<SongMetadataValues>>
+
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist,
+               song.albumName, a.name AS artistName
+        FROM song
+        LEFT JOIN song_artist_map sam ON sam.songId = song.id
+        LEFT JOIN artist a ON a.id = sam.artistId
+        WHERE (customTitle IS NOT NULL OR customArtist IS NOT NULL)
+          AND (
+              inLibrary IS NOT NULL
+              OR EXISTS (SELECT 1 FROM playlist_song_map m WHERE m.songId = song.id)
+              OR liked = 1
+              OR isDownloaded = 1
+              OR isCached = 1
+              OR EXISTS (SELECT 1 FROM song_album_map sam JOIN album a ON a.id = sam.albumId
+                         WHERE sam.songId = song.id AND a.bookmarkedAt IS NOT NULL)
+              OR EXISTS (SELECT 1 FROM album a WHERE a.id = song.albumId AND a.bookmarkedAt IS NOT NULL)
+              OR EXISTS (SELECT 1 FROM song_artist_map sar JOIN artist ar ON ar.id = sar.artistId
+                         WHERE sar.songId = song.id AND ar.bookmarkedAt IS NOT NULL)
+              OR EXISTS (SELECT 1 FROM event WHERE event.songId = song.id)
+          )
+        ORDER BY COALESCE(song.customTitle, song.title), song.id, sam.position
+        """,
+    )
+    fun customMetadataCandidates(): Flow<List<CustomMetadataCandidate>>
 
     @Query("SELECT id, totalPlayTime FROM song WHERE totalPlayTime > 0")
     fun songPlayTimes(): Flow<List<SongPlayTime>>
