@@ -866,10 +866,11 @@ class LinuxCredentialRecoveryTest {
                 }
 
                 // 2. Desktop restart where secret identity persisted durably while queued public settings write did not flush.
-                val service = Service().apply {
-                    failure = null
-                    payload = "innerTubeCookie=SAPISID=desktop-async\ninnerTubeAuthUser=0\n"
-                }
+                val service =
+                    Service().apply {
+                        failure = null
+                        payload = "innerTubeCookie=SAPISID=desktop-async\ninnerTubeAuthUser=0\n"
+                    }
                 val secretFile = File(root, "secrets.properties")
                 val settingsFile = File(root, "settings.properties")
                 val firstStore = service.store(secretFile)
