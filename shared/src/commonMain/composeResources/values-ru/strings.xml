@@ -138,7 +138,7 @@
     <string name="sleep_timer">Таймер сна</string>
     <string name="sleep_timer_end_current_song">Конец текущей песни</string>
     <string name="sleep_timer_fade_out">Затухание звука в последнюю минуту</string>
-    <string name="sleep_timer_fade_out_enabled">Звук будет постепенно затихать в течение последней минуты.</string>
+    <string name="sleep_timer_fade_out_enabled">Звук будет плавно затихать в течение последней минуты</string>
     <string name="sleep_timer_remaining">Осталось: %1$s</string>
     <string name="sleep_timer_cancel">Отменить таймер</string>
     <string name="error_unknown">Неизвестная ошибка</string>
@@ -182,7 +182,7 @@
     <string name="audio_normalization">Нормализация аудио</string>
     <string name="auto_skip_next_on_error">Перейти к следующему треку при ошибке</string>
     <string name="auto_skip_next_on_error_desc">Переходит к следующему треку при ошибке воспроизведения</string>
-    <string name="stop_music_on_task_clear">Останавливать музыку при удалении приложения из списка недавних приложений</string>
+    <string name="stop_music_on_task_clear">Останавливать музыку при удалении из недавних</string>
     <string name="storage">Хранилище</string>
     <string name="music_video_quality" tools:ignore="MissingTranslation">Качество клипов</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Разрешение клипов по умолчанию</string>
@@ -671,8 +671,8 @@
     <string name="browse">Обзор</string>
     <string name="cached_audio">Кэшированное аудио</string>
     <string name="choose_lyrics">Выбрать источник текста песни</string>
-    <string name="clear_recent_from_searches_question">Очистить песни из недавних поисков?</string>
-    <string name="clear_recent_searches_question">Очистить недавние поиски?</string>
+    <string name="clear_recent_from_searches_question">Очистить треки из недавних запросов?</string>
+    <string name="clear_recent_searches_question">Очистить недавние запросы?</string>
     <string name="clear_recognition_history_description">Все распознанные треки будут удалены с этого устройства.</string>
     <string name="clear_recognition_history_question">Очистить историю распознавания?</string>
     <string name="clear_section">Очистить %1$s</string>
@@ -687,8 +687,8 @@
     <string name="could_not_finish_removing_songs">Не удалось завершить удаление песен: %1$s</string>
     <string name="could_not_queue_download">Не удалось добавить скачивание в очередь</string>
     <string name="deepl_api_key">Ключ API DeepL</string>
-    <string name="delete_all_recent_from_searches_question">Удалить все песни из недавних поисков?</string>
-    <string name="delete_all_recent_searches_question">Удалить все недавние поиски?</string>
+    <string name="delete_all_recent_from_searches_question">Удалить все треки из недавних запросов?</string>
+    <string name="delete_all_recent_searches_question">Удалить все недавние запросы?</string>
     <string name="delete_downloaded_audio">Удалить скачанное аудио</string>
     <string name="delete_downloaded_episodes">Удалить скачанные выпуски</string>
     <string name="delete_failed">Не удалось удалить</string>
@@ -828,8 +828,8 @@
     <string name="profile">Профиль</string>
     <string name="profiles">Профили</string>
     <string name="queued_song">%1$s добавлено в очередь</string>
-    <string name="recent_from_searches">Из недавних поисков</string>
-    <string name="recent_searches">Недавние поиски</string>
+    <string name="recent_from_searches">Из недавних запросов</string>
+    <string name="recent_searches">Недавние запросы</string>
     <string name="recognition_failed">Ошибка распознавания</string>
     <string name="recognition_microphone_permission_not_granted">Доступ к микрофону не предоставлен</string>
     <string name="recognition_no_match_try_clearer_section">Совпадений не найдено. Попробуйте включить более громкий или чёткий фрагмент.</string>
@@ -849,11 +849,11 @@
     <string name="remove_from_recent_question">Удалить из недавних?</string>
     <string name="remove_from_saved_episodes">Удалить из сохраненных выпусков</string>
     <string name="remove_from_speed_dial">Удалить из Быстрого выбора</string>
-    <string name="remove_recent_search_description">Удалить «%1$s» из недавних поисков?</string>
-    <string name="remove_recent_search_item_description">Удалить «%1$s» из недавних поисков?</string>
-    <string name="remove_recent_search_question">Удалить недавний поиск?</string>
-    <string name="remove_recent_search_action">Удалить недавний поиск</string>
-    <string name="remove_recent_search_item_action">Удалить из недавних поисков</string>
+    <string name="remove_recent_search_description">Удалить «%1$s» из недавних запросов?</string>
+    <string name="remove_recent_search_item_description">Удалить «%1$s» из недавних запросов?</string>
+    <string name="remove_recent_search_question">Удалить недавний запрос?</string>
+    <string name="remove_recent_search_action">Удалить недавний запрос</string>
+    <string name="remove_recent_search_item_action">Удалить из недавних запросов</string>
     <string name="remove_selected_count">Удалить (%1$d)</string>
     <string name="rename">Переименовать</string>
     <string name="rename_playlist">Переименовать плейлист</string>
@@ -2149,7 +2149,7 @@
     <string name="settings_history_playlists_desc">Создаёт еженедельные и ежемесячные плейлисты на основе вашей истории прослушивания. Они обновляются автоматически и появляются в вашей библиотеке.</string>
     <string name="history_playlist_weekly">Топ за неделю</string>
     <string name="history_playlist_monthly">Топ за месяц</string>
-    <string name="hide_recent_searches">Не показывать «Из недавних поисков»</string>
+    <string name="hide_recent_searches">Не показывать «Из недавних запросов»</string>
     <string name="credits_multiplatform_developer">Мультиплатформенный разработчик</string>
     <string name="credits_collaborators_section">Соавторы</string>
     <string name="credits_leads_section">Ведущие</string>
