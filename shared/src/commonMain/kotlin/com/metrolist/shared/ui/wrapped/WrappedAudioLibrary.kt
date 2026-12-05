@@ -9,6 +9,8 @@ internal interface WrappedAudioLibrary {
     /** Claims audio output once regular playback is saved and paused; downloads run before this. */
     fun activate() {}
 
+    fun releaseFocus() {}
+
     fun close()
 }
 

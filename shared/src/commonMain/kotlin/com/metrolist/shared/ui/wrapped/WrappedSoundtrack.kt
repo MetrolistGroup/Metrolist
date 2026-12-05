@@ -81,6 +81,10 @@ class WrappedSoundtrack internal constructor(
         private set
     private var allowed by mutableStateOf(false)
     private var playback by mutableStateOf(controller.state.value)
+    val canStartQuiz: Boolean
+        get() =
+            allowed &&
+                !playback.isLoading && !playback.isReconnecting && !playback.isVideoResolving
     val available: Boolean
         get() =
             allowed && controller.playbackVolume != null && (if (enabled) sessionSongs else songs()).isNotEmpty() &&
@@ -91,6 +95,7 @@ class WrappedSoundtrack internal constructor(
     private var normalGeneration = 0L
     private var normalCommandGeneration: Long? = null
     private var pausedPositionMs: Long? = null
+    private var heldNormalPlaybackForQuiz = false
     private var job: Job? = null
     private var player: WrappedAudioPlayer? = null
     private var incoming: WrappedAudioPlayer? = null
@@ -476,9 +481,58 @@ class WrappedSoundtrack internal constructor(
             pausedPositionMs?.let { abs(controller.currentPositionMs() - it) <= 1_000L } != false
     }
 
-    internal fun stop(resume: Boolean = true) {
+    internal suspend fun suspendForQuiz(): Boolean {
+        val current = controller.state.value
+        if (!allowed || current.isLoading || current.isReconnecting || current.isVideoResolving) return false
+        if (enabled) {
+            stop(resume = false, preserveForQuiz = true)
+            if (heldNormalPlaybackForQuiz) return true
+        }
+        val state = controller.state.value
+        if (state.isLoading || state.isReconnecting || state.isVideoResolving) return false
+        if (state.isPlaying) {
+            normalPlayback = state
+            normalGeneration = controller.playbackReplacementGeneration
+            pausedPositionMs = controller.currentPositionMs()
+            heldNormalPlaybackForQuiz = true
+            controller.togglePlayPause()
+            normalCommandGeneration = controller.playbackCommandGeneration
+            val paused =
+                try {
+                    withTimeoutOrNull(3_000) { controller.state.first { !it.isPlaying } } != null
+                } catch (e: CancellationException) {
+                    pausedPositionMs = controller.currentPositionMs()
+                    throw e
+                }
+            pausedPositionMs = controller.currentPositionMs()
+            if (!paused || !ownsPausedPlayback()) {
+                heldNormalPlaybackForQuiz = false
+                normalPlayback = null
+                normalCommandGeneration = null
+                pausedPositionMs = null
+                return false
+            }
+        }
+        return true
+    }
+
+    internal fun restoreAfterQuiz() {
+        if (!heldNormalPlaybackForQuiz) return
+        val shouldResume = normalPlayback?.isPlaying == true && ownsPausedPlayback()
+        heldNormalPlaybackForQuiz = false
+        normalPlayback = null
+        normalCommandGeneration = null
+        pausedPositionMs = null
+        if (shouldResume) controller.togglePlayPause()
+    }
+
+    internal fun stop(
+        resume: Boolean = true,
+        preserveForQuiz: Boolean = false,
+    ) {
         if (!enabled) return
-        val resumeNormalPlayback = resume && normalPlayback?.isPlaying == true && ownsPausedPlayback()
+        val keepForQuiz = preserveForQuiz && normalPlayback?.isPlaying == true && ownsPausedPlayback()
+        val resumeNormalPlayback = !keepForQuiz && resume && normalPlayback?.isPlaying == true && ownsPausedPlayback()
         sessionId++
         enabled = false
         loading = false
@@ -506,9 +560,14 @@ class WrappedSoundtrack internal constructor(
         sessionSongs = emptyList()
         pendingSelection?.cancel()
         pendingSelection = null
-        normalPlayback = null
-        normalCommandGeneration = null
-        pausedPositionMs = null
+        if (keepForQuiz) {
+            heldNormalPlaybackForQuiz = true
+        } else {
+            heldNormalPlaybackForQuiz = false
+            normalPlayback = null
+            normalCommandGeneration = null
+            pausedPositionMs = null
+        }
         // The normal player stays loaded, preserving duplicate queue entries, radio state and shuffle order.
         if (resumeNormalPlayback) controller.togglePlayPause()
     }
@@ -516,6 +575,22 @@ class WrappedSoundtrack internal constructor(
 
 internal interface WrappedAudioPlayer {
     suspend fun prepare(path: String)
+
+    suspend fun prepareStream(
+        url: String,
+        headers: Map<String, String> = emptyMap(),
+        startPositionMs: Long = 0L,
+        contentLengthBytes: Long? = null,
+        requireBoundedRange: Boolean = false,
+        useRangeChunks: Boolean = false,
+        rangeChunkSizeBytes: Long = 1_048_576L,
+    ) {}
+
+    suspend fun playAndAwaitStart() {
+        play()
+    }
+
+    fun seekTo(positionMs: Long) {}
 
     fun play()
 
