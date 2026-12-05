@@ -10,7 +10,11 @@ class RecognitionLaunchActivity : Activity() {
     override fun onResume() {
         super.onResume()
         // Microphone foreground services must start while the activity is visible.
-        if (MusicRecognitionService.hasRecordPermission(this)) {
+        // When internal audio capture is needed, defer starting until MainActivity obtains MediaProjection consent.
+        val isStoppingToggle = intent.action == RecognitionWidgetService.ACTION_TOGGLE && RecognitionWidgetService.isActiveOrPending
+        if (MusicRecognitionService.hasRecordPermission(this) &&
+            (isStoppingToggle || !MusicRecognitionService.shouldUseInternalAudio(this))
+        ) {
             RecognitionWidgetService.start(
                 this,
                 if (intent.action == RecognitionWidgetService.ACTION_TOGGLE) {
@@ -19,6 +23,8 @@ class RecognitionLaunchActivity : Activity() {
                     RecognitionWidgetService.ACTION_START
                 },
             )
+        } else if (MusicRecognitionService.hasRecordPermission(this)) {
+            MusicRecognitionService.requestLaunchStart()
         } else {
             MusicRecognitionService.reset()
         }

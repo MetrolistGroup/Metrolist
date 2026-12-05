@@ -1,5 +1,6 @@
 package com.metrolist.android.recognition
 
+import android.app.Activity
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.PendingIntent
 import android.app.Service
@@ -8,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import androidx.core.content.IntentCompat
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -27,12 +29,19 @@ import java.util.concurrent.atomic.AtomicLong
 
 class RecognitionWidgetService : Service() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private var pendingProjectionResultCode: Int? = null
+    private var pendingProjectionData: Intent? = null
+
     private val sessions =
         RecognitionSessionController(
             scope = scope,
             recognize = {
                 (application as App).startup.await()
-                MusicRecognitionService.recognize(this)
+                val resultCode = pendingProjectionResultCode
+                val data = pendingProjectionData
+                pendingProjectionResultCode = null
+                pendingProjectionData = null
+                MusicRecognitionService.recognize(this, resultCode, data)
             },
             finish = ::finish,
         )
@@ -53,8 +62,26 @@ class RecognitionWidgetService : Service() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
+        val projectionResultCode =
+            if (intent?.hasExtra(EXTRA_PROJECTION_RESULT_CODE) == true) {
+                intent.getIntExtra(EXTRA_PROJECTION_RESULT_CODE, Activity.RESULT_CANCELED)
+            } else {
+                null
+            }
+        val projectionData = intent?.let { IntentCompat.getParcelableExtra(it, EXTRA_PROJECTION_DATA, Intent::class.java) }
+        val useMediaProjection =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                projectionResultCode == Activity.RESULT_OK &&
+                projectionData != null
+        if (useMediaProjection) {
+            pendingProjectionResultCode = projectionResultCode
+            pendingProjectionData = projectionData
+        }
+        val keepProjectionType =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                (useMediaProjection || (pendingProjectionResultCode == Activity.RESULT_OK && pendingProjectionData != null))
         try {
-            startInForeground()
+            startInForeground(keepProjectionType)
         } catch (error: RuntimeException) {
             if (!isRecognitionStartDenied(error)) throw error
             Timber.w(error, "Microphone foreground promotion denied")
@@ -78,7 +105,7 @@ class RecognitionWidgetService : Service() {
         stopSelf()
     }
 
-    private fun startInForeground() {
+    private fun startInForeground(useMediaProjection: Boolean) {
         NotificationManagerCompat.from(this).createNotificationChannel(
             NotificationChannelCompat
                 .Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
@@ -111,11 +138,29 @@ class RecognitionWidgetService : Service() {
                 ).setOngoing(true)
                 .setSilent(true)
                 .build()
+        val foregroundServiceType =
+            when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
+                    if (useMediaProjection) {
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                    } else {
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                    }
+                }
+
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> {
+                    if (useMediaProjection) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0
+                }
+
+                else -> {
+                    0
+                }
+            }
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
             notification,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0,
+            foregroundServiceType,
         )
     }
 
@@ -136,6 +181,8 @@ class RecognitionWidgetService : Service() {
         fun start(
             context: Context,
             action: String = ACTION_START,
+            projectionResultCode: Int? = null,
+            projectionData: Intent? = null,
         ): Boolean {
             val token = nextStartToken.incrementAndGet()
             activeStartToken = token
@@ -144,7 +191,13 @@ class RecognitionWidgetService : Service() {
                     context,
                     Intent(context, RecognitionWidgetService::class.java)
                         .setAction(action)
-                        .putExtra(EXTRA_START_TOKEN, token),
+                        .putExtra(EXTRA_START_TOKEN, token)
+                        .apply {
+                            if (projectionResultCode != null && projectionData != null) {
+                                putExtra(EXTRA_PROJECTION_RESULT_CODE, projectionResultCode)
+                                putExtra(EXTRA_PROJECTION_DATA, projectionData)
+                            }
+                        },
                 )
                 true
             } catch (error: RuntimeException) {
@@ -166,6 +219,8 @@ class RecognitionWidgetService : Service() {
         }
 
         private const val EXTRA_START_TOKEN = "com.metrolist.music.recognizer.EXTRA_START_TOKEN"
+        private const val EXTRA_PROJECTION_RESULT_CODE = "com.metrolist.music.recognizer.EXTRA_PROJECTION_RESULT_CODE"
+        private const val EXTRA_PROJECTION_DATA = "com.metrolist.music.recognizer.EXTRA_PROJECTION_DATA"
 
         const val ACTION_STOP = "com.metrolist.music.recognizer.STOP"
         const val ACTION_START = "com.metrolist.music.recognizer.START"

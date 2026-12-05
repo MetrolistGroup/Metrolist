@@ -5228,6 +5228,7 @@
     <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">Match found</string>
     <string name="recognition_listening_hint">Hold your phone near the music</string>
+    <string name="recognition_listening_internal_hint">Listening to device audio</string>
     <string name="no_recognized_songs_hint">Songs you identify will show up here.</string>
     <string name="recognition_history_earlier">Earlier</string>
     <string name="recognition_no_match_message">We could not identify this song.</string>
