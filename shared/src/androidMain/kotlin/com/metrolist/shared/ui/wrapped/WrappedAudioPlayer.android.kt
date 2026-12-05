@@ -23,8 +23,8 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import com.metrolist.shared.playback.SeekableMediaSource
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
-import com.metrolist.shared.playback.ffmpeg.SeekableMediaSource
 import com.metrolist.shared.youtube.playback.AndroidContextProvider
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
@@ -189,11 +189,17 @@ private class AndroidWrappedAudioPlayer(
         val uriString = if (url.contains("://")) url else File(url).toURI().toString()
         val boundedRangeSource =
             if (isHttp && (requireBoundedRange || useRangeChunks) && contentLengthBytes != null && contentLengthBytes > 0L) {
+                val resolvedChunkSize =
+                    if (useRangeChunks && rangeChunkSizeBytes > 0L) {
+                        rangeChunkSizeBytes.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                    } else {
+                        512 * 1024
+                    }
                 HttpRangeInputStream(
                     url = url,
                     requestHeaders = headers,
                     mediaSize = contentLengthBytes,
-                    chunkSize = if (useRangeChunks) rangeChunkSizeBytes else 512L * 1024L,
+                    chunkSize = resolvedChunkSize,
                     targetRequestDurationMs = 2_000L,
                 ).also { rangeSource = it }
             } else {

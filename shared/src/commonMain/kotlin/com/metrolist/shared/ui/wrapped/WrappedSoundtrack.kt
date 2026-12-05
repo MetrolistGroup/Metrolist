@@ -480,16 +480,16 @@ class WrappedSoundtrack internal constructor(
     internal fun suspendForQuiz() {
         if (enabled) {
             stop(resume = false, preserveForQuiz = true)
-            return
+            if (heldNormalPlaybackForQuiz) return
         }
         val state = controller.state.value
         if (state.isPlaying) {
             normalPlayback = state
             normalGeneration = controller.playbackReplacementGeneration
-            normalCommandGeneration = controller.playbackCommandGeneration
             pausedPositionMs = controller.currentPositionMs()
             heldNormalPlaybackForQuiz = true
             controller.togglePlayPause()
+            normalCommandGeneration = controller.playbackCommandGeneration
         }
     }
 

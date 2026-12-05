@@ -72,6 +72,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.api.lyrics.lyricsTimingKind
@@ -365,6 +367,15 @@ internal fun WrappedQuizChapter(
 
     LaunchedEffect(stage) {
         onQuizActiveChanged(stage != QuizStage.IDLE && stage != QuizStage.INSUFFICIENT_STATS)
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        releaseQuizResources()
+        soundtrack.restoreAfterQuiz()
+        if (stage != QuizStage.IDLE && stage != QuizStage.RESULTS && stage != QuizStage.INSUFFICIENT_STATS) {
+            stage = QuizStage.IDLE
+        }
+        onQuizActiveChanged(false)
     }
 
     DisposableEffect(Unit) {
@@ -1618,11 +1629,14 @@ private suspend fun prepareAudioRound(
                 val durationMs = durationSec * 1_000L
                 if (durationMs in 1L until QUIZ_SNIPPET_MS) continue
                 val startMs =
-                    if (durationMs > QUIZ_SNIPPET_MS) {
-                        val maxStart = durationMs - QUIZ_SNIPPET_MS
-                        (durationMs * 0.30).roundToLong().coerceIn(0L, maxStart)
-                    } else {
-                        10_000L
+                    when {
+                        durationMs > QUIZ_SNIPPET_MS -> {
+                            val maxStart = durationMs - QUIZ_SNIPPET_MS
+                            (durationMs * 0.30).roundToLong().coerceIn(0L, maxStart)
+                        }
+
+                        durationMs == QUIZ_SNIPPET_MS -> 0L
+                        else -> 10_000L
                     }
                 val distractors =
                     playableSongs
