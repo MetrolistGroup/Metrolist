@@ -98,7 +98,18 @@ class ModalSheetState internal constructor(
                 }
             }
         // Keep anchors stable under Foundation's drag lock, including animations that target a removed anchor.
-        if (isDragging || animation != null) pendingAnchors = anchors else applyAnchors(anchors)
+        // A sheet that grows while it slides in retargets the running animation, so it never snaps afterwards.
+        if (isDragging || (animation != null && !canRetarget(anchors))) {
+            pendingAnchors = anchors
+        } else {
+            pendingAnchors = null
+            applyAnchors(anchors)
+        }
+    }
+
+    private fun canRetarget(anchors: DraggableAnchors<SheetValue>): Boolean {
+        val target = anchorsState.targetValue
+        return target != SheetValue.Hidden && anchors.hasPositionFor(target)
     }
 
     private fun applyAnchors(anchors: DraggableAnchors<SheetValue>) {
