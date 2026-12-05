@@ -211,8 +211,9 @@ class AuthManager {
         val sanitizedAuthUser = sanitizeAuthUser(authUser)
         val hasResolvedDelegation = resolvedDelegatedSessionId != null && sanitizeDataSyncId(dataSyncId).isNotBlank()
         delegatedSessionLock.withLock {
+            val previousDataSyncId = sanitizeDataSyncId(Settings.shared.dataSyncId)
             val migrateCookieLikes =
-                sanitizeDataSyncId(Settings.shared.dataSyncId).isBlank() &&
+                (previousDataSyncId.isBlank() || Settings.shared.delegatedSessionDataSyncId != previousDataSyncId) &&
                     Settings.shared.innerTubeCookie == sanitizedCookie &&
                     Settings.shared.innerTubeAuthUser == sanitizedAuthUser &&
                     sanitizeDataSyncId(dataSyncId).isNotBlank() &&
@@ -441,6 +442,7 @@ class AuthManager {
                 expectedDataSyncId == Settings.shared.dataSyncId &&
                 authUser == Settings.shared.innerTubeAuthUser
         val dataSyncIdUpdated = resolvedDataSyncId != dataSyncId
+        var liveNeedsPublish = false
         delegatedSessionLock.withLock {
             if (!credentialsUnchanged(dataSyncId)) return false
             val commitBatch = {
@@ -454,24 +456,28 @@ class AuthManager {
                     },
                 )
             }
-            if (dataSyncIdUpdated && delegatedSessionId.isEmpty()) {
+            if (delegatedSessionId.isEmpty()) {
                 SongLikeState.migrateCookieOrderAccount(cookie, authUser, resolvedDataSyncId, commitBatch)
             } else {
                 commitBatch()
             }
             // Installed under the same lock so isDelegatedSessionLookupPending never clears before the brand session is live.
-            if (delegatedSessionId.isNotEmpty() || dataSyncIdUpdated) {
+            val current = GlobalInnerTube.instance.sessionSnapshot()
+            liveNeedsPublish =
+                current.cookie == cookie &&
+                current.authUser == authUser &&
+                current.dataSyncId != resolvedDataSyncId
+            if (delegatedSessionId.isNotEmpty() || dataSyncIdUpdated || liveNeedsPublish) {
                 // Visitor bootstrap can publish while the account-list request is pending.
-                val current = GlobalInnerTube.instance.sessionSnapshot()
                 val visitorData =
                     current.visitorData?.takeIf {
-                        current.cookie == cookie && current.dataSyncId == dataSyncId.ifEmpty { null } && current.authUser == authUser
+                        current.cookie == cookie && current.authUser == authUser
                     } ?: Settings.shared.visitorData
                 syncToInnerTube(cookie, visitorData, resolvedDataSyncId, authUser, useLoginForBrowse = true)
             }
         }
         YtLogger.w("YouTubeAuth", "Delegated session resolved brand=${delegatedSessionId.isNotEmpty()}")
-        if (delegatedSessionId.isEmpty() && !dataSyncIdUpdated) return false
+        if (delegatedSessionId.isEmpty() && !dataSyncIdUpdated && !liveNeedsPublish) return false
         // Logout or an account switch can run between the check above and this sync; undo the stale values if it did.
         if (credentialsUnchanged(resolvedDataSyncId)) return true
         delegatedSessionLock.withLock {

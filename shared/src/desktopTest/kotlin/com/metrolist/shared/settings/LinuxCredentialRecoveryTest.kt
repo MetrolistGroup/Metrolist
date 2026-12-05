@@ -978,6 +978,72 @@ class LinuxCredentialRecoveryTest {
                     assertEquals(listOf("local-uncustomized"), SongLikeState.likedSongs.value.map(SongItem::id))
                 }
 
+                // 1c. Partial secure batch failing at DelegatedSessionDataSyncIdKey after dataSyncId persists keeps
+                // cookie-scoped likes, pending votes, and custom order intact across restart and failed discovery.
+                run {
+                    val stored = MapSettings()
+                    var failAssociationWrite = true
+                    val flaky =
+                        object : KmpSettings by stored {
+                            override fun putString(
+                                key: String,
+                                value: String,
+                            ) {
+                                if (failAssociationWrite && key == DelegatedSessionDataSyncIdKey && value == "personal-user") {
+                                    error("Simulated Keychain failure at DelegatedSessionDataSyncIdKey")
+                                }
+                                stored.putString(key, value)
+                            }
+                        }
+                    stored.putString("innerTubeCookie", "SAPISID=ios-partial-keychain")
+                    stored.putString("dataSyncId", "")
+                    stored.putString("innerTubeAuthUser", "0")
+                    Settings.replaceSharedForTest(Settings(stored))
+                    resetDelegatedSessionLookup()
+                    val authManager = AuthManager()
+                    authManager.restorePersistedSession()
+                    SongLikeState.refreshFromSettings()
+                    SongLikeState.activateCurrentAccount()
+                    SongLikeState.refreshFromSettings()
+                    val cookieAccount = Settings.shared.likedSongsOrderAccount
+                    stored.putString("likedSongsJson", Json.encodeToString(listOf(likedSong)))
+                    stored.putBoolean("likedSongsOrderCustomized", true)
+                    stored.putString("likedSongsCustomOrdersJson", Json.encodeToString(mapOf(cookieAccount to listOf("song-1"))))
+                    stored.putString("pendingSongVotesJson", Json.encodeToString(mapOf("song-1" to "LIKE")))
+                    Settings.replaceSharedForTest(Settings(flaky))
+                    SongLikeState.refreshFromSettings()
+
+                    assertFailsWith<IllegalStateException> { authManager.resolveDelegatedSession { listOf(personal) } }
+                    assertEquals("personal-user", stored.getString("dataSyncId", ""))
+                    assertEquals("", stored.getString(DelegatedSessionDataSyncIdKey, ""))
+
+                    // Recreate Settings, fail discovery, and activate/refresh while identity decision is still unverified.
+                    Settings.replaceSharedForTest(Settings(stored))
+                    authManager.restorePersistedSession()
+                    SongLikeState.refreshFromSettings()
+                    assertFalse(resolveDelegatedSessionSafely { error("offline") })
+                    SongLikeState.activateCurrentAccount()
+                    assertFalse(SongLikeState.refreshLikesFromRemote(force = true) { error("should not refresh while unverified") })
+                    assertEquals(cookieAccount, Settings.shared.likedSongsOrderAccount)
+                    assertTrue(Settings.shared.likedSongsOrderCustomized)
+                    assertEquals(listOf("song-1"), SongLikeState.likedSongs.value.map(SongItem::id))
+                    assertTrue(Settings.shared.pendingSongVotesJson.contains("song-1"))
+                    val unresolvedOrders = Json.decodeFromString<Map<String, List<String>>>(Settings.shared.likedSongsCustomOrdersJson)
+                    assertEquals(listOf("song-1"), unresolvedOrders[cookieAccount])
+
+                    // Successful retry verifies the personal identity and completes cookie-order migration.
+                    failAssociationWrite = false
+                    assertFalse(resolveDelegatedSessionSafely { listOf(personal) })
+                    assertEquals("personal-user", Settings.shared.delegatedSessionDataSyncId)
+                    assertEquals("personal-user|0", Settings.shared.likedSongsOrderAccount)
+                    assertTrue(Settings.shared.likedSongsOrderCustomized)
+                    assertEquals(listOf("song-1"), SongLikeState.likedSongs.value.map(SongItem::id))
+                    assertTrue(Settings.shared.pendingSongVotesJson.contains("song-1"))
+                    val recoveredOrders = Json.decodeFromString<Map<String, List<String>>>(Settings.shared.likedSongsCustomOrdersJson)
+                    assertEquals(listOf("song-1"), recoveredOrders["personal-user|0"])
+                    assertFalse(cookieAccount in recoveredOrders)
+                }
+
                 // 2. Desktop restart where secret identity persisted durably while queued public settings write did not flush.
                 val service =
                     Service().apply {

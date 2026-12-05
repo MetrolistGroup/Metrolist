@@ -251,6 +251,18 @@ object SongLikeState {
             account == "$dataSyncId|${settings.innerTubeAuthUser}"
     }
 
+    private fun isUnverifiedCookieIdentityTransition(
+        settings: Settings,
+        previous: String,
+        current: String,
+    ): Boolean {
+        val dataSyncId = settings.dataSyncId
+        if (dataSyncId.isBlank() || settings.delegatedSessionDataSyncId == dataSyncId) return false
+        if (current != "$dataSyncId|${settings.innerTubeAuthUser}") return false
+        val oldAccount = cookieOrderAccount(settings.innerTubeCookie, settings.innerTubeAuthUser) ?: return false
+        return previous == oldAccount && previous != current
+    }
+
     private fun migrateCookieOrderState(
         settings: Settings,
         oldAccount: String,
@@ -388,7 +400,12 @@ object SongLikeState {
             }
             return false
         }
-        if (tryCompleteCookieOrderMigration(settings, previous, current) || previous == current) return false
+        if (tryCompleteCookieOrderMigration(settings, previous, current) ||
+            previous == current ||
+            isUnverifiedCookieIdentityTransition(settings, previous, current)
+        ) {
+            return false
+        }
 
         val localLikes = _likedSongsFlow.value.takeIf { previous.startsWith("signed-out|") && !current.startsWith("signed-out|") }
         remoteSyncGeneration.begin()
@@ -446,9 +463,13 @@ object SongLikeState {
             }
             val ordersJson = Json.encodeToString(orders)
             persistenceGate.withLock {
+                val currentAccount = currentOrderAccount(snapshot.settings)
+                val accountMatches =
+                    currentAccount == snapshot.account ||
+                        isUnverifiedCookieIdentityTransition(snapshot.settings, snapshot.account, currentAccount)
                 if (persistenceRevision.value != snapshot.revision || Settings.shared !== snapshot.settings ||
                     snapshot.settings.likedSongsOrderAccount != snapshot.account ||
-                    currentOrderAccount(snapshot.settings) != snapshot.account
+                    !accountMatches
                 ) {
                     return
                 }
@@ -617,7 +638,11 @@ object SongLikeState {
             val (refresh, ownsRefresh) =
                 remoteSyncGate.withLock {
                     activateOrderAccount()
-                    val account = currentOrderAccount()
+                    val settings = Settings.shared
+                    val account = currentOrderAccount(settings)
+                    if (isUnverifiedCookieIdentityTransition(settings, settings.likedSongsOrderAccount, account)) {
+                        return false
+                    }
                     if (account != requestAccount || GlobalInnerTube.instance.sessionSnapshot() != requestSession) return false
                     val fresh =
                         successfulRefresh?.let {
