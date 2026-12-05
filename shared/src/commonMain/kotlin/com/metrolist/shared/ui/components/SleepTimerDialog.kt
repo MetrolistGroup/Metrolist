@@ -633,7 +633,9 @@ private fun DurationField(
                                     val reversed = lastDirection != 0f && direction != lastDirection
                                     if (reversed) {
                                         accumulatedScroll = 0f
-                                        activeTarget = state.position.roundToInt().toFloat()
+                                        animationJob?.cancel()
+                                        activeTarget = null
+                                        state.hasFixedTarget = false
                                         state.velocity = 0f
                                     }
                                     val isFractionalPrecision = abs(scrollY) < 1f
@@ -665,6 +667,13 @@ private fun DurationField(
                                             stiffness = wheelStiffness,
                                             dampingRatio = 0.88f,
                                             preserveVelocity = !reversed,
+                                        )
+                                    } else if (reversed) {
+                                        animateToTarget(
+                                            destination = state.position.roundToInt(),
+                                            stiffness = 440f,
+                                            dampingRatio = 0.88f,
+                                            preserveVelocity = false,
                                         )
                                     }
                                 }
@@ -707,7 +716,7 @@ private fun DurationField(
                             if (clamped == state.targetOption) {
                                 false
                             } else {
-                                animateBySteps(clamped - state.targetOption)
+                                state.requestOption(clamped)
                                 true
                             }
                         }
