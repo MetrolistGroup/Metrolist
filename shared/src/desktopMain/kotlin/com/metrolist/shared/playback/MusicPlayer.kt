@@ -59,6 +59,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
+import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
@@ -75,6 +76,17 @@ class MusicPlayer(
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
     private var playbackReporter =
         YouTubePlaybackReporter(scope, GlobalYouTubeRepository.instance).also(playbackReporters::add)
+
+    /**
+     * Resolves a replacement for a direct stream the media server rejected with HTTP 403 mid-playback.
+     * A replacement with the same format and size continues the same download without a gap.
+     */
+    @Volatile
+    var directStreamRenewal: (suspend (PlaybackResource, SongItem) -> PlaybackResource?)? = null
+
+    // Latest renewed resource of a player that was not active when its URL was renewed (a preloaded next track or
+    // a recovery candidate), published when that player becomes active. Guarded by playerLock.
+    private val renewedResources = WeakHashMap<AudioPlayer, PlaybackResource>()
 
     @Volatile
     var isCrossfading = false
@@ -533,7 +545,7 @@ class MusicPlayer(
             profileId = resource.profileId,
             details = song.toPlaybackLogDetails() + resource.toPlaybackLogDetails(),
         )
-        val prepared = playbackPlayer.prepareResource(resource, startPaused = true)
+        val prepared = playbackPlayer.prepareResource(resource, startPaused = true, song = song)
         return finishPreparingPlayback(playbackPlayer, playbackInstanceId, resource.videoId, prepared, startPaused, shouldCommit)
     }
 
@@ -629,7 +641,7 @@ class MusicPlayer(
             profileId = preparedResource.profileId,
             details = song.toPlaybackLogDetails() + preparedResource.toPlaybackLogDetails(),
         )
-        if (!candidate.prepareResource(preparedResource, startPaused = true)) {
+        if (!candidate.prepareResource(preparedResource, startPaused = true, song = song)) {
             onPrepareFailure(candidate.prepareFailure)
             PlaybackEventLog.debug(
                 PlaybackEventKind.PLAYER,
@@ -763,7 +775,7 @@ class MusicPlayer(
                 candidate.setAudioOutputEnabled(audioOutputEnabled)
                 candidate.setPreferredDevice(preferredDevice)
                 audioPlayer = candidate
-                _currentPlaybackResource.value = preparedResource
+                _currentPlaybackResource.value = renewedResources.remove(candidate) ?: preparedResource
                 activeAudioIsLocal = preparedResource.clientName == "local"
                 applyPlaybackGains()
                 val nextPlaybackInstanceId = playbackInstanceCounter.incrementAndGet()
@@ -1197,6 +1209,7 @@ class MusicPlayer(
         expectedCurrentVideoId: String? = primaryVideoId,
         startPaused: Boolean = false,
         shouldCommit: () -> Boolean = { true },
+        song: SongItem? = null,
     ): PlaybackPreloadToken? {
         val preloadPlayer =
             createAudioPlayer().also {
@@ -1241,7 +1254,7 @@ class MusicPlayer(
         }
         previousPlayer?.close()
         return try {
-            val prepared = preloadPlayer.prepareResource(resource, startPaused = true)
+            val prepared = preloadPlayer.prepareResource(resource, startPaused = true, song = song)
             if (!prepared) {
                 discardPreparedNext(preloadPlayer, generation)
                 return null
@@ -1351,7 +1364,8 @@ class MusicPlayer(
             ) {
                 return false
             }
-            val activeResource = resource ?: nextPlaybackResource ?: return false
+            val requestedResource = resource ?: nextPlaybackResource ?: return false
+            val activeResource = renewedResources.remove(next) ?: requestedResource
             val promotedReporter = nextPlaybackReporter ?: return false
             stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to audioPlayer.getCurrentPosition() }
             previousPlayer = audioPlayer
@@ -1845,14 +1859,18 @@ class MusicPlayer(
     private fun AudioPlayer.prepareResource(
         resource: PlaybackResource,
         startPaused: Boolean,
+        song: SongItem? = null,
     ): Boolean =
         resource.sabrInputStream()?.let { input ->
             prepareStream(input, resource.maximumSabrInputSize(), startPaused)
-        } ?: resource.httpRangeInputStream()?.let { input ->
+        } ?: resource.httpRangeInputStream(song, this)?.let { input ->
             prepareStream(input, resource.maximumDirectInputSize(), startPaused)
         } ?: prepareFile(resource.url, resource.headers, startPaused)
 
-    private fun PlaybackResource.httpRangeInputStream(): HttpRangeInputStream? {
+    private fun PlaybackResource.httpRangeInputStream(
+        song: SongItem?,
+        owner: AudioPlayer,
+    ): HttpRangeInputStream? {
         if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) return null
         val mediaSize = contentLengthBytes?.takeIf { it > 0L } ?: return null
         // Native FFmpeg URL opening cannot reliably cancel; bound direct media through the HTTP stream.
@@ -1870,7 +1888,48 @@ class MusicPlayer(
                 ).coerceIn(1L, HTTP_AUDIO_READ_AHEAD_CHUNK_BYTES).toInt(),
             prefetchAhead = true,
             cacheCapture = playbackCacheCapture(this),
+            renewUrl =
+                song?.let { song ->
+                    directStreamRenewal?.let { renew -> directUrlRenewal(this, song, owner, mediaSize, renew) }
+                },
         )
+    }
+
+    private fun directUrlRenewal(
+        initial: PlaybackResource,
+        song: SongItem,
+        owner: AudioPlayer,
+        mediaSize: Long,
+        renew: suspend (PlaybackResource, SongItem) -> PlaybackResource?,
+    ): suspend () -> Pair<String, Map<String, String>>? {
+        var current = initial
+        return renewal@{
+            val replacement =
+                renew(current, song)?.takeIf {
+                    it.sabrBootstrap == null &&
+                        it.contentLengthBytes == mediaSize &&
+                        it.itag == current.itag &&
+                        (it.url.startsWith("http://", ignoreCase = true) || it.url.startsWith("https://", ignoreCase = true))
+                } ?: return@renewal null
+            // Point the slot of the player that owns this stream at the replacement, so reporting and recovery use it.
+            synchronized(playerLock) {
+                when {
+                    audioPlayer === owner -> {
+                        // A stopped player keeps its instance but must not republish the old resource.
+                        if (currentPlaybackInstanceId > 0L && primaryVideoId == replacement.videoId) {
+                            _currentPlaybackResource.value = replacement
+                        }
+                    }
+
+                    else -> {
+                        if (nextPlayer === owner) nextPlaybackResource = replacement
+                        renewedResources[owner] = replacement
+                    }
+                }
+            }
+            current = replacement
+            replacement.url to replacement.headers
+        }
     }
 
     private fun PlaybackResource.sabrInputStream(): SabrInputStream? {
