@@ -273,8 +273,7 @@ object SongLikeState {
                 settings.likedSongsCustomOrdersJson = Json.encodeToString(orders)
             }
             customOrdersCache = orders
-            successfulRefresh = successfulRefresh?.let { if (it.account == oldAccount) it.copy(account = newAccount) else it }
-            activeRefresh = activeRefresh?.let { if (it.account == oldAccount) it.copy(account = newAccount) else it }
+            successfulRefresh = null
         }
     }
 

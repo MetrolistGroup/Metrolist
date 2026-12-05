@@ -685,7 +685,7 @@ class LinuxCredentialRecoveryTest {
                 assertTrue(isDelegatedSessionLookupPending())
 
                 val unresolved = GlobalInnerTube.instance.sessionSnapshot()
-                assertFalse(resolveDelegatedSessionSafely { listOf(personal, brand) })
+                assertTrue(resolveDelegatedSessionSafely { listOf(personal, brand) })
                 assertEquals("personal-user", Settings.shared.dataSyncId)
                 assertEquals("personal-user|0", Settings.shared.likedSongsOrderAccount)
                 SongLikeState.activateCurrentAccount()

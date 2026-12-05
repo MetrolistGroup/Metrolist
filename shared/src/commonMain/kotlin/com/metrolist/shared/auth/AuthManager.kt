@@ -11,6 +11,7 @@ import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalInnerTube
+import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.sanitizeDataSyncId
@@ -115,7 +116,7 @@ private fun launchDelegatedSessionResolution(waitIfRunning: Boolean) {
             } finally {
                 delegatedSessionMutex.unlock()
             }
-        // Retry likes requests cancelled when the brand page was installed.
+        // Retry likes requests cancelled when the account identity or brand page was installed.
         if (installed) SongLikeState.refreshLikesFromRemoteAsync()
     }
 }
@@ -319,7 +320,7 @@ class AuthManager {
         }
     }
 
-    /** Returns true when a brand page was installed on the live session. */
+    /** Returns true when an account identity or brand page was installed on the live session. */
     suspend fun resolveDelegatedSession(): Boolean =
         delegatedSessionMutex.withLock {
             resolveDelegatedSessionSafely()
@@ -384,7 +385,7 @@ class AuthManager {
         YtLogger.w("YouTubeAuth", "Delegated session resolved brand=${delegatedSessionId.isNotEmpty()}")
         if (delegatedSessionId.isEmpty() && !dataSyncIdUpdated) return false
         // Logout or an account switch can run between the check above and this sync; undo the stale values if it did.
-        if (credentialsUnchanged(resolvedDataSyncId)) return delegatedSessionId.isNotEmpty()
+        if (credentialsUnchanged(resolvedDataSyncId)) return true
         delegatedSessionLock.withLock {
             if (Settings.shared.delegatedSessionDataSyncId == resolvedDataSyncId && Settings.shared.dataSyncId != resolvedDataSyncId) {
                 Settings.shared.applyStringBatch(mapOf(DelegatedSessionIdKey to "", DelegatedSessionDataSyncIdKey to ""))
@@ -490,8 +491,7 @@ class AuthManager {
         authUser: String,
         useLoginForBrowse: Boolean,
     ) {
-        val innerTube = GlobalInnerTube.instance
-        innerTube.replaceSessionWithStoredDelegation(
+        GlobalYouTube.updateSession(
             cookie = cookie,
             visitorData = visitorData.takeIf { it.isNotEmpty() },
             dataSyncId = dataSyncId.takeIf { it.isNotEmpty() },
