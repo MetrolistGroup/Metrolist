@@ -2911,4 +2911,5 @@
     <string name="wrapped_longest_session">Váš nejdelší poslech</string>
     <string name="wrapped_biggest_day">Váš nejintenzivnější den</string>
     <string name="linux_audio_legacy_fallback">Metrolist v Linuxu využívá pro zvuk PipeWire. PipeWire není k dispozici, proto přehrávání využívá starší zvukový výstup. Uživatelé PulseAudio mohou pokračovat v poslechu, nebo přepnout na PipeWire.</string>
+    <string name="multiline_song_titles">Víceřádkové názvy skladeb</string>
 </resources>
