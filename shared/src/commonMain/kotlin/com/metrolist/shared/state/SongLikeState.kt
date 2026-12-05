@@ -10,6 +10,8 @@ import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.SongVote
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
+import com.metrolist.shared.auth.isDelegatedSessionLookupPending
+import com.metrolist.shared.auth.requestDelegatedSessionResolution
 import com.metrolist.shared.auth.supportedYouTubeAuthCredential
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
@@ -267,6 +269,7 @@ object SongLikeState {
             when {
                 existingNewOrder != null -> {
                     orders[newAccount] = existingNewOrder
+                    updateLikedSongs(_likedSongsFlow.value.applyCustomOrder(existingNewOrder))
                     true
                 }
 
@@ -285,7 +288,7 @@ object SongLikeState {
                     false
                 }
             }
-        // Keep oldAccount in the order map until newAccount and the current likes snapshot are written so retries stay idempotent.
+        // Keep likedSongsOrderAccount on oldAccount until the likes snapshot is written so both customized and uncustomized retries stay idempotent.
         val stagedOrdersJson = Json.encodeToString(orders)
         val songsJson = Json.encodeToString(_likedSongsFlow.value)
         val recencyJson = Json.encodeToString(likedSongRecency.value)
@@ -293,17 +296,19 @@ object SongLikeState {
         persistenceGate.withLock {
             persistenceRevision.incrementAndGet()
             settings.likedSongsCustomOrdersJson = stagedOrdersJson
-            settings.likedSongsOrderCustomized = hasFinalOrder
-            settings.likedSongsOrderAccount = newAccount
             settings.likedSongsJson = songsJson
             settings.likedSongsRecencyJson = recencyJson
             settings.likedSongIds = songIds
+            settings.likedSongsOrderCustomized = hasFinalOrder
+            settings.likedSongsOrderAccount = newAccount
         }
         val cleanedOrders = orders.toMutableMap().apply { remove(oldAccount) }
-        val cleanedOrdersJson = Json.encodeToString(cleanedOrders)
-        persistenceGate.withLock {
-            persistenceRevision.incrementAndGet()
-            settings.likedSongsCustomOrdersJson = cleanedOrdersJson
+        if (cleanedOrders.size != orders.size) {
+            val cleanedOrdersJson = Json.encodeToString(cleanedOrders)
+            persistenceGate.withLock {
+                persistenceRevision.incrementAndGet()
+                settings.likedSongsCustomOrdersJson = cleanedOrdersJson
+            }
         }
         customOrdersCache = cleanedOrders
         customOrderUpdates = customOrderUpdates - oldAccount - newAccount
@@ -331,19 +336,31 @@ object SongLikeState {
         }
     }
 
+    private fun pendingCookieOrderSourceAccount(
+        settings: Settings,
+        previous: String,
+        current: String,
+    ): String? {
+        if (!isVerifiedPersonalSession(settings, current)) return null
+        val oldAccount = cookieOrderAccount(settings.innerTubeCookie, settings.innerTubeAuthUser) ?: return null
+        if (oldAccount == current) return null
+        return oldAccount.takeIf { previous == oldAccount || (previous == current && oldAccount in loadCustomOrders()) }
+    }
+
+    internal fun hasPendingCookieOrderMigration(): Boolean =
+        remoteSyncGate.withLock {
+            val settings = Settings.shared
+            pendingCookieOrderSourceAccount(settings, settings.likedSongsOrderAccount, currentOrderAccount(settings)) != null
+        }
+
     private fun tryCompleteCookieOrderMigration(
         settings: Settings,
         previous: String,
         current: String,
     ): Boolean {
-        if (!isVerifiedPersonalSession(settings, current)) return false
-        val oldAccount = cookieOrderAccount(settings.innerTubeCookie, settings.innerTubeAuthUser) ?: return false
-        if (oldAccount == current) return false
-        if (previous == oldAccount || (previous == current && oldAccount in loadCustomOrders())) {
-            migrateCookieOrderState(settings, oldAccount, current)
-            return true
-        }
-        return false
+        val oldAccount = pendingCookieOrderSourceAccount(settings, previous, current) ?: return false
+        migrateCookieOrderState(settings, oldAccount, current)
+        return true
     }
 
     internal fun completePendingCookieOrderMigration() =
@@ -944,17 +961,25 @@ object SongLikeState {
         }
     }
 
+    internal fun syncPendingVotesAsync() {
+        scope.launch { syncPendingVotes() }
+    }
+
     internal suspend fun syncPendingVotes(repository: YouTubeRepository = GlobalYouTubeRepository.instance) =
         voteSyncMutex.withLock {
-            val account = Settings.shared.likedSongsOrderAccount
-            val requestSession = GlobalInnerTube.instance.sessionSnapshot()
             val pending = remoteSyncGate.withLock { pendingVotes() }
             if (pending.isEmpty() || !runCatching { repository.isYouTubeHistoryAvailable() }.getOrDefault(false)) {
                 return@withLock
             }
+            if (isDelegatedSessionLookupPending()) {
+                requestDelegatedSessionResolution()
+                return@withLock
+            }
+            val account = Settings.shared.likedSongsOrderAccount
+            val requestSession = GlobalInnerTube.instance.sessionSnapshot()
             var allSucceeded = true
             pending.forEach { (id, vote) ->
-                if (Settings.shared.likedSongsOrderAccount != account) return@withLock
+                if (Settings.shared.likedSongsOrderAccount != account || isDelegatedSessionLookupPending()) return@withLock
                 if (remoteSyncGate.withLock { pendingVotes()[id] } != vote) return@forEach
                 try {
                     val succeeded =

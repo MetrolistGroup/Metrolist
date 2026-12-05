@@ -82,6 +82,22 @@ internal fun InnerTube.replaceSessionWithStoredDelegation(
     }
 }
 
+private fun needsPersonalIdentityRecovery(
+    cookie: String,
+    dataSyncId: String,
+    authUser: String,
+): Boolean {
+    if (dataSyncId.isBlank() ||
+        Settings.shared.delegatedSessionDataSyncId != dataSyncId ||
+        Settings.shared.delegatedSessionId.isNotEmpty()
+    ) {
+        return false
+    }
+    if (SongLikeState.hasPendingCookieOrderMigration()) return true
+    val live = GlobalInnerTube.instance.sessionSnapshot()
+    return live.cookie == cookie && live.authUser == authUser && live.dataSyncId != dataSyncId
+}
+
 /**
  * Retries the brand page lookup when the signed-in account has none stored, which happens after an offline start,
  * a service-only start or a failed lookup. Runs in the background, skips while a lookup is running and waits
@@ -91,8 +107,10 @@ internal fun requestDelegatedSessionResolution() {
     val cookie = Settings.shared.innerTubeCookie
     if (!hasSupportedYouTubeAuthCookie(cookie)) return
     val dataSyncId = Settings.shared.dataSyncId
-    if (dataSyncId.isNotBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId) return
-    val attemptKey = dataSyncId.ifBlank { cookie }
+    val authUser = Settings.shared.innerTubeAuthUser
+    val needsRecovery = needsPersonalIdentityRecovery(cookie, dataSyncId, authUser)
+    if (dataSyncId.isNotBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId && !needsRecovery) return
+    val attemptKey = if (needsRecovery) "recovery:$dataSyncId" else dataSyncId.ifBlank { cookie }
     val due =
         delegatedSessionLock.withLock {
             val last = lastDelegatedSessionAttempt
@@ -117,7 +135,11 @@ private fun launchDelegatedSessionResolution(waitIfRunning: Boolean) {
                 delegatedSessionMutex.unlock()
             }
         // Retry likes requests cancelled when the account identity or brand page was installed.
-        if (installed) SongLikeState.refreshLikesFromRemoteAsync()
+        if (installed) {
+            SongLikeState.refreshLikesFromRemoteAsync()
+        } else if (!isDelegatedSessionLookupPending()) {
+            SongLikeState.syncPendingVotesAsync()
+        }
     }
 }
 
@@ -368,14 +390,39 @@ class AuthManager {
         if (!hasSupportedYouTubeAuthCookie(cookie) ||
             (dataSyncId.isNotBlank() && Settings.shared.delegatedSessionDataSyncId == dataSyncId)
         ) {
-            if (hasSupportedYouTubeAuthCookie(cookie) &&
-                dataSyncId.isNotBlank() &&
-                Settings.shared.delegatedSessionDataSyncId == dataSyncId &&
-                Settings.shared.delegatedSessionId.isEmpty()
+            if (!hasSupportedYouTubeAuthCookie(cookie) ||
+                dataSyncId.isBlank() ||
+                Settings.shared.delegatedSessionDataSyncId != dataSyncId ||
+                Settings.shared.delegatedSessionId.isNotEmpty()
             ) {
-                SongLikeState.completePendingCookieOrderMigration()
+                return false
             }
-            return false
+            SongLikeState.completePendingCookieOrderMigration()
+            return delegatedSessionLock.withLock {
+                if (Settings.shared.credentialsPending ||
+                    Settings.shared.innerTubeCookie != cookie ||
+                    Settings.shared.dataSyncId != dataSyncId ||
+                    Settings.shared.innerTubeAuthUser != authUser ||
+                    Settings.shared.delegatedSessionDataSyncId != dataSyncId ||
+                    Settings.shared.delegatedSessionId.isNotEmpty()
+                ) {
+                    return@withLock false
+                }
+                val current = GlobalInnerTube.instance.sessionSnapshot()
+                if (current.cookie == cookie &&
+                    current.dataSyncId == dataSyncId &&
+                    current.authUser == authUser &&
+                    current.delegatedSessionId == null
+                ) {
+                    return@withLock false
+                }
+                val visitorData =
+                    current.visitorData?.takeIf {
+                        current.cookie == cookie && current.authUser == authUser
+                    } ?: Settings.shared.visitorData
+                syncToInnerTube(cookie, visitorData, dataSyncId, authUser, useLoginForBrowse = true)
+                true
+            }
         }
         val accounts = fetchAccounts()
         val resolvedDataSyncId =
