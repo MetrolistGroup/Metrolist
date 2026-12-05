@@ -307,7 +307,11 @@ fun AutoPlaylistScreen(
             Settings.shared
                 .playlistSongSorting(
                     "special:$currentType",
-                    if (currentType == "liked") Settings.shared.likedSongSort else Settings.shared.playlistSongSort,
+                    when (currentType) {
+                        "liked" -> Settings.shared.likedSongSort
+                        "podcasts", "SE" -> PlaylistSongSort.ORIGINAL
+                        else -> Settings.shared.playlistSongSort
+                    },
                     if (currentType == "liked") Settings.shared.likedSongSortDirection else Settings.shared.playlistSongSortDirection,
                 ).sort,
         )
@@ -317,7 +321,11 @@ fun AutoPlaylistScreen(
             Settings.shared
                 .playlistSongSorting(
                     "special:$currentType",
-                    if (currentType == "liked") Settings.shared.likedSongSort else Settings.shared.playlistSongSort,
+                    when (currentType) {
+                        "liked" -> Settings.shared.likedSongSort
+                        "podcasts", "SE" -> PlaylistSongSort.ORIGINAL
+                        else -> Settings.shared.playlistSongSort
+                    },
                     if (currentType == "liked") Settings.shared.likedSongSortDirection else Settings.shared.playlistSongSortDirection,
                 ).direction,
         )
@@ -358,6 +366,7 @@ fun AutoPlaylistScreen(
     val isStoredCollection = currentType == "downloaded" || currentType == "cached"
     val isUploadedCollection = currentType == "uploaded"
     val isLikedCollection = currentType == "liked"
+    val isPodcastCollection = currentType == "podcasts" || currentType == "SE"
     val isTopCollection = currentType == "top100"
     val metadataRevision by SongMetadataState.revision.collectAsState()
 
@@ -1106,7 +1115,7 @@ fun AutoPlaylistScreen(
                                 )
                             }
 
-                            isLikedCollection || isUploadedCollection -> {
+                            isLikedCollection || isUploadedCollection || isPodcastCollection -> {
                                 PlaylistOrderControls(
                                     text = playlistOrderControlsText(),
                                     sort = playlistSort,
