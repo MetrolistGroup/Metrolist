@@ -77,8 +77,11 @@ class RecognitionWidgetService : Service() {
             pendingProjectionResultCode = projectionResultCode
             pendingProjectionData = projectionData
         }
+        val keepProjectionType =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                (useMediaProjection || (pendingProjectionResultCode == Activity.RESULT_OK && pendingProjectionData != null))
         try {
-            startInForeground(useMediaProjection)
+            startInForeground(keepProjectionType)
         } catch (error: RuntimeException) {
             if (!isRecognitionStartDenied(error)) throw error
             Timber.w(error, "Microphone foreground promotion denied")

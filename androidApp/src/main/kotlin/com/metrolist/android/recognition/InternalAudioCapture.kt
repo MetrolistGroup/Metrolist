@@ -3,14 +3,21 @@ package com.metrolist.android.recognition
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioPlaybackCaptureConfiguration
+import android.media.AudioPlaybackConfiguration
 import android.media.AudioRecord
 import android.media.projection.MediaProjection
 import android.os.Build
 import androidx.annotation.RequiresApi
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
@@ -34,6 +41,34 @@ internal object InternalAudioCapture {
     fun shouldUseInternalAudio(context: Context): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             (hasExternalAudioOutput(context) || isDeviceMediaPlaying(context))
+
+    /** Emits updates whenever internal audio capture eligibility changes (device outputs or playback state). */
+    fun observeInternalAudioEligibility(context: Context): Flow<Boolean> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return flowOf(false)
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return flowOf(false)
+        return callbackFlow {
+            fun emitCurrent() {
+                trySend(shouldUseInternalAudio(context))
+            }
+            emitCurrent()
+            val deviceCallback =
+                object : AudioDeviceCallback() {
+                    override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = emitCurrent()
+
+                    override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = emitCurrent()
+                }
+            val playbackCallback =
+                object : AudioManager.AudioPlaybackCallback() {
+                    override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) = emitCurrent()
+                }
+            audioManager.registerAudioDeviceCallback(deviceCallback, null)
+            audioManager.registerAudioPlaybackCallback(playbackCallback, null)
+            awaitClose {
+                audioManager.unregisterAudioDeviceCallback(deviceCallback)
+                audioManager.unregisterAudioPlaybackCallback(playbackCallback)
+            }
+        }.distinctUntilChanged()
+    }
 
     /** Builds an [AudioRecord] configured to capture device-internal media playback. */
     @SuppressLint("MissingPermission")

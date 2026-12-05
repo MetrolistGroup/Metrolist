@@ -37,6 +37,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,6 +67,8 @@ object MusicRecognitionService : KoinComponent {
     val audioLevel: StateFlow<Float> = _audioLevel.asStateFlow()
     private val _isInternalAudio = MutableStateFlow(false)
     val isInternalAudio: StateFlow<Boolean> = _isInternalAudio.asStateFlow()
+    private val _pendingLaunchStart = MutableStateFlow(false)
+    val pendingLaunchStart: StateFlow<Boolean> = _pendingLaunchStart.asStateFlow()
     private val database: MusicDatabase by inject()
     private val mutex = Mutex()
     private val applicationScope: CoroutineScope by inject()
@@ -81,9 +84,21 @@ object MusicRecognitionService : KoinComponent {
 
     fun shouldUseInternalAudio(context: Context): Boolean = InternalAudioCapture.shouldUseInternalAudio(context)
 
+    fun observeInternalAudioEligibility(context: Context): Flow<Boolean> =
+        InternalAudioCapture.observeInternalAudioEligibility(context)
+
+    fun requestLaunchStart() {
+        _pendingLaunchStart.value = true
+    }
+
+    fun consumeLaunchStart() {
+        _pendingLaunchStart.value = false
+    }
+
     fun reset() {
         cancelRequested = true
         activeSession = Any()
+        _pendingLaunchStart.value = false
         _isInternalAudio.value = false
         _status.value = RecognitionStatus.Ready
     }
@@ -112,7 +127,7 @@ object MusicRecognitionService : KoinComponent {
                 cancelRequested = false
                 val session = Any()
                 activeSession = session
-                _isInternalAudio.value = mediaProjection != null
+                _isInternalAudio.value = false
                 _status.value = RecognitionStatus.Listening
                 val audio = recordAudio(context, mediaProjection)
                 _isInternalAudio.value = false
@@ -216,13 +231,18 @@ object MusicRecognitionService : KoinComponent {
                         internalRecorder?.let { recorder ->
                             async {
                                 runCatching {
-                                    captureStream(recorder, bufferSize) { level ->
+                                    captureStream(
+                                        recorder = recorder,
+                                        bufferSize = bufferSize,
+                                        onStarted = { _isInternalAudio.value = true },
+                                    ) { level ->
                                         synchronized(levelLock) {
                                             internalLevel = level
                                             _audioLevel.value = maxOf(internalLevel, micLevel)
                                         }
                                     }
                                 }.onFailure { error ->
+                                    _isInternalAudio.value = false
                                     if (error is CancellationException) throw error
                                     Timber.tag(LOG_TAG).w(error, "Internal audio capture failed")
                                 }.getOrNull()
@@ -232,7 +252,7 @@ object MusicRecognitionService : KoinComponent {
                         micRecorder?.let { recorder ->
                             async {
                                 runCatching {
-                                    captureStream(recorder, bufferSize) { level ->
+                                    captureStream(recorder = recorder, bufferSize = bufferSize) { level ->
                                         synchronized(levelLock) {
                                             micLevel = level
                                             _audioLevel.value = maxOf(internalLevel, micLevel)
@@ -254,6 +274,7 @@ object MusicRecognitionService : KoinComponent {
                     }
                 }
             } finally {
+                _isInternalAudio.value = false
                 _audioLevel.value = 0f
                 internalRecorder?.let {
                     runCatching { it.stop() }
@@ -263,6 +284,7 @@ object MusicRecognitionService : KoinComponent {
                     runCatching { it.stop() }
                     it.release()
                 }
+                runCatching { mediaProjection?.stop() }
             }
         }
 
@@ -286,6 +308,7 @@ object MusicRecognitionService : KoinComponent {
     private suspend fun captureStream(
         recorder: AudioRecord,
         bufferSize: Int,
+        onStarted: () -> Unit = {},
         onLevel: (Float) -> Unit,
     ): ByteArray =
         withContext(Dispatchers.IO) {
@@ -293,6 +316,7 @@ object MusicRecognitionService : KoinComponent {
             val buffer = ByteArray(bufferSize)
             val started = SystemClock.elapsedRealtime()
             recorder.startRecording()
+            onStarted()
             while (SystemClock.elapsedRealtime() - started < RECORDING_DURATION_MS && coroutineContext.isActive && !cancelRequested) {
                 val read = recorder.read(buffer, 0, buffer.size)
                 check(read >= 0) { "AudioRecord.read returned $read" }

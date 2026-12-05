@@ -23,7 +23,9 @@ class RecognitionLaunchActivity : Activity() {
                     RecognitionWidgetService.ACTION_START
                 },
             )
-        } else if (!MusicRecognitionService.hasRecordPermission(this)) {
+        } else if (MusicRecognitionService.hasRecordPermission(this)) {
+            MusicRecognitionService.requestLaunchStart()
+        } else {
             MusicRecognitionService.reset()
         }
         startActivity(

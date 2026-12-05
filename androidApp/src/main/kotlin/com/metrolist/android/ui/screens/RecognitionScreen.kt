@@ -233,6 +233,11 @@ fun RecognitionScreen(
         }
     val status by MusicRecognitionService.status.collectAsState()
     val isInternalAudio by MusicRecognitionService.isInternalAudio.collectAsState()
+    val pendingLaunchStart by MusicRecognitionService.pendingLaunchStart.collectAsState()
+    val internalAudioEligible by
+        remember(context) {
+            MusicRecognitionService.observeInternalAudioEligibility(context)
+        }.collectAsState(initial = MusicRecognitionService.shouldUseInternalAudio(context))
     var hasPermission by remember { mutableStateOf(MusicRecognitionService.hasRecordPermission(context)) }
     var showPermissionDialog by rememberSaveable { mutableStateOf(false) }
     val activity = LocalActivity.current
@@ -299,10 +304,17 @@ fun RecognitionScreen(
         }
     }
 
-    val canCapture = hasMicrophone || MusicRecognitionService.shouldUseInternalAudio(context)
+    val canCapture = hasMicrophone || internalAudioEligible
 
     fun startRecognition() {
         if (canCapture) recognitionRequested = true
+    }
+
+    LaunchedEffect(pendingLaunchStart, canCapture) {
+        if (pendingLaunchStart && !isTv && canCapture) {
+            MusicRecognitionService.consumeLaunchStart()
+            startRecognition()
+        }
     }
 
     if (showPermissionDialog) {
