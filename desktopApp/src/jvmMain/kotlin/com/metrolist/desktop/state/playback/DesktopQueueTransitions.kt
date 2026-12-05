@@ -136,7 +136,7 @@ internal class DesktopQueueTransitions(
                     startPlaying = startPlaying,
                     beforeResume = {
                         queue.getNext()
-                        player.setCurrentSong(song, resource)
+                        player.setCurrentSong(song)
                     },
                 )
             ) {
@@ -190,7 +190,14 @@ internal class DesktopQueueTransitions(
                 val context = currentCoroutineContext()
                 val token =
                     withContext(Dispatchers.IO) {
-                        player.prepareNextTrack(resource, instanceId, videoId, startPaused = true, shouldCommit = { context.isActive })
+                        player.prepareNextTrack(
+                            resource,
+                            instanceId,
+                            videoId,
+                            startPaused = true,
+                            shouldCommit = { context.isActive },
+                            song = next,
+                        )
                     } ?: return@launch
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) {
                     player.cancelNext()
@@ -264,7 +271,7 @@ internal class DesktopQueueTransitions(
                 startPlaying = pendingEof || player.wantsPlayback,
                 beforeResume = {
                     queue.getNext()
-                    player.setCurrentSong(next, resource)
+                    player.setCurrentSong(next)
                 },
             )
         if (!promoted) {
