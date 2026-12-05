@@ -2,6 +2,7 @@ package com.metrolist.shared.settings
 
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
+import com.metrolist.shared.constants.DriveCleanupPendingKey
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.SortDirection
@@ -13,6 +14,13 @@ import kotlin.test.assertTrue
 import com.russhwolf.settings.Settings as KmpSettings
 
 class LegacySettingsMigrationTest {
+    @Test
+    fun driveCleanupRetryStateIsNotIncludedInPortableBackups() {
+        val settings = Settings(MapSettings()).apply { driveCleanupPending = true }
+
+        assertFalse(settings.exportBackupSettings().entries.any { it.key == DriveCleanupPendingKey })
+    }
+
     @Test
     fun legacyLocaleSentinelsAreRepairedEvenAfterEarlierMigrations() {
         for (version in listOf(0, 2, 11, 14)) {
