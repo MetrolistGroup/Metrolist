@@ -3017,7 +3017,9 @@ fun PlayerScreen(
                         )
                     }
 
-                    val hasVisibleControlsLoadingIndicator = controlsVisible && !canvasMinimalUi && !isListenTogetherGuest
+                    val landscapeLyricsExpanded = controlsBesideArtwork && canExpandLandscapeLyrics && lyricsFullscreen
+                    val hasVisibleControlsLoadingIndicator =
+                        controlsVisible && !landscapeLyricsExpanded && !canvasMinimalUi && !isListenTogetherGuest
                     if (
                         contentActive &&
                         shouldShowPlayerLoadingScreen(
