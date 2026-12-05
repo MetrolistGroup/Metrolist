@@ -373,6 +373,14 @@ private fun buildIntegrationsRegistry(
                     )
                 }
             }
+            switch(
+                id = "discordShowBrowsing",
+                title = stringResource(Res.string.discord_show_browsing),
+                checked = settings.discordShowBrowsing,
+                description = stringResource(Res.string.discord_show_browsing_description),
+            ) {
+                settings.discordShowBrowsing = it
+            }
             action(
                 id = "refreshPresence",
                 title = stringResource(Res.string.discord_refresh_rpc),

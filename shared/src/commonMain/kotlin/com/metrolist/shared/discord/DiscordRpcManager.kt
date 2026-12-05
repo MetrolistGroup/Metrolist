@@ -364,16 +364,24 @@ object DiscordRpcManager {
                     requestedActivity,
                     foreground,
                     snapshotFlow { Settings.shared.enableDiscordIntegration },
-                ) { requested, foreground, enabled -> Triple(requested, foreground, enabled) }
-                    .combine(activityRevision) { state, revision -> state to revision }
+                    snapshotFlow { Settings.shared.discordShowBrowsing },
+                ) { requested, foreground, enabled, showBrowsing ->
+                    (requested to foreground) to (enabled to showBrowsing)
+                }.combine(activityRevision) { state, revision -> state to revision }
                     .collectLatest { (state, revision) ->
-                        val (requested, foreground, enabled) = state
+                        val (reqFg, flags) = state
+                        val (requested, foreground) = reqFg
+                        val (enabled, showBrowsing) = flags
                         val remaining = requested?.pausedSince?.let { 2.minutes - it.elapsedNow() }
-                        if (!enabled || (!foreground && (requested == null || remaining?.isPositive() == false))) {
+                        val playback = requested?.playback
+                        if (
+                            !enabled ||
+                            (playback == null && (!foreground || !showBrowsing)) ||
+                            (!foreground && remaining?.isPositive() == false)
+                        ) {
                             clearPublishedActivity()
                             return@collectLatest
                         }
-                        val playback = requested?.playback
                         val activity =
                             if (playback == null) {
                                 DiscordActivity(

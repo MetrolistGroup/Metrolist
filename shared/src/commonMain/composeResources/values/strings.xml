@@ -827,6 +827,8 @@
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
     <string name="discord_browsing">Browsing</string>
+    <string name="discord_show_browsing">Show browsing status</string>
+    <string name="discord_show_browsing_description">Display "Browsing" on Discord when no song is loaded</string>
     <string name="discord_paused_details">Paused: %1$s</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">Token exchange failed. Try again.</string>
