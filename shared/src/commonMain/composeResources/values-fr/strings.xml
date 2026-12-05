@@ -2928,4 +2928,9 @@
     <string name="stopping_at_end_of_playlist">Arrêt à la fin de la playlist</string>
     <string name="playlist_cover_local">Uniquement sur Metrolist</string>
     <string name="playlist_cover_youtube">Synchroniser avec YouTube Music</string>
+    <string name="playlist_cover_local_description">Modifier la pochette sur cet appareil sans modifier celle sur YouTube Music.</string>
+    <string name="external_activity_unavailable">Aucune application disponible ne peut ouvrir cette action, ou l'accès a été refusé.</string>
+    <string name="android_auto_play_queue">File d'attente des résultats de recherche</string>
+    <string name="android_auto_play_radio">Mix radio à partir du titre sélectionné</string>
+    <string name="resume_on_open_title">Si la musique jouait à la fermeture</string>
 </resources>
