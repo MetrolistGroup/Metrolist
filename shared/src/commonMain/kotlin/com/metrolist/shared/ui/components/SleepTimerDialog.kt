@@ -19,9 +19,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,9 +93,14 @@ import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -192,11 +200,14 @@ fun SleepTimerDialog(
                     } else {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.Top,
                         ) {
                             DurationField(hours, stringResource(Res.string.sleep_timer_hour), Modifier.weight(1f))
-                            Box(Modifier.height(ScrollFieldDefaults.ScrollFieldHeight), contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier.padding(vertical = 10.dp).height(ScrollFieldDefaults.ScrollFieldHeight),
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 Text(stringResource(Res.string.sleep_timer_separator), style = MaterialTheme.typography.displayMedium)
                             }
                             DurationField(minutes, stringResource(Res.string.sleep_timer_minute), Modifier.weight(1f))
@@ -386,6 +397,7 @@ private class WheelPickerState(
     var position by mutableFloatStateOf(clampedInitial.toFloat())
     var velocity by mutableFloatStateOf(0f)
     var targetOption by mutableIntStateOf(clampedInitial)
+    var hasFixedTarget by mutableStateOf(false)
     var requestedOption by mutableIntStateOf(clampedInitial)
         private set
     var requestVersion by mutableIntStateOf(0)
@@ -395,6 +407,7 @@ private class WheelPickerState(
         val wrapped = wrapOption(option)
         requestedOption = wrapped
         targetOption = wrapped
+        hasFixedTarget = true
         requestVersion++
     }
 
@@ -431,6 +444,8 @@ private fun DurationField(
     val fieldHeight = ScrollFieldDefaults.ScrollFieldHeight
     val itemHeightDp = fieldHeight / 3f
     val itemHeightPx = with(density) { itemHeightDp.toPx() }
+    val focusInteractionSource = remember { MutableInteractionSource() }
+    val isFocused by focusInteractionSource.collectIsFocusedAsState()
     var animationJob by remember { mutableStateOf<Job?>(null) }
     var activeTarget by remember { mutableStateOf<Float?>(null) }
 
@@ -441,7 +456,9 @@ private fun DurationField(
     LaunchedEffect(centeredOption) {
         if (centeredOption != lastHapticOption) {
             lastHapticOption = centeredOption
-            state.targetOption = centeredOption
+            if (!state.hasFixedTarget) {
+                state.targetOption = centeredOption
+            }
             hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
     }
@@ -451,6 +468,7 @@ private fun DurationField(
         state.position = wrapped.toFloat()
         state.velocity = 0f
         state.targetOption = wrapped
+        state.hasFixedTarget = false
         activeTarget = null
     }
 
@@ -463,6 +481,7 @@ private fun DurationField(
         val initialVelocity = if (preserveVelocity) state.velocity else 0f
         animationJob?.cancel()
         activeTarget = destination.toFloat()
+        state.hasFixedTarget = true
         state.targetOption = state.wrapOption(destination)
         animationJob =
             coroutineScope.launch {
@@ -508,10 +527,15 @@ private fun DurationField(
                     val velocityTracker = VelocityTracker()
                     val decay = exponentialDecay<Float>(frictionMultiplier = 1.45f)
                     var lastDragMark: TimeMark? = null
+                    var dragStartRequestVersion = state.requestVersion
+                    var dragSuperseded = false
                     detectVerticalDragGestures(
                         onDragStart = {
+                            dragStartRequestVersion = state.requestVersion
+                            dragSuperseded = false
                             animationJob?.cancel()
                             activeTarget = null
+                            state.hasFixedTarget = false
                             state.velocity = 0f
                             focusManager.clearFocus()
                             velocityTracker.resetTracking()
@@ -520,10 +544,17 @@ private fun DurationField(
                         onDragCancel = {
                             velocityTracker.resetTracking()
                             lastDragMark = null
+                            if (dragSuperseded || state.requestVersion != dragStartRequestVersion) {
+                                return@detectVerticalDragGestures
+                            }
                             animateToTarget(state.position.roundToInt())
                         },
                         onVerticalDrag = { change, dragAmount ->
                             change.consume()
+                            if (dragSuperseded || state.requestVersion != dragStartRequestVersion) {
+                                dragSuperseded = true
+                                return@detectVerticalDragGestures
+                            }
                             if (lastDragMark == null) {
                                 velocityTracker.addPosition(change.previousUptimeMillis, change.previousPosition)
                             }
@@ -532,13 +563,16 @@ private fun DurationField(
                             state.position += -dragAmount / itemHeightPx
                         },
                         onDragEnd = {
+                            val wasSuperseded = dragSuperseded || state.requestVersion != dragStartRequestVersion
                             val isRecentDrag = lastDragMark?.elapsedNow()?.inWholeMilliseconds?.let { it < 120L } == true
-                            val velocityY = if (isRecentDrag) velocityTracker.calculateVelocity().y else 0f
+                            val velocityY = if (isRecentDrag && !wasSuperseded) velocityTracker.calculateVelocity().y else 0f
                             velocityTracker.resetTracking()
                             lastDragMark = null
+                            if (wasSuperseded) return@detectVerticalDragGestures
                             val velocityItemsPerSec = (-velocityY / itemHeightPx).coerceIn(-65f, 65f)
                             animationJob?.cancel()
                             activeTarget = null
+                            state.hasFixedTarget = false
                             animationJob =
                                 coroutineScope.launch {
                                     try {
@@ -565,6 +599,7 @@ private fun DurationField(
                                                 state.position.roundToInt()
                                             }
                                         activeTarget = nearest.toFloat()
+                                        state.hasFixedTarget = true
                                         state.targetOption = state.wrapOption(nearest)
                                         animate(
                                             initialValue = state.position,
@@ -601,14 +636,15 @@ private fun DurationField(
                                         activeTarget = state.position.roundToInt().toFloat()
                                         state.velocity = 0f
                                     }
+                                    val isFractionalPrecision = abs(scrollY) < 1f
                                     val normalizedScroll =
-                                        if (abs(scrollY) <= 1.25f) {
-                                            direction
+                                        if (isFractionalPrecision) {
+                                            scrollY
                                         } else {
                                             direction * (1f + (abs(scrollY) - 1f) * 0.25f).coerceAtMost(1.5f)
                                         }
                                     val speedMultiplier =
-                                        if (reversed || elapsedMs > 65L) {
+                                        if (isFractionalPrecision || reversed || elapsedMs > 65L) {
                                             1f
                                         } else {
                                             val rapidity = ((65f - elapsedMs.toFloat()) / 65f).coerceIn(0f, 1f)
@@ -639,38 +675,65 @@ private fun DurationField(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        val currentTarget = state.targetOption
+        val formattedTarget = currentTarget.toString().padStart(2, '0')
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .height(fieldHeight)
+                    .tvFocusHighlight(MaterialTheme.shapes.large, scale = 1f)
                     .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-                    .clipToBounds()
+                    .then(
+                        if (isFocused) {
+                            Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
+                        } else {
+                            Modifier
+                        },
+                    ).clipToBounds()
                     .retainPlaybackKeyFocus()
-                    .semantics { contentDescription = label }
-                    .onKeyEvent { event ->
-                        if (event.type == KeyEventType.KeyUp) {
-                            when (event.key) {
-                                Key.DirectionUp -> {
-                                    animateBySteps(-1)
-                                    return@onKeyEvent true
-                                }
-
-                                Key.DirectionDown -> {
-                                    animateBySteps(1)
-                                    return@onKeyEvent true
-                                }
-
-                                Key.DirectionCenter, Key.Enter -> {
-                                    focusManager.moveFocus(FocusDirection.Down)
-                                    return@onKeyEvent true
-                                }
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = label
+                        stateDescription = formattedTarget
+                        progressBarRangeInfo =
+                            ProgressBarRangeInfo(
+                                current = currentTarget.toFloat(),
+                                range = 0f..(state.itemCount - 1).toFloat(),
+                                steps = (state.itemCount - 2).coerceAtLeast(0),
+                            )
+                        setProgress { targetValue ->
+                            val clamped = targetValue.roundToInt().coerceIn(0, state.itemCount - 1)
+                            if (clamped == state.targetOption) {
+                                false
+                            } else {
+                                animateBySteps(clamped - state.targetOption)
+                                true
                             }
                         }
-                        event.key == Key.DirectionUp || event.key == Key.DirectionDown ||
-                            event.key == Key.DirectionCenter || event.key == Key.Enter
-                    }.pointerInput(state, itemHeightPx) {
+                    }.onKeyEvent { event ->
+                        when (event.key) {
+                            Key.DirectionUp -> {
+                                if (event.type == KeyEventType.KeyDown) animateBySteps(-1)
+                                true
+                            }
+
+                            Key.DirectionDown -> {
+                                if (event.type == KeyEventType.KeyDown) animateBySteps(1)
+                                true
+                            }
+
+                            Key.DirectionCenter, Key.Enter -> {
+                                if (event.type == KeyEventType.KeyUp) focusManager.moveFocus(FocusDirection.Down)
+                                true
+                            }
+
+                            else -> {
+                                false
+                            }
+                        }
+                    }.focusable(interactionSource = focusInteractionSource)
+                    .pointerInput(state, itemHeightPx) {
                         detectTapGestures { tapOffset ->
                             val centerY = size.height / 2f
                             val deltaFromCenter = tapOffset.y - centerY
@@ -725,14 +788,16 @@ private fun DurationField(
                         },
                     maxLines = 1,
                     modifier =
-                        Modifier.graphicsLayer {
-                            translationY = translationYPx
-                            scaleX = scale
-                            scaleY = scale
-                            rotationX = rotationDegrees
-                            cameraDistance = 12f * density.density
-                            this.alpha = alpha
-                        },
+                        Modifier
+                            .clearAndSetSemantics {}
+                            .graphicsLayer {
+                                translationY = translationYPx
+                                scaleX = scale
+                                scaleY = scale
+                                rotationX = rotationDegrees
+                                cameraDistance = 12f * density.density
+                                this.alpha = alpha
+                            },
                 )
             }
         }
