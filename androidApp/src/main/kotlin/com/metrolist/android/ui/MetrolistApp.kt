@@ -301,6 +301,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
+import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -742,6 +743,7 @@ fun MetrolistApp(
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
+        RemoteApiHost(database, playbackController)
         val downloadedSongIds by
             remember(database) {
                 database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { ids ->

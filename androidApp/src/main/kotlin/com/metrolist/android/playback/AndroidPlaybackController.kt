@@ -87,9 +87,32 @@ class AndroidPlaybackController(
         songsOnly: Boolean,
     ) = connection.shuffleQueue(songs, queueTitle, songsOnly = songsOnly)
 
+    override val explicitPlaybackGeneration: Long get() = connection.explicitPlaybackGeneration
+
+    override fun reserveExplicitPlaybackGeneration(): Long = connection.reserveExplicitPlaybackGeneration()
+
+    override fun playQueueAtGeneration(
+        expectedGeneration: Long,
+        songs: List<SongItem>,
+        shuffle: Boolean,
+    ) {
+        if (explicitPlaybackGeneration != expectedGeneration) return
+        if (shuffle) {
+            connection.shuffleQueue(songs, startPlaying = true)
+        } else {
+            connection.playQueue(songs, shuffleModeEnabled = false, startPlaying = true)
+        }
+    }
+
     override fun currentPositionMs(): Long = connection.currentPositionMs()
 
     override fun togglePlayPause() = connection.togglePlayPause()
+
+    override fun pausePlayback() = connection.pausePlayback()
+
+    override fun resumePlayback() = connection.resumePlayback()
+
+    override val wantsPlayback: Boolean get() = connection.wantsPlayback
 
     override fun seekTo(positionMs: Long) = connection.seekTo(positionMs)
 
