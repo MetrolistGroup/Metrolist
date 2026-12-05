@@ -27,6 +27,7 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
+import org.w3c.dom.Element
 import java.io.ByteArrayInputStream
 import java.io.EOFException
 import java.io.IOException
@@ -45,6 +46,7 @@ import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -56,6 +58,50 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class CastProtocolTest {
+    @Test
+    fun dlnaMetadataIncludesEscapedTrackDetails() {
+        val media =
+            CastMedia(
+                title = "Rock & Roll",
+                artworkUrl = "https://example.test/art?a=1&b=2",
+                resource = PlaybackResource("id", "https://media.example.test/audio", emptyMap(), null, null, mimeType = "audio/mp4"),
+                durationMs = 60_000,
+                artist = "Artist <A> \uD834\uDD1E\u0001\uD800",
+                album = "Album & Friends",
+            )
+        val xml = dlnaTrackMetadata("http://127.0.0.1/audio?a=1&b=2", media)
+        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        val document = factory.newDocumentBuilder().parse(ByteArrayInputStream(xml.toByteArray(Charsets.UTF_8)))
+        val upnp = "urn:schemas-upnp-org:metadata-1-0/upnp/"
+        val didl = "urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"
+        assertEquals(media.title, document.getElementsByTagNameNS("http://purl.org/dc/elements/1.1/", "title").item(0).textContent)
+        assertEquals("Artist <A> \uD834\uDD1E", document.getElementsByTagNameNS(upnp, "artist").item(0).textContent)
+        assertEquals(media.album, document.getElementsByTagNameNS(upnp, "album").item(0).textContent)
+        assertEquals(media.artworkUrl, document.getElementsByTagNameNS(upnp, "albumArtURI").item(0).textContent)
+        val resource = document.getElementsByTagNameNS(didl, "res").item(0) as Element
+        assertEquals("http://127.0.0.1/audio?a=1&b=2", resource.textContent)
+        assertEquals("00:01:00", resource.getAttribute("duration"))
+        assertEquals("http-get:*:audio/mp4:*", resource.getAttribute("protocolInfo"))
+    }
+
+    @Test
+    fun dlnaMetadataOmitsMissingOptionalFieldsAndUnknownDuration() {
+        val media =
+            CastMedia(
+                title = "Title",
+                artworkUrl = null,
+                resource = PlaybackResource("id", "https://media.example.test/audio", emptyMap(), null, null, mimeType = "audio/mp4"),
+                durationMs = 0,
+                artist = " ",
+            )
+        val xml = dlnaTrackMetadata("http://127.0.0.1/audio", media)
+        assertFalse(xml.contains("<upnp:artist>"))
+        assertFalse(xml.contains("<upnp:album>"))
+        assertFalse(xml.contains("<upnp:albumArtURI>"))
+        assertFalse(xml.contains(" duration="))
+        assertTrue(xml.contains("<dc:title>Title</dc:title>"))
+    }
+
     @Test
     fun cleanGoogleCastHeaderEofIsNormalButPartialHeaderFails() {
         assertNull(readGoogleCastFrameSize(ByteArrayInputStream(byteArrayOf())))
