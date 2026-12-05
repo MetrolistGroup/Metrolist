@@ -78,9 +78,10 @@ class RemoteApiService(
     /**
      * Handles a request that arrived through the public link. The tunnel connects from this device, so the request
      * looks like loopback traffic, but it is never trusted for that. Only a POST to `/mcp/<secret>` with the secret of
-     * the public-link client reaches the MCP adapter; everything else, including a wrong or revoked secret, is a 404.
+     * the public-link client reaches the MCP adapter. Browser Origins get 403; a wrong or revoked secret gets 404.
      */
     suspend fun handleTunnel(request: ApiRequest): ApiResponse {
+        if (request.hasOrigin) return ApiResponse(FORBIDDEN)
         val path = request.path.substringBefore('?').trimEnd('/')
         val secret = path.removePrefix("$REMOTE_API_MCP_PATH/").takeIf { path.startsWith("$REMOTE_API_MCP_PATH/") && '/' !in it }
         if (secret == null || !mcpEnabled() || clients.authenticateTunnel(secret) == null) return ApiResponse(NOT_FOUND)
