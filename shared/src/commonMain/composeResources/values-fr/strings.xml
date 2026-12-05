@@ -3,7 +3,7 @@
     <string name="home">Accueil</string>
     <string name="offline_mode">Hors ligne</string>
     <string name="songs">Titres</string>
-    <string name="artists">Voir les artistes</string>
+    <string name="artists">Artistes</string>
     <string name="albums">Albums</string>
     <string name="playlists">Playlists</string>
     <plurals name="n_selected">
