@@ -191,7 +191,7 @@ internal fun requireDownloadableAudioResource(resource: PlaybackResource) {
     }
 }
 
-internal suspend fun <T> withSabrDownloadControl(
+internal suspend fun <T> withAudioDownloadControl(
     control: AudioDownloadControl?,
     download: suspend () -> T,
 ): T =
@@ -1000,7 +1000,7 @@ class AudioCacheManager(
                             error("Playback capture is incomplete")
                         } else if (resource.isSabr) {
                             check(allowSabrDownload) { "SABR playback did not reach the cache download threshold" }
-                            withSabrDownloadControl(control) {
+                            withAudioDownloadControl(control) {
                                 downloadSabrAudio(
                                     resource,
                                     tempFile,
@@ -1166,7 +1166,7 @@ class AudioCacheManager(
     ): Boolean {
         val coverage = DirectPlaybackCache.coverage(resource) ?: return false
         val total = resource.contentLengthBytes ?: return false
-        return withSabrDownloadControl(control) {
+        return withAudioDownloadControl(control) {
             coroutineScope {
                 val progress = launch { coverage.collect { onProgress((it * total).toLong(), total) } }
                 try {
