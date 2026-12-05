@@ -89,7 +89,10 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
                         } else {
                             stringResource(Res.string.device_connect_server_port_auto)
                         },
-                value = Settings.shared.deviceConnectServerPort.takeIf { it in 1024..65535 }?.toString() ?: "",
+                value =
+                    Settings.shared.deviceConnectServerPort
+                        .takeIf { it in 1024..65535 }
+                        ?.toString() ?: "",
                 placeholder = stringResource(Res.string.device_connect_server_port_hint),
             ) { raw ->
                 val parsed = raw.trim().toIntOrNull()

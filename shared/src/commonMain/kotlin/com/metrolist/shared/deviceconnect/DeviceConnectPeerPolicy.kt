@@ -143,5 +143,4 @@ internal fun parseDeviceConnectEndpoint(value: String): DeviceConnectEndpoint? {
     return DeviceConnectEndpoint(host, port)
 }
 
-private fun isDeviceConnectDirectHost(host: String): Boolean =
-    host == "127.0.0.1" || host == "::1" || isDeviceConnectLanHost(host)
+private fun isDeviceConnectDirectHost(host: String): Boolean = host == "127.0.0.1" || host == "::1" || isDeviceConnectLanHost(host)
