@@ -131,7 +131,7 @@
     <string name="sleep_timer">Timer di spegnimento</string>
     <string name="sleep_timer_end_current_song">Fine del brano attuale</string>
     <string name="sleep_timer_fade_out">Dissolvenza nell'ultimo minuto</string>
-    <string name="sleep_timer_fade_out_enabled">L'audio si attenuerà nell'ultimo minuto.</string>
+    <string name="sleep_timer_fade_out_enabled">L'audio si attenuerà nell'ultimo minuto</string>
     <string name="sleep_timer_remaining">Rimanente: %1$s</string>
     <string name="sleep_timer_cancel">Annulla timer</string>
     <string name="error_unknown">Errore sconosciuto</string>
@@ -963,7 +963,7 @@
     <string name="song_mix_title">Mix %1$s</string>
     <string name="song_updated">Brano aggiornato</string>
     <string name="statistics_overview">Panoramica</string>
-    <string name="statistics_lifetime">tutto il tempo</string>
+    <string name="statistics_lifetime">Di sempre</string>
     <string name="song_liked">Hai messo Mi piace a questo brano</string>
     <string name="statistics_listening_habits">Abitudini d'ascolto</string>
     <string name="music_video_unavailable">Impossibile riprodurre il video.</string>
@@ -2856,4 +2856,5 @@
     <string name="wrapped_listening_age_eyebrow">La tua età d'ascolto</string>
     <string name="wrapped_listening_age_headline">Ascolti come se avessi %1$d anni</string>
     <string name="wrapped_listening_age_detail">La media dei tuoi ascolti è del %1$d, con l'energia degli anni %2$d a farla da padrone.</string>
+    <string name="history_sort_date_listened">Data di ascolto</string>
 </resources>
