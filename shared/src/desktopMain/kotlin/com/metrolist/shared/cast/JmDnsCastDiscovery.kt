@@ -14,8 +14,6 @@ class JmDnsCastDiscovery(
     private val lock = Any()
     private var reportError: (CastError) -> Unit = {}
     private var session: MdnsDiscoverySession<InetAddress, JmDNS>? = null
-    private val foundDevices = ConcurrentHashMap.newKeySet<String>()
-    private val listeners = ConcurrentHashMap<JmDNS, MutableMap<String, ServiceListener>>()
 
     @Volatile private var generation: Any? = null
 
@@ -34,13 +32,24 @@ class JmDnsCastDiscovery(
             }
             reportError = onError
             val current = Any().also { generation = it }
+            val foundDevices = ConcurrentHashMap.newKeySet<String>()
+            val listeners = ConcurrentHashMap<JmDNS, MutableMap<String, ServiceListener>>()
             session =
                 MdnsDiscoverySession(
                     addresses = localAddresses,
                     create = { JmDNS.create(it, "Metrolist") },
                     configure = { jmDns ->
-                        register(jmDns, FCAST_TYPE, CastProtocol.FCAST, onDeviceFound, onDeviceLost, current)
-                        register(jmDns, GOOGLE_CAST_TYPE, CastProtocol.GOOGLE_CAST, onDeviceFound, onDeviceLost, current)
+                        register(jmDns, FCAST_TYPE, CastProtocol.FCAST, onDeviceFound, onDeviceLost, current, foundDevices, listeners)
+                        register(
+                            jmDns,
+                            GOOGLE_CAST_TYPE,
+                            CastProtocol.GOOGLE_CAST,
+                            onDeviceFound,
+                            onDeviceLost,
+                            current,
+                            foundDevices,
+                            listeners,
+                        )
                     },
                     beforeClose = { jmDns ->
                         listeners.remove(jmDns)?.forEach { (type, listener) -> jmDns.removeServiceListener(type, listener) }
@@ -63,6 +72,8 @@ class JmDnsCastDiscovery(
         onDeviceFound: (CastDevice) -> Unit,
         onDeviceLost: (String) -> Unit,
         current: Any,
+        foundDevices: MutableSet<String>,
+        listeners: ConcurrentHashMap<JmDNS, MutableMap<String, ServiceListener>>,
     ) {
         val listener =
             object : ServiceListener {
