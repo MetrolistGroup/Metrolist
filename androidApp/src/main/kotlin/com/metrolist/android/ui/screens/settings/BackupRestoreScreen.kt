@@ -357,6 +357,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
 
     var pendingImportData by remember { mutableStateOf<ImportedPlaylistData?>(null) }
     var retainedPreparationRequestId by remember { mutableStateOf<String?>(null) }
+    var csvMappingJob by remember { mutableStateOf<Job?>(null) }
     var showDestinationPicker by remember { mutableStateOf(false) }
     var csvMapping by remember { mutableStateOf<CsvColumnMapping?>(null) }
     var returnToImportInput by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -434,6 +435,8 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     val amazonSource = stringResource(Res.string.import_provider_amazon)
 
     fun clearRetainedPreparationResult() {
+        csvMappingJob?.cancel()
+        csvMappingJob = null
         retainedPreparationRequestId?.let(AndroidPlaylistImportTransfer::clearPreparationResult)
         retainedPreparationRequestId = null
         returnToImportInput = null
@@ -715,12 +718,18 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     LaunchedEffect(Unit) {
         AndroidPlaylistImportTransfer.preparationResult.collect { available ->
             if (available == null) {
+                csvMappingJob?.cancel()
+                csvMappingJob = null
                 retainedPreparationRequestId = null
                 return@collect
             }
             val outcome =
                 AndroidPlaylistImportTransfer.currentPreparationResult(available.requestId)
                     ?: return@collect
+            if (outcome.requestId != retainedPreparationRequestId) {
+                csvMappingJob?.cancel()
+                csvMappingJob = null
+            }
             retainedPreparationRequestId = outcome.requestId
             isSpotifyAuthenticating = false
             isAppleMusicAuthenticating = false
@@ -1118,34 +1127,51 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 csv = csv,
                 initialMapping = csvMapping ?: csv.guessMapping(),
                 onDismiss = {
+                    csvMappingJob?.cancel()
+                    csvMappingJob = null
                     pendingImportData = null
                     showDestinationPicker = false
                     clearRetainedPreparationResult()
                 },
-                onConfirm = { mapping ->
-                    scope.launch {
-                        val result =
-                            withContext(Dispatchers.Default) {
-                                runCatching {
-                                    val tracks = csv.tracks(mapping)
-                                    if (containsAndroidInaccessibleReference(tracks)) {
-                                        throw ImportException(ImportErrorKey.UnsupportedPlaylistEntries)
+                onConfirm = onConfirm@{ mapping ->
+                    val mappingRequestId = retainedPreparationRequestId ?: return@onConfirm
+                    csvMappingJob?.cancel()
+                    csvMappingJob =
+                        scope.launch {
+                            val result =
+                                withContext(Dispatchers.Default) {
+                                    runCatching {
+                                        val tracks = csv.tracks(mapping)
+                                        if (containsAndroidInaccessibleReference(tracks)) {
+                                            throw ImportException(ImportErrorKey.UnsupportedPlaylistEntries)
+                                        }
+                                        if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksRecognized)
+                                        data.copy(tracks = tracks, csv = null)
                                     }
-                                    if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksRecognized)
-                                    data.copy(tracks = tracks, csv = null)
                                 }
+                            if (retainedPreparationRequestId != mappingRequestId) {
+                                return@launch
                             }
-                        result
-                            .onSuccess { mapped ->
-                                pendingImportData = mapped
-                                AndroidPlaylistImportTransfer.replacePreparationResult(mapped, mapping)
-                            }.onFailure { error ->
-                                pendingImportData = null
-                                showDestinationPicker = false
-                                clearRetainedPreparationResult()
-                                errorDetails = resolveImportError(error) to emptyList()
-                            }
-                    }
+                            result
+                                .onSuccess { mapped ->
+                                    if (
+                                        AndroidPlaylistImportTransfer.replacePreparationResult(
+                                            mapped,
+                                            mapping,
+                                            expectedRequestId = mappingRequestId,
+                                        )
+                                    ) {
+                                        pendingImportData = mapped
+                                    }
+                                }.onFailure { error ->
+                                    if (retainedPreparationRequestId == mappingRequestId) {
+                                        pendingImportData = null
+                                        showDestinationPicker = false
+                                        clearRetainedPreparationResult()
+                                        errorDetails = resolveImportError(error) to emptyList()
+                                    }
+                                }
+                        }
                 },
             )
         } else if (showDestinationPicker) {

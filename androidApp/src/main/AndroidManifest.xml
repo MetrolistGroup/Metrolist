@@ -229,18 +229,54 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" />
                 <data android:host="*" />
+                <data android:pathSuffix=".csv" tools:targetApi="31" />
+                <data android:pathSuffix=".CSV" tools:targetApi="31" />
+                <data android:pathSuffix=".Csv" tools:targetApi="31" />
+                <data android:pathSuffix=".cSv" tools:targetApi="31" />
+                <data android:pathSuffix=".csV" tools:targetApi="31" />
+                <data android:pathSuffix=".CSv" tools:targetApi="31" />
+                <data android:pathSuffix=".CsV" tools:targetApi="31" />
+                <data android:pathSuffix=".cSV" tools:targetApi="31" />
                 <data android:pathPattern=".*\\.csv" />
                 <data android:pathPattern=".*\\..*\\.csv" />
                 <data android:pathPattern=".*\\..*\\..*\\.csv" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.csv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.csv" />
                 <data android:pathPattern=".*\\.CSV" />
                 <data android:pathPattern=".*\\..*\\.CSV" />
                 <data android:pathPattern=".*\\..*\\..*\\.CSV" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.CSV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.CSV" />
                 <data android:pathPattern=".*\\.Csv" />
                 <data android:pathPattern=".*\\..*\\.Csv" />
                 <data android:pathPattern=".*\\..*\\..*\\.Csv" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.Csv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.Csv" />
+                <data android:pathPattern=".*\\.cSv" />
+                <data android:pathPattern=".*\\..*\\.cSv" />
+                <data android:pathPattern=".*\\..*\\..*\\.cSv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.cSv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.cSv" />
+                <data android:pathPattern=".*\\.csV" />
+                <data android:pathPattern=".*\\..*\\.csV" />
+                <data android:pathPattern=".*\\..*\\..*\\.csV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.csV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.csV" />
+                <data android:pathPattern=".*\\.CSv" />
+                <data android:pathPattern=".*\\..*\\.CSv" />
+                <data android:pathPattern=".*\\..*\\..*\\.CSv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.CSv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.CSv" />
+                <data android:pathPattern=".*\\.CsV" />
+                <data android:pathPattern=".*\\..*\\.CsV" />
+                <data android:pathPattern=".*\\..*\\..*\\.CsV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.CsV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.CsV" />
+                <data android:pathPattern=".*\\.cSV" />
+                <data android:pathPattern=".*\\..*\\.cSV" />
+                <data android:pathPattern=".*\\..*\\..*\\.cSV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.cSV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.cSV" />
                 <data android:mimeType="text/plain" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
@@ -251,18 +287,54 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" />
                 <data android:host="*" />
+                <data android:pathSuffix=".csv" tools:targetApi="31" />
+                <data android:pathSuffix=".CSV" tools:targetApi="31" />
+                <data android:pathSuffix=".Csv" tools:targetApi="31" />
+                <data android:pathSuffix=".cSv" tools:targetApi="31" />
+                <data android:pathSuffix=".csV" tools:targetApi="31" />
+                <data android:pathSuffix=".CSv" tools:targetApi="31" />
+                <data android:pathSuffix=".CsV" tools:targetApi="31" />
+                <data android:pathSuffix=".cSV" tools:targetApi="31" />
                 <data android:pathPattern=".*\\.csv" />
                 <data android:pathPattern=".*\\..*\\.csv" />
                 <data android:pathPattern=".*\\..*\\..*\\.csv" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.csv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.csv" />
                 <data android:pathPattern=".*\\.CSV" />
                 <data android:pathPattern=".*\\..*\\.CSV" />
                 <data android:pathPattern=".*\\..*\\..*\\.CSV" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.CSV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.CSV" />
                 <data android:pathPattern=".*\\.Csv" />
                 <data android:pathPattern=".*\\..*\\.Csv" />
                 <data android:pathPattern=".*\\..*\\..*\\.Csv" />
                 <data android:pathPattern=".*\\..*\\..*\\..*\\.Csv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.Csv" />
+                <data android:pathPattern=".*\\.cSv" />
+                <data android:pathPattern=".*\\..*\\.cSv" />
+                <data android:pathPattern=".*\\..*\\..*\\.cSv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.cSv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.cSv" />
+                <data android:pathPattern=".*\\.csV" />
+                <data android:pathPattern=".*\\..*\\.csV" />
+                <data android:pathPattern=".*\\..*\\..*\\.csV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.csV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.csV" />
+                <data android:pathPattern=".*\\.CSv" />
+                <data android:pathPattern=".*\\..*\\.CSv" />
+                <data android:pathPattern=".*\\..*\\..*\\.CSv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.CSv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.CSv" />
+                <data android:pathPattern=".*\\.CsV" />
+                <data android:pathPattern=".*\\..*\\.CsV" />
+                <data android:pathPattern=".*\\..*\\..*\\.CsV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.CsV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.CsV" />
+                <data android:pathPattern=".*\\.cSV" />
+                <data android:pathPattern=".*\\..*\\.cSV" />
+                <data android:pathPattern=".*\\..*\\..*\\.cSV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.cSV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.cSV" />
             </intent-filter>
 
             <meta-data

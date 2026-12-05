@@ -90,8 +90,10 @@ internal class PlaylistImportPreparationStore {
     fun replaceImportData(
         data: ImportedPlaylistData,
         csvMapping: CsvColumnMapping? = null,
-    ) {
-        val current = checkNotNull(_result.value) { "No playlist import result is waiting" }
+        expectedRequestId: String? = null,
+    ): Boolean {
+        val current = _result.value ?: return false
+        if (expectedRequestId != null && current.requestId != expectedRequestId) return false
         _result.value =
             current.copy(
                 type = PlaylistImportPreparationType.IMPORT_DATA,
@@ -99,6 +101,7 @@ internal class PlaylistImportPreparationStore {
                 previous = if (csvMapping == null) current else current.copy(csvMapping = csvMapping),
                 csvMapping = null,
             )
+        return true
     }
 
     fun hasResult(): Boolean = _result.value != null
@@ -325,7 +328,8 @@ object AndroidPlaylistImportTransfer {
     internal fun replacePreparationResult(
         data: ImportedPlaylistData,
         csvMapping: CsvColumnMapping? = null,
-    ) = preparationStore.replaceImportData(data, csvMapping)
+        expectedRequestId: String? = null,
+    ): Boolean = preparationStore.replaceImportData(data, csvMapping, expectedRequestId)
 
     internal fun restorePreviousPreparation(): Boolean = preparationStore.restorePrevious()
 

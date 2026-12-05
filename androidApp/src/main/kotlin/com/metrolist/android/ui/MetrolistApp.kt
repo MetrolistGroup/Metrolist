@@ -1328,40 +1328,38 @@ fun MetrolistApp(
                             is IncomingDestination.PlaylistImport -> {
                                 navigator.navigate(Screen.PlaylistImport)
                                 destination.fileUri?.let { uri ->
-                                    coroutineScope.launch {
-                                        val importedPlaylistText = getString(Res.string.imported_playlist)
-                                        val fileSource = getString(Res.string.import_provider_file)
-                                        val displayName = context.displayNameOf(uri)
-                                        val baseName =
+                                    val importedPlaylistText = getString(Res.string.imported_playlist)
+                                    val fileSource = getString(Res.string.import_provider_file)
+                                    val displayName = context.displayNameOf(uri)
+                                    val baseName =
+                                        displayName
+                                            ?.substringBeforeLast('.')
+                                            ?.takeIf { it.isNotBlank() }
+                                            ?: importedPlaylistText
+                                    val safeFileName =
+                                        if (displayName != null && displayName.endsWith(".csv", ignoreCase = true)) {
                                             displayName
-                                                ?.substringBeforeLast('.')
-                                                ?.takeIf { it.isNotBlank() }
-                                                ?: importedPlaylistText
-                                        val safeFileName =
-                                            if (displayName != null && displayName.endsWith(".csv", ignoreCase = true)) {
-                                                displayName
-                                            } else {
-                                                "$baseName.csv"
-                                            }
-                                        val prepResult =
-                                            AndroidPlaylistImportTransfer.prepareForeground(
-                                                context = context,
-                                                playlistTitle = baseName,
-                                                source = fileSource,
-                                                type = PlaylistImportPreparationType.IMPORT_DATA,
-                                                replaceRetainedResult = true,
-                                            ) {
-                                                readPlaylistFile(
-                                                    context = context,
-                                                    uri = uri,
-                                                    fileName = safeFileName,
-                                                    title = baseName,
-                                                    source = fileSource,
-                                                ).getOrThrow()
-                                            }
-                                        prepResult.exceptionOrNull()?.message?.let { message ->
-                                            snackbarHostState.showSnackbar(message)
+                                        } else {
+                                            "$baseName.csv"
                                         }
+                                    val prepResult =
+                                        AndroidPlaylistImportTransfer.prepareForeground(
+                                            context = context,
+                                            playlistTitle = baseName,
+                                            source = fileSource,
+                                            type = PlaylistImportPreparationType.IMPORT_DATA,
+                                            replaceRetainedResult = true,
+                                        ) {
+                                            readPlaylistFile(
+                                                context = context,
+                                                uri = uri,
+                                                fileName = safeFileName,
+                                                title = baseName,
+                                                source = fileSource,
+                                            ).getOrThrow()
+                                        }
+                                    prepResult.exceptionOrNull()?.message?.let { message ->
+                                        coroutineScope.launch { snackbarHostState.showSnackbar(message) }
                                     }
                                 }
                                 destination.resultMessage?.let { message ->
