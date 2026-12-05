@@ -675,17 +675,15 @@ private fun Document.text(localName: String): String? = elements(localName).firs
 
 private fun xmlEscape(value: String): String =
     buildString(value.length) {
-        value.forEach {
-            append(
-                when (it) {
-                    '&' -> "&amp;"
-                    '<' -> "&lt;"
-                    '>' -> "&gt;"
-                    '"' -> "&quot;"
-                    '\'' -> "&apos;"
-                    else -> it
-                },
-            )
+        value.codePoints().forEach {
+            when (it) {
+                '&'.code -> append("&amp;")
+                '<'.code -> append("&lt;")
+                '>'.code -> append("&gt;")
+                '"'.code -> append("&quot;")
+                '\''.code -> append("&apos;")
+                0x9, 0xA, 0xD, in 0x20..0xD7FF, in 0xE000..0xFFFD, in 0x10000..0x10FFFF -> appendCodePoint(it)
+            }
         }
     }
 
