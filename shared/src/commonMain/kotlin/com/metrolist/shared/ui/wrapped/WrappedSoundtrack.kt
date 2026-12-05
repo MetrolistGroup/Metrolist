@@ -250,20 +250,31 @@ class WrappedSoundtrack internal constructor(
                         }
                     library = files
                     supervisorScope {
+                        suspend fun Deferred<String>.succeeded(): Boolean =
+                            try {
+                                await()
+                                true
+                            } catch (_: CancellationException) {
+                                currentCoroutineContext().ensureActive()
+                                false
+                            } catch (_: Exception) {
+                                false
+                            }
+
                         // Normal playback keeps going while the opening song downloads alone, so the switch is immediate.
                         var first = async { files.prepare(sessionSongs[songIndex]) }
-                        first.join()
+                        var firstReady = first.succeeded()
                         if (!enabled || session != sessionId) return@supervisorScope
                         var attempts = 1
-                        while (first.isCancelled && cycleExcerpts && attempts < sessionSongs.size) {
+                        while (!firstReady && cycleExcerpts && attempts < sessionSongs.size) {
                             failed = true
                             songIndex = (songIndex + 1) % sessionSongs.size
                             first = async { files.prepare(sessionSongs[songIndex]) }
-                            first.join()
+                            firstReady = first.succeeded()
                             if (!enabled || session != sessionId) return@supervisorScope
                             attempts++
                         }
-                        if (first.isCancelled) {
+                        if (!firstReady) {
                             fail()
                             return@supervisorScope
                         }
