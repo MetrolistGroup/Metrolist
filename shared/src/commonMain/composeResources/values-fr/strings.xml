@@ -3,7 +3,7 @@
     <string name="home">Accueil</string>
     <string name="offline_mode">Hors ligne</string>
     <string name="songs">Titres</string>
-    <string name="artists">Voir les artistes</string>
+    <string name="artists">Artistes</string>
     <string name="albums">Albums</string>
     <string name="playlists">Playlists</string>
     <plurals name="n_selected">
@@ -981,7 +981,7 @@
     <string name="lyrics_romanization_enable_description">Affiche la transcription des paroles dans l\u0027alphabet latin pour les langues qui utilisent un alphabet différent</string>
     <string name="lyrics_romanize_title">Transcription</string>
     <string name="lyrics_romanization_languages_description">Les paroles en caractères chinois (hànzì) requièrent l'IA pour une transcription précise</string>
-    <string name="lyrics_romanization_syllable_title">Transcription par syllabes sous chaque mots</string>
+    <string name="lyrics_romanization_syllable_title">Transcription par syllabe sous chaque mots</string>
     <string name="lyrics_romanization_syllable_description">Affiche la transcription des syllabes sous chaque mot pour les paroles synchronisées mot par mot (style Apple Music)</string>
     <string name="add_romanization_below_lyrics">Affiche la romanisation sous les paroles</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Utile pour les titres mélangeant différentes langues qui utilisent l\u0027alphabet cyrillique</string>
@@ -2622,7 +2622,7 @@
     <string name="ai_api_key_optional">Optionnel, les modèles gratuits fonctionnent sans clé</string>
     <string name="lastfm_session_expired_title">La connexion à Last.fm a expiré</string>
     <string name="lastfm_session_expired">Se reconnecter à Last.fm</string>
-    <string name="support_prompt_never_show">Ne plus afficher cette fenêtre</string>
+    <string name="support_prompt_never_show">Ne plus afficher</string>
     <string name="support_prompt_message">Aidez au développement de Metrolist en soutenant ses développeurs. Appuyez sur l'un deux pour accéder à sa page de soutien.</string>
     <string name="support_prompt_title">L'application vous plait ?</string>
     <string name="duration_two_units">%1$s, %2$s</string>
@@ -2709,4 +2709,5 @@
     <string name="lastfm_session_expired_description">Vous avez été déconnecté de Last.fm. Vos lectures sont sauvegardées et seront envoyées quand vous serez de nouveau connecté.</string>
     <string name="matugen_colors">Couleurs Matugen</string>
     <string name="lyrics_romanization_larger_text_description">Choisissez quel texte apparait en plus grand entre les paroles originales et la transcription quand les deux sont affichées</string>
+    <string name="view_artists">Voir les artistes</string>
 </resources>
