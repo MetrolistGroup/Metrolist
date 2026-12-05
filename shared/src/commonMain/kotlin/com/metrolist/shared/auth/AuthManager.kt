@@ -140,6 +140,10 @@ private fun launchDelegatedSessionResolution(waitIfRunning: Boolean) {
         } else if (!isDelegatedSessionLookupPending()) {
             SongLikeState.syncPendingVotesAsync()
         }
+        if (!isDelegatedSessionLookupPending()) {
+            // Cookie-only validation can read the personal profile before discovery selects a brand account.
+            AuthManager().fetchAndSaveAccountInfo()
+        }
     }
 }
 
