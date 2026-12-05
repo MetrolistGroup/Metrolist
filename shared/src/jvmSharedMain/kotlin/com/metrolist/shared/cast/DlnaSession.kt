@@ -453,7 +453,9 @@ internal fun dlnaTrackMetadata(
     // Sonos never ends a track with an explicit zero duration, so omit unknown durations.
     val durationAttribute = if (media.durationMs > 0L) " duration=\"${formatDlnaTime(media.durationMs)}\"" else ""
     return buildString {
-        append("""<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="0" restricted="1">""")
+        append("""<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" """)
+        append("""xmlns:dc="http://purl.org/dc/elements/1.1/" """)
+        append("""xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="0" restricted="1">""")
         append("<dc:title>${xmlEscape(media.title)}</dc:title>")
         append("<upnp:class>object.item.audioItem.musicTrack</upnp:class>")
         media.artist?.takeIf(String::isNotBlank)?.let {
@@ -465,7 +467,8 @@ internal fun dlnaTrackMetadata(
         media.artworkUrl?.takeIf(String::isNotBlank)?.let {
             append("<upnp:albumArtURI>${xmlEscape(it)}</upnp:albumArtURI>")
         }
-        append("""<res protocolInfo="http-get:*:${xmlEscape(mimeType)}:*"$durationAttribute>${xmlEscape(mediaUrl)}</res></item></DIDL-Lite>""")
+        append("""<res protocolInfo="http-get:*:${xmlEscape(mimeType)}:*"$durationAttribute>""")
+        append("${xmlEscape(mediaUrl)}</res></item></DIDL-Lite>")
     }
 }
 
