@@ -1045,10 +1045,17 @@ internal class IosPlaybackController(
                 if (song.id != failure.resource.videoId || pendingPlayback.value != null) return@collect
                 audioRecovery.select(song.id)
                 val retry = audioRecovery.retry(failure)
-                reportAudioCaptureFailure(failure)
-                if (!retry) return@collect
+                val generation = requestGeneration
                 val instance = player.playbackInstance.value?.first
                 val current = player.currentPlaybackResource.value
+                val reloadJob = audioQualityReloadJob
+                val isCurrent = {
+                    requestGeneration == generation && player.currentSong.value?.id == song.id &&
+                        player.playbackInstance.value?.first == instance && player.currentPlaybackResource.value === current &&
+                        pendingPlayback.value == null
+                }
+                reportAudioCaptureFailure(failure)
+                if (!retry || !isCurrent() || audioQualityReloadJob !== reloadJob) return@collect
                 audioQualityReloadJob?.cancel()
                 audioQualityReloadJob =
                     scope.launch {
@@ -1059,10 +1066,7 @@ internal class IosPlaybackController(
                                     skipCachedAudio = true,
                                     refresh = PlaybackRecoveryPolicy.requiresFreshUrl(failure.category),
                                 )
-                            player.replacePlaybackResourceInBackground(song, fresh) {
-                                player.playbackInstance.value?.first == instance && player.currentPlaybackResource.value === current &&
-                                    pendingPlayback.value == null
-                            }
+                            player.replacePlaybackResourceInBackground(song, fresh, isCurrent)
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (_: Exception) {
@@ -2034,7 +2038,7 @@ internal class IosPlaybackController(
         val failedResource = player.currentPlaybackResource.value.takeIf { player.loadError.value != null }
         val failedCaptureResource = player.audioCaptureFailure?.resource
         val refreshFailedUrl =
-            failedResource === failedCaptureResource &&
+            failedResource?.videoId == song.id && failedResource === failedCaptureResource &&
                 player.audioCaptureFailure?.category?.let(PlaybackRecoveryPolicy::requiresFreshUrl) == true
         player.suspendForQueueTransition(song.id)
         pendingPlayback.value =
