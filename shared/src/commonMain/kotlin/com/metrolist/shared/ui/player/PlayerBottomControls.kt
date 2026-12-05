@@ -95,6 +95,7 @@ internal fun PlayerBottomControls(
     onOpenQueue: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     isLyricsVisible: Boolean,
+    showLyrics: Boolean = true,
     onIsLyricsVisibleChange: (Boolean) -> Unit,
     isVideoAvailable: Boolean = false,
     onFullscreenClick: (() -> Unit)? = null,
@@ -199,12 +200,13 @@ internal fun PlayerBottomControls(
             ) {
                 PlayerConnectedButtonGroup(
                     onQueueClick = onOpenQueue,
-                    onLyricsClick = {
-                        Logger.d("Haptics", "Trigger PlayerScreen lyrics button click")
-                        hapticManager.toggle(!isLyricsVisible)
-                        onIsLyricsVisibleChange(!isLyricsVisible)
-                    },
-                    isLyricsActive = isLyricsVisible,
+                    onLyricsClick =
+                        {
+                            Logger.d("Haptics", "Trigger PlayerScreen lyrics button click")
+                            hapticManager.toggle(!isLyricsVisible)
+                            onIsLyricsVisibleChange(!isLyricsVisible)
+                        }.takeIf { showLyrics },
+                    isLyricsActive = showLyrics && isLyricsVisible,
                     isQueueActive = false,
                     compact = false,
                     volume = volume,

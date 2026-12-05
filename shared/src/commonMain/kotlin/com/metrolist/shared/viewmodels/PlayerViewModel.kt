@@ -216,6 +216,7 @@ class PlayerViewModel(
     private var lyricsRequestId = 0L
     private var lyricsRequestKey: String? = null
     private var lyricsRequestCacheOnly = false
+    private var pendingManualTranslationAudioId: String? = null
 
     private val canvasPlaybackRecovery = CanvasPlaybackRecovery()
     private val canvasPreloader = CanvasPreloader(viewModelScope, ::preloadCanvas)
@@ -229,6 +230,11 @@ class PlayerViewModel(
             song?.let(SongMetadataState::apply)
         }.onEach { song ->
             val isNewSong = song?.id != lastProcessedSongId
+            val previousSongId = lastProcessedSongId
+            val newSongIsVideo = song?.isVideoSong == true
+            val manualTranslationAudioIdBeforeChange = pendingManualTranslationAudioId
+            val switchingToVideoWithManualTranslation =
+                newSongIsVideo && song?.originalQueueItemId != null && song.originalQueueItemId == previousSongId
             if (isNewSong) {
                 canvasPlaybackRecovery.reset()
                 lastProcessedSongId = song?.id
@@ -319,7 +325,17 @@ class PlayerViewModel(
                     lyricsQueryArtist = if (isNewSong) null else _uiState.value.lyricsQueryArtist,
                     lyricsOffsetMs = if (isNewSong) 0 else _uiState.value.lyricsOffsetMs,
                     lyricsProviderSearch = if (isNewSong) null else _uiState.value.lyricsProviderSearch,
-                    manualAiTranslationEnabled = if (isNewSong) false else _uiState.value.manualAiTranslationEnabled,
+                    manualAiTranslationEnabled =
+                        manualAiTranslationForSongChange(
+                            isNewSong = isNewSong,
+                            newSongId = song?.id,
+                            newSongIsVideo = newSongIsVideo,
+                            newSongOriginalQueueItemId = song?.originalQueueItemId,
+                            counterpartTrackId = _uiState.value.counterpartTrackId,
+                            pendingAudioId = manualTranslationAudioIdBeforeChange,
+                            previousSongId = previousSongId,
+                            currentValue = _uiState.value.manualAiTranslationEnabled,
+                        ),
                     lyricsTranslationProgress = if (isNewSong) LyricsTranslationProgress() else _uiState.value.lyricsTranslationProgress,
                     mvVideoId = if (isNewSong) null else _uiState.value.mvVideoId,
                     mvPositionMap = if (isNewSong) null else _uiState.value.mvPositionMap,
@@ -335,6 +351,8 @@ class PlayerViewModel(
                         },
                 )
             if (isNewSong) {
+                pendingManualTranslationAudioId =
+                    if (switchingToVideoWithManualTranslation) previousSongId else null
                 if (preloaded == null ||
                     (preloaded.spotifyAnimatedCoverUrl == null && preloaded.appleMusicAnimatedCoverUrl == null) ||
                     preloaded.canvasState == CanvasArtworkState.NOT_REQUESTED ||
@@ -580,7 +598,15 @@ class PlayerViewModel(
                 val currentSong = _uiState.value.currentSong
                 if (currentSong != null) {
                     syncLyricsOffsetForVideoMode(currentSong.id, isActive)
-                    retimeLyricsIfVideoModeActive(currentSong.id)
+                    if (isActive) {
+                        lyricsRequestId++
+                        lyricsFetchJob?.cancel()
+                        retimeLyricsJob?.cancel()
+                        lyricsRequestKey = null
+                        _uiState.value = _uiState.value.copy(isLyricsLoading = false)
+                    } else {
+                        retimeLyricsIfVideoModeActive(currentSong.id)
+                    }
                 }
             }.launchIn(viewModelScope)
 
@@ -685,7 +711,7 @@ class PlayerViewModel(
                             syncLyricsOffsetForVideoMode(song.id, false)
                         }
                     }
-                    retimeLyricsIfVideoModeActive(song.id)
+                    if (!_uiState.value.isVideoModeActive) retimeLyricsIfVideoModeActive(song.id)
                 }
             }
     }
@@ -1424,6 +1450,7 @@ class PlayerViewModel(
         isCustomQuery: Boolean = false,
         cacheOnly: Boolean = false,
     ) {
+        if (_uiState.value.isVideoModeActive && !isCustomQuery) return
         val requestKey =
             "$songId\u0000$title\u0000$artist\u0000$isCustomQuery\u0000$forceAiTranslation\u0000" +
                 "${Settings.shared.lyricsProviderOrder}\u0000${Settings.shared.lyricsEnabledProviders}\u0000" +
@@ -1628,6 +1655,7 @@ class PlayerViewModel(
     ) {
         if (lyricsRequestCacheOnly || !isCurrentLyricsRequest(songId, requestId)) return
         val currentSong = _uiState.value.currentSong ?: return
+        if (_uiState.value.isVideoModeActive && !currentSong.isVideoSong) return
         val rawLyrics = _uiState.value.rawLyrics ?: return
         val isVideoContext = (_uiState.value.isVideoModeActive && playerConnection.retimeLyricsOnVideoMode) || currentSong.isVideoSong
         val isUserSelected = _uiState.value.lyricsUserSelected
@@ -2217,6 +2245,29 @@ class PlayerViewModel(
         private const val TAG = "PlayerViewModel"
     }
 }
+
+internal fun manualAiTranslationForSongChange(
+    isNewSong: Boolean,
+    newSongId: String?,
+    newSongIsVideo: Boolean,
+    newSongOriginalQueueItemId: String?,
+    counterpartTrackId: String?,
+    pendingAudioId: String?,
+    previousSongId: String?,
+    currentValue: Boolean,
+): Boolean =
+    if (!isNewSong) {
+        currentValue
+    } else {
+        // The video ID is committed before fetchCounterpart resolves its audio ID, so the
+        // outward switch uses the original queue item and an early return uses the remembered audio ID.
+        val returningToAudio =
+            newSongId != null && previousSongId != newSongId &&
+                (newSongId == counterpartTrackId || newSongId == pendingAudioId)
+        val switchingToVideo =
+            newSongIsVideo && newSongOriginalQueueItemId != null && newSongOriginalQueueItemId == previousSongId
+        currentValue && (returningToAudio || switchingToVideo)
+    }
 
 internal fun computeSeekTarget(
     currentMs: Long,
