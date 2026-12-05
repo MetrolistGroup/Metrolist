@@ -172,6 +172,7 @@ import com.metrolist.shared.generated.resources.wrapped_top_artist
 import com.metrolist.shared.generated.resources.wrapped_top_song
 import com.metrolist.shared.generated.resources.wrapped_year
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -236,6 +237,7 @@ internal enum class WrappedChapter {
     ALBUMS,
     LISTENING_AGE,
     SUMMARY,
+    QUIZ,
 }
 
 private data class ListeningAgeData(
@@ -319,6 +321,8 @@ fun WrappedScreen(
     bottomContentPadding: Dp = 0.dp,
     showBackButton: Boolean = false,
     onHomeCardRetired: (message: String) -> Unit = {},
+    lyricsRepository: LyricsRepository? = null,
+    quizEnabled: Boolean = false,
 ) {
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     val range = remember(today) { StatisticsDateRange(LocalDate(today.year, 1, 1), today) }
@@ -482,6 +486,8 @@ fun WrappedScreen(
                         },
                     ).joinToString("\n"),
                     onHomeCardRetired,
+                    lyricsRepository,
+                    quizEnabled,
                 )
             }
         }
@@ -514,6 +520,8 @@ private fun WrappedReport(
     showBackButton: Boolean,
     shareFooter: String,
     onHomeCardRetired: (message: String) -> Unit,
+    lyricsRepository: LyricsRepository?,
+    quizEnabled: Boolean,
 ) {
     val formatter = rememberStatisticsFormatter()
     val state =
@@ -689,6 +697,7 @@ private fun WrappedReport(
             if (state.albums.isNotEmpty()) add(WrappedChapter.ALBUMS)
             if (listeningAge != null) add(WrappedChapter.LISTENING_AGE)
             add(WrappedChapter.SUMMARY)
+            if (quizEnabled && !desktopLayout) add(WrappedChapter.QUIZ)
         }
     val pager = rememberPagerState { chapters.size }
     val chapterSongs = remember(snapshot, chapters) { wrappedChapterSongs(snapshot, chapters) }
@@ -702,6 +711,7 @@ private fun WrappedReport(
         }
     }
     val motionEnabled = wrappedMotionEnabled()
+    var quizActive by remember { mutableStateOf(false) }
     var sharing by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(Res.string.wrapped_year, range.start.year.toString())
     val dateLabel = statisticsDateRangeLabel(range)
@@ -803,7 +813,7 @@ private fun WrappedReport(
     LaunchedEffect(settledChapter, chapters.lastIndex) {
         // Reaching the last chapter finishes Wrapped, so its December Home card has done its job.
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-        if (pager.settledPage == chapters.lastIndex && wrappedHomeCardPending(today)) {
+        if ((settledChapter == WrappedChapter.SUMMARY || pager.settledPage == chapters.lastIndex) && wrappedHomeCardPending(today)) {
             Settings.shared.wrappedCardDismissedYear = today.year
             onHomeCardRetired(retiredMessage)
         }
@@ -815,13 +825,15 @@ private fun WrappedReport(
     val reading by remember(pageScroll) { derivedStateOf { pageScroll.isScrollInProgress || pageScroll.value > 0 } }
     val progress = remember { Animatable(0f) }
     var progressChapter by remember { mutableStateOf<WrappedChapter?>(null) }
-    LaunchedEffect(settledChapter, chapters.lastIndex, held && !scrolling, reading, pager.isScrollInProgress, motionEnabled) {
+    LaunchedEffect(settledChapter, chapters.lastIndex, held && !scrolling, reading, pager.isScrollInProgress, motionEnabled, quizActive) {
         if (progressChapter != settledChapter) {
             progressChapter = settledChapter
             progress.snapTo(0f)
         }
         // Chapters advance on their own like stories. Holding still pauses one; scrolling through it runs 4x slower.
-        if (!motionEnabled || (held && !scrolling) || pager.isScrollInProgress) return@LaunchedEffect
+        if (!motionEnabled || (held && !scrolling) || pager.isScrollInProgress || settledChapter == WrappedChapter.QUIZ || quizActive) {
+            return@LaunchedEffect
+        }
         val remaining = ((1f - progress.value) * WRAPPED_CHAPTER_MILLIS * if (reading) 4 else 1).toInt()
         progress.animateTo(1f, tween(remaining, easing = LinearEasing))
         if (pager.settledPage < chapters.lastIndex) moveTo(pager.settledPage + 1)
@@ -864,6 +876,7 @@ private fun WrappedReport(
                                     return@awaitEachGesture
                                 }
                                 if ((up.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+                                if (chapters[page] == WrappedChapter.QUIZ) return@awaitEachGesture
                                 // The leading 30% goes back: the left edge in LTR, the right edge in RTL.
                                 val leading =
                                     if (direction == LayoutDirection.Ltr) {
@@ -901,6 +914,11 @@ private fun WrappedReport(
                                 .heightIn(min = maxHeight)
                                 .padding(start = 24.dp, top = topInset + 72.dp, end = 24.dp, bottom = bottomInset + 32.dp),
                             { page - pager.currentPage - pager.currentPageOffsetFraction },
+                            playbackController = playbackController,
+                            lyricsRepository = lyricsRepository,
+                            soundtrack = soundtrack,
+                            onQuizActiveChanged = { quizActive = it },
+                            onExitWrapped = onBack,
                         ) { sharing = true }
                     }
                 }
@@ -961,7 +979,7 @@ private fun wrappedChapterSongs(
             WrappedChapter.ARTISTS -> byArtist(snapshot.artists.firstOrNull())
             WrappedChapter.MIX -> byArtist(snapshot.artists.getOrNull(1))
             WrappedChapter.ALBUMS -> album
-            WrappedChapter.LISTENING_AGE -> others.getOrNull(5)
+            WrappedChapter.LISTENING_AGE, WrappedChapter.QUIZ -> others.getOrNull(5)
         } ?: top
     }
 }
@@ -1052,6 +1070,11 @@ private fun WrappedChapterContent(
     motionEnabled: Boolean,
     modifier: Modifier = Modifier,
     spin: () -> Float = { 0f },
+    playbackController: PlaybackController? = null,
+    lyricsRepository: LyricsRepository? = null,
+    soundtrack: WrappedSoundtrack? = null,
+    onQuizActiveChanged: (Boolean) -> Unit = {},
+    onExitWrapped: () -> Unit = {},
     onShare: () -> Unit,
 ) {
     val palette = wrappedPalette(chapter)
@@ -1067,6 +1090,20 @@ private fun WrappedChapterContent(
                 WrappedChapter.MIX -> WrappedMix(state, snapshot, palette, visible, motionEnabled, spin)
                 WrappedChapter.LISTENING_AGE -> WrappedListeningAge(checkNotNull(listeningAge), palette, visible, motionEnabled, spin)
                 WrappedChapter.SUMMARY -> WrappedSummary(state, palette, title, visible, motionEnabled, spin, onShare)
+                WrappedChapter.QUIZ ->
+                    if (playbackController != null && soundtrack != null) {
+                        WrappedQuizChapter(
+                            snapshot = snapshot,
+                            playbackController = playbackController,
+                            lyricsRepository = lyricsRepository,
+                            soundtrack = soundtrack,
+                            palette = palette,
+                            visible = visible,
+                            motionEnabled = motionEnabled,
+                            onQuizActiveChanged = onQuizActiveChanged,
+                            onExitWrapped = onExitWrapped,
+                        )
+                    }
                 else -> WrappedLeaders(chapter, state, snapshot, palette, visible, motionEnabled, spin)
             }
         }

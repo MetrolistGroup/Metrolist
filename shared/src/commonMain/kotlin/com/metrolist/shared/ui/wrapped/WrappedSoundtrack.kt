@@ -517,6 +517,18 @@ class WrappedSoundtrack internal constructor(
 internal interface WrappedAudioPlayer {
     suspend fun prepare(path: String)
 
+    suspend fun prepareStream(
+        url: String,
+        headers: Map<String, String> = emptyMap(),
+        startPositionMs: Long = 0L,
+    ) {}
+
+    suspend fun playAndAwaitStart() {
+        play()
+    }
+
+    fun seekTo(positionMs: Long) {}
+
     fun play()
 
     fun setVolume(volume: Float)

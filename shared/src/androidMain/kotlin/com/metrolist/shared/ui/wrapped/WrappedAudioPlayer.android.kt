@@ -17,7 +17,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.metrolist.shared.youtube.playback.AndroidContextProvider
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
@@ -152,6 +154,25 @@ private class AndroidWrappedAudioPlayer(
     }
 
     override suspend fun prepare(path: String) {
+        prepareMediaItem(MediaItem.fromUri(File(path).toURI().toString()), emptyMap(), isHttp = false, startPositionMs = 0L)
+    }
+
+    override suspend fun prepareStream(
+        url: String,
+        headers: Map<String, String>,
+        startPositionMs: Long,
+    ) {
+        val isHttp = url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
+        val uriString = if (url.contains("://")) url else File(url).toURI().toString()
+        prepareMediaItem(MediaItem.fromUri(uriString), headers, isHttp = isHttp, startPositionMs = startPositionMs)
+    }
+
+    private suspend fun prepareMediaItem(
+        mediaItem: MediaItem,
+        headers: Map<String, String>,
+        isHttp: Boolean,
+        startPositionMs: Long,
+    ) {
         check(!closed)
         val ready = CompletableDeferred<Unit>()
         player.addListener(
@@ -167,9 +188,57 @@ private class AndroidWrappedAudioPlayer(
                 }
             },
         )
-        player.setMediaItem(MediaItem.fromUri(File(path).toURI().toString()))
+        if (isHttp) {
+            val dataSourceFactory =
+                DefaultHttpDataSource
+                    .Factory()
+                    .setDefaultRequestProperties(headers)
+                    .setConnectTimeoutMs(8_000)
+                    .setReadTimeoutMs(15_000)
+                    .setAllowCrossProtocolRedirects(true)
+            val mediaSource =
+                DefaultMediaSourceFactory(AndroidContextProvider.applicationContext)
+                    .setDataSourceFactory(dataSourceFactory)
+                    .createMediaSource(mediaItem)
+            player.setMediaSource(mediaSource)
+        } else {
+            player.setMediaItem(mediaItem)
+        }
+        if (startPositionMs > 0L) {
+            player.seekTo(startPositionMs)
+        }
         player.prepare()
         checkNotNull(withTimeoutOrNull(15_000) { ready.await() })
+    }
+
+    override suspend fun playAndAwaitStart() {
+        check(!closed)
+        if (player.isPlaying) return
+        val started = CompletableDeferred<Unit>()
+        val listener =
+            object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) started.complete(Unit)
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    started.completeExceptionally(error)
+                }
+            }
+        player.addListener(listener)
+        try {
+            player.play()
+            if (!player.isPlaying) {
+                withTimeoutOrNull(5_000) { started.await() }
+            }
+        } finally {
+            player.removeListener(listener)
+        }
+    }
+
+    override fun seekTo(positionMs: Long) {
+        check(!closed)
+        player.seekTo(positionMs)
     }
 
     override fun play() {

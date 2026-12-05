@@ -35,6 +35,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.PopupContent
@@ -75,7 +76,10 @@ fun AndroidWrappedScreen(onBack: () -> Unit) {
         onBack = onBack,
         onExport = { shareImage(context, it, shareLabel) },
         exportLabel = shareLabel,
+        showBackButton = true,
         onHomeCardRetired = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
+        lyricsRepository = koinInject<LyricsRepository>(),
+        quizEnabled = true,
     )
 }
 
