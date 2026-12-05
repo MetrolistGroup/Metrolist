@@ -481,20 +481,29 @@ class WrappedSoundtrack internal constructor(
             pausedPositionMs?.let { abs(controller.currentPositionMs() - it) <= 1_000L } != false
     }
 
-    internal fun suspendForQuiz(): Boolean {
-        if (!canStartQuiz) return false
+    internal suspend fun suspendForQuiz(): Boolean {
+        val current = controller.state.value
+        if (!allowed || current.isLoading || current.isReconnecting || current.isVideoResolving) return false
         if (enabled) {
             stop(resume = false, preserveForQuiz = true)
             if (heldNormalPlaybackForQuiz) return true
         }
         val state = controller.state.value
+        if (state.isLoading || state.isReconnecting || state.isVideoResolving) return false
         if (state.isPlaying) {
             normalPlayback = state
             normalGeneration = controller.playbackReplacementGeneration
-            pausedPositionMs = controller.currentPositionMs()
-            heldNormalPlaybackForQuiz = true
             controller.togglePlayPause()
             normalCommandGeneration = controller.playbackCommandGeneration
+            val paused = withTimeoutOrNull(3_000) { controller.state.first { !it.isPlaying } } != null
+            pausedPositionMs = controller.currentPositionMs()
+            if (!paused || !ownsPausedPlayback()) {
+                normalPlayback = null
+                normalCommandGeneration = null
+                pausedPositionMs = null
+                return false
+            }
+            heldNormalPlaybackForQuiz = true
         }
         return true
     }

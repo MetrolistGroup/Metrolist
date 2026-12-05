@@ -333,16 +333,20 @@ internal fun WrappedQuizChapter(
 
     fun startQuiz() {
         if (stage == QuizStage.LOADING || stage == QuizStage.LOADING_LYRICS) return
-        if (!soundtrack.suspendForQuiz()) return
+        if (!soundtrack.canStartQuiz) return
         resetStateForNewQuiz()
-
-        val playableSongs = extractPlayableSongs(snapshot)
-        duelQuestions = prepareDuelRound(snapshot, playableSongs)
-        round3Total = duelQuestions.size
         stage = QuizStage.LOADING
 
         startJob =
             scope.launch {
+                if (!soundtrack.suspendForQuiz()) {
+                    stage = QuizStage.IDLE
+                    return@launch
+                }
+                val playableSongs = extractPlayableSongs(snapshot)
+                duelQuestions = prepareDuelRound(snapshot, playableSongs)
+                round3Total = duelQuestions.size
+
                 val library = runCatching { createWrappedAudioLibrary { stopSnippetPlayer() } }.getOrNull()
                 quizLibrary = library
 
@@ -508,7 +512,6 @@ internal fun WrappedQuizChapter(
                                     scope.launch {
                                         var player: WrappedAudioPlayer? = null
                                         try {
-                                            quizLibrary?.activate()
                                             val volume = playbackController.playbackVolume?.value ?: 1f
                                             player =
                                                 createWrappedAudioPlayer(
@@ -530,6 +533,7 @@ internal fun WrappedQuizChapter(
                                                 useRangeChunks = question.useRangeChunks,
                                                 rangeChunkSizeBytes = question.rangeChunkSizeBytes,
                                             )
+                                            quizLibrary?.activate()
                                             player.playAndAwaitStart()
                                             snippetBuffering = false
                                             snippetPlaying = true
