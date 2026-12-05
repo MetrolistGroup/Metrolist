@@ -268,9 +268,10 @@ class AutomaticBackupWorker(
             destinationChanged: Boolean,
         ) {
             val workManager = WorkManager.getInstance(context)
-            if (destinationChanged) {
-                // Stop an in-flight Drive upload before applying the new destination.
+            if (destinationChanged || !enabled) {
+                // Stop uploads before applying the new destination or disabling backups.
                 workManager.cancelUniqueWork(WORK_NAME)
+                workManager.cancelUniqueWork(DESTINATION_CHANGE_WORK_NAME)
             }
             if (!enabled) {
                 return
@@ -279,13 +280,6 @@ class AutomaticBackupWorker(
                 PeriodicWorkRequestBuilder<AutomaticBackupWorker>(frequency.intervalMillis, TimeUnit.MILLISECONDS)
                     .build()
             workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
-            if (destinationChanged) {
-                workManager.enqueueUniqueWork(
-                    DESTINATION_CHANGE_WORK_NAME,
-                    ExistingWorkPolicy.REPLACE,
-                    OneTimeWorkRequestBuilder<AutomaticBackupWorker>().build(),
-                )
-            }
         }
     }
 }
