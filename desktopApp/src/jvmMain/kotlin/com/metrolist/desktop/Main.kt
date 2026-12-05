@@ -1541,7 +1541,7 @@ private fun runDesktopApp(args: Array<String>) {
                                 onCloseRequest = { minimizeToTrayOrClose() },
                                 darkTheme = !MaterialTheme.colorScheme.background.isLight(),
                                 state = windowState,
-                            ) { shell() }
+                            ) { _, _ -> shell() }
                         } else {
                             shell()
                         }

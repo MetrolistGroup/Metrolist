@@ -80,8 +80,8 @@ fun DesktopFrameWindowScope.WindowFrame(
                 onCloseRequest = onCloseRequest,
                 darkTheme = darkTheme,
                 state = state,
-            ) { onMaximized ->
-                content(WindowInsets(0), WindowInsets(0), onMaximized, { toggleFullscreen() })
+            ) { captionBarInset, onMaximized ->
+                content(WindowInsets(0), captionBarInset, onMaximized, { toggleFullscreen() })
             }
         }
     }
