@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -378,7 +379,8 @@ internal fun FullscreenThumbnailBackground(
 
         PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
             val artworkBitmap = rememberFullscreenArtworkBitmap(currentUrl, artworkSize)
-            if (usesArtworkBleed) {
+            val isWideArtwork = artworkBitmap != null && artworkBitmap.width > artworkBitmap.height
+            if (usesArtworkBleed && !isWideArtwork) {
                 FullscreenArtworkBleed(
                     url = currentUrl,
                     artwork = artworkBitmap,
@@ -389,8 +391,11 @@ internal fun FullscreenThumbnailBackground(
                 )
                 return@PlayerBackgroundArtwork
             }
+            if (usesArtworkBleed) {
+                LaunchedEffect(currentUrl) { onContrastChanged(currentUrl, null) }
+            }
             val backdropBitmap = if (canvasTall) null else canvasFrame ?: artworkBitmap
-            if (backdropBitmap != null && hasVideo) {
+            if (backdropBitmap != null && (hasVideo || isWideArtwork)) {
                 FullscreenBlurredBackdropCanvas(
                     artwork = backdropBitmap,
                     scrimAlpha = BLURRED_ARTWORK_SCRIM_ALPHA,
@@ -403,6 +408,7 @@ internal fun FullscreenThumbnailBackground(
                         artwork = artworkBitmap,
                         mirrorSeamFraction = seam,
                         alphaMask = artworkFadeMask,
+                        fitToZone = usesArtworkBleed && isWideArtwork,
                     )
                 }
 
@@ -865,6 +871,7 @@ private fun DrawScope.drawFullscreenCrop(
         image = artwork,
         dstOffset = IntOffset(transform.offsetX.roundToInt(), transform.offsetY.roundToInt()),
         dstSize = IntSize(transform.width.roundToInt(), transform.height.roundToInt()),
+        filterQuality = FilterQuality.High,
     )
 }
 
@@ -925,6 +932,7 @@ private fun FullscreenSharpArtworkCanvas(
     artwork: ImageBitmap,
     mirrorSeamFraction: Float,
     alphaMask: Brush,
+    fitToZone: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier =
@@ -933,10 +941,12 @@ private fun FullscreenSharpArtworkCanvas(
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    drawRect(
-                        brush = alphaMask,
-                        blendMode = BlendMode.DstIn,
-                    )
+                    if (!fitToZone) {
+                        drawRect(
+                            brush = alphaMask,
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
                 },
     ) {
         val density = LocalDensity.current
@@ -954,7 +964,21 @@ private fun FullscreenSharpArtworkCanvas(
             }
 
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawFullscreenCrop(artwork, artworkTransform)
+            if (fitToZone) {
+                val scale = minOf(fullWidthPx / artwork.width, zoneHeightPx / artwork.height)
+                val dstW = (artwork.width * scale).toInt().coerceAtLeast(1)
+                val dstH = (artwork.height * scale).toInt().coerceAtLeast(1)
+                val dstX = ((fullWidthPx - dstW) / 2f).toInt()
+                val dstY = ((zoneHeightPx - dstH) / 2f).toInt()
+                drawImage(
+                    image = artwork,
+                    dstOffset = IntOffset(dstX, dstY),
+                    dstSize = IntSize(dstW, dstH),
+                    filterQuality = FilterQuality.High,
+                )
+            } else {
+                drawFullscreenCrop(artwork, artworkTransform)
+            }
         }
     }
 }
