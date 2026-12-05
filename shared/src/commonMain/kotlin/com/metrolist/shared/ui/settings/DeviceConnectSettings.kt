@@ -77,6 +77,34 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
                 value = Settings.shared.deviceConnectDeviceName,
                 placeholder = stringResource(Res.string.device_connect_name_hint),
             ) { host.onUpdateName(it.trim()) }
+            text(
+                id = "deviceConnectServerPort",
+                title = stringResource(Res.string.device_connect_server_port_label),
+                description =
+                    Settings.shared.deviceConnectServerPort
+                        .takeIf { it in 1024..65535 }
+                        ?.toString()
+                        ?: if (state.serverRunning) {
+                            stringResource(Res.string.device_connect_server_port_auto_active, state.serverPort)
+                        } else {
+                            stringResource(Res.string.device_connect_server_port_auto)
+                        },
+                value =
+                    Settings.shared.deviceConnectServerPort
+                        .takeIf { it in 1024..65535 }
+                        ?.toString() ?: "",
+                placeholder = stringResource(Res.string.device_connect_server_port_hint),
+            ) { raw ->
+                val parsed = raw.trim().toIntOrNull()
+                val nextPort = if (parsed != null && parsed in 1024..65535) parsed else 0
+                if (Settings.shared.deviceConnectServerPort != nextPort) {
+                    Settings.shared.deviceConnectServerPort = nextPort
+                    if (enabled) {
+                        host.onEnabledChange(false)
+                        host.onEnabledChange(true)
+                    }
+                }
+            }
             if (state.serverRunning) {
                 action(
                     id = "deviceConnectThisDevice",
