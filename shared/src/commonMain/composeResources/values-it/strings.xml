@@ -2856,4 +2856,9 @@
     <string name="wrapped_listening_age_headline">Ascolti come se avessi %1$d anni</string>
     <string name="wrapped_listening_age_detail">La media dei tuoi ascolti è del %1$d, con l'energia degli anni %2$d a farla da padrone.</string>
     <string name="history_sort_date_listened">Data di ascolto</string>
+    <string name="monochrome_player_controls">Controlli lettore monocromatico</string>
+    <string name="monochrome_player_controls_description">Utilizza i pulsanti bianchi in modalità scura e quelli neri in modalità chiara al posto dei colori del tema</string>
+    <string name="listen_together_invalid_server_url">Inserisci un indirizzo wss:// o un indirizzo ws:// nella tua rete locale</string>
+    <string name="listen_together_insecure_server_title">Usare una connessione non crittografata?</string>
+    <string name="listen_together_insecure_server_message">Chi può monitorare o modificare il traffico su questa rete può entrare nella tua stanza al posto tuo e controllare la riproduzione. Usa questo server solo su una rete di cui ti fidi.</string>
 </resources>
