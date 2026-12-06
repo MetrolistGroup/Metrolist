@@ -51,6 +51,8 @@ If the server does not answer a tracked ping for 45 seconds, reconnect through t
 
 ## Integration setting
 
+Custom server addresses require `wss://` for public hosts. LAN IP addresses and loopback hosts also accept `ws://`. Invalid addresses keep the add-server dialog open and show an error.
+
 Custom servers have an Edit server details action for a local name and maintainer. Editing these labels leaves the URL, connection and remote server metadata unchanged. Removing the server also removes its saved labels.
 
 The master switch defaults on. Disabling it disconnects, cancels requests/retries and clears the saved room session. It blocks creation, joining, restore and invitation entry. Re-enabling does not rejoin. The Integrations setting remains available.

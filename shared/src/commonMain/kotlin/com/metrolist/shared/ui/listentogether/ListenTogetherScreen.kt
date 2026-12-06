@@ -167,6 +167,7 @@ import com.metrolist.shared.generated.resources.listen_together_host_card_title
 import com.metrolist.shared.generated.resources.listen_together_how_it_works
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_body
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_bullets
+import com.metrolist.shared.generated.resources.listen_together_invalid_server_url
 import com.metrolist.shared.generated.resources.listen_together_invitation_leave_message
 import com.metrolist.shared.generated.resources.listen_together_join_tab
 import com.metrolist.shared.generated.resources.listen_together_leave
@@ -253,6 +254,7 @@ import com.metrolist.shared.listentogether.network.RejectionReasons
 import com.metrolist.shared.listentogether.network.RoomState
 import com.metrolist.shared.listentogether.network.TrackInfo
 import com.metrolist.shared.listentogether.network.UserInfo
+import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
@@ -676,6 +678,8 @@ fun ListenTogetherServerScreen(
             label = stringResource(Res.string.listen_together_server_url),
             value = "",
             confirmText = stringResource(Res.string.save),
+            isValid = ::isAllowedListenTogetherServerUrl,
+            errorMessage = stringResource(Res.string.listen_together_invalid_server_url),
             onDismiss = { showCustomServerDialog = false },
             onConfirm = {
                 manager.addCustomServer(it)
@@ -2353,11 +2357,12 @@ private fun ListenTogetherTextDialog(
     confirmText: String,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
+    isValid: (String) -> Boolean = String::isNotBlank,
+    errorMessage: String = stringResource(Res.string.required),
 ) {
     val text = remember(value) { TextFieldState(value) }
     var rejectedText by remember(value) { mutableStateOf<String?>(null) }
-    val requiredError = stringResource(Res.string.required)
-    val error = if (rejectedText != null) requiredError else null
+    val error = if (rejectedText != null) errorMessage else null
     LaunchedEffect(text) {
         snapshotFlow { text.text.toString() }.collect {
             if (text.text.toString() != rejectedText) rejectedText = null
@@ -2398,7 +2403,7 @@ private fun ListenTogetherTextDialog(
                     Button(
                         onClick = {
                             val submitted = text.text.toString()
-                            if (submitted.isBlank()) {
+                            if (!isValid(submitted.trim())) {
                                 rejectedText = submitted
                             } else {
                                 onConfirm(submitted.trim())
