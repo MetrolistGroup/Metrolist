@@ -1023,7 +1023,8 @@ internal fun LandscapePlayerContent(
                             hapticManager.perform(HapticEvent.PRESS)
                             onIsLyricsVisibleChange(!uiState.isLyricsVisible)
                         },
-                        contentColor = controlsColor,
+                        iconColor = MaterialTheme.colorScheme.primary,
+                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         horizontalPadding = 0.dp,
                         verticalPadding = if (compactHeight) 0.dp else 12.dp,
                     )

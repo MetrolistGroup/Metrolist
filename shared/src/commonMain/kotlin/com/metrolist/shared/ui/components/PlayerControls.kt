@@ -29,6 +29,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -48,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -149,6 +151,8 @@ fun PlayerControlColors(
             ),
     ) { CompositionLocalProvider(*values, content = content) }
 }
+
+internal val LocalPlayerAppColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 
 internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }
 

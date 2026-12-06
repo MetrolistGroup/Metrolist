@@ -217,6 +217,7 @@ import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LoadingScreen
+import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.LocalPlayerArtworkPrefetchUrls
 import com.metrolist.shared.ui.components.LocalPlayerControlBlendMode
 import com.metrolist.shared.ui.components.PlayerControlColors
@@ -1211,7 +1212,9 @@ fun PlayerScreen(
         }
 
     // Monochrome controls follow the player text colour, which stays white over artwork in light theme.
+    val playerAppColorScheme = MaterialTheme.colorScheme
     PlayerControlColors(
+        LocalPlayerAppColorScheme provides playerAppColorScheme,
         LocalPlayerImmersiveMode provides shouldHideSystemBars,
         darkBackdrop = textBackgroundColor.luminance() > 0.5f,
     ) {
@@ -2923,7 +2926,8 @@ fun PlayerScreen(
                                                         hapticManager.toggle(!uiState.isLyricsVisible)
                                                         viewModel.setLyricsVisible(!uiState.isLyricsVisible)
                                                     },
-                                                    contentColor = textBackgroundColor,
+                                                    iconColor = MaterialTheme.colorScheme.primary,
+                                                    labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                                     modifier = Modifier.padding(bottom = navigationBarBottomPadding),
                                                 )
                                             } else {
