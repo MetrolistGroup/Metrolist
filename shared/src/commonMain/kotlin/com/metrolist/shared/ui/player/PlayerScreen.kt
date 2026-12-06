@@ -1934,32 +1934,34 @@ fun PlayerScreen(
                                                                     }
                                                                 },
                                                                 menuContent = {
-                                                                    DropdownMenuItem(
-                                                                        leadingIcon = {
-                                                                            if (isResolvingToSong && LocalPlayerContentActive.current) {
-                                                                                LoadingIndicator(
-                                                                                    modifier = Modifier.size(20.dp),
-                                                                                    color = MaterialTheme.colorScheme.primary,
-                                                                                )
-                                                                            } else {
-                                                                                Icon(
-                                                                                    imageVector =
-                                                                                        if (songSelected) {
-                                                                                            MetrolistIcons.Filled.Headphones
-                                                                                        } else {
-                                                                                            MetrolistIcons.Outlined.Headphones
-                                                                                        },
-                                                                                    contentDescription = null,
-                                                                                )
-                                                                            }
-                                                                        },
-                                                                        text = { Text(songText) },
-                                                                        enabled = !isVideoResolving,
-                                                                        onClick = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(false)
-                                                                        },
-                                                                    )
+                                                                    PlayerControlColors {
+                                                                        DropdownMenuItem(
+                                                                            leadingIcon = {
+                                                                                if (isResolvingToSong && LocalPlayerContentActive.current) {
+                                                                                    LoadingIndicator(
+                                                                                        modifier = Modifier.size(20.dp),
+                                                                                        color = MaterialTheme.colorScheme.primary,
+                                                                                    )
+                                                                                } else {
+                                                                                    Icon(
+                                                                                        imageVector =
+                                                                                            if (songSelected) {
+                                                                                                MetrolistIcons.Filled.Headphones
+                                                                                            } else {
+                                                                                                MetrolistIcons.Outlined.Headphones
+                                                                                            },
+                                                                                        contentDescription = null,
+                                                                                    )
+                                                                                }
+                                                                            },
+                                                                            text = { Text(songText) },
+                                                                            enabled = !isVideoResolving,
+                                                                            onClick = {
+                                                                                hapticManager.perform(HapticEvent.PRESS)
+                                                                                playerConnection?.setVideoMode(false)
+                                                                            },
+                                                                        )
+                                                                    }
                                                                 },
                                                             )
 
@@ -2016,32 +2018,36 @@ fun PlayerScreen(
                                                                     }
                                                                 },
                                                                 menuContent = {
-                                                                    DropdownMenuItem(
-                                                                        leadingIcon = {
-                                                                            if (isResolvingToVideo && LocalPlayerContentActive.current) {
-                                                                                LoadingIndicator(
-                                                                                    modifier = Modifier.size(20.dp),
-                                                                                    color = MaterialTheme.colorScheme.primary,
-                                                                                )
-                                                                            } else {
-                                                                                Icon(
-                                                                                    imageVector =
-                                                                                        if (isVideoActive) {
-                                                                                            MetrolistIcons.Filled.SmartDisplay
-                                                                                        } else {
-                                                                                            MetrolistIcons.Outlined.SmartDisplay
-                                                                                        },
-                                                                                    contentDescription = null,
-                                                                                )
-                                                                            }
-                                                                        },
-                                                                        text = { Text(videoText) },
-                                                                        enabled = showVideoButton && !isVideoResolving,
-                                                                        onClick = {
-                                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                                            playerConnection?.setVideoMode(true)
-                                                                        },
-                                                                    )
+                                                                    PlayerControlColors {
+                                                                        DropdownMenuItem(
+                                                                            leadingIcon = {
+                                                                                if (isResolvingToVideo &&
+                                                                                    LocalPlayerContentActive.current
+                                                                                ) {
+                                                                                    LoadingIndicator(
+                                                                                        modifier = Modifier.size(20.dp),
+                                                                                        color = MaterialTheme.colorScheme.primary,
+                                                                                    )
+                                                                                } else {
+                                                                                    Icon(
+                                                                                        imageVector =
+                                                                                            if (isVideoActive) {
+                                                                                                MetrolistIcons.Filled.SmartDisplay
+                                                                                            } else {
+                                                                                                MetrolistIcons.Outlined.SmartDisplay
+                                                                                            },
+                                                                                        contentDescription = null,
+                                                                                    )
+                                                                                }
+                                                                            },
+                                                                            text = { Text(videoText) },
+                                                                            enabled = showVideoButton && !isVideoResolving,
+                                                                            onClick = {
+                                                                                hapticManager.perform(HapticEvent.PRESS)
+                                                                                playerConnection?.setVideoMode(true)
+                                                                            },
+                                                                        )
+                                                                    }
                                                                 },
                                                             )
                                                         }
@@ -3041,13 +3047,15 @@ fun PlayerScreen(
                     }
 
                     if (showDeviceConnectSheet) {
-                        platform.DeviceConnectSheet(
-                            onDismiss = { showDeviceConnectSheet = false },
-                            onNavigateToIntegrations = {
-                                showDeviceConnectSheet = false
-                                onNavigateToIntegrations()
-                            },
-                        )
+                        PlayerControlColors {
+                            platform.DeviceConnectSheet(
+                                onDismiss = { showDeviceConnectSheet = false },
+                                onNavigateToIntegrations = {
+                                    showDeviceConnectSheet = false
+                                    onNavigateToIntegrations()
+                                },
+                            )
+                        }
                     }
 
                     if (useLandscapeLayout) {
