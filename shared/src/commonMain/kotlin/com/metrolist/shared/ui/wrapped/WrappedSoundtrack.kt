@@ -96,6 +96,7 @@ class WrappedSoundtrack internal constructor(
     private var normalCommandGeneration: Long? = null
     private var pausedPositionMs: Long? = null
     private var heldNormalPlaybackForQuiz = false
+    private var pendingQuizPause = false
     private var job: Job? = null
     private var player: WrappedAudioPlayer? = null
     private var incoming: WrappedAudioPlayer? = null
@@ -495,6 +496,7 @@ class WrappedSoundtrack internal constructor(
             normalGeneration = controller.playbackReplacementGeneration
             pausedPositionMs = controller.currentPositionMs()
             heldNormalPlaybackForQuiz = true
+            pendingQuizPause = true
             controller.togglePlayPause()
             normalCommandGeneration = controller.playbackCommandGeneration
             val paused =
@@ -504,6 +506,7 @@ class WrappedSoundtrack internal constructor(
                     pausedPositionMs = controller.currentPositionMs()
                     throw e
                 }
+            pendingQuizPause = false
             pausedPositionMs = controller.currentPositionMs()
             if (!paused || !ownsPausedPlayback()) {
                 heldNormalPlaybackForQuiz = false
@@ -518,8 +521,19 @@ class WrappedSoundtrack internal constructor(
 
     internal fun restoreAfterQuiz() {
         if (!heldNormalPlaybackForQuiz) return
-        val shouldResume = normalPlayback?.isPlaying == true && ownsPausedPlayback()
+        val saved = normalPlayback
+        val current = controller.state.value
+        val ownsPendingPause =
+            pendingQuizPause &&
+                saved != null &&
+                controller.playbackReplacementGeneration == normalGeneration &&
+                normalCommandGeneration == controller.playbackCommandGeneration &&
+                current.currentSong == saved.currentSong &&
+                current.queue == saved.queue &&
+                current.currentQueueIndex == saved.currentQueueIndex
+        val shouldResume = saved?.isPlaying == true && (ownsPausedPlayback() || ownsPendingPause)
         heldNormalPlaybackForQuiz = false
+        pendingQuizPause = false
         normalPlayback = null
         normalCommandGeneration = null
         pausedPositionMs = null
