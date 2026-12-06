@@ -2578,7 +2578,7 @@
     <string name="listen_together_host_action">Oda sahibi</string>
     <string name="cast_stream_port_unavailable">Yayın aktarımı için 57643 TCP bağlantı noktası açılamadı. Bu ağın kullanılabilir olduğunu ve başka bir uygulamanın aynı bağlantı noktasını kullanmadığını kontrol edin.</string>
     <string name="cast_stream_unreachable">Hoparlör ses akışını talep etmedi. Güvenlik duvarınızın hoparlörden gelen 57643 TCP bağlantı noktasına izin verdiğini ve her iki cihazın da aynı ağda bulunduğunu kontrol edin.</string>
-    <string name="classic_recommendations_desc">Kendi dinleme geçmişinden Hızlı Seçimler oluştur ve Metrolist 13 gibi, kişisel YouTube sıradaki oynatma listenizi sırayla oynatın.</string>
+    <string name="classic_recommendations_desc">Kendi dinleme geçmişinden Hızlı Seçimler oluşturun ve Metrolist 13'teki gibi kişisel YouTube sıradaki oynatma listenizi sırayla oynatın</string>
     <string name="add_to_library">Kütüphaneye ekle</string>
     <string name="recently_played">En son oynatılan</string>
     <string name="lyrics_search_online_query">%1$s - %2$s sözleri</string>
@@ -2586,4 +2586,28 @@
         <item quantity="one">%1$d gün</item>
         <item quantity="other">%1$d gün</item>
     </plurals>
+    <string name="app_icon_aurum_dark">Aurum Dark</string>
+    <string name="app_icon_aurum_light">Aurum Light</string>
+    <string name="app_icon_haze_dark">Haze Dark</string>
+    <string name="app_icon_haze_light">Haze Light</string>
+    <string name="app_icon_leap_dark">Leap Dark</string>
+    <string name="app_icon_leap_light">Leap Light</string>
+    <string name="app_icon_metromallow">Metromallow</string>
+    <string name="app_icon_pride_aurora">Pride Aurora</string>
+    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
+    <string name="app_icon_zenith_dark">Zenith Dark</string>
+    <string name="app_icon_zenith_light">Zenith Light</string>
+    <string name="app_icon_gradient_dark">Gradient Dark</string>
+    <string name="app_icon_train_white">Train White</string>
+    <string name="app_icon_train_black">Train Black</string>
+    <string name="app_icon_gradient_light">Gradient Light</string>
+    <string name="lyrics_active_line_above_artwork">Kapağın üzerindeki şarkı sözleri</string>
+    <string name="lyrics_active_line_above_artwork_desc">O an çalınan şarkı sözünü albüm kapağının altında değil, üstünde göster</string>
+    <string name="android_auto_song_playback_mode">Çalan şarkıyı ara</string>
+    <string name="android_auto_song_playback_mode_desc">Arama sonuçlarındaki şarkılara tıklandığında çalınacak içeriği seçin</string>
+    <string name="android_auto_play_queue">Arama sonuçları kuyruğu</string>
+    <string name="android_auto_play_single_song">Sadece seçilen şarkı</string>
+    <string name="resume_on_open_title">Uygulama kapatıldığında hala şarkı çalıyorsa</string>
+    <string name="resume_on_open_nothing">Bir şey yapma</string>
+    <string name="player_actions_at_bottom">Oynatıcı kontrolleri altta</string>
 </resources>
