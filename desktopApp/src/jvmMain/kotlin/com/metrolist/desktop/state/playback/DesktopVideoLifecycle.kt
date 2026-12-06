@@ -339,7 +339,7 @@ internal class DesktopVideoLifecycle(
         if (originalAudioPlayback?.songId == song.id && player.currentPlaybackResource.value?.musicVideoId == resource.musicVideoId) {
             return true
         }
-        val original =
+        var original =
             originalAudioPlayback?.takeIf { it.songId == song.id }
                 ?: originalAudioResource(song.id, originalResource)?.let { OriginalAudioPlayback(song.id, it, mvPositionMap) }
                 ?: return false
@@ -356,6 +356,9 @@ internal class DesktopVideoLifecycle(
                     handoffPosition = { position -> counterpartPlaybackPosition(position, positionMap, switchToVideo = true) },
                     shouldCommit = { status().song?.id == song.id && (UiState.showVideoViewer || UiState.showVideoFullscreen) },
                     recoveryPlaybackInstanceId = playbackInstanceId,
+                    onOutgoingResource = { outgoing ->
+                        originalAudioResource(song.id, outgoing)?.let { original = original.copy(resource = it) }
+                    },
                 )
             }
         if (switched) {

@@ -41,10 +41,14 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -58,6 +62,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
@@ -653,7 +658,7 @@ class MusicPlayer(
             )
         }
 
-    fun playRecovered(
+    suspend fun playRecovered(
         song: SongItem,
         resource: PlaybackResource,
         positionMs: Long,
@@ -665,6 +670,7 @@ class MusicPlayer(
         replaceCurrentQueueItem: Boolean = false,
         warmReplacement: Boolean = false,
         onResolvedFallback: ((PlaybackResource) -> Unit)? = null,
+        onOutgoingResource: (PlaybackResource) -> Unit = {},
     ): Boolean {
         var recoveryState: RecoveryState? = null
         val preparedResource =
@@ -693,22 +699,36 @@ class MusicPlayer(
                 it.videoEnabled = videoEnabled
                 it.videoFrameListener = audioPlayer.videoFrameListener
             }
+        var committed = false
+        var interruptedSource: AudioPlayer? = null
 
-        fun reportPreparationFailure(error: Throwable?) {
-            val (renewal, deadlineMs) =
+        fun resumeInterruptedSource() {
+            if (warmReplacement) return
+            val source = interruptedSource ?: return
+            synchronized(playerLock) {
+                if (audioPlayer === source && source.wantsPlayback) source.resume()
+            }
+        }
+
+        suspend fun reportPreparationFailure(error: Throwable?) {
+            val renewal =
                 synchronized(playerLock) {
                     // Stop new renewals while an in-flight renewal hands off its fallback.
-                    val state = recoveryStates.remove(candidate)
-                    activeDirectRenewals[candidate] to state?.budget?.deadlineAtMs
+                    recoveryStates.remove(candidate)
+                    activeDirectRenewals[candidate]
                 }
-            if (renewal != null && deadlineMs != null && onResolvedFallback != null && shouldCommit()) {
-                try {
-                    runBlocking {
-                        val remainingMs = (deadlineMs - System.nanoTime() / 1_000_000L).coerceAtLeast(0L)
-                        withTimeoutOrNull(remainingMs) { renewal.await() }
+            if (renewal != null && onResolvedFallback != null && shouldCommit()) {
+                // Await admitted work with its resolver timeout and this attempt's cancellation.
+                coroutineScope {
+                    val obsolete = async { playbackStateChanges.first { !shouldCommit() } }
+                    try {
+                        select<Unit> {
+                            renewal.onAwait {}
+                            obsolete.onAwait {}
+                        }
+                    } finally {
+                        obsolete.cancel()
                     }
-                } catch (_: InterruptedException) {
-                    Thread.currentThread().interrupt()
                 }
             }
             val fallback =
@@ -719,68 +739,58 @@ class MusicPlayer(
             if (fallback != null) onResolvedFallback?.invoke(fallback)
             onPrepareFailure(error)
         }
-        PlaybackEventLog.info(
-            PlaybackEventKind.PLAYER,
-            "Preparing ${if (preparedResource.isSabr) "SABR" else "direct"} playback candidate via " +
-                "${preparedResource.clientName}/${preparedResource.profileId}.",
-            videoId = preparedResource.videoId,
-            clientName = preparedResource.clientName,
-            profileId = preparedResource.profileId,
-            details = song.toPlaybackLogDetails() + preparedResource.toPlaybackLogDetails(),
-        )
-        if (!candidate.prepareResource(preparedResource, startPaused = true, song = song, recoveryState = recoveryState)) {
-            reportPreparationFailure(candidate.prepareFailure)
-            PlaybackEventLog.debug(
+        try {
+            PlaybackEventLog.info(
                 PlaybackEventKind.PLAYER,
-                "Playback candidate preparation did not complete.",
+                "Preparing ${if (preparedResource.isSabr) "SABR" else "direct"} playback candidate via " +
+                    "${preparedResource.clientName}/${preparedResource.profileId}.",
                 videoId = preparedResource.videoId,
                 clientName = preparedResource.clientName,
                 profileId = preparedResource.profileId,
-                error = candidate.prepareFailure,
+                details = song.toPlaybackLogDetails() + preparedResource.toPlaybackLogDetails(),
             )
-            candidate.close()
-            return false
-        }
-        var interruptedSource: AudioPlayer? = null
-
-        fun resumeInterruptedSource() {
-            if (warmReplacement) return
-            val source = interruptedSource ?: return
-            synchronized(playerLock) {
-                if (audioPlayer === source && source.wantsPlayback) source.resume()
+            if (!candidate.prepareResource(preparedResource, startPaused = true, song = song, recoveryState = recoveryState)) {
+                reportPreparationFailure(candidate.prepareFailure)
+                PlaybackEventLog.debug(
+                    PlaybackEventKind.PLAYER,
+                    "Playback candidate preparation did not complete.",
+                    videoId = preparedResource.videoId,
+                    clientName = preparedResource.clientName,
+                    profileId = preparedResource.profileId,
+                    error = candidate.prepareFailure,
+                )
+                return false
             }
-        }
-        var targetPositionMs =
-            if (handoffPosition == null) {
-                positionMs
-            } else {
-                val position =
-                    synchronized(playerLock) {
-                        if (
-                            recoveryPlaybackInstanceId == null ||
-                            currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
-                            primaryVideoId != preparedResource.videoId
-                        ) {
-                            null
-                        } else {
-                            audioPlayer.let { source ->
-                                interruptedSource = source
-                                if (!warmReplacement && source.wantsPlayback) source.pauseForHandoff()
-                                handoffPosition(source.getCurrentPosition())
+            currentCoroutineContext().ensureActive()
+            var targetPositionMs =
+                if (handoffPosition == null) {
+                    positionMs
+                } else {
+                    val position =
+                        synchronized(playerLock) {
+                            if (
+                                recoveryPlaybackInstanceId == null ||
+                                currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
+                                primaryVideoId != preparedResource.videoId
+                            ) {
+                                null
+                            } else {
+                                audioPlayer.let { source ->
+                                    interruptedSource = source
+                                    if (!warmReplacement && source.wantsPlayback) source.pauseForHandoff()
+                                    handoffPosition(source.getCurrentPosition())
+                                }
                             }
                         }
+                    if (position == null) {
+                        return false
                     }
-                if (position == null) {
-                    candidate.close()
-                    return false
-                }
-                position
-            }.coerceAtLeast(0L)
-        val warmingReplacement = warmReplacement && interruptedSource != null
-        if (warmingReplacement) {
-            val source = interruptedSource
-            val ready =
-                runBlocking {
+                    position
+                }.coerceAtLeast(0L)
+            val warmingReplacement = warmReplacement && interruptedSource != null
+            if (warmingReplacement) {
+                val source = interruptedSource
+                val ready =
                     withTimeoutOrNull(5_000L) {
                         var stalled = false
 
@@ -813,101 +823,104 @@ class MusicPlayer(
                         }
                         false
                     } == true
+                if (!ready) {
+                    reportPreparationFailure(candidate.prepareFailure)
+                    return false
                 }
-            if (!ready) {
-                reportPreparationFailure(candidate.prepareFailure)
-                candidate.close()
+            } else if (targetPositionMs > 0L && !candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS)) {
+                reportPreparationFailure(candidate.prepareFailure ?: IllegalStateException("Audio seek did not become ready"))
                 return false
             }
-        } else if (targetPositionMs > 0L && !candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS)) {
-            reportPreparationFailure(candidate.prepareFailure ?: IllegalStateException("Audio seek did not become ready"))
-            candidate.close()
-            resumeInterruptedSource()
-            return false
-        }
-        if (!warmingReplacement && !candidate.prebuffer()) {
-            reportPreparationFailure(candidate.prepareFailure ?: IllegalStateException("Audio prebuffer did not become ready"))
-            candidate.close()
-            resumeInterruptedSource()
-            return false
-        }
-        if (!shouldCommit()) {
-            candidate.close()
-            resumeInterruptedSource()
-            return false
-        }
-        cancelNext()
-        var committed = false
-        var committedInstanceId = 0L
-        var resumeCommittedPlayback = resumePlayback
-        var stoppedPlayback: Pair<Long, Long>? = null
-        val previous =
-            synchronized(playerLock) {
-                if (!shouldCommit()) return@synchronized null
-                if (
-                    recoveryPlaybackInstanceId != null &&
-                    (
-                        currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
-                            primaryVideoId != preparedResource.videoId
-                    )
-                ) {
-                    return@synchronized null
-                }
-                val old = audioPlayer
-                if (interruptedSource === old) resumeCommittedPlayback = old.wantsPlayback
-                if (warmingReplacement) old.pauseForHandoff()
-                if (recoveryPlaybackInstanceId == null) {
-                    stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }
-                }
-                candidate.setAudioOutputEnabled(audioOutputEnabled)
-                candidate.setPreferredDevice(preferredDevice)
-                audioPlayer = candidate
-                _currentPlaybackResource.value = renewedResources.remove(candidate) ?: preparedResource
-                activeAudioIsLocal = preparedResource.clientName == "local"
-                applyPlaybackGains()
-                val nextPlaybackInstanceId = playbackInstanceCounter.incrementAndGet()
-                currentPlaybackInstanceId = nextPlaybackInstanceId
-                committedInstanceId = nextPlaybackInstanceId
-                primaryVideoId = preparedResource.videoId
-                currentPendingTransitionId = 0L
-                if (replaceCurrentQueueItem) queue.replaceCurrent(song)
-                if (resumeCommittedPlayback && interruptedSource != null) candidate.resume()
-                if (recoveryPlaybackInstanceId != null) {
-                    recoveryReportingFloor =
-                        RecoveryReportingFloor(
-                            playbackInstanceId = nextPlaybackInstanceId,
-                            resumePositionMs = targetPositionMs,
-                        )
-                    playbackReporter.onPlaybackRecovered(
-                        previousPlaybackInstanceId = recoveryPlaybackInstanceId,
-                        playbackInstanceId = nextPlaybackInstanceId,
-                        positionMs = targetPositionMs,
-                        format = preparedResource.itag,
-                    )
-                } else {
-                    recoveryReportingFloor = null
-                }
-                committed = true
-                old
+            if (!warmingReplacement && !candidate.prebuffer()) {
+                reportPreparationFailure(candidate.prepareFailure ?: IllegalStateException("Audio prebuffer did not become ready"))
+                return false
             }
-        if (!committed) {
-            candidate.close()
-            resumeInterruptedSource()
-            return false
-        }
-        previous?.closeAsync()
-        stoppedPlayback?.let { (instanceId, stoppedPositionMs) ->
-            playbackReporter.onPlaybackStopped(instanceId, stoppedPositionMs)
-        }
-        return synchronized(playerLock) {
-            if (audioPlayer !== candidate || currentPlaybackInstanceId != committedInstanceId) return@synchronized false
-            _loadError.value = null
-            _loadFailure.value = null
-            _currentPosition.value = targetPositionMs
-            _duration.value = candidate.getDuration()
-            _currentSong.value = song
-            if (resumeCommittedPlayback && interruptedSource == null) candidate.resume()
-            true
+            if (!shouldCommit()) {
+                return false
+            }
+            currentCoroutineContext().ensureActive()
+            cancelNext()
+            var committedInstanceId = 0L
+            var resumeCommittedPlayback = resumePlayback
+            var stoppedPlayback: Pair<Long, Long>? = null
+            val previous =
+                synchronized(playerLock) {
+                    if (!shouldCommit()) return@synchronized null
+                    if (
+                        recoveryPlaybackInstanceId != null &&
+                        (
+                            currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
+                                primaryVideoId != preparedResource.videoId
+                        )
+                    ) {
+                        return@synchronized null
+                    }
+                    val old = audioPlayer
+                    if (interruptedSource === old) resumeCommittedPlayback = old.wantsPlayback
+                    if (warmingReplacement) old.pauseForHandoff()
+                    if (recoveryPlaybackInstanceId == null) {
+                        stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }
+                    }
+                    candidate.setAudioOutputEnabled(audioOutputEnabled)
+                    candidate.setPreferredDevice(preferredDevice)
+                    _currentPlaybackResource.value?.let(onOutgoingResource)
+                    audioPlayer = candidate
+                    _currentPlaybackResource.value = renewedResources.remove(candidate) ?: preparedResource
+                    activeAudioIsLocal = preparedResource.clientName == "local"
+                    applyPlaybackGains()
+                    val nextPlaybackInstanceId = playbackInstanceCounter.incrementAndGet()
+                    currentPlaybackInstanceId = nextPlaybackInstanceId
+                    committedInstanceId = nextPlaybackInstanceId
+                    primaryVideoId = preparedResource.videoId
+                    currentPendingTransitionId = 0L
+                    if (replaceCurrentQueueItem) queue.replaceCurrent(song)
+                    if (resumeCommittedPlayback && interruptedSource != null) candidate.resume()
+                    if (recoveryPlaybackInstanceId != null) {
+                        recoveryReportingFloor =
+                            RecoveryReportingFloor(
+                                playbackInstanceId = nextPlaybackInstanceId,
+                                resumePositionMs = targetPositionMs,
+                            )
+                        playbackReporter.onPlaybackRecovered(
+                            previousPlaybackInstanceId = recoveryPlaybackInstanceId,
+                            playbackInstanceId = nextPlaybackInstanceId,
+                            positionMs = targetPositionMs,
+                            format = preparedResource.itag,
+                        )
+                    } else {
+                        recoveryReportingFloor = null
+                    }
+                    committed = true
+                    old
+                }
+            if (!committed) {
+                return false
+            }
+            previous?.closeAsync()
+            stoppedPlayback?.let { (instanceId, stoppedPositionMs) ->
+                playbackReporter.onPlaybackStopped(instanceId, stoppedPositionMs)
+            }
+            return synchronized(playerLock) {
+                if (audioPlayer !== candidate || currentPlaybackInstanceId != committedInstanceId) return@synchronized false
+                _loadError.value = null
+                _loadFailure.value = null
+                _currentPosition.value = targetPositionMs
+                _duration.value = candidate.getDuration()
+                _currentSong.value = song
+                if (resumeCommittedPlayback && interruptedSource == null) candidate.resume()
+                true
+            }
+        } finally {
+            if (!committed) {
+                synchronized(playerLock) {
+                    recoveryStates.remove(candidate)
+                    activeDirectRenewals.remove(candidate)
+                    pendingRecoveryResources.remove(candidate)
+                    renewedResources.remove(candidate)
+                }
+                candidate.close()
+                resumeInterruptedSource()
+            }
         }
     }
 
