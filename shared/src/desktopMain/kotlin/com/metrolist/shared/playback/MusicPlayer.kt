@@ -266,8 +266,17 @@ class MusicPlayer(
         get() = synchronized(playerLock) { recoveryStates[audioPlayer]?.budget }
         set(value) {
             synchronized(playerLock) {
-                recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.budget = value
+                val state = recoveryStates.getOrPut(audioPlayer) { RecoveryState() }
+                state.budget = value
+                if (value == null) state.pendingResource = null
             }
+        }
+
+    fun takeRecoveryResource(playbackInstanceId: Long): PlaybackResource? =
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
+            val state = recoveryStates[audioPlayer] ?: return@synchronized null
+            state.pendingResource.also { state.pendingResource = null }
         }
 
     fun decideRecovery(
@@ -1966,15 +1975,15 @@ class MusicPlayer(
                 }
             val replacement =
                 resolved?.takeIf {
-                    it.sabrBootstrap == null &&
-                        it.videoId == current.videoId &&
-                        (it.musicVideoId ?: it.videoId) == (current.musicVideoId ?: current.videoId) &&
-                        it.contentLengthBytes == mediaSize &&
-                        it.itag == current.itag &&
-                        (it.url.startsWith("http://", ignoreCase = true) || it.url.startsWith("https://", ignoreCase = true))
+                    it.videoId == current.videoId &&
+                        (it.musicVideoId ?: it.videoId) == (current.musicVideoId ?: current.videoId)
                 } ?: return@renewal null
+            val canContinueDirect =
+                replacement.sabrBootstrap == null && replacement.contentLengthBytes == mediaSize &&
+                    replacement.itag == current.itag &&
+                    (replacement.url.startsWith("http://", ignoreCase = true) || replacement.url.startsWith("https://", ignoreCase = true))
             // Point the slot of the player that owns this stream at the replacement, so reporting and recovery use it.
-            current =
+            val renewedResource =
                 synchronized(playerLock) {
                     val attached =
                         when {
@@ -2007,6 +2016,10 @@ class MusicPlayer(
                             replacement
                         }
                     when {
+                        !canContinueDirect -> {
+                            recoveryState.pendingResource = renewed
+                        }
+
                         audioPlayer === owner -> {
                             // A stopped player keeps its instance but must not republish the old resource.
                             if (currentPlaybackInstanceId > 0L && primaryVideoId == renewed.videoId) {
@@ -2021,6 +2034,8 @@ class MusicPlayer(
                     }
                     renewed
                 }
+            if (!canContinueDirect) return@renewal null
+            current = renewedResource
             current.url to current.headers
         }
     }
@@ -2080,6 +2095,7 @@ class MusicPlayer(
 
     private class RecoveryState(
         var budget: PlaybackRecoveryBudget? = null,
+        var pendingResource: PlaybackResource? = null,
     ) {
         fun decide(
             category: PlaybackFailureCategory,

@@ -1605,125 +1605,133 @@ object PlayerState {
 
                 while (
                     !(failure.isMediaSourceFailure && category == PlaybackFailureCategory.NETWORK) &&
-                    budget.canStart(System.nanoTime() / 1_000_000L) &&
                     isCurrentPlaybackTransition(generation) &&
                     player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
                     currentTrack?.id == videoId
                 ) {
-                    val recoveryNowMs = System.nanoTime() / 1_000_000L
-                    val decision =
-                        player.decideRecovery(
-                            playbackInstanceId = failedPlaybackInstanceId,
-                            category = category,
-                            nowMs = recoveryNowMs,
-                            resource = resource,
-                            positionMs = failure.playbackPositionMs,
-                        ) ?: break
-                    budget = decision.budget
-                    val attestationScope =
-                        if (category == PlaybackFailureCategory.SABR_ATTESTATION) {
-                            resource?.profileId?.let {
-                                AttestationRecoveryScope(
-                                    playbackGeneration = generation,
-                                    sessionGeneration = GlobalYouTube.playbackSessionGeneration,
-                                    videoId = videoId,
-                                    profileId = it,
-                                )
+                    var resolvedResource = player.takeRecoveryResource(failedPlaybackInstanceId)
+                    if (resolvedResource == null) {
+                        val recoveryNowMs = System.nanoTime() / 1_000_000L
+                        val decision =
+                            player.decideRecovery(
+                                playbackInstanceId = failedPlaybackInstanceId,
+                                category = category,
+                                nowMs = recoveryNowMs,
+                                resource = resource,
+                                positionMs = failure.playbackPositionMs,
+                            ) ?: break
+                        budget = decision.budget
+                        val attestationScope =
+                            if (category == PlaybackFailureCategory.SABR_ATTESTATION) {
+                                resource?.profileId?.let {
+                                    AttestationRecoveryScope(
+                                        playbackGeneration = generation,
+                                        sessionGeneration = GlobalYouTube.playbackSessionGeneration,
+                                        videoId = videoId,
+                                        profileId = it,
+                                    )
+                                }
+                            } else {
+                                null
                             }
-                        } else {
-                            null
-                        }
-                    val action =
-                        attestationRecovery.action(
-                            category = category,
-                            scope = attestationScope,
-                            nowMs = recoveryNowMs,
-                            defaultAction = decision.action,
-                        )
-                    if (action == PlaybackRecoveryAction.NONE) break
-                    excludedProfiles += PlaybackRecoveryPolicy.recoveryExclusions(category, resource, failure.playbackPositionMs, action)
-                    attempts++
+                        val action =
+                            attestationRecovery.action(
+                                category = category,
+                                scope = attestationScope,
+                                nowMs = recoveryNowMs,
+                                defaultAction = decision.action,
+                            )
+                        if (action == PlaybackRecoveryAction.NONE) break
+                        excludedProfiles +=
+                            PlaybackRecoveryPolicy.recoveryExclusions(
+                                category,
+                                resource,
+                                failure.playbackPositionMs,
+                                action,
+                            )
+                        attempts++
 
-                    if (
-                        resource != null &&
-                        action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG &&
-                        (
-                            category == PlaybackFailureCategory.CDN_FORBIDDEN ||
-                                category == PlaybackFailureCategory.SABR_PROTOCOL ||
-                                category == PlaybackFailureCategory.SABR_ATTESTATION ||
-                                action == PlaybackRecoveryAction.RETRY_CLIENT
-                        )
-                    ) {
-                        resolver.reportPlaybackFailure(
-                            videoId = videoId,
-                            clientName = resource.clientName,
-                            responseCode = recoveryError.findPlaybackHttpStatusCode(),
-                            profileId = resource.profileId,
-                            hints = hints,
-                            category = category,
-                        )
-                    }
-
-                    val nextResource =
                         if (
-                            action == PlaybackRecoveryAction.RETRY_SAME_URL ||
-                            action == PlaybackRecoveryAction.REBUILD_RENDERER
+                            resource != null &&
+                            action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG &&
+                            (
+                                category == PlaybackFailureCategory.CDN_FORBIDDEN ||
+                                    category == PlaybackFailureCategory.SABR_PROTOCOL ||
+                                    category == PlaybackFailureCategory.SABR_ATTESTATION ||
+                                    action == PlaybackRecoveryAction.RETRY_CLIENT
+                            )
                         ) {
-                            resource
-                        } else if (budget.requestsRemaining <= 0) {
-                            null
-                        } else {
-                            when (action) {
-                                PlaybackRecoveryAction.REFRESH_TOKEN -> {
-                                    resolver.invalidateAttestation()
-                                    attestationScope?.let { attestationRecovery.recordRefresh(it, recoveryNowMs) }
-                                }
-
-                                PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG -> {
-                                    resolver.refreshPlayerConfigAfterStreamRejection()
-                                }
-
-                                PlaybackRecoveryAction.INVALIDATE_NETWORK -> {
-                                    resolver.invalidateNetworkScope(PlaybackNetworkStateStore.current)
-                                }
-
-                                else -> {}
-                            }
-                            budget = player.consumeRecoveryRequest(failedPlaybackInstanceId) ?: return@collect
-                            val retryHints = desktopStreamRecoveryHints(hints, resource, category, action)
-                            try {
-                                withContext(Dispatchers.IO) {
-                                    val excluded =
-                                        excludedProfiles +
-                                            PlaybackRecoveryPolicy.recoveryExclusions(
-                                                category,
-                                                resource,
-                                                failure.playbackPositionMs,
-                                                action,
-                                            )
-                                    if (excluded.isEmpty()) {
-                                        resolver.refresh(videoId, retryHints, playbackAudioQuality(), sourceSong = track)
-                                    } else {
-                                        resolver.resolveRemote(
-                                            videoId,
-                                            retryHints.copy(playbackClientOverrideId = null),
-                                            playbackAudioQuality(),
-                                            sourceSong = track,
-                                            refresh = true,
-                                            excludedProfiles = excluded,
-                                        )
-                                    }
-                                }
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (error: Exception) {
-                                recoveryError = error
-                                category = PlaybackFailureClassifier.fromThrowable(error)
-                                PlaybackRecoveryPolicy.retainCurrentResourceAfterFailedRefresh(action, resource)
-                            }
+                            resolver.reportPlaybackFailure(
+                                videoId = videoId,
+                                clientName = resource.clientName,
+                                responseCode = recoveryError.findPlaybackHttpStatusCode(),
+                                profileId = resource.profileId,
+                                hints = hints,
+                                category = category,
+                            )
                         }
+
+                        resolvedResource =
+                            if (
+                                action == PlaybackRecoveryAction.RETRY_SAME_URL ||
+                                action == PlaybackRecoveryAction.REBUILD_RENDERER
+                            ) {
+                                resource
+                            } else if (budget.requestsRemaining <= 0) {
+                                null
+                            } else {
+                                when (action) {
+                                    PlaybackRecoveryAction.REFRESH_TOKEN -> {
+                                        resolver.invalidateAttestation()
+                                        attestationScope?.let { attestationRecovery.recordRefresh(it, recoveryNowMs) }
+                                    }
+
+                                    PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG -> {
+                                        resolver.refreshPlayerConfigAfterStreamRejection()
+                                    }
+
+                                    PlaybackRecoveryAction.INVALIDATE_NETWORK -> {
+                                        resolver.invalidateNetworkScope(PlaybackNetworkStateStore.current)
+                                    }
+
+                                    else -> {}
+                                }
+                                budget = player.consumeRecoveryRequest(failedPlaybackInstanceId) ?: return@collect
+                                val retryHints = desktopStreamRecoveryHints(hints, resource, category, action)
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        val excluded =
+                                            excludedProfiles +
+                                                PlaybackRecoveryPolicy.recoveryExclusions(
+                                                    category,
+                                                    resource,
+                                                    failure.playbackPositionMs,
+                                                    action,
+                                                )
+                                        if (excluded.isEmpty()) {
+                                            resolver.refresh(videoId, retryHints, playbackAudioQuality(), sourceSong = track)
+                                        } else {
+                                            resolver.resolveRemote(
+                                                videoId,
+                                                retryHints.copy(playbackClientOverrideId = null),
+                                                playbackAudioQuality(),
+                                                sourceSong = track,
+                                                refresh = true,
+                                                excludedProfiles = excluded,
+                                            )
+                                        }
+                                    }
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (error: Exception) {
+                                    recoveryError = error
+                                    category = PlaybackFailureClassifier.fromThrowable(error)
+                                    PlaybackRecoveryPolicy.retainCurrentResourceAfterFailedRefresh(action, resource)
+                                }
+                            }
+                    }
                     budget = player.recoveryBudget ?: budget
-                    if (nextResource == null) continue
+                    val nextResource = resolvedResource ?: continue
 
                     var prepareFailure: Throwable? = null
                     val recovered =
