@@ -88,6 +88,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -221,7 +222,7 @@ private fun WidePlayerLayout(
                     WidePlayerControls(currentTrack, isPlaying, textColor, playerMenu, dialogs, toggleWindowFullscreen)
                 }
                 if (lyricsOpen || progress > 0.001f) {
-                    Box(Modifier.fillMaxSize()) { LyricsSection(textSizeMultiplier = 1.3f) }
+                    Box(Modifier.fillMaxSize().blockInput(!lyricsOpen || progress < 0.999f)) { LyricsSection(textSizeMultiplier = 1.3f) }
                 }
             },
         ) { measurables, constraints ->
