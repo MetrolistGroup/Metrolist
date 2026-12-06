@@ -31,9 +31,11 @@ class RecognitionWidgetService : Service() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var pendingProjectionResultCode: Int? = null
     private var pendingProjectionData: Intent? = null
+    private var pendingProjectionToken: Long = 0L
+    private val nextProjectionToken = AtomicLong(0L)
 
     @Volatile
-    private var activeProjection = false
+    private var activeProjectionToken: Long = 0L
 
     private val sessions =
         RecognitionSessionController(
@@ -42,13 +44,19 @@ class RecognitionWidgetService : Service() {
                 (application as App).startup.await()
                 val resultCode = pendingProjectionResultCode
                 val data = pendingProjectionData
+                val projectionToken = pendingProjectionToken
                 pendingProjectionResultCode = null
                 pendingProjectionData = null
+                pendingProjectionToken = 0L
                 MusicRecognitionService.recognize(
                     context = this,
                     projectionResultCode = resultCode,
                     projectionData = data,
-                    onProjectionReleased = { activeProjection = false },
+                    onProjectionReleased = {
+                        if (projectionToken != 0L && activeProjectionToken == projectionToken) {
+                            activeProjectionToken = 0L
+                        }
+                    },
                 )
             },
             finish = ::finish,
@@ -82,15 +90,17 @@ class RecognitionWidgetService : Service() {
                 projectionResultCode == Activity.RESULT_OK &&
                 projectionData != null
         if (useMediaProjection) {
+            val projectionToken = nextProjectionToken.incrementAndGet()
             pendingProjectionResultCode = projectionResultCode
             pendingProjectionData = projectionData
-            activeProjection = true
+            pendingProjectionToken = projectionToken
+            activeProjectionToken = projectionToken
         }
         val keepProjectionType =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
                 (
                     useMediaProjection ||
-                        activeProjection ||
+                        activeProjectionToken != 0L ||
                         (pendingProjectionResultCode == Activity.RESULT_OK && pendingProjectionData != null)
                 )
         try {
@@ -111,7 +121,9 @@ class RecognitionWidgetService : Service() {
     }
 
     private fun finish() {
-        activeProjection = false
+        if (pendingProjectionData == null) {
+            activeProjectionToken = 0L
+        }
         if (activeStartToken == currentToken) {
             activeStartToken = 0L
         }
