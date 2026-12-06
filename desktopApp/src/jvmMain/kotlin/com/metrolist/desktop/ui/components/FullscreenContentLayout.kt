@@ -279,8 +279,6 @@ private fun WidePlayerControls(
         PlayerTrackHeader(
             currentTrack = currentTrack,
             textColor = textColor,
-            playerMenu = playerMenu,
-            dialogs = dialogs,
             titleStyle = MaterialTheme.typography.headlineMedium,
             artistStyle = MaterialTheme.typography.titleMedium,
         )
@@ -295,12 +293,19 @@ private fun WidePlayerControls(
             )
         }
         Spacer(Modifier.height(20.dp))
-        PlayerSecondaryButtons(
-            dialogs = dialogs,
-            toggleWindowFullscreen = toggleWindowFullscreen,
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
-            sectioned = false,
-        )
+        ) {
+            PlayerSecondaryButtons(
+                dialogs = dialogs,
+                toggleWindowFullscreen = toggleWindowFullscreen,
+                modifier = Modifier.weight(1f),
+                sectioned = false,
+            )
+            PlayerMoreMenu(playerMenu, dialogs)
+        }
     }
 }
 
