@@ -222,70 +222,73 @@ fun PlayerConnectedButtonGroup(
                     }
                 },
                 menuContent = {
-                    val isChecked = action.checked == true
-                    val activeColor = MaterialTheme.colorScheme.primary
-                    val defaultColor = MaterialTheme.colorScheme.onSurface
-                    DropdownMenuItem(
-                        modifier =
-                            Modifier
-                                .widthIn(min = 180.dp)
-                                .padding(horizontal = 4.dp, vertical = 2.dp)
-                                .clip(RoundedCornerShape(8.dp)),
-                        leadingIcon = {
-                            Icon(
-                                action.icon,
-                                contentDescription = null,
-                                tint =
-                                    if (isChecked) {
-                                        activeColor
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                            )
-                        },
-                        text = {
-                            Text(
-                                action.contentDescription,
-                                color = if (isChecked) activeColor else defaultColor,
-                                fontWeight =
-                                    if (isChecked) {
-                                        FontWeight.SemiBold
-                                    } else {
-                                        FontWeight.Normal
-                                    },
-                            )
-                        },
-                        trailingIcon =
-                            if (isChecked || action.trailingText != null) {
-                                @Composable {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        if (action.trailingText != null) {
-                                            Text(
-                                                action.trailingText,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = activeColor,
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
+                    // The menu draws an app surface, so take the accent from the app theme.
+                    PlayerControlColors {
+                        val isChecked = action.checked == true
+                        val activeColor = MaterialTheme.colorScheme.primary
+                        val defaultColor = MaterialTheme.colorScheme.onSurface
+                        DropdownMenuItem(
+                            modifier =
+                                Modifier
+                                    .widthIn(min = 180.dp)
+                                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                            leadingIcon = {
+                                Icon(
+                                    action.icon,
+                                    contentDescription = null,
+                                    tint =
                                         if (isChecked) {
-                                            Icon(
-                                                MetrolistIcons.Default.Check,
-                                                contentDescription = stringResource(Res.string.active),
-                                                tint = activeColor,
-                                                modifier = Modifier.size(18.dp),
-                                            )
+                                            activeColor
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                )
+                            },
+                            text = {
+                                Text(
+                                    action.contentDescription,
+                                    color = if (isChecked) activeColor else defaultColor,
+                                    fontWeight =
+                                        if (isChecked) {
+                                            FontWeight.SemiBold
+                                        } else {
+                                            FontWeight.Normal
+                                        },
+                                )
+                            },
+                            trailingIcon =
+                                if (isChecked || action.trailingText != null) {
+                                    @Composable {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            if (action.trailingText != null) {
+                                                Text(
+                                                    action.trailingText,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = activeColor,
+                                                    fontWeight = FontWeight.Bold,
+                                                )
+                                            }
+                                            if (isChecked) {
+                                                Icon(
+                                                    MetrolistIcons.Default.Check,
+                                                    contentDescription = stringResource(Res.string.active),
+                                                    tint = activeColor,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
                                         }
                                     }
-                                }
-                            } else {
-                                null
-                            },
-                        onClick = { action.onClick() },
-                        enabled = action.enabled,
-                    )
+                                } else {
+                                    null
+                                },
+                            onClick = { action.onClick() },
+                            enabled = action.enabled,
+                        )
+                    }
                 },
             )
         }
