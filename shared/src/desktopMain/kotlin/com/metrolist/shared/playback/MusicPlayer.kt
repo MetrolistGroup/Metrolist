@@ -37,6 +37,7 @@ import com.metrolist.shared.youtube.playback.sabrAudioPlaybackChunks
 import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import com.metrolist.shared.youtube.playback.withClientPlaybackNonce
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -93,6 +94,7 @@ class MusicPlayer(
     // Replacement players share recovery state with the outgoing player to keep URL refreshes bounded.
     private val recoveryStates = WeakHashMap<AudioPlayer, RecoveryState>()
     private val pendingRecoveryResources = WeakHashMap<AudioPlayer, PlaybackResource>()
+    private val activeDirectRenewals = WeakHashMap<AudioPlayer, CompletableDeferred<Unit>>()
 
     @Volatile
     var isCrossfading = false
@@ -662,7 +664,7 @@ class MusicPlayer(
         recoveryPlaybackInstanceId: Long? = null,
         replaceCurrentQueueItem: Boolean = false,
         warmReplacement: Boolean = false,
-        onResolvedFallback: (PlaybackResource) -> Unit = {},
+        onResolvedFallback: ((PlaybackResource) -> Unit)? = null,
     ): Boolean {
         var recoveryState: RecoveryState? = null
         val preparedResource =
@@ -693,7 +695,28 @@ class MusicPlayer(
             }
 
         fun reportPreparationFailure(error: Throwable?) {
-            synchronized(playerLock) { pendingRecoveryResources.remove(candidate) }?.let(onResolvedFallback)
+            val (renewal, deadlineMs) =
+                synchronized(playerLock) {
+                    // Stop new renewals while an in-flight renewal hands off its fallback.
+                    val state = recoveryStates.remove(candidate)
+                    activeDirectRenewals[candidate] to state?.budget?.deadlineAtMs
+                }
+            if (renewal != null && deadlineMs != null && onResolvedFallback != null && shouldCommit()) {
+                try {
+                    runBlocking {
+                        val remainingMs = (deadlineMs - System.nanoTime() / 1_000_000L).coerceAtLeast(0L)
+                        withTimeoutOrNull(remainingMs) { renewal.await() }
+                    }
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                }
+            }
+            val fallback =
+                synchronized(playerLock) {
+                    if (activeDirectRenewals[candidate] === renewal) activeDirectRenewals.remove(candidate)
+                    pendingRecoveryResources.remove(candidate) ?: renewedResources.remove(candidate)
+                }
+            if (fallback != null) onResolvedFallback?.invoke(fallback)
             onPrepareFailure(error)
         }
         PlaybackEventLog.info(
@@ -1930,6 +1953,7 @@ class MusicPlayer(
         synchronized(playerLock) {
             recoveryStates[this] = state
             pendingRecoveryResources.remove(this)
+            activeDirectRenewals.remove(this)
         }
         return resource.sabrInputStream()?.let { input ->
             prepareStream(input, resource.maximumSabrInputSize(), startPaused)
@@ -1980,90 +2004,103 @@ class MusicPlayer(
             val nowMs = System.nanoTime() / 1_000_000L
             val positionMs = owner.getCurrentPosition()
             val category = PlaybackFailureCategory.CDN_FORBIDDEN
+            val completion = CompletableDeferred<Unit>()
             val (previousBudget, reservedBudget, action) =
                 synchronized(playerLock) {
+                    if (recoveryStates[owner] !== recoveryState) return@renewal null
                     val previous = recoveryState.budget
                     val decision = recoveryState.decide(category, nowMs, current, positionMs)
                     if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
                     val reserved = decision.budget.consumeRequest()
                     recoveryState.budget = reserved
+                    activeDirectRenewals[owner] = completion
                     Triple(previous, reserved, decision.action)
                 }
-            var configurationRefreshed = false
-            val resolved =
-                try {
-                    renew(current, song, action) { configurationRefreshed = true }
-                } catch (cancelled: CancellationException) {
-                    synchronized(playerLock) {
-                        if (!configurationRefreshed && recoveryState.budget === reservedBudget) recoveryState.budget = previousBudget
+            try {
+                var configurationRefreshed = false
+                val resolved =
+                    try {
+                        renew(current, song, action) { configurationRefreshed = true }
+                    } catch (cancelled: CancellationException) {
+                        synchronized(playerLock) {
+                            if (!configurationRefreshed && recoveryState.budget === reservedBudget) recoveryState.budget = previousBudget
+                        }
+                        throw cancelled
                     }
-                    throw cancelled
-                }
-            val replacement =
-                resolved?.takeIf {
-                    it.videoId == current.videoId &&
-                        (it.musicVideoId ?: it.videoId) == (current.musicVideoId ?: current.videoId)
-                } ?: return@renewal null
-            val canContinueDirect =
-                replacement.sabrBootstrap == null && replacement.contentLengthBytes == mediaSize &&
-                    replacement.itag == current.itag &&
-                    (replacement.url.startsWith("http://", ignoreCase = true) || replacement.url.startsWith("https://", ignoreCase = true))
-            // Point the slot of the player that owns this stream at the replacement, so reporting and recovery use it.
-            val renewedResource =
-                synchronized(playerLock) {
-                    if (recoveryStates[owner] !== recoveryState) return@renewal null
-                    val attached =
+                val replacement =
+                    resolved?.takeIf {
+                        it.videoId == current.videoId &&
+                            (it.musicVideoId ?: it.videoId) == (current.musicVideoId ?: current.videoId)
+                    } ?: return@renewal null
+                val canContinueDirect =
+                    replacement.sabrBootstrap == null && replacement.contentLengthBytes == mediaSize &&
+                        replacement.itag == current.itag &&
+                        (
+                            replacement.url.startsWith("http://", ignoreCase = true) ||
+                                replacement.url.startsWith("https://", ignoreCase = true)
+                        )
+                // Point the slot of the player that owns this stream at the replacement, so reporting and recovery use it.
+                val renewedResource =
+                    synchronized(playerLock) {
+                        if (activeDirectRenewals[owner] !== completion) return@renewal null
+                        val attached =
+                            when {
+                                audioPlayer === owner -> _currentPlaybackResource.value
+                                nextPlayer === owner -> nextPlaybackResource
+                                else -> renewedResources[owner]
+                            } ?: current
+                        // Video may have been attached after this audio stream was prepared.
+                        val renewed =
+                            if (attached.hasVideo && !replacement.hasVideo &&
+                                (attached.musicVideoId ?: attached.videoId) == (replacement.musicVideoId ?: replacement.videoId)
+                            ) {
+                                replacement.copy(
+                                    videoUrl = attached.videoUrl,
+                                    videoHeaders = attached.videoHeaders ?: attached.headers,
+                                    videoWidth = attached.videoWidth,
+                                    videoHeight = attached.videoHeight,
+                                    videoMimeType = attached.videoMimeType,
+                                    videoCodecs = attached.videoCodecs,
+                                    videoBitrate = attached.videoBitrate,
+                                    videoItag = attached.videoItag,
+                                    videoContentLengthBytes = attached.videoContentLengthBytes,
+                                    sabrVideoBootstrap = attached.sabrVideoBootstrap,
+                                    availableVideoHeights = attached.availableVideoHeights,
+                                    counterpartSource = attached.counterpartSource,
+                                    musicVideoId = attached.musicVideoId,
+                                    musicVideoPositionMap = attached.musicVideoPositionMap,
+                                )
+                            } else {
+                                replacement
+                            }
                         when {
-                            audioPlayer === owner -> _currentPlaybackResource.value
-                            nextPlayer === owner -> nextPlaybackResource
-                            else -> renewedResources[owner]
-                        } ?: current
-                    // Video may have been attached after this audio stream was prepared.
-                    val renewed =
-                        if (attached.hasVideo && !replacement.hasVideo &&
-                            (attached.musicVideoId ?: attached.videoId) == (replacement.musicVideoId ?: replacement.videoId)
-                        ) {
-                            replacement.copy(
-                                videoUrl = attached.videoUrl,
-                                videoHeaders = attached.videoHeaders ?: attached.headers,
-                                videoWidth = attached.videoWidth,
-                                videoHeight = attached.videoHeight,
-                                videoMimeType = attached.videoMimeType,
-                                videoCodecs = attached.videoCodecs,
-                                videoBitrate = attached.videoBitrate,
-                                videoItag = attached.videoItag,
-                                videoContentLengthBytes = attached.videoContentLengthBytes,
-                                sabrVideoBootstrap = attached.sabrVideoBootstrap,
-                                availableVideoHeights = attached.availableVideoHeights,
-                                counterpartSource = attached.counterpartSource,
-                                musicVideoId = attached.musicVideoId,
-                                musicVideoPositionMap = attached.musicVideoPositionMap,
-                            )
-                        } else {
-                            replacement
-                        }
-                    when {
-                        !canContinueDirect -> {
-                            pendingRecoveryResources[owner] = renewed
-                        }
+                            !canContinueDirect -> {
+                                pendingRecoveryResources[owner] = renewed
+                            }
 
-                        audioPlayer === owner -> {
-                            // A stopped player keeps its instance but must not republish the old resource.
-                            if (currentPlaybackInstanceId > 0L && primaryVideoId == renewed.videoId) {
-                                _currentPlaybackResource.value = renewed
+                            audioPlayer === owner -> {
+                                // A stopped player keeps its instance but must not republish the old resource.
+                                if (currentPlaybackInstanceId > 0L && primaryVideoId == renewed.videoId) {
+                                    _currentPlaybackResource.value = renewed
+                                }
+                            }
+
+                            else -> {
+                                if (nextPlayer === owner) nextPlaybackResource = renewed
+                                renewedResources[owner] = renewed
                             }
                         }
-
-                        else -> {
-                            if (nextPlayer === owner) nextPlaybackResource = renewed
-                            renewedResources[owner] = renewed
-                        }
+                        renewed
                     }
-                    renewed
+                if (!canContinueDirect) return@renewal null
+                current = renewedResource
+                current.url to current.headers
+            } finally {
+                synchronized(playerLock) {
+                    if (activeDirectRenewals[owner] === completion) activeDirectRenewals.remove(owner)
+                    completion.complete(Unit)
                 }
-            if (!canContinueDirect) return@renewal null
-            current = renewedResource
-            current.url to current.headers
+            }
         }
     }
 
