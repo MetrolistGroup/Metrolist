@@ -48,12 +48,9 @@ internal class DiscordPresenceSender(
                     state.compareAndSet(attempt, attempt.copy(request = null))
                     continue
                 }
-                val success =
-                    if (sendDeadline == null) {
-                        send(request.frame)
-                    } else {
-                        withTimeoutOrNull(-sendDeadline.elapsedNow()) { send(request.frame) } == true
-                    }
+                // A send already running when playback pauses must also leave time to clear.
+                val sendTimeout = sendDeadline?.let { -it.elapsedNow() } ?: PRESENCE_SEND_INTERVAL_MS.milliseconds
+                val success = withTimeoutOrNull(sendTimeout) { send(request.frame) } == true
                 // Leave margin under Discord's five presence updates per twenty seconds, including retries.
                 nextSendAt = nowMs() + PRESENCE_SEND_INTERVAL_MS
                 if (success) {
