@@ -230,10 +230,13 @@ private fun WidePlayerLayout(
             val paneW = ((constraints.maxWidth - gapPx) / 2).coerceAtLeast(0)
             val maxArtW = (720.dp * ratio).roundToPx()
             val controlsGap = 24.dp.roundToPx()
+            val liftT = (progress / 0.55f).coerceIn(0f, 1f)
+            val horizontalT = ((progress - 0.55f) / 0.45f).coerceIn(0f, 1f)
+
             val controls = measurables[1].measure(Constraints(maxWidth = minOf(paneW, 640.dp.roundToPx()), maxHeight = h))
             val closedW = minOf(paneW, (h * ratio).toInt(), maxArtW).coerceAtLeast(0)
             val openW = minOf(paneW, ((h - controls.height - controlsGap).coerceAtLeast(0) * ratio).toInt(), maxArtW).coerceAtLeast(0)
-            val artW = lerp(closedW.toFloat(), openW.toFloat(), progress).toInt().coerceAtLeast(0)
+            val artW = lerp(closedW.toFloat(), openW.toFloat(), liftT).toInt().coerceAtLeast(0)
             val artH = (artW / ratio).toInt().coerceAtLeast(0)
             val openH = (openW / ratio).toInt().coerceAtLeast(0)
             val artwork = measurables[0].measure(Constraints.fixed(artW, artH))
@@ -241,8 +244,6 @@ private fun WidePlayerLayout(
 
             layout(constraints.maxWidth, h) {
                 val dirSign = if (layoutDirection == LayoutDirection.Rtl) 1f else -1f
-                val verticalT = (progress / 0.6f).coerceIn(0f, 1f)
-                val horizontalT = ((progress - 0.35f) / 0.65f).coerceIn(0f, 1f)
                 val leftCenter = paneW / 2f
                 val rightCenter = paneW + gapPx + paneW / 2f
                 val openTop = ((h - (openH + controlsGap + controls.height)) / 2f).coerceAtLeast(0f)
@@ -254,11 +255,11 @@ private fun WidePlayerLayout(
                 }
                 artwork.placeRelative(
                     x = (lerp(leftCenter, rightCenter, horizontalT) - artW / 2f).toInt(),
-                    y = lerp((h - artH) / 2f, openTop, verticalT).toInt(),
+                    y = lerp((h - artH) / 2f, openTop, liftT).toInt(),
                 )
                 controls.placeRelative(
                     x = (rightCenter - controls.width / 2f).toInt(),
-                    y = lerp(closedControlsY, openTop + openH + controlsGap, verticalT).toInt(),
+                    y = lerp(closedControlsY, openTop + openH + controlsGap, liftT).toInt(),
                 )
             }
         }
