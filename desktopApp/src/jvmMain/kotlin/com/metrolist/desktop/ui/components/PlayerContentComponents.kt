@@ -191,7 +191,6 @@ fun PlayerTrackHeader(
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
     artistStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
-    showActions: Boolean = true,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -244,10 +243,8 @@ fun PlayerTrackHeader(
             )
         }
 
-        if (showActions) {
-            Spacer(Modifier.width(16.dp))
-            PlayerLikeShareMenu(currentTrack, playerMenu, dialogs)
-        }
+        Spacer(Modifier.width(16.dp))
+        PlayerLikeShareMenu(currentTrack, playerMenu, dialogs)
     }
 }
 

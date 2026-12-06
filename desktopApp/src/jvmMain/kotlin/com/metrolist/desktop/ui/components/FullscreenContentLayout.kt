@@ -283,7 +283,6 @@ private fun WidePlayerControls(
             dialogs = dialogs,
             titleStyle = MaterialTheme.typography.headlineMedium,
             artistStyle = MaterialTheme.typography.titleMedium,
-            showActions = false,
         )
         Spacer(Modifier.height(16.dp))
         PlayerProgressSection()
@@ -296,19 +295,12 @@ private fun WidePlayerControls(
             )
         }
         Spacer(Modifier.height(20.dp))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        PlayerSecondaryButtons(
+            dialogs = dialogs,
+            toggleWindowFullscreen = toggleWindowFullscreen,
             modifier = Modifier.fillMaxWidth(),
-        ) {
-            PlayerSecondaryButtons(
-                dialogs = dialogs,
-                toggleWindowFullscreen = toggleWindowFullscreen,
-                modifier = Modifier.weight(1f),
-                sectioned = false,
-            )
-            PlayerLikeShareMenu(currentTrack, playerMenu, dialogs)
-        }
+            sectioned = false,
+        )
     }
 }
 
