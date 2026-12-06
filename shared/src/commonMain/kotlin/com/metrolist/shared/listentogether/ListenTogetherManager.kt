@@ -310,6 +310,8 @@ class ListenTogetherManager(
     private var sessionReconnectRejected = false
     private var pingSequence = 0L
     private var lastPongSequence = 0L
+
+    @Volatile
     private var lastPongAt = 0L
     private val outstandingPings = LinkedHashMap<Long, OutstandingPing>()
     private val pendingHostQueues = ArrayDeque<List<TrackInfo>>()
@@ -718,6 +720,8 @@ class ListenTogetherManager(
     }
 
     fun cancelQueueImport() {
+        queueImportJob?.cancel()
+        queueImportJob = null
         _pendingQueueImport.value = null
     }
 
@@ -745,6 +749,7 @@ class ListenTogetherManager(
                         emitFailure(ListenTogetherText.TRACK_LOAD_FAILED)
                         return@launch
                     }
+                    currentCoroutineContext().ensureActive()
                     if (_role.value != ListenTogetherRoomRole.HOST || !_isInRoom.value) return@launch
                     playback.setPlayingFromRemote(true)
                 }
