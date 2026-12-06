@@ -1842,7 +1842,7 @@
     <!-- Translators: Option or section label for date in the update settings. -->
     <string name="updates_date">Date</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
-    <string name="updates_release_date_age" translatable="false">%1$s · %2$s</string>
+    <string name="updates_release_date_age" translatable="false">%1$s (%2$s)</string>
     <!-- Translators: Option or section label for changelog in the update settings. -->
     <string name="updates_changelog">Changelog</string>
     <!-- Translators: Option or section label for install in the update settings. -->
