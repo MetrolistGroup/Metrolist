@@ -36,6 +36,7 @@ import com.metrolist.shared.listentogether.network.SuggestionSubmittedPayload
 import com.metrolist.shared.listentogether.network.SyncStatePayload
 import com.metrolist.shared.listentogether.network.TrackInfo
 import com.metrolist.shared.listentogether.network.UserInfo
+import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.ContentUndoHints
 import com.metrolist.shared.settings.ContentUndoPage
@@ -223,6 +224,53 @@ class ListenTogetherManagerLifecycleTest {
             caller.cancel()
         }
     }
+
+    @Test
+    fun customLanServersPersistAndConnectOverPlainWebSockets() =
+        runBlocking<Unit> {
+            val server = HandoffTestServer()
+            val client = HttpClient(CIO) { install(WebSockets) }
+            val caller = CoroutineScope(coroutineContext + SupervisorJob())
+            val manager = handoffManager(caller, client, false)
+            val lanUrl = "ws://192.168.1.10:8080/ws"
+            try {
+                manager.addCustomServer(" $lanUrl ")
+                assertEquals(lanUrl, Settings.shared.listenTogetherCustomServers)
+                assertEquals(lanUrl, manager.serverUrl.value)
+                val restored = handoffManager(caller, client, false)
+                try {
+                    assertEquals(lanUrl, restored.serverUrl.value)
+                    assertTrue(restored.servers.value.any { it.url == lanUrl && it.isCustom })
+                } finally {
+                    restored.close()
+                }
+
+                for (url in listOf("ws://10.0.0.1/ws", "ws://172.16.0.1/ws", "ws://[fd00::1]:8080/ws", "wss://public.example/ws")) {
+                    assertTrue(isAllowedListenTogetherServerUrl(url), url)
+                }
+                for (url in listOf(
+                    "ws://public.example/ws",
+                    "ws://8.8.8.8/ws",
+                    "ws://192.168.1.10:0/ws",
+                    "ws://192.168.1.10:65536/ws",
+                    "https://192.168.1.10/ws",
+                )) {
+                    assertFalse(isAllowedListenTogetherServerUrl(url), url)
+                    manager.addCustomServer(url)
+                    assertEquals(lanUrl, manager.serverUrl.value)
+                    assertEquals(lanUrl, Settings.shared.listenTogetherCustomServers)
+                }
+
+                manager.addCustomServer("ws://127.0.0.1:${server.port()}/ws")
+                assertTrue(manager.createRoom("Listener"))
+                withTimeout(5_000L.milliseconds) { manager.isInRoom.first { it } }
+            } finally {
+                manager.close()
+                client.close()
+                caller.cancel()
+                server.stop()
+            }
+        }
 
     @Test
     fun backgroundEncodesPreserveCommandOrderAndDiscardAnObsoleteConnection() =
