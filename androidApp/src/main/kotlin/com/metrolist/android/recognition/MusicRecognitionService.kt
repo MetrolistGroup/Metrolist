@@ -109,6 +109,7 @@ object MusicRecognitionService : KoinComponent {
         context: Context,
         projectionResultCode: Int? = null,
         projectionData: Intent? = null,
+        onProjectionReleased: () -> Unit = {},
     ): RecognitionStatus =
         withContext(Dispatchers.IO) {
             if (!hasRecordPermission(context)) {
@@ -130,7 +131,7 @@ object MusicRecognitionService : KoinComponent {
                 activeSession = session
                 _isInternalAudio.value = false
                 _status.value = RecognitionStatus.Listening
-                val audio = recordAudio(context, mediaProjection)
+                val audio = recordAudio(context, mediaProjection, onProjectionReleased)
                 _isInternalAudio.value = false
                 if (cancelRequested) {
                     return@withContext RecognitionStatus.Ready.also { _status.value = it }
@@ -173,6 +174,7 @@ object MusicRecognitionService : KoinComponent {
             } finally {
                 _isInternalAudio.value = false
                 runCatching { mediaProjection?.stop() }
+                onProjectionReleased()
                 mutex.unlock()
             }
         }
@@ -201,6 +203,7 @@ object MusicRecognitionService : KoinComponent {
     private suspend fun recordAudio(
         context: Context,
         mediaProjection: MediaProjection?,
+        onProjectionReleased: () -> Unit,
     ): ByteArray =
         withContext(Dispatchers.IO) {
             val minBuffer = AudioRecord.getMinBufferSize(INPUT_SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -286,6 +289,7 @@ object MusicRecognitionService : KoinComponent {
                     it.release()
                 }
                 runCatching { mediaProjection?.stop() }
+                onProjectionReleased()
             }
         }
 

@@ -44,7 +44,12 @@ class RecognitionWidgetService : Service() {
                 val data = pendingProjectionData
                 pendingProjectionResultCode = null
                 pendingProjectionData = null
-                MusicRecognitionService.recognize(this, resultCode, data)
+                MusicRecognitionService.recognize(
+                    context = this,
+                    projectionResultCode = resultCode,
+                    projectionData = data,
+                    onProjectionReleased = { activeProjection = false },
+                )
             },
             finish = ::finish,
         )
