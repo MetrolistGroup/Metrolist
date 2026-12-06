@@ -3158,16 +3158,20 @@ class MusicService :
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
-    ): Boolean {
+    ): String? {
         if (castManager.state.value.isConnected) {
-            playQueue(songs, startIndex, queueTitle = title, fromRemote = true, startPlaying = false)
-            return true
+            val (playableSongs, selectedIndex) =
+                filteredQueueSelection(songs, startIndex, BlockedContent.snapshot()::isBlocked) ?: return null
+            playQueue(playableSongs, selectedIndex, queueTitle = title, fromRemote = true, startPlaying = false)
+            return playableSongs[selectedIndex].id
         }
         player.pause()
         player.cancelPendingQueuePlayback()
         val requestId = player.latestQueuePlaybackRequestId
+        var selectedTrackId: String? = null
         val loaded =
             queueCoordinator.playQueueFromRemote(songs, startIndex, title) { song, isCurrent ->
+                selectedTrackId = song.id
                 playQueueRequest(QueuePlaybackRequest(requestId, song, resumePlayback = false)) {
                     isCurrent() && requestId == player.latestQueuePlaybackRequestId && !castManager.state.value.isConnected
                 }
@@ -3175,10 +3179,10 @@ class MusicService :
         if (loaded) {
             syncPlayback.onLocalTrackLoaded()
             if (Settings.shared.autoLoadMore && queueCoordinator.recommendationBootstrapJob == null) {
-                bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: songs.getOrNull(startIndex)?.id ?: return true)
+                bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: selectedTrackId ?: return null)
             }
         }
-        return loaded
+        return selectedTrackId.takeIf { loaded }
     }
 
     fun extendPlaylistBeforeSkip(resumePlayback: Boolean? = null): Boolean = queueCoordinator.extendPlaylistBeforeSkip(resumePlayback)

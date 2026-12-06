@@ -753,8 +753,8 @@ class ListenTogetherManager(
             scope.launch(start = CoroutineStart.LAZY) {
                 try {
                     if (pending.songs.isNotEmpty()) {
-                        playback.playQueueFromRemote(pending.songs, title = pending.title)
-                        if (!awaitReady(pending.songs.first().id)) {
+                        val selectedTrackId = playback.playQueueFromRemote(pending.songs, title = pending.title)
+                        if (selectedTrackId == null || !awaitReady(selectedTrackId)) {
                             emitFailure(ListenTogetherText.TRACK_LOAD_FAILED)
                             return@launch
                         }
@@ -2027,8 +2027,8 @@ class ListenTogetherManager(
                         } else {
                             listOf(currentSong) + effectiveQueue.map { it.toSongItem() }
                         }
-                    playback.playQueueFromRemote(songs, startIndex = 0, title = _roomState.value?.queueTitle)
-                    if (!awaitReady(track.id) || generation != playbackGeneration) {
+                    val selectedTrackId = playback.playQueueFromRemote(songs, startIndex = 0, title = _roomState.value?.queueTitle)
+                    if (selectedTrackId != track.id || !awaitReady(track.id) || generation != playbackGeneration) {
                         recoverFromLoadFailure(track.id)
                         return@launch
                     }

@@ -1252,12 +1252,32 @@ class ListenTogetherManagerLifecycleTest {
             val callerScope = CoroutineScope(coroutineContext + SupervisorJob())
             val previousServerUrl = Settings.shared.listenTogetherServerUrl
             val previousUsername = Settings.shared.listenTogetherUsername
+            val selectedPlayback =
+                object : ListenTogetherPlayback by playback {
+                    override suspend fun playQueueFromRemote(
+                        songs: List<SongItem>,
+                        startIndex: Int,
+                        title: String?,
+                    ): String? {
+                        val selected = songs.lastOrNull() ?: return null
+                        playback.queue.value = listOf(selected)
+                        playback.queueIndex = 0
+                        playback.instanceId++
+                        playback.currentSong.value = selected
+                        playback.readiness.value = PlaybackReadiness.READY
+                        return selected.id
+                    }
+
+                    override suspend fun setPlayingFromRemote(playing: Boolean) {
+                        playback.playing.value = playing
+                    }
+                }
             val manager =
                 ListenTogetherManager(
                     codecDispatcher = Dispatchers.Unconfined,
                     callerScope = callerScope,
                     httpClient = client,
-                    playback = playback,
+                    playback = selectedPlayback,
                     resolver = ListenTogetherTrackResolver { null },
                     monotonicClockMs = { 0L },
                     wallClockMs = { 1_000L },
@@ -1379,6 +1399,17 @@ class ListenTogetherManagerLifecycleTest {
                     }
                 }
                 assertEquals(3, actions.value.count { it.action == PlaybackActions.CHANGE_TRACK }, "Next track: ${actions.value}")
+
+                val filtered = song.copy(id = "filtered-out")
+                val selected = song.copy(id = "selected-after-filtering")
+                manager.prepareQueueImport("Imported queue", listOf(filtered, selected))
+                manager.replaceWithPendingQueueImport()
+                withTimeout(5_000L.milliseconds) {
+                    actions.first { messages ->
+                        messages.any { it.action == PlaybackActions.PLAY && it.trackId == selected.id }
+                    }
+                }
+                assertTrue(actions.value.none { it.action == PlaybackActions.PLAY && it.trackId == filtered.id })
             } finally {
                 manager.close()
                 client.close()
@@ -2118,7 +2149,7 @@ class ListenTogetherManagerLifecycleTest {
             songs: List<SongItem>,
             startIndex: Int,
             title: String?,
-        ) = Unit
+        ): String? = songs.getOrNull(startIndex)?.id
 
         override fun setQueueTitleFromRemote(title: String?) = Unit
 

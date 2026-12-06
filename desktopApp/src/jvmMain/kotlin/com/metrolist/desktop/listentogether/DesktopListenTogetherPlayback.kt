@@ -69,8 +69,8 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
-    ) {
-        val song = songs.getOrNull(startIndex) ?: return
+    ): String? {
+        val song = songs.getOrNull(startIndex) ?: return null
         readiness.value = PlaybackReadiness.BUFFERING
         readiness.value =
             if (PlayerState.playTrackInternalSuspend(song, songs, startIndex = startIndex, startPaused = true)) {
@@ -81,7 +81,10 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
         if (readiness.value == PlaybackReadiness.READY) {
             PlayerState.setQueueTitleFromSync(title)
             DesktopDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
+            return PlayerState.player.currentSong.value
+                ?.id
         }
+        return null
     }
 
     override fun setQueueTitleFromRemote(title: String?) = PlayerState.setQueueTitleFromSync(title)

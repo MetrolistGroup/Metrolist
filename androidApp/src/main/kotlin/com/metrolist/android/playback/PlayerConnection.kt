@@ -1792,10 +1792,10 @@ class PlayerConnection(
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
-    ): Boolean {
+    ): String? {
         awaitConnected()
         cancelPlaylistRequest()
-        return musicService?.playQueueFromRemote(songs, startIndex, title) == true
+        return musicService?.playQueueFromRemote(songs, startIndex, title)
     }
 
     fun setQueueTitleFromRemote(title: String?) {
