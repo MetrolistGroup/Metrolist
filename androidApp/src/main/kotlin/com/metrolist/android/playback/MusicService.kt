@@ -3168,21 +3168,19 @@ class MusicService :
         player.pause()
         player.cancelPendingQueuePlayback()
         val requestId = player.latestQueuePlaybackRequestId
-        var selectedTrackId: String? = null
         val loaded =
             queueCoordinator.playQueueFromRemote(songs, startIndex, title) { song, isCurrent ->
-                selectedTrackId = song.id
                 playQueueRequest(QueuePlaybackRequest(requestId, song, resumePlayback = false)) {
                     isCurrent() && requestId == player.latestQueuePlaybackRequestId && !castManager.state.value.isConnected
                 }
             }
-        if (loaded) {
-            syncPlayback.onLocalTrackLoaded()
-            if (Settings.shared.autoLoadMore && queueCoordinator.recommendationBootstrapJob == null) {
-                bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: selectedTrackId ?: return null)
-            }
+        if (!loaded) return null
+        val selectedTrackId = player.currentSong.value?.id ?: return null
+        syncPlayback.onLocalTrackLoaded()
+        if (Settings.shared.autoLoadMore && queueCoordinator.recommendationBootstrapJob == null) {
+            bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: selectedTrackId)
         }
-        return selectedTrackId.takeIf { loaded }
+        return selectedTrackId
     }
 
     fun extendPlaylistBeforeSkip(resumePlayback: Boolean? = null): Boolean = queueCoordinator.extendPlaylistBeforeSkip(resumePlayback)

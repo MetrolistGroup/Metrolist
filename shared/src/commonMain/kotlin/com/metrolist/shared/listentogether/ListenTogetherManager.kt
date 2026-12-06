@@ -316,9 +316,6 @@ class ListenTogetherManager(
     private var sessionReconnectRejected = false
     private var pingSequence = 0L
     private var lastPongSequence = 0L
-
-    @Volatile
-    private var lastPongAt = 0L
     private val outstandingPings = LinkedHashMap<Long, OutstandingPing>()
     private val pendingHostQueues = ArrayDeque<List<TrackInfo>>()
     private var connectionGeneration = 0L
@@ -482,9 +479,10 @@ class ListenTogetherManager(
                     _connectionState.value = ListenTogetherConnectionState.CONNECTED
                     serverClock.reset()
                     pingSequence = 0L
-                    lastPongSequence = 0L
-                    lastPongAt = monotonicClockMs()
-                    synchronized(participationLock) { outstandingPings.clear() }
+                    synchronized(participationLock) {
+                        lastPongSequence = 0L
+                        outstandingPings.clear()
+                    }
                     log(ListenTogetherLogLevel.INFO, "Transport connected")
                     startPing(session)
                     sendPendingAction()
@@ -1167,7 +1165,11 @@ class ListenTogetherManager(
         pingJob =
             scope.launch {
                 while (socket === session) {
-                    if (monotonicClockMs() - lastPongAt >= PONG_TIMEOUT_MS) {
+                    val pongTimedOut =
+                        synchronized(participationLock) {
+                            outstandingPings.values.firstOrNull()?.let { monotonicClockMs() - it.clientTime >= PONG_TIMEOUT_MS } == true
+                        }
+                    if (pongTimedOut) {
                         log(ListenTogetherLogLevel.WARNING, presentationText.text(ListenTogetherText.CONNECTION_FAILED))
                         session.cancel()
                         return@launch
@@ -1815,15 +1817,18 @@ class ListenTogetherManager(
     private fun handlePong(payload: PongPayload) {
         if (payload.sequence == 0L && payload.clientTime == 0L && payload.serverReceiveTime == 0L && payload.serverSendTime == 0L) {
             // Legacy servers answer with an empty pong without a clock sample.
-            lastPongAt = monotonicClockMs()
+            synchronized(participationLock) { outstandingPings.clear() }
             return
         }
-        if (payload.sequence <= lastPongSequence) return
-        val ping = synchronized(participationLock) { outstandingPings[payload.sequence] }
-        if (ping?.clientTime != payload.clientTime) return
-        lastPongAt = monotonicClockMs()
-        lastPongSequence = payload.sequence
-        synchronized(participationLock) { outstandingPings.keys.removeAll { it <= payload.sequence } }
+        val ping =
+            synchronized(participationLock) {
+                if (payload.sequence <= lastPongSequence) return
+                val tracked = outstandingPings[payload.sequence] ?: return
+                if (tracked.clientTime != payload.clientTime) return
+                lastPongSequence = payload.sequence
+                outstandingPings.keys.removeAll { it <= payload.sequence }
+                tracked
+            }
         val previousSampleCount = serverClock.sampleCount()
         val firstSample = serverClock.recordSample(payload.clientTime, payload.serverReceiveTime, payload.serverSendTime)
         if (serverClock.sampleCount() == previousSampleCount) return

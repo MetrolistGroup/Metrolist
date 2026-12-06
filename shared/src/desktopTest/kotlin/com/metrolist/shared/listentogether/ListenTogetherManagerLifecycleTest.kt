@@ -18,6 +18,7 @@ import com.metrolist.shared.listentogether.network.JoinRejectedPayload
 import com.metrolist.shared.listentogether.network.JoinRoomPayload
 import com.metrolist.shared.listentogether.network.KickUserPayload
 import com.metrolist.shared.listentogether.network.MessageTypes
+import com.metrolist.shared.listentogether.network.PingPayload
 import com.metrolist.shared.listentogether.network.PlaybackActionPayload
 import com.metrolist.shared.listentogether.network.PlaybackActions
 import com.metrolist.shared.listentogether.network.PongPayload
@@ -1688,10 +1689,27 @@ class ListenTogetherManagerLifecycleTest {
             try {
                 manager.setServerUrl("wss://127.0.0.1:${server.port()}/ws")
                 manager.createRoom("Listener")
-                withTimeout(5_000L.milliseconds) {
-                    manager.isInRoom.first { it }
-                    server.pings.first { it > 0 }
-                }
+                val firstPing =
+                    withTimeout(5_000L.milliseconds) {
+                        manager.isInRoom.first { it }
+                        server.pings.first { it != null }!!
+                    }
+                manager.handleBinary(
+                    MessageCodec().encode(
+                        MessageTypes.PONG,
+                        PongPayload(
+                            clientTime = firstPing.clientTime,
+                            serverReceiveTime = 0L,
+                            serverSendTime = 0L,
+                            sequence = firstPing.sequence,
+                        ),
+                    ),
+                )
+                elapsed.set(15_000L)
+                withTimeout(5_000L.milliseconds) { server.pings.first { it?.clientTime == 15_000L } }
+                elapsed.set(45_000L)
+                withTimeout(5_000L.milliseconds) { server.pings.first { it?.clientTime == 45_000L } }
+                assertEquals(ListenTogetherConnectionState.CONNECTED, manager.connectionState.value)
                 elapsed.set(60_000L)
                 withTimeout(5_000L.milliseconds) {
                     manager.connectionState.first { it == ListenTogetherConnectionState.RECONNECTING }
@@ -1720,13 +1738,13 @@ class ListenTogetherManagerLifecycleTest {
                 manager.createRoom("Listener")
                 withTimeout(5_000L.milliseconds) {
                     manager.isInRoom.first { it }
-                    server.pings.first { it > 0 }
+                    server.pings.first { it != null }
                 }
                 elapsed.set(40_000L)
                 manager.handleBinary(MessageCodec().encode(MessageTypes.PONG, PongPayload(0L, 0L, 0L, 0L)))
                 elapsed.set(60_000L)
                 val previousPings = server.pings.value
-                withTimeout(5_000L.milliseconds) { server.pings.first { it > previousPings } }
+                withTimeout(5_000L.milliseconds) { server.pings.first { (it?.sequence ?: 0L) > (previousPings?.sequence ?: 0L) } }
                 assertEquals(ListenTogetherConnectionState.CONNECTED, manager.connectionState.value)
                 assertTrue(manager.roomAuthenticated.value)
                 assertEquals(1, server.connections.value)
@@ -1930,7 +1948,7 @@ class ListenTogetherManagerLifecycleTest {
         private val activeSession = AtomicBoolean(false)
         private val resumableSession = AtomicBoolean(false)
         val connections = MutableStateFlow(0)
-        val pings = MutableStateFlow(0)
+        val pings = MutableStateFlow<PingPayload?>(null)
         val transportDisconnects = MutableStateFlow(0)
         val joinRequests = AtomicInteger(0)
         val reconnectRequests = MutableStateFlow(0)
@@ -2027,7 +2045,7 @@ class ListenTogetherManagerLifecycleTest {
                         }
 
                         MessageTypes.PING -> {
-                            pings.value += 1
+                            pings.value = codec.decodePayload(type, envelope.payload) as PingPayload
                         }
 
                         MessageTypes.LEAVE_ROOM -> {
