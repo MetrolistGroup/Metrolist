@@ -451,7 +451,6 @@ object PlayerState {
         private set
     private var lastBlockedAutoSkipSongId: String? = null
     private val failureSkipBudget = PlaybackFailureSkipBudget()
-    private val streamRecoveryBudgets = mutableMapOf<String, PlaybackRecoveryBudget>()
     private val attestationRecovery = DesktopAttestationRecoveryTracker()
     private const val REPORTING_TAG = "DeviceConnectReporting"
     private const val TRANSITION_PREPARATION_LEAD_MS = 30_000L
@@ -754,7 +753,7 @@ object PlayerState {
         automaticCacheAllowedForCurrentTrack = allowAutomaticCache
         automaticCacheJob?.cancel()
         if (!preservePreparedNext) transitions.cancel()
-        streamRecoveryBudgets.clear()
+        player.recoveryBudget = null
         attestationRecovery.clear()
         video.resetCrashRecovery()
         video.discardSource()
@@ -1600,7 +1599,7 @@ object PlayerState {
                         ?: PlaybackFailureClassifier.fromThrowable(recoveryError)
                 val excludedProfiles = mutableSetOf<String>()
                 var budget =
-                    (streamRecoveryBudgets[videoId] ?: PlaybackRecoveryBudget.starting(System.nanoTime() / 1_000_000L))
+                    (player.recoveryBudget ?: PlaybackRecoveryBudget.starting(System.nanoTime() / 1_000_000L))
                         .forPlaybackFailure(failure.playbackPositionMs, System.nanoTime() / 1_000_000L, category)
                 var attempts = 0
 
@@ -1613,13 +1612,13 @@ object PlayerState {
                 ) {
                     val recoveryNowMs = System.nanoTime() / 1_000_000L
                     val decision =
-                        PlaybackRecoveryPolicy.decide(
+                        player.decideRecovery(
+                            playbackInstanceId = failedPlaybackInstanceId,
                             category = category,
-                            budget = budget,
                             nowMs = recoveryNowMs,
                             resource = resource,
                             positionMs = failure.playbackPositionMs,
-                        )
+                        ) ?: break
                     budget = decision.budget
                     val attestationScope =
                         if (category == PlaybackFailureCategory.SABR_ATTESTATION) {
@@ -1690,7 +1689,7 @@ object PlayerState {
 
                                 else -> {}
                             }
-                            budget = budget.consumeRequest()
+                            budget = player.consumeRecoveryRequest(failedPlaybackInstanceId) ?: return@collect
                             val retryHints = desktopStreamRecoveryHints(hints, resource, category, action)
                             try {
                                 withContext(Dispatchers.IO) {
@@ -1723,7 +1722,7 @@ object PlayerState {
                                 PlaybackRecoveryPolicy.retainCurrentResourceAfterFailedRefresh(action, resource)
                             }
                         }
-                    streamRecoveryBudgets[videoId] = budget
+                    budget = player.recoveryBudget ?: budget
                     if (nextResource == null) continue
 
                     var prepareFailure: Throwable? = null
@@ -1754,6 +1753,7 @@ object PlayerState {
                     resource = nextResource
                     recoveryError = prepareFailure ?: IllegalStateException("Refreshed stream could not be prepared")
                     category = PlaybackFailureClassifier.fromThrowable(recoveryError)
+                    budget = player.recoveryBudget ?: budget
                     if (PlaybackRecoveryPolicy.requiresFreshUrl(category)) {
                         budget = budget.forPlaybackFailure(failure.playbackPositionMs, System.nanoTime() / 1_000_000L, category)
                     }
@@ -1831,10 +1831,11 @@ object PlayerState {
                             }
                         if (recovered) {
                             if (!isCurrentPlaybackTransition(generation) || currentTrack?.id != videoId) return@collect
-                            streamRecoveryBudgets[videoId] =
+                            val recoveredBudget = player.recoveryBudget ?: budget
+                            player.recoveryBudget =
                                 PlaybackRecoveryBudget.starting(System.nanoTime() / 1_000_000L).copy(
-                                    urlRefreshesRemaining = budget.urlRefreshesRemaining,
-                                    playerConfigReloaded = budget.playerConfigReloaded,
+                                    urlRefreshesRemaining = recoveredBudget.urlRefreshesRemaining,
+                                    playerConfigReloaded = recoveredBudget.playerConfigReloaded,
                                 )
                             interruptedNetworkPlaybackInstanceId = null
                             pendingResumePosition = null
@@ -1864,7 +1865,6 @@ object PlayerState {
                                 resource = resource,
                             ),
                     )
-                    streamRecoveryBudgets.remove(videoId)
                     reportPlayerError(
                         if (recoveryError.isAudioOutputUnavailable()) {
                             getString(
@@ -2043,7 +2043,6 @@ object PlayerState {
                         if (UiState.showVideoViewer || UiState.showVideoFullscreen) closeVideoViewer()
                         PlaybackErrorReporter.clearActivePlayback()
                     }
-                    if (previousTrack?.id != song?.id) streamRecoveryBudgets.clear()
                     if (song?.id != lastBlockedAutoSkipSongId) {
                         lastBlockedAutoSkipSongId = null
                     }

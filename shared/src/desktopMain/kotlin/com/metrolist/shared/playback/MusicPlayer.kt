@@ -89,6 +89,9 @@ class MusicPlayer(
     // a recovery candidate), published when that player becomes active. Guarded by playerLock.
     private val renewedResources = WeakHashMap<AudioPlayer, PlaybackResource>()
 
+    // Replacement players share recovery state with the outgoing player to keep URL refreshes bounded.
+    private val recoveryStates = WeakHashMap<AudioPlayer, RecoveryState>()
+
     @Volatile
     var isCrossfading = false
         set(value) {
@@ -258,6 +261,33 @@ class MusicPlayer(
 
     private val _currentPlaybackResource = MutableStateFlow<PlaybackResource?>(null)
     val currentPlaybackResource: StateFlow<PlaybackResource?> = _currentPlaybackResource.asStateFlow()
+
+    var recoveryBudget: PlaybackRecoveryBudget?
+        get() = synchronized(playerLock) { recoveryStates[audioPlayer]?.budget }
+        set(value) {
+            synchronized(playerLock) {
+                recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.budget = value
+            }
+        }
+
+    fun decideRecovery(
+        playbackInstanceId: Long,
+        category: PlaybackFailureCategory,
+        nowMs: Long,
+        resource: PlaybackResource?,
+        positionMs: Long,
+    ): PlaybackRecoveryDecision? =
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
+            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs)
+        }
+
+    fun consumeRecoveryRequest(playbackInstanceId: Long): PlaybackRecoveryBudget? =
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
+            val state = recoveryStates[audioPlayer] ?: return@synchronized null
+            state.budget?.consumeRequest()?.also { state.budget = it }
+        }
 
     private val _queuePlaybackRequests =
         MutableSharedFlow<QueuePlaybackRequest>(
@@ -608,6 +638,7 @@ class MusicPlayer(
         replaceCurrentQueueItem: Boolean = false,
         warmReplacement: Boolean = false,
     ): Boolean {
+        var recoveryState: RecoveryState? = null
         val preparedResource =
             synchronized(playerLock) {
                 if (recoveryPlaybackInstanceId == null) {
@@ -619,6 +650,7 @@ class MusicPlayer(
                     ) {
                         return false
                     }
+                    recoveryState = recoveryStates[audioPlayer]
                     currentPlaybackResource.value
                         ?.playbackTracking
                         ?.clientPlaybackNonce
@@ -642,7 +674,7 @@ class MusicPlayer(
             profileId = preparedResource.profileId,
             details = song.toPlaybackLogDetails() + preparedResource.toPlaybackLogDetails(),
         )
-        if (!candidate.prepareResource(preparedResource, startPaused = true, song = song)) {
+        if (!candidate.prepareResource(preparedResource, startPaused = true, song = song, recoveryState = recoveryState)) {
             onPrepareFailure(candidate.prepareFailure)
             PlaybackEventLog.debug(
                 PlaybackEventKind.PLAYER,
@@ -1861,16 +1893,21 @@ class MusicPlayer(
         resource: PlaybackResource,
         startPaused: Boolean,
         song: SongItem? = null,
-    ): Boolean =
-        resource.sabrInputStream()?.let { input ->
+        recoveryState: RecoveryState? = null,
+    ): Boolean {
+        val state = recoveryState ?: RecoveryState()
+        synchronized(playerLock) { recoveryStates[this] = state }
+        return resource.sabrInputStream()?.let { input ->
             prepareStream(input, resource.maximumSabrInputSize(), startPaused)
-        } ?: resource.httpRangeInputStream(song, this)?.let { input ->
+        } ?: resource.httpRangeInputStream(song, this, state)?.let { input ->
             prepareStream(input, resource.maximumDirectInputSize(), startPaused)
         } ?: prepareFile(resource.url, resource.headers, startPaused)
+    }
 
     private fun PlaybackResource.httpRangeInputStream(
         song: SongItem?,
         owner: AudioPlayer,
+        recoveryState: RecoveryState,
     ): HttpRangeInputStream? {
         if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) return null
         val mediaSize = contentLengthBytes?.takeIf { it > 0L } ?: return null
@@ -1891,7 +1928,7 @@ class MusicPlayer(
             cacheCapture = playbackCacheCapture(this),
             renewUrl =
                 song?.let { song ->
-                    directStreamRenewal?.let { renew -> directUrlRenewal(this, song, owner, mediaSize, renew) }
+                    directStreamRenewal?.let { renew -> directUrlRenewal(this, song, owner, mediaSize, recoveryState, renew) }
                 },
         )
     }
@@ -1901,30 +1938,30 @@ class MusicPlayer(
         song: SongItem,
         owner: AudioPlayer,
         mediaSize: Long,
+        recoveryState: RecoveryState,
         renew: suspend (PlaybackResource, SongItem, PlaybackRecoveryAction) -> PlaybackResource?,
     ): suspend () -> Pair<String, Map<String, String>>? {
         var current = initial
-        var budget: PlaybackRecoveryBudget? = null
         return renewal@{
-            val previousBudget = budget
             val nowMs = System.nanoTime() / 1_000_000L
             val positionMs = owner.getCurrentPosition()
             val category = PlaybackFailureCategory.CDN_FORBIDDEN
-            val decision =
-                PlaybackRecoveryPolicy.decide(
-                    category,
-                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category),
-                    nowMs,
-                    current,
-                    positionMs,
-                )
-            if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
-            budget = decision.budget.consumeRequest()
+            val (previousBudget, reservedBudget, action) =
+                synchronized(playerLock) {
+                    val previous = recoveryState.budget
+                    val decision = recoveryState.decide(category, nowMs, current, positionMs)
+                    if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
+                    val reserved = decision.budget.consumeRequest()
+                    recoveryState.budget = reserved
+                    Triple(previous, reserved, decision.action)
+                }
             val resolved =
                 try {
-                    renew(current, song, decision.action)
+                    renew(current, song, action)
                 } catch (cancelled: CancellationException) {
-                    budget = previousBudget
+                    synchronized(playerLock) {
+                        if (recoveryState.budget === reservedBudget) recoveryState.budget = previousBudget
+                    }
                     throw cancelled
                 }
             val replacement =
@@ -2040,6 +2077,25 @@ class MusicPlayer(
         val playbackInstanceId: Long,
         val resumePositionMs: Long,
     )
+
+    private class RecoveryState(
+        var budget: PlaybackRecoveryBudget? = null,
+    ) {
+        fun decide(
+            category: PlaybackFailureCategory,
+            nowMs: Long,
+            resource: PlaybackResource?,
+            positionMs: Long,
+        ): PlaybackRecoveryDecision =
+            PlaybackRecoveryPolicy
+                .decide(
+                    category,
+                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category),
+                    nowMs,
+                    resource,
+                    positionMs,
+                ).also { budget = it.budget }
+    }
 
     data class PlaybackPreloadToken(
         val generation: Long,
