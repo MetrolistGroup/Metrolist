@@ -29,7 +29,7 @@ Both codecs reject negative playback positions, revisions outside the shared sig
 
 Encode on `Dispatchers.Default` in send order, capturing negotiated compression. Decode sequentially off the caller dispatcher. Discard results after a connection-generation change before updating room or playback state.
 
-Empty legacy pongs confirm transport liveness without calibrating the clock. Host queue imports resume only after the requested track is ready; failed preparation keeps the import available for retry. Cancel stops the import job so readiness cannot resume playback afterward.
+Empty legacy pongs confirm transport liveness without calibrating the clock. Host queue imports resume only after the requested track is ready; failed preparation keeps the import available for retry. Cancel stops the job belonging to the displayed pending import. Dismissing a newer import leaves an earlier import running.
 
 ## Queue and recovery
 

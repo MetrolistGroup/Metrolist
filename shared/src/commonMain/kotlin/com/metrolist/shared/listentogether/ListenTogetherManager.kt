@@ -93,6 +93,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -205,6 +206,11 @@ class ListenTogetherManager(
         var sentGeneration: Long = -1L,
     )
 
+    private class QueueImportJob(
+        val owner: PendingListenTogetherQueue,
+        val job: Job,
+    )
+
     private val managerJob = SupervisorJob(callerScope.coroutineContext[Job])
     private val scope = CoroutineScope(callerScope.coroutineContext + managerJob)
     private val codec = createListenTogetherMessageCodec()
@@ -283,7 +289,7 @@ class ListenTogetherManager(
     private var pingJob: Job? = null
     private var reconnectJob: Job? = null
     private var remotePlaybackJob: Job? = null
-    private var queueImportJob: Job? = null
+    private val activeQueueImport = MutableStateFlow<QueueImportJob?>(null)
     private var sameTrackChangeJob: Job? = null
     private var readinessRecoveryJob: Job? = null
     private var driftJob: Job? = null
@@ -720,9 +726,12 @@ class ListenTogetherManager(
     }
 
     fun cancelQueueImport() {
-        queueImportJob?.cancel()
-        queueImportJob = null
-        _pendingQueueImport.value = null
+        val pending = _pendingQueueImport.value ?: return
+        val active = activeQueueImport.getAndUpdate { if (it?.owner === pending) null else it }
+        if (active != null && active.owner === pending) {
+            active.job.cancel()
+        }
+        _pendingQueueImport.update { if (it === pending) null else it }
     }
 
     fun addPendingQueueImport() {
@@ -740,21 +749,28 @@ class ListenTogetherManager(
     fun replaceWithPendingQueueImport() {
         if (_role.value != ListenTogetherRoomRole.HOST) return
         val pending = _pendingQueueImport.value ?: return
-        queueImportJob?.cancel()
-        queueImportJob =
-            scope.launch {
-                if (pending.songs.isNotEmpty()) {
-                    playback.playQueueFromRemote(pending.songs, title = pending.title)
-                    if (!awaitReady(pending.songs.first().id)) {
-                        emitFailure(ListenTogetherText.TRACK_LOAD_FAILED)
-                        return@launch
+        val job =
+            scope.launch(start = CoroutineStart.LAZY) {
+                try {
+                    if (pending.songs.isNotEmpty()) {
+                        playback.playQueueFromRemote(pending.songs, title = pending.title)
+                        if (!awaitReady(pending.songs.first().id)) {
+                            emitFailure(ListenTogetherText.TRACK_LOAD_FAILED)
+                            return@launch
+                        }
+                        currentCoroutineContext().ensureActive()
+                        if (_role.value != ListenTogetherRoomRole.HOST || !_isInRoom.value) return@launch
+                        playback.setPlayingFromRemote(true)
                     }
-                    currentCoroutineContext().ensureActive()
-                    if (_role.value != ListenTogetherRoomRole.HOST || !_isInRoom.value) return@launch
-                    playback.setPlayingFromRemote(true)
+                    _pendingQueueImport.update { if (it === pending) null else it }
+                } finally {
+                    val active = activeQueueImport.value
+                    if (active?.job === currentCoroutineContext()[Job]) activeQueueImport.compareAndSet(active, null)
                 }
-                _pendingQueueImport.update { if (it === pending) null else it }
             }
+        val active = QueueImportJob(pending, job)
+        activeQueueImport.getAndUpdate { active }?.job?.cancel()
+        job.start()
     }
 
     fun setUsername(value: String) {
@@ -2397,8 +2413,7 @@ class ListenTogetherManager(
         reconnectJob?.cancel()
         reconnectJob = null
         cancelRemotePlayback()
-        queueImportJob?.cancel()
-        queueImportJob = null
+        activeQueueImport.getAndUpdate { null }?.job?.cancel()
         cancelDrift()
         _roomState.value = null
         _role.value = ListenTogetherRoomRole.NONE
