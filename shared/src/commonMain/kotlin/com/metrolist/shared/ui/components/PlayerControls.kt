@@ -54,6 +54,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -113,6 +114,31 @@ data class PlayerControlAction(
 internal fun playerInactiveControlContainerColor(): Color {
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
     return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
+}
+
+/** Replaces the theme accents with white (dark theme) or black (light theme) when monochrome player controls are on. */
+@Composable
+fun PlayerControlColors(content: @Composable () -> Unit) {
+    if (!Settings.shared.monochromePlayerControls) return content()
+    val darkTheme = Settings.shared.getCurrentThemeIsDark()
+    val accent = if (darkTheme) Color.White else Color.Black
+    val onAccent = if (darkTheme) Color.Black else Color.White
+    // Opaque because callers re-alpha container colors.
+    val container = accent.copy(alpha = 0.16f).compositeOver(onAccent)
+    MaterialTheme(
+        colorScheme =
+            MaterialTheme.colorScheme.copy(
+                primary = accent,
+                onPrimary = onAccent,
+                secondary = accent,
+                onSecondary = onAccent,
+                primaryContainer = container,
+                onPrimaryContainer = accent,
+                secondaryContainer = container,
+                onSecondaryContainer = accent,
+            ),
+        content = content,
+    )
 }
 
 internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }
