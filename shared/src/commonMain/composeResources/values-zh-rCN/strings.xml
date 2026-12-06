@@ -1858,7 +1858,7 @@
     <string name="seek_duration_description">使用方向键跳过秒数</string>
     <string name="pause_music_when_media_is_muted_desc"></string>
     <string name="keep_screen_on_both"></string>
-    <string name="seek_duration"></string>
+    <string name="seek_duration">寻找持续时间</string>
     <string name="keep_screen_on"></string>
     <string name="seek_feedback_description"></string>
 </resources>
