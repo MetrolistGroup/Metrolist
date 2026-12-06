@@ -33,9 +33,7 @@ class RecognitionWidgetService : Service() {
     private var pendingProjectionData: Intent? = null
     private var pendingProjectionToken: Long = 0L
     private val nextProjectionToken = AtomicLong(0L)
-
-    @Volatile
-    private var activeProjectionToken: Long = 0L
+    private val activeProjectionToken = AtomicLong(0L)
 
     private val sessions =
         RecognitionSessionController(
@@ -53,8 +51,8 @@ class RecognitionWidgetService : Service() {
                     projectionResultCode = resultCode,
                     projectionData = data,
                     onProjectionReleased = {
-                        if (projectionToken != 0L && activeProjectionToken == projectionToken) {
-                            activeProjectionToken = 0L
+                        if (projectionToken != 0L) {
+                            activeProjectionToken.compareAndSet(projectionToken, 0L)
                         }
                     },
                 )
@@ -94,13 +92,13 @@ class RecognitionWidgetService : Service() {
             pendingProjectionResultCode = projectionResultCode
             pendingProjectionData = projectionData
             pendingProjectionToken = projectionToken
-            activeProjectionToken = projectionToken
+            activeProjectionToken.set(projectionToken)
         }
         val keepProjectionType =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
                 (
                     useMediaProjection ||
-                        activeProjectionToken != 0L ||
+                        activeProjectionToken.get() != 0L ||
                         (pendingProjectionResultCode == Activity.RESULT_OK && pendingProjectionData != null)
                 )
         try {
@@ -122,7 +120,7 @@ class RecognitionWidgetService : Service() {
 
     private fun finish() {
         if (pendingProjectionData == null) {
-            activeProjectionToken = 0L
+            activeProjectionToken.set(0L)
         }
         if (activeStartToken == currentToken) {
             activeStartToken = 0L
