@@ -84,7 +84,8 @@ class WrappedSoundtrack internal constructor(
     val canStartQuiz: Boolean
         get() =
             allowed &&
-                !playback.isLoading && !playback.isReconnecting && !playback.isVideoResolving
+                !playback.isLoading && !playback.isReconnecting && !playback.isVideoResolving &&
+                !playback.sleepTimerState.isActive && !playback.sleepTimerState.stopAfterCurrentSong
     val available: Boolean
         get() =
             allowed && controller.playbackVolume != null && (if (enabled) sessionSongs else songs()).isNotEmpty() &&
@@ -484,13 +485,21 @@ class WrappedSoundtrack internal constructor(
 
     internal suspend fun suspendForQuiz(): Boolean {
         val current = controller.state.value
-        if (!allowed || current.isLoading || current.isReconnecting || current.isVideoResolving) return false
+        if (!allowed || current.isLoading || current.isReconnecting || current.isVideoResolving ||
+            current.sleepTimerState.isActive || current.sleepTimerState.stopAfterCurrentSong
+        ) {
+            return false
+        }
         if (enabled) {
             stop(resume = false, preserveForQuiz = true)
             if (heldNormalPlaybackForQuiz) return true
         }
         val state = controller.state.value
-        if (state.isLoading || state.isReconnecting || state.isVideoResolving) return false
+        if (state.isLoading || state.isReconnecting || state.isVideoResolving ||
+            state.sleepTimerState.isActive || state.sleepTimerState.stopAfterCurrentSong
+        ) {
+            return false
+        }
         if (state.isPlaying) {
             normalPlayback = state
             normalGeneration = controller.playbackReplacementGeneration
