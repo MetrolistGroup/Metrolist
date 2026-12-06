@@ -1788,10 +1788,13 @@ class MusicService :
             val freshResource = recoveryResource.resource
             if (freshResource == null) {
                 lastFailure = recoveryResource.failure ?: lastFailure
-                // A failed configuration retry still needs to fall back from the rejected stream.
-                if (decision.action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG) {
+                val resolveFailureCategory = lastFailure.media3PlaybackFailureCategory()
+                // A configuration retry with no playable response still needs the rejected stream's fallback.
+                if (decision.action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG ||
+                    resolveFailureCategory != PlaybackFailureCategory.PLAYABILITY
+                ) {
                     lastHttpStatusCode = lastFailure.findMedia3HttpStatusCode() ?: lastFailure.findPlaybackHttpStatusCode()
-                    failureCategory = lastFailure.media3PlaybackFailureCategory()
+                    failureCategory = resolveFailureCategory
                 }
                 continue
             }
