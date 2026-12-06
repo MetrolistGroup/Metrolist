@@ -21,7 +21,7 @@
     <string name="similar_to">Похоже на</string>
     <string name="new_releases">Новые релизы</string>
     <string name="podcasts_for_you">Подкасты для вас</string>
-    <string name="recap">Итоги</string>
+    <string name="recap">Recap</string>
     <string name="home_unavailable">Главная страница недоступна</string>
     <string name="today">Сегодня</string>
     <string name="yesterday">Вчера</string>
@@ -31,7 +31,7 @@
     <string name="search">Поиск</string>
     <string name="search_library">Поиск по библиотеке</string>
     <string name="filter_library">Библиотека</string>
-    <string name="filter_downloaded">Скачанные</string>
+    <string name="filter_downloaded">Скачано</string>
     <string name="filter_all">Все</string>
     <string name="filter_videos">Видео</string>
     <string name="filter_community_playlists">Пользовательские плейлисты</string>
@@ -52,31 +52,31 @@
     <string name="add_to_queue">Добавить в очередь</string>
     <string name="remove_from_library">Удалить из библиотеки</string>
     <string name="action_download">Скачать</string>
-    <string name="download_notification_title">Скачивание песен</string>
+    <string name="download_notification_title">Скачивание треков</string>
     <string name="download_notification_paused">Скачивания приостановлены</string>
     <string name="downloads_completed">Скачивания завершены</string>
     <string name="downloads_finished">Скачивания завершены</string>
     <string name="completed_downloads">Завершённые скачивания</string>
-    <string name="download_completion_summary">%1$d скачано, %2$d не удалось</string>
+    <string name="download_completion_summary">Скачано: %1$d, не удалось: %2$d</string>
     <plurals name="download_notification_progress">
-        <item quantity="one">Скачано %1$d из %2$d песни, %3$d не удалось скачать</item>
-        <item quantity="few">Скачано %1$d из %2$d песен, %3$d не удалось скачать</item>
-        <item quantity="many">Скачано %1$d из %2$d песен, %3$d не удалось скачать</item>
+        <item quantity="one">Скачано: %1$d из %2$d песни, не удалось: %3$d</item>
+        <item quantity="few">Скачано: %1$d из %2$d песен, не удалось: %3$d</item>
+        <item quantity="many">Скачано: %1$d из %2$d песен, не удалось: %3$d</item>
         <item quantity="other">Скачано %1$d из %2$d песен, %3$d не удалось скачать</item>
     </plurals>
     <string name="download_pause_all">Приостановить все</string>
-    <string name="download_resume_all">Продолжить все</string>
+    <string name="download_resume_all">Возобновить все</string>
     <string name="download_cancel_all">Отменить все</string>
     <string name="remove_download">Удалить из скачанных</string>
     <string name="add_to_playlist">Добавить в плейлист</string>
     <string name="view_artist">Перейти к исполнителю</string>
-    <string name="view_song_info">Информация о песне</string>
+    <string name="view_song_info">Показать информацию о треке</string>
     <string name="view_album">Перейти к альбому</string>
     <string name="refetch">Обновить</string>
     <string name="share">Поделиться</string>
     <string name="delete">Удалить</string>
     <string name="remove_from_queue">Удалить из очереди</string>
-    <string name="search_online">Поиск в Интернете</string>
+    <string name="search_online">Поиск в интернете</string>
     <string name="sort_by_create_date">Недавно добавленные</string>
     <string name="sort_by_name">Имя</string>
     <string name="sort_by_year">Год</string>
@@ -85,7 +85,7 @@
     <string name="codecs">Кодеки</string>
     <string name="bitrate">Битрейт</string>
     <string name="sample_rate">Частота дискретизации</string>
-    <string name="loudness">Громкость</string>
+    <string name="loudness">Уровень громкости</string>
     <string name="loudness_value">%1$s дБ</string>
     <string name="volume">Громкость</string>
     <string name="file_size">Размер файла</string>
@@ -262,7 +262,7 @@
     <string name="credits_macos_developer">macOS-разработчик</string>
     <string name="credits_windows_developer">Windows-разработчик</string>
     <string name="credits_lyrics_ui_services">Интерфейс и сервисы текстов песен</string>
-    <string name="credits_android_designer">Дизайнер UI</string>
+    <string name="credits_android_designer">UI-дизайнер</string>
     <string name="credits_wearos_designer">WearOS-дизайнер</string>
     <string name="open_website">Открыть веб-сайт</string>
     <string name="open_github_profile">Открыть GitHub</string>
@@ -418,7 +418,7 @@
     <string name="lyrics_display">Отображение</string>
     <string name="privacy_settings_title">Конфиденциальность</string>
     <string name="sentry_reporting">Отчёты о сбоях и производительности</string>
-    <string name="sentry_reporting_desc">Отправляет в Sentry сбои, ошибки, данные о производительности и сведения о воспроизведении, например информацию о треке. Удаляет учётные данные.</string>
+    <string name="sentry_reporting_desc">Отправлять в Sentry данные о сбоях, ошибках и производительности, а также сведения о воспроизведении, например информацию о треке. Приложение удаляет учётные данные из отчётов.</string>
     <string name="history_duration_desc">Минимальное время воспроизведения перед сохранением в историю</string>
     <string name="privacy_blocklists">Чёрный список</string>
     <string name="blocked_artists">Заблокированные исполнители</string>
@@ -518,7 +518,7 @@
     <string name="listenbrainz_user_token">Токен пользователя</string>
     <string name="restore_database_incompatible">В этой резервной копии используется версия базы данных %1$d, но приложение поддерживает версии не выше %2$d. Обновите Metrolist и повторите попытку.</string>
     <string name="restore_failed_detail">Не удалось восстановить резервную копию во время %1$s\n\nПричина: %2$s</string>
-    <string name="restore_error_unknown">Дополнительные детали недоступны.</string>
+    <string name="restore_error_unknown">Подробности недоступны.</string>
     <string name="restore_stage_reading_backup">Чтение файла резервной копии</string>
     <string name="restore_stage_reading_settings">Чтение устаревших настроек</string>
     <string name="restore_stage_validating_database">Проверка базы данных резервной копии</string>
@@ -761,7 +761,7 @@
     <string name="library_cached_songs">Кэшированные песни</string>
     <string name="library_favorite_songs">Любимые треки</string>
     <string name="library_offline_songs">Офлайн-треки</string>
-    <string name="library_top_songs">Ваши топ-треки</string>
+    <string name="library_top_songs">Ваш топ треков</string>
     <string name="library_uploaded_songs">Ваши загруженные песни</string>
     <string name="listen_together_add_custom_server">Добавить свой сервер</string>
     <string name="listen_together_add_queue_title">Добавить %1$s?</string>
@@ -886,7 +886,7 @@
     <string name="solid_black">Однотонный чёрный</string>
     <string name="song_already_in_playlist">%1$s уже в этом плейлисте.</string>
     <string name="song_already_in_named_playlist">%1$s уже в %2$s.</string>
-    <string name="song_details">Детали трека</string>
+    <string name="song_details">Подробнее о треке</string>
     <string name="music_video_not_found">Для этого трека клип недоступен.</string>
     <string name="music_video_unavailable">Не удалось воспроизвести клип.</string>
     <string name="song_liked">Вы поставили отметку «Нравится»</string>
@@ -905,9 +905,9 @@
     <string name="statistics_period_summary">%1$s: %2$s, %3$s прослушивания.</string>
     <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">Время</string>
-    <string name="statistics_top_albums">Топ-альбомы</string>
-    <string name="statistics_top_artists">Топ-исполнители</string>
-    <string name="statistics_top_tracks">Топ-треки</string>
+    <string name="statistics_top_albums">Топ альбомов</string>
+    <string name="statistics_top_artists">Топ исполнителей</string>
+    <string name="statistics_top_tracks">Топ треков</string>
     <string name="stored_clear_cache_title">Очистить все кэшированные песни?</string>
     <string name="stored_clear_collection">Очистить коллекцию</string>
     <string name="stored_remove_all_downloads_title">Удалить все загрузки?</string>
@@ -922,7 +922,7 @@
     <string name="title">Название</string>
     <string name="token_login">Токен авторизации</string>
     <string name="top_results">Лучшие результаты</string>
-    <string name="total_listening">Общее прослушивание</string>
+    <string name="total_listening">Всего прослушиваний</string>
     <string name="total_time_listening">Общее время прослушивания</string>
     <string name="track">Трек</string>
     <string name="tracks">Треки</string>
@@ -1142,9 +1142,9 @@
     <string name="lyrics_romanization_syllable_description">Показывать романизацию под каждым словом в тексте с пословной синхронизацией (как Apple Music)</string>
     <string name="username">Имя пользователя</string>
     <string name="password">Пароль</string>
-    <string name="details_desc">Просмотреть информацию о песне</string>
-    <string name="play_next_desc">Добавляет в начало вашей очереди</string>
-    <string name="add_to_queue_desc">Добавляет в конец вашей очереди</string>
+    <string name="details_desc">Показать информацию о треке</string>
+    <string name="play_next_desc">Добавить в начало очереди</string>
+    <string name="add_to_queue_desc">Добавить в конец очереди</string>
     <string name="download_desc">Сделать доступным для офлайн-воспроизведения</string>
     <string name="refetch_desc">Получить актуальные метаданные из YouTube Music</string>
     <string name="cache_size_warning_title">Уменьшить лимит кэша?</string>
@@ -1256,7 +1256,7 @@
     <string name="onboarding_finish_description">Настройка завершена. Начните прослушивание, или сначала перенесите свой аккаунт и его данные.</string>
     <string name="finish">Завершить</string>
     <string name="onboarding_restore_backup">Восстановить из резервной копии</string>
-    <string name="onboarding_settings_hint">Перейдите в Настройки в меню в правом верхнем углу, чтобы настроить Metrolist под себя.</string>
+    <string name="onboarding_settings_hint">Откройте «Настройки» через меню в правом верхнем углу, чтобы персонализировать Metrolist.</string>
     <string name="onboarding_no_saved_accounts">Связанные аккаунты не найдены.</string>
     <string name="onboarding_account_picture">%1$s фото профиля</string>
     <string name="migrated">Перенесено</string>
@@ -1552,7 +1552,7 @@
     <string name="lyrics_menu">Меню текста</string>
     <string name="manual_translate_this_track">Вручную: перевести этот трек</string>
     <string name="make_available_offline">Сделать доступным для офлайн воспроизведения</string>
-    <string name="media_details">Данные медиа</string>
+    <string name="media_details">Сведения о медиа</string>
     <string name="no_provider_results_found">Источник не вернул результатов</string>
     <string name="remove_from_playlist">Удалить из плейлиста</string>
     <string name="remove_from_saved_podcasts">Удалить из сохраненных подкастов</string>
@@ -1602,7 +1602,7 @@
     <string name="update_available">Доступно обновление</string>
     <string name="listenbrainz_connect_failed">Ошибка подключения</string>
     <string name="monthly_audience_short">ежемесячной аудитории</string>
-    <string name="top_tracks">Топ-треки</string>
+    <string name="top_tracks">Топ треков</string>
     <string name="radio">Радио</string>
     <string name="artist_actions">Действия исполнителя</string>
     <string name="create_playlist_dialog_title">Создать плейлист</string>
@@ -1615,9 +1615,9 @@
     <string name="liked_songs_empty_hint">Здесь появятся треки, которым вы поставили отметку Нравится.\nНажмите на значок сердечка у любого трека, чтобы добавить его в понравившиеся.</string>
     <string name="top_playlist_title">Мой топ-100</string>
     <string name="top_playlist_subtitle">Основано на вашей истории воспроизведения</string>
-    <string name="top_playlist_empty">Нет песен</string>
+    <string name="top_playlist_empty">Нет треков</string>
     <string name="top_playlist_empty_hint">Послушайте музыку, чтобы сформировать свой топ-100.</string>
-    <string name="downloaded_songs_title">Скачанные песни</string>
+    <string name="downloaded_songs_title">Скачанные треки</string>
     <string name="downloaded_songs_subtitle">Доступно офлайн</string>
     <string name="downloaded_songs_empty">Нет скачанных песен</string>
     <string name="downloaded_songs_empty_hint">Нажмите на кнопку скачивания под любой песней, чтобы сохранить её для офлайн-воспроизведения.</string>
@@ -1669,7 +1669,7 @@
     <string name="cached_resolutions">Кэшированные разрешения: %1$d</string>
     <string name="pinned">Закрепленное</string>
     <string name="link_copied_to_clipboard">Ссылка скопирована в буфер обмена</string>
-    <string name="downloaded">Скачанное</string>
+    <string name="downloaded">Скачано</string>
     <string name="apple_music_artist_images_title">Изображения исполнителей Apple Music</string>
     <string name="apple_music_artist_images_description">Использует изображения профилей высокого разрешения Apple Music на страницах исполнителей</string>
     <string name="apple_music_artist_videos_title">Видео профиля исполнителя Apple Music</string>
@@ -1753,7 +1753,7 @@
     <string name="import_error_unsupported_link">Эта ссылка не распознана или не поддерживается.</string>
     <string name="import_error_empty_playlist">В плейлисте нет импортируемых песен.</string>
     <string name="import_error_load_failed">Не удалось загрузить плейлист: %1$s</string>
-    <string name="import_error_details_title">Данные импорта и ошибки</string>
+    <string name="import_error_details_title">Сведения об импорте и ошибки</string>
     <string name="import_error_details_summary">Не удалось загрузить или сопоставить %1$d треков:</string>
     <string name="import_duplicate_playlist_title">Плейлист уже существует</string>
     <string name="import_duplicate_playlist_message">Плейлист с названием "%1$s" и %2$d песнями уже существует. Все равно импортировать?</string>
@@ -1959,7 +1959,7 @@
     <string name="statistics_load_failed">Не удалось обновить статистику. Повторите попытку.</string>
     <string name="desktop_platform_unsupported">Metrolist не поддерживает эту операционную систему. Используйте Windows 10 или новее, macOS или дистрибутив Linux, кроме Omarchy.</string>
     <string name="shortcut_toggle_expanded">Развернуть или свернуть плеер</string>
-    <string name="desktop_display_unavailable">Metrolist не удалось подключиться к дисплею X этого сеанса. Запустите приложение из сеанса рабочего стола с заданной переменной DISPLAY.</string>
+    <string name="desktop_display_unavailable">Metrolist не удалось подключиться к X-дисплею этого сеанса. Запустите приложение из сеанса рабочего стола с заданной переменной DISPLAY.</string>
     <string name="webkit_install_hint">Для встроенного входа нужен WebKitGTK 4.1 (%1$s). Установите его через пакетный менеджер вашей системы.</string>
     <string name="webkit_install_command">Установите командой:\n%1$s</string>
     <string name="webkit_appimage_hint">Сборки AppImage также используют системные библиотеки WebKitGTK для входа.</string>
@@ -1990,7 +1990,7 @@
     <string name="search_load_more_failed">Не удалось загрузить больше результатов.</string>
     <string name="discord_error_gateway_configuration">Discord отклонил настройки подключения. Обновите Metrolist перед повторной попыткой.</string>
     <string name="discord_preview_buttons_adjusted">Discord сокращает длинные подписи кнопок и пропускает кнопки со слишком длинными ссылками. Здесь показаны кнопки, которые будут отправлены.</string>
-    <string name="discord_presence_status_warning">При включении, Rich presence отправляет статус «Онлайн» в Discord. Она может переопределить настройки «Невидимый» или «Не беспокоить», даже когда воспроизведение остановлено.</string>
+    <string name="discord_presence_status_warning">При включении функция Rich Presence отправляет в Discord статус «В сети». Она может перекрыть статус «Невидимый» или «Не беспокоить», даже когда воспроизведение остановлено.</string>
     <string name="discord_refresh_queued">Обновление статуса поставлено в очередь.</string>
     <string name="metroeq_delete_profile_confirm">Удалить сохранённый профиль «%1$s»?</string>
     <string name="metroeq_switch_profile_confirm">Сохранить изменения перед переключением профиля?</string>
@@ -2121,7 +2121,7 @@
         <item quantity="other">%1$d песен в очереди скачивания</item>
     </plurals>
     <string name="download_paused">Остановлено</string>
-    <string name="downloads_empty">В процессе загрузок нет</string>
+    <string name="downloads_empty">Сейчас ничего не скачивается</string>
     <string name="downloads_empty_hint">Треки, которые вы сохраняете для офлайн-прослушивания, будут появляться здесь во время скачивания.</string>
     <string name="remove_all_downloads">Удалить все скачивания</string>
     <string name="lyrics_song_artist">Исполнитель песни</string>
@@ -2482,7 +2482,7 @@
     <string name="guest">Гость</string>
     <string name="leave_room">Выйти из комнаты</string>
     <string name="charts">Хит-парады</string>
-    <string name="album_charts">Лучшие альбомы</string>
+    <string name="album_charts">Топ альбомов</string>
     <string name="recap_playlists">Итоговые плейлисты</string>
     <string name="settings_default">По умолчанию</string>
     <string name="apply">Применить</string>
@@ -2507,7 +2507,7 @@
     <string name="auto_playlist_downloaded_title">Скачанные</string>
     <string name="auto_playlist_downloaded_subtitle">Офлайн-треки</string>
     <string name="auto_playlist_top_title">Мой топ-100</string>
-    <string name="auto_playlist_top_subtitle">Ваши самые популярные песни</string>
+    <string name="auto_playlist_top_subtitle">Ваш топ треков</string>
     <string name="auto_playlist_cached_title">В кэше</string>
     <string name="auto_playlist_cached_subtitle">Песни в кэше</string>
     <string name="auto_playlist_uploaded_title">Загруженные</string>
@@ -2735,7 +2735,7 @@
     <string name="wrapped_time_heading">Время прошло не зря</string>
     <string name="wrapped_year">Твой Wrapped %1$s</string>
     <string name="wrapped_chapter">%1$s из %2$s</string>
-    <string name="wrapped_summary">Твой год в музыке</string>
+    <string name="wrapped_summary">Твой музыкальный год</string>
     <string name="wrapped_empty">За этот год пока нет сохранённых прослушиваний. Слушайте музыку или синхронизируйте историю YouTube, чтобы собрать свой Wrapped.</string>
     <string name="wrapped_measured_time">Учтённое время прослушивания</string>
     <string name="wrapped_time_coverage">Рассчитано по прослушиваниям с известной длительностью (%1$s из %2$s всего). В импортированной истории эти данные могут быть неполными.</string>
@@ -2754,7 +2754,7 @@
     <string name="wrapped_artist_mix">Твой микс исполнителей</string>
     <string name="wrapped_minutes_listened">минут прослушивания</string>
     <string name="wrapped_home_title">Wrapped %1$s готов</string>
-    <string name="wrapped_home_body">Взгляни на свой год в музыке и поделись им.</string>
+    <string name="wrapped_home_body">Узнай, каким был твой музыкальный год, и поделись итогами.</string>
     <string name="wrapped_home_card_dismissed">Wrapped %1$s можно найти в разделе «Статистика» до 31 декабря.</string>
     <string name="recently_played">Недавно прослушанные</string>
     <string name="legacy_recovery_export_title">Экспортировать старую библиотеку</string>
