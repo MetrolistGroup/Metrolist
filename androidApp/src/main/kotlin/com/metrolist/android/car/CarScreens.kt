@@ -37,6 +37,7 @@ import com.metrolist.android.playback.AutomotiveMediaIds
 import com.metrolist.android.playback.MediaArtworkProvider
 import com.metrolist.android.playback.MusicService
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -154,6 +155,7 @@ internal class CarBrowseScreen(
     private val page: Int = 0,
 ) : Screen(carContext) {
     private var sections: List<Section<*>>? = null
+    private var loadJob: Job? = null
 
     // One slot stays free for the row that opens the next page.
     private val pageSize =
@@ -166,21 +168,23 @@ internal class CarBrowseScreen(
     }
 
     private fun load() {
-        lifecycleScope.launch {
-            sections =
-                try {
-                    val items = media.children(parentId, page, pageSize)
-                    val more = items.size >= pageSize
-                    val inline = if (parentId == AutomotiveMediaIds.ROOT && page == 0) inlineSections(items) else emptyList()
-                    inline + folderSections(items.titled(), more)
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    Timber.w(error, "Car templates could not load %s", parentId)
-                    listOf(errorSection())
-                }
-            invalidate()
-        }
+        loadJob?.cancel()
+        loadJob =
+            lifecycleScope.launch {
+                sections =
+                    try {
+                        val items = media.children(parentId, page, pageSize)
+                        val more = items.size >= pageSize
+                        val inline = if (parentId == AutomotiveMediaIds.ROOT && page == 0) inlineSections(items) else emptyList()
+                        inline + folderSections(items.titled(), more)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        Timber.w(error, "Car templates could not load %s", parentId)
+                        listOf(errorSection())
+                    }
+                invalidate()
+            }
     }
 
     // The root screen cannot be reopened, so a failed load (for example during app startup) offers a retry.
