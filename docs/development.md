@@ -243,7 +243,7 @@ Verify Android Auto changes on a head unit or the Desktop Head Unit.
 
 Tapping the version in the account menu or account popup copies a support summary in English. It includes the app version, OS build, device model, sign-in and integration status, saved crash count and Devtools playback override. It contains no account names or credentials. An unreadable crash store is reported as unavailable.
 
-Android YouTube sign-in keeps trusted HTTPS redirects and popup handoffs inside its login WebView. Untrusted hosts and external schemes such as `intent://` and `market://` are blocked. Verify sign-in with Chrome and YouTube Music installed.
+Android YouTube sign-in keeps HTTPS redirects and popup handoffs inside its login WebView, including institutional identity providers used by Google Workspace accounts. URLs with credentials, nonstandard ports and external schemes such as `intent://` and `market://` are blocked. Credential extraction uses page-scoped JavaScript callbacks restricted to the YouTube Music origin, without exposing a native JavaScript bridge to sign-in pages. Verify personal and Workspace sign-in with Chrome and YouTube Music installed, including the institution's SSO page and return to YouTube Music.
 
 Switch Channel waits for an explicit choice before saving credentials. Multiple discovered channels use the app's channel picker. With zero or one channel, or after a discovery failure, the login browser stays open: choose the channel in YouTube Music, then press **Complete sign-in**. Canceling leaves the stored session unchanged.
 
