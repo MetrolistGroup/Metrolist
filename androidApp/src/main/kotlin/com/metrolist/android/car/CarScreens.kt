@@ -37,6 +37,8 @@ import com.metrolist.android.playback.AutomotiveMediaIds
 import com.metrolist.android.playback.MediaArtworkProvider
 import com.metrolist.android.playback.MusicService
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -94,17 +96,20 @@ internal class CarMediaConnection(
                 .Builder(carContext, SessionToken(carContext, ComponentName(carContext, MusicService::class.java)))
                 .buildAsync()
                 .also { browser = it }
-        try {
-            return withTimeoutOrNull(CONNECT_TIMEOUT_MS) { Futures.nonCancellationPropagating(future).await() }
-                ?: throw IllegalStateException("Car media browser did not connect")
-        } catch (error: CancellationException) {
-            // A closed screen must not drop a connection other screens still wait on.
-            throw error
-        } catch (error: Exception) {
-            MediaBrowser.releaseFuture(future)
-            if (browser === future) browser = null
-            throw error
-        }
+        val failure =
+            try {
+                withTimeoutOrNull(CONNECT_TIMEOUT_MS) { Futures.nonCancellationPropagating(future).await() }?.let { return it }
+                IllegalStateException("Car media browser did not connect")
+            } catch (error: CancellationException) {
+                // Only this caller's own cancellation propagates; another caller's timeout may have cancelled the shared future.
+                currentCoroutineContext().ensureActive()
+                IllegalStateException("Car media browser connection was cancelled", error)
+            } catch (error: Exception) {
+                error
+            }
+        MediaBrowser.releaseFuture(future)
+        if (browser === future) browser = null
+        throw failure
     }
 
     suspend fun connect() {
