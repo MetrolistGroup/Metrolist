@@ -1772,7 +1772,7 @@
     <string name="downloads_empty">Walang kasalukuyang pag-download</string>
     <string name="downloads_empty_hint">Dito lalabas habang dina-download ang mga kantang pinili mong i-save para mapakinggan offline.</string>
     <string name="edit_playlist_cover">I-edit ang cover ng playlist</string>
-    <string name="edit_playlist_cover_note">Kailangang naka-link sa numero ng telepono at beripikado sa YouTube Music ang account mo para mapalitan ang cover ng playlist</string>
+    <string name="edit_playlist_cover_note">Kailangan ng Google account na beripikado gamit ang numero ng telepono upang ma-sync ang cover ng playlist sa YouTube Music.</string>
     <string name="edit_playlist_cover_note_wait">Pagkatapos pumili ng larawan, maghintay sandali hanggang lumabas ang bagong cover sa playlist mo</string>
     <string name="choose_from_library">Pumili mula sa gallery</string>
     <string name="remove_custom_image">Alisin ang custom na larawan</string>
@@ -2010,7 +2010,7 @@
     <string name="player_canvas_desc"></string>
     <string name="lyrics_editor_revert"></string>
     <string name="statistics_custom_dates"></string>
-    <string name="sleep_timer_minute"></string>
+    <string name="sleep_timer_minute">Minuto</string>
     <string name="listenbrainz_user_token"></string>
     <string name="ai_default_json_array_prompt"></string>
     <string name="artist_lastfm_scrobbles"></string>
@@ -2044,14 +2044,14 @@
     <string name="density_extra_large"></string>
     <string name="no_profiles"></string>
     <string name="processing"></string>
-    <string name="lyrics_capability_unsynced"></string>
+    <string name="lyrics_capability_unsynced">Hindi naka-sync</string>
     <string name="appearance_enable_haptic_feedback"></string>
     <string name="ai_model_none_found"></string>
     <string name="playlist_cover_updated"></string>
     <string name="listen_together_room"></string>
     <string name="linear"></string>
     <string name="queue_select_hint"></string>
-    <string name="sleep_timer_set_default"></string>
+    <string name="sleep_timer_set_default">I-set bilang default</string>
     <string name="force_bottom_navbar"></string>
     <string name="blocked_songs"></string>
     <string name="stands_with_palestine"></string>
@@ -2178,7 +2178,7 @@
     <string name="artist_photo_details_unavailable"></string>
     <string name="ai_translation_failed_network"></string>
     <string name="move_to_top"></string>
-    <string name="playlist_cover_update_failed"></string>
+    <string name="playlist_cover_update_failed">Hindi ma-update ang cover ng playlist</string>
     <string name="import_youtube_playlist"></string>
     <string name="updates_installing_title"></string>
     <string name="varispeed_description"></string>
@@ -2236,7 +2236,7 @@
     <string name="disable_animated_artwork_on_mobile_data"></string>
     <string name="playback_error_message"></string>
     <string name="back_again_to_exit"></string>
-    <string name="settings_reset_to_default"></string>
+    <string name="settings_reset_to_default">I-reset sa Default</string>
     <string name="pause_music_when_media_is_muted"></string>
     <string name="ai_translation_failed_busy"></string>
     <string name="metroeq_unsaved_changes"></string>
@@ -2257,7 +2257,7 @@
     <string name="ai_provider_group_custom"></string>
     <string name="lyrics_editor_import"></string>
     <string name="ai_test_connection_success"></string>
-    <string name="lyrics_auto_scroll_btn"></string>
+    <string name="lyrics_auto_scroll_btn">Awtomatikong pag-scroll</string>
     <string name="lyrics_share_color"></string>
     <string name="discord_button_1"></string>
     <string name="integration_on_signed_out"></string>
@@ -2288,7 +2288,7 @@
     <string name="content_undo_path"></string>
     <string name="lyrics_progressive_blur_description"></string>
     <string name="settings_home_library_description"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">Ilagay sa Library</string>
     <string name="listen_together_server_label"></string>
     <string name="integration_off"></string>
     <string name="queue_move_hint"></string>
@@ -2299,7 +2299,7 @@
     <string name="playlist_lock"></string>
     <string name="ai_translation_failed_incomplete"></string>
     <string name="credits_windows_developer"></string>
-    <string name="lyrics_curated_by"></string>
+    <string name="lyrics_curated_by">(isinumite ni %1$s)</string>
     <string name="queue_move"></string>
     <string name="widget_recognizer_mic_desc"></string>
     <string name="widget_music_player"></string>
@@ -2315,7 +2315,7 @@
     <string name="tap_to_recognize"></string>
     <string name="download_error_incomplete"></string>
     <string name="no_other_devices_nearby"></string>
-    <string name="offline_mode"></string>
+    <string name="offline_mode">Mode na Offline</string>
     <string name="bottom_sheet_pane_title"></string>
     <string name="artist_lastfm_read_more"></string>
     <string name="lyrics_offset_later"></string>
@@ -2345,7 +2345,7 @@
     <string name="scrobble_create_account"></string>
     <string name="ai_setup_sign_in_again"></string>
     <string name="ai_setup_verifying"></string>
-    <string name="lyrics_song_artist"></string>
+    <string name="lyrics_song_artist">Artist ng kanta</string>
     <string name="app_language_system"></string>
     <string name="statistics_calendar_year"></string>
     <string name="immersive_player"></string>
@@ -2363,7 +2363,7 @@
     <string name="ai_test_connection_description"></string>
     <string name="blocked_users"></string>
     <string name="window_title_now_playing"></string>
-    <string name="lyrics_capability_line_syllable_unsynced"></string>
+    <string name="lyrics_capability_line_syllable_unsynced">Hindi naka-sync ang mga linya at pantig</string>
     <string name="play_oldest_first"></string>
     <string name="updates_share_apk"></string>
     <string name="refresh_home"></string>
@@ -2372,7 +2372,7 @@
     <string name="foreign_import_failed"></string>
     <string name="device_connect_peer_details"></string>
     <string name="login"></string>
-    <string name="lyrics_youtube_captions"></string>
+    <string name="lyrics_youtube_captions">Mga caption sa YouTube</string>
     <string name="device_connect_device_type_android_phone"></string>
     <string name="listen_together_suggestion_auto_approved"></string>
     <string name="discord_browser_open_failed"></string>
@@ -2385,7 +2385,7 @@
     <string name="playlist_link"></string>
     <string name="lyrics_editor_export"></string>
     <string name="settings_home_library"></string>
-    <string name="lyrics_capability_line"></string>
+    <string name="lyrics_capability_line">Linya</string>
     <string name="blurred_artwork"></string>
     <string name="ai_models"></string>
     <string name="playback_event_log_raw_description"></string>
@@ -2396,7 +2396,7 @@
     <string name="ai_setup_response_hint"></string>
     <string name="prefer_word_synced_lyrics"></string>
     <string name="app_version"></string>
-    <string name="sample_rate"></string>
+    <string name="sample_rate">Dalas ng sampling</string>
     <string name="offset"></string>
     <string name="lyrics_editor_invalid_timestamp"></string>
     <string name="ai_translation_failed_model"></string>
@@ -2405,12 +2405,12 @@
     <string name="eq_wizard"></string>
     <string name="ai_provider_group_direct"></string>
     <string name="mini_player_shape_motion"></string>
-    <string name="remove_all_downloads"></string>
+    <string name="remove_all_downloads">Tanggalin ang mga download</string>
     <string name="lastfm_profile_hint"></string>
     <string name="artist_photo_view_author"></string>
     <string name="auto_playlist_cached_subtitle"></string>
     <string name="varispeed"></string>
-    <string name="lyrics_capability_line_syllable"></string>
+    <string name="lyrics_capability_line_syllable">Linya at pantig</string>
     <string name="suggest_track"></string>
     <string name="genres"></string>
     <string name="device_connect_direct_title"></string>
@@ -2422,13 +2422,13 @@
     <string name="ai_test_connection_running"></string>
     <string name="device_connect_pair_hint"></string>
     <string name="show_on_home"></string>
-    <string name="sleep_timer_hour"></string>
+    <string name="sleep_timer_hour">Oras</string>
     <string name="listen_together_android_user"></string>
     <string name="tray_by"></string>
     <string name="ai_model_search"></string>
     <string name="ai_setup_step"></string>
     <string name="lyrics_share_auto_fit"></string>
-    <string name="lyrics_capability_line_unsynced"></string>
+    <string name="lyrics_capability_line_unsynced">Linya at hindi naka-sync</string>
     <string name="widget_recognizer_processing"></string>
     <string name="ai_test_missing_credentials"></string>
     <string name="unblock_artist_title"></string>
@@ -2496,4 +2496,14 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="recently_played">Kamakailang Pinatugtog</string>
+    <string name="view_artists">Tingnan ang mga artists</string>
+    <string name="search_online_short">Online</string>
+    <string name="clipboard_copy_failed">Hindi makopya sa clipboard</string>
+    <string name="lyrics_search_online_query">%1$s %2$s mga liriko</string>
+    <string name="playlist_cover_local_description">Palitan ang cover sa device na ito nang hindi binabago ang YouTube Music.</string>
+    <string name="playlist_cover_youtube">I-sync sa YouTube Music</string>
+    <string name="external_activity_unavailable">Walang available na app para buksan ang aksyong ito, o tinanggihan ang access.</string>
+    <string name="classic_recommendations_desc">Gumawa ng mga Quick Pick batay sa iyong history ng pakikinig at i-play ang sarili mong YouTube Up Next nang sunod-sunod, gaya ng sa Metrolist 13</string>
+    <string name="classic_recommendations_desc_desktop">I-play ang sarili mong YouTube Up Next nang sunod-sunod, gaya ng sa Metrolist 13</string>
 </resources>
