@@ -1765,20 +1765,30 @@ internal class AutomotiveMediaLibrary(
         query: String,
         candidates: List<SongItem>,
     ): List<SongItem> {
-        val (exactTitles, rest) =
+        val (artistTitleMatches, rest) =
             candidates.partition { candidate ->
+                VoiceSearchMatcher.matchesExactTitleAndArtist(
+                    query,
+                    candidate.title,
+                    candidate.artists.map { it.name },
+                )
+            }
+        val (exactTitles, otherTitles) =
+            rest.partition { candidate ->
                 VoiceSearchMatcher.hasExactTitleMatch(query, listOf(candidate))
             }
         val (exactArtistAliases, otherMatches) =
-            rest.partition { candidate ->
+            otherTitles.partition { candidate ->
                 candidate.customArtist?.let {
                     VoiceSearchMatcher.exactArtistNameMatch(it, query)
                 } == true
             }
-        // Reserve one slot for each exact category so neither can starve the other.
-        val titles = exactTitles.take(SEARCH_LIMIT - if (exactArtistAliases.isEmpty()) 0 else 1)
-        val aliases = exactArtistAliases.take(SEARCH_LIMIT - titles.size)
-        return (titles + aliases + otherMatches).take(SEARCH_LIMIT)
+        // Reserve one slot for exact aliases and titles so neither category can starve the other.
+        val titleSlots = SEARCH_LIMIT - if (exactArtistAliases.isEmpty()) 0 else 1
+        val titles = artistTitleMatches.take(titleSlots - if (exactTitles.isEmpty()) 0 else 1)
+        val fullTitles = exactTitles.take(titleSlots - titles.size)
+        val aliases = exactArtistAliases.take(SEARCH_LIMIT - titles.size - fullTitles.size)
+        return (titles + fullTitles + aliases + otherMatches).take(SEARCH_LIMIT)
     }
 
     private fun cacheMediaItem(item: MediaItem) =

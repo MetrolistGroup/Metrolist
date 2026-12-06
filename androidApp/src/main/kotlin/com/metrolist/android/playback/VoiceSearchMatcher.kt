@@ -203,4 +203,20 @@ internal object VoiceSearchMatcher {
                 tokenize(normalizedLowercase(song.title)).groupingBy { it }.eachCount() == queryTokens
             }
     }
+
+    fun matchesExactTitleAndArtist(
+        query: String,
+        title: String,
+        artists: List<String>,
+    ): Boolean {
+        val queryWords = tokenize(normalizedLowercase(query))
+        val titleWords = tokenize(normalizedLowercase(title))
+        if (titleWords.isEmpty() || queryWords.size <= titleWords.size) return false
+        if (queryWords.take(titleWords.size) != titleWords) return false
+
+        val artistWords = queryWords.drop(titleWords.size)
+        return artists.any { artist ->
+            tokenize(normalizedLowercase(artist)) == artistWords
+        }
+    }
 }

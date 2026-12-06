@@ -78,9 +78,19 @@ internal data class VoiceSearchRequest(
                 ) {
                     return@mapNotNull null
                 }
-                candidate to VoiceSearchMatcher.score(matchQuery, candidate.title, artists)
-            }.filter { it.second >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD }
-            .maxByOrNull { it.second }
+                val exactTitleAndArtist =
+                    candidate is SongItem &&
+                        if (focus == VoiceSearchFocus.SONG && title.isNotBlank()) {
+                            VoiceSearchMatcher.hasExactTitleMatch(title, listOf(candidate)) &&
+                                artists.any { VoiceSearchMatcher.exactArtistNameMatch(it, artist) }
+                        } else {
+                            VoiceSearchMatcher.matchesExactTitleAndArtist(searchQuery, candidate.title, artists)
+                        }
+                val score = VoiceSearchMatcher.score(matchQuery, candidate.title, artists)
+                Triple(candidate, exactTitleAndArtist, score)
+            }.filter { (_, exactTitleAndArtist, score) ->
+                exactTitleAndArtist || score >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
+            }.maxWithOrNull(compareBy({ it.second }, { it.third }))
             ?.first
 }
 
