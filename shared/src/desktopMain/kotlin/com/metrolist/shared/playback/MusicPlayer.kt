@@ -2275,7 +2275,7 @@ class MusicPlayer(
                 it.hasVideo && it.videoId == videoId &&
                     (it.musicVideoId ?: it.videoId) == (musicVideoId ?: videoId) &&
                     selected?.hasSameVideoSource(it) != true
-            }?.let(::withVideoFrom)
+            }?.let { withVideoFrom(it) }
             ?: this
 
     private fun PlaybackResource.withVideoFrom(video: PlaybackResource): PlaybackResource =
