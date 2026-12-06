@@ -1683,6 +1683,7 @@ object PlayerState {
                             } else if (budget.requestsRemaining <= 0) {
                                 null
                             } else {
+                                budget = player.consumeRecoveryRequest(failedPlaybackInstanceId) ?: return@collect
                                 when (action) {
                                     PlaybackRecoveryAction.REFRESH_TOKEN -> {
                                         resolver.invalidateAttestation()
@@ -1699,7 +1700,6 @@ object PlayerState {
 
                                     else -> {}
                                 }
-                                budget = player.consumeRecoveryRequest(failedPlaybackInstanceId) ?: return@collect
                                 val retryHints = desktopStreamRecoveryHints(hints, resource, category, action)
                                 try {
                                     withContext(Dispatchers.IO) {
