@@ -94,6 +94,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -728,7 +729,7 @@ class ListenTogetherManager(
                 ListenTogetherRoomRole.GUEST -> pending.songs.forEach(::suggestTrack)
                 ListenTogetherRoomRole.NONE -> return@launch
             }
-            _pendingQueueImport.value = null
+            _pendingQueueImport.update { if (it === pending) null else it }
         }
     }
 
@@ -747,7 +748,7 @@ class ListenTogetherManager(
                     if (_role.value != ListenTogetherRoomRole.HOST || !_isInRoom.value) return@launch
                     playback.setPlayingFromRemote(true)
                 }
-                _pendingQueueImport.value = null
+                _pendingQueueImport.update { if (it === pending) null else it }
             }
     }
 
@@ -1146,7 +1147,7 @@ class ListenTogetherManager(
             scope.launch {
                 while (socket === session) {
                     if (monotonicClockMs() - lastPongAt >= PONG_TIMEOUT_MS) {
-                        log(ListenTogetherLogLevel.WARNING, "Server heartbeat timed out")
+                        log(ListenTogetherLogLevel.WARNING, presentationText.text(ListenTogetherText.CONNECTION_FAILED))
                         session.cancel()
                         return@launch
                     }
