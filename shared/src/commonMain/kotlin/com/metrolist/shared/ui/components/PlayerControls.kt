@@ -40,6 +40,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -119,13 +121,15 @@ internal fun playerInactiveControlContainerColor(): Color {
 /**
  * Replaces the theme accents with white (dark backdrop) or black (light backdrop) when monochrome player controls are on.
  * [darkBackdrop] defaults to the app theme; pass it when the player draws its own backdrop.
+ * [values] are provided to [content] so callers that already provide locals avoid another nesting level.
  */
 @Composable
 fun PlayerControlColors(
+    vararg values: ProvidedValue<*>,
     darkBackdrop: Boolean = Settings.shared.getCurrentThemeIsDark(),
     content: @Composable () -> Unit,
 ) {
-    if (!Settings.shared.monochromePlayerControls) return content()
+    if (!Settings.shared.monochromePlayerControls) return CompositionLocalProvider(*values, content = content)
 
     val accent = if (darkBackdrop) Color.White else Color.Black
     val onAccent = if (darkBackdrop) Color.Black else Color.White
@@ -143,8 +147,7 @@ fun PlayerControlColors(
                 secondaryContainer = container,
                 onSecondaryContainer = accent,
             ),
-        content = content,
-    )
+    ) { CompositionLocalProvider(*values, content = content) }
 }
 
 internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }

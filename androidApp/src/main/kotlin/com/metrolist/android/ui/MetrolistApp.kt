@@ -325,7 +325,6 @@ import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
-import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
@@ -1981,41 +1980,39 @@ fun MetrolistApp(
                             },
                         ) {
                             val playerLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
-                            PlayerControlColors {
-                                PlayerScreen(
-                                    isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
-                                    viewModel = playerViewModel,
-                                    bottomSheetState = playerBottomSheetState,
-                                    requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
-                                    onPlayPauseFocusRequested = { focusPlayPauseOnPlayerExpand = false },
-                                    onLyricsVisibleChange = { lyricsVisible = it },
-                                    onClose = {
-                                        playerBottomSheetState.collapseSoft()
-                                        if (usesDirectionalNavigation) {
-                                            coroutineScope.launch {
-                                                delay(250.milliseconds)
-                                                runCatching { miniPlayerFocusRequester.requestFocus() }
-                                            }
+                            PlayerScreen(
+                                isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
+                                viewModel = playerViewModel,
+                                bottomSheetState = playerBottomSheetState,
+                                requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
+                                onPlayPauseFocusRequested = { focusPlayPauseOnPlayerExpand = false },
+                                onLyricsVisibleChange = { lyricsVisible = it },
+                                onClose = {
+                                    playerBottomSheetState.collapseSoft()
+                                    if (usesDirectionalNavigation) {
+                                        coroutineScope.launch {
+                                            delay(250.milliseconds)
+                                            runCatching { miniPlayerFocusRequester.requestFocus() }
                                         }
-                                    },
-                                    onNavigateToAlbum = { albumId ->
-                                        playerBottomSheetState.collapseSoft()
-                                        navigator.navigate(Screen.Album(albumId))
-                                    },
-                                    onNavigateToArtist = { artistId ->
-                                        playerBottomSheetState.collapseSoft()
-                                        navigator.navigate(Screen.Artist(artistId))
-                                    },
-                                    onNavigateToListenTogether = {
-                                        playerBottomSheetState.collapseSoft()
-                                        navigator.navigate(Screen.ListenTogether)
-                                    },
-                                    onNavigateToIntegrations = {
-                                        playerBottomSheetState.collapseSoft()
-                                        navigator.navigate(Screen.Integrations)
-                                    },
-                                )
-                            }
+                                    }
+                                },
+                                onNavigateToAlbum = { albumId ->
+                                    playerBottomSheetState.collapseSoft()
+                                    navigator.navigate(Screen.Album(albumId))
+                                },
+                                onNavigateToArtist = { artistId ->
+                                    playerBottomSheetState.collapseSoft()
+                                    navigator.navigate(Screen.Artist(artistId))
+                                },
+                                onNavigateToListenTogether = {
+                                    playerBottomSheetState.collapseSoft()
+                                    navigator.navigate(Screen.ListenTogether)
+                                },
+                                onNavigateToIntegrations = {
+                                    playerBottomSheetState.collapseSoft()
+                                    navigator.navigate(Screen.Integrations)
+                                },
+                            )
                         }
                     }
 

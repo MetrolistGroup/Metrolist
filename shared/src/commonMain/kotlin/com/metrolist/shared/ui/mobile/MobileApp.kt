@@ -211,7 +211,6 @@ import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.MiniPlayer
-import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
@@ -2194,38 +2193,36 @@ fun MobileApp(
                                 }
                             },
                         ) {
-                            PlayerControlColors {
-                                PlayerScreen(
-                                    viewModel = playerViewModel,
-                                    bottomSheetState = sheetState,
-                                    onClose = { setPlayerVisible(false) },
-                                    onNavigateToListenTogether = {
-                                        showPlayer = false
-                                        open(MobileRoute.ListenTogether())
-                                    },
-                                    onNavigateToArtist = { artistId ->
-                                        showPlayer = false
-                                        open(
-                                            MobileRoute.Artist(
-                                                artistId,
-                                                playerState.currentSong
-                                                    ?.artists
-                                                    ?.firstOrNull { it.id == artistId }
-                                                    ?.name ?: "",
-                                            ),
-                                        )
-                                    },
-                                    onNavigateToAlbum = { albumId ->
-                                        showPlayer = false
-                                        open(
-                                            MobileRoute.Album(
-                                                albumId,
-                                                playerState.currentSong?.album?.name ?: (playerState.currentSong?.title ?: ""),
-                                            ),
-                                        )
-                                    },
-                                )
-                            }
+                            PlayerScreen(
+                                viewModel = playerViewModel,
+                                bottomSheetState = sheetState,
+                                onClose = { setPlayerVisible(false) },
+                                onNavigateToListenTogether = {
+                                    showPlayer = false
+                                    open(MobileRoute.ListenTogether())
+                                },
+                                onNavigateToArtist = { artistId ->
+                                    showPlayer = false
+                                    open(
+                                        MobileRoute.Artist(
+                                            artistId,
+                                            playerState.currentSong
+                                                ?.artists
+                                                ?.firstOrNull { it.id == artistId }
+                                                ?.name ?: "",
+                                        ),
+                                    )
+                                },
+                                onNavigateToAlbum = { albumId ->
+                                    showPlayer = false
+                                    open(
+                                        MobileRoute.Album(
+                                            albumId,
+                                            playerState.currentSong?.album?.name ?: (playerState.currentSong?.title ?: ""),
+                                        ),
+                                    )
+                                },
+                            )
                         }
                     }
                     if (expandedPlayerVisible) {

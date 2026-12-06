@@ -219,6 +219,7 @@ import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalPlayerArtworkPrefetchUrls
 import com.metrolist.shared.ui.components.LocalPlayerControlBlendMode
+import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -1175,13 +1176,6 @@ fun PlayerScreen(
             -> MaterialTheme.colorScheme.surfaceContainer
         }
 
-    val (sideButtonContainerColor, sideButtonContentColor) =
-        if (isCanvasBackdropVisible) {
-            Pair(Color.Black.copy(alpha = 0.2f), Color.White)
-        } else {
-            Pair(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
-        }
-
     val palette = MaterialTheme.colorScheme
 
     val gradientColorStops =
@@ -1216,7 +1210,17 @@ fun PlayerScreen(
             }
         }
 
-    CompositionLocalProvider(LocalPlayerImmersiveMode provides shouldHideSystemBars) {
+    // Monochrome controls follow the player text colour, which stays white over artwork in light theme.
+    PlayerControlColors(
+        LocalPlayerImmersiveMode provides shouldHideSystemBars,
+        darkBackdrop = textBackgroundColor.luminance() > 0.5f,
+    ) {
+        val (sideButtonContainerColor, sideButtonContentColor) =
+            if (isCanvasBackdropVisible) {
+                Pair(Color.Black.copy(alpha = 0.2f), Color.White)
+            } else {
+                Pair(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+            }
         BoxWithConstraints(
             modifier =
                 modifier
