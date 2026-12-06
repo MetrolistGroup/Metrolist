@@ -5,6 +5,9 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -31,6 +34,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.lerp
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -54,7 +58,20 @@ fun CollapsingTopAppBar(
             collapsedHeight + with(LocalDensity.current) { typography.displaySmall.lineHeight.toDp() } + 16.dp,
         )
 
-    Box(modifier.semantics { isTraversalGroup = true }) {
+    val dragModifier =
+        if (scrollBehavior != null && !scrollBehavior.isPinned) {
+            Modifier.draggable(
+                orientation = Orientation.Vertical,
+                state = rememberDraggableState { scrollBehavior.state.heightOffset += it },
+                onDragStopped = { velocity ->
+                    scrollBehavior.nestedScrollConnection.onPostFling(Velocity.Zero, Velocity(0f, velocity))
+                },
+            )
+        } else {
+            Modifier
+        }
+
+    Box(modifier.then(dragModifier).semantics { isTraversalGroup = true }) {
         // Keep Material's sizing, drag/fling handling and background, with one title above it.
         LargeFlexibleTopAppBar(
             title = {},
@@ -100,8 +117,35 @@ fun CollapsingTopAppBar(
             val navigation = measurables[0].measure(controlsConstraints)
             val actionsPlaceable = measurables[2].measure(controlsConstraints)
             val inset = 16.dp.roundToPx()
-            val titleStart = (inset + (maxOf(inset, navigation.width) - inset) * fraction).roundToInt()
-            val titleEnd = (inset + (maxOf(inset, actionsPlaceable.width) - inset) * fraction).roundToInt()
+            val titleHeight =
+                measurables[1]
+                    .minIntrinsicHeight((constraints.maxWidth - 2 * inset).coerceAtLeast(0))
+                    .coerceAtMost(constraints.maxHeight)
+            val expandedY = (expandedHeight.roundToPx() - titleHeight - 16.dp.roundToPx()).coerceAtLeast(0)
+            val collapsedY = (toolbarHeight - titleHeight) / 2
+            val titleY =
+                (expandedY + (collapsedY - expandedY) * fraction)
+                    .roundToInt()
+                    .coerceIn(0, (constraints.maxHeight - titleHeight).coerceAtLeast(0))
+
+            fun titleInset(
+                controlWidth: Int,
+                controlHeight: Int,
+            ): Int {
+                val controlBottom = (toolbarHeight + controlHeight) / 2
+                val distanceToControls = expandedY - controlBottom
+                // Finish the horizontal move before the title reaches the controls vertically.
+                val progress =
+                    if (distanceToControls > 0) {
+                        ((expandedY - titleY).toFloat() / distanceToControls).coerceIn(0f, 1f)
+                    } else {
+                        1f
+                    }
+                return (inset + (maxOf(inset, controlWidth) - inset) * progress).roundToInt()
+            }
+
+            val titleStart = titleInset(navigation.width, navigation.height)
+            val titleEnd = titleInset(actionsPlaceable.width, actionsPlaceable.height)
             val titlePlaceable =
                 measurables[1].measure(
                     constraints.copy(
@@ -110,10 +154,6 @@ fun CollapsingTopAppBar(
                         maxWidth = (constraints.maxWidth - titleStart - titleEnd).coerceAtLeast(0),
                     ),
                 )
-            val expandedY = (expandedHeight.roundToPx() - titlePlaceable.height - 16.dp.roundToPx()).coerceAtLeast(0)
-            val collapsedY = (toolbarHeight - titlePlaceable.height) / 2
-            val titleY = (expandedY + (collapsedY - expandedY) * fraction).roundToInt()
-
             layout(constraints.maxWidth, constraints.maxHeight) {
                 navigation.placeRelative(0, (toolbarHeight - navigation.height) / 2)
                 titlePlaceable.placeRelative(titleStart, titleY)
