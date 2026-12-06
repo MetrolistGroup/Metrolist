@@ -349,7 +349,7 @@ internal fun WrappedQuizChapter(
 
                 val library =
                     runCatching {
-                        createWrappedAudioLibrary {
+                        createWrappedAudioLibrary(transientFocus = true) {
                             if (snippetBuffering || snippetPlaying) snippetFailed = true
                             stopSnippetPlayer()
                         }

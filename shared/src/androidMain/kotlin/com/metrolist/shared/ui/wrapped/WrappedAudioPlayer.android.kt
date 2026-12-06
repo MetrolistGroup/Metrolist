@@ -32,7 +32,10 @@ import java.io.File
 import java.io.InputStream
 import android.media.AudioAttributes as SystemAudioAttributes
 
-internal actual fun createWrappedAudioLibrary(onInterrupted: () -> Unit): WrappedAudioLibrary {
+internal actual fun createWrappedAudioLibrary(
+    transientFocus: Boolean,
+    onInterrupted: () -> Unit,
+): WrappedAudioLibrary {
     val context = AndroidContextProvider.applicationContext
     val directory =
         File.createTempFile("wrapped-", "", context.cacheDir).apply {
@@ -40,7 +43,7 @@ internal actual fun createWrappedAudioLibrary(onInterrupted: () -> Unit): Wrappe
             check(mkdir())
         }
     return try {
-        AndroidWrappedAudioLibrary(context, directory, onInterrupted)
+        AndroidWrappedAudioLibrary(context, directory, transientFocus, onInterrupted)
     } catch (error: Throwable) {
         directory.deleteRecursively()
         throw error
@@ -51,6 +54,7 @@ internal actual fun createWrappedAudioLibrary(onInterrupted: () -> Unit): Wrappe
 private class AndroidWrappedAudioLibrary(
     private val context: Context,
     directory: File,
+    private val transientFocus: Boolean,
     onInterrupted: () -> Unit,
 ) : JvmWrappedAudioLibrary(directory) {
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -62,10 +66,12 @@ private class AndroidWrappedAudioLibrary(
         AudioManager.OnAudioFocusChangeListener { change ->
             if (change != AudioManager.AUDIOFOCUS_GAIN) handler.post { if (!closed) onInterrupted() }
         }
+    private val focusGainType =
+        if (transientFocus) AudioManager.AUDIOFOCUS_GAIN_TRANSIENT else AudioManager.AUDIOFOCUS_GAIN
     private val request =
         if (Build.VERSION.SDK_INT >= 26) {
             AudioFocusRequest
-                .Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .Builder(focusGainType)
                 .setAudioAttributes(
                     SystemAudioAttributes
                         .Builder()
@@ -104,7 +110,7 @@ private class AndroidWrappedAudioLibrary(
             if (Build.VERSION.SDK_INT >= 26) {
                 audio.requestAudioFocus(checkNotNull(request))
             } else {
-                audio.requestAudioFocus(listener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+                audio.requestAudioFocus(listener, AudioManager.STREAM_MUSIC, focusGainType)
             }
         check(granted == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
         focused = true

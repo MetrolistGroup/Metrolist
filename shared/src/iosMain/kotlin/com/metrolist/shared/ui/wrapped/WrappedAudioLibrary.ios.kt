@@ -48,7 +48,10 @@ import platform.Foundation.fileHandleForUpdatingAtPath
 import platform.Foundation.seekToFileOffset
 import platform.Foundation.truncateFileAtOffset
 
-internal actual fun createWrappedAudioLibrary(onInterrupted: () -> Unit): WrappedAudioLibrary = IosWrappedAudioLibrary(onInterrupted)
+internal actual fun createWrappedAudioLibrary(
+    transientFocus: Boolean,
+    onInterrupted: () -> Unit,
+): WrappedAudioLibrary = IosWrappedAudioLibrary(onInterrupted)
 
 private class IosWrappedAudioLibrary(
     onInterrupted: () -> Unit,
