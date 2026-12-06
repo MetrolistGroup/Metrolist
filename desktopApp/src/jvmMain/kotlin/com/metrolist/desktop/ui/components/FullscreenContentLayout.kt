@@ -207,7 +207,7 @@ private fun WidePlayerLayout(
             modifier = Modifier.fillMaxSize().padding(horizontal = horizontalPadding, vertical = 72.dp),
             content = {
                 FullscreenArtwork(currentTrack = currentTrack, modifier = Modifier.fillMaxSize()) {
-                    if (progress < 0.999f) {
+                    if (progress < 1f) {
                         ActiveLyricsLine(
                             overArtwork = true,
                             modifier =
@@ -222,7 +222,7 @@ private fun WidePlayerLayout(
                     WidePlayerControls(currentTrack, isPlaying, textColor, playerMenu, dialogs, toggleWindowFullscreen)
                 }
                 if (lyricsOpen || progress > 0.001f) {
-                    Box(Modifier.fillMaxSize().blockInput(!lyricsOpen || progress < 0.999f)) { LyricsSection(textSizeMultiplier = 1.3f) }
+                    Box(Modifier.fillMaxSize().blockInput(!lyricsOpen || progress < 1f)) { LyricsSection(textSizeMultiplier = 1.3f) }
                 }
             },
         ) { measurables, constraints ->
