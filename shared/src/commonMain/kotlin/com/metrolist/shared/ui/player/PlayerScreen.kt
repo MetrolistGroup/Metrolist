@@ -2856,160 +2856,163 @@ fun PlayerScreen(
                                 fadeOut(canvasEffectsSpec) +
                                     slideOutVertically(canvasSlideSpec) { it },
                         ) {
-                            BottomSheet(
-                                state = queueSheetState,
-                                backHandlerEnabled = isPlayerBackHandlerEnabled,
-                                predictiveBack = true,
-                                modifier = Modifier.fillMaxSize().padding(top = queueSheetTopPadding),
-                                isDraggableWhenCollapsed = true,
-                                collapsedContentAlpha = { progress -> (1f - progress * 5f).coerceIn(0f, 1f) },
-                                contentAlpha = { progress -> ((progress - 0.2f) * 4f).coerceIn(0f, 1f) },
-                                preserveContentWhenCollapsed = false,
-                                background = {
-                                    if (queueOpen) {
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .fillMaxSize()
-                                                    .drawBehind {
-                                                        drawRect(
-                                                            Color.Black.copy(alpha = 0.5f * queueSheetState.progress.coerceIn(0f, 1f)),
-                                                        )
-                                                    }.focusProperties { canFocus = false }
-                                                    .clickable(
-                                                        interactionSource = remember { MutableInteractionSource() },
-                                                        indication = null,
-                                                        onClick = { queueSheetState.collapseSoft() },
-                                                    ),
-                                        )
-                                    }
-                                },
-                                collapsedContent = {
-                                    if (playerType == PlayerType.CLASSIC) {
-                                        VintageClassicBottomBar(
-                                            queueText = stringResource(Res.string.queue),
-                                            sleepTimerText = stringResource(Res.string.sleep_timer),
-                                            sleepTimerRemaining =
-                                                sleepTimerState.remainingMs
-                                                    ?.takeIf { sleepTimerState.isActive }
-                                                    ?.let(::formatSleepTimerRemaining),
-                                            isSleepTimerEnabled = sleepTimerState.isActive,
-                                            sleepTimerDescription = sleepTimerContentDescription(sleepTimerState),
-                                            onSleepTimerClick =
-                                                if (!isListenTogetherGuest) {
-                                                    {
-                                                        hapticManager.perform(HapticEvent.PRESS)
-                                                        showSleepTimerDialog = true
-                                                    }
-                                                } else {
-                                                    null
-                                                },
-                                            lyricsText = stringResource(Res.string.lyrics),
-                                            onQueueClick = {
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                openQueueSheet()
-                                            },
-                                            onLyricsClick = {
-                                                hapticManager.toggle(!uiState.isLyricsVisible)
-                                                viewModel.setLyricsVisible(!uiState.isLyricsVisible)
-                                            },
-                                            contentColor = textBackgroundColor,
-                                            modifier = Modifier.padding(bottom = navigationBarBottomPadding),
-                                        )
-                                    } else {
-                                        PlayerBottomControls(
-                                            sleepTimerState = sleepTimerState,
-                                            onShowSleepTimer = { showSleepTimerDialog = true },
-                                            isShuffleOn = isShuffleOn,
-                                            onToggleShuffle = viewModel::toggleShuffle,
-                                            repeatMode = repeatMode,
-                                            onToggleRepeat = viewModel::toggleRepeat,
-                                            navigationBarBottomPadding = navigationBarBottomPadding,
-                                            onOpenQueue = ::openQueueSheet,
-                                            onShowPlayerMenu = { showPlayerMenu = true },
-                                            isLyricsVisible = uiState.isLyricsVisible,
-                                            onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
-                                            isVideoAvailable = uiState.isVideoAvailable,
-                                            isListenTogetherGuest = isListenTogetherGuest,
-                                            onCastClick =
-                                                if (playerActionsAtBottom &&
-                                                    !isTv &&
-                                                    !isListenTogetherGuest &&
-                                                    platform.supportsCasting &&
-                                                    Settings.shared.isPlayerCastButtonVisible
-                                                ) {
-                                                    {
-                                                        hapticManager.perform(HapticEvent.PRESS)
-                                                        openCastDialog()
-                                                    }
-                                                } else {
-                                                    null
-                                                },
-                                            isCasting = castState.isConnected,
-                                            onVideoClick =
-                                                if (playerActionsAtBottom && showVideoButton) {
-                                                    {
-                                                        // A repeated request while the switch resolves would cancel and restart it.
-                                                        if (!isVideoModeResolving) {
+                            // Sheets and dialogs draw app surfaces, so take the accent from the app theme.
+                            PlayerControlColors {
+                                BottomSheet(
+                                    state = queueSheetState,
+                                    backHandlerEnabled = isPlayerBackHandlerEnabled,
+                                    predictiveBack = true,
+                                    modifier = Modifier.fillMaxSize().padding(top = queueSheetTopPadding),
+                                    isDraggableWhenCollapsed = true,
+                                    collapsedContentAlpha = { progress -> (1f - progress * 5f).coerceIn(0f, 1f) },
+                                    contentAlpha = { progress -> ((progress - 0.2f) * 4f).coerceIn(0f, 1f) },
+                                    preserveContentWhenCollapsed = false,
+                                    background = {
+                                        if (queueOpen) {
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxSize()
+                                                        .drawBehind {
+                                                            drawRect(
+                                                                Color.Black.copy(alpha = 0.5f * queueSheetState.progress.coerceIn(0f, 1f)),
+                                                            )
+                                                        }.focusProperties { canFocus = false }
+                                                        .clickable(
+                                                            interactionSource = remember { MutableInteractionSource() },
+                                                            indication = null,
+                                                            onClick = { queueSheetState.collapseSoft() },
+                                                        ),
+                                            )
+                                        }
+                                    },
+                                    collapsedContent = {
+                                        if (playerType == PlayerType.CLASSIC) {
+                                            VintageClassicBottomBar(
+                                                queueText = stringResource(Res.string.queue),
+                                                sleepTimerText = stringResource(Res.string.sleep_timer),
+                                                sleepTimerRemaining =
+                                                    sleepTimerState.remainingMs
+                                                        ?.takeIf { sleepTimerState.isActive }
+                                                        ?.let(::formatSleepTimerRemaining),
+                                                isSleepTimerEnabled = sleepTimerState.isActive,
+                                                sleepTimerDescription = sleepTimerContentDescription(sleepTimerState),
+                                                onSleepTimerClick =
+                                                    if (!isListenTogetherGuest) {
+                                                        {
                                                             hapticManager.perform(HapticEvent.PRESS)
-                                                            playerConnection?.setVideoMode(!isVideoModeActive)
+                                                            showSleepTimerDialog = true
                                                         }
-                                                    }
-                                                } else {
-                                                    null
+                                                    } else {
+                                                        null
+                                                    },
+                                                lyricsText = stringResource(Res.string.lyrics),
+                                                onQueueClick = {
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    openQueueSheet()
                                                 },
-                                            isVideoActive = isVideoModeActive,
-                                            isVideoEnabled = !isVideoModeResolving,
-                                            onCollapse = onClose.takeIf { playerActionsAtBottom },
-                                            // The player menu also opens the sleep timer.
-                                            showSleepTimerButton = !playerActionsAtBottom,
-                                            compactHandleSpace = usesCompactQueuePeek,
-                                        )
-                                    }
-                                },
-                            ) {
-                                Surface(
-                                    modifier =
-                                        Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
-                                    shape = TopRoundedSurfaceShape(28.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                                onLyricsClick = {
+                                                    hapticManager.toggle(!uiState.isLyricsVisible)
+                                                    viewModel.setLyricsVisible(!uiState.isLyricsVisible)
+                                                },
+                                                contentColor = textBackgroundColor,
+                                                modifier = Modifier.padding(bottom = navigationBarBottomPadding),
+                                            )
+                                        } else {
+                                            PlayerBottomControls(
+                                                sleepTimerState = sleepTimerState,
+                                                onShowSleepTimer = { showSleepTimerDialog = true },
+                                                isShuffleOn = isShuffleOn,
+                                                onToggleShuffle = viewModel::toggleShuffle,
+                                                repeatMode = repeatMode,
+                                                onToggleRepeat = viewModel::toggleRepeat,
+                                                navigationBarBottomPadding = navigationBarBottomPadding,
+                                                onOpenQueue = ::openQueueSheet,
+                                                onShowPlayerMenu = { showPlayerMenu = true },
+                                                isLyricsVisible = uiState.isLyricsVisible,
+                                                onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
+                                                isVideoAvailable = uiState.isVideoAvailable,
+                                                isListenTogetherGuest = isListenTogetherGuest,
+                                                onCastClick =
+                                                    if (playerActionsAtBottom &&
+                                                        !isTv &&
+                                                        !isListenTogetherGuest &&
+                                                        platform.supportsCasting &&
+                                                        Settings.shared.isPlayerCastButtonVisible
+                                                    ) {
+                                                        {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            openCastDialog()
+                                                        }
+                                                    } else {
+                                                        null
+                                                    },
+                                                isCasting = castState.isConnected,
+                                                onVideoClick =
+                                                    if (playerActionsAtBottom && showVideoButton) {
+                                                        {
+                                                            // A repeated request while the switch resolves would cancel and restart it.
+                                                            if (!isVideoModeResolving) {
+                                                                hapticManager.perform(HapticEvent.PRESS)
+                                                                playerConnection?.setVideoMode(!isVideoModeActive)
+                                                            }
+                                                        }
+                                                    } else {
+                                                        null
+                                                    },
+                                                isVideoActive = isVideoModeActive,
+                                                isVideoEnabled = !isVideoModeResolving,
+                                                onCollapse = onClose.takeIf { playerActionsAtBottom },
+                                                // The player menu also opens the sleep timer.
+                                                showSleepTimerButton = !playerActionsAtBottom,
+                                                compactHandleSpace = usesCompactQueuePeek,
+                                            )
+                                        }
+                                    },
                                 ) {
-                                    Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
-                                        QueueSheetDragHandle(
-                                            modifier =
-                                                Modifier
-                                                    .align(Alignment.CenterHorizontally)
-                                                    .graphicsLayer {
-                                                        alpha = ((queueSheetState.progress - 0.4f) * 2.5f).coerceIn(0f, 1f)
-                                                    },
-                                        )
-                                        if (playerContentState.isVisible) {
-                                            CompositionLocalProvider(
-                                                LocalPlayerContentActive provides playerContentState.isActive,
-                                                LocalPlayerPositionActive provides playerContentState.isPositionActive,
-                                            ) {
-                                                QueueScreen(
-                                                    session = queueSession,
-                                                    viewModel = viewModel,
-                                                    onClose = { queueSheetState.collapseSoft() },
-                                                    onShowSleepTimer = { showSleepTimerDialog = true },
-                                                    onNavigateToAlbum = { albumId ->
-                                                        queueSheetState.collapseSoft()
-                                                        onNavigateToAlbum(albumId)
-                                                    },
-                                                    onNavigateToArtist = { artistId ->
-                                                        queueSheetState.collapseSoft()
-                                                        onNavigateToArtist(artistId)
-                                                    },
-                                                    onNavigateToListenTogether = {
-                                                        queueSheetState.collapseSoft()
-                                                        onNavigateToListenTogether()
-                                                    },
-                                                    modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
-                                                    nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
-                                                    backHandlerEnabled = isPlayerBackHandlerEnabled && queueHandlesBack,
-                                                    handleDismissalBack = false,
-                                                )
+                                    Surface(
+                                        modifier =
+                                            Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
+                                        shape = TopRoundedSurfaceShape(28.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    ) {
+                                        Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
+                                            QueueSheetDragHandle(
+                                                modifier =
+                                                    Modifier
+                                                        .align(Alignment.CenterHorizontally)
+                                                        .graphicsLayer {
+                                                            alpha = ((queueSheetState.progress - 0.4f) * 2.5f).coerceIn(0f, 1f)
+                                                        },
+                                            )
+                                            if (playerContentState.isVisible) {
+                                                CompositionLocalProvider(
+                                                    LocalPlayerContentActive provides playerContentState.isActive,
+                                                    LocalPlayerPositionActive provides playerContentState.isPositionActive,
+                                                ) {
+                                                    QueueScreen(
+                                                        session = queueSession,
+                                                        viewModel = viewModel,
+                                                        onClose = { queueSheetState.collapseSoft() },
+                                                        onShowSleepTimer = { showSleepTimerDialog = true },
+                                                        onNavigateToAlbum = { albumId ->
+                                                            queueSheetState.collapseSoft()
+                                                            onNavigateToAlbum(albumId)
+                                                        },
+                                                        onNavigateToArtist = { artistId ->
+                                                            queueSheetState.collapseSoft()
+                                                            onNavigateToArtist(artistId)
+                                                        },
+                                                        onNavigateToListenTogether = {
+                                                            queueSheetState.collapseSoft()
+                                                            onNavigateToListenTogether()
+                                                        },
+                                                        modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
+                                                        nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
+                                                        backHandlerEnabled = isPlayerBackHandlerEnabled && queueHandlesBack,
+                                                        handleDismissalBack = false,
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -3057,88 +3060,94 @@ fun PlayerScreen(
                                     WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
                                 ),
                         ) {
-                            BottomSheet(
-                                state = queueSheetState,
-                                backHandlerEnabled = isPlayerBackHandlerEnabled,
-                                predictiveBack = true,
-                                isDraggableWhenCollapsed = false,
-                                contentAlpha = { 1f },
-                                collapsedContent = {},
-                            ) {
-                                Surface(
-                                    modifier = Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
-                                    shape = MaterialTheme.shapes.extraLarge,
+                            // Sheets and dialogs draw app surfaces, so take the accent from the app theme.
+                            PlayerControlColors {
+                                BottomSheet(
+                                    state = queueSheetState,
+                                    backHandlerEnabled = isPlayerBackHandlerEnabled,
+                                    predictiveBack = true,
+                                    isDraggableWhenCollapsed = false,
+                                    contentAlpha = { 1f },
+                                    collapsedContent = {},
                                 ) {
-                                    Column(Modifier.fillMaxSize().sheetBackContent()) {
-                                        QueueSheetDragHandle(Modifier.align(Alignment.CenterHorizontally))
-                                        QueueScreen(
-                                            session = queueSession,
-                                            viewModel = viewModel,
-                                            onClose = { queueSheetState.collapseSoft() },
-                                            onShowSleepTimer = { showSleepTimerDialog = true },
-                                            onNavigateToAlbum = { albumId ->
-                                                queueSheetState.collapseSoft()
-                                                onNavigateToAlbum(albumId)
-                                            },
-                                            onNavigateToArtist = { artistId ->
-                                                queueSheetState.collapseSoft()
-                                                onNavigateToArtist(artistId)
-                                            },
-                                            onNavigateToListenTogether = {
-                                                queueSheetState.collapseSoft()
-                                                onNavigateToListenTogether()
-                                            },
-                                            modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
-                                            nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
-                                            backHandlerEnabled = isPlayerBackHandlerEnabled,
-                                            handleDismissalBack = false,
-                                        )
+                                    Surface(
+                                        modifier = Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
+                                        shape = MaterialTheme.shapes.extraLarge,
+                                    ) {
+                                        Column(Modifier.fillMaxSize().sheetBackContent()) {
+                                            QueueSheetDragHandle(Modifier.align(Alignment.CenterHorizontally))
+                                            QueueScreen(
+                                                session = queueSession,
+                                                viewModel = viewModel,
+                                                onClose = { queueSheetState.collapseSoft() },
+                                                onShowSleepTimer = { showSleepTimerDialog = true },
+                                                onNavigateToAlbum = { albumId ->
+                                                    queueSheetState.collapseSoft()
+                                                    onNavigateToAlbum(albumId)
+                                                },
+                                                onNavigateToArtist = { artistId ->
+                                                    queueSheetState.collapseSoft()
+                                                    onNavigateToArtist(artistId)
+                                                },
+                                                onNavigateToListenTogether = {
+                                                    queueSheetState.collapseSoft()
+                                                    onNavigateToListenTogether()
+                                                },
+                                                modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
+                                                nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
+                                                backHandlerEnabled = isPlayerBackHandlerEnabled,
+                                                handleDismissalBack = false,
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
 
-                    PopupVisibility(visible = showPlayerMenu) {
-                        platform.PlayerMenu(
-                            viewModel = viewModel,
-                            onDismiss = { showPlayerMenu = false },
-                            onNavigateToAlbum = onNavigateToAlbum,
-                            onNavigateToArtist = onNavigateToArtist,
-                            onNavigateToListenTogether = onNavigateToListenTogether,
-                            onShowSongDetails = {
-                                showPlayerMenu = false
-                                showSongDetails = true
-                            },
-                            extraActions = landscapeMenuActions,
-                        )
-                    }
+                    // Sheets and dialogs draw app surfaces, so take the accent from the app theme.
+                    PlayerControlColors {
+                        PopupVisibility(visible = showPlayerMenu) {
+                            platform.PlayerMenu(
+                                viewModel = viewModel,
+                                onDismiss = { showPlayerMenu = false },
+                                onNavigateToAlbum = onNavigateToAlbum,
+                                onNavigateToArtist = onNavigateToArtist,
+                                onNavigateToListenTogether = onNavigateToListenTogether,
+                                onShowSongDetails = {
+                                    showPlayerMenu = false
+                                    showSongDetails = true
+                                },
+                                extraActions = landscapeMenuActions,
+                            )
+                        }
 
-                    PopupVisibility(visible = showSongDetails) {
-                        platform.SongDetailsSheet(viewModel = viewModel, onDismiss = { showSongDetails = false })
-                    }
+                        PopupVisibility(visible = showSongDetails) {
+                            platform.SongDetailsSheet(viewModel = viewModel, onDismiss = { showSongDetails = false })
+                        }
 
-                    PopupVisibility(visible = showSleepTimerDialog) {
-                        SleepTimerDialog(
-                            state = sleepTimerState,
-                            onDismiss = { showSleepTimerDialog = false },
-                            onStart = { durationMs, fadeOut, finishCurrentSong ->
-                                playerConnection?.startSleepTimer(durationMs, fadeOut, finishCurrentSong)
-                            },
-                            onStopAfterCurrentSong = { fadeOut -> playerConnection?.stopAfterCurrentSong(fadeOut) },
-                            onCancelTimer = { playerConnection?.cancelSleepTimer() },
-                        )
-                    }
+                        PopupVisibility(visible = showSleepTimerDialog) {
+                            SleepTimerDialog(
+                                state = sleepTimerState,
+                                onDismiss = { showSleepTimerDialog = false },
+                                onStart = { durationMs, fadeOut, finishCurrentSong ->
+                                    playerConnection?.startSleepTimer(durationMs, fadeOut, finishCurrentSong)
+                                },
+                                onStopAfterCurrentSong = { fadeOut -> playerConnection?.stopAfterCurrentSong(fadeOut) },
+                                onCancelTimer = { playerConnection?.cancelSleepTimer() },
+                            )
+                        }
 
-                    PopupVisibility(visible = showLyricsMenu) {
-                        platform.LyricsMenu(
-                            viewModel = viewModel,
-                            onDismiss = { showLyricsMenu = false },
-                            onShowLyricsOffset = {
-                                showLyricsMenu = false
-                                showLyricsOffsetEditor = true
-                            },
-                        )
+                        PopupVisibility(visible = showLyricsMenu) {
+                            platform.LyricsMenu(
+                                viewModel = viewModel,
+                                onDismiss = { showLyricsMenu = false },
+                                onShowLyricsOffset = {
+                                    showLyricsMenu = false
+                                    showLyricsOffsetEditor = true
+                                },
+                            )
+                        }
                     }
                 }
             }
