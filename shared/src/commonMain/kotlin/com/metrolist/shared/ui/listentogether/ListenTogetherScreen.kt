@@ -129,6 +129,7 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.block
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.clear
+import com.metrolist.shared.generated.resources.connect
 import com.metrolist.shared.generated.resources.copy_logs
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.invalid_room_code
@@ -660,7 +661,13 @@ fun ListenTogetherServerScreen(
                         ServerRow(
                             server = server,
                             selected = server.url == selectedServerUrl,
-                            onClick = { manager.setServerUrl(server.url) },
+                            onClick = {
+                                if (server.url.startsWith("ws://", ignoreCase = true)) {
+                                    pendingUnencryptedServer = server.url
+                                } else {
+                                    manager.setServerUrl(server.url)
+                                }
+                            },
                             onEdit = if (server.isCustom) ({ editingServer = server }) else null,
                             onRemove =
                                 if (server.isCustom) {
@@ -702,12 +709,16 @@ fun ListenTogetherServerScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        manager.addCustomServer(url)
+                        if (showCustomServerDialog) {
+                            manager.addCustomServer(url)
+                        } else {
+                            manager.setServerUrl(url)
+                        }
                         pendingUnencryptedServer = null
                         showCustomServerDialog = false
                     },
                     shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.save)) }
+                ) { Text(stringResource(if (showCustomServerDialog) Res.string.save else Res.string.connect)) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingUnencryptedServer = null }, shapes = ButtonDefaults.shapes()) {

@@ -179,7 +179,9 @@ object ListenTogetherState {
             properties.getProperty("sync_volume", Settings.shared.listenTogetherSyncHostVolume.toString()).toBoolean()
         properties
             .getProperty("server_url")
-            ?.takeIf(::isAllowedListenTogetherServerUrl)
+            ?.trim()
+            // Legacy settings do not record confirmation for unencrypted servers.
+            ?.takeIf { it.startsWith("wss://", ignoreCase = true) && isAllowedListenTogetherServerUrl(it) }
             ?.let { Settings.shared.listenTogetherServerUrl = it }
         Settings.shared.listenTogetherCustomServers =
             properties.getProperty("custom_servers", Settings.shared.listenTogetherCustomServers)
