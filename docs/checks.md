@@ -235,6 +235,8 @@ For settings in Android desktop mode and on tablets, check both sides of the 840
 
 Settings detail rows use `surfaceContainerHigh` at rest and `surfaceContainerHighest` while pressed, without idle outlines. When pure black collapses those tokens to the background, rows use the theme's `surfaceColorAtElevation` at 6 dp and 12 dp respectively. Check light, dark and pure-black themes, including custom controls, lyrics-provider drag rows and unchecked integration switches. The category list, primary focus ring and animated pressed corners stay as they are, and desktop hover adds no animation. Backup & import, Updates and Devtools use the same row fills as Content.
 
+In Android Updates, Share app APK has no icon and still opens the share sheet. Changelog rows show `DD/MM/YYYY (N days ago)` with a localized day count, including zero days for releases less than a day old and day counts for releases older than a month. Check another app language, large text and opening a release's notes.
+
 For Backup & import, Storage, Updates, Devtools, Android Auto and the playback benchmark, scroll to the last control and back on Android below and above 840 dp. The compact page title collapses while the content continues scrolling. Repeat with large text and an active mini-player. On desktop, check Backup & import, Storage, Updates and Devtools with wheel, trackpad and mouse dragging at narrow and wide widths.
 
 For integration descriptions, check Polish and large text at narrow Android and desktop widths. The full description wraps below the main switch when it is off.
