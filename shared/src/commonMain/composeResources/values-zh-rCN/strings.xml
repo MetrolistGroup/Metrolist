@@ -1615,5 +1615,6 @@
     <string name="listenbrainz_connected_as"></string>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">Remove %1$d song from this device?</item>
+        <item quantity="other">从此设备中移除 %1$d 首歌曲？</item>
     </plurals>
 </resources>
