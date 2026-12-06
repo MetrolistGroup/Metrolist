@@ -29,18 +29,20 @@ class MetrolistCarAppService : CarAppService() {
 }
 
 private class MetrolistCarSession : Session() {
+    private lateinit var media: CarMediaConnection
+
     override fun onCreateScreen(intent: Intent): Screen {
-        val media = CarMediaConnection(carContext, lifecycle)
+        media = CarMediaConnection(carContext, lifecycle)
         val home = CarBrowseScreen(carContext, media, AutomotiveMediaIds.ROOT, carContext.getString(R.string.app_name))
         if (intent.action != ACTION_SHOW_MEDIA_PLAYBACK) return home
         carContext.getCarService(ScreenManager::class.java).push(home)
-        return CarNowPlayingScreen(carContext)
+        return CarNowPlayingScreen(carContext, media)
     }
 
     override fun onNewIntent(intent: Intent) {
         if (intent.action != ACTION_SHOW_MEDIA_PLAYBACK) return
         val screens = carContext.getCarService(ScreenManager::class.java)
-        if (screens.top !is CarNowPlayingScreen) screens.pushWithinLimit(CarNowPlayingScreen(carContext))
+        if (screens.top !is CarNowPlayingScreen) screens.pushWithinLimit(CarNowPlayingScreen(carContext, media))
     }
 }
 

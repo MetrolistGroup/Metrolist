@@ -35,16 +35,17 @@ import com.metrolist.android.playback.AutomotiveMediaIds
 import com.metrolist.android.playback.MediaArtworkProvider
 import com.metrolist.android.playback.MusicService
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
 // Android Auto rejects templates once the screen stack is deeper than five.
 private const val MAX_SCREEN_DEPTH = 5
-private const val PAGE_SIZE = 100
 
-// Root folders whose contents are shown inline as grids on the car home screen.
+// Root folders whose first page is also shown as a grid on the car home screen.
 private val INLINE_ROOT_FOLDERS = listOf(AutomotiveMediaIds.PINNED_PLAYLISTS, AutomotiveMediaIds.HOME)
 
 internal fun ScreenManager.pushWithinLimit(screen: Screen) {
@@ -63,12 +64,17 @@ internal class CarMediaConnection(
             .buildAsync()
     private val hostPackage = carContext.hostInfo?.packageName
 
+    // The host shows an error for a playback template sent before a session token is registered.
+    val tokenRegistered = MutableStateFlow(false)
+
     init {
         // The host loads artwork URIs from MediaArtworkProvider, which only serves connected media clients.
         hostPackage?.let { MediaArtworkProvider.allowedPackages += it }
         lifecycle.coroutineScope.launch {
+            browser.await()
             MusicService.compatSessionToken.filterNotNull().collect { token ->
                 carContext.getCarService(MediaPlaybackManager::class.java).registerMediaPlaybackToken(token)
+                tokenRegistered.value = true
             }
         }
         lifecycle.addObserver(
@@ -81,7 +87,11 @@ internal class CarMediaConnection(
         )
     }
 
-    suspend fun children(parentId: String): List<MediaItem> {
+    suspend fun children(
+        parentId: String,
+        page: Int,
+        pageSize: Int,
+    ): List<MediaItem> {
         val browser = browser.await()
         val params =
             if (parentId == AutomotiveMediaIds.ROOT) {
@@ -94,10 +104,9 @@ internal class CarMediaConnection(
             } else {
                 null
             }
-        val result = browser.getChildren(parentId, 0, PAGE_SIZE, params).await()
+        val result = browser.getChildren(parentId, page, pageSize, params).await()
         check(result.resultCode == LibraryResult.RESULT_SUCCESS) { "Children of $parentId failed: ${result.resultCode}" }
-        // Template rows reject items without a title.
-        return result.value.orEmpty().filterNot { it.mediaMetadata.title.isNullOrBlank() }
+        return result.value.orEmpty()
     }
 
     suspend fun play(item: MediaItem) {
@@ -113,14 +122,24 @@ internal class CarBrowseScreen(
     private val media: CarMediaConnection,
     private val parentId: String,
     private val title: CharSequence,
+    private val page: Int = 0,
 ) : Screen(carContext) {
     private var sections: List<Section<*>>? = null
+
+    // One slot stays free for the row that opens the next page.
+    private val pageSize =
+        minOf(limit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID), limit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST))
+            .minus(1)
+            .coerceAtLeast(1)
 
     init {
         lifecycleScope.launch {
             sections =
                 try {
-                    if (parentId == AutomotiveMediaIds.ROOT) rootSections() else folderSections(media.children(parentId))
+                    val items = media.children(parentId, page, pageSize)
+                    val more = items.size >= pageSize
+                    val inline = if (parentId == AutomotiveMediaIds.ROOT && page == 0) inlineSections(items) else emptyList()
+                    inline + folderSections(items.titled(), more)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
@@ -140,7 +159,7 @@ internal class CarBrowseScreen(
         val header =
             Header
                 .Builder()
-                .setStartHeaderAction(if (parentId == AutomotiveMediaIds.ROOT) Action.APP_ICON else Action.BACK)
+                .setStartHeaderAction(if (parentId == AutomotiveMediaIds.ROOT && page == 0) Action.APP_ICON else Action.BACK)
                 .setTitle(title)
                 .build()
         val template =
@@ -150,60 +169,48 @@ internal class CarBrowseScreen(
                 .addAction(
                     Action
                         .Builder(Action.MEDIA_PLAYBACK)
-                        .setOnClickListener { screenManager.pushWithinLimit(CarNowPlayingScreen(carContext)) }
+                        .setOnClickListener { screenManager.pushWithinLimit(CarNowPlayingScreen(carContext, media)) }
                         .build(),
                 )
         val loaded = sections ?: return template.setLoading(true).build()
         return template.setSections(loaded).build()
     }
 
-    private suspend fun rootSections(): List<Section<*>> {
-        val folders = media.children(AutomotiveMediaIds.ROOT)
-        val inline =
-            INLINE_ROOT_FOLDERS.mapNotNull { id ->
-                val folder = folders.firstOrNull { it.mediaId == id } ?: return@mapNotNull null
-                // An offline Home must not hide the library rows below it.
-                val items =
-                    try {
-                        media.children(id).take(limit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID))
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (error: Exception) {
-                        Timber.w(error, "Car templates could not load %s", id)
-                        emptyList()
-                    }
-                if (items.isEmpty()) return@mapNotNull null
-                GridSection
-                    .Builder()
-                    .setTitle(title(folder))
-                    .setItems(items.map(::gridItem))
-                    .build()
-            }
-        val library = folders.filterNot { it.mediaId in INLINE_ROOT_FOLDERS }
-        return inline +
-            RowSection
+    // The full folders stay in the rows below, so these grids only preview their first page.
+    private suspend fun inlineSections(folders: List<MediaItem>): List<Section<*>> =
+        INLINE_ROOT_FOLDERS.mapNotNull { id ->
+            val folder = folders.firstOrNull { it.mediaId == id } ?: return@mapNotNull null
+            // An offline Home must not hide the library rows below it.
+            val items =
+                try {
+                    media.children(id, 0, pageSize).titled()
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Timber.w(error, "Car templates could not load %s", id)
+                    emptyList()
+                }
+            if (items.isEmpty()) return@mapNotNull null
+            GridSection
                 .Builder()
-                .setTitle(carContext.getString(R.string.library))
-                .setItems(library.take(limit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)).map(::row))
+                .setTitle(title(folder))
+                .setItems(items.map(::gridItem))
                 .build()
-    }
+        }
 
-    private fun folderSections(items: List<MediaItem>): List<Section<*>> {
+    private fun folderSections(
+        items: List<MediaItem>,
+        more: Boolean,
+    ): List<Section<*>> {
         val (browsable, playable) = items.partition { it.mediaMetadata.isBrowsable == true }
+        val rows = playable.map(::row) + listOfNotNull(if (more) moreRow() else null)
         return buildList {
-            if (browsable.isNotEmpty()) {
-                add(
-                    GridSection
-                        .Builder()
-                        .setItems(browsable.take(limit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID)).map(::gridItem))
-                        .build(),
-                )
-            }
-            if (playable.isNotEmpty() || browsable.isEmpty()) {
+            if (browsable.isNotEmpty()) add(GridSection.Builder().setItems(browsable.map(::gridItem)).build())
+            if (rows.isNotEmpty() || browsable.isEmpty()) {
                 add(
                     RowSection
                         .Builder()
-                        .setItems(playable.take(limit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)).map(::row))
+                        .setItems(rows)
                         .setNoItemsMessage(carContext.getString(R.string.search_no_results))
                         .build(),
                 )
@@ -211,7 +218,19 @@ internal class CarBrowseScreen(
         }
     }
 
+    private fun moreRow(): Row =
+        Row
+            .Builder()
+            .setTitle(carContext.getString(R.string.more))
+            .setBrowsable(true)
+            .setOnClickListener {
+                screenManager.pushWithinLimit(CarBrowseScreen(carContext, media, parentId, title, page + 1))
+            }.build()
+
     private fun limit(type: Int): Int = carContext.getCarService(ConstraintManager::class.java).getContentLimit(type)
+
+    // Template rows reject items without a title.
+    private fun List<MediaItem>.titled() = filterNot { it.mediaMetadata.title.isNullOrBlank() }
 
     private fun gridItem(item: MediaItem): GridItem {
         val metadata = item.mediaMetadata
@@ -260,21 +279,37 @@ internal class CarBrowseScreen(
                 Timber.w(error, "Car templates could not play %s", item.mediaId)
             }
         }
-        screenManager.pushWithinLimit(CarNowPlayingScreen(carContext))
+        screenManager.pushWithinLimit(CarNowPlayingScreen(carContext, media))
     }
 }
 
 internal class CarNowPlayingScreen(
     carContext: CarContext,
+    private val media: CarMediaConnection,
 ) : Screen(carContext) {
-    override fun onGetTemplate(): Template =
-        MediaPlaybackTemplate
-            .Builder()
-            .setHeader(
-                Header
-                    .Builder()
-                    .setStartHeaderAction(Action.BACK)
-                    .setTitle(carContext.getString(R.string.now_playing))
-                    .build(),
-            ).build()
+    init {
+        if (!media.tokenRegistered.value) {
+            lifecycleScope.launch {
+                media.tokenRegistered.first { it }
+                invalidate()
+            }
+        }
+    }
+
+    override fun onGetTemplate(): Template {
+        val header =
+            Header
+                .Builder()
+                .setStartHeaderAction(Action.BACK)
+                .setTitle(carContext.getString(R.string.now_playing))
+                .build()
+        if (!media.tokenRegistered.value) {
+            return SectionedItemTemplate
+                .Builder()
+                .setHeader(header)
+                .setLoading(true)
+                .build()
+        }
+        return MediaPlaybackTemplate.Builder().setHeader(header).build()
+    }
 }
