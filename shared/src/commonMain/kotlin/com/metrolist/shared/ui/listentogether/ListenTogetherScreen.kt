@@ -167,6 +167,8 @@ import com.metrolist.shared.generated.resources.listen_together_host_card_title
 import com.metrolist.shared.generated.resources.listen_together_how_it_works
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_body
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_bullets
+import com.metrolist.shared.generated.resources.listen_together_insecure_server_message
+import com.metrolist.shared.generated.resources.listen_together_insecure_server_title
 import com.metrolist.shared.generated.resources.listen_together_invalid_server_url
 import com.metrolist.shared.generated.resources.listen_together_invitation_leave_message
 import com.metrolist.shared.generated.resources.listen_together_join_tab
@@ -630,6 +632,7 @@ fun ListenTogetherServerScreen(
     val servers by manager.servers.collectAsState()
     val selectedServerUrl by manager.serverUrl.collectAsState()
     var showCustomServerDialog by remember { mutableStateOf(false) }
+    var pendingUnencryptedServer by remember { mutableStateOf<String?>(null) }
     var editingServer by remember { mutableStateOf<ListenTogetherServer?>(null) }
 
     SettingsSubScreen(
@@ -682,8 +685,34 @@ fun ListenTogetherServerScreen(
             errorMessage = stringResource(Res.string.listen_together_invalid_server_url),
             onDismiss = { showCustomServerDialog = false },
             onConfirm = {
-                manager.addCustomServer(it)
-                showCustomServerDialog = false
+                if (it.startsWith("ws://", ignoreCase = true)) {
+                    pendingUnencryptedServer = it
+                } else {
+                    manager.addCustomServer(it)
+                    showCustomServerDialog = false
+                }
+            },
+        )
+    }
+    pendingUnencryptedServer?.let { url ->
+        AlertDialog(
+            onDismissRequest = { pendingUnencryptedServer = null },
+            title = { Text(stringResource(Res.string.listen_together_insecure_server_title)) },
+            text = { Text(stringResource(Res.string.listen_together_insecure_server_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        manager.addCustomServer(url)
+                        pendingUnencryptedServer = null
+                        showCustomServerDialog = false
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(Res.string.save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingUnencryptedServer = null }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.cancel))
+                }
             },
         )
     }
