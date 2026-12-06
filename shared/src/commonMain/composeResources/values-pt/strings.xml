@@ -68,7 +68,7 @@
     <string name="remove_download">Remover transferidas</string>
     <string name="add_to_playlist">Adicionar à lista de reprodução</string>
     <string name="view_artist">Ver artista</string>
-    <string name="view_song_info">Ver informações da faixa</string>
+    <string name="view_song_info">Ver informação da faixa</string>
     <string name="view_album">Ver álbum</string>
     <string name="refetch">Obter</string>
     <string name="share">Partilhar</string>
@@ -925,8 +925,8 @@
         <item quantity="other">A fazer download de %1$d músicas</item>
     </plurals>
     <string name="downloads_empty">Ainda não foi efetuado o descarregamento de uma música</string>
-    <string name="downloads_empty_hint">As músicas descarregadas aparecem aqui.</string>
-    <string name="remove_all_downloads">Remover todos as músicas descarregadas</string>
+    <string name="downloads_empty_hint">As músicas que guardar para ouvir off-line irão aparecer aqui enquanto são transferidas.</string>
+    <string name="remove_all_downloads">Remover todas as transferências</string>
     <string name="lyrics_song_artist">Compositor</string>
     <string name="lyrics_capability_line_syllable">Linha a linha e sílaba a sílaba</string>
     <string name="lyrics_capability_line_syllable_unsynced">Linha a linha, sílaba a sílaba e assíncrona</string>
@@ -2301,7 +2301,7 @@
     <string name="bottom_sheet_pane_title">Painel no fundo</string>
     <string name="layout">Layout</string>
     <string name="recently_played">Reproduzido recentemente</string>
-    <string name="search_online_short">Online</string>
+    <string name="search_online_short">On-line</string>
     <string name="classic_recommendations_desc">Como era no Metrolist 13, formata as escolhas rápidas de acordo com o teu histórico e insere na tua lista de reprodução recomendações personalizadas do YouTube</string>
     <string name="classic_recommendations_desc_desktop">Como no Metrolist 13, continuar as reproduções com recomendações do YouTube na ordem esperada</string>
     <string name="clearing_search_history">A limpar histórico de pesquisa…</string>
@@ -2431,4 +2431,8 @@
     <string name="android_auto_play_single_song">Reproduzir somente a música selecionada</string>
     <string name="android_auto_play_radio">Reproduzir mix de rádio da música selecionada</string>
     <string name="android_auto_templates">Estilos de ecrãs feitos para o condutor</string>
+    <string name="customize_colors"></string>
+    <string name="charts"></string>
+    <string name="seek_seconds_addup"></string>
+    <string name="view_artists">Ver artistas</string>
 </resources>
