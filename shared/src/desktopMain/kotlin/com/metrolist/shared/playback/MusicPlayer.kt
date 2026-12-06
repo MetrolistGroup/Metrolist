@@ -294,7 +294,12 @@ class MusicPlayer(
                     activeDirectRenewals[audioPlayer] ?: run {
                         val pending = pendingRecoveryResources.remove(audioPlayer)
                         val renewed = renewedResources.remove(audioPlayer)
-                        return pending ?: renewed?.let { _currentPlaybackResource.value }
+                        if (pending != null || renewed == null) return pending
+                        // Video attached after renewal must not replace the audio the decoder still reads.
+                        return _currentPlaybackResource.value
+                            ?.takeIf { it.hasVideo && it.videoId == renewed.videoId }
+                            ?.let { renewed.withVideoFrom(it) }
+                            ?: renewed
                     }
                 }
             awaitDirectRenewal(renewal) { currentPlaybackInstanceId == playbackInstanceId && shouldContinue() }
@@ -353,6 +358,18 @@ class MusicPlayer(
                 ?.takeIf { it.requestsRemaining > 0 }
                 ?.consumeRequest()
                 ?.also { state.budget = it }
+        }
+
+    /**
+     * Stops recovery candidates of [playbackInstanceId] admitting renewals.
+     * Returns whether an admitted renewal may still hand off a fallback.
+     */
+    fun closeRecoveryRenewalAdmission(playbackInstanceId: Long): Boolean =
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized false
+            val state = recoveryStates[audioPlayer] ?: return@synchronized false
+            recoveryStates.entries.removeIf { (player, playerState) -> playerState === state && player !== audioPlayer }
+            state.admittedRenewals > 0
         }
 
     private val _queuePlaybackRequests =
@@ -945,6 +962,7 @@ class MusicPlayer(
                     candidate.setPreferredDevice(preferredDevice)
                     _currentPlaybackResource.value?.let(onOutgoingResource)
                     recoveryStates.remove(old)
+                    recoveryStates[candidate] = recoveryState
                     audioPlayer = candidate
                     _currentPlaybackResource.value = renewedResources.remove(candidate) ?: preparedResource
                     activeAudioIsLocal = preparedResource.clientName == "local"
@@ -996,8 +1014,22 @@ class MusicPlayer(
                 synchronized(playerLock) {
                     recoveryStates.remove(candidate)
                     activeDirectRenewals.remove(candidate)
-                    pendingRecoveryResources.remove(candidate)
-                    renewedResources.remove(candidate)
+                    val pending = pendingRecoveryResources.remove(candidate)
+                    val renewed = renewedResources.remove(candidate)
+                    val fallback = pending ?: renewed
+                    val active = _currentPlaybackResource.value
+                    // A cancelled attempt leaves its resolved fallback for the next attempt on the failed player.
+                    if (
+                        fallback != null &&
+                        recoveryPlaybackInstanceId != null &&
+                        currentPlaybackInstanceId == recoveryPlaybackInstanceId &&
+                        primaryVideoId == fallback.videoId &&
+                        recoveryStates[audioPlayer] === recoveryState &&
+                        active != null &&
+                        (active.musicVideoId ?: active.videoId) == (fallback.musicVideoId ?: fallback.videoId)
+                    ) {
+                        pendingRecoveryResources.putIfAbsent(audioPlayer, fallback)
+                    }
                 }
                 candidate.close()
                 resumeInterruptedSource()
@@ -2120,6 +2152,7 @@ class MusicPlayer(
                     if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
                     val reserved = decision.budget.consumeRequest()
                     recoveryState.budget = reserved
+                    recoveryState.admittedRenewals++
                     activeDirectRenewals[owner] = completion
                     Triple(previous, reserved, decision.action)
                 }
@@ -2156,9 +2189,10 @@ class MusicPlayer(
                                 nextPlayer === owner -> nextPlaybackResource
                                 else -> renewedResources[owner]
                             } ?: current
-                        // Video may have been attached after this audio stream was prepared.
+                        // A continuing decoder keeps reading the owner's video; only a fallback player may take fresh video.
                         val renewed =
-                            if (attached.hasVideo && (!replacement.hasVideo || !attached.hasSameVideoSource(current)) &&
+                            if (attached.hasVideo &&
+                                (canContinueDirect || !replacement.hasVideo || !attached.hasSameVideoSource(current)) &&
                                 (attached.musicVideoId ?: attached.videoId) == (replacement.musicVideoId ?: replacement.videoId)
                             ) {
                                 replacement.withVideoFrom(attached)
@@ -2190,6 +2224,7 @@ class MusicPlayer(
                 current.url to current.headers
             } finally {
                 synchronized(playerLock) {
+                    recoveryState.admittedRenewals--
                     if (activeDirectRenewals[owner] === completion) activeDirectRenewals.remove(owner)
                     completion.complete(Unit)
                 }
@@ -2280,6 +2315,8 @@ class MusicPlayer(
     private class RecoveryState(
         var budget: PlaybackRecoveryBudget? = null,
     ) {
+        var admittedRenewals = 0
+
         fun decide(
             category: PlaybackFailureCategory,
             nowMs: Long,

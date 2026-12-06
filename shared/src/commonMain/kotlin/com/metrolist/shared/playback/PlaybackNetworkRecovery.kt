@@ -32,6 +32,7 @@ object PlaybackNetworkRecovery {
         onReconnecting: (Boolean) -> Unit,
         stateChanges: Flow<Unit>,
         timeSource: TimeSource = TimeSource.Monotonic,
+        finishAfterDeadline: () -> Boolean = { false },
         retry: suspend () -> Boolean,
     ): Boolean =
         coroutineScope {
@@ -90,7 +91,15 @@ object PlaybackNetworkRecovery {
                         attempt =
                             async {
                                 try {
-                                    withTimeoutOrNull(30_000L) { retry() } == true
+                                    coroutineScope {
+                                        val work = async { retry() }
+                                        if (withTimeoutOrNull(30_000L) { work.join() } == null) {
+                                            // Past the deadline, only work the caller already admitted may finish.
+                                            while (work.isActive && finishAfterDeadline()) delay(250L)
+                                            work.cancel()
+                                        }
+                                        work.await()
+                                    }
                                 } catch (cancelled: CancellationException) {
                                     currentCoroutineContext().ensureActive()
                                     false

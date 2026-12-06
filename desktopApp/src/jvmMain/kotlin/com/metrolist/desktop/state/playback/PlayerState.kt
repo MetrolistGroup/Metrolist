@@ -1804,6 +1804,9 @@ object PlayerState {
                                         player.playbackStateChanges.map { Unit },
                                         PlaybackNetworkStateStore.state.map { Unit },
                                     ),
+                                finishAfterDeadline = {
+                                    isCurrentRecovery() && player.closeRecoveryRenewalAdmission(failedPlaybackInstanceId)
+                                },
                             ) {
                                 val recoveryContext = currentCoroutineContext()
                                 attempts++
