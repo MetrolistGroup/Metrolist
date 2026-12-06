@@ -297,6 +297,10 @@ private class AndroidWrappedAudioPlayer(
         }
     }
 
+    override fun isCurrentlyPlaying(): Boolean = !closed && player.isPlaying
+
+    override fun currentPositionMs(): Long = if (closed) 0L else player.currentPosition.coerceAtLeast(0L)
+
     override fun seekTo(positionMs: Long) {
         check(!closed)
         player.seekTo(positionMs)

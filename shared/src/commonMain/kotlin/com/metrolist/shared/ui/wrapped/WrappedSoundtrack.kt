@@ -590,6 +590,10 @@ internal interface WrappedAudioPlayer {
         play()
     }
 
+    fun isCurrentlyPlaying(): Boolean = true
+
+    fun currentPositionMs(): Long = 0L
+
     fun seekTo(positionMs: Long) {}
 
     fun play()

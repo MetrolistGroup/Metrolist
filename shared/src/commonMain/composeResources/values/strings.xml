@@ -5822,10 +5822,12 @@
     <string name="wrapped_quiz_reveal_lyrics">Reveal Lyrics (3s)</string>
     <string name="wrapped_quiz_lyrics_hidden">Lyrics hidden</string>
     <string name="wrapped_quiz_round_3_intro_title">Round 3: What Did You Play More?</string>
-    <string name="wrapped_quiz_round_3_intro_body">3 continuous duels, 5 seconds each. Pick the song you listened to more!</string>
+    <string name="wrapped_quiz_round_3_intro_body">Continuous duels, 5 seconds each. Pick the one you played more!</string>
     <string name="wrapped_quiz_start_round">Start Round</string>
     <string name="wrapped_quiz_duel_prompt">Which did you play more?</string>
     <string name="wrapped_quiz_times_up">Time’s up!</string>
+    <string name="wrapped_quiz_answer_correct">Correct answer</string>
+    <string name="wrapped_quiz_answer_wrong">Wrong answer</string>
     <string name="wrapped_quiz_next">Next</string>
     <string name="wrapped_quiz_see_results">See Results</string>
     <string name="wrapped_quiz_question_progress">Question %1$d of %2$d</string>

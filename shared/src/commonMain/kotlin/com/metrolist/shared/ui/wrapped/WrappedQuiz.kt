@@ -66,6 +66,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -83,6 +86,8 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.wrapped_quiz_answer_correct
+import com.metrolist.shared.generated.resources.wrapped_quiz_answer_wrong
 import com.metrolist.shared.generated.resources.wrapped_quiz_breakdown_audio
 import com.metrolist.shared.generated.resources.wrapped_quiz_breakdown_bonus
 import com.metrolist.shared.generated.resources.wrapped_quiz_breakdown_duel
@@ -546,7 +551,17 @@ internal fun WrappedQuizChapter(
                                             player.playAndAwaitStart()
                                             snippetBuffering = false
                                             snippetPlaying = true
-                                            runRealTimeCountdown(QUIZ_SNIPPET_MS, countDown = false, snippetProgress)
+                                            val completed =
+                                                runSnippetPlaybackWindow(
+                                                    durationMs = QUIZ_SNIPPET_MS,
+                                                    maxWallClockMs = 8_000L,
+                                                    startPositionMs = question.startPositionMs,
+                                                    player = player,
+                                                    progress = snippetProgress,
+                                                )
+                                            if (!completed) {
+                                                snippetFailed = true
+                                            }
                                         } catch (e: CancellationException) {
                                             throw e
                                         } catch (_: Throwable) {
@@ -1193,6 +1208,15 @@ private fun QuizOptionsList(
                 animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                 label = "option_alpha",
             )
+            val correctLabel = stringResource(Res.string.wrapped_quiz_answer_correct)
+            val wrongLabel = stringResource(Res.string.wrapped_quiz_answer_wrong)
+            val feedbackState =
+                when {
+                    !answered -> null
+                    isCorrect -> correctLabel
+                    isSelected -> wrongLabel
+                    else -> null
+                }
             Surface(
                 color = containerColor,
                 shape = RoundedCornerShape(16.dp),
@@ -1200,7 +1224,10 @@ private fun QuizOptionsList(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .graphicsLayer {
+                        .semantics {
+                            if (answered) selected = isSelected
+                            if (feedbackState != null) stateDescription = feedbackState
+                        }.graphicsLayer {
                             scaleX = scale
                             scaleY = scale
                             alpha = contentAlpha
@@ -1246,7 +1273,7 @@ private fun QuizOptionsList(
                     ) {
                         Icon(
                             if (isCorrect) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.Close,
-                            null,
+                            contentDescription = feedbackState,
                             tint = if (isCorrect) Color(0xFF4CAF50) else MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp),
                         )
@@ -1397,6 +1424,13 @@ private fun QuizDuelCard(
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "duel_scale",
     )
+    val duelFeedbackState =
+        when {
+            !revealed -> null
+            isWinner -> stringResource(Res.string.wrapped_quiz_answer_correct)
+            isSelected -> stringResource(Res.string.wrapped_quiz_answer_wrong)
+            else -> null
+        }
     Surface(
         color = containerColor,
         shape = RoundedCornerShape(20.dp),
@@ -1404,7 +1438,10 @@ private fun QuizDuelCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .graphicsLayer {
+                .semantics {
+                    if (revealed) selected = isSelected
+                    if (duelFeedbackState != null) stateDescription = duelFeedbackState
+                }.graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                 }.clip(RoundedCornerShape(20.dp))
@@ -1601,6 +1638,34 @@ private fun extractPlayableSongs(snapshot: HistoryStatisticsSnapshot): List<Rank
     return snapshot.songs.mapNotNull { stat ->
         if (stat.songId.startsWith("lastfm:")) return@mapNotNull null
         songMap[stat.songId]?.let { item -> RankedWrappedSong(item, stat) }
+    }
+}
+
+private suspend fun runSnippetPlaybackWindow(
+    durationMs: Long,
+    maxWallClockMs: Long,
+    startPositionMs: Long,
+    player: WrappedAudioPlayer,
+    progress: Animatable<Float, *>,
+): Boolean {
+    val wallStart = TimeSource.Monotonic.markNow()
+    var lastTick = wallStart
+    var activePlayedMs = 0L
+    progress.snapTo(0f)
+    while (true) {
+        val now = TimeSource.Monotonic.markNow()
+        val wallElapsed = wallStart.elapsedNow().inWholeMilliseconds
+        val tickDelta = (now - lastTick).inWholeMilliseconds.coerceAtLeast(0L)
+        lastTick = now
+        val playerAdvanced = (player.currentPositionMs() - startPositionMs).coerceAtLeast(0L)
+        if (player.isCurrentlyPlaying()) {
+            activePlayedMs += tickDelta
+        }
+        val effectivePlayedMs = maxOf(playerAdvanced, activePlayedMs)
+        progress.snapTo((effectivePlayedMs.toFloat() / durationMs).coerceIn(0f, 1f))
+        if (effectivePlayedMs >= durationMs) return true
+        if (wallElapsed >= maxWallClockMs) return false
+        delay(50L)
     }
 }
 
@@ -1934,7 +1999,8 @@ private fun extractUsableLyricLines(
     if (entries.isEmpty()) return null
     if (requireSynced && lyricsTimingKind(entries) == LyricsTimingKind.UNSYNCED) return null
 
-    val baseTitle = song.title.substringBefore('(').substringBefore('[').trim()
+    val fullTitle = song.title.trim()
+    val baseTitle = fullTitle.substringBefore('(').substringBefore('[').trim()
     val cleanLines =
         entries
             .map { it.text.trim() }
@@ -1942,7 +2008,7 @@ private fun extractUsableLyricLines(
                 line.isNotBlank() &&
                     !line.startsWith("[") &&
                     !line.contains("♪") &&
-                    !line.contains(song.title, ignoreCase = true) &&
+                    (fullTitle.length < 3 || !line.contains(fullTitle, ignoreCase = true)) &&
                     (baseTitle.length < 3 || !line.contains(baseTitle, ignoreCase = true))
             }
     if (cleanLines.size < 2) return null
