@@ -240,7 +240,8 @@ internal class CarBrowseScreen(
                 .setTitle(title(item))
                 .setOnClickListener { open(item) }
         metadata.subtitle?.takeIf { it.isNotBlank() }?.let(builder::setText)
-        artwork(item)?.let { builder.setImage(it, GridItem.IMAGE_TYPE_LARGE) }
+        // Grid items must have an image, and some folders such as History have no artwork.
+        builder.setImage(artwork(item) ?: CarIcon.APP_ICON, GridItem.IMAGE_TYPE_LARGE)
         return builder.build()
     }
 
