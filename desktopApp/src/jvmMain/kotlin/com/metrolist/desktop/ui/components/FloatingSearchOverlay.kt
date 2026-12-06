@@ -6,7 +6,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.updateTransition
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
@@ -283,7 +282,7 @@ fun FloatingSearchOverlay(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = scrimAlpha))
+                    .background(colorScheme.scrim.copy(alpha = scrimAlpha))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -360,11 +359,10 @@ fun FloatingSearchOverlay(
                                 false
                             }
                         },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(28.dp),
                 color = colorScheme.surfaceContainerHigh,
-                shadowElevation = 32.dp,
+                shadowElevation = 6.dp,
                 tonalElevation = 6.dp,
-                border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.2f)),
             ) {
                 Column(modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
                     Row(
@@ -457,7 +455,7 @@ fun FloatingSearchOverlay(
                                         Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 6.dp, vertical = 1.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(12.dp))
                                             .background(bg)
                                             .clickable(role = Role.Button) {
                                                 if (PlayerState.isExpanded) PlayerState.exitExpanded()
@@ -514,7 +512,7 @@ fun FloatingSearchOverlay(
                                             Modifier
                                                 .fillMaxWidth()
                                                 .padding(horizontal = 6.dp, vertical = 1.dp)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(12.dp))
                                                 .background(bg),
                                     ) {
                                         YTListItem(item, colorScheme) {

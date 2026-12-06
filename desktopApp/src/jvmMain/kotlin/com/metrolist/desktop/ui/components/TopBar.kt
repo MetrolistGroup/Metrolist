@@ -19,7 +19,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -1000,17 +999,6 @@ fun M3ExpressiveSearchBar(
         targetValue = if (isSearchFocused) colorScheme.surfaceContainerHigh else colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
         animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
     )
-    val borderColor by animateColorAsState(
-        targetValue =
-            if (isSearchFocused) {
-                colorScheme.outlineVariant.copy(
-                    alpha = 0.5f,
-                )
-            } else {
-                colorScheme.outlineVariant.copy(alpha = 0.25f)
-            },
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
-    )
 
     val shortcutBadgeText = if (OsUtil.isMac) "⌘K" else "Ctrl+K"
 
@@ -1040,7 +1028,6 @@ fun M3ExpressiveSearchBar(
                     .height(36.dp)
                     .semantics { contentDescription = searchMusicDesc }
                     .background(containerColor, CircleShape)
-                    .border(BorderStroke(1.dp, borderColor), CircleShape)
                     .onFocusChanged {
                         if (Settings.shared.floatingSearch && it.isFocused) {
                             // clearFocus() during dismissal can refocus this field before the overlay closes.
