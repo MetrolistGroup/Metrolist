@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -41,12 +42,18 @@ internal class DiscordPresenceSender(
                 val attempt = state.value
                 val request = attempt.request
                 if (!attempt.ready || request == null) continue
-                // Reserve the final send slot for the expiry clear, including after retries.
-                if (request.expiresAt?.minus(PRESENCE_SEND_INTERVAL_MS.milliseconds)?.hasPassedNow() == true) {
+                // Finish paused sends before the final rate-limit interval reserved for clearing.
+                val sendDeadline = request.expiresAt?.minus(PRESENCE_SEND_INTERVAL_MS.milliseconds)
+                if (sendDeadline?.hasPassedNow() == true) {
                     state.compareAndSet(attempt, attempt.copy(request = null))
                     continue
                 }
-                val success = send(request.frame)
+                val success =
+                    if (sendDeadline == null) {
+                        send(request.frame)
+                    } else {
+                        withTimeoutOrNull(-sendDeadline.elapsedNow()) { send(request.frame) } == true
+                    }
                 // Leave margin under Discord's five presence updates per twenty seconds, including retries.
                 nextSendAt = nowMs() + PRESENCE_SEND_INTERVAL_MS
                 if (success) {
