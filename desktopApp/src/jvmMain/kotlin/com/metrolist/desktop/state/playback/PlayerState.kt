@@ -1530,7 +1530,7 @@ object PlayerState {
         // A direct URL rejected mid-song (typically a web PO token YouTube stops honouring after the first
         // megabyte) is found by the read-ahead long before playback reaches it. Resolve a replacement then,
         // so the download continues on the new URL instead of the song stopping when the buffer runs out.
-        player.directStreamRenewal = renewal@{ failed, track, action ->
+        player.directStreamRenewal = renewal@{ failed, track, action, onConfigurationRefreshed ->
             val resolver = GlobalYouTubeRepository.streamResolver ?: return@renewal null
             // Keep the failed stream's video intent, so a music-video counterpart resolves to the same media.
             val hints =
@@ -1543,6 +1543,7 @@ object PlayerState {
             val excludedProfiles =
                 if (action == PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG) {
                     resolver.refreshPlayerConfigAfterStreamRejection()
+                    onConfigurationRefreshed()
                     emptySet()
                 } else {
                     resolver.reportPlaybackFailure(
@@ -1602,6 +1603,7 @@ object PlayerState {
                     (player.recoveryBudget ?: PlaybackRecoveryBudget.starting(System.nanoTime() / 1_000_000L))
                         .forPlaybackFailure(failure.playbackPositionMs, System.nanoTime() / 1_000_000L, category)
                 var attempts = 0
+                var pendingResource: PlaybackResource? = null
 
                 while (
                     !(failure.isMediaSourceFailure && category == PlaybackFailureCategory.NETWORK) &&
@@ -1609,7 +1611,8 @@ object PlayerState {
                     player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
                     currentTrack?.id == videoId
                 ) {
-                    var resolvedResource = player.takeRecoveryResource(failedPlaybackInstanceId)
+                    var resolvedResource = pendingResource ?: player.takeRecoveryResource(failedPlaybackInstanceId)
+                    pendingResource = null
                     if (resolvedResource == null) {
                         val recoveryNowMs = System.nanoTime() / 1_000_000L
                         val decision =
@@ -1748,6 +1751,7 @@ object PlayerState {
                                         currentTrack?.id == videoId
                                 },
                                 onPrepareFailure = { prepareFailure = it },
+                                onResolvedFallback = { pendingResource = it },
                                 recoveryPlaybackInstanceId = failedPlaybackInstanceId,
                                 warmReplacement =
                                     !nextResource.isLive &&
@@ -1771,6 +1775,7 @@ object PlayerState {
                 if (networkFailure) {
                     networkRecoveryActive = true
                     try {
+                        var recoveredPlaybackInstanceId: Long? = null
                         val recovered =
                             PlaybackNetworkRecovery.recover(
                                 isCurrent = {
@@ -1791,8 +1796,10 @@ object PlayerState {
                                 attempts++
                                 try {
                                     resolver.invalidateNetworkScope(PlaybackNetworkStateStore.current)
+                                    val retainedResource = pendingResource ?: player.takeRecoveryResource(failedPlaybackInstanceId)
+                                    pendingResource = null
                                     val fresh =
-                                        withContext(Dispatchers.IO) {
+                                        retainedResource ?: withContext(Dispatchers.IO) {
                                             val excluded =
                                                 excludedProfiles +
                                                     PlaybackRecoveryPolicy.recoveryExclusions(
@@ -1814,21 +1821,23 @@ object PlayerState {
                                             }
                                         }
                                     withContext(Dispatchers.IO) {
-                                        player.playRecovered(
-                                            song = track,
-                                            resource = fresh,
-                                            positionMs = pendingResumePosition?.second ?: player.currentPlaybackPositionMs(),
-                                            resumePlayback = player.wantsPlayback,
-                                            handoffPosition = { pendingResumePosition?.second ?: it },
-                                            shouldCommit = {
-                                                recoveryContext.isActive && isCurrentPlaybackTransition(generation) &&
-                                                    player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                                                    currentTrack?.id == videoId
-                                            },
-                                            onPrepareFailure = { it?.let { error -> recoveryError = error } },
-                                            recoveryPlaybackInstanceId = failedPlaybackInstanceId,
-                                            warmReplacement = !fresh.isLive && pendingResumePosition == null,
-                                        )
+                                        player
+                                            .playRecovered(
+                                                song = track,
+                                                resource = fresh,
+                                                positionMs = pendingResumePosition?.second ?: player.currentPlaybackPositionMs(),
+                                                resumePlayback = player.wantsPlayback,
+                                                handoffPosition = { pendingResumePosition?.second ?: it },
+                                                shouldCommit = {
+                                                    recoveryContext.isActive && isCurrentPlaybackTransition(generation) &&
+                                                        player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
+                                                        currentTrack?.id == videoId
+                                                },
+                                                onPrepareFailure = { it?.let { error -> recoveryError = error } },
+                                                onResolvedFallback = { pendingResource = it },
+                                                recoveryPlaybackInstanceId = failedPlaybackInstanceId,
+                                                warmReplacement = !fresh.isLive && pendingResumePosition == null,
+                                            ).also { if (it) recoveredPlaybackInstanceId = player.currentPlaybackInstanceId }
                                     }
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled
@@ -1839,12 +1848,10 @@ object PlayerState {
                             }
                         if (recovered) {
                             if (!isCurrentPlaybackTransition(generation) || currentTrack?.id != videoId) return@collect
-                            val recoveredBudget = player.recoveryBudget ?: budget
-                            player.recoveryBudget =
-                                PlaybackRecoveryBudget.starting(System.nanoTime() / 1_000_000L).copy(
-                                    urlRefreshesRemaining = recoveredBudget.urlRefreshesRemaining,
-                                    playerConfigReloaded = recoveredBudget.playerConfigReloaded,
-                                )
+                            player.resetRecoveryBudget(
+                                recoveredPlaybackInstanceId ?: return@collect,
+                                System.nanoTime() / 1_000_000L,
+                            )
                             interruptedNetworkPlaybackInstanceId = null
                             pendingResumePosition = null
                             showPlayerError = false
