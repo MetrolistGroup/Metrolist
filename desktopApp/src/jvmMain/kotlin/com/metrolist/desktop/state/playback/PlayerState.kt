@@ -755,7 +755,6 @@ object PlayerState {
         automaticCacheAllowedForCurrentTrack = allowAutomaticCache
         automaticCacheJob?.cancel()
         if (!preservePreparedNext) transitions.cancel()
-        player.recoveryBudget = null
         attestationRecovery.clear()
         video.resetCrashRecovery()
         video.discardSource()
@@ -1764,7 +1763,7 @@ object PlayerState {
                                         currentTrack?.id == videoId
                                 },
                                 onPrepareFailure = { prepareFailure = it },
-                                onResolvedFallback = { pendingResource = it },
+                                retainFallback = true,
                                 recoveryPlaybackInstanceId = failedPlaybackInstanceId,
                                 warmReplacement =
                                     !nextResource.isLive &&
@@ -1810,6 +1809,7 @@ object PlayerState {
                             ) {
                                 val recoveryContext = currentCoroutineContext()
                                 attempts++
+                                player.reopenRecoveryRenewalAdmission(failedPlaybackInstanceId)
                                 try {
                                     resolver.invalidateNetworkScope(PlaybackNetworkStateStore.current)
                                     val retainedResource =
@@ -1854,7 +1854,7 @@ object PlayerState {
                                                         currentTrack?.id == videoId
                                                 },
                                                 onPrepareFailure = { it?.let { error -> recoveryError = error } },
-                                                onResolvedFallback = { pendingResource = it },
+                                                retainFallback = true,
                                                 recoveryPlaybackInstanceId = failedPlaybackInstanceId,
                                                 warmReplacement = !fresh.isLive && pendingResumePosition == null,
                                             ).also { if (it) recoveredPlaybackInstanceId = player.currentPlaybackInstanceId }
@@ -1866,7 +1866,8 @@ object PlayerState {
                                     false
                                 }
                             }
-                        if (recovered) {
+                        // A commit records its instance before the attempt can be cancelled, so it still counts as recovered.
+                        if (recovered || recoveredPlaybackInstanceId != null) {
                             if (!isCurrentPlaybackTransition(generation) || currentTrack?.id != videoId) return@collect
                             player.resetRecoveryBudget(
                                 recoveredPlaybackInstanceId ?: return@collect,
@@ -1878,6 +1879,7 @@ object PlayerState {
                             return@collect
                         }
                     } finally {
+                        player.reopenRecoveryRenewalAdmission(failedPlaybackInstanceId)
                         networkRecoveryActive = false
                     }
                 }

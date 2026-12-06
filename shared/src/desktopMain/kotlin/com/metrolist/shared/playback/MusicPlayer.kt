@@ -97,7 +97,9 @@ class MusicPlayer(
 
     // Replacement players share recovery state with the outgoing player to keep URL refreshes bounded.
     private val recoveryStates = WeakHashMap<AudioPlayer, RecoveryState>()
-    private val pendingRecoveryResources = WeakHashMap<AudioPlayer, PlaybackResource>()
+
+    // Resolved fallbacks for recovery, with the resource that held the selected video when each was stored.
+    private val pendingRecoveryResources = WeakHashMap<AudioPlayer, Pair<PlaybackResource, PlaybackResource?>>()
     private val activeDirectRenewals = WeakHashMap<AudioPlayer, CompletableDeferred<Unit>>()
 
     @Volatile
@@ -270,18 +272,8 @@ class MusicPlayer(
     private val _currentPlaybackResource = MutableStateFlow<PlaybackResource?>(null)
     val currentPlaybackResource: StateFlow<PlaybackResource?> = _currentPlaybackResource.asStateFlow()
 
-    var recoveryBudget: PlaybackRecoveryBudget?
+    val recoveryBudget: PlaybackRecoveryBudget?
         get() = synchronized(playerLock) { recoveryStates[audioPlayer]?.budget }
-        set(value) {
-            synchronized(playerLock) {
-                val state = recoveryStates.getOrPut(audioPlayer) { RecoveryState() }
-                state.budget = value
-                if (value == null) {
-                    pendingRecoveryResources.remove(audioPlayer)
-                    renewedResources.remove(audioPlayer)
-                }
-            }
-        }
 
     suspend fun takeRecoveryResource(
         playbackInstanceId: Long,
@@ -294,11 +286,14 @@ class MusicPlayer(
                     activeDirectRenewals[audioPlayer] ?: run {
                         val pending = pendingRecoveryResources.remove(audioPlayer)
                         val renewed = renewedResources.remove(audioPlayer)
-                        if (pending != null || renewed == null) return pending
+                        if (pending != null) return pending.first.withVideoSelectedSince(pending.second)
+                        if (renewed == null) return null
                         // Video attached after renewal must not replace the audio the decoder still reads.
                         return _currentPlaybackResource.value
-                            ?.takeIf { it.hasVideo && it.videoId == renewed.videoId }
-                            ?.let { renewed.withVideoFrom(it) }
+                            ?.takeIf {
+                                it.hasVideo && it.videoId == renewed.videoId &&
+                                    (it.musicVideoId ?: it.videoId) == (renewed.musicVideoId ?: renewed.videoId)
+                            }?.let { renewed.withVideoFrom(it) }
                             ?: renewed
                     }
                 }
@@ -361,16 +356,22 @@ class MusicPlayer(
         }
 
     /**
-     * Stops recovery candidates of [playbackInstanceId] admitting renewals.
-     * Returns whether an admitted renewal may still hand off a fallback.
+     * Stops current and later recovery candidates of [playbackInstanceId] admitting renewals until
+     * [reopenRecoveryRenewalAdmission] or a candidate commit. Returns whether an admitted renewal is still running.
      */
     fun closeRecoveryRenewalAdmission(playbackInstanceId: Long): Boolean =
         synchronized(playerLock) {
             if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized false
             val state = recoveryStates[audioPlayer] ?: return@synchronized false
-            recoveryStates.entries.removeIf { (player, playerState) -> playerState === state && player !== audioPlayer }
+            state.candidateAdmissionClosed = true
             state.admittedRenewals > 0
         }
+
+    fun reopenRecoveryRenewalAdmission(playbackInstanceId: Long) {
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId == playbackInstanceId) recoveryStates[audioPlayer]?.candidateAdmissionClosed = false
+        }
+    }
 
     private val _queuePlaybackRequests =
         MutableSharedFlow<QueuePlaybackRequest>(
@@ -728,7 +729,7 @@ class MusicPlayer(
         recoveryPlaybackInstanceId: Long? = null,
         replaceCurrentQueueItem: Boolean = false,
         warmReplacement: Boolean = false,
-        onResolvedFallback: ((PlaybackResource) -> Unit)? = null,
+        retainFallback: Boolean = false,
         onOutgoingResource: (PlaybackResource) -> Unit = {},
     ): Boolean {
         val recoveryState =
@@ -757,10 +758,11 @@ class MusicPlayer(
                     recoveryState = recoveryState,
                     replaceCurrentQueueItem = replaceCurrentQueueItem,
                     warmReplacement = warmReplacement,
-                    onResolvedFallback = onResolvedFallback ?: { fallback = it },
+                    onResolvedFallback = { fallback = it },
+                    retainFallback = retainFallback,
                     onOutgoingResource = onOutgoingResource,
                 )
-            if (recovered || onResolvedFallback != null) return recovered
+            if (recovered || retainFallback) return recovered
             nextResource = fallback ?: return false
         }
         return false
@@ -779,8 +781,10 @@ class MusicPlayer(
         replaceCurrentQueueItem: Boolean,
         warmReplacement: Boolean,
         onResolvedFallback: (PlaybackResource) -> Unit,
+        retainFallback: Boolean,
         onOutgoingResource: (PlaybackResource) -> Unit,
     ): Boolean {
+        var selectedVideo: PlaybackResource? = null
         val preparedResource =
             synchronized(playerLock) {
                 if (recoveryPlaybackInstanceId == null) {
@@ -792,6 +796,7 @@ class MusicPlayer(
                     ) {
                         return false
                     }
+                    selectedVideo = currentPlaybackResource.value
                     currentPlaybackResource.value
                         ?.playbackTracking
                         ?.clientPlaybackNonce
@@ -808,6 +813,29 @@ class MusicPlayer(
             }
         var committed = false
         var interruptedSource: AudioPlayer? = null
+
+        // Caller holds playerLock. Recovery fallbacks take video selected while this candidate ran.
+        fun takeFallback(): PlaybackResource? {
+            val pending = pendingRecoveryResources.remove(candidate)
+            val renewed = renewedResources.remove(candidate)
+            if (recoveryPlaybackInstanceId == null) return pending?.first ?: renewed
+            return pending?.let { (fallback, selected) -> fallback.withVideoSelectedSince(selected) }
+                ?: renewed?.withVideoSelectedSince(selectedVideo)
+        }
+
+        // Caller holds playerLock. Leaves a resolved fallback for the next attempt on the failed player.
+        fun retainOnFailedPlayer(fallback: PlaybackResource) {
+            val active = _currentPlaybackResource.value ?: return
+            if (
+                recoveryPlaybackInstanceId != null &&
+                currentPlaybackInstanceId == recoveryPlaybackInstanceId &&
+                primaryVideoId == fallback.videoId &&
+                recoveryStates[audioPlayer] === recoveryState &&
+                (active.musicVideoId ?: active.videoId) == (fallback.musicVideoId ?: fallback.videoId)
+            ) {
+                pendingRecoveryResources.putIfAbsent(audioPlayer, fallback to active)
+            }
+        }
 
         fun resumeInterruptedSource() {
             if (warmReplacement) return
@@ -831,7 +859,13 @@ class MusicPlayer(
             val fallback =
                 synchronized(playerLock) {
                     if (activeDirectRenewals[candidate] === renewal) activeDirectRenewals.remove(candidate)
-                    pendingRecoveryResources.remove(candidate) ?: renewedResources.remove(candidate)
+                    val fallback = takeFallback()
+                    if (retainFallback && fallback != null) {
+                        retainOnFailedPlayer(fallback)
+                        null
+                    } else {
+                        fallback
+                    }
                 }
             if (fallback != null) onResolvedFallback(fallback)
             onPrepareFailure(error)
@@ -963,8 +997,15 @@ class MusicPlayer(
                     _currentPlaybackResource.value?.let(onOutgoingResource)
                     recoveryStates.remove(old)
                     recoveryStates[candidate] = recoveryState
+                    recoveryState.candidateAdmissionClosed = false
                     audioPlayer = candidate
-                    _currentPlaybackResource.value = renewedResources.remove(candidate) ?: preparedResource
+                    val committedResource = renewedResources.remove(candidate) ?: preparedResource
+                    _currentPlaybackResource.value =
+                        if (recoveryPlaybackInstanceId == null) {
+                            committedResource
+                        } else {
+                            committedResource.withVideoSelectedSince(selectedVideo)
+                        }
                     activeAudioIsLocal = preparedResource.clientName == "local"
                     applyPlaybackGains()
                     val nextPlaybackInstanceId = playbackInstanceCounter.incrementAndGet()
@@ -1014,22 +1055,8 @@ class MusicPlayer(
                 synchronized(playerLock) {
                     recoveryStates.remove(candidate)
                     activeDirectRenewals.remove(candidate)
-                    val pending = pendingRecoveryResources.remove(candidate)
-                    val renewed = renewedResources.remove(candidate)
-                    val fallback = pending ?: renewed
-                    val active = _currentPlaybackResource.value
                     // A cancelled attempt leaves its resolved fallback for the next attempt on the failed player.
-                    if (
-                        fallback != null &&
-                        recoveryPlaybackInstanceId != null &&
-                        currentPlaybackInstanceId == recoveryPlaybackInstanceId &&
-                        primaryVideoId == fallback.videoId &&
-                        recoveryStates[audioPlayer] === recoveryState &&
-                        active != null &&
-                        (active.musicVideoId ?: active.videoId) == (fallback.musicVideoId ?: fallback.videoId)
-                    ) {
-                        pendingRecoveryResources.putIfAbsent(audioPlayer, fallback)
-                    }
+                    takeFallback()?.let(::retainOnFailedPlayer)
                 }
                 candidate.close()
                 resumeInterruptedSource()
@@ -2147,6 +2174,7 @@ class MusicPlayer(
             val (previousBudget, reservedBudget, action) =
                 synchronized(playerLock) {
                     if (recoveryStates[owner] !== recoveryState) return@renewal null
+                    if (recoveryState.candidateAdmissionClosed && owner !== audioPlayer) return@renewal null
                     val previous = recoveryState.budget
                     val decision = recoveryState.decide(category, nowMs, current, positionMs)
                     if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
@@ -2201,7 +2229,8 @@ class MusicPlayer(
                             }
                         when {
                             !canContinueDirect -> {
-                                pendingRecoveryResources[owner] = renewed
+                                val selected = if (nextPlayer === owner) nextPlaybackResource else _currentPlaybackResource.value
+                                pendingRecoveryResources[owner] = renewed to selected
                             }
 
                             audioPlayer === owner -> {
@@ -2238,6 +2267,16 @@ class MusicPlayer(
             (videoClientName ?: clientName) == (other.videoClientName ?: other.clientName) &&
             (videoProfileId ?: profileId) == (other.videoProfileId ?: other.profileId) &&
             (videoHeaders ?: headers) == (other.videoHeaders ?: other.headers)
+
+    // Caller holds playerLock. Video selected after [selected] replaces this recovery resource's video.
+    private fun PlaybackResource.withVideoSelectedSince(selected: PlaybackResource?): PlaybackResource =
+        _currentPlaybackResource.value
+            ?.takeIf {
+                it.hasVideo && it.videoId == videoId &&
+                    (it.musicVideoId ?: it.videoId) == (musicVideoId ?: videoId) &&
+                    selected?.hasSameVideoSource(it) != true
+            }?.let(::withVideoFrom)
+            ?: this
 
     private fun PlaybackResource.withVideoFrom(video: PlaybackResource): PlaybackResource =
         copy(
@@ -2316,6 +2355,7 @@ class MusicPlayer(
         var budget: PlaybackRecoveryBudget? = null,
     ) {
         var admittedRenewals = 0
+        var candidateAdmissionClosed = false
 
         fun decide(
             category: PlaybackFailureCategory,
