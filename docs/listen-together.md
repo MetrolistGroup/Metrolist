@@ -11,6 +11,8 @@ Coordinate schema changes upstream. Do not modify `metroproto` here. Keep these 
 
 Import shared network models rather than generated JVM types. Native targets use the hand-written portable codec. It rejects more than 16,384 fields per protobuf object. Room-entry state must have matching room identifiers.
 
+Both codecs reject negative playback positions, revisions outside the shared signed range and non-finite or out-of-range volume values before applying server state. Clock samples reject server processing times longer than the observed round trip, and position projection saturates before clamping to the track duration.
+
 `ProtocolFeatures.supported` advertises capabilities; the server returns the enabled subset. Older servers enable none. Preserve that path.
 
 | Capability | Contract |
@@ -27,6 +29,8 @@ Import shared network models rather than generated JVM types. Native targets use
 
 Encode on `Dispatchers.Default` in send order, capturing negotiated compression. Decode sequentially off the caller dispatcher. Discard results after a connection-generation change before updating room or playback state.
 
+Empty legacy pongs confirm transport liveness without calibrating the clock. Host queue imports wait for the track prepared by the platform after filtering and audio counterpart selection; failed preparation keeps the import available for retry. Guests still require the host's exact track. Cancel stops the job belonging to the displayed pending import. Dismissing a newer import leaves an earlier import running.
+
 ## Queue and recovery
 
 Retain the committed queue and station metadata until room audio preparation succeeds. Prepare remote queues paused. Guests resume after synchronization; host imports explicitly start playback. Failed or canceled loads preserve committed state. Recovery stays paused even if the host sends play. Empty sync snapshots cancel pending loads and pause without discarding the loaded track. A confirmed idle room with an empty queue clears upcoming entries and, when no track is loaded, the saved Android queue.
@@ -42,6 +46,8 @@ Pending joins can be canceled and resubmitted after reconnect. Keep approval row
 Notify hosts of automatic approvals only after confirmation. Rejection, manual decisions, leaving or host-role loss discard pending automatic feedback. Guest volume and mute are local; Sync host volume controls whether host volume overrides them.
 
 Leaving unlocks local playback. Retry after connection exhaustion resumes transport; Leave Room exits it. Reconcile disconnected queue/volume edits before republishing. Changing servers cancels pending requests and clears the old room/session rather than transferring it.
+
+If the server does not answer a tracked ping for 45 seconds, reconnect through the normal retry path and retain the room session. A matching pong confirms transport liveness even when its timing sample is unsuitable for clock calibration.
 
 ## Integration setting
 

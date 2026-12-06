@@ -235,7 +235,7 @@ class PortableMessageCodec(
             else -> {
                 error("Payload not supported: $msgType")
             }
-        }
+        }.also(::validatePlaybackPayload)
     }
 
     private fun encodePayload(payload: Any): ByteArray =

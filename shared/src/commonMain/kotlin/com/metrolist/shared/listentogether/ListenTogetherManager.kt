@@ -93,7 +93,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -131,6 +133,7 @@ class ListenTogetherManager(
         const val OUTGOING_CAPACITY = 64
         const val INITIAL_PING_INTERVAL_MS = 2_000L
         const val STEADY_PING_INTERVAL_MS = 15_000L
+        const val PONG_TIMEOUT_MS = 45_000L
         const val INITIAL_CLOCK_SAMPLE_COUNT = 5
         const val CAPABILITY_TIMEOUT_MS = 5_000L
         const val CLOSE_REASON_TIMEOUT_MS = 1_000L
@@ -201,6 +204,11 @@ class ListenTogetherManager(
     private data class PendingSuggestion(
         val track: TrackInfo,
         var sentGeneration: Long = -1L,
+    )
+
+    private class QueueImportJob(
+        val owner: PendingListenTogetherQueue,
+        val job: Job,
     )
 
     private val managerJob = SupervisorJob(callerScope.coroutineContext[Job])
@@ -281,7 +289,7 @@ class ListenTogetherManager(
     private var pingJob: Job? = null
     private var reconnectJob: Job? = null
     private var remotePlaybackJob: Job? = null
-    private var queueImportJob: Job? = null
+    private val activeQueueImport = MutableStateFlow<QueueImportJob?>(null)
     private var sameTrackChangeJob: Job? = null
     private var readinessRecoveryJob: Job? = null
     private var driftJob: Job? = null
@@ -471,8 +479,10 @@ class ListenTogetherManager(
                     _connectionState.value = ListenTogetherConnectionState.CONNECTED
                     serverClock.reset()
                     pingSequence = 0L
-                    lastPongSequence = 0L
-                    synchronized(participationLock) { outstandingPings.clear() }
+                    synchronized(participationLock) {
+                        lastPongSequence = 0L
+                        outstandingPings.clear()
+                    }
                     log(ListenTogetherLogLevel.INFO, "Transport connected")
                     startPing(session)
                     sendPendingAction()
@@ -714,7 +724,12 @@ class ListenTogetherManager(
     }
 
     fun cancelQueueImport() {
-        _pendingQueueImport.value = null
+        val pending = _pendingQueueImport.value ?: return
+        val active = activeQueueImport.getAndUpdate { if (it?.owner === pending) null else it }
+        if (active != null && active.owner === pending) {
+            active.job.cancel()
+        }
+        _pendingQueueImport.update { if (it === pending) null else it }
     }
 
     fun addPendingQueueImport() {
@@ -725,22 +740,35 @@ class ListenTogetherManager(
                 ListenTogetherRoomRole.GUEST -> pending.songs.forEach(::suggestTrack)
                 ListenTogetherRoomRole.NONE -> return@launch
             }
-            _pendingQueueImport.value = null
+            _pendingQueueImport.update { if (it === pending) null else it }
         }
     }
 
     fun replaceWithPendingQueueImport() {
         if (_role.value != ListenTogetherRoomRole.HOST) return
         val pending = _pendingQueueImport.value ?: return
-        queueImportJob?.cancel()
-        queueImportJob =
-            scope.launch {
-                if (pending.songs.isNotEmpty()) {
-                    playback.playQueueFromRemote(pending.songs, title = pending.title)
-                    playback.setPlayingFromRemote(true)
+        val job =
+            scope.launch(start = CoroutineStart.LAZY) {
+                try {
+                    if (pending.songs.isNotEmpty()) {
+                        val selectedTrackId = playback.playQueueFromRemote(pending.songs, title = pending.title)
+                        if (selectedTrackId == null || !awaitReady(selectedTrackId)) {
+                            emitFailure(ListenTogetherText.TRACK_LOAD_FAILED)
+                            return@launch
+                        }
+                        currentCoroutineContext().ensureActive()
+                        if (_role.value != ListenTogetherRoomRole.HOST || !_isInRoom.value) return@launch
+                        playback.setPlayingFromRemote(true)
+                    }
+                    _pendingQueueImport.update { if (it === pending) null else it }
+                } finally {
+                    val active = activeQueueImport.value
+                    if (active?.job === currentCoroutineContext()[Job]) activeQueueImport.compareAndSet(active, null)
                 }
-                _pendingQueueImport.value = null
             }
+        val active = QueueImportJob(pending, job)
+        activeQueueImport.getAndUpdate { active }?.job?.cancel()
+        job.start()
     }
 
     fun setUsername(value: String) {
@@ -1137,6 +1165,15 @@ class ListenTogetherManager(
         pingJob =
             scope.launch {
                 while (socket === session) {
+                    val pongTimedOut =
+                        synchronized(participationLock) {
+                            outstandingPings.values.firstOrNull()?.let { monotonicClockMs() - it.clientTime >= PONG_TIMEOUT_MS } == true
+                        }
+                    if (pongTimedOut) {
+                        log(ListenTogetherLogLevel.WARNING, presentationText.text(ListenTogetherText.CONNECTION_FAILED))
+                        session.cancel()
+                        return@launch
+                    }
                     send(MessageTypes.PING, pingPayload())
                     val interval =
                         if (serverClock.sampleCount() < INITIAL_CLOCK_SAMPLE_COUNT) {
@@ -1761,6 +1798,7 @@ class ListenTogetherManager(
             _failedRoomTrack.value = null
             cancelRemotePlayback()
             playback.setPlayingFromRemote(false)
+            payload.queue?.let { applyCanonicalQueue(it) }
             applyHostVolume(payload.volume)
             return
         }
@@ -1777,14 +1815,23 @@ class ListenTogetherManager(
     }
 
     private fun handlePong(payload: PongPayload) {
-        if (payload.sequence <= lastPongSequence) return
-        val ping = synchronized(participationLock) { outstandingPings[payload.sequence] }
-        if (ping?.clientTime != payload.clientTime) return
+        if (payload.sequence == 0L && payload.clientTime == 0L && payload.serverReceiveTime == 0L && payload.serverSendTime == 0L) {
+            // Legacy servers answer with an empty pong without a clock sample.
+            synchronized(participationLock) { outstandingPings.clear() }
+            return
+        }
+        val ping =
+            synchronized(participationLock) {
+                if (payload.sequence <= lastPongSequence) return
+                val tracked = outstandingPings[payload.sequence] ?: return
+                if (tracked.clientTime != payload.clientTime) return
+                lastPongSequence = payload.sequence
+                outstandingPings.keys.removeAll { it <= payload.sequence }
+                tracked
+            }
         val previousSampleCount = serverClock.sampleCount()
         val firstSample = serverClock.recordSample(payload.clientTime, payload.serverReceiveTime, payload.serverSendTime)
         if (serverClock.sampleCount() == previousSampleCount) return
-        lastPongSequence = payload.sequence
-        synchronized(participationLock) { outstandingPings.keys.removeAll { it <= payload.sequence } }
         if (payload.driftValid) correctReportedDrift(ping, payload.driftMs)
         if (
             firstSample &&
@@ -1985,8 +2032,8 @@ class ListenTogetherManager(
                         } else {
                             listOf(currentSong) + effectiveQueue.map { it.toSongItem() }
                         }
-                    playback.playQueueFromRemote(songs, startIndex = 0, title = _roomState.value?.queueTitle)
-                    if (!awaitReady(track.id) || generation != playbackGeneration) {
+                    val selectedTrackId = playback.playQueueFromRemote(songs, startIndex = 0, title = _roomState.value?.queueTitle)
+                    if (selectedTrackId != track.id || !awaitReady(track.id) || generation != playbackGeneration) {
                         recoverFromLoadFailure(track.id)
                         return@launch
                     }
@@ -2371,8 +2418,7 @@ class ListenTogetherManager(
         reconnectJob?.cancel()
         reconnectJob = null
         cancelRemotePlayback()
-        queueImportJob?.cancel()
-        queueImportJob = null
+        activeQueueImport.getAndUpdate { null }?.job?.cancel()
         cancelDrift()
         _roomState.value = null
         _role.value = ListenTogetherRoomRole.NONE
