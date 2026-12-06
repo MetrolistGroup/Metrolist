@@ -1223,7 +1223,15 @@ class MusicService :
             }
         }
         serviceScope.launch {
-            combine(player.playbackSpeed, player.duration) { _, _ -> Unit }.collect { syncDiscordState() }
+            combine(
+                player.playbackSpeed,
+                player.duration,
+                player.wantsPlaybackState,
+                player.playbackStateFlow,
+                isPlaybackLoading,
+            ) { _, _, _, _, _ -> Unit }
+                .combine(castManager.state.map { it.isBuffering }.distinctUntilChanged()) { _, _ -> Unit }
+                .collect { syncDiscordState() }
         }
         serviceScope.launch {
             DiscordRpcManager.settingsRevision.collect { syncDiscordState() }
@@ -4017,7 +4025,10 @@ class MusicService :
                 return
             }
         val cast = castManager.state.value.takeIf { it.isConnected }
-        val isPlaying = cast?.isPlaying ?: player.isPlaying.value
+        val isLoading =
+            isPlaybackLoading.value ||
+                (cast?.isBuffering ?: (player.wantsPlayback && player.playbackState == Player.STATE_BUFFERING))
+        val isPlaying = !isLoading && (cast?.isPlaying ?: player.isPlaying.value)
 
         val timestamps =
             discordPlaybackTimestamps(
@@ -4077,6 +4088,7 @@ class MusicService :
             songId = song.id,
             isPlaying = isPlaying,
             status = PresenceStatus.Online,
+            isLoading = isLoading,
         )
     }
 }

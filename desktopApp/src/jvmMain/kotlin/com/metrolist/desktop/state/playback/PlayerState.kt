@@ -1935,7 +1935,15 @@ object PlayerState {
         }
 
         scope.launch {
-            combine(player.isStalled, desiredPlayback) { stalled, wanted -> stalled && wanted }.collect { isPlaybackStalled = it }
+            combine(
+                player.isStalled,
+                desiredPlayback,
+                castManager.state.map { it.isConnected to it.isBuffering }.distinctUntilChanged(),
+            ) { stalled, wanted, cast -> if (cast.first) cast.second else stalled && wanted }
+                .collect { isPlaybackStalled = it }
+        }
+        scope.launch {
+            snapshotFlow { isPlaybackLoading }.collect { DiscordRpcState.updateDiscordRpc() }
         }
 
         scope.launch {

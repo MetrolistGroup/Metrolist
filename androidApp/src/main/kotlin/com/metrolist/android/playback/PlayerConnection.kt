@@ -703,8 +703,13 @@ class PlayerConnection(
             service.isQueueLoading.collect { _isQueueLoading.value = it }
         }
         scope.launch {
-            combine(service.isPlaybackLoading, _playbackState, wantsPlaybackMutableState) { resolving, state, wantsPlayback ->
-                resolving || (wantsPlayback && state == PlaybackState.BUFFERING)
+            combine(
+                service.isPlaybackLoading,
+                _playbackState,
+                wantsPlaybackMutableState,
+                _castState.map { it.isConnected to it.isBuffering }.distinctUntilChanged(),
+            ) { resolving, state, wantsPlayback, cast ->
+                resolving || if (cast.first) cast.second else wantsPlayback && state == PlaybackState.BUFFERING
             }.collect { _isPlaybackLoading.value = it }
         }
         scope.launch {

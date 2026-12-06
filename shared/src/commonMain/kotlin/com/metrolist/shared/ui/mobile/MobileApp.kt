@@ -1389,6 +1389,7 @@ fun MobileApp(
                                                         positionMs = integrationPlayback.positionMs,
                                                         durationMs = integrationPlayback.durationMs,
                                                         isPlaying = integrationPlayback.isPlaying,
+                                                        isLoading = integrationPlayback.isLoading,
                                                     )
                                                 },
                                             onMessage = onSwipeFeedback,
