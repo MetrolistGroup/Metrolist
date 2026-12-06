@@ -2593,7 +2593,7 @@
     <string name="ai_setup_step">Шаг %1$d из %2$d</string>
     <string name="ai_setup_account">Создайте аккаунт OpenRouter</string>
     <string name="ai_setup_account_description">OpenRouter подключает Metrolist к ИИ-моделям, которые переводят тексты песен.</string>
-    <string name="ai_setup_limits">Бесплатные модели позволяют отправлять до %1$d запросов в минуту и %2$d в день, либо %4$d в день после покупки не менее %3$d кредитов.</string>
+    <string name="ai_setup_limits">Бесплатные модели позволяют отправлять до %1$d запросов в минуту и %2$d в день либо до %4$d в день после покупки не менее %3$d кредитов.</string>
     <string name="ai_setup_create_account">Создать аккаунт</string>
     <string name="ai_setup_view_limits">Проверить текущие лимиты</string>
     <string name="ai_setup_browser_failed">Не удалось открыть браузер. Повторите попытку.</string>
@@ -2606,7 +2606,7 @@
     <string name="ai_setup_key_hint">Войдите в OpenRouter заново, чтобы заменить недействительный ключ или ключ с истёкшим сроком действия, а затем повторите попытку.</string>
     <string name="ai_setup_credit_hint">Проверьте баланс счёта и лимит расходов для вашего ключа OpenRouter. У ключа OAuth может быть собственный лимит. Повторите попытку после устранения проблемы с лимитом.</string>
     <string name="ai_setup_rate_hint">Подождите и повторите попытку или выберите другую бесплатную модель. OpenRouter ограничивает количество бесплатных запросов в минуту и в день. Смена модели может не помочь обойти ограничение аккаунта.</string>
-    <string name="ai_setup_daily_hint">Попробуйте завтра или пополните баланс в OpenRouter, чтобы увеличить свой бесплатный дневной лимит. Смена модели не позволит обойти этот лимит.</string>
+    <string name="ai_setup_daily_hint">Попробуйте завтра или пополните баланс OpenRouter, чтобы увеличить бесплатный дневной лимит. Смена модели не позволит обойти это ограничение.</string>
     <string name="ai_setup_minute_hint">Дождитесь сброса поминутного лимита OpenRouter, а затем повторите попытку. Смена модели не позволит обойти этот лимит.</string>
     <string name="ai_setup_busy_hint">Доступные бесплатные модели временно заняты. Повторите попытку позже.</string>
     <string name="ai_setup_model_hint">Выберите другую бесплатную модель или попробуйте позже, когда эта модель станет доступной.</string>
