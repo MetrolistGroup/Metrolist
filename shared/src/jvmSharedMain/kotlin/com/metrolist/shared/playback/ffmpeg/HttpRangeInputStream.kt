@@ -21,7 +21,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.OkHttpClient
@@ -46,6 +48,7 @@ private const val DEFAULT_REQUEST_TIMEOUT_MS = 20_000L
 private const val DEFAULT_ESTIMATED_MEDIA_SIZE = 100_000_000L
 private const val MAX_CONCURRENT_CHUNK_REQUESTS = 3
 private const val MAX_CACHED_CHUNKS = 4
+private const val MAX_URL_RENEWALS = 2
 
 internal val directMediaHttpClient =
     sharedOkHttpClient
@@ -58,8 +61,8 @@ internal val directMediaHttpClient =
 
 class HttpRangeInputStream(
     private val httpClient: OkHttpClient = directMediaHttpClient,
-    private val url: String,
-    private val requestHeaders: Map<String, String>,
+    url: String,
+    requestHeaders: Map<String, String>,
     mediaSize: Long = DEFAULT_ESTIMATED_MEDIA_SIZE,
     private val chunkSize: Int = DEFAULT_CHUNK_SIZE,
     initialChunkSize: Int? = null,
@@ -71,9 +74,23 @@ class HttpRangeInputStream(
     private val cacheCapture: DirectPlaybackCache.Capture? = null,
     private val cacheCapturePrefetch: Boolean = false,
     private val targetRequestDurationMs: Long? = null,
+    // Returns a new URL and headers for the same media bytes after the server rejected the current URL
+    // with HTTP 403, or null when there is none. Lets playback continue without reopening the decoder.
+    private val renewUrl: (suspend () -> Pair<String, Map<String, String>>?)? = null,
 ) : InputStream(),
     SeekableMediaInput,
     PlaybackPositionInput {
+    private class MediaRequest(
+        val url: String,
+        val headers: Map<String, String>,
+    )
+
+    // URL and headers change together on renewal, so requests read them as one snapshot.
+    @Volatile
+    private var mediaRequest = MediaRequest(url, requestHeaders)
+    private val renewalLock = Mutex()
+    private var renewalsLeft = MAX_URL_RENEWALS
+
     private val prefetchScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val chunkSemaphore = Semaphore(MAX_CONCURRENT_CHUNK_REQUESTS)
     private var position = 0L
@@ -439,6 +456,9 @@ class HttpRangeInputStream(
 
         for (attempt in 0..1) {
             if (closed) break
+            val request = mediaRequest
+            val requestUrl = request.url
+            val headersForRequest = request.headers
             val fetchStart = System.nanoTime()
             var bodyDurationMs = 0L
             try {
@@ -449,9 +469,9 @@ class HttpRangeInputStream(
                             val request =
                                 Request
                                     .Builder()
-                                    .url(url)
+                                    .url(requestUrl)
                                     .apply {
-                                        requestHeaders.forEach { (name, value) -> header(name, value) }
+                                        headersForRequest.forEach { (name, value) -> header(name, value) }
                                     }.header("Accept", "*/*")
                                     .header("Accept-Encoding", "identity")
                                     .header("Range", "bytes=$start-$end")
@@ -564,6 +584,10 @@ class HttpRangeInputStream(
                 val isExpirableStatus =
                     e is HttpMediaStatusException &&
                         e.playbackHttpStatusCode in setOf(401, 403, 404, 410, 416)
+                // 403 is a rejected token or client; expired URLs (410 etc.) keep the normal recovery.
+                if (e is HttpMediaStatusException && e.playbackHttpStatusCode == 403 && renewUrlAfter(requestUrl)) {
+                    return downloadChunkSuspend(start, sizeToFetch, acquirePermit)
+                }
                 if (isExpirableStatus && !streamExpired) {
                     streamExpired = true
                     onStreamExpired?.invoke(e.playbackHttpStatusCode)
@@ -598,6 +622,32 @@ class HttpRangeInputStream(
         }
         failure = finalError
         throw finalError
+    }
+
+    /** Returns true when [failedUrl] has been replaced, by this call or by a concurrent chunk request. */
+    private suspend fun renewUrlAfter(failedUrl: String): Boolean {
+        val renew = renewUrl ?: return false
+        return renewalLock.withLock {
+            if (mediaRequest.url != failedUrl) return@withLock true
+            if (closed || renewalsLeft <= 0) return@withLock false
+            renewalsLeft--
+            val renewed =
+                try {
+                    renew()
+                } catch (e: CancellationException) {
+                    // A cancelled prefetch did not finish this renewal; leave the slot for the next 403.
+                    renewalsLeft++
+                    throw e
+                } catch (e: Exception) {
+                    Logger.w("HttpRange", "Media URL renewal failed: ${e::class.simpleName}: ${e.message}")
+                    null
+                } ?: return@withLock false
+            if (closed) return@withLock false
+            mediaRequest = MediaRequest(renewed.first, renewed.second)
+            val hasPot = renewed.first.contains("&pot=") || renewed.first.contains("?pot=")
+            Logger.w("HttpRange", "Renewed media URL after HTTP 403: hasPot=$hasPot")
+            true
+        }
     }
 
     private suspend fun Call.executeCancellable(readResponse: (Response) -> ByteArray): ByteArray =

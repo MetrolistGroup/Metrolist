@@ -13,9 +13,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 object PlaybackNetworkRecovery {
+    private val HANDOFF = 20.seconds
+
     fun handles(category: PlaybackFailureCategory): Boolean =
         category == PlaybackFailureCategory.NETWORK || category == PlaybackFailureCategory.TIMEOUT
 
@@ -32,6 +36,7 @@ object PlaybackNetworkRecovery {
         onReconnecting: (Boolean) -> Unit,
         stateChanges: Flow<Unit>,
         timeSource: TimeSource = TimeSource.Monotonic,
+        finishAfterDeadline: () -> Boolean = { false },
         retry: suspend () -> Boolean,
     ): Boolean =
         coroutineScope {
@@ -90,7 +95,23 @@ object PlaybackNetworkRecovery {
                         attempt =
                             async {
                                 try {
-                                    withTimeoutOrNull(30_000L) { retry() } == true
+                                    coroutineScope {
+                                        val work = async { retry() }
+                                        if (withTimeoutOrNull(30_000L) { work.join() } == null) {
+                                            // Past the deadline, admitted work may finish and hand off its result in a bounded window.
+                                            var handoff: TimeMark? = null
+                                            while (work.isActive) {
+                                                if (finishAfterDeadline()) {
+                                                    handoff = timeSource.markNow()
+                                                } else if (handoff == null || handoff.elapsedNow() >= HANDOFF || !isCurrent()) {
+                                                    break
+                                                }
+                                                delay(250L)
+                                            }
+                                            work.cancel()
+                                        }
+                                        work.await()
+                                    }
                                 } catch (cancelled: CancellationException) {
                                     currentCoroutineContext().ensureActive()
                                     false
