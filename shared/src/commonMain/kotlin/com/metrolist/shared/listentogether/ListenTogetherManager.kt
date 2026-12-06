@@ -131,6 +131,7 @@ class ListenTogetherManager(
         const val OUTGOING_CAPACITY = 64
         const val INITIAL_PING_INTERVAL_MS = 2_000L
         const val STEADY_PING_INTERVAL_MS = 15_000L
+        const val PONG_TIMEOUT_MS = 45_000L
         const val INITIAL_CLOCK_SAMPLE_COUNT = 5
         const val CAPABILITY_TIMEOUT_MS = 5_000L
         const val CLOSE_REASON_TIMEOUT_MS = 1_000L
@@ -308,6 +309,7 @@ class ListenTogetherManager(
     private var sessionReconnectRejected = false
     private var pingSequence = 0L
     private var lastPongSequence = 0L
+    private var lastPongAt = 0L
     private val outstandingPings = LinkedHashMap<Long, OutstandingPing>()
     private val pendingHostQueues = ArrayDeque<List<TrackInfo>>()
     private var connectionGeneration = 0L
@@ -472,6 +474,7 @@ class ListenTogetherManager(
                     serverClock.reset()
                     pingSequence = 0L
                     lastPongSequence = 0L
+                    lastPongAt = monotonicClockMs()
                     synchronized(participationLock) { outstandingPings.clear() }
                     log(ListenTogetherLogLevel.INFO, "Transport connected")
                     startPing(session)
@@ -1137,6 +1140,11 @@ class ListenTogetherManager(
         pingJob =
             scope.launch {
                 while (socket === session) {
+                    if (monotonicClockMs() - lastPongAt >= PONG_TIMEOUT_MS) {
+                        log(ListenTogetherLogLevel.WARNING, "Server heartbeat timed out")
+                        session.cancel()
+                        return@launch
+                    }
                     send(MessageTypes.PING, pingPayload())
                     val interval =
                         if (serverClock.sampleCount() < INITIAL_CLOCK_SAMPLE_COUNT) {
@@ -1761,6 +1769,7 @@ class ListenTogetherManager(
             _failedRoomTrack.value = null
             cancelRemotePlayback()
             playback.setPlayingFromRemote(false)
+            payload.queue?.let { applyCanonicalQueue(it) }
             applyHostVolume(payload.volume)
             return
         }
@@ -1780,11 +1789,12 @@ class ListenTogetherManager(
         if (payload.sequence <= lastPongSequence) return
         val ping = synchronized(participationLock) { outstandingPings[payload.sequence] }
         if (ping?.clientTime != payload.clientTime) return
+        lastPongAt = monotonicClockMs()
+        lastPongSequence = payload.sequence
+        synchronized(participationLock) { outstandingPings.keys.removeAll { it <= payload.sequence } }
         val previousSampleCount = serverClock.sampleCount()
         val firstSample = serverClock.recordSample(payload.clientTime, payload.serverReceiveTime, payload.serverSendTime)
         if (serverClock.sampleCount() == previousSampleCount) return
-        lastPongSequence = payload.sequence
-        synchronized(participationLock) { outstandingPings.keys.removeAll { it <= payload.sequence } }
         if (payload.driftValid) correctReportedDrift(ping, payload.driftMs)
         if (
             firstSample &&

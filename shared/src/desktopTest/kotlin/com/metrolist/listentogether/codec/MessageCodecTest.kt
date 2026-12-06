@@ -1,6 +1,7 @@
 package com.metrolist.listentogether.codec
 
 import com.google.protobuf.ByteString
+import com.google.protobuf.MessageLite
 import com.metrolist.music.listentogether.proto.Listentogether
 import com.metrolist.shared.listentogether.network.ApproveJoinPayload
 import com.metrolist.shared.listentogether.network.ApproveSuggestionPayload
@@ -95,6 +96,52 @@ class MessageCodecTest {
 
     private val codec = MessageCodec()
     private val portable = PortableMessageCodec()
+
+    @Test
+    fun bothCodecsRejectInvalidPlaybackNumbers() {
+        val invalid: List<Pair<String, MessageLite>> =
+            listOf(
+                MessageTypes.SYNC_PLAYBACK to
+                    Listentogether.PlaybackActionPayload
+                        .newBuilder()
+                        .setAction("set_volume")
+                        .setVolume(Float.NaN)
+                        .build(),
+                MessageTypes.SYNC_PLAYBACK to
+                    Listentogether.PlaybackActionPayload
+                        .newBuilder()
+                        .setAction("play")
+                        .setPosition(-1L)
+                        .build(),
+                MessageTypes.SYNC_STATE to
+                    Listentogether.SyncStatePayload
+                        .newBuilder()
+                        .setVolume(Float.POSITIVE_INFINITY)
+                        .build(),
+                MessageTypes.SYNC_STATE to
+                    Listentogether.SyncStatePayload
+                        .newBuilder()
+                        .setRevision(-1L)
+                        .build(),
+                MessageTypes.RECONNECTED to
+                    Listentogether.ReconnectedPayload
+                        .newBuilder()
+                        .setRoomCode("ROOM")
+                        .setUserId("guest")
+                        .setState(
+                            Listentogether.RoomState
+                                .newBuilder()
+                                .setRoomCode("ROOM")
+                                .setHostId("host")
+                                .setVolume(Float.NaN),
+                        ).build(),
+            )
+        for (decoder in listOf(codec, portable)) {
+            for ((type, payload) in invalid) {
+                assertFailsWith<IllegalArgumentException>(type) { decoder.decodePayload(type, payload.toByteArray()) }
+            }
+        }
+    }
 
     @Test
     fun liteMessagesPreserveExistingWireFormatAndUnknownFields() {
