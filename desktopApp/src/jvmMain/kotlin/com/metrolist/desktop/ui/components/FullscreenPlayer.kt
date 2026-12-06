@@ -261,7 +261,8 @@ fun FullscreenPlayerView(
                 val isWide = maxWidth >= 760.dp
 
                 val content = @Composable {
-                    PlayerControlColors {
+                    // Non-solid backdrops are dark even in light theme; iconTint already tracks that.
+                    PlayerControlColors(darkBackdrop = iconTint.luminance() > 0.5f) {
                         FullscreenContentLayout(
                             currentTrack = currentTrack,
                             isPlaying = isPlaying,
