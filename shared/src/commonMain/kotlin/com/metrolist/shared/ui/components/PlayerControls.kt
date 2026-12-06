@@ -40,6 +40,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +56,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -113,6 +116,38 @@ data class PlayerControlAction(
 internal fun playerInactiveControlContainerColor(): Color {
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
     return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
+}
+
+/**
+ * Replaces the theme accents with white (dark backdrop) or black (light backdrop) when monochrome player controls are on.
+ * [darkBackdrop] defaults to the app theme; pass it when the player draws its own backdrop.
+ * [values] are provided to [content] so callers that already provide locals avoid another nesting level.
+ */
+@Composable
+fun PlayerControlColors(
+    vararg values: ProvidedValue<*>,
+    darkBackdrop: Boolean = Settings.shared.getCurrentThemeIsDark(),
+    content: @Composable () -> Unit,
+) {
+    if (!Settings.shared.monochromePlayerControls) return CompositionLocalProvider(*values, content = content)
+
+    val accent = if (darkBackdrop) Color.White else Color.Black
+    val onAccent = if (darkBackdrop) Color.Black else Color.White
+    // Opaque because callers re-alpha container colors.
+    val container = accent.copy(alpha = 0.16f).compositeOver(onAccent)
+    MaterialTheme(
+        colorScheme =
+            MaterialTheme.colorScheme.copy(
+                primary = accent,
+                onPrimary = onAccent,
+                secondary = accent,
+                onSecondary = onAccent,
+                primaryContainer = container,
+                onPrimaryContainer = accent,
+                secondaryContainer = container,
+                onSecondaryContainer = accent,
+            ),
+    ) { CompositionLocalProvider(*values, content = content) }
 }
 
 internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }

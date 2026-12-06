@@ -104,6 +104,7 @@ import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.desktopDefaultOpenTab
+import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveFormFactor
 import com.metrolist.shared.ui.navigation.AdaptiveLayout
@@ -462,7 +463,9 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
 
         if (!playerInTopBar && PlayerState.currentTrack != null) {
             DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
-                StandardBottomPlayer(colorScheme, toggleWindowFullscreen)
+                PlayerControlColors {
+                    StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                }
             }
         }
     }

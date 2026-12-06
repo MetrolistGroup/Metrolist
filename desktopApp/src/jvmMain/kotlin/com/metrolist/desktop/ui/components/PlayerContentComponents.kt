@@ -78,6 +78,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
+import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -108,19 +109,22 @@ class PlayerDialogState {
 
 @Composable
 fun PlayerDialogs(state: PlayerDialogState) {
-    PopupVisibility(visible = state.showCast) {
-        DesktopCastDialog(onDismiss = { state.showCast = false })
-    }
+    // Dialogs draw app surfaces, so take the accent from the app theme even over a dark fullscreen backdrop.
+    PlayerControlColors {
+        PopupVisibility(visible = state.showCast) {
+            DesktopCastDialog(onDismiss = { state.showCast = false })
+        }
 
-    PopupVisibility(visible = state.showSleep) {
-        SleepTimerDialog(onDismiss = { state.showSleep = false })
-    }
+        PopupVisibility(visible = state.showSleep) {
+            SleepTimerDialog(onDismiss = { state.showSleep = false })
+        }
 
-    PopupVisibility(visible = state.showDetails) {
-        MediaDetailsDialog(
-            song = PlayerState.currentTrack,
-            onDismiss = { state.showDetails = false },
-        )
+        PopupVisibility(visible = state.showDetails) {
+            MediaDetailsDialog(
+                song = PlayerState.currentTrack,
+                onDismiss = { state.showDetails = false },
+            )
+        }
     }
 }
 
