@@ -1907,6 +1907,8 @@ class MusicPlayer(
             val replacement =
                 renew(current, song)?.takeIf {
                     it.sabrBootstrap == null &&
+                        it.videoId == current.videoId &&
+                        (it.musicVideoId ?: it.videoId) == (current.musicVideoId ?: current.videoId) &&
                         it.contentLengthBytes == mediaSize &&
                         it.itag == current.itag &&
                         (it.url.startsWith("http://", ignoreCase = true) || it.url.startsWith("https://", ignoreCase = true))
@@ -1917,7 +1919,31 @@ class MusicPlayer(
                     audioPlayer === owner -> {
                         // A stopped player keeps its instance but must not republish the old resource.
                         if (currentPlaybackInstanceId > 0L && primaryVideoId == replacement.videoId) {
-                            _currentPlaybackResource.value = replacement
+                            val attached = _currentPlaybackResource.value
+                            // Video may have been attached after this audio stream was prepared.
+                            _currentPlaybackResource.value =
+                                if (attached?.hasVideo == true && !replacement.hasVideo &&
+                                    (attached.musicVideoId ?: attached.videoId) == (replacement.musicVideoId ?: replacement.videoId)
+                                ) {
+                                    replacement.copy(
+                                        videoUrl = attached.videoUrl,
+                                        videoHeaders = attached.videoHeaders ?: attached.headers,
+                                        videoWidth = attached.videoWidth,
+                                        videoHeight = attached.videoHeight,
+                                        videoMimeType = attached.videoMimeType,
+                                        videoCodecs = attached.videoCodecs,
+                                        videoBitrate = attached.videoBitrate,
+                                        videoItag = attached.videoItag,
+                                        videoContentLengthBytes = attached.videoContentLengthBytes,
+                                        sabrVideoBootstrap = attached.sabrVideoBootstrap,
+                                        availableVideoHeights = attached.availableVideoHeights,
+                                        counterpartSource = attached.counterpartSource,
+                                        musicVideoId = attached.musicVideoId,
+                                        musicVideoPositionMap = attached.musicVideoPositionMap,
+                                    )
+                                } else {
+                                    replacement
+                                }
                         }
                     }
 

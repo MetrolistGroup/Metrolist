@@ -836,7 +836,7 @@ internal class DesktopVideoLifecycle(
                         return@launch
                     }
                     val videoUrl = resource.videoUrl
-                    val videoHeaders = resource.headers
+                    val videoHeaders = resource.videoHeaders ?: resource.headers
 
                     val hasPot = videoUrl?.let { it.contains("&pot=") || it.contains("?pot=") } ?: false
                     val urlHost = videoUrl?.let { runCatching { URI(it).host }.getOrNull() } ?: "null"
@@ -882,7 +882,7 @@ internal class DesktopVideoLifecycle(
                                     val freshResource = refreshVideoResource()
                                     if (freshResource != null) {
                                         val freshVideoUrl = freshResource.videoUrl
-                                        val freshHeaders = freshResource.headers
+                                        val freshHeaders = freshResource.videoHeaders ?: freshResource.headers
                                         if (freshResource.hasVideo) {
                                             loadedInner =
                                                 withContext(Dispatchers.IO) {
