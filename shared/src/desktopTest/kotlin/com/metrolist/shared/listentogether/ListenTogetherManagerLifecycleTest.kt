@@ -20,6 +20,7 @@ import com.metrolist.shared.listentogether.network.KickUserPayload
 import com.metrolist.shared.listentogether.network.MessageTypes
 import com.metrolist.shared.listentogether.network.PlaybackActionPayload
 import com.metrolist.shared.listentogether.network.PlaybackActions
+import com.metrolist.shared.listentogether.network.PongPayload
 import com.metrolist.shared.listentogether.network.PortableMessageCodec
 import com.metrolist.shared.listentogether.network.ProtocolFeatures
 import com.metrolist.shared.listentogether.network.ReconnectedPayload
@@ -1667,6 +1668,37 @@ class ListenTogetherManagerLifecycleTest {
                 assertTrue(manager.hasPersistedSession)
                 assertTrue(manager.isInRoom.value)
                 assertFalse(manager.roomAuthenticated.value)
+            } finally {
+                manager.close()
+                client.close()
+                caller.cancel()
+                server.stop()
+            }
+        }
+
+    @Test
+    fun `legacy pongs retain the connection without a clock sample`() =
+        runBlocking {
+            val server = HandoffTestServer()
+            val client = loopbackClient(server.port())
+            val caller = CoroutineScope(coroutineContext + SupervisorJob())
+            val elapsed = AtomicLong(0L)
+            val manager = handoffManager(caller, client, sessionPersistenceEnabled = false, monotonicClockMs = elapsed::get)
+            try {
+                manager.setServerUrl("wss://127.0.0.1:${server.port()}/ws")
+                manager.createRoom("Listener")
+                withTimeout(5_000L.milliseconds) {
+                    manager.isInRoom.first { it }
+                    server.pings.first { it > 0 }
+                }
+                elapsed.set(40_000L)
+                manager.handleBinary(MessageCodec().encode(MessageTypes.PONG, PongPayload(0L, 0L, 0L, 0L)))
+                elapsed.set(60_000L)
+                val previousPings = server.pings.value
+                withTimeout(5_000L.milliseconds) { server.pings.first { it > previousPings } }
+                assertEquals(ListenTogetherConnectionState.CONNECTED, manager.connectionState.value)
+                assertTrue(manager.roomAuthenticated.value)
+                assertEquals(1, server.connections.value)
             } finally {
                 manager.close()
                 client.close()

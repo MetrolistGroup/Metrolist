@@ -740,6 +740,11 @@ class ListenTogetherManager(
             scope.launch {
                 if (pending.songs.isNotEmpty()) {
                     playback.playQueueFromRemote(pending.songs, title = pending.title)
+                    if (!awaitReady(pending.songs.first().id)) {
+                        emitFailure(ListenTogetherText.TRACK_LOAD_FAILED)
+                        return@launch
+                    }
+                    if (_role.value != ListenTogetherRoomRole.HOST || !_isInRoom.value) return@launch
                     playback.setPlayingFromRemote(true)
                 }
                 _pendingQueueImport.value = null
@@ -1786,6 +1791,11 @@ class ListenTogetherManager(
     }
 
     private fun handlePong(payload: PongPayload) {
+        if (payload.sequence == 0L && payload.clientTime == 0L && payload.serverReceiveTime == 0L && payload.serverSendTime == 0L) {
+            // Legacy servers answer with an empty pong without a clock sample.
+            lastPongAt = monotonicClockMs()
+            return
+        }
         if (payload.sequence <= lastPongSequence) return
         val ping = synchronized(participationLock) { outstandingPings[payload.sequence] }
         if (ping?.clientTime != payload.clientTime) return

@@ -29,6 +29,8 @@ Both codecs reject negative playback positions, revisions outside the shared sig
 
 Encode on `Dispatchers.Default` in send order, capturing negotiated compression. Decode sequentially off the caller dispatcher. Discard results after a connection-generation change before updating room or playback state.
 
+Empty legacy pongs confirm transport liveness without calibrating the clock. Host queue imports resume only after the requested track is ready; failed preparation keeps the import available for retry.
+
 ## Queue and recovery
 
 Retain the committed queue and station metadata until room audio preparation succeeds. Prepare remote queues paused. Guests resume after synchronization; host imports explicitly start playback. Failed or canceled loads preserve committed state. Recovery stays paused even if the host sends play. Empty sync snapshots cancel pending loads and pause without discarding the loaded track. A confirmed idle room with an empty queue clears upcoming entries and, when no track is loaded, the saved Android queue.
