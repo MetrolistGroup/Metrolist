@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import com.metrolist.android.MainActivity
+import com.metrolist.shared.recognition.RecognitionStatus
 
 @SuppressLint("CustomSplashScreen")
 class RecognitionLaunchActivity : Activity() {
@@ -11,6 +12,11 @@ class RecognitionLaunchActivity : Activity() {
         super.onResume()
         // Microphone foreground services must start while the activity is visible.
         // When internal audio capture is needed, defer starting until MainActivity obtains MediaProjection consent.
+        val status = MusicRecognitionService.status.value
+        val isActive =
+            RecognitionWidgetService.isActiveOrPending ||
+                status is RecognitionStatus.Listening ||
+                status is RecognitionStatus.Processing
         val isStoppingToggle = intent.action == RecognitionWidgetService.ACTION_TOGGLE && RecognitionWidgetService.isActiveOrPending
         if (MusicRecognitionService.hasRecordPermission(this) &&
             (isStoppingToggle || !MusicRecognitionService.shouldUseInternalAudio(this))
@@ -24,7 +30,9 @@ class RecognitionLaunchActivity : Activity() {
                 },
             )
         } else if (MusicRecognitionService.hasRecordPermission(this)) {
-            MusicRecognitionService.requestLaunchStart()
+            if (!isActive) {
+                MusicRecognitionService.requestLaunchStart()
+            }
         } else {
             MusicRecognitionService.reset()
         }

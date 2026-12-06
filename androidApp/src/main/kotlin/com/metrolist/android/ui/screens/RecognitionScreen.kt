@@ -310,10 +310,12 @@ fun RecognitionScreen(
         if (canCapture) recognitionRequested = true
     }
 
-    LaunchedEffect(pendingLaunchStart, canCapture) {
+    LaunchedEffect(pendingLaunchStart, canCapture, status) {
         if (pendingLaunchStart && !isTv && canCapture) {
             MusicRecognitionService.consumeLaunchStart()
-            startRecognition()
+            if (status !is RecognitionStatus.Listening && status !is RecognitionStatus.Processing) {
+                startRecognition()
+            }
         }
     }
 
@@ -390,7 +392,7 @@ fun RecognitionScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             RecognitionHero(
-                kind = status.heroKind(canCapture),
+                kind = status.heroKind(canCapture || status is RecognitionStatus.Listening),
                 isListening = status is RecognitionStatus.Listening,
                 onCapture = {
                     if (status is RecognitionStatus.Listening) RecognitionWidgetService.stop(context) else startRecognition()
@@ -421,7 +423,7 @@ fun RecognitionScreen(
             ) { current ->
                 when (current) {
                     RecognitionStatus.Ready, RecognitionStatus.Listening -> {
-                        if (canCapture) {
+                        if (canCapture || current is RecognitionStatus.Listening) {
                             RecognitionCaptureFooter(
                                 isListening = current is RecognitionStatus.Listening,
                                 isInternalAudio = isInternalAudio,

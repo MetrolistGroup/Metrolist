@@ -32,6 +32,9 @@ class RecognitionWidgetService : Service() {
     private var pendingProjectionResultCode: Int? = null
     private var pendingProjectionData: Intent? = null
 
+    @Volatile
+    private var activeProjection = false
+
     private val sessions =
         RecognitionSessionController(
             scope = scope,
@@ -76,10 +79,15 @@ class RecognitionWidgetService : Service() {
         if (useMediaProjection) {
             pendingProjectionResultCode = projectionResultCode
             pendingProjectionData = projectionData
+            activeProjection = true
         }
         val keepProjectionType =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                (useMediaProjection || (pendingProjectionResultCode == Activity.RESULT_OK && pendingProjectionData != null))
+                (
+                    useMediaProjection ||
+                        activeProjection ||
+                        (pendingProjectionResultCode == Activity.RESULT_OK && pendingProjectionData != null)
+                )
         try {
             startInForeground(keepProjectionType)
         } catch (error: RuntimeException) {
@@ -98,6 +106,7 @@ class RecognitionWidgetService : Service() {
     }
 
     private fun finish() {
+        activeProjection = false
         if (activeStartToken == currentToken) {
             activeStartToken = 0L
         }

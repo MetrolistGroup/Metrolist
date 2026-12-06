@@ -36,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -317,12 +318,19 @@ object MusicRecognitionService : KoinComponent {
             val started = SystemClock.elapsedRealtime()
             recorder.startRecording()
             onStarted()
-            while (SystemClock.elapsedRealtime() - started < RECORDING_DURATION_MS && coroutineContext.isActive && !cancelRequested) {
-                val read = recorder.read(buffer, 0, buffer.size)
-                check(read >= 0) { "AudioRecord.read returned $read" }
-                if (read == 0) continue
-                output.write(buffer, 0, read)
-                onLevel(computeAudioLevel(buffer, read))
+            try {
+                while (SystemClock.elapsedRealtime() - started < RECORDING_DURATION_MS && coroutineContext.isActive && !cancelRequested) {
+                    val read = recorder.read(buffer, 0, buffer.size, AudioRecord.READ_NON_BLOCKING)
+                    check(read >= 0) { "AudioRecord.read returned $read" }
+                    if (read == 0) {
+                        delay(15)
+                        continue
+                    }
+                    output.write(buffer, 0, read)
+                    onLevel(computeAudioLevel(buffer, read))
+                }
+            } finally {
+                runCatching { recorder.stop() }
             }
             output.toByteArray()
         }
