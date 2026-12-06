@@ -264,9 +264,14 @@ fun LibraryScreen(
             )
         }
     var selectedPodcastTab by rememberSaveable { mutableStateOf<PodcastLibraryTab?>(null) }
+    var lastRegularLibraryFilter by
+        remember {
+            mutableStateOf(selectedFilter.takeUnless { it == LibraryFilter.PODCASTS })
+        }
 
     BackHandler(enabled = rootActive && selectedFilter != null) {
         selectedFilter = null
+        lastRegularLibraryFilter = null
         Settings.shared.libraryFilter = LibraryFilterType.ALL
     }
     val gridFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
@@ -458,6 +463,7 @@ fun LibraryScreen(
 
     val onFilterChange: (LibraryFilter?) -> Unit = {
         selectedFilter = it
+        if (it != LibraryFilter.PODCASTS) lastRegularLibraryFilter = it
         Settings.shared.libraryFilter =
             when (it) {
                 null -> LibraryFilterType.ALL
@@ -519,7 +525,7 @@ fun LibraryScreen(
                     error = uiState.error,
                     onRetry = { viewModel.shared.refresh() },
                     isGridView = isGridView,
-                    selectedFilter = selectedFilter,
+                    selectedFilter = lastRegularLibraryFilter,
                     manualOrder = manualOrder,
                     topPadding = topPadding,
                     onFilterChange = onFilterChange,
