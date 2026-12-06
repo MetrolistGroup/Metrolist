@@ -227,7 +227,7 @@ class ListenTogetherManagerLifecycleTest {
 
     @Test
     fun customLanServersPersistAndConnectOverPlainWebSockets() =
-        runBlocking {
+        runBlocking<Unit> {
             val server = HandoffTestServer()
             val client = HttpClient(CIO) { install(WebSockets) }
             val caller = CoroutineScope(coroutineContext + SupervisorJob())
