@@ -7,7 +7,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+
+private const val PRESENCE_SEND_INTERVAL_MS = 5_000L
 
 internal class DiscordPresenceSender(
     scope: CoroutineScope,
@@ -18,6 +22,7 @@ internal class DiscordPresenceSender(
         val frame: String,
         val onSuccess: () -> Unit,
         val onFailure: () -> Unit,
+        val expiresAt: TimeMark?,
     )
 
     private data class State(
@@ -36,9 +41,14 @@ internal class DiscordPresenceSender(
                 val attempt = state.value
                 val request = attempt.request
                 if (!attempt.ready || request == null) continue
+                // Reserve the final send slot for the expiry clear, including after retries.
+                if (request.expiresAt?.minus(PRESENCE_SEND_INTERVAL_MS.milliseconds)?.hasPassedNow() == true) {
+                    state.compareAndSet(attempt, attempt.copy(request = null))
+                    continue
+                }
                 val success = send(request.frame)
                 // Leave margin under Discord's five presence updates per twenty seconds, including retries.
-                nextSendAt = nowMs() + 5_000L
+                nextSendAt = nowMs() + PRESENCE_SEND_INTERVAL_MS
                 if (success) {
                     if (state.compareAndSet(attempt, attempt.copy(request = null))) request.onSuccess()
                 } else if (state.value == attempt) {
@@ -51,8 +61,9 @@ internal class DiscordPresenceSender(
         frame: String,
         onSuccess: () -> Unit,
         onFailure: () -> Unit,
+        expiresAt: TimeMark? = null,
     ) {
-        state.update { it.copy(request = Request(frame, onSuccess, onFailure)) }
+        state.update { it.copy(request = Request(frame, onSuccess, onFailure, expiresAt)) }
     }
 
     fun setReady(ready: Boolean) {

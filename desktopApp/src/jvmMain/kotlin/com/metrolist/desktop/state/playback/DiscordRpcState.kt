@@ -126,10 +126,7 @@ object DiscordRpcState {
                 DiscordRpcManager.clear()
                 return
             }
-        val cast =
-            PlayerState.castManager.state.value
-                .takeIf { it.isConnected }
-        val isLoading = cast?.isBuffering ?: PlayerState.isPlaybackLoading
+        val isLoading = PlayerState.isPlaybackLoading
         val isPlaying = !isLoading && PlayerState.isPlaying
         val labels = labels()
 

@@ -40,7 +40,6 @@ fun IntegrationsOverlay(colorScheme: ColorScheme) {
     val discordLogin = DesktopDiscordLogin.flow
     val playbackSpeed by PlayerState.player.playbackSpeed.collectAsState()
     val playbackDuration by PlayerState.playbackDuration.collectAsState()
-    val castState by PlayerState.castManager.state.collectAsState()
     val close = {
         UiState.showIntegrationsSettings = false
         UiState.integrationsInitialPage = null
@@ -79,8 +78,7 @@ fun IntegrationsOverlay(colorScheme: ColorScheme) {
                                     durationMs = playbackDuration,
                                     isPlaying = PlayerState.isPlaying,
                                     playbackSpeed = playbackSpeed,
-                                    isLoading =
-                                        castState.takeIf { it.isConnected }?.isBuffering ?: PlayerState.isPlaybackLoading,
+                                    isLoading = PlayerState.isPlaybackLoading,
                                 )
                             },
                         onStartDiscordLogin = discordLogin::start,

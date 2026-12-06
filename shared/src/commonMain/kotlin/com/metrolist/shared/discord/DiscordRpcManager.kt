@@ -368,7 +368,8 @@ object DiscordRpcManager {
                     .combine(activityRevision) { state, revision -> state to revision }
                     .collectLatest { (state, revision) ->
                         val (requested, foreground, enabled) = state
-                        val remaining = requested?.pausedSince?.let { 10.seconds - it.elapsedNow() }
+                        val expiresAt = requested?.pausedSince?.plus(10.seconds)
+                        val remaining = expiresAt?.let { -it.elapsedNow() }
                         if (!enabled || (!foreground && requested == null) || remaining?.isPositive() == false) {
                             clearPublishedActivity()
                             return@collectLatest
@@ -413,9 +414,10 @@ object DiscordRpcManager {
                             playback?.isPlaying == true,
                             playback?.status ?: PresenceStatus.Online,
                             force,
+                            expiresAt,
                         )
-                        if (remaining != null) {
-                            delay(remaining)
+                        if (expiresAt != null) {
+                            delay(-expiresAt.elapsedNow())
                             clearPublishedActivity()
                         }
                     }
@@ -428,6 +430,7 @@ object DiscordRpcManager {
         isPlaying: Boolean,
         status: PresenceStatus,
         force: Boolean = false,
+        expiresAt: TimeMark? = null,
     ): Boolean {
         if (shuttingDown || !Settings.shared.enableDiscordIntegration) return false
         val samePending =
@@ -458,10 +461,10 @@ object DiscordRpcManager {
         val allCached = (largeImageUrl == null || largeCached != null) && (smallImageUrl == null || smallCached != null)
 
         if (allCached && (largeImageUrl != null || smallImageUrl != null)) {
-            return sendPresence(activity, status, activityUrl, largeCached, smallCached, buttons, force)
+            return sendPresence(activity, status, activityUrl, largeCached, smallCached, buttons, force, expiresAt)
         }
 
-        val queued = sendPresence(activity, status, activityUrl, largeCached, smallCached, buttons, force)
+        val queued = sendPresence(activity, status, activityUrl, largeCached, smallCached, buttons, force, expiresAt)
 
         if (!currentActivityHadImages || accessToken == null || (samePending && imageResolutionJob?.isActive == true)) return queued
 
@@ -480,7 +483,7 @@ object DiscordRpcManager {
                     val latest = pendingActivity ?: return@launch
                     if (latest.songId != songId || latest.status != status || !sameDiscordActivity(latest.activity, activity)) return@launch
                     if (newLarge != sentLarge || newSmall != sentSmall) {
-                        sendPresence(latest.activity, status, activityUrl, newLarge, newSmall, buttons)
+                        sendPresence(latest.activity, status, activityUrl, newLarge, newSmall, buttons, expiresAt = expiresAt)
                         sentLarge = newLarge
                         sentSmall = newSmall
                     }
@@ -500,6 +503,7 @@ object DiscordRpcManager {
         smallImage: String?,
         buttons: List<Pair<String, String>>,
         force: Boolean = false,
+        expiresAt: TimeMark? = null,
     ): Boolean {
         if (shuttingDown || pendingActivity == null) return false
         val sender = presenceSender ?: return false
@@ -546,6 +550,7 @@ object DiscordRpcManager {
                 needsPresenceResend = true
                 Logger.w(TAG, "presence failed generation=$generation")
             },
+            expiresAt = expiresAt,
         )
         return true
     }

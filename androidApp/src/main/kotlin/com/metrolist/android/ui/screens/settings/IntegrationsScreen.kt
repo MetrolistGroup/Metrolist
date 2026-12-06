@@ -45,7 +45,6 @@ fun IntegrationsScreen(
     val playbackSpeed by playerConnection?.playbackSpeedFlow?.collectAsState() ?: remember { mutableFloatStateOf(1f) }
     val isPlaying by playerConnection?.isPlaying?.collectAsState(initial = false) ?: remember { mutableStateOf(false) }
     val isLoading by playerConnection?.isPlaybackLoading?.collectAsState() ?: remember { mutableStateOf(false) }
-    val castState = playerConnection?.castState?.collectAsState()?.value
     val discordLoginInProgress = DiscordLoginFlow.isActive
 
     LaunchedEffect(discordLoginInProgress) {
@@ -77,7 +76,7 @@ fun IntegrationsScreen(
                             durationMs = duration,
                             isPlaying = isPlaying,
                             playbackSpeed = playbackSpeed,
-                            isLoading = castState?.takeIf { it.isConnected }?.isBuffering ?: isLoading,
+                            isLoading = isLoading,
                         )
                     },
                 onStartDiscordLogin = { session ->
