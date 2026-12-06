@@ -162,6 +162,10 @@ internal class CarBrowseScreen(
             .coerceAtLeast(1)
 
     init {
+        load()
+    }
+
+    private fun load() {
         lifecycleScope.launch {
             sections =
                 try {
@@ -173,16 +177,27 @@ internal class CarBrowseScreen(
                     throw error
                 } catch (error: Exception) {
                     Timber.w(error, "Car templates could not load %s", parentId)
-                    listOf(
-                        RowSection
-                            .Builder()
-                            .setNoItemsMessage(carContext.getString(R.string.error_unknown))
-                            .build(),
-                    )
+                    listOf(errorSection())
                 }
             invalidate()
         }
     }
+
+    // The root screen cannot be reopened, so a failed load (for example during app startup) offers a retry.
+    private fun errorSection(): RowSection =
+        RowSection
+            .Builder()
+            .setTitle(carContext.getString(R.string.error_unknown))
+            .addItem(
+                Row
+                    .Builder()
+                    .setTitle(carContext.getString(R.string.retry))
+                    .setOnClickListener {
+                        sections = null
+                        invalidate()
+                        load()
+                    }.build(),
+            ).build()
 
     override fun onGetTemplate(): Template {
         val header =
