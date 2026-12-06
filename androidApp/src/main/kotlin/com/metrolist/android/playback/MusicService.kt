@@ -1692,7 +1692,8 @@ class MusicService :
         var failedResource = player.currentPlaybackResource.value
         var hints = song.toAndroidContentHints(wantVideo = failedResource?.hasVideo ?: Settings.shared.videoViewerVisible)
         var lastFailure = failure.cause ?: IllegalStateException(failure.message)
-        var lastHttpStatusCode = failure.httpStatusCode ?: lastFailure.findMedia3HttpStatusCode()
+        var lastHttpStatusCode =
+            failure.httpStatusCode ?: lastFailure.findMedia3HttpStatusCode() ?: lastFailure.findPlaybackHttpStatusCode()
         var failureCategory =
             failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
                 ?: lastHttpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
@@ -1787,8 +1788,15 @@ class MusicService :
             val freshResource = recoveryResource.resource
             if (freshResource == null) {
                 lastFailure = recoveryResource.failure ?: lastFailure
-                failureCategory = lastFailure.media3PlaybackFailureCategory()
-                break
+                val resolveFailureCategory = lastFailure.media3PlaybackFailureCategory()
+                // A configuration retry with no playable response still needs the rejected stream's fallback.
+                if (decision.action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG ||
+                    resolveFailureCategory != PlaybackFailureCategory.PLAYABILITY
+                ) {
+                    lastHttpStatusCode = lastFailure.findMedia3HttpStatusCode() ?: lastFailure.findPlaybackHttpStatusCode()
+                    failureCategory = resolveFailureCategory
+                }
+                continue
             }
 
             var prepareFailure: Throwable? = null
