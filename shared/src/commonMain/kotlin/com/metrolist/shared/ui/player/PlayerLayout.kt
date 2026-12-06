@@ -1088,32 +1088,7 @@ internal fun LandscapePlayerContent(
                             touchTarget = if (compactHeight) 36.dp else 40.dp,
                         )
 
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 8.dp),
-                        ) {
-                            PlayerLikeShareButtons(
-                                isLiked = isLiked,
-                                onLikeClick = {
-                                    hapticManager.perform(HapticEvent.PRESS)
-                                    onToggleLike()
-                                },
-                                onShareClick = {
-                                    hapticManager.perform(HapticEvent.PRESS)
-                                    onShareSong()
-                                },
-                                onAltShareClick =
-                                    onAltShareSong?.let { copySongLink ->
-                                        { onCopied ->
-                                            hapticManager.perform(HapticEvent.PRESS)
-                                            copySongLink(onCopied)
-                                        }
-                                    },
-                                groupHeight = if (compactHeight) 36.dp else 40.dp,
-                                buttonWidth = if (compactHeight) 44.dp else 48.dp,
-                                iconSize = 20.dp,
-                            )
+                        Box(modifier = Modifier.padding(start = 8.dp)) {
                             overflowButton()
                         }
                     }
@@ -1475,8 +1450,34 @@ internal fun LandscapePlayerContent(
                                         onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                         showExpandButton = false,
                                     )
-                                } else if (uiState.isLyricsVisible) {
-                                    LyricsMenuButton(onShowLyricsMenu)
+                                } else {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        PlayerLikeShareButtons(
+                                            isLiked = isLiked,
+                                            onLikeClick = {
+                                                hapticManager.perform(HapticEvent.PRESS)
+                                                onToggleLike()
+                                            },
+                                            onShareClick = {
+                                                hapticManager.perform(HapticEvent.PRESS)
+                                                onShareSong()
+                                            },
+                                            onAltShareClick =
+                                                onAltShareSong?.let { copySongLink ->
+                                                    { onCopied ->
+                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                        copySongLink(onCopied)
+                                                    }
+                                                },
+                                            groupHeight = if (compactHeight) 36.dp else 40.dp,
+                                            buttonWidth = if (compactHeight) 44.dp else 48.dp,
+                                            iconSize = 20.dp,
+                                        )
+                                        if (uiState.isLyricsVisible) LyricsMenuButton(onShowLyricsMenu)
+                                    }
                                 }
                             }
                         }
