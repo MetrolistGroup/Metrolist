@@ -30,6 +30,8 @@ import androidx.media3.session.MediaBrowser
 import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import com.metrolist.android.R
 import com.metrolist.android.playback.AutomotiveMediaIds
 import com.metrolist.android.playback.MediaArtworkProvider
@@ -40,10 +42,12 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 // Android Auto rejects templates once the screen stack is deeper than five.
 private const val MAX_SCREEN_DEPTH = 5
+private const val CONNECT_TIMEOUT_MS = 15_000L
 
 // Root folders whose first page is also shown as a grid on the car home screen.
 private val INLINE_ROOT_FOLDERS = listOf(AutomotiveMediaIds.PINNED_PLAYLISTS, AutomotiveMediaIds.HOME)
@@ -58,10 +62,7 @@ internal class CarMediaConnection(
     private val carContext: CarContext,
     lifecycle: Lifecycle,
 ) {
-    private val browser =
-        MediaBrowser
-            .Builder(carContext, SessionToken(carContext, ComponentName(carContext, MusicService::class.java)))
-            .buildAsync()
+    private var browser: ListenableFuture<MediaBrowser>? = null
     private val hostPackage = carContext.hostInfo?.packageName
 
     // The host shows an error for a playback template sent before a session token is registered.
@@ -71,7 +72,6 @@ internal class CarMediaConnection(
         // The host loads artwork URIs from MediaArtworkProvider, which only serves connected media clients.
         hostPackage?.let { MediaArtworkProvider.allowedPackages += it }
         lifecycle.coroutineScope.launch {
-            browser.await()
             MusicService.compatSessionToken.filterNotNull().collect { token ->
                 carContext.getCarService(MediaPlaybackManager::class.java).registerMediaPlaybackToken(token)
                 tokenRegistered.value = true
@@ -80,11 +80,35 @@ internal class CarMediaConnection(
         lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onDestroy(owner: LifecycleOwner) {
-                    MediaBrowser.releaseFuture(browser)
+                    browser?.let(MediaBrowser::releaseFuture)
                     hostPackage?.let { MediaArtworkProvider.allowedPackages -= it }
                 }
             },
         )
+    }
+
+    // MusicService refuses bindings until startup finishes, so a failed or stalled connection is retried on the next request.
+    private suspend fun browser(): MediaBrowser {
+        val future =
+            browser ?: MediaBrowser
+                .Builder(carContext, SessionToken(carContext, ComponentName(carContext, MusicService::class.java)))
+                .buildAsync()
+                .also { browser = it }
+        try {
+            return withTimeoutOrNull(CONNECT_TIMEOUT_MS) { Futures.nonCancellationPropagating(future).await() }
+                ?: throw IllegalStateException("Car media browser did not connect")
+        } catch (error: CancellationException) {
+            // A closed screen must not drop a connection other screens still wait on.
+            throw error
+        } catch (error: Exception) {
+            MediaBrowser.releaseFuture(future)
+            if (browser === future) browser = null
+            throw error
+        }
+    }
+
+    suspend fun connect() {
+        browser()
     }
 
     suspend fun children(
@@ -92,7 +116,7 @@ internal class CarMediaConnection(
         page: Int,
         pageSize: Int,
     ): List<MediaItem> {
-        val browser = browser.await()
+        val browser = browser()
         val params =
             if (parentId == AutomotiveMediaIds.ROOT) {
                 // Templates show every root folder, unlike the media browser's four tabs.
@@ -110,7 +134,7 @@ internal class CarMediaConnection(
     }
 
     suspend fun play(item: MediaItem) {
-        val browser = browser.await()
+        val browser = browser()
         browser.setMediaItem(item)
         browser.prepare()
         browser.play()
@@ -288,10 +312,20 @@ internal class CarNowPlayingScreen(
     carContext: CarContext,
     private val media: CarMediaConnection,
 ) : Screen(carContext) {
+    private var failed = false
+
     init {
         if (!media.tokenRegistered.value) {
             lifecycleScope.launch {
-                media.tokenRegistered.first { it }
+                try {
+                    media.connect()
+                    media.tokenRegistered.first { it }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Timber.w(error, "Car templates could not connect to playback")
+                    failed = true
+                }
                 invalidate()
             }
         }
@@ -304,6 +338,13 @@ internal class CarNowPlayingScreen(
                 .setStartHeaderAction(Action.BACK)
                 .setTitle(carContext.getString(R.string.now_playing))
                 .build()
+        if (failed) {
+            return SectionedItemTemplate
+                .Builder()
+                .setHeader(header)
+                .addSection(RowSection.Builder().setNoItemsMessage(carContext.getString(R.string.error_unknown)).build())
+                .build()
+        }
         if (!media.tokenRegistered.value) {
             return SectionedItemTemplate
                 .Builder()
