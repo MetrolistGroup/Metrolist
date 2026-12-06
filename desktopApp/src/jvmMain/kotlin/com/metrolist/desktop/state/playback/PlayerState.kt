@@ -145,6 +145,7 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import org.koin.core.context.GlobalContext
 import java.lang.ref.WeakReference
@@ -454,6 +455,7 @@ object PlayerState {
     private val attestationRecovery = DesktopAttestationRecoveryTracker()
     private const val REPORTING_TAG = "DeviceConnectReporting"
     private const val TRANSITION_PREPARATION_LEAD_MS = 30_000L
+    private const val DIRECT_PLAYER_CONFIG_REFRESH_TIMEOUT_MS = 10_000L
 
     private data class PlaybackFetchResult(
         val resource: PlaybackResource? = null,
@@ -1542,8 +1544,13 @@ object PlayerState {
                 )
             val excludedProfiles =
                 if (action == PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG) {
-                    resolver.refreshPlayerConfigAfterStreamRejection()
-                    onConfigurationRefreshed()
+                    val completed =
+                        withTimeoutOrNull(DIRECT_PLAYER_CONFIG_REFRESH_TIMEOUT_MS) {
+                            resolver.refreshPlayerConfigAfterStreamRejection()
+                            onConfigurationRefreshed()
+                            true
+                        } == true
+                    if (!completed) return@renewal null
                     emptySet()
                 } else {
                     resolver.reportPlaybackFailure(
