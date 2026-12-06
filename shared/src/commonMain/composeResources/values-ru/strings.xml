@@ -2892,7 +2892,6 @@
     <string name="youtube_request_failed_http">YouTube Music не удалось выполнить запрос (HTTP %1$d). Повторите попытку позже.</string>
     <string name="view_artists">Показать исполнителей</string>
     <string name="discord_browsing">Просматривает</string>
-    <string name="discord_paused_details">На паузе: %1$s</string>
     <string name="app_icon_metromallow">Metroмэллоу</string>
     <string name="app_icon_gradient_dark">Тёмный градиент</string>
     <string name="app_icon_gradient_light">Светлый градиент</string>

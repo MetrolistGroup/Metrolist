@@ -2859,7 +2859,6 @@
     <string name="playlist_cover_youtube">Synchronizovat s YouTube Music</string>
     <string name="external_activity_unavailable">Tuto akci nemůže otevřít žádná dostupná aplikace, nebo byl odepřen přístup.</string>
     <string name="discord_browsing">Prohlíží si</string>
-    <string name="discord_paused_details">Pozastaveno: %1$s</string>
     <string name="theme_palette_dynamic">Dynamický</string>
     <string name="app_icon_aurum_dark">Aurum tmavý</string>
     <string name="app_icon_aurum_light">Aurum světlý</string>

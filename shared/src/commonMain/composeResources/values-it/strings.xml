@@ -2851,7 +2851,6 @@
     <string name="app_icon_train_black">Train Black</string>
     <string name="app_icon_train_white">Train White</string>
     <string name="discord_browsing">Navigazione</string>
-    <string name="discord_paused_details">In pausa: %1$s</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_listening_age_eyebrow">La tua età d'ascolto</string>
     <string name="wrapped_listening_age_headline">Ascolti come se avessi %1$d anni</string>
