@@ -36,6 +36,7 @@ import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.sabrAudioPlaybackChunks
 import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import com.metrolist.shared.youtube.playback.withClientPlaybackNonce
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -82,7 +83,7 @@ class MusicPlayer(
      * A replacement with the same format and size continues the same download without a gap.
      */
     @Volatile
-    var directStreamRenewal: (suspend (PlaybackResource, SongItem) -> PlaybackResource?)? = null
+    var directStreamRenewal: (suspend (PlaybackResource, SongItem, PlaybackRecoveryAction) -> PlaybackResource?)? = null
 
     // Latest renewed resource of a player that was not active when its URL was renewed (a preloaded next track or
     // a recovery candidate), published when that player becomes active. Guarded by playerLock.
@@ -1900,12 +1901,34 @@ class MusicPlayer(
         song: SongItem,
         owner: AudioPlayer,
         mediaSize: Long,
-        renew: suspend (PlaybackResource, SongItem) -> PlaybackResource?,
+        renew: suspend (PlaybackResource, SongItem, PlaybackRecoveryAction) -> PlaybackResource?,
     ): suspend () -> Pair<String, Map<String, String>>? {
         var current = initial
+        var budget: PlaybackRecoveryBudget? = null
         return renewal@{
+            val previousBudget = budget
+            val nowMs = System.nanoTime() / 1_000_000L
+            val positionMs = owner.getCurrentPosition()
+            val category = PlaybackFailureCategory.CDN_FORBIDDEN
+            val decision =
+                PlaybackRecoveryPolicy.decide(
+                    category,
+                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category),
+                    nowMs,
+                    current,
+                    positionMs,
+                )
+            if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
+            budget = decision.budget.consumeRequest()
+            val resolved =
+                try {
+                    renew(current, song, decision.action)
+                } catch (cancelled: CancellationException) {
+                    budget = previousBudget
+                    throw cancelled
+                }
             val replacement =
-                renew(current, song)?.takeIf {
+                resolved?.takeIf {
                     it.sabrBootstrap == null &&
                         it.videoId == current.videoId &&
                         (it.musicVideoId ?: it.videoId) == (current.musicVideoId ?: current.videoId) &&
@@ -1914,47 +1937,54 @@ class MusicPlayer(
                         (it.url.startsWith("http://", ignoreCase = true) || it.url.startsWith("https://", ignoreCase = true))
                 } ?: return@renewal null
             // Point the slot of the player that owns this stream at the replacement, so reporting and recovery use it.
-            synchronized(playerLock) {
-                when {
-                    audioPlayer === owner -> {
-                        // A stopped player keeps its instance but must not republish the old resource.
-                        if (currentPlaybackInstanceId > 0L && primaryVideoId == replacement.videoId) {
-                            val attached = _currentPlaybackResource.value
-                            // Video may have been attached after this audio stream was prepared.
-                            _currentPlaybackResource.value =
-                                if (attached?.hasVideo == true && !replacement.hasVideo &&
-                                    (attached.musicVideoId ?: attached.videoId) == (replacement.musicVideoId ?: replacement.videoId)
-                                ) {
-                                    replacement.copy(
-                                        videoUrl = attached.videoUrl,
-                                        videoHeaders = attached.videoHeaders ?: attached.headers,
-                                        videoWidth = attached.videoWidth,
-                                        videoHeight = attached.videoHeight,
-                                        videoMimeType = attached.videoMimeType,
-                                        videoCodecs = attached.videoCodecs,
-                                        videoBitrate = attached.videoBitrate,
-                                        videoItag = attached.videoItag,
-                                        videoContentLengthBytes = attached.videoContentLengthBytes,
-                                        sabrVideoBootstrap = attached.sabrVideoBootstrap,
-                                        availableVideoHeights = attached.availableVideoHeights,
-                                        counterpartSource = attached.counterpartSource,
-                                        musicVideoId = attached.musicVideoId,
-                                        musicVideoPositionMap = attached.musicVideoPositionMap,
-                                    )
-                                } else {
-                                    replacement
-                                }
+            current =
+                synchronized(playerLock) {
+                    val attached =
+                        when {
+                            audioPlayer === owner -> _currentPlaybackResource.value
+                            nextPlayer === owner -> nextPlaybackResource
+                            else -> renewedResources[owner]
+                        } ?: current
+                    // Video may have been attached after this audio stream was prepared.
+                    val renewed =
+                        if (attached.hasVideo && !replacement.hasVideo &&
+                            (attached.musicVideoId ?: attached.videoId) == (replacement.musicVideoId ?: replacement.videoId)
+                        ) {
+                            replacement.copy(
+                                videoUrl = attached.videoUrl,
+                                videoHeaders = attached.videoHeaders ?: attached.headers,
+                                videoWidth = attached.videoWidth,
+                                videoHeight = attached.videoHeight,
+                                videoMimeType = attached.videoMimeType,
+                                videoCodecs = attached.videoCodecs,
+                                videoBitrate = attached.videoBitrate,
+                                videoItag = attached.videoItag,
+                                videoContentLengthBytes = attached.videoContentLengthBytes,
+                                sabrVideoBootstrap = attached.sabrVideoBootstrap,
+                                availableVideoHeights = attached.availableVideoHeights,
+                                counterpartSource = attached.counterpartSource,
+                                musicVideoId = attached.musicVideoId,
+                                musicVideoPositionMap = attached.musicVideoPositionMap,
+                            )
+                        } else {
+                            replacement
+                        }
+                    when {
+                        audioPlayer === owner -> {
+                            // A stopped player keeps its instance but must not republish the old resource.
+                            if (currentPlaybackInstanceId > 0L && primaryVideoId == renewed.videoId) {
+                                _currentPlaybackResource.value = renewed
+                            }
+                        }
+
+                        else -> {
+                            if (nextPlayer === owner) nextPlaybackResource = renewed
+                            renewedResources[owner] = renewed
                         }
                     }
-
-                    else -> {
-                        if (nextPlayer === owner) nextPlaybackResource = replacement
-                        renewedResources[owner] = replacement
-                    }
+                    renewed
                 }
-            }
-            current = replacement
-            replacement.url to replacement.headers
+            current.url to current.headers
         }
     }
 

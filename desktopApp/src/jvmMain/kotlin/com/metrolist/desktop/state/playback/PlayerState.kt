@@ -1531,26 +1531,38 @@ object PlayerState {
         // A direct URL rejected mid-song (typically a web PO token YouTube stops honouring after the first
         // megabyte) is found by the read-ahead long before playback reaches it. Resolve a replacement then,
         // so the download continues on the new URL instead of the song stopping when the buffer runs out.
-        player.directStreamRenewal = renewal@{ failed, track ->
+        player.directStreamRenewal = renewal@{ failed, track, action ->
             val resolver = GlobalYouTubeRepository.streamResolver ?: return@renewal null
             // Keep the failed stream's video intent, so a music-video counterpart resolves to the same media.
-            val hints = track.toContentHints().copy(wantVideo = failed.hasVideo)
-            resolver.reportPlaybackFailure(
-                failed.videoId,
-                failed.clientName,
-                403,
-                failed.profileId,
-                hints,
-                PlaybackFailureCategory.CDN_FORBIDDEN,
-            )
-            // Like stream recovery, drop a forced client so the resolver can choose another one.
+            val hints =
+                desktopStreamRecoveryHints(
+                    track.toContentHints().copy(wantVideo = failed.hasVideo),
+                    failed,
+                    PlaybackFailureCategory.CDN_FORBIDDEN,
+                    action,
+                )
+            val excludedProfiles =
+                if (action == PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG) {
+                    resolver.refreshPlayerConfigAfterStreamRejection()
+                    emptySet()
+                } else {
+                    resolver.reportPlaybackFailure(
+                        failed.videoId,
+                        failed.clientName,
+                        403,
+                        failed.profileId,
+                        hints,
+                        PlaybackFailureCategory.CDN_FORBIDDEN,
+                    )
+                    setOf(failed.profileId)
+                }
             resolver.resolveRemote(
                 failed.videoId,
-                hints.copy(playbackClientOverrideId = null),
+                hints,
                 playbackAudioQuality(),
                 sourceSong = track,
                 refresh = true,
-                excludedProfiles = setOf(failed.profileId),
+                excludedProfiles = excludedProfiles,
             )
         }
 

@@ -42,7 +42,6 @@ internal class DesktopQueueTransitions(
     private var targetKey: Long? = null
     private var targetSongId: String? = null
     private var originalSong: SongItem? = null
-    private var originalResource: PlaybackResource? = null
     private var originalInstanceId = 0L
     private var preloadJob: Job? = null
     private var preloadToken: MusicPlayer.PlaybackPreloadToken? = null
@@ -227,7 +226,6 @@ internal class DesktopQueueTransitions(
             return
         }
         originalSong = player.currentSong.value
-        originalResource = player.currentPlaybackResource.value
         originalInstanceId = player.currentPlaybackInstanceId
         isCrossfading = true
         player.isCrossfading = true
@@ -290,7 +288,6 @@ internal class DesktopQueueTransitions(
         isCrossfading = false
         player.isCrossfading = false
         originalSong = null
-        originalResource = null
         originalInstanceId = 0L
         pendingEof = false
     }
@@ -300,9 +297,8 @@ internal class DesktopQueueTransitions(
         player.isCrossfading = false
         player.setCrossfadeSampling(null)
         crossfadeJob = null
-        originalSong?.let { player.setCurrentSong(it, originalResource) }
+        originalSong?.let { player.setCurrentSong(it) }
         originalSong = null
-        originalResource = null
         originalInstanceId = 0L
         video.updateVideoAudioRouting()
     }

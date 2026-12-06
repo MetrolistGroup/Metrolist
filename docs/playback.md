@@ -16,7 +16,7 @@ Android's token service returns its Binder before creating a WebView. Attestatio
 
 A CDN 403 on a tokenized profile first refreshes player configuration and attestation, then requests a fresh player response while keeping the profile eligible. A repeated rejection excludes the profile and allows other compatible clients. Both attempts share the existing two-refresh limit on Android, desktop and iOS. Explicitly untokenized profiles are excluded immediately.
 
-Desktop direct-audio read ahead can renew a rejected URL twice without reopening the decoder when the replacement has the same media ID, format and byte length. An attached video keeps its metadata and request headers when only the audio URL changes. Incompatible replacements use the normal playback recovery path.
+Desktop direct-audio read ahead can renew a rejected URL twice without reopening the decoder when the replacement has the same media ID, format and byte length. Renewals follow the same first-rejection policy. Active and preloaded players keep attached video metadata and request headers when only the audio URL changes. Aborting a crossfade retains the outgoing stream's renewed resource. Incompatible replacements use the normal playback recovery path.
 
 Android video-mode switches use bounded recovery when replacement preparation fails. Stream recovery derives audio/video mode from the failed resource, so a failure before the video toggle finishes committing still requests video.
 
