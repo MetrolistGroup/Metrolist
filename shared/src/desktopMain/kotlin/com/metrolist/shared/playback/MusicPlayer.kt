@@ -92,8 +92,7 @@ class MusicPlayer(
     @Volatile
     var directStreamRenewal: (suspend (PlaybackResource, SongItem, PlaybackRecoveryAction, () -> Unit) -> PlaybackResource?)? = null
 
-    // Latest renewed resource of a player that was not active when its URL was renewed (a preloaded next track or
-    // a recovery candidate), published when that player becomes active. Guarded by playerLock.
+    // Keep renewed resources for recovery and promotion of prepared players. Guarded by playerLock.
     private val renewedResources = WeakHashMap<AudioPlayer, PlaybackResource>()
 
     // Replacement players share recovery state with the outgoing player to keep URL refreshes bounded.
@@ -277,15 +276,47 @@ class MusicPlayer(
             synchronized(playerLock) {
                 val state = recoveryStates.getOrPut(audioPlayer) { RecoveryState() }
                 state.budget = value
-                if (value == null) pendingRecoveryResources.remove(audioPlayer)
+                if (value == null) {
+                    pendingRecoveryResources.remove(audioPlayer)
+                    renewedResources.remove(audioPlayer)
+                }
             }
         }
 
-    fun takeRecoveryResource(playbackInstanceId: Long): PlaybackResource? =
-        synchronized(playerLock) {
-            if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
-            pendingRecoveryResources.remove(audioPlayer)
+    suspend fun takeRecoveryResource(
+        playbackInstanceId: Long,
+        shouldContinue: () -> Boolean,
+    ): PlaybackResource? {
+        while (true) {
+            val renewal =
+                synchronized(playerLock) {
+                    if (currentPlaybackInstanceId != playbackInstanceId || !shouldContinue()) return null
+                    activeDirectRenewals[audioPlayer] ?: run {
+                        val pending = pendingRecoveryResources.remove(audioPlayer)
+                        val renewed = renewedResources.remove(audioPlayer)
+                        return pending ?: renewed?.let { _currentPlaybackResource.value }
+                    }
+                }
+            awaitDirectRenewal(renewal) { currentPlaybackInstanceId == playbackInstanceId && shouldContinue() }
         }
+    }
+
+    private suspend fun awaitDirectRenewal(
+        renewal: CompletableDeferred<Unit>,
+        shouldContinue: () -> Boolean,
+    ) {
+        coroutineScope {
+            val obsolete = async { playbackStateChanges.first { !shouldContinue() } }
+            try {
+                select<Unit> {
+                    renewal.onAwait {}
+                    obsolete.onAwait {}
+                }
+            } finally {
+                obsolete.cancel()
+            }
+        }
+    }
 
     fun resetRecoveryBudget(
         playbackInstanceId: Long,
@@ -778,17 +809,7 @@ class MusicPlayer(
                 }
             if (renewal != null && shouldCommit()) {
                 // Await admitted work with its resolver timeout and this attempt's cancellation.
-                coroutineScope {
-                    val obsolete = async { playbackStateChanges.first { !shouldCommit() } }
-                    try {
-                        select<Unit> {
-                            renewal.onAwait {}
-                            obsolete.onAwait {}
-                        }
-                    } finally {
-                        obsolete.cancel()
-                    }
-                }
+                awaitDirectRenewal(renewal, shouldCommit)
             }
             val fallback =
                 synchronized(playerLock) {
@@ -2153,6 +2174,7 @@ class MusicPlayer(
                                 // A stopped player keeps its instance but must not republish the old resource.
                                 if (currentPlaybackInstanceId > 0L && primaryVideoId == renewed.videoId) {
                                     _currentPlaybackResource.value = renewed
+                                    renewedResources[owner] = renewed
                                 }
                             }
 
@@ -2178,12 +2200,16 @@ class MusicPlayer(
     private fun PlaybackResource.hasSameVideoSource(other: PlaybackResource): Boolean =
         videoUrl == other.videoUrl && videoItag == other.videoItag && sabrVideoBootstrap == other.sabrVideoBootstrap &&
             musicVideoId == other.musicVideoId && musicVideoPositionMap == other.musicVideoPositionMap &&
+            (videoClientName ?: clientName) == (other.videoClientName ?: other.clientName) &&
+            (videoProfileId ?: profileId) == (other.videoProfileId ?: other.profileId) &&
             (videoHeaders ?: headers) == (other.videoHeaders ?: other.headers)
 
     private fun PlaybackResource.withVideoFrom(video: PlaybackResource): PlaybackResource =
         copy(
             videoUrl = video.videoUrl,
             videoHeaders = video.videoHeaders ?: video.headers,
+            videoClientName = video.videoClientName ?: video.clientName,
+            videoProfileId = video.videoProfileId ?: video.profileId,
             videoWidth = video.videoWidth,
             videoHeight = video.videoHeight,
             videoMimeType = video.videoMimeType,

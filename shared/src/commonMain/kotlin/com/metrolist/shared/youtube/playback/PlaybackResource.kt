@@ -50,6 +50,8 @@ data class PlaybackResource(
     val isLive: Boolean = false,
     val playbackTrackingSessionFingerprint: String? = null,
     val videoHeaders: Map<String, String>? = null,
+    val videoClientName: String? = null,
+    val videoProfileId: String? = null,
 ) {
     val networkUrl: String?
         get() =

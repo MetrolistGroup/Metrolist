@@ -455,7 +455,7 @@ object PlayerState {
     private val attestationRecovery = DesktopAttestationRecoveryTracker()
     private const val REPORTING_TAG = "DeviceConnectReporting"
     private const val TRANSITION_PREPARATION_LEAD_MS = 30_000L
-    private const val DIRECT_PLAYER_CONFIG_REFRESH_TIMEOUT_MS = 10_000L
+    private const val DIRECT_RENEWAL_SETUP_TIMEOUT_MS = 10_000L
 
     private data class PlaybackFetchResult(
         val resource: PlaybackResource? = null,
@@ -1543,26 +1543,23 @@ object PlayerState {
                     action,
                 )
             val excludedProfiles =
-                if (action == PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG) {
-                    val completed =
-                        withTimeoutOrNull(DIRECT_PLAYER_CONFIG_REFRESH_TIMEOUT_MS) {
-                            resolver.refreshPlayerConfigAfterStreamRejection()
-                            onConfigurationRefreshed()
-                            true
-                        } == true
-                    if (!completed) return@renewal null
-                    emptySet()
-                } else {
-                    resolver.reportPlaybackFailure(
-                        failed.videoId,
-                        failed.clientName,
-                        403,
-                        failed.profileId,
-                        hints,
-                        PlaybackFailureCategory.CDN_FORBIDDEN,
-                    )
-                    setOf(failed.profileId)
-                }
+                withTimeoutOrNull(DIRECT_RENEWAL_SETUP_TIMEOUT_MS) {
+                    if (action == PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG) {
+                        resolver.refreshPlayerConfigAfterStreamRejection()
+                        onConfigurationRefreshed()
+                        emptySet()
+                    } else {
+                        resolver.reportPlaybackFailure(
+                            failed.videoId,
+                            failed.clientName,
+                            403,
+                            failed.profileId,
+                            hints,
+                            PlaybackFailureCategory.CDN_FORBIDDEN,
+                        )
+                        setOf(failed.profileId)
+                    }
+                } ?: return@renewal null
             resolver.resolveRemote(
                 failed.videoId,
                 hints,
@@ -1598,6 +1595,11 @@ object PlayerState {
                 }
 
                 val generation = playbackTransitionGeneration
+                val collectorContext = currentCoroutineContext()
+
+                fun isCurrentRecovery() =
+                    collectorContext.isActive && isCurrentPlaybackTransition(generation) &&
+                        player.currentPlaybackInstanceId == failedPlaybackInstanceId && currentTrack?.id == videoId
                 val resolver = GlobalYouTubeRepository.streamResolver ?: return@collect
                 val hints = track.toContentHints()
                 var resource = player.currentPlaybackResource.value
@@ -1614,12 +1616,11 @@ object PlayerState {
 
                 while (
                     !(failure.isMediaSourceFailure && category == PlaybackFailureCategory.NETWORK) &&
-                    isCurrentPlaybackTransition(generation) &&
-                    player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                    currentTrack?.id == videoId
+                    isCurrentRecovery()
                 ) {
-                    var resolvedResource = pendingResource ?: player.takeRecoveryResource(failedPlaybackInstanceId)
+                    var resolvedResource = pendingResource ?: player.takeRecoveryResource(failedPlaybackInstanceId, ::isCurrentRecovery)
                     pendingResource = null
+                    if (!isCurrentRecovery()) return@collect
                     if (resolvedResource == null) {
                         val recoveryNowMs = System.nanoTime() / 1_000_000L
                         val decision =
@@ -1651,7 +1652,12 @@ object PlayerState {
                                 nowMs = recoveryNowMs,
                                 defaultAction = decision.action,
                             )
-                        if (action == PlaybackRecoveryAction.NONE) break
+                        if (action == PlaybackRecoveryAction.NONE) {
+                            pendingResource = player.takeRecoveryResource(failedPlaybackInstanceId, ::isCurrentRecovery)
+                            if (pendingResource != null) continue
+                            if (!isCurrentRecovery()) return@collect
+                            break
+                        }
                         excludedProfiles +=
                             PlaybackRecoveryPolicy.recoveryExclusions(
                                 category,
@@ -1690,7 +1696,7 @@ object PlayerState {
                             } else if (budget.requestsRemaining <= 0) {
                                 null
                             } else {
-                                budget = player.consumeRecoveryRequest(failedPlaybackInstanceId) ?: return@collect
+                                budget = player.consumeRecoveryRequest(failedPlaybackInstanceId) ?: continue
                                 when (action) {
                                     PlaybackRecoveryAction.REFRESH_TOKEN -> {
                                         resolver.invalidateAttestation()
@@ -1803,8 +1809,12 @@ object PlayerState {
                                 attempts++
                                 try {
                                     resolver.invalidateNetworkScope(PlaybackNetworkStateStore.current)
-                                    val retainedResource = pendingResource ?: player.takeRecoveryResource(failedPlaybackInstanceId)
+                                    val retainedResource =
+                                        pendingResource ?: player.takeRecoveryResource(failedPlaybackInstanceId) {
+                                            recoveryContext.isActive && isCurrentRecovery()
+                                        }
                                     pendingResource = null
+                                    if (!recoveryContext.isActive || !isCurrentRecovery()) return@recover false
                                     val fresh =
                                         retainedResource ?: withContext(Dispatchers.IO) {
                                             val excluded =
