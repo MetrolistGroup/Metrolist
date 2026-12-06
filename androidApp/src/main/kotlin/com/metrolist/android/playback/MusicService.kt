@@ -20,8 +20,11 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.Process
 import android.os.SystemClock
+import android.support.v4.media.session.MediaSessionCompat
 import android.widget.Toast
+import androidx.annotation.OptIn
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
@@ -271,6 +274,9 @@ class MusicService :
         private const val MAX_CONSECUTIVE_FAILURE_SKIPS = 3
 
         internal val running = MutableStateFlow(false)
+
+        // Android Auto's templated playback screen reads controls and metadata from this session token.
+        internal val compatSessionToken = MutableStateFlow<MediaSessionCompat.Token?>(null)
 
         @Volatile
         var isRunning: Boolean = false
@@ -1267,6 +1273,7 @@ class MusicService :
     }
 
     @SuppressLint("DiscouragedApi")
+    @OptIn(UnstableApi::class)
     private fun setupMediaSession() {
         val platformBitmapLimit = MediaSession.getBitmapDimensionLimit(this)
         // Some ROMs use this integer instead of Media3's dimension resource and recycle oversized artwork.
@@ -1315,6 +1322,7 @@ class MusicService :
                     ImmutableList.of(createLikeButton(), createRepeatButton(), createShuffleButton()),
                 ).build()
                 .also(::addSession)
+                .also { session -> compatSessionToken.value = MediaSessionCompat.Token.fromToken(session.platformToken) }
 
         serviceScope.launch {
             (application as App).startup.await()
@@ -3451,6 +3459,7 @@ class MusicService :
             releasePlaybackState()
         } finally {
             updateCastWakeLocks(false)
+            compatSessionToken.value = null
             mediaSession?.release()
             MediaArtworkProvider.currentArtwork = null
             player.release()
@@ -3582,7 +3591,11 @@ class MusicService :
             controller: MediaSession.ControllerInfo,
         ): Boolean =
             canBrowseAutomotiveLibrary(
-                isTrusted = controller.isTrusted || session.isMediaNotificationController(controller),
+                // The in-process Android Auto templates browse through their own controller.
+                isTrusted =
+                    controller.isTrusted ||
+                        controller.uid == Process.myUid() ||
+                        session.isMediaNotificationController(controller),
                 isPackageNameVerified = controller.isPackageNameVerified,
                 isAutoCompanion = session.isAutoCompanionController(controller),
             )

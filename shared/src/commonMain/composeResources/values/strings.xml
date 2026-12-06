@@ -1352,6 +1352,10 @@
     <string name="android_auto_play_single_song">Selected song only</string>
     <!-- Translators: Option label for playing a radio mix starting from the selected song in the Android Auto settings. -->
     <string name="android_auto_play_radio">Selected song radio mix</string>
+    <!-- Translators: Switch title in the Android Auto settings for the car screens built from Android Auto templates. -->
+    <string name="android_auto_templates">Driver-focused car screens</string>
+    <!-- Translators: Description of the Android Auto templates switch. -->
+    <string name="android_auto_templates_desc">Show home sections and a full playback screen in Android Auto. Turn off to use the standard media browser. Reconnect your phone to apply.</string>
     <!-- Translators: Label for my top 100 in the multiple app screens. -->
     <string name="my_top_100">My top 100</string>
     <!-- Translators: Confirmation message about uploaded playlist name in the multiple app screens. -->
