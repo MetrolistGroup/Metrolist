@@ -38,8 +38,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -405,7 +403,6 @@ fun PlayerLikeShareButtons(
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
-    val darkTheme = Settings.shared.getCurrentThemeIsDark()
 
     var isCopied by remember { mutableStateOf(false) }
     var copyAttempt by remember { mutableStateOf(0L) }
@@ -414,7 +411,6 @@ fun PlayerLikeShareButtons(
     var isShiftPressed by remember { mutableStateOf(false) }
 
     val shareInteractionSource = remember { MutableInteractionSource() }
-    val likeInteractionSource = remember { MutableInteractionSource() }
     val hapticFeedback = rememberMetrolistHaptics()
 
     val linkCopiedDesc = stringResource(Res.string.link_copied_to_clipboard)
@@ -455,21 +451,6 @@ fun PlayerLikeShareButtons(
         }
     }
 
-    val buttonColors =
-        ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        )
-    val likeButtonColors =
-        ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            checkedContainerColor = MaterialTheme.colorScheme.primary,
-            checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-        )
-
     Row(
         modifier = modifier.height(groupHeight),
         verticalAlignment = Alignment.CenterVertically,
@@ -490,12 +471,11 @@ fun PlayerLikeShareButtons(
                         val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
                         Surface(
                             shape = shareShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            color = playerInactiveControlContainerColor(),
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier =
                                 Modifier
                                     .size(width = buttonWidth, height = groupHeight)
-                                    .animateWidth(shareInteractionSource, 12.dp)
                                     .pointerInput(Unit) {
                                         awaitPointerEventScope {
                                             while (true) {
@@ -557,28 +537,19 @@ fun PlayerLikeShareButtons(
             }
             customItem(
                 buttonGroupContent = {
-                    ToggleButton(
+                    PlayerGroupToggleButton(
                         checked = isLiked,
                         onCheckedChange = { onLikeClick() },
-                        shapes =
-                            if (isTv) {
-                                ToggleButtonDefaults.shapesFor(groupHeight)
-                            } else {
-                                ButtonGroupDefaults.connectedTrailingButtonShapes(
-                                    checkedShape = ButtonGroupDefaults.connectedTrailingButtonShape,
-                                )
-                            },
-                        contentPadding = PaddingValues(0.dp),
-                        colors = likeButtonColors,
-                        interactionSource = likeInteractionSource,
+                        leading = isTv,
+                        trailing = true,
+                        height = groupHeight,
                         modifier =
                             Modifier
-                                .size(width = buttonWidth, height = groupHeight)
-                                .animateWidth(likeInteractionSource, 12.dp)
+                                .width(buttonWidth)
                                 .tvFocusHighlight(
                                     if (isTv) RoundedCornerShape(50) else ButtonGroupDefaults.connectedTrailingButtonShape,
                                     scale = 1f,
-                                    color = if (isLiked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                                    color = if (isLiked) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.primary,
                                 ).semantics { contentDescription = likeDesc },
                     ) {
                         Icon(
@@ -608,16 +579,15 @@ fun PlayerLikeShareButtons(
 
         if (onMoreClick != null) {
             Spacer(Modifier.width(8.dp))
-            ToggleButton(
+            PlayerGroupToggleButton(
                 checked = isMoreActive,
                 onCheckedChange = { onMoreClick() },
-                shapes =
-                    ToggleButtonDefaults.shapesFor(groupHeight),
-                contentPadding = PaddingValues(0.dp),
-                colors = buttonColors,
+                leading = true,
+                trailing = true,
+                height = groupHeight,
                 modifier =
                     Modifier
-                        .size(buttonWidth, groupHeight)
+                        .width(buttonWidth)
                         .semantics { contentDescription = moreDesc }
                         .navigationPopupSource(),
             ) {

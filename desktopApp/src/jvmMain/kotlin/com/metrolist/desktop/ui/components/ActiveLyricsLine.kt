@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +55,7 @@ import kotlinx.coroutines.flow.map
 fun ActiveLyricsLine(
     modifier: Modifier = Modifier,
     inMiniplayer: Boolean = false,
+    overArtwork: Boolean = false,
 ) {
     val showLyricsOnPlayer = Settings.shared.showLyricsOnPlayer || PlayerState.isSubtitleActive
     val lyricsDrawerOpen = !inMiniplayer && UiState.showLyricsDrawer
@@ -175,17 +178,29 @@ fun ActiveLyricsLine(
         modifier = modifier,
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth(),
+            modifier =
+                if (overArtwork) {
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
+                        .padding(top = 48.dp, bottom = 16.dp)
+                } else {
+                    Modifier.fillMaxWidth()
+                },
             contentAlignment = Alignment.Center,
         ) {
             val style =
-                (if (inMiniplayer) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium).copy(
+                when {
+                    inMiniplayer -> MaterialTheme.typography.titleLarge
+                    overArtwork -> MaterialTheme.typography.headlineSmall
+                    else -> MaterialTheme.typography.titleMedium
+                }.copy(
                     fontWeight = FontWeight.Bold,
                     textAlign = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
                 )
             val reservedLineHeight = with(LocalDensity.current) { style.lineHeight.toDp() * 2 }
             Surface(
-                color = if (inMiniplayer) Color.Transparent else Color.Black.copy(alpha = 0.3f),
+                color = if (inMiniplayer || overArtwork) Color.Transparent else Color.Black.copy(alpha = 0.3f),
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.padding(horizontal = 24.dp),
             ) {

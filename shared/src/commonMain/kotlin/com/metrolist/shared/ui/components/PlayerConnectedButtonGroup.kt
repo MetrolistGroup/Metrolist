@@ -2,7 +2,6 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,10 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -85,7 +81,7 @@ fun PlayerConnectedButtonGroup(
     sectioned: Boolean = false,
 ) {
     val iconSize = if (compact) 20.dp else 24.dp
-    val buttonWidth = touchTarget + 2.dp
+    val buttonWidth = playerGroupButtonWidth(touchTarget)
 
     val actions =
         listOfNotNull(
@@ -188,38 +184,26 @@ fun PlayerConnectedButtonGroup(
         actions.forEachIndexed { index, action ->
             customItem(
                 buttonGroupContent = {
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val shapes =
-                        when (index) {
-                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                            actions.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                        }
-                    ToggleButton(
+                    val leading = index == 0
+                    val trailing = index == actions.lastIndex
+                    PlayerGroupToggleButton(
                         checked = action.checked == true,
-                        interactionSource = interactionSource,
                         onCheckedChange = { action.onClick() },
+                        leading = leading,
+                        trailing = trailing,
+                        height = touchTarget,
                         enabled = action.enabled,
-                        shapes = shapes.withStaticCorners(),
                         contentPadding =
                             if (action.text != null) {
                                 PaddingValues(horizontal = 8.dp)
                             } else {
                                 PaddingValues(0.dp)
                             },
-                        colors =
-                            ToggleButtonDefaults.colors(
-                                containerColor = playerInactiveControlContainerColor(),
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                            ),
                         modifier =
-                            if (action.text != null) {
-                                Modifier.animateWidth(interactionSource, 12.dp).navigationPopupSource().widthIn(min = buttonWidth)
-                            } else {
-                                Modifier.animateWidth(interactionSource, 12.dp).navigationPopupSource().width(buttonWidth)
-                            }.tvFocusHighlight(shapes.shape, bringIntoView = false),
+                            Modifier
+                                .navigationPopupSource()
+                                .then(if (action.text != null) Modifier.widthIn(min = buttonWidth) else Modifier.width(buttonWidth))
+                                .tvFocusHighlight(playerGroupButtonShapes(leading, trailing).shape, bringIntoView = false),
                     ) {
                         if (action.text != null) {
                             Text(
