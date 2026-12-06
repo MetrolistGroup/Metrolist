@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.metrolist.desktop.state.app.AppState
@@ -239,6 +240,9 @@ private fun WidePlayerLayout(
             val lyrics = measurables.getOrNull(2)?.measure(Constraints.fixed(paneW, h))
 
             layout(constraints.maxWidth, h) {
+                val dirSign = if (layoutDirection == LayoutDirection.Rtl) 1f else -1f
+                val verticalT = (progress / 0.6f).coerceIn(0f, 1f)
+                val horizontalT = ((progress - 0.35f) / 0.65f).coerceIn(0f, 1f)
                 val leftCenter = paneW / 2f
                 val rightCenter = paneW + gapPx + paneW / 2f
                 val openTop = ((h - (openH + controlsGap + controls.height)) / 2f).coerceAtLeast(0f)
@@ -246,15 +250,15 @@ private fun WidePlayerLayout(
 
                 lyrics?.placeRelativeWithLayer(0, 0) {
                     alpha = progress
-                    translationX = -paneW * 0.14f * (1f - progress)
+                    translationX = dirSign * paneW * 0.14f * (1f - progress)
                 }
                 artwork.placeRelative(
-                    x = (lerp(leftCenter, rightCenter, progress) - artW / 2f).toInt(),
-                    y = lerp((h - artH) / 2f, openTop, progress).toInt(),
+                    x = (lerp(leftCenter, rightCenter, horizontalT) - artW / 2f).toInt(),
+                    y = lerp((h - artH) / 2f, openTop, verticalT).toInt(),
                 )
                 controls.placeRelative(
                     x = (rightCenter - controls.width / 2f).toInt(),
-                    y = lerp(closedControlsY, openTop + openH + controlsGap, progress).toInt(),
+                    y = lerp(closedControlsY, openTop + openH + controlsGap, verticalT).toInt(),
                 )
             }
         }
