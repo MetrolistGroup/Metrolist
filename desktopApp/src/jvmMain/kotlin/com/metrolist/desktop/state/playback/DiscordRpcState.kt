@@ -126,7 +126,11 @@ object DiscordRpcState {
                 DiscordRpcManager.clear()
                 return
             }
-        val isPlaying = PlayerState.isPlaying
+        val cast =
+            PlayerState.castManager.state.value
+                .takeIf { it.isConnected }
+        val isLoading = cast?.isBuffering ?: PlayerState.isPlaybackLoading
+        val isPlaying = !isLoading && PlayerState.isPlaying
         val labels = labels()
 
         val timestamps =
@@ -183,6 +187,7 @@ object DiscordRpcState {
             songId = song.id,
             isPlaying = isPlaying,
             status = PresenceStatus.Online,
+            isLoading = isLoading,
         )
     }
 }

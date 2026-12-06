@@ -1937,9 +1937,13 @@ object PlayerState {
         scope.launch {
             combine(player.isStalled, desiredPlayback) { stalled, wanted -> stalled && wanted }.collect { isPlaybackStalled = it }
         }
+        scope.launch {
+            snapshotFlow { isPlaybackLoading }.collect { DiscordRpcState.updateDiscordRpc() }
+        }
 
         scope.launch {
             var wasConnected = false
+            var wasBuffering = false
             var handledEndGeneration: Long? = null
             var checkpointSeekGeneration: Long? = null
             combine(castManager.state, playbackTransitions.pendingState) { _, _ -> castManager.state.value }.collect { castState ->
@@ -1950,8 +1954,10 @@ object PlayerState {
                 if (castState.isConnected && !wasConnected && sleepTimerGain < 1f) applySleepTimerGain(sleepTimerGain)
                 // Presence reads the mirrored isPlaying, so it refreshes only after the write below.
                 val presenceChanged =
-                    castState.isConnected != wasConnected || (castState.isConnected && castState.isPlaying != isPlaying)
+                    castState.isConnected != wasConnected ||
+                        (castState.isConnected && (castState.isPlaying != isPlaying || castState.isBuffering != wasBuffering))
                 wasConnected = castState.isConnected
+                wasBuffering = castState.isBuffering
                 if (!castState.isConnected) {
                     handledEndGeneration = null
                     castTimerVolume.setGain(castState, 1f)
