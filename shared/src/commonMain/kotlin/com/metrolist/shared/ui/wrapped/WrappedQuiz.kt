@@ -1650,6 +1650,7 @@ private suspend fun runSnippetPlaybackWindow(
 ): Boolean {
     val wallStart = TimeSource.Monotonic.markNow()
     var lastTick = wallStart
+    var wasPlaying = player.isCurrentlyPlaying()
     var activePlayedMs = 0L
     progress.snapTo(0f)
     while (true) {
@@ -1657,13 +1658,20 @@ private suspend fun runSnippetPlaybackWindow(
         val wallElapsed = wallStart.elapsedNow().inWholeMilliseconds
         val tickDelta = (now - lastTick).inWholeMilliseconds.coerceAtLeast(0L)
         lastTick = now
-        val playerAdvanced = (player.currentPositionMs() - startPositionMs).coerceAtLeast(0L)
-        if (player.isCurrentlyPlaying()) {
-            activePlayedMs += tickDelta
-        }
-        val effectivePlayedMs = maxOf(playerAdvanced, activePlayedMs)
-        progress.snapTo((effectivePlayedMs.toFloat() / durationMs).coerceIn(0f, 1f))
-        if (effectivePlayedMs >= durationMs) return true
+        val currentPos = player.currentPositionMs()
+        val isPlayingNow = player.isCurrentlyPlaying()
+        val playedMs =
+            if (currentPos > startPositionMs) {
+                currentPos - startPositionMs
+            } else {
+                if (wasPlaying && isPlayingNow) {
+                    activePlayedMs += tickDelta.coerceAtMost(50L)
+                }
+                activePlayedMs
+            }
+        wasPlaying = isPlayingNow
+        progress.snapTo((playedMs.toFloat() / durationMs).coerceIn(0f, 1f))
+        if (playedMs >= durationMs) return true
         if (wallElapsed >= maxWallClockMs) return false
         delay(50L)
     }
