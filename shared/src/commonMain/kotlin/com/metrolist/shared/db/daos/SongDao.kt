@@ -93,6 +93,21 @@ interface SongDao {
     fun songsByCreateDateAsc(): Flow<List<Song>>
 
     @Transaction
+    @Query(
+        """
+        SELECT song.* FROM song
+        WHERE song.isEpisode = 0 AND song.id IN (
+            SELECT map.songId FROM playlist_song_map map
+            JOIN playlist ON playlist.id = map.playlistId
+            WHERE (playlist.bookmarkedAt IS NOT NULL OR playlist.isLocal = 1)
+              AND playlist.id NOT IN (:excludedPlaylistIds)
+        )
+        ORDER BY song.rowid
+        """,
+    )
+    fun songsFromSavedPlaylists(excludedPlaylistIds: List<String>): Flow<List<Song>>
+
+    @Transaction
     @Query("SELECT * FROM song WHERE inLibrary IS NOT NULL ORDER BY COALESCE(customTitle, title), id LIMIT :limit OFFSET :offset")
     fun songsByNameAsc(
         limit: Int = Int.MAX_VALUE,
