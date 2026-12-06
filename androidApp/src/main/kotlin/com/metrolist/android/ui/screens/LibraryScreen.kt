@@ -274,7 +274,6 @@ fun LibraryScreen(
         lastRegularLibraryFilter = null
         Settings.shared.libraryFilter = LibraryFilterType.ALL
     }
-    val gridFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val regularGridFilter = lastRegularLibraryFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val isGridView = Settings.shared.libraryGridView(regularGridFilter)
     var manualOrder by remember { mutableStateOf(Settings.shared.libraryManualOrder) }
@@ -531,7 +530,7 @@ fun LibraryScreen(
                     topPadding = topPadding,
                     onFilterChange = onFilterChange,
                     onGridViewChange = {
-                        Settings.shared.setLibraryGridView(gridFilter, it)
+                        Settings.shared.setLibraryGridView(regularGridFilter, it)
                     },
                     onManualOrderChange = {
                         manualOrder = it
