@@ -288,8 +288,8 @@ class MusicPlayer(
                             pendingRecoveryResources[audioPlayer]?.let { queue ->
                                 queue.removeFirstOrNull().also { if (queue.isEmpty()) pendingRecoveryResources.remove(audioPlayer) }
                             }
-                        val renewed = renewedResources.remove(audioPlayer)
                         if (pending != null) return pending.first.withVideoSelectedSince(pending.second)
+                        val renewed = renewedResources.remove(audioPlayer)
                         if (renewed == null) return null
                         // Video attached after renewal must not replace the audio the decoder still reads.
                         return _currentPlaybackResource.value
@@ -855,7 +855,7 @@ class MusicPlayer(
         fun takeFallbacks(): List<PlaybackResource> {
             val pending = pendingRecoveryResources.remove(candidate)
             val renewed = renewedResources.remove(candidate)
-            val fallbacks = pending?.map { it.first } ?: listOfNotNull(renewed)
+            val fallbacks = pending?.map { it.first }.orEmpty() + listOfNotNull(renewed)
             if (recoveryPlaybackInstanceId == null) return fallbacks
             return fallbacks.map { it.withVideoSelectedSince(selectedVideo) }
         }
