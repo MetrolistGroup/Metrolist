@@ -5203,9 +5203,6 @@
       "glob": "composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
     },
     {
-      "glob": "composetray/native/linux-x64/libLinuxTray.so"
-    },
-    {
       "glob": "libskiko-linux-x64.so"
     },
     {

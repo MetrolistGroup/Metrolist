@@ -333,7 +333,6 @@ private class VerifyReleaseDistributableAction(
             "Release distributable must not contain other platforms' natives: ${foreignNatives.take(5)}"
         }
         val nucleusPlatform = keptNativePrefixes.single { it.startsWith("nucleus/native/") }
-        val trayPlatform = keptNativePrefixes.single { it.startsWith("composetray/native/") }
         val requiredNatives =
             when (platform) {
                 "win" -> listOf("nucleus_windows_theme.dll", "nucleus_share.dll", "nucleus_media_control_windows.dll")
@@ -345,11 +344,11 @@ private class VerifyReleaseDistributableAction(
         }
         val trayNative =
             when (platform) {
-                "win" -> "WinTray.dll"
-                "mac" -> "libMacTray.dylib"
-                else -> "libLinuxTray.so"
+                "win" -> "nucleus_tray.dll"
+                "mac" -> "libnucleus_tray.dylib"
+                else -> "libnucleus_tray.so"
             }
-        check("$trayPlatform$trayNative" in packagedEntries) { "Release distributable is missing $trayPlatform$trayNative" }
+        check("$nucleusPlatform$trayNative" in packagedEntries) { "Release distributable is missing $nucleusPlatform$trayNative" }
         if (platform == "win") {
             check("${nucleusPlatform}nucleus_launcher_windows.dll" in packagedEntries) {
                 "Release distributable is missing the Windows taskbar native library"
@@ -390,7 +389,7 @@ val verifyReleaseDistributableJars =
         val expectedSqlitePrefix = "org/sqlite/native/$sqliteNativePath/"
         val nucleusPlatform = jnaPlatform.replace("x86-64", "x64")
         val keptNativePrefixes =
-            listOf("com/sun/jna/$jnaPlatform/", "$jnaPlatform/", "nucleus/native/$nucleusPlatform/", "composetray/native/$nucleusPlatform/")
+            listOf("com/sun/jna/$jnaPlatform/", "$jnaPlatform/", "nucleus/native/$nucleusPlatform/")
         val ffmpegPlatform =
             when (platform) {
                 "win" -> "windows-${if (isArm64) "arm64" else "x86_64"}"

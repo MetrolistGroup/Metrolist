@@ -115,7 +115,7 @@ Android's standard and retained-root navigation hosts scope Playlist, Album, Art
 
 New album routes save the album ID and artwork source. The unused gallery field stays readable for existing saved routes.
 
-The Android build rewrites navigation3-ui's `NavDisplay` so a scene without a recorded z-index animates as z-index 0. In 1.3.0-alpha05, `NavDisplay` still drops the z-indices of settled scenes that `AnimatedContent` can still build transitions for, and the lookup crashed with `There is no key AnimatedSceneKey`. Remove `NavDisplayZIndexFallback` from `androidApp/build.gradle.kts` once a navigation3 release fixes this.
+The Android build rewrites navigation3-ui's `NavDisplay` so a scene without a recorded z-index animates as z-index 0. In 1.3.0-alpha06, `NavDisplay` still drops the z-indices of settled scenes that `AnimatedContent` can still build transitions for, and the lookup crashed with `There is no key AnimatedSceneKey`. Remove `NavDisplayZIndexFallback` from `androidApp/build.gradle.kts` once a navigation3 release fixes this.
 
 Desktop uses the same navigator with a separate page host. Neither desktop nor iOS calls `toEntries`. iOS artist, album and browse loaders belong to live back-stack entries, so Back reuses loaded pages; popping an entry cancels its work, and session or content-locale changes replace retained detail state. Desktop reuses a retained album only when its ID and session match; explicit refresh reloads it.
 

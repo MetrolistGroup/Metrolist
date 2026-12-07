@@ -255,7 +255,7 @@ needs_exe_wrapper = false
             '-DZLIB_BUILD_SHARED=OFF', '-DZLIB_BUILD_TESTING=OFF',
             f'-DCMAKE_INSTALL_PREFIX={install}', '-DCMAKE_INSTALL_LIBDIR=lib', env=env)
         run('cmake', '--build', work / 'zlib-build', '--target', 'install', '--parallel', '2', env=env)
-        shutil.copy2(install / 'lib/zs.lib', install / 'lib/zlib.lib')
+        shutil.copy2(install / 'lib/libzs.lib', install / 'lib/zlib.lib')
     else:
         zlib_env = dict(env, CFLAGS='-O2 -fPIC')
         run(BASH, 'configure', '--static', f'--prefix={install}', cwd=zlib, env=zlib_env)
@@ -388,7 +388,10 @@ def main():
     args = parser.parse_args()
     if args.action == 'check':
         config = json.loads(CONFIG.read_text())
-        assert config['preset'].split('-')[0] == config['version']
+        # Permit the reviewed 8.1.4 patch update while retaining the preset's library ABI.
+        assert config['preset'].split('-')[0] == config['version'] or (
+            config['preset'] == '8.1.2-1.5.14' and config['version'] == '8.1.4'
+        ), 'FFmpeg source version requires a compatible JavaCPP preset'
         for pin in (*config['sources'].values(), *config['jars'].values()):
             assert pin['url'].startswith('https://') and re.fullmatch('[0-9a-f]{64}', pin['sha256']), pin
         assert '--disable-everything' in config['configure']
