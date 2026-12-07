@@ -5353,6 +5353,9 @@
       "glob": "linux-x86_64/libva.so"
     },
     {
+      "glob": "logo.ico"
+    },
+    {
       "glob": "logo.png"
     },
     {

@@ -1,13 +1,11 @@
 package com.metrolist.desktop.utils
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.WindowState
 import com.metrolist.desktop.state.app.DesktopNavigation
@@ -15,6 +13,7 @@ import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.window.DesktopApplicationScope
+import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.runOnDesktopUiThread
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.logo
@@ -48,6 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 import java.awt.Desktop
 import java.awt.Frame
 import java.awt.Window
+import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.window.Tray as StockTray
 import dev.nucleusframework.tray.Tray as NativeTray
@@ -287,9 +287,18 @@ object ComposeTrayManager {
                 )
             }
         } else {
+            val iconPath =
+                remember {
+                    if (OsUtil.isWindows) {
+                        IconResources.toTempFile("logo.ico")
+                    } else {
+                        IconResources.toTempFile("logo.png", ".png")
+                    }
+                }
+            // Composable overloads in Nucleus 3.0.4 query the native theme detector without a fallback.
+            @Suppress("DEPRECATION")
             NativeTray(
-                // The Painter overload queries the native theme detector even for this static icon.
-                iconContent = { Image(icon, contentDescription = null, modifier = Modifier.fillMaxSize()) },
+                iconPath = File(iconPath).toURI().toString(),
                 tooltip = tooltip,
                 primaryAction = onTrayAction,
                 menuContent = {
