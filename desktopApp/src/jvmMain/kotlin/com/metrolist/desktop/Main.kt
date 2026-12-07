@@ -74,7 +74,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
@@ -1457,7 +1456,7 @@ private fun runDesktopApp(args: Array<String>) {
             val density = LocalDensity.current
             val layoutDirection = LocalLayoutDirection.current
             LaunchedEffect(macDockIcon, density, layoutDirection) {
-                MacDockIcon.set(macDockIcon.toAwtImage(density, layoutDirection))
+                MacDockIcon.set(macDockIcon, density, layoutDirection)
             }
         }
 
