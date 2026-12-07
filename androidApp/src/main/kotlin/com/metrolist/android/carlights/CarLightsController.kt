@@ -289,7 +289,7 @@ class CarLightsController(
 
     private fun stopDiscovery() {
         main.removeCallbacks(discoveryTimeout)
-        userScan?.let { cb -> runCatching { adapter?.bluetoothLeScanner?.stopScan(cb) } }
+        userScan?.let { cb -> val _ = runCatching { adapter?.bluetoothLeScanner?.stopScan(cb) } }
         userScan = null
         _discovering.value = false
     }
@@ -357,7 +357,7 @@ class CarLightsController(
     }
 
     private fun stopAutoScan() {
-        autoScan?.let { cb -> runCatching { adapter?.bluetoothLeScanner?.stopScan(cb) } }
+        autoScan?.let { cb -> val _ = runCatching { adapter?.bluetoothLeScanner?.stopScan(cb) } }
         autoScan = null
     }
 
@@ -409,8 +409,8 @@ class CarLightsController(
         val g = gatt
         gatt = null
         if (g != null) {
-            runCatching { g.disconnect() }
-            runCatching { g.close() }
+            val _ = runCatching { g.disconnect() }
+            val _ = runCatching { g.close() }
         }
         connectedAddress = null
         _connectedName.value = null
@@ -427,7 +427,7 @@ class CarLightsController(
             ) {
                 main.post {
                     if (g !== gatt) {
-                        runCatching { g.close() }
+                        val _ = runCatching { g.close() }
                         return@post
                     }
                     if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {

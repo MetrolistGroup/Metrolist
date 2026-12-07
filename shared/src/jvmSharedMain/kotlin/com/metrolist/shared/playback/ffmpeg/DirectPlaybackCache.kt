@@ -365,7 +365,7 @@ object DirectPlaybackCache {
                 synchronized(this) {
                     completing = false
                     if (attachments == 0 && !complete) {
-                        runCatching { output?.close() }
+                        val _ = runCatching { output?.close() }
                         output = null
                     }
                 }
@@ -479,7 +479,7 @@ object DirectPlaybackCache {
                 if (discarded) return
                 discarded = true
                 complete = false
-                runCatching { output?.close() }
+                val _ = runCatching { output?.close() }
                 output = null
                 file?.delete()
                 file = null
