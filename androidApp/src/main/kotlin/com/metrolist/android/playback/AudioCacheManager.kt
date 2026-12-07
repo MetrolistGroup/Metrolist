@@ -24,8 +24,10 @@ import coil3.decode.BlackholeDecoder
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.CachedAudioEntity
+import com.metrolist.shared.db.entities.FormatEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.upsertHistorySong
@@ -462,6 +464,7 @@ class AudioCacheManager(
                 maxBytes = budget,
                 sabrCapture = sabrCapture,
                 allowSabrDownload = allowSabrDownload,
+                audioQuality = playbackAudioQuality(),
                 cacheMayPublish = {
                     cacheGeneration.get() == generation &&
                         (sabrCandidate == null || sabrPlaybackCache.generation == sabrGeneration) &&
@@ -915,9 +918,12 @@ class AudioCacheManager(
         resource: PlaybackResource,
         control: AudioDownloadControl? = null,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit = { _, _ -> },
+        audioQuality: AudioQuality = downloadAudioQuality(),
     ) = withContext(Dispatchers.IO) {
         requireDownloadableAudioResource(resource)
-        storageLock.song(song.id) { storeAudioFile(song, resource, KIND_DOWNLOAD, control, onProgress) }
+        storageLock.song(song.id) {
+            storeAudioFile(song, resource, KIND_DOWNLOAD, control, onProgress, audioQuality = audioQuality)
+        }
     }
 
     // Saves a complete song-cache entry as the download without resolving a stream, so it also works offline.
@@ -925,16 +931,31 @@ class AudioCacheManager(
         song: SongItem,
         control: AudioDownloadControl? = null,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit = { _, _ -> },
+        expectedQuality: AudioQuality = downloadAudioQuality(),
     ): Boolean =
         withContext(Dispatchers.IO) {
             storageLock.song(song.id) {
                 val entry = database.dao().cachedAudio(song.id)
                 if (entry?.kind != KIND_CACHE || audioSize(entry.filePath) != entry.fileSize) return@song false
+                val format = database.dao().format(song.id).firstOrNull()
+                if (!cachedFormatMatchesDownloadQuality(format, expectedQuality)) return@song false
                 val resource = cachedPlaybackResource(song, entry, entry.fileSize)
                 storeAudioFile(song, resource, KIND_DOWNLOAD, control, onProgress, promoteCache = true)
                 true
             }
         }
+
+    private fun cachedFormatMatchesDownloadQuality(
+        format: FormatEntity?,
+        quality: AudioQuality,
+    ): Boolean {
+        val bitrate = format?.bitrate?.takeIf { it > 0 } ?: return quality == AudioQuality.AUTO
+        return when (quality) {
+            AudioQuality.LOW -> bitrate < 96_000
+            AudioQuality.HIGH -> bitrate >= 96_000
+            AudioQuality.AUTO, AudioQuality.MP4 -> true
+        }
+    }
 
     @OptIn(ExperimentalCoilApi::class)
     private suspend fun storeAudioFile(
@@ -946,6 +967,7 @@ class AudioCacheManager(
         maxBytes: Long = MAX_AUDIO_BYTES,
         sabrCapture: SabrInputStream.CompleteCapture? = null,
         allowSabrDownload: Boolean = true,
+        audioQuality: AudioQuality? = null,
         cacheMayPublish: () -> Boolean = { true },
         promoteCache: Boolean = false,
     ) {
@@ -1007,6 +1029,7 @@ class AudioCacheManager(
                                     maxBytes = maxBytes,
                                     awaitReady = { control?.awaitIfPaused() },
                                     onProgress = onProgress,
+                                    audioQuality = audioQuality ?: if (kind == KIND_DOWNLOAD) downloadAudioQuality() else playbackAudioQuality(),
                                 )
                             }
                             checkNotNull(resource.sabrBootstrap).mimeType.substringBefore(';')

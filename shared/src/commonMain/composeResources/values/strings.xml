@@ -516,8 +516,6 @@
     <string name="quality_on_wifi">On Wi-Fi</string>
     <!-- Translators: Label for the mobile data network quality selector in auto quality settings. -->
     <string name="quality_on_mobile_data">On mobile data</string>
-    <!-- Translators: Generic button label to close a settings configuration dialog. -->
-    <string name="done">Done</string>
     <!-- Translators: Name of the player’s upcoming-track queue. -->
     <string name="queue">Queue</string>
     <!-- Translators: Small header above the queue title at the top of the classic player. -->

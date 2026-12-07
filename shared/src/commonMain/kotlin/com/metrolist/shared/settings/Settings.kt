@@ -296,6 +296,9 @@ class Settings(
         if (!settings.hasKey(ResumeOnOpenModeKey) && settings.getBoolean(PromptContinuePlaybackKey, false)) {
             settings.putInt(ResumeOnOpenModeKey, ResumeOnOpenMode.ASK.ordinal)
         }
+        if (!settings.hasKey(DownloadQualityKey) && settings.hasKey("audioQuality")) {
+            settings.putString(DownloadQualityKey, settings.getString("audioQuality", "AUTO"))
+        }
         settings.removeExisting(
             PromptContinuePlaybackKey,
             "keepScreenOn",

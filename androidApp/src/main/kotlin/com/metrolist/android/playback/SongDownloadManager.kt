@@ -19,6 +19,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
+import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.sabr.SabrProtocolException
@@ -278,7 +279,8 @@ class SongDownloadManager(
                     publishProgress(task)
                     showAggregateNotification()
                 }
-                if (!downloadFromCache(song, task.control, onProgress)) {
+                val targetDownloadQuality = downloadAudioQuality()
+                if (!downloadFromCache(song, task.control, targetDownloadQuality, onProgress)) {
                     downloadWithResourceRefresh(
                         resolve = { refresh -> withAudioDownloadControl(task.control) { resolve(song, refresh) } },
                         isCancelled = { task.control.isCancelled },
@@ -289,6 +291,7 @@ class SongDownloadManager(
                                 resource = resource,
                                 control = task.control,
                                 onProgress = onProgress,
+                                audioQuality = targetDownloadQuality,
                             )
                         } catch (error: DownloadTransferException) {
                             if (!task.control.isCancelled) {
@@ -478,10 +481,11 @@ class SongDownloadManager(
     private suspend fun downloadFromCache(
         song: SongItem,
         control: AudioDownloadControl,
+        expectedQuality: AudioQuality,
         onProgress: (Long, Long?) -> Unit,
     ): Boolean =
         try {
-            audioCacheManager.downloadCachedSong(song, control, onProgress)
+            audioCacheManager.downloadCachedSong(song, control, onProgress, expectedQuality = expectedQuality)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
