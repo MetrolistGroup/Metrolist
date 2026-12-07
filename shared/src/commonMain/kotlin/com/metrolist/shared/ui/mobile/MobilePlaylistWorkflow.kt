@@ -67,7 +67,6 @@ internal class MobilePlaylistWorkflow(
 
     // The latest membership, applied once the workflow is idle so updates that arrive while busy are not lost.
     private var containing: List<PlaylistEntity> = emptyList()
-    private val removedIds = mutableSetOf<String>()
     val removableIds: Set<String> get() = removable.mapTo(mutableSetOf()) { it.id }
     val selectedIds: Set<String>
         get() = selectedPlaylists.mapTo(mutableSetOf()) { it.id } + (removableIds - deselectedIds)
@@ -97,7 +96,6 @@ internal class MobilePlaylistWorkflow(
         removable = emptyList()
         deselectedIds = emptySet()
         containing = emptyList()
-        removedIds.clear()
         completedIds = emptySet()
         failedIds = emptySet()
         progress.clear()
@@ -131,16 +129,10 @@ internal class MobilePlaylistWorkflow(
     fun showContainingPlaylists(playlists: List<PlaylistEntity>) {
         containing = playlists
         // An open duplicate prompt still needs its playlist selected; the snapshot is applied once it resolves.
-        if (busy || duplicate != null || remove == null) return
-        val fresh =
-            if (batch.size == 1) {
-                playlists.filter { (it.isLocal || it.browseId == null) && it.isEditable && it.id !in removedIds }
-            } else {
-                emptyList()
-            }
-        // A pending or failed removal stays a target until it succeeds or the row is checked again.
-        val freshIds = fresh.mapTo(mutableSetOf()) { it.id }
-        removable = fresh + removable.filter { it.id in deselectedIds && it.id !in freshIds }
+        if (busy || duplicate != null || remove == null || batch.size != 1) return
+        // Membership reloads start empty and fill in, so a known playlist leaves only when its removal succeeds.
+        val known = removableIds
+        removable = removable + playlists.filter { (it.isLocal || it.browseId == null) && it.isEditable && it.id !in known }
         val ids = removableIds
         selectedPlaylists = selectedPlaylists.filterNot { it.id in ids && it.id !in completedIds }
     }
@@ -248,7 +240,8 @@ internal class MobilePlaylistWorkflow(
             if (playlist.id in failedIds) continue
             currentCoroutineContext().ensureActive()
             if (remove(playlist, song).isSuccess) {
-                removedIds += playlist.id
+                // The deferred snapshot predates the removal.
+                containing = containing.filterNot { it.id == playlist.id }
                 removable = removable.filterNot { it.id == playlist.id }
                 deselectedIds = deselectedIds - playlist.id
             } else {
