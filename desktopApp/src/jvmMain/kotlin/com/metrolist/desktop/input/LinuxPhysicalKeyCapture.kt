@@ -420,7 +420,9 @@ internal class LinuxPhysicalKeyCapture : PlatformPhysicalKeyCapture {
             if (closed) return
             closed = true
             wakeupPipe.forEach { fd ->
-                if (fd >= 0) runCatching { Posix.INSTANCE.close(fd) }
+                if (fd >= 0) {
+                    val _ = runCatching { Posix.INSTANCE.close(fd) }
+                }
             }
         }
     }

@@ -551,7 +551,7 @@ private fun WindowsHelperContent(
     }
 
     LaunchedEffect(Unit) {
-        launchHelper()
+        val _ = launchHelper()
     }
 
     val statusText =

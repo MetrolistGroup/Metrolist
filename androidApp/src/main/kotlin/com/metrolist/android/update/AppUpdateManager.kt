@@ -593,7 +593,7 @@ object AppUpdateManager {
                 ignoredSessionIds = staleIds
                 activeSessionId = -1
                 staleIds.forEach { staleId ->
-                    runCatching { installer.abandonSession(staleId) }
+                    val _ = runCatching { installer.abandonSession(staleId) }
                 }
                 val params =
                     PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {

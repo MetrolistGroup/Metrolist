@@ -778,7 +778,7 @@ private fun showStartupErrorDialog(
     if (SwingUtilities.isEventDispatchThread()) {
         show()
     } else {
-        runCatching { SwingUtilities.invokeAndWait { show() } }
+        runCatching { SwingUtilities.invokeAndWait { val _ = show() } }
     }
 }
 
@@ -836,7 +836,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
             startupJob?.cancelAndJoin()
             runCatching { applicationScope.coroutineContext[Job]?.cancelAndJoin() }
             if (startup.initialized) {
-                val deviceConnectRelease = launch { runCatching { DesktopDeviceConnect.manager.release() } }
+                val deviceConnectRelease = launch { val _ = runCatching { DesktopDeviceConnect.manager.release() } }
                 runCatching { PlayerState.release() }
                 runCatching { ComposeTrayManager.cleanup() }
                 runCatching { SongCacheManager.release() }
@@ -852,7 +852,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
             runCatching { stopKoin() }
             runCatching { flushDesktopSettings() }.onFailure { it.printStackTrace() }
             DesktopNativeCrashRecovery.cleanExit()
-            runCatching { AppLogger.shutdown() }
+            val _ = runCatching { AppLogger.shutdown() }
         } finally {
             DesktopSingleInstance.release()
             runOnDesktopUiThread(onComplete)
@@ -1607,17 +1607,18 @@ private fun runDesktopApp(args: Array<String>) {
             }
             LaunchedEffect(awtFrame) {
                 val frame = awtFrame ?: return@LaunchedEffect
-                runCatching {
-                    val icon =
-                        withContext(Dispatchers.IO) {
-                            Thread
-                                .currentThread()
-                                .contextClassLoader
-                                .getResourceAsStream("logo.png")
-                                ?.use(ImageIO::read)
-                        }
-                    if (icon != null) (frame as? Frame)?.iconImage = icon
-                }
+                val _ =
+                    runCatching {
+                        val icon =
+                            withContext(Dispatchers.IO) {
+                                Thread
+                                    .currentThread()
+                                    .contextClassLoader
+                                    .getResourceAsStream("logo.png")
+                                    ?.use(ImageIO::read)
+                            }
+                        if (icon != null) (frame as? Frame)?.iconImage = icon
+                    }
             }
 
             if (OsUtil.isMac) {
@@ -1825,11 +1826,12 @@ private fun runDesktopApp(args: Array<String>) {
                         }
                     }
                     onDispose {
-                        runCatching {
-                            if (Desktop.isDesktopSupported()) {
-                                Desktop.getDesktop().removeAppEventListener(reopenListener)
+                        val _ =
+                            runCatching {
+                                if (Desktop.isDesktopSupported()) {
+                                    Desktop.getDesktop().removeAppEventListener(reopenListener)
+                                }
                             }
-                        }
                     }
                 }
             }

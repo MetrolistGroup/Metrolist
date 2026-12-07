@@ -431,7 +431,11 @@ class CarLightsController(
                         return@post
                     }
                     if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
-                        main.postDelayed({ if (g === gatt) runCatching { g.discoverServices() } }, SERVICE_DISCOVERY_DELAY_MS)
+                        main.postDelayed({
+                            if (g === gatt) {
+                                val _ = runCatching { g.discoverServices() }
+                            }
+                        }, SERVICE_DISCOVERY_DELAY_MS)
                     } else if (newState == BluetoothProfile.STATE_DISCONNECTED || status != BluetoothGatt.GATT_SUCCESS) {
                         Timber.tag(TAG).d("GATT closed status=%d state=%d", status, newState)
                         handleLost()

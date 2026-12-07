@@ -275,7 +275,7 @@ object DirectPlaybackCache {
                     if (playbackAttachments == 0 && !complete) playbackEnded = true
                 }
                 if (attachments == 0) {
-                    runCatching { output?.close() }
+                    val _ = runCatching { output?.close() }
                     output = null
                 }
             }
