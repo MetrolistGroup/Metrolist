@@ -64,6 +64,10 @@ internal class MobilePlaylistWorkflow(
     // Local playlists that already contain a single chosen song. They show as checked, and unchecking one removes the song.
     private var removable by mutableStateOf<List<PlaylistEntity>>(emptyList())
     private var deselectedIds by mutableStateOf<Set<String>>(emptySet())
+
+    // The latest membership, applied once the workflow is idle so updates that arrive while busy are not lost.
+    private var containing: List<PlaylistEntity> = emptyList()
+    private val removedIds = mutableSetOf<String>()
     val removableIds: Set<String> get() = removable.mapTo(mutableSetOf()) { it.id }
     val selectedIds: Set<String>
         get() = selectedPlaylists.mapTo(mutableSetOf()) { it.id } + (removableIds - deselectedIds)
@@ -92,6 +96,8 @@ internal class MobilePlaylistWorkflow(
         selectedPlaylists = emptyList()
         removable = emptyList()
         deselectedIds = emptySet()
+        containing = emptyList()
+        removedIds.clear()
         completedIds = emptySet()
         failedIds = emptySet()
         progress.clear()
@@ -123,10 +129,11 @@ internal class MobilePlaylistWorkflow(
     }
 
     fun showContainingPlaylists(playlists: List<PlaylistEntity>) {
+        containing = playlists
         if (busy || remove == null) return
         removable =
             if (batch.size == 1) {
-                playlists.filter { (it.isLocal || it.browseId == null) && it.isEditable }
+                playlists.filter { (it.isLocal || it.browseId == null) && it.isEditable && it.id !in removedIds }
             } else {
                 emptyList()
             }
@@ -180,6 +187,7 @@ internal class MobilePlaylistWorkflow(
                 finishSelected(allowDuplicateIn)
             } finally {
                 busy = false
+                showContainingPlaylists(containing)
             }
         }
     }
@@ -207,6 +215,7 @@ internal class MobilePlaylistWorkflow(
                 }
             } finally {
                 busy = false
+                showContainingPlaylists(containing)
             }
         }
     }
@@ -234,6 +243,7 @@ internal class MobilePlaylistWorkflow(
             if (playlist.id in failedIds) continue
             currentCoroutineContext().ensureActive()
             if (remove(playlist, song).isSuccess) {
+                removedIds += playlist.id
                 removable = removable.filterNot { it.id == playlist.id }
                 deselectedIds = deselectedIds - playlist.id
             } else {
