@@ -188,6 +188,10 @@ import com.metrolist.shared.constants.QueuedYouTubeHistoryJsonKey
 import com.metrolist.shared.constants.RecentPlayedSearchSongsJsonKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
+import com.metrolist.shared.constants.ScrobbleFetchUnlocalizedMetadataKey
+import com.metrolist.shared.constants.ScrobbleRegexFiltersEnabledKey
+import com.metrolist.shared.constants.ScrobbleRegexFiltersJsonKey
+import com.metrolist.shared.constants.ScrobbleUseMusicBrainzKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
 import com.metrolist.shared.constants.SentryEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
@@ -745,6 +749,10 @@ class Settings(
     var listenBrainzEnabled by preference(false)
     var listenBrainzUseNowPlaying by preference(true)
     var listenBrainzApiUrl by preference(ListenBrainzApiUrlKey, "")
+    var scrobbleFetchUnlocalizedMetadata by preference(ScrobbleFetchUnlocalizedMetadataKey, false)
+    var scrobbleRegexFiltersEnabled by preference(ScrobbleRegexFiltersEnabledKey, false)
+    var scrobbleRegexFiltersJson by preference(ScrobbleRegexFiltersJsonKey, "")
+    var scrobbleUseMusicBrainz by preference(ScrobbleUseMusicBrainzKey, false)
     var songShareLink by preference(SongShareLinkKey, SongShareLink.YOUTUBE_MUSIC.name)
     var pendingScrobblesJson by preference("[]")
     var corruptPendingScrobblesJson by preference("")

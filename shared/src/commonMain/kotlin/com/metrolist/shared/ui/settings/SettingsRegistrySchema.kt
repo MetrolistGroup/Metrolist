@@ -62,6 +62,7 @@ enum class SettingsPageId {
     DISCORD,
     LAST_FM,
     LISTEN_BRAINZ,
+    SCROBBLE_REGEX_FILTERS,
     DEVICE_CONNECT,
     LISTEN_TOGETHER,
     EQUALIZER,

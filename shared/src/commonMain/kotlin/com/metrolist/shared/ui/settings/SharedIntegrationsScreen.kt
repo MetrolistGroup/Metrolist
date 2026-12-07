@@ -188,6 +188,11 @@ fun SharedIntegrationsScreen(
                     refreshDiscordPresence(host, discordPresenceStrings)
                 }
             },
+            pageContent = { page, _, _ ->
+                if (page == SettingsPageId.SCROBBLE_REGEX_FILTERS) {
+                    ScrobbleRegexFiltersPage()
+                }
+            },
         )
 
     SharedSettingsRegistryScreen(
@@ -610,6 +615,11 @@ private fun buildIntegrationsRegistry(
                 enabled = settings.lastFmEnabled && lastFmAccount != null,
             ) { settings.lastFmUseNowPlaying = it }
         }
+        scrobbleNormalizationGroup(
+            idPrefix = "lastFm",
+            settings = settings,
+            enabled = settings.lastFmEnabled && lastFmAccount != null,
+        )
         group(
             "lastFmSensitivity",
             stringResource(Res.string.advanced),
@@ -712,7 +722,20 @@ private fun buildIntegrationsRegistry(
                 enabled = settings.listenBrainzEnabled && listenBrainzAccount != null,
             ) { settings.listenBrainzUseNowPlaying = it }
         }
+        scrobbleNormalizationGroup(
+            idPrefix = "listenBrainz",
+            settings = settings,
+            enabled = settings.listenBrainzEnabled && listenBrainzAccount != null,
+        )
     }
+
+    builder.customPage(
+        id = SettingsPageId.SCROBBLE_REGEX_FILTERS,
+        title = stringResource(Res.string.scrobble_regex_filters),
+        subtitle = stringResource(Res.string.scrobble_regex_filters_description),
+        icon = MetrolistIcons.Outlined.Tune,
+        tone = SettingsTone.PURPLE,
+    )
 
     host.deviceConnect?.let { builder.deviceConnectPage(it) }
     if (host.listenTogetherManager != null || host.onOpenListenTogether != null) {

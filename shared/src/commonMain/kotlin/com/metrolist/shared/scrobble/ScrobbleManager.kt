@@ -11,6 +11,7 @@ import com.metrolist.shared.api.ScrobbleFailureDisposition
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.api.listenbrainz.ListenBrainz
 import com.metrolist.shared.deviceconnect.DcScrobbleSession
+import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.settings.Settings
@@ -18,6 +19,8 @@ import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.getCurrentTimeMillis
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.atomicfu.atomic
+import kotlinx.atomicfu.update
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -49,6 +52,7 @@ class ScrobbleManager internal constructor(
     private val nowPlayingOverride: (suspend (ScrobbleAccount, SongItem) -> Result<Unit>)? = null,
     private val monotonicClock: () -> Long = clock,
     private val persistenceDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val metadataNormalizer: ScrobbleMetadataNormalizer = ScrobbleMetadataNormalizer.shared,
 ) {
     constructor(scope: CoroutineScope) : this(
         scope,
@@ -61,6 +65,8 @@ class ScrobbleManager internal constructor(
     var scrobbleDelayPercent: Float by Settings.shared::lastFmDelayPercent
     var scrobbleDelaySeconds: Int by Settings.shared::lastFmMaxDelay
     private var scrobbleJob: Job? = null
+    private var nowPlayingJob: Job? = null
+    private val activeEnrichmentIds = atomic(emptySet<String>())
     private var totalPlayedMs = 0L
     private var lastUpdateMs: Long? = null
     private var currentSong: SongItem? = null
@@ -134,9 +140,11 @@ class ScrobbleManager internal constructor(
                             retryChanges.tryReceive()
                             val accounts = currentAccounts()
                             if (reportingEnabled && PlaybackNetworkStateStore.current.connected && accounts.isNotEmpty()) {
+                                val ownedIds = activeEnrichmentIds.value
                                 withContext(persistenceDispatcher) { PendingScrobbleStore.all() }
                                     .filter { pending ->
-                                        accounts.any { it.provider == pending.provider && it.account == pending.account }
+                                        pending.id !in ownedIds &&
+                                            accounts.any { it.provider == pending.provider && it.account == pending.account }
                                     }.minOfOrNull { (it.nextAttemptAtMs - clock()).takeIf { remaining -> remaining > 0L } ?: BASE_RETRY_MS }
                             } else {
                                 null
@@ -204,6 +212,8 @@ class ScrobbleManager internal constructor(
             lastUpdateMs = null
             scrobbleJob?.cancel()
             scrobbleJob = null
+            nowPlayingJob?.cancel()
+            nowPlayingJob = null
             return
         }
 
@@ -227,8 +237,10 @@ class ScrobbleManager internal constructor(
         val samePlayback = currentSong?.id == session.songId && songStartedAtTimestamp == session.startedAtTimestamp
         if (!samePlayback) {
             scrobbleJob?.cancel()
+            nowPlayingJob?.cancel()
             currentSong = song
             scrobbleJob = null
+            nowPlayingJob = null
             songGeneration++
             isScrobbleInFlight = false
         }
@@ -289,6 +301,8 @@ class ScrobbleManager internal constructor(
         songGeneration++
         scrobbleJob?.cancel()
         scrobbleJob = null
+        nowPlayingJob?.cancel()
+        nowPlayingJob = null
         currentSong = null
         lastUpdateMs = null
     }
@@ -364,46 +378,72 @@ class ScrobbleManager internal constructor(
         onFinished: ((Boolean) -> Unit)? = null,
     ) {
         val reportingGeneration = reportingGeneration
-        val artist =
-            song.artists
-                .firstOrNull()
-                ?.name
-                .orEmpty()
-        val track = song.title
         val album = song.album?.name
-        val albumArtist = song.artists.firstOrNull()?.name
         val duration = song.duration
+        val entryIds = accounts.mapTo(mutableSetOf()) { "${it.provider.name}:${it.account}:$submissionId" }
 
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             var shouldMarkScrobbled = false
             var persisted = false
+            activeEnrichmentIds.update { it + entryIds }
             try {
-                val pending =
-                    accounts.map { account ->
-                        account to
-                            PendingScrobble(
-                                id = "${account.provider.name}:${account.account}:$submissionId",
-                                provider = account.provider,
-                                account = account.account,
-                                track = track,
-                                artist = artist,
-                                album = album,
-                                albumArtist = albumArtist,
-                                duration = duration,
-                                timestamp = timestamp,
-                            )
+                val initialPending =
+                    withContext(NonCancellable + persistenceDispatcher) {
+                        val filtered = metadataNormalizer.applyLocalFilters(song)
+                        accounts
+                            .map { account ->
+                                account to
+                                    PendingScrobble(
+                                        id = "${account.provider.name}:${account.account}:$submissionId",
+                                        provider = account.provider,
+                                        account = account.account,
+                                        track = filtered.title,
+                                        artist = filtered.artist,
+                                        album = album,
+                                        albumArtist = filtered.albumArtist,
+                                        duration = duration,
+                                        timestamp = timestamp,
+                                    )
+                            }.also { ScrobbleSessions.enqueueIfCurrent(it) }
                     }
-                withContext(NonCancellable + persistenceDispatcher) {
-                    ScrobbleSessions.enqueueIfCurrent(pending)
-                }
                 persisted = true
+
+                var pending = initialPending
+                if (canReport(reportingGeneration) && metadataNormalizer.hasNetworkNormalization()) {
+                    val normalized =
+                        try {
+                            metadataNormalizer.normalize(song, { !canReport(reportingGeneration) }, SCROBBLE_ENRICHMENT_TIMEOUT_MS)
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (_: Exception) {
+                            null
+                        }
+                    if (canReport(reportingGeneration) && normalized != null) {
+                        pending =
+                            withContext(NonCancellable + persistenceDispatcher) {
+                                initialPending.map { (account, entry) ->
+                                    val enriched =
+                                        entry.copy(
+                                            track = normalized.title,
+                                            artist = normalized.artistFor(account.provider),
+                                            albumArtist = normalized.albumArtist,
+                                        )
+                                    if (enriched != entry) PendingScrobbleStore.replaceIfUnchanged(entry, enriched)
+                                    account to enriched
+                                }
+                            }
+                    }
+                }
+
                 submissionMutex.withLock {
                     pending.forEach { (account, entry) ->
                         if (!canReport(reportingGeneration)) return@withLock
+                        if (account !in currentAccounts()) return@forEach
                         val queued = withContext(persistenceDispatcher) { PendingScrobbleStore.get(entry.id) }
-                        if (queued != entry || isHeldForExpiredSession(account)) return@forEach
+                        if (!canReport(reportingGeneration)) return@withLock
+                        if (account !in currentAccounts() || queued != entry || isHeldForExpiredSession(account)) return@forEach
                         Logger.i(REPORTING_TAG, "scrobble attempt provider=${account.provider} generation=$reportingGeneration")
-                        val result = submit(account, artist, track, timestamp, album, albumArtist, duration)
+                        val result = submit(account, entry.artist, entry.track, timestamp, album, entry.albumArtist, duration)
                         Logger.i(
                             REPORTING_TAG,
                             "scrobble outcome=${if (result.isSuccess) "success" else "failure"} provider=${account.provider}",
@@ -419,6 +459,8 @@ class ScrobbleManager internal constructor(
             } catch (_: Exception) {
                 shouldMarkScrobbled = persisted
             } finally {
+                activeEnrichmentIds.update { it - entryIds }
+                if (persisted) retryChanges.trySend(Unit)
                 onFinished?.invoke(shouldMarkScrobbled)
             }
         }
@@ -427,48 +469,76 @@ class ScrobbleManager internal constructor(
     private fun canReport(generation: Long): Boolean = reportingEnabled && generation == reportingGeneration
 
     private fun updateNowPlaying(song: SongItem) {
-        val artist =
-            song.artists
-                .firstOrNull()
-                ?.name
-                .orEmpty()
+        val initialAccounts = currentAccounts(nowPlaying = true)
+        if (initialAccounts.isEmpty()) return
         val reportingGeneration = reportingGeneration
-        currentAccounts(nowPlaying = true).forEach { account ->
+        val generation = songGeneration
+        nowPlayingJob?.cancel()
+        nowPlayingJob =
             scope.launch {
-                if (!canReport(reportingGeneration)) return@launch
-                Logger.i(REPORTING_TAG, "now-playing attempt provider=${account.provider} generation=$reportingGeneration")
-                val result =
-                    nowPlayingOverride?.invoke(account, song) ?: when (account.provider) {
-                        ScrobbleProvider.LAST_FM -> {
-                            LastFM.updateNowPlaying(
-                                GlobalInnerTube.client,
-                                artist,
-                                song.title,
-                                song.album?.name,
-                                song.artists.firstOrNull()?.name,
-                                song.duration,
-                                account.credential,
-                            )
-                        }
+                val isObsolete = { !canReport(reportingGeneration) || generation != songGeneration }
+                if (isObsolete()) return@launch
+                val normalized = metadataNormalizer.normalize(song, isObsolete, NOW_PLAYING_ENRICHMENT_TIMEOUT_MS)
+                if (isObsolete()) return@launch
+                val eligible = currentAccounts(nowPlaying = true).toSet()
+                initialAccounts.filter { it in eligible }.forEach { account ->
+                    launch {
+                        if (isObsolete() || account !in currentAccounts(nowPlaying = true)) return@launch
+                        val providerArtist = normalized.artistFor(account.provider)
+                        Logger.i(REPORTING_TAG, "now-playing attempt provider=${account.provider} generation=$reportingGeneration")
+                        val result =
+                            nowPlayingOverride?.invoke(account, song.withNormalized(normalized.title, providerArtist))
+                                ?: when (account.provider) {
+                                    ScrobbleProvider.LAST_FM -> {
+                                        LastFM.updateNowPlaying(
+                                            GlobalInnerTube.client,
+                                            providerArtist,
+                                            normalized.title,
+                                            song.album?.name,
+                                            normalized.albumArtist,
+                                            song.duration,
+                                            account.credential,
+                                        )
+                                    }
 
-                        ScrobbleProvider.LISTEN_BRAINZ -> {
-                            ListenBrainz.updateNowPlaying(
-                                GlobalInnerTube.client,
-                                account.credential,
-                                artist,
-                                song.title,
-                                song.album?.name,
-                                song.duration,
-                            )
-                        }
+                                    ScrobbleProvider.LISTEN_BRAINZ -> {
+                                        ListenBrainz.updateNowPlaying(
+                                            GlobalInnerTube.client,
+                                            account.credential,
+                                            providerArtist,
+                                            normalized.title,
+                                            song.album?.name,
+                                            song.duration,
+                                        )
+                                    }
+                                }
+                        Logger.i(
+                            REPORTING_TAG,
+                            "now-playing outcome=${if (result.isSuccess) "success" else "failure"} provider=${account.provider} generation=$reportingGeneration",
+                        )
+                        if (isExpiredLastFmSession(account, result.exceptionOrNull())) markLastFmSessionExpired(account)
                     }
-                Logger.i(
-                    REPORTING_TAG,
-                    "now-playing outcome=${if (result.isSuccess) "success" else "failure"} provider=${account.provider} generation=$reportingGeneration",
-                )
-                if (isExpiredLastFmSession(account, result.exceptionOrNull())) markLastFmSessionExpired(account)
+                }
             }
-        }
+    }
+
+    // Last.fm maps artist strings to a single profile; ListenBrainz resolves full MusicBrainz artist credits via mbid_mapping.
+    private fun NormalizedTrackMetadata.artistFor(provider: ScrobbleProvider): String =
+        if (provider == ScrobbleProvider.LISTEN_BRAINZ) fullArtistCredit.ifBlank { artist } else artist
+
+    private fun SongItem.withNormalized(
+        title: String,
+        artist: String,
+    ): SongItem {
+        val originalArtist = artists.firstOrNull()?.name.orEmpty()
+        if (title == this.title && artist == originalArtist) return this
+        val updated =
+            when {
+                artist == originalArtist -> artists
+                artists.isEmpty() -> listOf(ArtistTiny(null, artist))
+                else -> listOf(artists.first().copy(name = artist)) + artists.drop(1)
+            }
+        return copy(title = title, artists = updated)
     }
 
     private suspend fun submit(
@@ -537,6 +607,7 @@ class ScrobbleManager internal constructor(
                 val now = clock()
                 val blockedProviders = mutableSetOf<ScrobbleProvider>()
                 for (pending in PendingScrobbleStore.all()) {
+                    if (pending.id in activeEnrichmentIds.value) continue
                     if (pending.provider in blockedProviders || pending.nextAttemptAtMs > now) continue
                     val account = currentAccounts().firstOrNull { it.provider == pending.provider } ?: continue
                     if (account.account != pending.account || isHeldForExpiredSession(account)) continue
@@ -660,5 +731,7 @@ class ScrobbleManager internal constructor(
         const val REPORTING_TAG = "ScrobbleReporting"
         const val BASE_RETRY_MS = 30_000L
         const val MAX_RETRY_MS = 6 * 60 * 60 * 1000L
+        const val NOW_PLAYING_ENRICHMENT_TIMEOUT_MS = 25_000L
+        const val SCROBBLE_ENRICHMENT_TIMEOUT_MS = 30_000L
     }
 }
