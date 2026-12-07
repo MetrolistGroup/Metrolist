@@ -20,6 +20,7 @@ import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistAddBatchResult
 import com.metrolist.shared.playlist.addSongToStoredPlaylist
 import com.metrolist.shared.playlist.addSongsToLocalPlaylist
+import com.metrolist.shared.playlist.removeSongFromStoredPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -104,6 +105,9 @@ internal class DesktopPlaybackLibrary(
         } else {
             repository().addToPlaylist(playlistId, song.id, allowDuplicate = false)
         }
+    },
+    private val removeSong: suspend (String, SongItem) -> Result<Unit> = { playlistId, song ->
+        removeSongFromStoredPlaylist(database(), repository(), playlistId, song)
     },
 ) {
     var userPlaylists by mutableStateOf<List<PlaylistItem>>(emptyList())
@@ -253,6 +257,25 @@ internal class DesktopPlaybackLibrary(
             }
         }
         addNext(0)
+    }
+
+    fun removeFromPlaylists(
+        playlistIds: List<String>,
+        song: SongItem,
+        onPlaylistRemoved: (String) -> Unit,
+        onResult: (String?, Result<Unit>) -> Unit,
+    ) {
+        scope.launch {
+            for (id in playlistIds.distinct()) {
+                val result = withContext(Dispatchers.IO) { removeSong(id, song) }
+                if (result.isFailure) return@launch onResult(id, result)
+                onPlaylistRemoved(id)
+                if (PlaylistAlbumState.selectedPlaylistId == id) {
+                    PlaylistAlbumState.fetchPlaylistData(id, addToHistory = false, forceRefresh = true)
+                }
+            }
+            onResult(null, Result.success(Unit))
+        }
     }
 
     var playlistAddCompleted by mutableStateOf(0)
