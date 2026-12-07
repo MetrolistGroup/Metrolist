@@ -1570,6 +1570,13 @@ class MusicService :
                 player.setRepeatOne(repeatOne)
             }
         }
+        serviceScope.launch {
+            player.repeatLoopCount.drop(1).collect {
+                flushPodcastProgress()
+                savePlaybackState()
+                if (Settings.shared.enableDiscordIntegration) syncDiscordState()
+            }
+        }
         queueCoordinator.observeAutoLoadMore()
         serviceScope.launch {
             combine(
