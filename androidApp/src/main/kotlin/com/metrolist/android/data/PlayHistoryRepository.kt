@@ -172,6 +172,7 @@ class PlayHistoryRepository(
     ) = withContext(Dispatchers.IO) {
         if (song.id.isBlank()) return@withContext
         val playedAt = System.currentTimeMillis()
+        val utcOffsetMinutes = localUtcOffsetMinutes(playedAt)
         database.withDatabaseTransaction {
             dao.upsertHistorySong(song)
             dao.incrementTotalPlayTime(song.id, playTimeMs)
@@ -181,7 +182,7 @@ class PlayHistoryRepository(
                     timestamp = Instant.fromEpochMilliseconds(playedAt).toLocalDateTime(TimeZone.UTC),
                     playTime = playTimeMs,
                     source = "LOCAL",
-                    utcOffsetMinutes = localUtcOffsetMinutes(playedAt),
+                    utcOffsetMinutes = utcOffsetMinutes,
                 ),
             )
         }
