@@ -249,7 +249,7 @@ internal class ScrobbleMetadataNormalizer(
         }
         if (isObsolete()) return NormalizedTrackMetadata(title, artist, fullArtistCredit, albumArtist)
 
-        if (configProvider().useMusicBrainz) {
+        if (configProvider().useMusicBrainz && !song.isPodcast) {
             val corrected =
                 fetchMusicBrainzCorrection(
                     title = title,
@@ -368,7 +368,7 @@ internal class ScrobbleMetadataNormalizer(
             if (allowSplitFallback &&
                 parsedArtist.isNotEmpty() &&
                 parsedTitle.isNotEmpty() &&
-                !versionSuffixOnlyRegex.matches(parsedTitle)
+                (!versionSuffixOnlyRegex.matches(parsedTitle) || cleanForComparison(parsedArtist) == cleanForComparison(artist))
             ) {
                 NormalizedTrackMetadata(parsedTitle, parsedArtist)
             } else {

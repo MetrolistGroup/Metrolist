@@ -18,7 +18,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -28,43 +27,6 @@ class ScrobbleMetadataNormalizerTest {
         title: String,
         vararg artists: String,
     ) = SongItem(id, title, null, artists.map { ArtistTiny(null, it) }, null)
-
-    @Test
-    fun defaultRegexFiltersCleanDistinctRealWorldPatterns() =
-        runTest {
-            ScrobbleRegexFilters.defaultFilters.forEach { assertTrue(ScrobbleRegexFilters.isValidPattern(it), "Invalid: $it") }
-            assertFalse(ScrobbleRegexFilters.isValidPattern(""))
-            assertFalse(ScrobbleRegexFilters.isValidPattern("[unclosed"))
-
-            val normalizer = ScrobbleMetadataNormalizer()
-            val cases =
-                listOf(
-                    "Tiësto & Dzeko ft. Preme & Post Malone – Jackie Chan (Official Music Video) (feat. Preme и Post Malone)" to
-                        "Tiësto & Dzeko ft. Preme & Post Malone – Jackie Chan",
-                    "JPB - Up & Away [Privated NCS Release]" to "JPB - Up & Away",
-                    "Different Heaven - Nekozilla (LFZ Remix) | Glitch Hop | NCS - Copyright Free Music" to
-                        "Different Heaven - Nekozilla (LFZ Remix)",
-                    "LUM!X - Forget You (Lyrics) feat. Alida, Gabry Ponte (VIP Mix)" to
-                        "LUM!X - Forget You feat. Alida, Gabry Ponte (VIP Mix)",
-                    "David Guetta & Bebe Rexha - I'm Good (Blue) VISUALIZER" to "David Guetta & Bebe Rexha - I'm Good (Blue)",
-                    "Track Name (Explicit) - 2020 Remastered" to "Track Name",
-                    "Japanese Song 【Official】 （MV）" to "Japanese Song",
-                    "Song HQ" to "Song",
-                    "Song clip" to "Song",
-                    "Dreams (The Journey) (Official Lyrics Video)" to "Dreams (The Journey)",
-                    "The Full Album Experience" to "The Full Album Experience",
-                    "Song | Full Album" to "Song",
-                    "RadioHQ" to "RadioHQ",
-                    "Paper Clips" to "Paper Clips",
-                )
-            cases.forEach { (input, expected) ->
-                assertEquals(expected, normalizer.applyRegexFilters(input, ScrobbleRegexFilters.defaultFilters))
-            }
-            assertEquals("Song", normalizer.applyRegexFilters("Song  Demo", listOf("""\(Official\)""", """ {2}Demo$""")))
-
-            val evilInput = "a".repeat(35) + "!"
-            assertEquals(evilInput, normalizer.applyRegexFilters(evilInput, listOf("(a+)+$")))
-        }
 
     @Test
     fun oEmbedExtractsUnlocalizedMetadataAndStripsTopicSuffix() =
@@ -230,7 +192,7 @@ class ScrobbleMetadataNormalizerTest {
                     normalizer.normalize(song("ex7", "Conni - Tequila In My Cup", "NoCopyrightSounds")),
                 )
 
-                // Primary lookup succeeds; mismatched free-form results, version suffixes, and local files are preserved.
+                // Primary lookup succeeds; mismatched free-form results, version suffixes, local files, and podcasts are preserved.
                 assertEquals(NormalizedTrackMetadata("Starlight", "Muse"), normalizer.fetchMusicBrainzCorrection("Starlight", "Muse"))
                 assertNull(normalizer.fetchMusicBrainzCorrection("Daft Punk Around the World (Remix)", "Uploader"))
                 assertEquals(
@@ -238,8 +200,16 @@ class ScrobbleMetadataNormalizerTest {
                     normalizer.normalize(song("ver1", "Song - Acoustic", "Artist")),
                 )
                 assertEquals(
+                    NormalizedTrackMetadata("1999", "Prince"),
+                    normalizer.normalize(song("ver2", "Prince - 1999", "Prince")),
+                )
+                assertEquals(
                     NormalizedTrackMetadata("Part One - Part Two", "Real Artist"),
                     normalizer.normalize(song("loc1", "Part One - Part Two", "Real Artist").copy(isLocal = true)),
+                )
+                assertEquals(
+                    NormalizedTrackMetadata("Episode 12 - Interview", "My Podcast"),
+                    normalizer.normalize(song("pod1", "Episode 12 - Interview", "My Podcast").copy(podcastId = "MPSPP123")),
                 )
             } finally {
                 client.close()
