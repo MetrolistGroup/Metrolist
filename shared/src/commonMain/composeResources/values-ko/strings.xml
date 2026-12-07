@@ -1694,7 +1694,7 @@
     <string name="shortcut_toggle_captions">자막 켜기/끄기</string>
     <string name="spotify_import_create_new_local_playlist">새 로컬 재생목록 만들기</string>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importing %1$s from one playlist. The import will run in the background and notify you when finished.</item>
+        <item quantity="one">재생목록 %2$d개에서 %1$s 가져오는 중입니다. 가져오기는 백그라운드에서 진행되며 끝나면 알림을 보내 드립니다.</item>
         <item quantity="other">재생목록 %2$d개에서 %1$s 가져오는 중입니다. 가져오기는 백그라운드에서 진행되며 끝나면 알림을 보내 드립니다.</item>
     </plurals>
     <string name="lyrics_romanization_show_original_description">원문을 아래에 표시</string>
