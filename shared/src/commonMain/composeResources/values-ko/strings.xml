@@ -984,7 +984,7 @@
         <item quantity="one">Imported %1$d track</item>
         <item quantity="other">%1$d곡을 가져왔습니다</item>
     </plurals>
-    <string name="export_as_format">"%1$s" 형식으로 내보내기</string>
+    <string name="export_as_format">“%1$s” 형식으로 내보내기</string>
     <string name="statistics_share">청취 통계 공유</string>
     <string name="recognition_no_match_message">이 노래를 인식하지 못했습니다.</string>
     <string name="backup_restore_import_desc">Metrolist 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
@@ -1152,7 +1152,7 @@
     <string name="spotify_import_canceled">재생목록 %2$d개 중 %1$d개를 가져온 뒤 Spotify 가져오기가 취소되었습니다.</string>
     <string name="hide_non_musical_videos_desc">공식 뮤직비디오는 유지하고 브이로그, 예고편 같은 기타 동영상은 숨기기</string>
     <string name="clear_recent_from_searches_question">최근 검색에서 노래를 지울까요?</string>
-    <string name="import_notification_partial">"%2$s"에 %1$d곡을 가져왔습니다(%3$d곡은 찾을 수 없음)</string>
+    <string name="import_notification_partial">“%2$s”에 %1$d곡을 가져왔습니다(%3$d곡은 찾을 수 없음)</string>
     <string name="video_stats_mv_source">뮤직비디오 소스</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">뮤직비디오 기본 해상도</string>
     <string name="audio_boost">프리앰프</string>
@@ -1178,7 +1178,7 @@
     <string name="menu_select_all">모두 선택</string>
     <string name="enable_landscape_scaling">가로 모드 배율 조정</string>
     <string name="listen_together_pending_suggestions">대기 중인 제안</string>
-    <string name="import_duplicate_playlist_message">이름이 "%1$s"인 재생목록(%2$d곡)이 이미 있습니다. 그래도 가져올까요?</string>
+    <string name="import_duplicate_playlist_message">이름이 “%1$s”인 재생목록(%2$d곡)이 이미 있습니다. 그래도 가져올까요?</string>
     <string name="devtools_render_backend_auto">자동</string>
     <string name="ai_prompt_line_count_description">선택 사항입니다. 프롬프트에 {lineCount} 변수를 넣으면 입력의 정확한 줄 수가 들어갑니다.</string>
     <string name="language_belarusian">벨라루스어</string>
@@ -1496,7 +1496,7 @@
     <string name="apple_music_session_sign_in">계속하려면 위 창에서 Apple ID로 로그인하세요.</string>
     <string name="animated_gradient">움직이는 그라데이션</string>
     <string name="statistics_overview">개요</string>
-    <string name="import_notification_success">"%2$s"에 %1$d곡을 가져왔습니다</string>
+    <string name="import_notification_success">“%2$s”에 %1$d곡을 가져왔습니다</string>
     <string name="hidden_playlists_empty_desc">보관함 화면에서 숨긴 항목이 여기에 표시됩니다</string>
     <string name="app_font_installed">설치됨 · 탭하여 사용</string>
     <string name="settings_seconds_value">%1$d초</string>
@@ -1996,7 +1996,7 @@
     <string name="ai_translation_failed_credit">AI 번역 실패: 계정 또는 키 크레딧 한도 도달</string>
     <string name="more_lyrics_options">가사 옵션 더보기</string>
     <string name="ai_translation_failed_rate">AI 번역 실패: 요청 한도 도달</string>
-    <string name="import_notification_in_progress">"%1$s" 가져오는 중</string>
+    <string name="import_notification_in_progress">“%1$s” 가져오는 중</string>
     <string name="shortcut_dismiss_dialogs">대화상자 또는 전체 화면 닫기</string>
     <string name="artist_refresh">아티스트 새로고침</string>
     <string name="delete_all_recent_from_searches_question">최근 검색의 노래를 모두 삭제할까요?</string>
@@ -2110,7 +2110,7 @@
     <string name="enter_focus_mode">집중 모드 시작</string>
     <string name="listenbrainz_connected_as">연결된 계정: %1$s</string>
     <string name="import_spotify_account_playlists">Spotify 보관함에서 선택</string>
-    <string name="continue_playback_message">"%1$s" 재생을 이어갈까요?</string>
+    <string name="continue_playback_message">“%1$s” 재생을 이어갈까요?</string>
     <string name="spotify_choose_playlists_supporting">Metrolist로 가져올 재생목록을 선택하세요.</string>
     <string name="media_details">미디어 세부 정보</string>
     <string name="theme_palette_tonal_spot">톤 스팟</string>
@@ -2300,7 +2300,7 @@
     <string name="playlist_direction_descending">정렬: 내림차순</string>
     <string name="uploaded_songs_empty_hint">YouTube Music에 업로드한 노래가 여기에 표시됩니다.</string>
     <string name="equalizer_autoeq_unavailable">AutoEQ 프로필을 불러오지 못했습니다</string>
-    <string name="import_notification_failed">"%1$s" 가져오기 실패: %2$s</string>
+    <string name="import_notification_failed">“%1$s” 가져오기 실패: %2$s</string>
     <string name="change_folder">폴더 변경</string>
     <string name="spotify_import_imported_all">Spotify 재생목록 %1$d개(노래 %2$d곡)를 가져왔습니다.</string>
     <string name="tempo_pitch_presets">저장된 프리셋</string>
@@ -2805,4 +2805,6 @@
     <string name="listen_together_invalid_server_url">wss:// 주소 또는 로컬 네트워크의 ws:// 주소를 입력하세요</string>
     <string name="listen_together_insecure_server_title">암호화되지 않은 연결을 사용할까요?</string>
     <string name="listen_together_insecure_server_message">이 네트워크의 트래픽을 감시하거나 바꿀 수 있는 사람은 나인 척 방에 참가해 재생을 바꿀 수 있습니다. 신뢰할 수 있는 네트워크에서만 이 서버를 사용하세요.</string>
+    <string name="android_auto_templates">운전자 중심 차량 화면</string>
+    <string name="android_auto_templates_desc">Android Auto에 홈 섹션과 전체 재생 화면을 표시합니다. 끄면 기본 미디어 브라우저를 사용합니다. 적용하려면 휴대전화를 다시 연결하세요.</string>
 </resources>
