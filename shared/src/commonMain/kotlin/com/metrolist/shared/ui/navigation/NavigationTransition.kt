@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -135,21 +136,28 @@ fun Modifier.predictiveBackExit(
             }
         }
     }
-    val scrim = MaterialTheme.colorScheme.scrim
-    return drawBehind {
-        val p = progress.value
+    return predictiveBackShape(MaterialTheme.colorScheme.scrim, { progress.value }, { swipeEdge })
+}
+
+/** Draws a page at predictive Back [progress] over a scrim that dims the page behind it. */
+internal fun Modifier.predictiveBackShape(
+    scrim: Color,
+    progress: () -> Float,
+    swipeEdge: () -> Int,
+): Modifier =
+    drawBehind {
+        val p = progress()
         if (p > 0f) drawRect(scrim, alpha = PREDICTIVE_BACK_SCRIM_ALPHA * p)
     }.graphicsLayer {
-        val p = progress.value
+        val p = progress()
         if (p <= 0f) return@graphicsLayer
-        val direction = if (swipeEdge == NavigationEvent.EDGE_RIGHT) -1f else 1f
+        val direction = if (swipeEdge() == NavigationEvent.EDGE_RIGHT) -1f else 1f
         scaleX = lerp(1f, PREDICTIVE_BACK_MIN_SCALE, p)
         scaleY = scaleX
         translationX = direction * (size.width / 20f - PredictiveBackEdgeMargin.toPx()).coerceAtLeast(0f) * p
         shape = RoundedCornerShape(PredictiveBackCornerRadius * p)
         clip = true
     }
-}
 
 @Composable
 fun rememberNavigationMotion(): NavigationMotion {

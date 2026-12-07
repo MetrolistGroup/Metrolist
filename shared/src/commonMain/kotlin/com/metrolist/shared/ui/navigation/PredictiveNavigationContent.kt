@@ -5,19 +5,23 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -48,20 +52,33 @@ fun <T> PredictiveNavigationContent(
         onBackCompleted = { if (!completing) completion = targetState to previousState },
     )
     val finishBack = completion
+    val backProgress = remember { Animatable(0f) }
+    var swipeEdge by remember { mutableIntStateOf(NavigationEvent.EDGE_LEFT) }
+    var leaving by remember { mutableStateOf<Any?>(null) }
+    val settleSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     LaunchedEffect(targetState, previousState, gesture, finishBack) {
         try {
             when {
                 gesture != null && backEnabled && !completing && motion.enabled -> {
-                    // predictiveBackExit draws the gesture; the seek only composes the previous page behind it.
+                    val event = gesture.latestEvent
+                    leaving = targetState
+                    if (event.swipeEdge != NavigationEvent.EDGE_NONE) swipeEdge = event.swipeEdge
+                    backProgress.snapTo(event.progress)
+                    // predictiveBackShape draws the gesture; the seek only composes the previous page behind it.
                     state.seekTo(0f, previousState)
                 }
 
                 finishBack != null && finishBack.first == targetState -> {
                     if (motion.enabled) state.animateTo(finishBack.second) else state.snapTo(finishBack.second)
+                    backProgress.snapTo(0f)
+                    leaving = null
                     onBack()
                 }
 
                 motion.enabled -> {
+                    // A cancelled gesture keeps the previous page behind until the page is full size again.
+                    backProgress.animateTo(0f, settleSpec)
+                    leaving = null
                     state.animateTo(targetState)
                 }
 
@@ -73,6 +90,7 @@ fun <T> PredictiveNavigationContent(
             if (finishBack != null && completion === finishBack) completion = null
         }
     }
+    val scrim = MaterialTheme.colorScheme.scrim
     transition.AnimatedContent(
         modifier = modifier,
         transitionSpec = {
@@ -90,8 +108,13 @@ fun <T> PredictiveNavigationContent(
         Box(
             Modifier
                 .fillMaxSize()
-                .predictiveBackExit(this, back.takeIf { motion.enabled })
-                .blockInput(!settled || gesture != null || completing),
+                .then(
+                    if (destination == leaving) {
+                        Modifier.predictiveBackShape(scrim, { backProgress.value }, { swipeEdge })
+                    } else {
+                        Modifier
+                    },
+                ).blockInput(!settled || gesture != null || completing),
         ) { content(destination) }
     }
 }
