@@ -2610,4 +2610,6 @@
     <string name="resume_on_open_title">Uygulama kapatıldığında hala şarkı çalıyorsa</string>
     <string name="resume_on_open_nothing">Bir şey yapma</string>
     <string name="player_actions_at_bottom">Oynatıcı kontrolleri altta</string>
+    <string name="android_auto_templates">Sürücü odaklı araç ekranları</string>
+    <string name="android_auto_templates_desc">Android Auto'da ana ekran bölümlerini ve tam ekran oynatma arayüzünü gösterin. Standart medya tarayıcısını kullanmak için bu özelliği kapatın. Değişikliklerin uygulanması için telefonunuzu yeniden bağlayın.</string>
 </resources>
