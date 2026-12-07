@@ -13,11 +13,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.navigationevent.compose.NavigationEventState
 
 class NavigationContainerState {
     val input = NavigationInputState()
     var change by mutableStateOf<NavigationChange?>(null)
         internal set
+
+    /** Back gesture state of the host that renders this container's pages, when it supports predictive Back. */
+    var backState by mutableStateOf<NavigationEventState<*>?>(null)
     internal var pendingPageOrigin: TransformOrigin? = null
     internal var pendingAlbumArtworkSource: String? = null
     private val pageOrigins = mutableMapOf<Screen, TransformOrigin>()
@@ -67,6 +71,7 @@ val LocalNavigationRoute = staticCompositionLocalOf<Screen?> { null }
 fun NavigationDestination(
     route: Screen,
     visibility: AnimatedVisibilityScope,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val input = LocalNavigationContainerState.current?.input
@@ -76,6 +81,6 @@ fun NavigationDestination(
         LocalNavigationRoute provides route,
         LocalAlbumArtworkSource provides (route as? Screen.Album)?.artworkSource,
     ) {
-        Box(Modifier.fillMaxSize().blockInput(!(input?.acceptsInput(settled) ?: settled))) { content() }
+        Box(Modifier.fillMaxSize().then(modifier).blockInput(!(input?.acceptsInput(settled) ?: settled))) { content() }
     }
 }
