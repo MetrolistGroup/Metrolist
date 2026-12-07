@@ -9,6 +9,8 @@ internal object VoiceSearchMatcher {
     const val FUZZY_THRESHOLD = 0.85
     private const val UNORDERED_MATCH_SCORE = 0.99
     private const val MAX_FUZZY_MATCH_SCORE = 0.98
+    private const val TITLE_MATCH_SCORE = 0.95
+    private const val MAX_CORE_TITLE_MATCH_SCORE = 0.94
 
     fun score(
         query: String,
@@ -18,7 +20,23 @@ internal object VoiceSearchMatcher {
         val queryLower = normalizedLowercase(query).trim()
         val queryWords = tokenize(queryLower)
         if (queryWords.isEmpty()) return 0.0
-        val titleWords = tokenize(normalizedLowercase(title))
+        val queryTokens = queryWords.toSet()
+        val remaining = stripArtistTokens(queryTokens, artists)
+        val fullScore = scoreTitle(queryLower, queryWords, tokenize(normalizedLowercase(title)), remaining)
+
+        if (remaining.size == queryTokens.size) return fullScore
+        val core = coreTitle(title)
+        if (core == title) return fullScore
+        val coreScore = scoreTitle(queryLower, queryWords, tokenize(normalizedLowercase(core)), remaining)
+        return maxOf(fullScore, coreScore.coerceAtMost(MAX_CORE_TITLE_MATCH_SCORE))
+    }
+
+    private fun scoreTitle(
+        queryLower: String,
+        queryWords: List<String>,
+        titleWords: List<String>,
+        remaining: Set<String>,
+    ): Double {
         if (titleWords == queryWords) return 1.0
 
         val queryTokens = queryWords.toSet()
@@ -26,10 +44,8 @@ internal object VoiceSearchMatcher {
         if (titleTokens == queryTokens) return UNORDERED_MATCH_SCORE
         val isTooGeneric = (queryTokens.size == 1 && queryTokens.first().length < 4) || queryLower.length < 5
 
-        val remaining = stripArtistTokens(queryTokens, artists)
-
         if (remaining.isEmpty()) return 0.5
-        if (titleTokens == remaining) return 0.95
+        if (titleTokens == remaining) return TITLE_MATCH_SCORE
         if (isTooGeneric) return 0.0
 
         return fuzzyScore(remaining, titleTokens).coerceAtMost(MAX_FUZZY_MATCH_SCORE)
@@ -217,6 +233,17 @@ internal object VoiceSearchMatcher {
         val artistWords = queryWords.drop(titleWords.size)
         return artists.any { artist ->
             tokenize(normalizedLowercase(artist)) == artistWords
+        }
+    }
+
+    private val BRACKETED_SEGMENT_REGEX = Regex("""\([^()]*\)|\[[^\[\]]*]""")
+
+    private fun coreTitle(title: String): String {
+        var result = title
+        while (true) {
+            val stripped = BRACKETED_SEGMENT_REGEX.replace(result, " ")
+            if (stripped == result) return result
+            result = stripped
         }
     }
 }
