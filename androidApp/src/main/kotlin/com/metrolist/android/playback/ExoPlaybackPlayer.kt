@@ -645,6 +645,8 @@ class ExoPlaybackPlayer(
     private var nextGeneration = 0L
     private var requestCounter = 0L
     private var repeatOneEnabled = false
+    private val _repeatLoopCount = MutableStateFlow(0L)
+    override val repeatLoopCount: StateFlow<Long> = _repeatLoopCount.asStateFlow()
     private var playbackRecoveryCounter = 0L
     private var pendingNetworkRecovery: PlaybackFailure? = null
     private var queueTrackChangePending = false
@@ -806,12 +808,22 @@ class ExoPlaybackPlayer(
                     if (previousInstance > 0L) {
                         playbackReporter.onPlaybackEnded(previousInstance, endPositionMs)
                     }
+                    currentResource =
+                        currentResource?.let { resource ->
+                            if (resource.clientPlaybackNonce != null) {
+                                resource.copy(clientPlaybackNonce = java.util.UUID.randomUUID().toString().replace("-", "").take(16))
+                            } else {
+                                resource
+                            }
+                        }
+                    _currentPlaybackResource.value = currentResource
                     currentInstance = instanceCounter.incrementAndGet()
                     eofInstance = currentInstance
                     lastEofInstance = 0L
                     minimumPositionMs = newPosition.positionMs.coerceAtLeast(0L)
                     _currentPosition.value = minimumPositionMs
                     _bufferedPosition.value = exo.bufferedPosition.coerceAtLeast(0L)
+                    _repeatLoopCount.value += 1L
                     updateProgressState(reportSample = true)
                 }
             }
@@ -1529,9 +1541,7 @@ class ExoPlaybackPlayer(
         if (enabled) {
             cancelNextInternal()
         }
-        if (controllerClock == null) {
-            exo.repeatMode = if (enabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-        }
+        exo.repeatMode = if (enabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
     }
 
     override fun setPreferredDevice(device: Any?) {

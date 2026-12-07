@@ -429,7 +429,16 @@ class MediaSessionPlayer(
                 newPosition: Player.PositionInfo,
                 reason: Int,
             ) {
-                if (reason != Player.DISCONTINUITY_REASON_SEEK && reason != Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) return
+                val isRepeatLoop =
+                    reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION &&
+                        oldPosition.mediaItemIndex == newPosition.mediaItemIndex &&
+                        oldPosition.positionMs > newPosition.positionMs
+                if (reason != Player.DISCONTINUITY_REASON_SEEK &&
+                    reason != Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT &&
+                    !isRepeatLoop
+                ) {
+                    return
+                }
                 val old = sessionPositionInfo(oldPosition.positionMs)
                 val new = sessionPositionInfo(newPosition.positionMs)
                 listeners.forEach { it.onPositionDiscontinuity(old, new, reason) }

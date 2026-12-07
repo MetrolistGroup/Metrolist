@@ -207,6 +207,7 @@ internal suspend fun observeAndroidScrobbles(
     var previousInstance = player.currentPlaybackInstanceId
     var previousQueueKey = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
     var previousQueueIndex = player.queueState.value.currentIndex
+    var previousRepeatLoopCount = player.repeatLoopCount.value
     var previousRequestId =
         player.queuePlaybackRequests.replayCache
             .lastOrNull()
@@ -219,6 +220,7 @@ internal suspend fun observeAndroidScrobbles(
             player.playbackInstanceId,
             player.duration,
         ) { _, _, _, _, _ -> Unit },
+        player.repeatLoopCount.map { Unit },
         player.queuePlaybackRequests.map { Unit },
     ).map {
         val queue = player.queueState.value
@@ -241,9 +243,15 @@ internal suspend fun observeAndroidScrobbles(
         .collect { (songAndPlaying, queueAndInstance, requestId) ->
             val (song, playing) = songAndPlaying
             val (queueKey, queueIndex, instance) = queueAndInstance
+            val repeatLoopCount = player.repeatLoopCount.value
+            val repeatLoopChanged = repeatLoopCount != previousRepeatLoopCount
             val queueOccurrenceChanged = queueIndex != previousQueueIndex && queueKey != previousQueueKey
-            val newPlayback = requestId != previousRequestId || (queueOccurrenceChanged && instance != previousInstance)
+            val newPlayback =
+                repeatLoopChanged ||
+                    requestId != previousRequestId ||
+                    (queueOccurrenceChanged && instance != previousInstance)
             onState(song, playing, newPlayback)
+            previousRepeatLoopCount = repeatLoopCount
             // Queue and instance flows may arrive in either order; retain the old occurrence until both change.
             if (!queueOccurrenceChanged || newPlayback) {
                 if (queueKey != previousQueueKey || queueIndex != previousQueueIndex || requestId != previousRequestId) {

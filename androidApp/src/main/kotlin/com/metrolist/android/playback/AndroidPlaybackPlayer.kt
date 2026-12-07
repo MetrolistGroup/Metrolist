@@ -49,6 +49,7 @@ interface AndroidPlaybackPlayer {
     val shuffleEnabled: StateFlow<Boolean>
     val isShuffleEnabled: Boolean get() = shuffleEnabled.value
     val playbackInstanceId: StateFlow<Long>
+    val repeatLoopCount: StateFlow<Long>
     val currentPlaybackInstanceId: Long
 
     /** The current item already ended through an end-of-stream failure, even though the player is idle. */
