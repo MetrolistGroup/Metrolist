@@ -184,6 +184,7 @@ private val MiniPlayerProgressDiameter = 48.dp
 @Composable
 fun MiniPlayer(
     useDesktopLayout: Boolean,
+    isVisible: Boolean,
     modifier: Modifier = Modifier,
     onExpand: () -> Unit = {},
     onDpadExpand: () -> Unit = onExpand,
@@ -517,7 +518,7 @@ fun MiniPlayer(
                     hasVideo = playbackResource?.hasVideo == true,
                     presentationAllowed =
                         Settings.shared.playVideosInMiniPlayer &&
-                            miniPlayerActive,
+                            miniPlayerActive && isVisible,
                 ),
             focusRequester = cardFocusRequester,
         )

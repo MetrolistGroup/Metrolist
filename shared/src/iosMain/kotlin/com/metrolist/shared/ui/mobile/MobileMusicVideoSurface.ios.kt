@@ -31,6 +31,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.LocalPlayerPositionActive
+import com.metrolist.shared.ui.settings.IosKeepScreenOnEffect
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -65,6 +66,7 @@ internal actual fun MobileMusicVideoSurface(
         return
     }
 
+    IosKeepScreenOnEffect(state.isPlaying && surfaceVisible)
     val video =
         remember(controller, url, resource.headers) {
             iosController?.musicVideoSurfacePlayer(url, resource.headers) ?: IosMusicVideoSurfacePlayer(url, resource.headers)
