@@ -442,6 +442,15 @@ class AudioPlayer(
         signalStateChanged()
     }
 
+    internal fun setOutputWarm(warm: Boolean) {
+        val r = renderer ?: return
+        if (warm) {
+            r.warmOutput()
+        } else if (isPaused) {
+            r.pause()
+        }
+    }
+
     internal fun pauseForHandoff() {
         isPaused = true
         renderer?.pause()

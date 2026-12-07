@@ -964,6 +964,7 @@ class MusicPlayer(
                             if (!candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS) || !candidate.prebuffer()) {
                                 return@withTimeoutOrNull false
                             }
+                            candidate.setOutputWarm(playing)
                             var lastPositionMs = source.getCurrentPosition()
                             var lastProgress = TimeSource.Monotonic.markNow()
                             while (shouldCommit() && playing == advancing() && lastPositionMs < targetPositionMs - 20L) {
@@ -1047,7 +1048,7 @@ class MusicPlayer(
                     primaryVideoId = preparedResource.videoId
                     currentPendingTransitionId = 0L
                     if (replaceCurrentQueueItem) queue.replaceCurrent(song)
-                    if (resumeCommittedPlayback && interruptedSource != null) candidate.resume()
+                    if (resumeCommittedPlayback && interruptedSource != null) candidate.resume() else candidate.setOutputWarm(false)
                     if (recoveryPlaybackInstanceId != null) {
                         recoveryReportingFloor =
                             RecoveryReportingFloor(
@@ -1154,7 +1155,7 @@ class MusicPlayer(
         synchronized(playerLock) {
             if (pendingPlaybackIntent != null) pendingPlaybackIntent = false
             audioPlayer.pause()
-            if (isCrossfading) nextPlayer?.pause()
+            if (isCrossfading) nextPlayer?.pause() else nextPlayer?.setOutputWarm(false)
         }
     }
 
@@ -1169,7 +1170,7 @@ class MusicPlayer(
         synchronized(playerLock) {
             if (pendingPlaybackIntent != null) pendingPlaybackIntent = true
             audioPlayer.resume()
-            if (isCrossfading && !nextStartsPaused) nextPlayer?.resume()
+            if (isCrossfading && !nextStartsPaused) nextPlayer?.resume() else nextPlayer?.setOutputWarm(true)
         }
     }
 
@@ -1545,7 +1546,11 @@ class MusicPlayer(
                     ) {
                         null
                     } else {
-                        if (!startPaused && audioPlayer.wantsPlayback) preloadPlayer.resume()
+                        if (!startPaused && audioPlayer.wantsPlayback) {
+                            preloadPlayer.resume()
+                        } else {
+                            preloadPlayer.setOutputWarm(audioPlayer.wantsPlayback)
+                        }
                         PlaybackPreloadToken(generation, nextPlaybackInstanceId, resource.videoId)
                     }
                 }
@@ -1673,7 +1678,7 @@ class MusicPlayer(
             _bufferedPosition.value = next.getBufferedPositionMs()
             _duration.value = next.getDuration()
             previousPlayer.closeAsync()
-            if (resumePromotedPlayer) next.resume()
+            if (resumePromotedPlayer) next.resume() else next.setOutputWarm(false)
             _isPlaying.value = resumePromotedPlayer || next.isPlaying()
         }
         isCrossfading = initialTransitionGain < 1f

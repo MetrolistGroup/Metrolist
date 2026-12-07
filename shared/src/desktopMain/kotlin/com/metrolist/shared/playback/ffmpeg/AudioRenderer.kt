@@ -562,6 +562,19 @@ class AudioRenderer internal constructor(
         }
     }
 
+    // A PipeWire stream plays two graph cycles of silence after it starts, so a player about to take over
+    // output starts its idle stream early. Paused output that still holds audio stays stopped.
+    fun warmOutput() {
+        synchronized(safeLock) {
+            if (closed || isPlaying || line !is PipeWireAudioSink || !line.isOpen || line.isActive) return
+            if (line.available() < line.bufferSize || currentOutputFrame() < writtenFrameCount) return
+            try {
+                line.start()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     fun resume() {
         synchronized(safeLock) {
             if (closed) return
