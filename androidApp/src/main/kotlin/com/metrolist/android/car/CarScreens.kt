@@ -48,8 +48,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
-// Android Auto rejects templates once the screen stack is deeper than five.
-private const val MAX_SCREEN_DEPTH = 5
+// The host allows five templates per task and only a terminal template such as MediaPlaybackTemplate in the fifth,
+// so sectioned screens (including Now playing's loading state) stay within four.
+private const val MAX_SCREEN_DEPTH = 4
 private const val CONNECT_TIMEOUT_MS = 15_000L
 
 // Root folders whose first page is also shown as a grid on the car home screen.
