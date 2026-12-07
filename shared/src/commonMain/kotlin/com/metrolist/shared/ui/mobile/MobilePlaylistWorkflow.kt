@@ -132,13 +132,15 @@ internal class MobilePlaylistWorkflow(
         containing = playlists
         // An open duplicate prompt still needs its playlist selected; the snapshot is applied once it resolves.
         if (busy || duplicate != null || remove == null) return
-        removable =
+        val fresh =
             if (batch.size == 1) {
                 playlists.filter { (it.isLocal || it.browseId == null) && it.isEditable && it.id !in removedIds }
             } else {
                 emptyList()
             }
-        // Pending unchecks survive a membership reload, which briefly reports no playlists.
+        // A pending or failed removal stays a target until it succeeds or the row is checked again.
+        val freshIds = fresh.mapTo(mutableSetOf()) { it.id }
+        removable = fresh + removable.filter { it.id in deselectedIds && it.id !in freshIds }
         val ids = removableIds
         selectedPlaylists = selectedPlaylists.filterNot { it.id in ids && it.id !in completedIds }
     }
