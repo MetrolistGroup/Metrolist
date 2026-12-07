@@ -11,14 +11,39 @@
 
 package com.metrolist.shared.ui.settings
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.formatPlaybackPitch
 import com.metrolist.shared.utils.formatPlaybackSpeed
@@ -84,16 +109,127 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             }
         }
         group("audio", stringResource(Res.string.general)) {
-            choice(
-                id = "audioQuality",
-                title = stringResource(Res.string.audio_quality),
-                valueLabel = audioQualityChoices.firstOrNull { it.id == settings.audioQuality }?.label,
-                choices = audioQualityChoices,
-                selectedChoiceId = settings.audioQuality,
-                description = stringResource(Res.string.settings_audio_quality_summary),
-            ) {
-                settings.audioQuality = it
-                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+            if (host.platform == SettingsPlatform.ANDROID) {
+                val manualQualityChoices =
+                    listOf(
+                        SettingsChoice("LOW", stringResource(Res.string.audio_quality_low)),
+                        SettingsChoice("HIGH", stringResource(Res.string.audio_quality_high)),
+                    )
+                val isAutoAudio = settings.audioQuality == "AUTO"
+                custom(
+                    id = "autoAudioQuality",
+                    title = stringResource(Res.string.audio_quality_auto_toggle),
+                    description = stringResource(Res.string.audio_quality_auto_desc),
+                ) { onSettingValueChanged ->
+                    AutoQualityToggleRow(
+                        title = stringResource(Res.string.audio_quality_auto_toggle),
+                        description = stringResource(Res.string.audio_quality_auto_desc),
+                        settingsTitle = stringResource(Res.string.audio_quality_auto_settings),
+                        checked = isAutoAudio,
+                        wifiQuality = settings.audioQualityWifi,
+                        mobileQuality = settings.audioQualityMobile,
+                        choices = audioQualityChoices,
+                        onCheckedChange = { enabled ->
+                            settings.audioQuality =
+                                if (enabled) {
+                                    "AUTO"
+                                } else {
+                                    settings.audioQualityWifi.takeIf { it == "LOW" || it == "HIGH" } ?: "HIGH"
+                                }
+                            host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+                            onSettingValueChanged()
+                        },
+                        onWifiQualitySelected = {
+                            settings.audioQualityWifi = it
+                            host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+                            onSettingValueChanged()
+                        },
+                        onMobileQualitySelected = {
+                            settings.audioQualityMobile = it
+                            host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+                            onSettingValueChanged()
+                        },
+                    )
+                }
+                choice(
+                    id = "audioQuality",
+                    title = stringResource(Res.string.audio_quality),
+                    valueLabel =
+                        if (isAutoAudio) {
+                            stringResource(Res.string.audio_quality_auto)
+                        } else {
+                            manualQualityChoices.firstOrNull { it.id == settings.audioQuality }?.label
+                        },
+                    choices = manualQualityChoices,
+                    selectedChoiceId = settings.audioQuality,
+                    description = stringResource(Res.string.settings_audio_quality_summary),
+                    enabled = !isAutoAudio,
+                ) {
+                    settings.audioQuality = it
+                    host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+                }
+
+                val isAutoDownload = settings.downloadQuality == "AUTO"
+                custom(
+                    id = "autoDownloadQuality",
+                    title = stringResource(Res.string.download_quality_auto_toggle),
+                    description = stringResource(Res.string.download_quality_auto_desc),
+                ) { onSettingValueChanged ->
+                    AutoQualityToggleRow(
+                        title = stringResource(Res.string.download_quality_auto_toggle),
+                        description = stringResource(Res.string.download_quality_auto_desc),
+                        settingsTitle = stringResource(Res.string.download_quality_auto_settings),
+                        checked = isAutoDownload,
+                        wifiQuality = settings.downloadQualityWifi,
+                        mobileQuality = settings.downloadQualityMobile,
+                        choices = audioQualityChoices,
+                        onCheckedChange = { enabled ->
+                            settings.downloadQuality =
+                                if (enabled) {
+                                    "AUTO"
+                                } else {
+                                    settings.downloadQualityWifi.takeIf { it == "LOW" || it == "HIGH" } ?: "HIGH"
+                                }
+                            onSettingValueChanged()
+                        },
+                        onWifiQualitySelected = {
+                            settings.downloadQualityWifi = it
+                            onSettingValueChanged()
+                        },
+                        onMobileQualitySelected = {
+                            settings.downloadQualityMobile = it
+                            onSettingValueChanged()
+                        },
+                    )
+                }
+                choice(
+                    id = "downloadQuality",
+                    title = stringResource(Res.string.download_quality),
+                    valueLabel =
+                        if (isAutoDownload) {
+                            stringResource(Res.string.audio_quality_auto)
+                        } else {
+                            manualQualityChoices.firstOrNull { it.id == settings.downloadQuality }?.label
+                        },
+                    choices = manualQualityChoices,
+                    selectedChoiceId = settings.downloadQuality,
+                    description = stringResource(Res.string.settings_audio_quality_summary),
+                    enabled = !isAutoDownload,
+                ) {
+                    settings.downloadQuality = it
+                }
+            } else {
+                choice(
+                    id = "audioQuality",
+                    title = stringResource(Res.string.audio_quality),
+                    valueLabel = audioQualityChoices.firstOrNull { it.id == settings.audioQuality }?.label,
+                    choices = audioQualityChoices,
+                    selectedChoiceId = settings.audioQuality,
+                    description = stringResource(Res.string.settings_audio_quality_summary),
+                ) {
+                    settings.audioQuality = it
+                    host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+                }
             }
             if (host.platform != SettingsPlatform.IOS) {
                 switch(
@@ -430,6 +566,135 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     selectedChoiceId = settings.keepScreenOnMode.name,
                     description = stringResource(Res.string.settings_screen_awake_summary),
                 ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AutoQualityToggleRow(
+    title: String,
+    description: String,
+    settingsTitle: String,
+    checked: Boolean,
+    wifiQuality: String,
+    mobileQuality: String,
+    choices: List<SettingsChoice>,
+    onCheckedChange: (Boolean) -> Unit,
+    onWifiQualitySelected: (String) -> Unit,
+    onMobileQualitySelected: (String) -> Unit,
+) {
+    var showConfigDialog by remember { mutableStateOf(false) }
+
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 72.dp)
+                .clickable { onCheckedChange(!checked) }
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        IconButton(
+            onClick = { showConfigDialog = true },
+            shapes = IconButtonDefaults.shapes(),
+        ) {
+            Icon(
+                imageVector = MetrolistIcons.Outlined.Settings,
+                contentDescription = settingsTitle,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        ExpressiveSwitch(checked = checked, onCheckedChange = null)
+    }
+
+    if (showConfigDialog) {
+        AutoQualityConfigDialog(
+            title = settingsTitle,
+            wifiQuality = wifiQuality,
+            mobileQuality = mobileQuality,
+            choices = choices,
+            onWifiQualitySelected = onWifiQualitySelected,
+            onMobileQualitySelected = onMobileQualitySelected,
+            onDismiss = { showConfigDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun AutoQualityConfigDialog(
+    title: String,
+    wifiQuality: String,
+    mobileQuality: String,
+    choices: List<SettingsChoice>,
+    onWifiQualitySelected: (String) -> Unit,
+    onMobileQualitySelected: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                QualityOptionChips(
+                    label = stringResource(Res.string.quality_on_wifi),
+                    selectedId = wifiQuality,
+                    choices = choices,
+                    onSelected = onWifiQualitySelected,
+                )
+                QualityOptionChips(
+                    label = stringResource(Res.string.quality_on_mobile_data),
+                    selectedId = mobileQuality,
+                    choices = choices,
+                    onSelected = onMobileQualitySelected,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.done))
+            }
+        },
+    )
+}
+
+@Composable
+private fun QualityOptionChips(
+    label: String,
+    selectedId: String,
+    choices: List<SettingsChoice>,
+    onSelected: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            choices.forEach { choice ->
+                FilterChip(
+                    selected = choice.id == selectedId,
+                    onClick = { onSelected(choice.id) },
+                    label = { Text(choice.label) },
+                )
             }
         }
     }

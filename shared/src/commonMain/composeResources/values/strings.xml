@@ -498,6 +498,26 @@
     <string name="audio_quality_high">High</string>
     <!-- Translators: Option or section label for audio quality low in the settings. -->
     <string name="audio_quality_low">Low</string>
+    <!-- Translators: Switch label for enabling automatic network-aware audio quality in settings. -->
+    <string name="audio_quality_auto_toggle">Auto audio quality</string>
+    <!-- Translators: Description beneath the auto audio quality switch in settings. -->
+    <string name="audio_quality_auto_desc">Choose quality automatically based on network</string>
+    <!-- Translators: Dialog title and accessibility label for configuring auto audio quality on Wi-Fi and mobile data. -->
+    <string name="audio_quality_auto_settings">Auto audio quality settings</string>
+    <!-- Translators: Option or section label for download audio quality in the settings. -->
+    <string name="download_quality">Download quality</string>
+    <!-- Translators: Switch label for enabling automatic network-aware download quality in settings. -->
+    <string name="download_quality_auto_toggle">Auto download quality</string>
+    <!-- Translators: Description beneath the auto download quality switch in settings. -->
+    <string name="download_quality_auto_desc">Choose download quality automatically based on network</string>
+    <!-- Translators: Dialog title and accessibility label for configuring auto download quality on Wi-Fi and mobile data. -->
+    <string name="download_quality_auto_settings">Auto download quality settings</string>
+    <!-- Translators: Label for the Wi-Fi network quality selector in auto quality settings. -->
+    <string name="quality_on_wifi">On Wi-Fi</string>
+    <!-- Translators: Label for the mobile data network quality selector in auto quality settings. -->
+    <string name="quality_on_mobile_data">On mobile data</string>
+    <!-- Translators: Generic button label to close a settings configuration dialog. -->
+    <string name="done">Done</string>
     <!-- Translators: Name of the player’s upcoming-track queue. -->
     <string name="queue">Queue</string>
     <!-- Translators: Small header above the queue title at the top of the classic player. -->

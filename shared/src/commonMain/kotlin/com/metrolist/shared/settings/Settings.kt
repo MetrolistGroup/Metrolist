@@ -42,6 +42,8 @@ import com.metrolist.shared.constants.AppleMusicArtistVideoResolutionKey
 import com.metrolist.shared.constants.AppleMusicArtistVideosKey
 import com.metrolist.shared.constants.ArtistNameAliasesJsonKey
 import com.metrolist.shared.constants.AudioBoostDbKey
+import com.metrolist.shared.constants.AudioQualityMobileKey
+import com.metrolist.shared.constants.AudioQualityWifiKey
 import com.metrolist.shared.constants.AudioTrackPlaybackParamsKey
 import com.metrolist.shared.constants.AutoBackupEnabledKey
 import com.metrolist.shared.constants.AutoBackupFrequencyKey
@@ -92,6 +94,9 @@ import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
+import com.metrolist.shared.constants.DownloadQualityKey
+import com.metrolist.shared.constants.DownloadQualityMobileKey
+import com.metrolist.shared.constants.DownloadQualityWifiKey
 import com.metrolist.shared.constants.EnableHapticFeedbackKey
 import com.metrolist.shared.constants.EnableLandscapeScalingKey
 import com.metrolist.shared.constants.EqualizerActiveProfileIdKey
@@ -486,6 +491,11 @@ class Settings(
         get() = isCanvasEnabled || enableAnimatedCovers
 
     var audioQuality by preference("AUTO")
+    var audioQualityWifi by preference(AudioQualityWifiKey, "HIGH")
+    var audioQualityMobile by preference(AudioQualityMobileKey, "LOW")
+    var downloadQuality by preference(DownloadQualityKey, "AUTO")
+    var downloadQualityWifi by preference(DownloadQualityWifiKey, "HIGH")
+    var downloadQualityMobile by preference(DownloadQualityMobileKey, "LOW")
     var audioNormalization by preference(false)
     var loudnessLevel by preference(LoudnessLevelKey, LoudnessLevel.BALANCED)
     var volume by preference(0.7f)
