@@ -1205,6 +1205,7 @@ class MusicPlayer(
             activeAudioIsLocal = false
             pendingPlaybackIntent = if (replacementSong != null) pendingPlaybackIntent ?: audioPlayer.wantsPlayback else null
             audioPlayer.closeAsync()
+            warmingCandidate?.setOutputWarm(false)
             _loadError.value = null
             _loadFailure.value = null
             _currentPosition.value = 0L
@@ -1456,8 +1457,12 @@ class MusicPlayer(
             preferredDevice = device
             audioPlayer.setPreferredDevice(device)
             nextPlayer?.setPreferredDevice(device)
-            // The device switch reopens the preloaded stream stopped.
-            if (audioPlayer.wantsPlayback) nextPlayer?.setOutputWarm(true)
+            warmingCandidate?.setPreferredDevice(device)
+            // The device switch reopens idle streams stopped.
+            if (audioPlayer.wantsPlayback) {
+                nextPlayer?.setOutputWarm(true)
+                warmingCandidate?.setOutputWarm(true)
+            }
         }
     }
 
