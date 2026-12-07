@@ -60,7 +60,7 @@ internal actual fun MobileMusicVideoSurface(
     val state by controller.state.collectAsState()
     val resource = state.videoPlaybackResource
     val url = resource?.videoUrl?.takeIf { state.isVideoModeActive }
-    if (url == null || resource == null) {
+    if (url == null) {
         Box(modifier)
         return
     }

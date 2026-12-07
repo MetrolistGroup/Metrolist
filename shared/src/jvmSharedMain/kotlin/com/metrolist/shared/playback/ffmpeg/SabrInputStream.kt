@@ -464,8 +464,8 @@ class SabrInputStream(
             if (remaining != 0) return
             synchronized(this) {
                 cache?.let { (file, data) ->
-                    runCatching { data.close() }
-                    runCatching { file.delete() }
+                    val _ = runCatching { data.close() }
+                    val _ = runCatching { file.delete() }
                 }
                 cache = null
             }
@@ -567,10 +567,10 @@ class SabrInputStream(
             val file = File.createTempFile("metrolist-sabr-", ".media", tempDirectory)
             return try {
                 val data = RandomAccessFile(file, "rw")
-                runCatching { file.delete() }
+                val _ = runCatching { file.delete() }
                 file to data
             } catch (error: Throwable) {
-                runCatching { file.delete() }
+                val _ = runCatching { file.delete() }
                 throw error
             }
         }

@@ -23,7 +23,7 @@ git submodule update --init --recursive
 
 `metroproto` supplies the shared protocol definitions; coordinate schema changes in its upstream repository. `opusDecoder` needs its `libopus` submodule for native builds.
 
-Install Android SDK Platform 37.2, as required by the Android modules and Navigation3, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Temurin 25 and the Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. With SDK command-line tools available, `buildOpusJni` installs its pinned NDK and CMake when missing.
+Install Android SDK Platform 37.2, as required by the Android modules and Navigation3, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Temurin 25 and the Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. Use current command-line tools with the `android` CLI, which replaces `sdkmanager`. `buildOpusJni` uses `android sdk install` to install its pinned NDK and CMake when missing.
 
 ## Build and run
 
@@ -115,7 +115,7 @@ Android's standard and retained-root navigation hosts scope Playlist, Album, Art
 
 New album routes save the album ID and artwork source. The unused gallery field stays readable for existing saved routes.
 
-The Android build rewrites navigation3-ui's `NavDisplay` so a scene without a recorded z-index animates as z-index 0. In 1.3.0-alpha05, `NavDisplay` still drops the z-indices of settled scenes that `AnimatedContent` can still build transitions for, and the lookup crashed with `There is no key AnimatedSceneKey`. Remove `NavDisplayZIndexFallback` from `androidApp/build.gradle.kts` once a navigation3 release fixes this.
+The Android build rewrites navigation3-ui's `NavDisplay` so a scene without a recorded z-index animates as z-index 0. In 1.3.0-alpha06, `NavDisplay` still drops the z-indices of settled scenes that `AnimatedContent` can still build transitions for, and the lookup crashed with `There is no key AnimatedSceneKey`. Remove `NavDisplayZIndexFallback` from `androidApp/build.gradle.kts` once a navigation3 release fixes this.
 
 Desktop uses the same navigator with a separate page host. Neither desktop nor iOS calls `toEntries`. iOS artist, album and browse loaders belong to live back-stack entries, so Back reuses loaded pages; popping an entry cancels its work, and session or content-locale changes replace retained detail state. Desktop reuses a retained album only when its ID and session match; explicit refresh reloads it.
 

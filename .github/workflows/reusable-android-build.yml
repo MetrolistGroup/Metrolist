@@ -164,7 +164,12 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
-          packages: platform-tools
+          accept-android-sdk-licenses: false
+          packages: ''
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
 
       - name: Prepare Android signing
         if: inputs.variant != 'debug'

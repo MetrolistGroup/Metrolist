@@ -19,6 +19,8 @@ Only formatting and the plugin's `_meta` selector field changed. Native Image re
 
 The upstream license, third-party notices and referenced license texts are preserved here.
 
+Those notices describe the original metadata snapshot and its former `nucleus.decorated-window-tao` artifact. The current runtime is `nucleus.window-runtime`. Nucleus 3's `nucleus.tray` supplies its own reachability metadata and uses the shared `nucleus/native/` resource paths.
+
 The macOS AWT port also adapts code from the same commit, copyright 2026 Elie Gambache, under the retained [MIT license](LICENSE):
 
 | Metrolist file | Upstream source |

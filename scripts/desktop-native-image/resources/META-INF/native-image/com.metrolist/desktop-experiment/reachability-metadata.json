@@ -5161,6 +5161,9 @@
       "glob": "META-INF/services/javax.sound.sampled.spi.MixerProvider"
     },
     {
+      "glob": "META-INF/services/javax.xml.parsers.DocumentBuilderFactory"
+    },
+    {
       "glob": "META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory"
     },
     {
@@ -5201,9 +5204,6 @@
     },
     {
       "glob": "composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
-    },
-    {
-      "glob": "composetray/native/linux-x64/libLinuxTray.so"
     },
     {
       "glob": "libskiko-linux-x64.so"
@@ -5351,6 +5351,9 @@
     },
     {
       "glob": "linux-x86_64/libva.so"
+    },
+    {
+      "glob": "logo.ico"
     },
     {
       "glob": "logo.png"

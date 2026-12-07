@@ -39,7 +39,7 @@ if [[ ! "$java_version" =~ ^25\.0\.([0-9]+)(\.([0-9]+))?(\+.*)?$ ]] ||
 fi
 
 ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
-if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/android" ]; then
     printf '%s\n' "Installing Android SDK to $ANDROID_HOME..."
     mkdir -p "$ANDROID_HOME/cmdline-tools"
     TMP="$(mktemp -d)"
@@ -57,11 +57,10 @@ if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
     fi
 fi
 
-yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1
-"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+yes | "$ANDROID_HOME/cmdline-tools/latest/bin/android" --sdk="$ANDROID_HOME" --no-metrics sdk install \
     "platform-tools" \
-    "build-tools;36.0.0" \
-    "platforms;android-35" \
-    "platforms;android-37.2"
+    "build-tools/36.0.0" \
+    "platforms/android-35" \
+    "platforms/android-37.2"
 
 printf '%s\n' "Dependencies installed."

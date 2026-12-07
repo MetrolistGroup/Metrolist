@@ -546,7 +546,7 @@ internal class IosPlaybackController(
                     val checkpoint = savePlaybackState()
                     val podcastWrite = podcastProgress.flush()
                     runBlocking {
-                        runCatching { checkpoint.await() }
+                        val _ = runCatching { checkpoint.await() }
                         podcastWrite?.join()
                     }
                 }

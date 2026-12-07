@@ -342,7 +342,7 @@ internal class YouTubePlaylistEdits(
                     "Resolve playlist ownership failed with HTTP ${ownershipResponse.status.value}"
                 }
                 val ownershipBody = ownershipResponse.bodyAsTextLimited(FEED_RESPONSE_LIMIT)
-                repositoryJson.decodeFromString<BrowseResponse>(ownershipBody)
+                val _ = repositoryJson.decodeFromString<BrowseResponse>(ownershipBody)
                 val owned =
                     ownershipBody.contains("deletePlaylistEndpoint") ||
                         ownershipBody.contains("musicPlaylistEditHeaderRenderer")

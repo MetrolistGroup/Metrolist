@@ -125,17 +125,18 @@ internal fun readLdconfigCache(
         val output = StringBuilder()
         val reader =
             Thread {
-                runCatching {
-                    process.inputStream.bufferedReader().use { stream ->
-                        val buffer = CharArray(4096)
-                        while (true) {
-                            val count = stream.read(buffer)
-                            if (count < 0) break
-                            val remaining = 1024 * 1024 - output.length
-                            if (remaining > 0) output.appendRange(buffer, 0, minOf(count, remaining))
+                val _ =
+                    runCatching {
+                        process.inputStream.bufferedReader().use { stream ->
+                            val buffer = CharArray(4096)
+                            while (true) {
+                                val count = stream.read(buffer)
+                                if (count < 0) break
+                                val remaining = 1024 * 1024 - output.length
+                                if (remaining > 0) output.appendRange(buffer, 0, minOf(count, remaining))
+                            }
                         }
                     }
-                }
             }.apply {
                 isDaemon = true
                 name = "WebKitLibraryProbe"

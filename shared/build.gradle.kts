@@ -444,7 +444,12 @@ kotlin {
         getByName("androidMain") {
             dependsOn(jvmSharedMain)
             dependencies {
-                api(project.dependencies.platform(libs.androidx.compose.bom))
+                api(libs.androidx.compose.animation)
+                api(libs.androidx.compose.foundation)
+                api(libs.androidx.compose.material.ripple)
+                api(libs.androidx.compose.material3)
+                api(libs.androidx.compose.runtime)
+                api(libs.androidx.compose.ui)
                 implementation(libs.multiplatform.settings.coroutines)
                 implementation(libs.androidx.core.ktx)
                 implementation(libs.browser)

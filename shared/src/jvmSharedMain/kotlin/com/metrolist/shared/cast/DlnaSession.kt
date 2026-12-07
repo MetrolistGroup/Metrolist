@@ -113,7 +113,7 @@ internal class DlnaSession(
         seekGeneration++
         restartPending = false
         if (::descriptor.isInitialized) {
-            runCatching { stop() }
+            val _ = runCatching { stop() }
         } else {
             descriptor = fetchDlnaDescriptor(descriptorLocation)
         }
@@ -311,15 +311,16 @@ internal class DlnaSession(
                     )
             if (restarted) {
                 restartPending = true
-                runCatching {
-                    soap(
-                        descriptor.avTransportUrl,
-                        descriptor.avTransportType,
-                        "Stop",
-                        "<InstanceID>0</InstanceID>",
-                        logFailure = false,
-                    )
-                }.getOrThrow()
+                val _ =
+                    runCatching {
+                        soap(
+                            descriptor.avTransportUrl,
+                            descriptor.avTransportType,
+                            "Stop",
+                            "<InstanceID>0</InstanceID>",
+                            logFailure = false,
+                        )
+                    }.getOrThrow()
                 restartPending = false
                 lastPlayingPositionMs = null
                 lastPlayingTrackUri = null
@@ -367,15 +368,16 @@ internal class DlnaSession(
                 ).text("PlayMode")
             }.getOrNull() ?: return
         if (mode == "NORMAL") return
-        runCatching {
-            soap(
-                descriptor.avTransportUrl,
-                descriptor.avTransportType,
-                "SetPlayMode",
-                "<InstanceID>0</InstanceID><NewPlayMode>NORMAL</NewPlayMode>",
-                logFailure = false,
-            )
-        }
+        val _ =
+            runCatching {
+                soap(
+                    descriptor.avTransportUrl,
+                    descriptor.avTransportType,
+                    "SetPlayMode",
+                    "<InstanceID>0</InstanceID><NewPlayMode>NORMAL</NewPlayMode>",
+                    logFailure = false,
+                )
+            }
     }
 
     private fun readVolume(logFailure: Boolean = true): Float? {

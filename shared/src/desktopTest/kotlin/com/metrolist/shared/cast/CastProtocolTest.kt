@@ -124,7 +124,7 @@ class CastProtocolTest {
                     } else {
                         "<response/>"
                     }
-                exchange.requestBody.use { it.readBytes() }
+                exchange.requestBody.use { val _ = it.readBytes() }
                 exchange.sendResponseHeaders(if ("#Seek" in action) 500 else 200, body.toByteArray().size.toLong())
                 exchange.responseBody.use { it.write(body.toByteArray()) }
             }

@@ -1,6 +1,7 @@
 package com.metrolist.android.car
 
 import android.content.ComponentName
+import android.os.Bundle
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.ScreenManager
@@ -18,7 +19,6 @@ import androidx.car.app.model.Section
 import androidx.car.app.model.SectionedItemTemplate
 import androidx.car.app.model.Template
 import androidx.core.graphics.drawable.IconCompat
-import androidx.core.os.bundleOf
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -129,7 +129,7 @@ internal class CarMediaConnection(
                 // Templates show every root folder, unlike the media browser's four tabs.
                 LibraryParams
                     .Builder()
-                    .setExtras(bundleOf(MediaConstants.EXTRAS_KEY_ROOT_CHILDREN_LIMIT to Int.MAX_VALUE))
+                    .setExtras(Bundle().apply { putInt(MediaConstants.EXTRAS_KEY_ROOT_CHILDREN_LIMIT, Int.MAX_VALUE) })
                     .build()
                     .also { browser.getLibraryRoot(it).await() }
             } else {
@@ -296,7 +296,7 @@ internal class CarBrowseScreen(
                 .setOnClickListener { open(item) }
         metadata.subtitle?.takeIf { it.isNotBlank() }?.let(builder::setText)
         // Grid items must have an image, and some folders such as History have no artwork.
-        builder.setImage(artwork(item) ?: CarIcon.APP_ICON, GridItem.IMAGE_TYPE_LARGE)
+        builder.setImage(artwork(item) ?: CarIcon.APP_ICON)
         return builder.build()
     }
 

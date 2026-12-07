@@ -439,7 +439,7 @@ internal class FcastSession(
         }
         heartbeatJob?.cancel()
         readerJob?.cancel()
-        runCatching { socket.close() }
+        val _ = runCatching { socket.close() }
     }
 
     private companion object {

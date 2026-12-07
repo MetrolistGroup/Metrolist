@@ -79,7 +79,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -197,6 +196,7 @@ import com.metrolist.shared.generated.resources.desktop_platform_unsupported
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.learn_more
+import com.metrolist.shared.generated.resources.logo_foreground
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.playback_error
@@ -269,6 +269,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.skiko.GraphicsApi
 import org.koin.core.context.GlobalContext
@@ -452,7 +453,7 @@ private fun DesktopWindowScope.AppContent(
             }
             if (UiState.showCrashLogs) {
                 LaunchedEffect(Unit) {
-                    recoveryReportId?.let { id -> runCatching { DesktopCrashRecovery.store.acknowledge(id) } }
+                    recoveryReportId?.let { id -> val _ = runCatching { DesktopCrashRecovery.store.acknowledge(id) } }
                     recoveryReportId = null
                 }
                 Dialog(
@@ -775,9 +776,9 @@ private fun showStartupErrorDialog(
         }
     }
     if (SwingUtilities.isEventDispatchThread()) {
-        show()
+        val _ = show()
     } else {
-        runCatching { SwingUtilities.invokeAndWait { show() } }
+        val _ = runCatching { SwingUtilities.invokeAndWait { val _ = show() } }
     }
 }
 
@@ -803,7 +804,7 @@ private suspend fun startupRuntimeAvailable(): Boolean {
         showStartupErrorDialog(message, "Metrolist startup error")
         false
     } finally {
-        probe?.let { runCatching { Files.deleteIfExists(it) } }
+        probe?.let { val _ = runCatching { Files.deleteIfExists(it) } }
     }
 }
 
@@ -811,47 +812,48 @@ private fun configureLinuxWindowIdentity() {
     if (!OsUtil.isLinux) return
     System.setProperty("awt.app.id", "Metrolist")
     if (WaylandScale.isNativeWaylandActive()) return
-    runCatching {
-        // XToolkit's constructor names the X11 class after the creating thread, so create it here and then rename it.
-        val toolkit = Toolkit.getDefaultToolkit()
-        if (toolkit.javaClass.name != "sun.awt.X11.XToolkit") return@runCatching
-        toolkit.javaClass.getDeclaredField("awtAppClassName").apply {
-            isAccessible = true
-            set(null, "Metrolist")
+    val _ =
+        runCatching {
+            // XToolkit's constructor names the X11 class after the creating thread, so create it here and then rename it.
+            val toolkit = Toolkit.getDefaultToolkit()
+            if (toolkit.javaClass.name != "sun.awt.X11.XToolkit") return@runCatching
+            toolkit.javaClass.getDeclaredField("awtAppClassName").apply {
+                isAccessible = true
+                set(null, "Metrolist")
+            }
         }
-    }
 }
 
 private fun shutdownApp(onComplete: () -> Unit) {
     if (!isShuttingDown.compareAndSet(false, true)) return
     shutdownScope.launch {
         try {
-            runCatching { DiscordRpcManager.destroy() }
+            val _ = runCatching { DiscordRpcManager.destroy() }
             // Bounded: after a fatal error the composition may never dispose, and cleanup must still run.
             withTimeoutOrNull(UI_DISPOSE_TIMEOUT_MS) {
                 withContext(Dispatchers.Main) { uiVisible = false }
                 uiDisposed.await()
             }
             startupJob?.cancelAndJoin()
-            runCatching { applicationScope.coroutineContext[Job]?.cancelAndJoin() }
+            val _ = runCatching { applicationScope.coroutineContext[Job]?.cancelAndJoin() }
             if (startup.initialized) {
-                val deviceConnectRelease = launch { runCatching { DesktopDeviceConnect.manager.release() } }
-                runCatching { PlayerState.release() }
-                runCatching { ComposeTrayManager.cleanup() }
-                runCatching { SongCacheManager.release() }
-                runCatching { DownloadManager.release() }
-                runCatching { SystemMediaManager.shutdown() }
-                runCatching { TaskbarProgressManager.shutdown() }
-                runCatching { AppState.release() }
-                runCatching { PlayerState.player.release() }
-                runCatching { DesktopImageLoader.release() }
-                runCatching { SentryManager.shutdown() }
+                val deviceConnectRelease = launch { val _ = runCatching { DesktopDeviceConnect.manager.release() } }
+                val _ = runCatching { PlayerState.release() }
+                val _ = runCatching { ComposeTrayManager.cleanup() }
+                val _ = runCatching { SongCacheManager.release() }
+                val _ = runCatching { DownloadManager.release() }
+                val _ = runCatching { SystemMediaManager.shutdown() }
+                val _ = runCatching { TaskbarProgressManager.shutdown() }
+                val _ = runCatching { AppState.release() }
+                val _ = runCatching { PlayerState.player.release() }
+                val _ = runCatching { DesktopImageLoader.release() }
+                val _ = runCatching { SentryManager.shutdown() }
                 deviceConnectRelease.join()
             }
-            runCatching { stopKoin() }
+            val _ = runCatching { stopKoin() }
             runCatching { flushDesktopSettings() }.onFailure { it.printStackTrace() }
             DesktopNativeCrashRecovery.cleanExit()
-            runCatching { AppLogger.shutdown() }
+            val _ = runCatching { AppLogger.shutdown() }
         } finally {
             DesktopSingleInstance.release()
             runOnDesktopUiThread(onComplete)
@@ -868,7 +870,7 @@ internal fun runBoundedShutdown(
     val isTerminating = AtomicBoolean(false)
     val terminateOnce = { if (isTerminating.compareAndSet(false, true)) terminate() }
     Thread({
-        runCatching { Thread.sleep(timeoutMillis) }
+        val _ = runCatching { Thread.sleep(timeoutMillis) }
         forceTerminate()
     }, "ShutdownWatchdog").apply {
         priority = Thread.MAX_PRIORITY
@@ -899,8 +901,8 @@ private fun installGracefulShutdownSignals() {
                 forceTerminate = { Runtime.getRuntime().halt(0) },
             )
         }
-    runCatching { Signal.handle(Signal("TERM"), handler) }
-    runCatching { Signal.handle(Signal("INT"), handler) }
+    val _ = runCatching { Signal.handle(Signal("TERM"), handler) }
+    val _ = runCatching { Signal.handle(Signal("INT"), handler) }
 }
 
 @Volatile private var recoveryReportId: String? = null
@@ -914,7 +916,7 @@ fun main(args: Array<String>) {
     if (OsUtil.isLinux && !WaylandScale.shouldUseNativeWayland()) initializeLinuxX11Threading()
     // The JDK reads this once when its default proxy selector initializes.
     if (OsUtil.isWindows) System.getProperties().putIfAbsent("java.net.useSystemProxies", "true")
-    runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
+    val _ = runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
     startup.trace("main")
     val recoveryIndex = args.indexOf(DesktopCrashRecovery.ARGUMENT)
     val pendingReport = if (recoveryIndex < 0) runCatching { DesktopCrashRecovery.store.pendingReportId() }.getOrNull() else null
@@ -953,21 +955,22 @@ private fun exitOnOmarchy(): Nothing {
     val message = runBlocking { getString(Res.string.desktop_omarchy_unsupported) }
     System.err.println("$message $STOP_OMARCHY_URL")
     if (!GraphicsEnvironment.isHeadless()) {
-        runCatching {
-            val learnMore = runBlocking { getString(Res.string.learn_more) }
-            val choice =
-                JOptionPane.showOptionDialog(
-                    null,
-                    message,
-                    runBlocking { getString(Res.string.app_name) },
-                    JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.ERROR_MESSAGE,
-                    null,
-                    arrayOf(learnMore, runBlocking { getString(Res.string.close) }),
-                    learnMore,
-                )
-            if (choice == 0) openStopOmarchy()
-        }
+        val _ =
+            runCatching {
+                val learnMore = runBlocking { getString(Res.string.learn_more) }
+                val choice =
+                    JOptionPane.showOptionDialog(
+                        null,
+                        message,
+                        runBlocking { getString(Res.string.app_name) },
+                        JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.ERROR_MESSAGE,
+                        null,
+                        arrayOf(learnMore, runBlocking { getString(Res.string.close) }),
+                        learnMore,
+                    )
+                if (choice == 0) openStopOmarchy()
+            }
     }
     DesktopSingleInstance.release()
     exitProcess(1)
@@ -1112,6 +1115,8 @@ private fun runDesktopApp(args: Array<String>) {
             null
         }
     val systemJvmLocale = DesktopLocaleManager.systemLocale
+    // Create shared snapshot state before backend coroutines or composition first access it.
+    val _ = UiState
     var backendReady by mutableStateOf(false)
 
     suspend fun initializeBackend() {
@@ -1401,8 +1406,7 @@ private fun runDesktopApp(args: Array<String>) {
             UiState.isNativeFullscreen = windowState.placement == WindowPlacement.Fullscreen
         }
 
-        @Suppress("DEPRECATION")
-        val logoPainter = painterResource("logo.svg")
+        val logoPainter = painterResource(Res.drawable.logo_foreground)
         val iconColor =
             UiState.seedColor
 
@@ -1607,17 +1611,18 @@ private fun runDesktopApp(args: Array<String>) {
             }
             LaunchedEffect(awtFrame) {
                 val frame = awtFrame ?: return@LaunchedEffect
-                runCatching {
-                    val icon =
-                        withContext(Dispatchers.IO) {
-                            Thread
-                                .currentThread()
-                                .contextClassLoader
-                                .getResourceAsStream("logo.png")
-                                ?.use(ImageIO::read)
-                        }
-                    if (icon != null) (frame as? Frame)?.iconImage = icon
-                }
+                val _ =
+                    runCatching {
+                        val icon =
+                            withContext(Dispatchers.IO) {
+                                Thread
+                                    .currentThread()
+                                    .contextClassLoader
+                                    .getResourceAsStream("logo.png")
+                                    ?.use(ImageIO::read)
+                            }
+                        if (icon != null) (frame as? Frame)?.iconImage = icon
+                    }
             }
 
             if (OsUtil.isMac) {
@@ -1819,17 +1824,19 @@ private fun runDesktopApp(args: Array<String>) {
                         AppReopenedListener {
                             ComposeTrayManager.showWindow()
                         }
-                    runCatching {
-                        if (Desktop.isDesktopSupported()) {
-                            Desktop.getDesktop().addAppEventListener(reopenListener)
-                        }
-                    }
-                    onDispose {
+                    val _ =
                         runCatching {
                             if (Desktop.isDesktopSupported()) {
-                                Desktop.getDesktop().removeAppEventListener(reopenListener)
+                                Desktop.getDesktop().addAppEventListener(reopenListener)
                             }
                         }
+                    onDispose {
+                        val _ =
+                            runCatching {
+                                if (Desktop.isDesktopSupported()) {
+                                    Desktop.getDesktop().removeAppEventListener(reopenListener)
+                                }
+                            }
                     }
                 }
             }

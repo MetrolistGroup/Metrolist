@@ -275,7 +275,8 @@ class MusicService :
 
         internal val running = MutableStateFlow(false)
 
-        // Android Auto's templated playback screen reads controls and metadata from this session token.
+        // Car App 1.9 still requires a MediaSessionCompat token for templated playback controls.
+        @Suppress("DEPRECATION")
         internal val compatSessionToken = MutableStateFlow<MediaSessionCompat.Token?>(null)
 
         @Volatile
@@ -1322,7 +1323,11 @@ class MusicService :
                     ImmutableList.of(createLikeButton(), createRepeatButton(), createShuffleButton()),
                 ).build()
                 .also(::addSession)
-                .also { session -> compatSessionToken.value = MediaSessionCompat.Token.fromToken(session.platformToken) }
+                .also { session ->
+                    @Suppress("DEPRECATION")
+                    val token = MediaSessionCompat.Token.fromToken(session.platformToken)
+                    compatSessionToken.value = token
+                }
 
         serviceScope.launch {
             (application as App).startup.await()
@@ -3901,7 +3906,7 @@ class MusicService :
                 if (!isForPlayback) {
                     playbackRestoreJob.join()
                     val state = player.queueState.value
-                    state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
+                    val _ = state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
                     return@future MediaSession.MediaItemsWithStartPosition(
                         state.entries.map(::automotiveQueueItem),
                         state.currentIndex,

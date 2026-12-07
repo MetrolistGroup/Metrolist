@@ -142,7 +142,7 @@ object AppLogger {
                 flush()
             } finally {
                 if (onUncaughtException != null) {
-                    runCatching(onUncaughtException)
+                    val _ = runCatching(onUncaughtException)
                 } else {
                     defaultUncaughtExceptionHandler?.uncaughtException(thread, throwable)
                 }
@@ -437,7 +437,7 @@ object AppLogger {
             }
             true
         } catch (e: Exception) {
-            runCatching { Files.deleteIfExists(destination.toPath()) }
+            val _ = runCatching { Files.deleteIfExists(destination.toPath()) }
             error("AppLogger", "Failed to export logs", e)
             false
         }

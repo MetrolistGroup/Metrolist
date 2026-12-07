@@ -743,7 +743,7 @@ fun MobileApp(
         playbackController.setPlaybackSpeed(Settings.shared.playbackSpeed)
         playbackController.setPlaybackPitch(Settings.shared.playbackPitch)
         GlobalYouTubeRepository.streamResolver?.prewarm()
-        runCatching { UploadNotificationState.refreshOnAppOpen(GlobalYouTubeRepository.instance) }
+        val _ = runCatching { UploadNotificationState.refreshOnAppOpen(GlobalYouTubeRepository.instance) }
     }
 
     LaunchedEffect(homeState.isLoading, homeState.sections.isEmpty()) {

@@ -356,7 +356,7 @@ object DesktopFontManager {
         val destination = fontDirectory(option)
         val backup = backupDirectory(option)
         if (!destination.exists() && backup.exists()) {
-            runCatching { move(backup, destination) }
+            val _ = runCatching { move(backup, destination) }
         }
         if (destination.exists()) backup.deleteRecursively()
         stagingDirectory(option).deleteRecursively()
@@ -367,7 +367,9 @@ object DesktopFontManager {
     private fun restoredFontDirectory(option: FontOption): File {
         val destination = fontDirectory(option)
         val backup = backupDirectory(option)
-        if (!destination.exists() && backup.exists()) runCatching { move(backup, destination) }
+        if (!destination.exists() && backup.exists()) {
+            val _ = runCatching { move(backup, destination) }
+        }
         return destination
     }
 

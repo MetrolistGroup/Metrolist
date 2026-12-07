@@ -112,7 +112,7 @@ fun SupportPrompt() {
                                         .weight(1f)
                                         .clip(MaterialTheme.shapes.medium)
                                         .clickable(onClickLabel = sponsorLabel, role = Role.Button) {
-                                            runCatching { uriHandler.openUri(checkNotNull(developer.sponsorUrl)) }
+                                            val _ = runCatching { uriHandler.openUri(checkNotNull(developer.sponsorUrl)) }
                                         }.padding(vertical = 8.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp),

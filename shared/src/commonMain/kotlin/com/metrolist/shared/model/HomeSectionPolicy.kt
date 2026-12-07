@@ -131,7 +131,7 @@ fun mergeAndDeduplicateHomeSections(
             val index = result.size
             result.add(section.copy(items = uniqueItems))
             destination?.let { seenBrowseDestinations[it] = index }
-            if (destination?.second == null) titleKey?.let { seenUnparameterizedTitles.getOrPut(it) { index } }
+            if (destination?.second == null) titleKey?.let { val _ = seenUnparameterizedTitles.getOrPut(it) { index } }
         }
     }
 

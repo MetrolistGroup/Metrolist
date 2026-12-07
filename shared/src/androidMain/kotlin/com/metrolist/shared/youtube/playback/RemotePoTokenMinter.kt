@@ -121,7 +121,7 @@ internal class RemotePoTokenMinter(
         val error = PoTokenException("PoToken service disconnected")
         pending?.completeExceptionally(error)
         old?.ready?.completeExceptionally(error)
-        old?.binder?.let { runCatching { it.unlinkToDeath(old, 0) } }
+        old?.binder?.let { val _ = runCatching { it.unlinkToDeath(old, 0) } }
         if (old?.bound == true) {
             old.bound = false
             try {

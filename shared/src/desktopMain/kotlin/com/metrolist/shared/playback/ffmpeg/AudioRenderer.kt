@@ -333,7 +333,7 @@ class AudioRenderer internal constructor(
         val playedFrame = currentOutputFrame().coerceIn(0L, writtenFrameCount)
         discardPlayedOutput()
         (line as? PipeWireAudioSink)?.failure?.let(LinuxAudioOutput::fallBack)
-        runCatching { line.close() }
+        val _ = runCatching { line.close() }
         val replacement = createOutputLine(start = isPlaying)
         line = replacement
         lineFrameOffset = playedFrame - replacement.longFramePosition
@@ -455,7 +455,7 @@ class AudioRenderer internal constructor(
                     }
                     hardwareVolumeApplied = true
                 } catch (_: Exception) {
-                    runCatching { control.value = 0f.coerceIn(control.minimum, control.maximum) }
+                    val _ = runCatching { control.value = 0f.coerceIn(control.minimum, control.maximum) }
                 }
             }
         }

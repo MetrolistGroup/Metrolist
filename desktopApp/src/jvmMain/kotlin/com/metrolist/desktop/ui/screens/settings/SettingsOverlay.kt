@@ -324,7 +324,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                             Desktop.getDesktop().open(logDir)
                         }.isFailure && (OsUtil.isLinux || OsUtil.isMac)
                     ) {
-                        runCatching { openUrl(logDir.toURI().toString()) }
+                        val _ = runCatching { openUrl(logDir.toURI().toString()) }
                     }
                 },
             ),
