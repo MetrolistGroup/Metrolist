@@ -864,7 +864,7 @@
     <string name="settings_disable_wayland_fix"></string>
     <string name="lyrics_share_content_scale"></string>
     <string name="backup_failed"></string>
-    <string name="downloads_finished"></string>
+    <string name="downloads_finished">ഡൗൺലോഡുകൾ പൂർത്തിയായി</string>
     <string name="remove_dislike"></string>
     <string name="choose_youtube_channel_description"></string>
     <string name="clear"></string>
@@ -921,7 +921,7 @@
     <string name="menu_stop"></string>
     <string name="downloads_empty"></string>
     <string name="listenbrainz_connect_failed"></string>
-    <string name="pause"></string>
+    <string name="pause">നിർത്തുക</string>
     <string name="language_punjabi"></string>
     <string name="menu_pause"></string>
     <string name="updates_auto_check"></string>
@@ -1289,7 +1289,7 @@
     <string name="android_auto_youtube_playlist"></string>
     <string name="restore_backup_confirm"></string>
     <string name="could_not_open_file_picker"></string>
-    <string name="recap"></string>
+    <string name="recap">ചുരുക്കവിവരണം</string>
     <string name="spotify_import_picker_title"></string>
     <string name="blocked_artists"></string>
     <string name="ok"></string>
@@ -1321,7 +1321,7 @@
     <string name="choose_cover_image"></string>
     <string name="settings_floating_search_description"></string>
     <string name="could_not_add_to_playlist"></string>
-    <string name="home_unavailable"></string>
+    <string name="home_unavailable">ഹോം ലഭ്യമല്ല</string>
     <string name="desktop_tray_toggle_on_click_desc_mac"></string>
     <string name="blocked_artists_empty"></string>
     <string name="mute"></string>
@@ -1368,7 +1368,7 @@
     <string name="clear_song_cache_dialog"></string>
     <string name="updates_retry"></string>
     <string name="import_status_completed"></string>
-    <string name="podcasts_for_you"></string>
+    <string name="podcasts_for_you">നിങ്ങൾക്കായുള്ള പോഡ്‌കാസ്റ്റുകൾ</string>
     <string name="open_miniplayer"></string>
     <string name="expanded"></string>
     <string name="lyrics_editor_revert_message"></string>
@@ -1379,7 +1379,7 @@
     <string name="remove_all"></string>
     <string name="ai_setup_configure"></string>
     <string name="credits_desktop_developer"></string>
-    <string name="download_notification_title"></string>
+    <string name="download_notification_title">പാട്ടുകൾ ഡൗൺലോഡ് ചെയ്യുന്നു</string>
     <string name="local_file"></string>
     <string name="import_action_start"></string>
     <string name="remove_selected_count"></string>
@@ -1476,7 +1476,7 @@
     <string name="menu_close_window"></string>
     <string name="close_video_fullscreen"></string>
     <string name="menu_show_album_in_library"></string>
-    <string name="settings_reset_to_default"></string>
+    <string name="settings_reset_to_default">പഴയപടിയാക്കുക</string>
     <string name="apple_music_session_sign_in"></string>
     <string name="animated_gradient"></string>
     <string name="settings_palette_style_summary"></string>
@@ -1597,7 +1597,7 @@
     <string name="artwork_sources"></string>
     <string name="listen_together_entry_subtitle"></string>
     <string name="statistics_choose_dates"></string>
-    <string name="new_releases"></string>
+    <string name="new_releases">പുതിയ റിലീസുകൾ</string>
     <string name="updates_notification_title"></string>
     <string name="csv_mapping_title"></string>
     <string name="block_screenshots"></string>
@@ -1629,7 +1629,7 @@
     <string name="appearance_navigation_tabs"></string>
     <string name="thumbnail"></string>
     <string name="import_connect_amazon_music_account"></string>
-    <string name="search_library"></string>
+    <string name="search_library">നിങ്ങളുടെ ശേഖരത്തിൽ തിരയുക</string>
     <string name="hidden_library_items"></string>
     <string name="tempo_pitch_delete_preset"></string>
     <string name="discord_activity_watching"></string>
@@ -1663,7 +1663,7 @@
     <string name="wavy"></string>
     <string name="spotify_import_error_import_failed"></string>
     <string name="delete_playlist_question"></string>
-    <string name="add_to_library"></string>
+    <string name="add_to_library">ശേഖരത്തിലേക്ക് ചേർക്കുക</string>
     <string name="downloading_count"></string>
     <string name="widget_turntable"></string>
     <string name="completed_downloads"></string>
@@ -1676,7 +1676,7 @@
     <string name="sleep_timer_end_of_song"></string>
     <string name="queue_move_hint"></string>
     <string name="cast_unsupported_stream"></string>
-    <string name="download_notification_paused"></string>
+    <string name="download_notification_paused">ഡൗൺലോഡുകൾ താൽക്കാലികമായി നിർത്തിവെച്ചിരിക്കുന്നു</string>
     <string name="device_has_no_microphone"></string>
     <string name="history_refresh"></string>
     <string name="lyrics_share_text_size"></string>
@@ -1716,7 +1716,7 @@
     <string name="move_down"></string>
     <string name="settings_ai_lyrics_translation"></string>
     <string name="share_lyrics"></string>
-    <string name="most_viewed_videos"></string>
+    <string name="most_viewed_videos">ഏറ്റവും കൂടുതൽ കണ്ട സംഗീത വീഡിയോകൾ</string>
     <string name="ai_setup_view_limits"></string>
     <string name="lyrics_romanization_syllable_description"></string>
     <string name="app_font_picker_desc"></string>
@@ -1727,7 +1727,7 @@
     <string name="history_deleting_title"></string>
     <string name="auto_playlist_downloaded_title"></string>
     <string name="updates_share_app"></string>
-    <string name="downloads_completed"></string>
+    <string name="downloads_completed">ഡൗൺലോഡുകൾ പൂർത്തിയായി</string>
     <string name="ai_setup_create_account"></string>
     <string name="openrouter_sign_in_description"></string>
     <string name="genre"></string>
@@ -1754,8 +1754,8 @@
     <string name="recognition_history"></string>
     <string name="choose_something_below"></string>
     <string name="no_other_devices_nearby"></string>
-    <string name="mix"></string>
-    <string name="offline_mode"></string>
+    <string name="mix">മിക്‌സ്</string>
+    <string name="offline_mode">ഓഫ്‌ലൈൻ പ്രവർത്തനരീതി</string>
     <string name="bottom_sheet_pane_title"></string>
     <string name="listenbrainz_now_playing_description"></string>
     <string name="action_not_now"></string>
@@ -2357,4 +2357,5 @@
     <string name="matugen_colors_description"></string>
     <string name="duration_two_units"></string>
     <string name="matugen_colors"></string>
+    <string name="recently_played">അടുത്തിടെ പ്ലേ ചെയ്തത്</string>
 </resources>
