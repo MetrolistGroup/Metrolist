@@ -2,6 +2,9 @@ package com.metrolist.desktop.utils
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.lang.management.ManagementFactory
 
@@ -17,11 +20,13 @@ internal class DesktopStartup {
     private val traceEnabled = System.getenv("METROLIST_STARTUP_TRACE") == "1"
 
     suspend fun initialize(initialize: suspend () -> Unit) {
-        withContext(Dispatchers.IO) {
+        currentCoroutineContext().ensureActive()
+        withContext(Dispatchers.IO + NonCancellable) {
             initialize()
             // Shutdown must clean up even if the window closes before IO returns to Main.
             initialized = true
         }
+        currentCoroutineContext().ensureActive()
         trace("backend")
     }
 
