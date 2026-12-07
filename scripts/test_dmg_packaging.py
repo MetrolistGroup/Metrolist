@@ -195,7 +195,7 @@ tasks.register("proguardReleaseJars") {
                         archive.writestr(entry, entry)
             for jar, prefix in (('nucleus.darkmode-test.jar', 'nucleus/native'),
                                 ('share-jvm-test.jar', 'nucleus/native'),
-                                ('ComposeNativeTray-jvm-test.jar', 'composetray/native')):
+                                ('nucleus.tray-test.jar', 'nucleus/native')):
                 with zipfile.ZipFile(jars / jar, 'w') as archive:
                     for entry in ('example.class', 'META-INF/LICENSE', 'META-INF/MANIFEST.MF'):
                         archive.writestr(entry, entry)
@@ -246,7 +246,7 @@ tasks.register("proguardReleaseJars") {
             extension = 'dylib' if target.startswith('darwin') else 'so' if target.startswith('linux') else 'dll'
             for jar, prefix in (('nucleus.darkmode-test.jar', 'nucleus/native'),
                                 ('share-jvm-test.jar', 'nucleus/native'),
-                                ('ComposeNativeTray-jvm-test.jar', 'composetray/native')):
+                                ('nucleus.tray-test.jar', 'nucleus/native')):
                 with self.subTest(mode=mode, jar=jar):
                     self.assertEqual({'example.class', 'META-INF/LICENSE', 'META-INF/MANIFEST.MF',
                                       f'{prefix}/{target}/native.{extension}'}, self.entries(mode, jar))
