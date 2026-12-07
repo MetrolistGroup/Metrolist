@@ -433,6 +433,7 @@ kotlin {
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
                     implementation(libs.okhttp)
+                    implementation(libs.jsch)
                 }
             }
         getByName("androidMain") {
@@ -510,7 +511,12 @@ kotlin {
 }
 
 val reflectionFreeTestSuites =
-    listOf("*LocalDeviceServerTest", "*DeviceConnectManagerIntegrationTest", "*ListenTogetherManagerLifecycleTest")
+    listOf(
+        "*LocalDeviceServerTest",
+        "*DeviceConnectManagerIntegrationTest",
+        "*ListenTogetherManagerLifecycleTest",
+        "*RemoteApiServerTest",
+    )
 
 tasks.named<Test>("desktopTest") {
     filter { reflectionFreeTestSuites.forEach(::excludeTestsMatching) }

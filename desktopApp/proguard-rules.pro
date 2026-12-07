@@ -74,6 +74,10 @@
 -dontwarn kotlin.reflect.full.KClassifiers
 -dontwarn kotlin.reflect.jvm.ReflectJvmMapping
 
+# JSch (public link tunnel) loads its algorithms by class name, and its JNA, BouncyCastle and logging hooks are optional.
+-keep class com.jcraft.jsch.** { *; }
+-dontwarn com.jcraft.jsch.**
+
 # Optional integrations absent from the runtime.
 -dontwarn io.github.g00fy2.versioncompare.**
 -dontwarn okhttp3.internal.graal.**

@@ -8,6 +8,7 @@ import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.playlistOccurrenceIdentity
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackListState
 import com.metrolist.shared.ui.playback.PlaybackUiState
@@ -179,9 +180,33 @@ class DesktopPlaybackController(
         )
     }
 
+    override fun playQueueAtGeneration(
+        expectedGeneration: Long,
+        songs: List<SongItem>,
+        shuffle: Boolean,
+    ) {
+        if (explicitPlaybackGeneration != expectedGeneration) return
+        val playable = BlockedContent.filterPlayableSongs(songs)
+        val song = (if (shuffle) playable.randomOrNull() else playable.firstOrNull()) ?: return
+        PlayerState.playTrack(
+            song,
+            playable,
+            shuffleModeEnabled = shuffle,
+            startPlayingOverride = true,
+            advanceGeneration = false,
+            expectedReplacementGeneration = playbackReplacementGeneration,
+        )
+    }
+
     override fun currentPositionMs(): Long = PlayerState.currentMediaPositionMs()
 
     override fun togglePlayPause() = PlayerState.togglePlay()
+
+    override fun pausePlayback() = PlayerState.pause()
+
+    override fun resumePlayback() = PlayerState.play()
+
+    override val wantsPlayback: Boolean get() = PlayerState.wantsPlayback
 
     override fun seekTo(positionMs: Long) = PlayerState.seekToPosition(positionMs)
 

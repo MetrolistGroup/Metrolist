@@ -1,8 +1,10 @@
 package com.metrolist.shared.settings
 
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
+import com.metrolist.shared.constants.RemoteApiClientsKey
 import com.metrolist.shared.discord.DiscordAuthSession
 import com.metrolist.shared.discord.DiscordAuthSessionStore
+import com.metrolist.shared.remoteapi.ApiClientStore
 import java.io.File
 import java.util.Properties
 import kotlin.io.path.createTempDirectory
@@ -57,6 +59,34 @@ class DiscordPendingAuthSecretRegressionTest {
             assertFalse(loadPublicProperties(settingsFile).containsKey(DiscordPendingAuthSessionKey))
             assertEquals("legacy-pkce-session", secrets.get(DiscordPendingAuthSessionKey))
             assertNull(loadPublicProperties(settingsFile).getProperty(DiscordPendingAuthSessionKey))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun remoteApiClientsAreStoredOutsidePublicSettingsAndMigrateFromThem() {
+        val root = createTempDirectory("remote-api-secret").toFile()
+        try {
+            val settingsFile = File(root, "settings.properties")
+            val secrets = UnavailableSecretStore(File(root, "secrets.properties"), RuntimeException("Test store"))
+            val backing = DesktopFileSettings(settingsFile, Properties(), secrets)
+            ApiClientStore(Settings(backing)).add("Script")
+            backing.flush()
+
+            assertFalse(
+                settingsFile
+                    .takeIf(File::exists)
+                    ?.readText()
+                    .orEmpty()
+                    .contains(RemoteApiClientsKey),
+            )
+            assertNotNull(secrets.get(RemoteApiClientsKey))
+
+            val public = Properties().apply { setProperty(RemoteApiClientsKey, "legacy-clients") }
+            settingsFile.outputStream().use { public.store(it, null) }
+            migratePublicSecrets(public, secrets, settingsFile)
+            assertNull(loadPublicProperties(settingsFile).getProperty(RemoteApiClientsKey))
         } finally {
             root.deleteRecursively()
         }

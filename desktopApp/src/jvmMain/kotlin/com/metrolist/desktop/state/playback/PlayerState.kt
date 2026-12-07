@@ -4519,6 +4519,20 @@ object PlayerState {
         }
     }
 
+    /** The playback intent that [togglePlay] flips. */
+    val wantsPlayback: Boolean
+        get() =
+            when {
+                deviceConnect.isActive -> syncSession.desiredPlaying
+
+                castManager.state.value.isConnected -> castManager.state.value.isPlaying
+
+                // A track still resolving has not reached the player, so the pending intent is the one to flip.
+                isPlaybackResolving -> desiredPlayback.value
+
+                else -> player.wantsPlayback
+            }
+
     fun play() = setPlaybackPlaying(true)
 
     fun pause() = setPlaybackPlaying(false)
@@ -4562,13 +4576,7 @@ object PlayerState {
     }
 
     internal fun togglePlayInternal() {
-        val playing =
-            if (castManager.state.value.isConnected) {
-                castManager.state.value.isPlaying
-            } else {
-                player.wantsPlayback
-            }
-        setPlaybackPlaying(!playing)
+        setPlaybackPlaying(!wantsPlayback)
     }
 
     private fun playInternal() {
