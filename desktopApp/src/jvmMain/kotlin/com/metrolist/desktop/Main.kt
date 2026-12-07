@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
@@ -986,6 +987,18 @@ private fun iconGradient(
         end = end,
     )
 
+// The Dock shows through translucent icon pixels, so the macOS gradient blends toward white and black instead of fading.
+private fun macIconGradient(
+    iconColor: Color,
+    start: Offset,
+    end: Offset,
+): Brush =
+    Brush.linearGradient(
+        colors = listOf(lerp(iconColor, Color.White, 0.15f), iconColor, lerp(iconColor, Color.Black, 0.25f)),
+        start = start,
+        end = end,
+    )
+
 private fun DrawScope.drawIconForeground(
     logoPainter: Painter,
     iconColor: Color,
@@ -994,7 +1007,15 @@ private fun DrawScope.drawIconForeground(
 ) {
     val center = contentTopLeft + Offset(contentSize.width / 2f, contentSize.height / 2f)
     drawCircle(color = iconColor, radius = contentSize.minDimension / 2.5f, center = center)
+    drawIconLogo(logoPainter, iconColor, contentTopLeft, contentSize)
+}
 
+private fun DrawScope.drawIconLogo(
+    logoPainter: Painter,
+    iconColor: Color,
+    contentTopLeft: Offset,
+    contentSize: Size,
+) {
     with(logoPainter) {
         val logoSize = contentSize * 0.75f
         val offset = contentTopLeft + Offset((contentSize.width - logoSize.width) / 2f, (contentSize.height - logoSize.height) / 2f)
@@ -1440,7 +1461,7 @@ private fun runDesktopApp(args: Array<String>) {
                             val contentSize = Size(size.width - inset * 2, size.height - inset * 2)
                             drawRoundRect(
                                 brush =
-                                    iconGradient(
+                                    macIconGradient(
                                         iconColor,
                                         contentTopLeft,
                                         contentTopLeft + Offset(contentSize.width, contentSize.height),
@@ -1449,7 +1470,8 @@ private fun runDesktopApp(args: Array<String>) {
                                 size = contentSize,
                                 cornerRadius = CornerRadius(contentSize.minDimension * 0.22f),
                             )
-                            drawIconForeground(logoPainter, iconColor, contentTopLeft, contentSize)
+                            // The round icon's inner circle does not fit the squircle, so only the logo is drawn.
+                            drawIconLogo(logoPainter, iconColor, contentTopLeft, contentSize)
                         }
                     }
                 }
