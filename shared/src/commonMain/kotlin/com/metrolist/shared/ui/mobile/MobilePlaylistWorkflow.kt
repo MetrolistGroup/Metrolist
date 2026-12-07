@@ -130,7 +130,8 @@ internal class MobilePlaylistWorkflow(
 
     fun showContainingPlaylists(playlists: List<PlaylistEntity>) {
         containing = playlists
-        if (busy || remove == null) return
+        // An open duplicate prompt still needs its playlist selected; the snapshot is applied once it resolves.
+        if (busy || duplicate != null || remove == null) return
         removable =
             if (batch.size == 1) {
                 playlists.filter { (it.isLocal || it.browseId == null) && it.isEditable && it.id !in removedIds }
