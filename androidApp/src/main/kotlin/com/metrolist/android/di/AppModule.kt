@@ -7,6 +7,8 @@ package com.metrolist.android.di
 
 import coil3.ImageLoader
 import coil3.imageLoader
+import com.metrolist.android.deviceconnect.AndroidDeviceConnect
+import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.ExoPlaybackBenchmarkPlayer
 import com.metrolist.android.playback.PlayerConnection
@@ -29,6 +31,7 @@ import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkEnvironment
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkRunner
 import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
+import com.metrolist.shared.youtube.playback.CanonicalMediaPolicy
 import com.metrolist.shared.youtube.playback.DefaultStreamResolver
 import com.metrolist.shared.youtube.playback.LocalAudioSource
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
@@ -64,6 +67,13 @@ val appModule =
             LocalAudioSource { id, song ->
                 val storedSong = song ?: get<MusicDatabase>().dao().getSongById(id)?.toSongItem()
                 storedSong?.let { get<AudioCacheManager>().getCachedPlaybackResource(it) }
+            }
+        }
+
+        single<CanonicalMediaPolicy> {
+            CanonicalMediaPolicy {
+                AndroidDeviceConnect.manager.remote.isActive ||
+                    AndroidListenTogetherManager.currentManager?.isInRoom?.value == true
             }
         }
 

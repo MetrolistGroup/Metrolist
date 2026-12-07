@@ -8,6 +8,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.discord.DiscordRpcManager
+import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.scrobble.ScrobbleSessions
@@ -17,10 +18,12 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.coreModule
 import com.metrolist.shared.youtube.di.sharedModule
+import com.metrolist.shared.youtube.playback.CanonicalMediaPolicy
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
@@ -28,6 +31,15 @@ import org.koin.mp.KoinPlatform
 
 object MetrolistPlatform {
     private var isInitialized = false
+    private val activeListenTogether = MutableStateFlow<ListenTogetherManager?>(null)
+
+    internal fun bindListenTogether(manager: ListenTogetherManager) {
+        activeListenTogether.value = manager
+    }
+
+    internal fun unbindListenTogether(manager: ListenTogetherManager) {
+        activeListenTogether.compareAndSet(manager, null)
+    }
 
     fun initialize() {
         if (isInitialized) return
@@ -42,6 +54,9 @@ object MetrolistPlatform {
                     single<DatabaseDao> { get<MusicDatabase>().dao() }
                     single { AnimatedArtworkService(GlobalYouTube.client) }
                     single { MusicPlayer(animatedArtworkService = get()) }
+                    single<CanonicalMediaPolicy> {
+                        CanonicalMediaPolicy { activeListenTogether.value?.isInRoom?.value == true }
+                    }
                 },
             )
         }

@@ -90,6 +90,7 @@ class DefaultStreamResolver(
     private val networkState: () -> PlaybackNetworkState = { PlaybackNetworkStateStore.current },
     networkStateFlow: StateFlow<PlaybackNetworkState>? = PlaybackNetworkStateStore.state,
     private val localAudioSource: LocalAudioSource? = null,
+    private val canonicalMediaPolicy: CanonicalMediaPolicy? = null,
     private val elapsedMs: () -> Long = ::playbackElapsedMs,
     private val liveHttpClientFactory: () -> HttpClient = ::createHttpClient,
     resolveDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -114,7 +115,6 @@ class DefaultStreamResolver(
 
         // Leaves the original track enough of the caller's resolve deadline when the music video stream is slow.
         private const val UNCUT_AUDIO_RESOLVE_TIMEOUT_MS = 10_000L
-        private const val UNCUT_AUDIO_COUNTERPART_SOURCE = "Music Video Audio"
     }
 
     private data class CacheKey(
@@ -157,7 +157,9 @@ class DefaultStreamResolver(
     private val refreshFlights = mutableMapOf<CacheKey, Flight>()
     private val videoGenerations = mutableMapOf<String, Long>()
     private val uncutAudioSubstitutes = mutableMapOf<String, String>()
-    private val uncutAudioAttempts = mutableSetOf<String>()
+
+    // Counted per video ID because overlapping resolves of the same queued track share one substitute.
+    private val uncutAudioAttempts = mutableMapOf<String, Int>()
     private var cooldownScope: Pair<String, Long>? = null
     private var extractionCooldown = ExtractionCooldown(elapsedMs)
     private var networkGeneration = 0L
@@ -416,8 +418,8 @@ class DefaultStreamResolver(
     ): PlaybackResource {
         val substitute = uncutAudioSourceOf(videoId, requestedHints, sourceSong)
         if (substitute != null) {
+            stateMutex.withLock { uncutAudioAttempts[substitute.id] = (uncutAudioAttempts[substitute.id] ?: 0) + 1 }
             try {
-                stateMutex.withLock { uncutAudioAttempts += substitute.id }
                 val resource =
                     withTimeoutOrNull(UNCUT_AUDIO_RESOLVE_TIMEOUT_MS.milliseconds) {
                         resolveVideo(
@@ -430,29 +432,36 @@ class DefaultStreamResolver(
                             excludedProfiles,
                         )
                     } ?: throw StreamResolveException(StreamResolveException.Reason.NETWORK, "Music video audio timed out.")
-                stateMutex.withLock { uncutAudioSubstitutes[videoId] = substitute.id }
-                YtLogger.d(TAG, "playing music video audio instead of the queued track")
-                PlaybackEventLog.info(
-                    PlaybackEventKind.RESOLVE,
-                    "Playing the music video audio ${substitute.id} for $videoId.",
-                    videoId = videoId,
-                    clientName = resource.clientName,
-                    profileId = resource.profileId,
-                )
-                // Keep the queue item as the resource identity so likes, history and caching stay on the original track.
-                // Dropping the video's tracking makes the reporter fetch the queued track's own, so YouTube history records it.
-                return resource.copy(
-                    videoId = videoId,
-                    counterpartSource = UNCUT_AUDIO_COUNTERPART_SOURCE,
-                    playbackTracking = null,
-                    playbackTrackingSessionFingerprint = null,
-                    allowPlaybackTrackingFallback = true,
-                )
+                if (canonicalMediaPolicy?.keepsCanonicalMedia() != true) {
+                    stateMutex.withLock { uncutAudioSubstitutes[videoId] = substitute.id }
+                    YtLogger.d(TAG, "playing music video audio instead of the queued track")
+                    PlaybackEventLog.info(
+                        PlaybackEventKind.RESOLVE,
+                        "Playing the music video audio ${substitute.id} for $videoId.",
+                        videoId = videoId,
+                        clientName = resource.clientName,
+                        profileId = resource.profileId,
+                    )
+                    // Keep the queue item as the resource identity so likes, history and caching stay on the original track.
+                    // Dropping the video's tracking makes the reporter fetch the queued track's own, so YouTube history records it.
+                    return resource.copy(
+                        videoId = videoId,
+                        counterpartSource = null,
+                        playbackTracking = null,
+                        playbackTrackingSessionFingerprint = null,
+                        allowPlaybackTrackingFallback = true,
+                    )
+                }
             } catch (error: StreamResolveException) {
                 // The original may still be playable, for example from a download, so it is tried even after a network error.
                 YtLogger.w(TAG, "music video audio unplayable reason=${error.reason}, using the original track")
             } finally {
-                withContext(NonCancellable) { stateMutex.withLock { uncutAudioAttempts -= substitute.id } }
+                withContext(NonCancellable) {
+                    stateMutex.withLock {
+                        val remaining = (uncutAudioAttempts[substitute.id] ?: 1) - 1
+                        if (remaining > 0) uncutAudioAttempts[substitute.id] = remaining else uncutAudioAttempts.remove(substitute.id)
+                    }
+                }
             }
         }
         stateMutex.withLock { uncutAudioSubstitutes.remove(videoId) }
@@ -467,6 +476,7 @@ class DefaultStreamResolver(
     ): SongItem? {
         val settings = Settings.shared
         if (!settings.uncutRussianAudio || settings.hideExplicit) return null
+        if (canonicalMediaPolicy?.keepsCanonicalMedia() == true) return null
         val resolver = musicVideoResolver ?: return null
         val song = sourceSong?.takeIf { it.id == videoId } ?: return null
         if (hints.wantVideo || hints.isUploaded == true || hints.isLive == true || hints.isLocal == true) return null

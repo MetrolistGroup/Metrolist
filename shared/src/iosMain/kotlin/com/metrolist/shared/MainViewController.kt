@@ -267,6 +267,7 @@ fun MetrolistIOSApp() {
                         }
                     },
             ).also(playbackController::bindListenTogether)
+                .also(MetrolistPlatform::bindListenTogether)
         }
     val backupManager = remember { IosBackupRestoreManager() }
     var backupStatus by remember { mutableStateOf<BackupRestoreStatus?>(null) }
@@ -277,6 +278,7 @@ fun MetrolistIOSApp() {
     val storageUsage by downloadManager.storageUsageUpdates.collectAsState()
     val cleanupSession by rememberUpdatedState {
         if (!sessionClosed) {
+            MetrolistPlatform.unbindListenTogether(listenTogetherManager)
             listenTogetherManager.close()
             listenTogetherClient.close()
             downloadManager.close()
@@ -313,6 +315,7 @@ fun MetrolistIOSApp() {
 
         var shutdownFailure: Throwable? = null
         runCatching { listenTogetherManager.leaveRoomAndWait() }.onFailure { shutdownFailure = it }
+        MetrolistPlatform.unbindListenTogether(listenTogetherManager)
         listenTogetherManager.close()
         listenTogetherClient.close()
         runCatching { downloadManager.pauseAll() }.onFailure { shutdownFailure = it }

@@ -15,6 +15,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.getDatabaseBuilder
+import com.metrolist.shared.youtube.playback.CanonicalMediaPolicy
 import com.metrolist.shared.youtube.playback.DesktopTokenProvider
 import com.metrolist.shared.youtube.playback.LocalAudioSource
 import org.koin.dsl.module
@@ -26,6 +27,9 @@ val composeStateModule =
             LocalAudioSource { id, song ->
                 DownloadManager.getLocalPlaybackResource(id, song) ?: SongCacheManager.getCachedPlaybackResource(id, song)
             }
+        }
+        single<CanonicalMediaPolicy> {
+            CanonicalMediaPolicy(PlayerState::keepsCanonicalMedia)
         }
         single<DatabaseDao> { get<MusicDatabase>().dao() }
         single<OfflineSongAvailability> { desktopSongOfflineAvailability(get()) }
