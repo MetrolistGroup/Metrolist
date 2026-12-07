@@ -265,8 +265,10 @@ internal class DesktopPlaybackLibrary(
         onPlaylistRemoved: (String) -> Unit,
         onResult: (String?, Result<Unit>) -> Unit,
     ) {
+        cancelAddition = false
         scope.launch {
             for (id in playlistIds.distinct()) {
+                if (cancelAddition) return@launch onResult(null, Result.failure(PlaylistAdditionStopped(0, 0, false)))
                 val result = withContext(Dispatchers.IO) { removeSong(id, song) }
                 if (result.isFailure) return@launch onResult(id, result)
                 onPlaylistRemoved(id)
@@ -274,6 +276,8 @@ internal class DesktopPlaybackLibrary(
                     PlaylistAlbumState.fetchPlaylistData(id, addToHistory = false, forceRefresh = true)
                 }
             }
+            // Cancel also stops the additions that would follow the removals.
+            if (cancelAddition) return@launch onResult(null, Result.failure(PlaylistAdditionStopped(0, 0, false)))
             onResult(null, Result.success(Unit))
         }
     }
