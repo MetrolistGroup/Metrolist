@@ -151,8 +151,8 @@ class MusicPlayer(
     private var audioPlayer: AudioPlayer
     private var nextPlayer: AudioPlayer? = null
 
-    // Renewal candidate waiting to take over; pause() and resume() stop and pre-start its output under playerLock.
-    private var warmingCandidate: AudioPlayer? = null
+    // Renewal candidates waiting to take over; pause() and resume() stop and pre-start their output under playerLock.
+    private val warmingCandidates = mutableSetOf<AudioPlayer>()
     private var primaryVideoId: String? = null
     private var nextVideoId: String? = null
     private var nextPlaybackResource: PlaybackResource? = null
@@ -954,43 +954,46 @@ class MusicPlayer(
             if (warmingReplacement) {
                 val source = interruptedSource
                 val ready =
-                    withTimeoutOrNull(5_000L) {
-                        var stalled = false
+                    try {
+                        withTimeoutOrNull(5_000L) {
+                            var stalled = false
 
-                        fun advancing() = source.wantsPlayback && !stalled
-                        while (shouldCommit()) {
-                            val playing = advancing()
-                            val positionMs = source.getCurrentPosition()
-                            val durationMs = source.getDuration()
-                            val canSeekAhead = durationMs <= 0L || durationMs - positionMs >= 1_000L
-                            targetPositionMs = positionMs + if (playing && canSeekAhead) 1_000L else 0L
-                            if (!candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS) || !candidate.prebuffer()) {
-                                return@withTimeoutOrNull false
-                            }
-                            synchronized(playerLock) {
-                                warmingCandidate = candidate
-                                candidate.setOutputWarm(advancing())
-                            }
-                            var lastPositionMs = source.getCurrentPosition()
-                            var lastProgress = TimeSource.Monotonic.markNow()
-                            while (shouldCommit() && playing == advancing() && lastPositionMs < targetPositionMs - 20L) {
-                                delay(10L)
+                            fun advancing() = source.wantsPlayback && !stalled
+                            while (shouldCommit()) {
+                                val playing = advancing()
                                 val positionMs = source.getCurrentPosition()
-                                if (positionMs != lastPositionMs) {
-                                    lastPositionMs = positionMs
-                                    lastProgress = TimeSource.Monotonic.markNow()
-                                } else if (lastProgress.elapsedNow() >= WARM_REPLACEMENT_STALL) {
-                                    stalled = true
+                                val durationMs = source.getDuration()
+                                val canSeekAhead = durationMs <= 0L || durationMs - positionMs >= 1_000L
+                                targetPositionMs = positionMs + if (playing && canSeekAhead) 1_000L else 0L
+                                if (!candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS) || !candidate.prebuffer()) {
+                                    return@withTimeoutOrNull false
+                                }
+                                synchronized(playerLock) {
+                                    warmingCandidates += candidate
+                                    candidate.setOutputWarm(advancing())
+                                }
+                                var lastPositionMs = source.getCurrentPosition()
+                                var lastProgress = TimeSource.Monotonic.markNow()
+                                while (shouldCommit() && playing == advancing() && lastPositionMs < targetPositionMs - 20L) {
+                                    delay(10L)
+                                    val positionMs = source.getCurrentPosition()
+                                    if (positionMs != lastPositionMs) {
+                                        lastPositionMs = positionMs
+                                        lastProgress = TimeSource.Monotonic.markNow()
+                                    } else if (lastProgress.elapsedNow() >= WARM_REPLACEMENT_STALL) {
+                                        stalled = true
+                                    }
+                                }
+                                if (!shouldCommit()) return@withTimeoutOrNull false
+                                if (playing == advancing() && abs(source.getCurrentPosition() - targetPositionMs) <= 100L) {
+                                    return@withTimeoutOrNull true
                                 }
                             }
-                            if (!shouldCommit()) return@withTimeoutOrNull false
-                            if (playing == advancing() && abs(source.getCurrentPosition() - targetPositionMs) <= 100L) {
-                                return@withTimeoutOrNull true
-                            }
-                        }
-                        false
-                    } == true
-                synchronized(playerLock) { if (warmingCandidate === candidate) warmingCandidate = null }
+                            false
+                        } == true
+                    } finally {
+                        synchronized(playerLock) { warmingCandidates -= candidate }
+                    }
                 if (!ready) {
                     reportPreparationFailure(candidate.prepareFailure)
                     return false
@@ -1163,7 +1166,7 @@ class MusicPlayer(
             if (pendingPlaybackIntent != null) pendingPlaybackIntent = false
             audioPlayer.pause()
             if (isCrossfading) nextPlayer?.pause() else nextPlayer?.setOutputWarm(false)
-            warmingCandidate?.setOutputWarm(false)
+            warmingCandidates.forEach { it.setOutputWarm(false) }
         }
     }
 
@@ -1179,7 +1182,7 @@ class MusicPlayer(
             if (pendingPlaybackIntent != null) pendingPlaybackIntent = true
             audioPlayer.resume()
             if (isCrossfading && !nextStartsPaused) nextPlayer?.resume() else nextPlayer?.setOutputWarm(true)
-            warmingCandidate?.setOutputWarm(true)
+            warmingCandidates.forEach { it.setOutputWarm(true) }
         }
     }
 
@@ -1205,7 +1208,7 @@ class MusicPlayer(
             activeAudioIsLocal = false
             pendingPlaybackIntent = if (replacementSong != null) pendingPlaybackIntent ?: audioPlayer.wantsPlayback else null
             audioPlayer.closeAsync()
-            warmingCandidate?.setOutputWarm(false)
+            warmingCandidates.forEach { it.setOutputWarm(false) }
             _loadError.value = null
             _loadFailure.value = null
             _currentPosition.value = 0L
@@ -1457,11 +1460,11 @@ class MusicPlayer(
             preferredDevice = device
             audioPlayer.setPreferredDevice(device)
             nextPlayer?.setPreferredDevice(device)
-            warmingCandidate?.setPreferredDevice(device)
+            warmingCandidates.forEach { it.setPreferredDevice(device) }
             // The device switch reopens idle streams stopped.
             if (audioPlayer.wantsPlayback) {
                 nextPlayer?.setOutputWarm(true)
-                warmingCandidate?.setOutputWarm(true)
+                warmingCandidates.forEach { it.setOutputWarm(true) }
             }
         }
     }
