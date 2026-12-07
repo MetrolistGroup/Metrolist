@@ -39,7 +39,7 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: dist/ffmpeg
-        key: desktop-ffmpeg-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ inputs.platform }}-${{ hashFiles('scripts/ffmpeg/**', '.github/actions/desktop-ffmpeg/**', 'scripts/desktop-native-image/verify_linux_audio.py') }}
+        key: desktop-ffmpeg-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ inputs.platform }}-${{ hashFiles('scripts/ffmpeg/**', '.github/actions/desktop-ffmpeg/**', 'scripts/desktop-native-image/verify_linux_audio.py', 'shared/src/desktopTest/resources/ffmpeg/aac-140.m4a') }}
 
     - name: Set up Python
       if: steps.cache.outputs.cache-hit != 'true' && runner.os != 'Linux'

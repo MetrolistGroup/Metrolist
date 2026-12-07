@@ -6,7 +6,7 @@ Kotlin and the Compose compiler now use [2.5.0 stable](https://kotlinlang.org/do
 
 Nucleus modules now share version 3.0.4. The former `nucleus.decorated-window-tao` artifact is `nucleus.window-runtime`, and ComposeNativeTray becomes `nucleus.tray`. The [migration guide](https://nucleusframework.dev/md/en/migrate/from-2.x.md) retains the window Kotlin packages. The tray uses its new package and composable icon API, and packaging checks require its renamed native libraries. Swing windows remain independent of the Tao runtime.
 
-The native FFmpeg build advances to 8.1.4 with zlib 1.4, OpenSSL 4.1.1 and Meson 1.12.1. Its source archives stay checksum-pinned. FFmpeg 8.1.4 retains the library ABI used by the 8.1.2 JavaCPP preset; the build permits that specific pair and keeps the existing symbol, JNI and platform checks. Native HTTPS playback needs verification after the OpenSSL change.
+The native FFmpeg build advances to 8.1.4 with zlib 1.4, OpenSSL 4.1.1 and Meson 1.12.1. Its source archives stay checksum-pinned. FFmpeg 8.1.4 retains the library ABI used by the 8.1.2 JavaCPP preset; the build permits that specific pair and keeps the existing symbol, JNI and platform checks. On Linux, where FFmpeg links OpenSSL, the JNI probe reads the existing AAC fixture through a loopback HTTPS server with certificate verification enabled.
 
 ## Android Compose versions
 
