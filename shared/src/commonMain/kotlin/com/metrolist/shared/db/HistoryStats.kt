@@ -29,7 +29,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 data class HistoryStatGroup(
@@ -416,7 +415,7 @@ private fun playedLocalTime(
         "ELSE strftime('$format', e.timestamp / 1000 + e.utcOffsetMinutes * 60, 'unixepoch') END"
 }
 
-/** The current zone's days from [sinceMs] to [untilMs], ending no later than today. */
+/** The current zone's days from [sinceMs] to [untilMs]: the days the heatmap and Wrapped draw for the period. */
 private fun periodDays(
     sinceMs: Long,
     untilMs: Long,
@@ -424,7 +423,7 @@ private fun periodDays(
     val zone = TimeZone.currentSystemDefault()
 
     fun day(epochMs: Long) = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(zone).date
-    return day(sinceMs)..day(minOf(untilMs, Clock.System.now().toEpochMilliseconds()))
+    return day(sinceMs)..day(untilMs)
 }
 
 /** A pause longer than this between plays ends a listening session. */
