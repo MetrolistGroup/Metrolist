@@ -206,6 +206,7 @@ fun AddToPlaylistDialog() {
                         selectedIds = selectedIds - id
                         deselectedIds = if (id in deselectedIds) deselectedIds - id else deselectedIds + id
                     } else {
+                        deselectedIds = deselectedIds - id
                         selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
                     }
                     failedIds = failedIds - id
@@ -219,7 +220,8 @@ fun AddToPlaylistDialog() {
                     additionStopped = null
                     failedIds = emptySet()
                     addInProgress = true
-                    val removals = sortedPlaylists.filter { it.id in removableIds && it.id in deselectedIds }.map { it.id }
+                    // Unchecks were validated when made, so a membership reload in progress cannot drop them.
+                    val removals = sortedPlaylists.filter { it.id in deselectedIds }.map { it.id }
                     if (removals.isEmpty()) {
                         addSelected()
                     } else {
