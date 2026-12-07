@@ -2844,6 +2844,34 @@ class YouTubeRepository(
         }
     }
 
+    /**
+     * Song metadata as YouTube Music shows it to [languageTag] listeners. YouTube transliterates titles
+     * and artist names into the request language, so this reveals a track's original script.
+     */
+    suspend fun getSongMetadataInLanguage(
+        videoId: String,
+        languageTag: String,
+    ): SongItem? {
+        if (!PlaybackNetworkStateStore.current.connected) return null
+        val requestTube = innerTube.createIsolatedSession(true)
+        requestTube.locale = requestTube.locale.copy(hl = youTubeLanguage(languageTag))
+        return try {
+            val response = requestTube.getQueue(YouTubeClient.WEB_REMIX, videoIds = listOf(videoId), playlistId = null)
+            check(response.status.isSuccess())
+            response
+                .bodyLimited<GetQueueResponse>(PLAYER_NEXT_RESPONSE_LIMIT)
+                .queueDatas
+                .orEmpty()
+                .mapNotNull { it.content?.let(::parsePlaylistPanelItem) }
+                .firstOrNull { it.id == videoId && it.title.isNotBlank() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (error: Exception) {
+            YtLogger.w(TAG, "Song metadata in language failed type=${error::class.simpleName}")
+            null
+        }
+    }
+
     private suspend fun offlineSongMetadata(videoIds: List<String>): List<SongItem> {
         val available = offlineSongAvailabilityProvider()?.songIds()
         val songs =

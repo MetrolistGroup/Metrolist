@@ -717,6 +717,10 @@
     <string name="explicit_only">Explicit songs only</string>
     <!-- Translators: Supporting text beneath the explicit only option in the settings. -->
     <string name="explicit_only_desc">Hide songs that are not marked explicit</string>
+    <!-- Translators: Label for the setting that plays the original audio of Russian-language songs whose streaming release has words muted. -->
+    <string name="uncut_russian_audio">Uncut audio for Russian songs</string>
+    <!-- Translators: Supporting text beneath the uncut audio for Russian songs option in the settings. -->
+    <string name="uncut_russian_audio_desc">When a Russian-language song has words muted, play the audio of its official music video if it is the same recording</string>
 
     <!-- Translators: Imperative action label for backup in the Backup & Restore. -->
     <string name="action_backup">Back up</string>

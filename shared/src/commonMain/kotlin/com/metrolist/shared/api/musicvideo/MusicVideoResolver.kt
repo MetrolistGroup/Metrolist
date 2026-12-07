@@ -10,6 +10,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
 import com.metrolist.shared.model.canSwitchToMusicVideo
 import com.metrolist.shared.model.isOfficialVideoType
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.isVideoType
 import com.metrolist.shared.model.parseMusicVideoType
@@ -39,6 +40,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import kotlin.math.abs
 import kotlin.time.Clock
 
 private fun isOfficialOrLiveVideoType(type: String?): Boolean =
@@ -86,6 +88,9 @@ class MusicVideoResolver(
     },
     private val songLookup: suspend (String) -> SongItem? = { videoId ->
         GlobalYouTubeRepository.instance.getSongMetadata(videoId)
+    },
+    private val originalScriptLookup: suspend (String) -> SongItem? = { videoId ->
+        GlobalYouTubeRepository.instance.getSongMetadataInLanguage(videoId, RUSSIAN_LANGUAGE_TAG)
     },
     private val settings: Settings = Settings.shared,
     private val clock: Clock = Clock.System,
@@ -337,6 +342,77 @@ class MusicVideoResolver(
             }
         }
     }
+
+    private val uncutAudioCache = mutableMapOf<String, Pair<Long, SongItem?>>()
+
+    /**
+     * Returns the official music video of a Russian-language [song] when it is the same recording, or null.
+     * Labels mute words in streaming releases to comply with Russian content law, while the music video
+     * usually keeps the original mix.
+     */
+    suspend fun resolveUncutRussianAudio(song: SongItem): SongItem? {
+        if (song.isVideoSong || song.isLocal || song.isUploaded || song.isPodcast) return null
+        val key = (listOf(song.id) + trackSession()).joinToString("|")
+        cacheMutex.withLock {
+            val now = clock.nowMs()
+            uncutAudioCache.entries.removeAll { now - it.value.first >= UNCUT_AUDIO_CACHE_TTL_MS }
+            if (key in uncutAudioCache) return uncutAudioCache[key]?.second
+        }
+        val lookup = if (isRussianLanguage(song)) findMatchingMusicVideo(song) else Result.success(null)
+        val result = lookup.getOrNull()
+        YtLogger.d(TAG, "uncut audio lookup found=${result != null} failed=${lookup.isFailure}")
+        if (lookup.isSuccess) {
+            cacheMutex.withLock {
+                uncutAudioCache[key] = clock.nowMs() to result
+                while (uncutAudioCache.size > CACHE_MAX_ENTRIES) {
+                    uncutAudioCache.minByOrNull { it.value.first }?.key?.let(uncutAudioCache::remove)
+                }
+            }
+        }
+        return result
+    }
+
+    // Only a video of the same recording qualifies: a clip with an intro or a different edit would not line up.
+    private suspend fun findMatchingMusicVideo(song: SongItem): Result<SongItem?> {
+        val trackDuration = song.duration?.takeIf { it > 0L } ?: return Result.success(null)
+        val videoId =
+            when (val found = resolveMusicVideo(song)) {
+                is MusicVideoResult.Found -> found.videoId
+                MusicVideoResult.NotFound -> return Result.success(null)
+                MusicVideoResult.Error -> return Result.failure(IllegalStateException("music video lookup failed"))
+            }
+        val video =
+            try {
+                songLookup(videoId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                YtLogger.w(TAG, "music video metadata failed type=${e::class.simpleName ?: "unknown"}")
+                return Result.failure(e)
+            } ?: return Result.success(null)
+        val videoDuration = video.duration?.takeIf { it > 0L } ?: return Result.success(null)
+        if (video.id != videoId || abs(videoDuration - trackDuration) > MUSIC_VIDEO_DURATION_TOLERANCE_SECONDS) {
+            return Result.success(null)
+        }
+        return Result.success(video)
+    }
+
+    // YouTube transliterates Cyrillic into Latin for listeners in other languages, so ask for the Russian rendering too.
+    private suspend fun isRussianLanguage(song: SongItem): Boolean {
+        if (song.isCyrillic()) return true
+        val original =
+            try {
+                originalScriptLookup(song.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        return original?.isCyrillic() == true
+    }
+
+    private fun SongItem.isCyrillic(): Boolean =
+        (listOf(title) + artists.map { it.name } + listOfNotNull(album?.name)).any { text -> text.any { it in '\u0400'..'\u04FF' } }
 
     private fun trackSession(): List<String> =
         listOf(
@@ -659,6 +735,11 @@ class MusicVideoResolver(
         private const val CACHE_MAX_ENTRIES = 200
         private const val TRACK_CACHE_TTL_MS = 5L * 60 * 1000
         private const val TRACK_NOT_FOUND_TTL_MS = 7L * 24 * 60 * 60 * 1000
+        private const val UNCUT_AUDIO_CACHE_TTL_MS = 6L * 60 * 60 * 1000
+        private const val MUSIC_VIDEO_DURATION_TOLERANCE_SECONDS = 2L
+
+        // Russian content law is what mutes these releases, so the language is the subject here, not a locale default.
+        private const val RUSSIAN_LANGUAGE_TAG = "ru"
         private const val CACHE_SCHEMA_KEY = "_schema"
         private const val CACHE_SCHEMA_VERSION = "3"
     }

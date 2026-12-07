@@ -110,6 +110,8 @@ class DefaultStreamResolver(
         private const val PREFERRED_CLIENT_TIMEOUT_MS = 20_000L
         private val CUTOFF_PROFILES = setOf("VISIONOS_0_1__nopo", "VISIONOS_SABR__nopo")
         private const val TOKENLESS_AUDIO_TIMEOUT_MS = 8_000L
+        private const val UNCUT_AUDIO_LOOKUP_TIMEOUT_MS = 6_000L
+        private const val UNCUT_AUDIO_COUNTERPART_SOURCE = "Music Video Audio"
     }
 
     private data class CacheKey(
@@ -151,6 +153,7 @@ class DefaultStreamResolver(
     private val normalFlights = mutableMapOf<CacheKey, Flight>()
     private val refreshFlights = mutableMapOf<CacheKey, Flight>()
     private val videoGenerations = mutableMapOf<String, Long>()
+    private val uncutAudioSubstitutes = mutableMapOf<String, String>()
     private var cooldownScope: Pair<String, Long>? = null
     private var extractionCooldown = ExtractionCooldown(elapsedMs)
     private var networkGeneration = 0L
@@ -183,6 +186,11 @@ class DefaultStreamResolver(
     }
 
     override suspend fun clearPlaybackFailures(videoId: String) {
+        stateMutex.withLock { uncutAudioSubstitutes[videoId] }?.let { clearPlaybackFailureState(it) }
+        clearPlaybackFailureState(videoId)
+    }
+
+    private suspend fun clearPlaybackFailureState(videoId: String) {
         stateMutex.withLock {
             failedProfiles.keys.removeAll { it.videoId == videoId }
             resourceCache.keys.removeAll { it.videoId == videoId }
@@ -268,6 +276,26 @@ class DefaultStreamResolver(
     ): PlaybackResource = resolveInternal(videoId, hints, audioQuality, sourceSong, refresh, preferLocal = false, excludedProfiles)
 
     override suspend fun reportPlaybackFailure(
+        videoId: String,
+        clientName: String?,
+        responseCode: Int?,
+        profileId: String?,
+        hints: ContentHints,
+        category: PlaybackFailureCategory,
+    ) {
+        // A queue item playing its music video audio fails on the stream that was actually extracted.
+        val substitute = stateMutex.withLock { uncutAudioSubstitutes[videoId] }
+        recordPlaybackFailure(
+            substitute ?: videoId,
+            clientName,
+            responseCode,
+            profileId,
+            hints,
+            category,
+        )
+    }
+
+    private suspend fun recordPlaybackFailure(
         videoId: String,
         clientName: String?,
         responseCode: Int?,
@@ -381,6 +409,70 @@ class DefaultStreamResolver(
         refresh: Boolean,
         preferLocal: Boolean = true,
         excludedProfiles: Set<String> = emptySet(),
+    ): PlaybackResource {
+        val substitute = uncutAudioSourceOf(videoId, requestedHints, sourceSong)
+        if (substitute != null) {
+            try {
+                val resource =
+                    resolveVideo(
+                        substitute.id,
+                        requestedHints.copy(endpointParams = substitute.endpointParams),
+                        audioQuality,
+                        substitute,
+                        refresh,
+                        preferLocal,
+                        excludedProfiles,
+                    )
+                stateMutex.withLock { uncutAudioSubstitutes[videoId] = substitute.id }
+                YtLogger.d(TAG, "playing music video audio instead of the queued track")
+                PlaybackEventLog.info(
+                    PlaybackEventKind.RESOLVE,
+                    "Playing the music video audio ${substitute.id} for $videoId.",
+                    videoId = videoId,
+                    clientName = resource.clientName,
+                    profileId = resource.profileId,
+                )
+                // Keep the queue item as the resource identity so likes, history and caching stay on the original track.
+                return resource.copy(videoId = videoId, counterpartSource = UNCUT_AUDIO_COUNTERPART_SOURCE)
+            } catch (error: StreamResolveException) {
+                if (error.reason == StreamResolveException.Reason.NETWORK) throw error
+                YtLogger.w(TAG, "music video audio unplayable reason=${error.reason}, using the original track")
+            }
+        }
+        stateMutex.withLock { uncutAudioSubstitutes.remove(videoId) }
+        return resolveVideo(videoId, requestedHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
+    }
+
+    /** The music video whose uncut audio plays in place of a muted Russian-language track, when the user enabled it. */
+    private suspend fun uncutAudioSourceOf(
+        videoId: String,
+        hints: ContentHints,
+        sourceSong: SongItem?,
+    ): SongItem? {
+        val settings = Settings.shared
+        if (!settings.uncutRussianAudio || settings.hideExplicit) return null
+        val resolver = musicVideoResolver ?: return null
+        val song = sourceSong?.takeIf { it.id == videoId } ?: return null
+        if (hints.wantVideo || hints.isUploaded == true || hints.isLive == true || hints.isLocal == true) return null
+        if (song.isLive || isUploadedType(song.musicVideoType) || !networkState().connected) return null
+        return try {
+            withTimeoutOrNull(UNCUT_AUDIO_LOOKUP_TIMEOUT_MS.milliseconds) { resolver.resolveUncutRussianAudio(song) }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            YtLogger.w(TAG, "music video audio lookup failed type=${error::class.simpleName ?: "unknown"}")
+            null
+        }
+    }
+
+    private suspend fun resolveVideo(
+        videoId: String,
+        requestedHints: ContentHints,
+        audioQuality: AudioQuality,
+        sourceSong: SongItem?,
+        refresh: Boolean,
+        preferLocal: Boolean,
+        excludedProfiles: Set<String>,
     ): PlaybackResource =
         withTimeoutOrNull(resolveTimeoutMs.milliseconds) {
             var invalidations = 0
