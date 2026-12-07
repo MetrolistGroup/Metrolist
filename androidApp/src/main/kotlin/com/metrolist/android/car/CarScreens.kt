@@ -187,7 +187,8 @@ internal class CarBrowseScreen(
                         throw error
                     } catch (error: Exception) {
                         Timber.w(error, "Car templates could not load %s", parentId)
-                        listOf(errorSection())
+                        // A failed return refresh keeps what was already shown.
+                        sections ?: listOf(errorSection())
                     }
                 invalidate()
             }
