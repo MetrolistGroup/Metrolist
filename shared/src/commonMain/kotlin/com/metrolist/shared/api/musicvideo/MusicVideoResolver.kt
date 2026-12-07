@@ -358,7 +358,11 @@ class MusicVideoResolver(
             uncutAudioCache.entries.removeAll { now - it.value.first >= UNCUT_AUDIO_CACHE_TTL_MS }
             if (key in uncutAudioCache) return uncutAudioCache[key]?.second
         }
-        val lookup = if (isRussianLanguage(song)) findMatchingMusicVideo(song) else Result.success(null)
+        val lookup =
+            isRussianLanguage(song).fold(
+                onSuccess = { russian -> if (russian) findMatchingMusicVideo(song) else Result.success(null) },
+                onFailure = { Result.failure(it) },
+            )
         val result = lookup.getOrNull()
         YtLogger.d(TAG, "uncut audio lookup found=${result != null} failed=${lookup.isFailure}")
         if (lookup.isSuccess) {
@@ -398,17 +402,18 @@ class MusicVideoResolver(
     }
 
     // YouTube transliterates Cyrillic into Latin for listeners in other languages, so ask for the Russian rendering too.
-    private suspend fun isRussianLanguage(song: SongItem): Boolean {
-        if (song.isCyrillic()) return true
+    // A failed lookup is not cached as "not Russian", so the song is checked again once the network is back.
+    private suspend fun isRussianLanguage(song: SongItem): Result<Boolean> {
+        if (song.isCyrillic()) return Result.success(true)
         val original =
             try {
                 originalScriptLookup(song.id)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                null
-            }
-        return original?.isCyrillic() == true
+                return Result.failure(e)
+            } ?: return Result.failure(IllegalStateException("original script lookup failed"))
+        return Result.success(original.isCyrillic())
     }
 
     private fun SongItem.isCyrillic(): Boolean =
