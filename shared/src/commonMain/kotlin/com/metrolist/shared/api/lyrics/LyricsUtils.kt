@@ -208,11 +208,13 @@ object LyricsUtils {
         if (!respectAgentPositioning || !hasDuetLayout(lyrics, agents, respectAgentPositioning)) {
             lyrics.indices.forEach { index ->
                 val singerId = lyrics[index].agent
+                val type = if (respectAgentPositioning && singerId != null) agentType(singerId, agents) else null
                 assignments[index] =
-                    if (respectAgentPositioning && singerId != null && agentType(singerId, agents) == "group") {
-                        TextAlign.Center
-                    } else {
-                        base
+                    when (type) {
+                        "group" -> TextAlign.Center
+                        // A lone background/"other" voice keeps its own side instead of the user's base alignment.
+                        "other" -> TextAlign.Start
+                        else -> base
                     }
             }
             return assignments
