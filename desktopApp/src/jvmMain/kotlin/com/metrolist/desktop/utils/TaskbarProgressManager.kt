@@ -131,7 +131,11 @@ internal object TaskbarProgressManager {
         if (OsUtil.isWindows) {
             applyOnWindowsExecutor(hwnd, update, stateChanged)
         } else {
-            withContext(Dispatchers.IO) { applyNative(0L, update, stateChanged) }
+            withContext(Dispatchers.IO) {
+                applyNative(0L, update, stateChanged).also {
+                    if (OsUtil.isMac && update.state == State.NO_PROGRESS) MacDockIcon.restore()
+                }
+            }
         }
 
     private suspend fun applyOnWindowsExecutor(

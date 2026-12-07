@@ -142,6 +142,7 @@ import com.metrolist.desktop.utils.DesktopNativeCrashRecovery
 import com.metrolist.desktop.utils.DesktopSingleInstance
 import com.metrolist.desktop.utils.DesktopStartup
 import com.metrolist.desktop.utils.DesktopUrlHandler
+import com.metrolist.desktop.utils.MacDockIcon
 import com.metrolist.desktop.utils.MatugenColors
 import com.metrolist.desktop.utils.NativeMemoryTrimmer
 import com.metrolist.desktop.utils.STOP_OMARCHY_URL
@@ -280,7 +281,6 @@ import sun.misc.SignalHandler
 import java.awt.Desktop
 import java.awt.Frame
 import java.awt.GraphicsEnvironment
-import java.awt.Taskbar
 import java.awt.Toolkit
 import java.awt.desktop.AppReopenedListener
 import java.awt.event.HierarchyEvent
@@ -1457,16 +1457,7 @@ private fun runDesktopApp(args: Array<String>) {
             val density = LocalDensity.current
             val layoutDirection = LocalLayoutDirection.current
             LaunchedEffect(macDockIcon, density, layoutDirection) {
-                runCatching {
-                    if (Taskbar.isTaskbarSupported()) {
-                        val taskbar = Taskbar.getTaskbar()
-                        if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
-                            taskbar.setIconImage(macDockIcon.toAwtImage(density, layoutDirection))
-                        }
-                    }
-                }.onFailure {
-                    AppLogger.warning("Main", "Failed to update macOS Dock icon", it)
-                }
+                MacDockIcon.set(macDockIcon.toAwtImage(density, layoutDirection))
             }
         }
 
