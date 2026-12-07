@@ -964,7 +964,8 @@ class MusicPlayer(
                             if (!candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS) || !candidate.prebuffer()) {
                                 return@withTimeoutOrNull false
                             }
-                            candidate.setOutputWarm(playing)
+                            // Recheck after the seek: a pause while it ran must not start the candidate's stream.
+                            candidate.setOutputWarm(playing && advancing())
                             var lastPositionMs = source.getCurrentPosition()
                             var lastProgress = TimeSource.Monotonic.markNow()
                             while (shouldCommit() && playing == advancing() && lastPositionMs < targetPositionMs - 20L) {
@@ -977,6 +978,7 @@ class MusicPlayer(
                                     stalled = true
                                 }
                             }
+                            if (!advancing()) candidate.setOutputWarm(false)
                             if (!shouldCommit()) return@withTimeoutOrNull false
                             if (playing == advancing() && abs(source.getCurrentPosition() - targetPositionMs) <= 100L) {
                                 return@withTimeoutOrNull true
