@@ -681,7 +681,10 @@ class MediaSessionPlayer(
 
             // Media3 drops the foreground service on IDLE, and Android 17 mutes background audio resumed without one.
             musicPlayer.playbackState == Player.STATE_IDLE &&
-                (musicPlayer.playbackTransitionPending.value || musicPlayer.wantsPlayback) -> {
+                (
+                    musicPlayer.playbackTransitionPending.value ||
+                        (musicPlayer.wantsPlayback && musicPlayer.currentSong.value != null)
+                ) -> {
                 if (musicPlayer.wantsPlayback) Player.STATE_BUFFERING else Player.STATE_READY
             }
 

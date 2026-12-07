@@ -1607,8 +1607,16 @@ class MusicService :
             return
         }
         consecutiveFailureSkips++
+        val requestId = player.latestQueuePlaybackRequestId
+        val instanceId = player.currentPlaybackInstanceId
         // A terminal error would idle the session while the next track plays and drop its notification.
         advanceQueueAfterCurrent()
+        // With nothing left to skip to, the session would report buffering forever while it wants playback.
+        if (player.latestQueuePlaybackRequestId == requestId && player.currentPlaybackInstanceId == instanceId &&
+            player.wantsPlayback && player.playbackState == Player.STATE_IDLE
+        ) {
+            publishTerminalPlaybackError(error)
+        }
     }
 
     private suspend fun handleStreamFailure(
