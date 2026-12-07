@@ -353,11 +353,13 @@ class MusicVideoResolver(
     suspend fun resolveUncutRussianAudio(song: SongItem): SongItem? {
         if (song.isVideoSong || song.isLocal || song.isUploaded || song.isPodcast) return null
         val key = (listOf(song.id) + trackSession()).joinToString("|")
-        cacheMutex.withLock {
-            val now = clock.nowMs()
-            uncutAudioCache.entries.removeAll { now - it.value.first >= UNCUT_AUDIO_CACHE_TTL_MS }
-            if (key in uncutAudioCache) return uncutAudioCache[key]?.second
-        }
+        val generation =
+            cacheMutex.withLock {
+                val now = clock.nowMs()
+                uncutAudioCache.entries.removeAll { now - it.value.first >= UNCUT_AUDIO_CACHE_TTL_MS }
+                if (key in uncutAudioCache) return uncutAudioCache[key]?.second
+                cacheGeneration
+            }
         val lookup =
             isRussianLanguage(song).fold(
                 onSuccess = { russian -> if (russian) findMatchingMusicVideo(song) else Result.success(null) },
@@ -367,6 +369,8 @@ class MusicVideoResolver(
         YtLogger.d(TAG, "uncut audio lookup found=${result != null} failed=${lookup.isFailure}")
         if (lookup.isSuccess) {
             cacheMutex.withLock {
+                // A cache clear or mapping eviction during the lookup makes this result stale.
+                if (generation != cacheGeneration) return result
                 uncutAudioCache[key] = clock.nowMs() to result
                 while (uncutAudioCache.size > CACHE_MAX_ENTRIES) {
                     uncutAudioCache.minByOrNull { it.value.first }?.key?.let(uncutAudioCache::remove)
@@ -395,7 +399,10 @@ class MusicVideoResolver(
                 return Result.failure(e)
             } ?: return Result.success(null)
         val videoDuration = video.duration?.takeIf { it > 0L } ?: return Result.success(null)
-        if (video.id != videoId || abs(videoDuration - trackDuration) > MUSIC_VIDEO_DURATION_TOLERANCE_SECONDS) {
+        // A live or unlabelled video is a different performance or an unverified edit, not the same recording.
+        if (video.id != videoId || !isOfficialVideoType(video.musicVideoType) ||
+            abs(videoDuration - trackDuration) > MUSIC_VIDEO_DURATION_TOLERANCE_SECONDS
+        ) {
             return Result.success(null)
         }
         return Result.success(video)
@@ -484,6 +491,7 @@ class MusicVideoResolver(
             trackCache.entries.removeAll {
                 it.key.videoId == song.id || (it.value.second as? MusicTrackResult.Found)?.song?.id == song.id
             }
+            uncutAudioCache.entries.removeAll { it.key.substringBefore('|') == song.id || it.value.second?.id == song.id }
             trackInFlight.keys.filter { it.videoId == song.id }.forEach { key ->
                 trackInFlight.remove(key)?.complete(MusicTrackResult.Error)
             }
@@ -505,6 +513,7 @@ class MusicVideoResolver(
             cache.clear()
             authoritativeCache.clear()
             trackCache.clear()
+            uncutAudioCache.clear()
             trackInFlight.values.forEach { it.complete(MusicTrackResult.Error) }
             trackInFlight.clear()
             inFlight.values.forEach { if (!it.isCompleted) it.complete(MusicVideoResult.Error) }
