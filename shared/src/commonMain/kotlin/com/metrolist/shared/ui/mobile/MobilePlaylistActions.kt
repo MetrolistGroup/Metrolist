@@ -100,6 +100,9 @@ internal fun MobilePlaylistActions(
             songIds,
         ).collect { membership = it }
     }
+    LaunchedEffect(workflow.song, membership, editablePlaylists) {
+        workflow.showContainingPlaylists(editablePlaylists.filter { it.id in membership }.map { it.playlist })
+    }
     // Starts empty and loads separately so saved online playlists never delay the sheet or the selectable highlights.
     val savedPlaylists by database.dao().playlistsByCreateDateAsc().collectAsState(initial = emptyList())
     val readOnlyPlaylists =
@@ -164,7 +167,7 @@ internal fun MobilePlaylistActions(
                 membership = membership + readOnlyMembership,
                 onDismiss = { workflow.dismissSong() },
                 onChoosePlaylist = { workflow.togglePlaylist(it.playlist) },
-                selectedIds = workflow.selectedPlaylists.mapTo(mutableSetOf()) { it.id },
+                selectedIds = workflow.selectedIds,
                 completedIds = workflow.completedIds,
                 failedIds = workflow.failedIds,
                 onAdd = { workflow.addSelected() },
@@ -174,6 +177,7 @@ internal fun MobilePlaylistActions(
                 sheet = true,
                 modifier = Modifier.fillMaxHeight(),
                 readOnlyPlaylists = readOnlyPlaylists,
+                removableIds = workflow.removableIds,
             )
         }
     }

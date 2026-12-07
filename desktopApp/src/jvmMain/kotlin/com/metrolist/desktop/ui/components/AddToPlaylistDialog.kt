@@ -110,6 +110,8 @@ fun AddToPlaylistDialog() {
     var selectedIds by remember(songs) { mutableStateOf(emptySet<String>()) }
     var completedIds by remember(songs) { mutableStateOf(emptySet<String>()) }
     var failedIds by remember(songs) { mutableStateOf(emptySet<String>()) }
+    var deselectedIds by remember(songs) { mutableStateOf(emptySet<String>()) }
+    var removedIds by remember(songs) { mutableStateOf(emptySet<String>()) }
     var addErrorPlaylist by remember(songs) { mutableStateOf<String?>(null) }
     var additionStopped by remember(songs) { mutableStateOf<PlaylistAdditionStopped?>(null) }
     var addInProgress by remember(songs) { mutableStateOf(false) }
@@ -140,7 +142,43 @@ fun AddToPlaylistDialog() {
         notifyAdded(playlistName)
     }
 
-    val membership = playlists.filter { it.id.removePrefix("VL") in PlayerState.userPlaylistMembership }.mapTo(mutableSetOf()) { it.id }
+    val membership =
+        playlists
+            .filter { it.id.removePrefix("VL") in PlayerState.userPlaylistMembership && it.id !in removedIds }
+            .mapTo(mutableSetOf()) { it.id }
+    // A single song starts checked in the local playlists that contain it; unchecking one removes it on confirm.
+    val removableIds =
+        if (songs.size == 1) {
+            playlists.filter { it.isLocal && it.isEditable && it.id in membership }.mapTo(mutableSetOf()) { it.id }
+        } else {
+            emptySet()
+        }
+
+    fun addSelected() {
+        PlayerState.addToPlaylists(
+            playlistIds =
+                sortedPlaylists
+                    .filter {
+                        it.id in selectedIds && it.id !in completedIds && it.id !in membership && it.id !in readOnlyIds
+                    }.map { it.id },
+            songs = songs,
+            onPlaylistAdded = { id ->
+                completedIds = completedIds + id
+                playlists.firstOrNull { it.id == id }?.let { notifyAdded(it.title) }
+            },
+            onResult = { id, result ->
+                addInProgress = false
+                result.fold(
+                    onSuccess = { dismiss() },
+                    onFailure = {
+                        additionStopped = it as? PlaylistAdditionStopped
+                        addErrorPlaylist = playlists.firstOrNull { playlist -> playlist.id == id }?.title
+                        if (id != null) failedIds = failedIds + id
+                    },
+                )
+            },
+        )
+    }
     Dialog(onDismissRequest = ::dismiss) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             PlaylistChooserContent(
@@ -155,14 +193,19 @@ fun AddToPlaylistDialog() {
                         )
                     },
                 membership = membership,
-                disabledIds = membership,
+                disabledIds = membership - removableIds,
                 readOnlyIds = readOnlyIds,
+                removableIds = removableIds,
                 onDismiss = ::dismiss,
                 onChoosePlaylist = { id ->
-                    selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+                    if (id in removableIds) {
+                        deselectedIds = if (id in deselectedIds) deselectedIds - id else deselectedIds + id
+                    } else {
+                        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+                    }
                     failedIds = failedIds - id
                 },
-                selectedIds = selectedIds,
+                selectedIds = selectedIds + (removableIds - deselectedIds),
                 completedIds = completedIds,
                 failedIds = failedIds,
                 busy = addInProgress,
@@ -171,29 +214,27 @@ fun AddToPlaylistDialog() {
                     additionStopped = null
                     failedIds = emptySet()
                     addInProgress = true
-                    PlayerState.addToPlaylists(
-                        playlistIds =
-                            sortedPlaylists
-                                .filter {
-                                    it.id in selectedIds && it.id !in completedIds && it.id !in membership && it.id !in readOnlyIds
-                                }.map { it.id },
-                        songs = songs,
-                        onPlaylistAdded = { id ->
-                            completedIds = completedIds + id
-                            playlists.firstOrNull { it.id == id }?.let { notifyAdded(it.title) }
-                        },
-                        onResult = { id, result ->
-                            addInProgress = false
-                            result.fold(
-                                onSuccess = { dismiss() },
-                                onFailure = {
-                                    additionStopped = it as? PlaylistAdditionStopped
-                                    addErrorPlaylist = playlists.firstOrNull { playlist -> playlist.id == id }?.title
+                    val removals = sortedPlaylists.filter { it.id in removableIds && it.id in deselectedIds }.map { it.id }
+                    if (removals.isEmpty()) {
+                        addSelected()
+                    } else {
+                        PlayerState.removeFromPlaylists(
+                            playlistIds = removals,
+                            song = songs.single(),
+                            onPlaylistRemoved = { id ->
+                                removedIds = removedIds + id
+                                deselectedIds = deselectedIds - id
+                            },
+                            onResult = { id, result ->
+                                if (result.isSuccess) {
+                                    addSelected()
+                                } else {
+                                    addInProgress = false
                                     if (id != null) failedIds = failedIds + id
-                                },
-                            )
-                        },
-                    )
+                                }
+                            },
+                        )
+                    }
                 },
                 onCreatePlaylist = { creating = true },
                 onCancel = PlayerState::cancelPlaylistAddition,

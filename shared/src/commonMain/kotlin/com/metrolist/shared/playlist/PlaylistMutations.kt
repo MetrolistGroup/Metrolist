@@ -168,6 +168,21 @@ suspend fun removeSongsFromStoredPlaylist(
         PlaylistChanges.notifyChanged(changedId)
     }
 
+// Removes every occurrence, so a playlist the chooser leaves unchecked no longer contains the song.
+suspend fun removeSongFromStoredPlaylist(
+    database: MusicDatabase,
+    repository: YouTubeRepository,
+    playlistId: String,
+    song: SongItem,
+): Result<Unit> =
+    playlistMutation {
+        val entity = checkNotNull(database.dao().findPlaylistEntity(playlistId))
+        val occurrences = database.dao().playlistSongMaps(entity.id, Int.MIN_VALUE).count { it.songId == song.id }
+        // The song may come from another playlist's screen, whose item identifiers would match nothing here.
+        val plain = song.copy(playlistLocalMappingId = null, playlistSetVideoId = null)
+        removeSongsFromStoredPlaylist(database, repository, entity.id, List(occurrences) { plain }).getOrThrow()
+    }
+
 suspend fun moveSongInLocalPlaylist(
     database: MusicDatabase,
     playlistId: String,
