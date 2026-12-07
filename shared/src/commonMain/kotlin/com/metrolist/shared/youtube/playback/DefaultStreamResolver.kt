@@ -111,6 +111,9 @@ class DefaultStreamResolver(
         private val CUTOFF_PROFILES = setOf("VISIONOS_0_1__nopo", "VISIONOS_SABR__nopo")
         private const val TOKENLESS_AUDIO_TIMEOUT_MS = 8_000L
         private const val UNCUT_AUDIO_LOOKUP_TIMEOUT_MS = 6_000L
+
+        // Leaves the original track enough of the caller's resolve deadline when the music video stream is slow.
+        private const val UNCUT_AUDIO_RESOLVE_TIMEOUT_MS = 10_000L
         private const val UNCUT_AUDIO_COUNTERPART_SOURCE = "Music Video Audio"
     }
 
@@ -154,6 +157,7 @@ class DefaultStreamResolver(
     private val refreshFlights = mutableMapOf<CacheKey, Flight>()
     private val videoGenerations = mutableMapOf<String, Long>()
     private val uncutAudioSubstitutes = mutableMapOf<String, String>()
+    private val uncutAudioAttempts = mutableSetOf<String>()
     private var cooldownScope: Pair<String, Long>? = null
     private var extractionCooldown = ExtractionCooldown(elapsedMs)
     private var networkGeneration = 0L
@@ -413,16 +417,19 @@ class DefaultStreamResolver(
         val substitute = uncutAudioSourceOf(videoId, requestedHints, sourceSong)
         if (substitute != null) {
             try {
+                stateMutex.withLock { uncutAudioAttempts += substitute.id }
                 val resource =
-                    resolveVideo(
-                        substitute.id,
-                        requestedHints.copy(endpointParams = substitute.endpointParams),
-                        audioQuality,
-                        substitute,
-                        refresh,
-                        preferLocal,
-                        excludedProfiles,
-                    )
+                    withTimeoutOrNull(UNCUT_AUDIO_RESOLVE_TIMEOUT_MS.milliseconds) {
+                        resolveVideo(
+                            substitute.id,
+                            requestedHints.copy(endpointParams = substitute.endpointParams),
+                            audioQuality,
+                            substitute,
+                            refresh,
+                            preferLocal,
+                            excludedProfiles,
+                        )
+                    } ?: throw StreamResolveException(StreamResolveException.Reason.NETWORK, "Music video audio timed out.")
                 stateMutex.withLock { uncutAudioSubstitutes[videoId] = substitute.id }
                 YtLogger.d(TAG, "playing music video audio instead of the queued track")
                 PlaybackEventLog.info(
@@ -433,10 +440,19 @@ class DefaultStreamResolver(
                     profileId = resource.profileId,
                 )
                 // Keep the queue item as the resource identity so likes, history and caching stay on the original track.
-                return resource.copy(videoId = videoId, counterpartSource = UNCUT_AUDIO_COUNTERPART_SOURCE)
+                // Dropping the video's tracking makes the reporter fetch the queued track's own, so YouTube history records it.
+                return resource.copy(
+                    videoId = videoId,
+                    counterpartSource = UNCUT_AUDIO_COUNTERPART_SOURCE,
+                    playbackTracking = null,
+                    playbackTrackingSessionFingerprint = null,
+                    allowPlaybackTrackingFallback = true,
+                )
             } catch (error: StreamResolveException) {
                 // The original may still be playable, for example from a download, so it is tried even after a network error.
                 YtLogger.w(TAG, "music video audio unplayable reason=${error.reason}, using the original track")
+            } finally {
+                withContext(NonCancellable) { stateMutex.withLock { uncutAudioAttempts -= substitute.id } }
             }
         }
         stateMutex.withLock { uncutAudioSubstitutes.remove(videoId) }
@@ -633,9 +649,11 @@ class DefaultStreamResolver(
         nowMs: Long,
     ) {
         try {
+            // A failed music video attempt must not use up the failure budget that the original track's fallback needs.
+            val countFailures = stateMutex.withLock { videoId !in uncutAudioAttempts }
             val resource =
                 currentExtractionCooldown()
-                    .run {
+                    .run(countTransientFailures = countFailures) {
                         try {
                             withTimeout(resolveTimeoutMs.milliseconds) {
                                 resolveUncached(videoId, hints, audioQuality, sourceSong, sessionFingerprint, key.excludedProfiles)

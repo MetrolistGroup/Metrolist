@@ -352,7 +352,8 @@ class MusicVideoResolver(
      */
     suspend fun resolveUncutRussianAudio(song: SongItem): SongItem? {
         if (song.isVideoSong || song.isLocal || song.isUploaded || song.isPodcast) return null
-        val key = (listOf(song.id) + trackSession()).joinToString("|")
+        // The duration is part of the key because a song item without one cannot be matched yet.
+        val key = (listOf(song.id, song.duration?.toString().orEmpty()) + trackSession()).joinToString("|")
         val generation =
             cacheMutex.withLock {
                 val now = clock.nowMs()

@@ -39,6 +39,7 @@ internal class ExtractionCooldown(
 
     suspend fun <T> run(
         resetOnSuccess: Boolean = true,
+        countTransientFailures: Boolean = true,
         block: suspend () -> T,
     ): T {
         var startedRevision = 0L
@@ -63,7 +64,7 @@ internal class ExtractionCooldown(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            if (error.isTransientExtractionFailure()) {
+            if (countTransientFailures && error.isTransientExtractionFailure()) {
                 mutex.withLock {
                     if (revision == startedRevision) {
                         val now = elapsedMs()
