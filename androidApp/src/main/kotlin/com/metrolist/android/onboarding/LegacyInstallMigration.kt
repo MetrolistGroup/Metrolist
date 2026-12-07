@@ -249,6 +249,7 @@ class LegacyInstallMigration(
                 "db8acd8f706295c39f72cd7a8a33f86d",
                 "0831837f24ebb6bd585e8f159fbc8e5b",
                 "1bec83ca2ed6d6a123d06586bbac8e08",
+                "2fb42a9dafa38f3e9e8a462999be68db",
             )
 
         internal fun isKmpIdentity(identity: String?): Boolean = identity in KMP_IDENTITY_HASHES

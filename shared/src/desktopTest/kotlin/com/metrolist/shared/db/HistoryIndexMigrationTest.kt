@@ -40,6 +40,7 @@ class HistoryIndexMigrationTest {
                 exec("ALTER TABLE event DROP COLUMN remoteOrder")
                 exec("ALTER TABLE lyrics DROP COLUMN isUserSelected")
                 exec("ALTER TABLE playlist_song_map DROP COLUMN pendingAccountKey")
+                exec("ALTER TABLE event DROP COLUMN utcOffsetMinutes")
                 exec("DROP INDEX index_playlist_browseId")
                 exec("DROP INDEX index_history_provenance_legacyId_songId")
                 val schema =

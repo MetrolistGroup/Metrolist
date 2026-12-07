@@ -43,7 +43,10 @@ import com.metrolist.shared.db.entities.SortedSongArtistMap
 import com.metrolist.shared.db.entities.SpeedDialItem
 import com.metrolist.shared.scrobble.PendingScrobble
 
-const val DATABASE_VERSION = 69
+const val DATABASE_VERSION = 70
+
+internal val MIGRATION_69_70_SQL =
+    listOf("ALTER TABLE event ADD COLUMN utcOffsetMinutes INTEGER")
 
 internal val MIGRATION_68_69_SQL =
     listOf("ALTER TABLE playlist_song_map ADD COLUMN pendingAccountKey TEXT")

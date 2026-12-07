@@ -398,6 +398,14 @@ private fun albumStatistics(
 // YouTube's date groups and legacy imports without measured playback do not establish an hour or a day.
 private const val PRECISE_TIME_FILTER = "AND e.remoteDateLabel IS NULL AND (e.source != 'YOUTUBE' OR e.playTimeKnown = 1)"
 
+/**
+ * Formats when a play happened in the zone it was recorded in. Plays without a recorded offset use the current zone.
+ * Matching plays across sources keeps `'localtime'`, because YouTube days and Last.fm scrobbles have no offset.
+ */
+private fun playedLocalTime(format: String) =
+    "CASE WHEN e.utcOffsetMinutes IS NULL THEN strftime('$format', e.timestamp / 1000, 'unixepoch', 'localtime') " +
+        "ELSE strftime('$format', e.timestamp / 1000 + e.utcOffsetMinutes * 60, 'unixepoch') END"
+
 /** A pause longer than this between plays ends a listening session. */
 private const val SESSION_GAP_MS = 15 * 60_000L
 
@@ -409,12 +417,12 @@ private suspend fun MusicDatabase.timeBuckets(
     catalogArtistIds: Boolean,
 ): List<HistoryBucket> {
     val format = if (hourly) "%H" else "%Y-%m-%d"
-    val zone = if (localTime) ", 'localtime'" else ""
+    val bucket = if (localTime) playedLocalTime(format) else "strftime('$format', e.timestamp / 1000, 'unixepoch')"
     val precisionFilter = if (hourly) PRECISE_TIME_FILTER else ""
     return run {
         dao().historyStatBuckets(
             historyStatsQuery(
-                "SELECT strftime('$format', e.timestamp / 1000, 'unixepoch'$zone) AS bucket, COUNT(*) AS playCount",
+                "SELECT $bucket AS bucket, COUNT(*) AS playCount",
                 sinceMs,
                 untilMs,
                 catalogArtistIds,
@@ -481,6 +489,7 @@ private fun List<HistoryBucket>.withPlays(
 /**
  * Local day buckets for Wrapped from plays with a real local time. YouTube's week and month groups are skipped,
  * so scrobbles are not deduplicated against them: each song keeps its larger stored or scrobbled count per day.
+ * Stored and scrobbled plays are matched on the current zone's day, and stored plays are shown on the day they were recorded.
  */
 private suspend fun MusicDatabase.wrappedDays(
     sinceMs: Long,
@@ -489,27 +498,37 @@ private suspend fun MusicDatabase.wrappedDays(
     scrobbles: List<Pair<String, Long>>,
 ): List<HistoryBucket> {
     val zone = TimeZone.currentSystemDefault()
-    val counts =
+    // Keys end in two dates, which have no spaces, so song IDs with spaces still split correctly.
+    val stored =
         dao()
             .historyStatBuckets(
                 historyStatsQuery(
-                    "SELECT e.songId || ' ' || strftime('%Y-%m-%d', e.timestamp / 1000, 'unixepoch', 'localtime') AS bucket, " +
-                        "COUNT(*) AS playCount",
+                    "SELECT e.songId || ' ' || strftime('%Y-%m-%d', e.timestamp / 1000, 'unixepoch', 'localtime') || ' ' || " +
+                        "${playedLocalTime("%Y-%m-%d")} AS bucket, COUNT(*) AS playCount",
                     sinceMs,
                     untilMs,
                     catalogArtistIds,
                     "$PRECISE_TIME_FILTER GROUP BY bucket",
                 ),
-            ).associate { it.bucket to it.playCount }
-            .toMutableMap()
+            )
+    val days = mutableMapOf<String, Int>()
+    val storedPlays = mutableMapOf<String, Int>()
+    for ((key, plays) in stored) {
+        val day = key.substringAfterLast(' ')
+        days[day] = (days[day] ?: 0) + plays
+        val match = key.substringBeforeLast(' ')
+        storedPlays[match] = (storedPlays[match] ?: 0) + plays
+    }
     val scrobbled =
         scrobbles.groupingBy { (songId, time) -> "$songId ${Instant.fromEpochMilliseconds(time).toLocalDateTime(zone).date}" }
-    for ((key, plays) in scrobbled.eachCount()) counts[key] = maxOf(counts[key] ?: 0, plays)
-    // Keys end in the date, which has no spaces, so song IDs with spaces still split correctly.
-    return counts.entries
-        .groupBy({ it.key.substringAfterLast(' ') }, { it.value })
-        .map { (day, plays) -> HistoryBucket(day, plays.sum()) }
-        .sortedBy { it.bucket }
+    for ((key, plays) in scrobbled.eachCount()) {
+        val extra = plays - (storedPlays[key] ?: 0)
+        if (extra > 0) {
+            val day = key.substringAfterLast(' ')
+            days[day] = (days[day] ?: 0) + extra
+        }
+    }
+    return days.entries.sortedBy { it.key }.map { HistoryBucket(it.key, it.value) }
 }
 
 data class HistoryStatisticsSnapshot(

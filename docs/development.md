@@ -445,6 +445,8 @@ The database uses [Room 3](https://developer.android.com/jetpack/androidx/releas
 
 Schema 67 stores complete remote playlist headers, including creator names, channel links, avatars, views and runtime. Older snapshots fetch once to fill the missing header before reuse. Android finishes this refresh without scrolling when all songs were already stored, and keeps the old snapshot if a page fails. Cached Android playlists use every stored song when computing total runtime.
 
+Schema 70 stores the device's UTC offset with each local play in `event.utcOffsetMinutes`. Statistics and Wrapped place a play on the hour and day it had where it was recorded. Older plays, YouTube history, imports and Last.fm scrobbles have no offset and use the current time zone. Matching local plays against YouTube history and scrobbles stays on the current time zone's day, because those sources have no offset.
+
 Pending scrobbles are rows in `pending_scrobble`. The first queue operation migrates valid entries from `pendingScrobblesJson` and clears it only after the insert succeeds; malformed entries move to `corruptPendingScrobblesJson`. Acknowledging a submission deletes only its row.
 
 Preserve duplicate queue occurrences and revision-bound checkpoints. Commit the full queue before its position checkpoint so interrupted writes cannot combine different queues. Desktop checkpoints map video positions back to the queued audio timeline. Queue Undo belongs to the queue session that produced it; replacement queues and persisted restores invalidate it.
