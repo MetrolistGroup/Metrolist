@@ -1240,6 +1240,8 @@ fun PlayerScreen(
         val (sideButtonContainerColor, sideButtonContentColor) =
             if (isCanvasBackdropVisible) {
                 Pair(Color.Black.copy(alpha = 0.2f), Color.White)
+            } else if (Settings.shared.monochromePlayerControls && playerBackground == PlayerBackgroundStyle.SOLID) {
+                Pair(playerInactiveControlContainerColor(), if (isLightPlayerAppTheme()) Color.Black else Color.White)
             } else {
                 Pair(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
             }
