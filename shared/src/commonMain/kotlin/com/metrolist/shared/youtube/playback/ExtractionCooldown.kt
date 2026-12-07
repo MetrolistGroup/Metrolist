@@ -49,7 +49,7 @@ internal class ExtractionCooldown(
                     checkAllowed()
                     revision
                 }
-            return withContext(ExtractionAttempt(this)) { block() }.also {
+            return withContext(ExtractionAttempt(this, countTransientFailures)) { block() }.also {
                 mutex.withLock {
                     if (resetOnSuccess && revision == startedRevision) {
                         untilMs = 0L
@@ -84,6 +84,7 @@ internal class ExtractionCooldown(
         status: Int,
         retryAfter: String?,
         client: String?,
+        countTransientFailures: Boolean = true,
     ) = mutex.withLock {
         when {
             status == 429 -> {
@@ -92,7 +93,7 @@ internal class ExtractionCooldown(
             }
 
             status in setOf(408, 500, 502, 503, 504) -> {
-                transientFailure(client)
+                if (countTransientFailures) transientFailure(client)
             }
 
             status in 200..299 && client != null -> {
@@ -142,6 +143,8 @@ internal class ExtractionDeferred : CancellationException() {
 
 private class ExtractionAttempt(
     val cooldown: ExtractionCooldown,
+    // An attempt that must not trip the cooldown for other videos still honors rate limits (429).
+    val countTransientFailures: Boolean,
 ) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<ExtractionAttempt>
 }
@@ -149,11 +152,12 @@ private class ExtractionAttempt(
 internal val ExtractionHttpCooldown =
     createClientPlugin("ExtractionHttpCooldown") {
         on(Send) { request ->
-            val cooldown = currentCoroutineContext()[ExtractionAttempt]?.cooldown
+            val attempt = currentCoroutineContext()[ExtractionAttempt]
             val host = request.url.host
-            if (cooldown == null || !(host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtubei.googleapis.com")) {
+            if (attempt == null || !(host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtubei.googleapis.com")) {
                 return@on proceed(request)
             }
+            val cooldown = attempt.cooldown
             cooldown.beforeRequest()
             val playerClient =
                 request.headers["X-YouTube-Client-Name"].takeIf { request.url.encodedPath.endsWith("/player") }
@@ -163,11 +167,18 @@ internal val ExtractionHttpCooldown =
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    if (error is IOException || error is HttpRequestTimeoutException) cooldown.transportFailure(playerClient)
+                    if (attempt.countTransientFailures && (error is IOException || error is HttpRequestTimeoutException)) {
+                        cooldown.transportFailure(playerClient)
+                    }
                     throw error
                 }
             try {
-                cooldown.response(call.response.status.value, call.response.headers[HttpHeaders.RetryAfter], playerClient)
+                cooldown.response(
+                    call.response.status.value,
+                    call.response.headers[HttpHeaders.RetryAfter],
+                    playerClient,
+                    attempt.countTransientFailures,
+                )
             } catch (error: ExtractionDeferred) {
                 call.response.bodyAsChannel().cancel(null)
                 throw error
