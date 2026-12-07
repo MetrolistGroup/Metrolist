@@ -288,6 +288,15 @@ internal object YouTubeArtistParser {
                     }
                 }
         }
+        val videoSections = ArtistPageResult(sections, sectionBrowseIds).videoSections
+        // An emptied shelf would hide its see-all link, so keep the unfiltered preview when nothing credited remains.
+        videoSections.forEach { key ->
+            sections
+                .getValue(key)
+                .withoutUncreditedArtistVideos(channelId)
+                .takeIf { it.isNotEmpty() }
+                ?.let { sections[key] = it }
+        }
         return BlockedContent.filterArtistPage(ArtistPageResult(sections, sectionBrowseIds)).let { page ->
             page.copy(sections = artistSectionsWithLatestRelease(page.sections))
         }

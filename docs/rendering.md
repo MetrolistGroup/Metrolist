@@ -16,6 +16,8 @@ Artwork lookups reject title, artist or album fields longer than 4,096 character
 
 The portrait full-screen artwork continuation starts before a wide thumbnail's bottom edge. Its preview and detailed blur keep their fades, with no uncovered band between the image and continuation. Zero-width or zero-height viewports skip artwork rendering until both dimensions are positive.
 
+Fullscreen continuation buffers use at most 1080 pixels on their longest side, including the cover used to generate them. The original artwork draws at display resolution; the cache retains only the continuation bitmaps. Blur generation is serialized across crossfading covers to bound temporary allocations during track changes.
+
 Android mini-player video crops to its artwork slot. Expanded-player video fits its aspect ratio within the available space, with the player background outside the frame and controls inside it. The loading artwork keeps its crop through the first-frame fade. Fullscreen video uses fit, including letterboxing when the screen and video have different aspect ratios. PiP has its own scaling.
 
 Android full-player artwork uses software bitmaps so Compose and image decoding can share pixels. Export code copies hardware images when a software canvas requires it.
@@ -23,6 +25,8 @@ Android full-player artwork uses software bitmaps so Compose and image decoding 
 Official YouTube artwork hosts keep system DNS results, including VPN mappings; arbitrary artwork hosts still require public addresses. Android and desktop share the network interceptor that requires HTTPS on port 443, rejects URL credentials and limits artwork responses to 12 MiB. HTTPS certificate checks remain in place.
 
 Notification requests decode at 512 px but fetch the canonical source when they use its disk-cache key, so full-player requests do not reuse a smaller encoded cover. Online requests refresh undersized images left under larger cache keys by earlier notification loads; offline requests and failed online refreshes retain their cached fallback. Refreshes replace the saved disk bytes only after the new response decodes, so an invalid HTTP 200 response cannot destroy a valid offline cover. Successful image decodes record their source in memory and disk metadata. A source that remains small then reuses its verified cache across loads and restarts instead of refreshing again.
+
+Android session artwork also respects a ROM's positive `android:integer/config_maxBitmapSizePx`, capped by Media3's normal bitmap limit. Media3 scales decoded artwork before caching or publishing metadata, avoiding ROM scalers that recycle a bitmap shared by multiple metadata fields. ROMs without that integer retain Media3's normal limit.
 
 Dimension-based recovery requires positive image dimensions. Prefetch requests keep cached bytes without attempting that recovery. Cache lookups preserve explicit precision and bitmap limits, including iOS now-playing artwork at 600 px.
 
@@ -91,6 +95,8 @@ Gradient artwork lives in `assets/app-icons/gradient/`; the alternate icons are 
 
 Use the theme's MotionScheme and respect system animation duration scale. Keep enter and exit transitions mounted until they finish. Interrupted transitions must resume from their current state.
 
+Settings, History, Statistics, About and Listen Together settings use one title that moves and shrinks into the toolbar as the app bar collapses. Its position and typography follow the scroll fraction directly, so reversing a drag reverses the title motion. Material still handles the app bar's height, fling and background. Drags starting on controls update the same scroll state and use its fling handler to settle. The expanded title uses the width below the controls; their full widths are reserved before the title enters their row. Long titles ellipsize, including in RTL layouts, and constrained bars keep the title inside their measured height.
+
 Shared dialogs and button popups use the theme's fast effects spec for opacity and fast spatial spec for a 0.95-to-1 scale. They do not register shared bounds or hide the opening control. Animation values are read in `graphicsLayer`, without frame-by-frame composition or measurement. Page transitions and bottom-sheet slides use their own motion. Android's devices sheet reserves its expanded height before discovery, so it slides to that height without a second resize.
 
 Popup input guards belong to each popup session. Completion and cancellation release them in `finally`; disposal clears the session. A superseded animation cannot release a newer request's guard. The closing popup is removed after its animation, while sheets keep their own dismissal lifetime. Sheets dispose their modal window once they move out of view, even while PopupContent retains the parent through its exit animation. Dismissal observation stays active when a new presentation reuses that retained sheet state. Programmatic hide calls keep the parent menu alive until Details or Equalizer takes over. A held drag can still reverse at the hidden anchor.
@@ -115,7 +121,7 @@ Scrolling Add buttons keep trailing padding outside the animated label so expans
 
 Expressive and Braccato active lines request wall-clock frames only while playing. Their positions are snapshot state, so a paused line still redraws after a seek. Animation visibility is separate from playback ownership. Pausing or hiding a view must not alter the queue or playback clock. Test line changes, word timing, scrolling, selection and returning from a covered player with the affected style.
 
-Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. On desktop, it also delays each animation frame to the 16 ms grid that the smooth lyrics position uses. Without it, every word, line and scroll animation steps on each vsync, so a 180 Hz display runs the animation work three times as often as the position changes. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
+Lyrics animations start inside `withLyricsMotion`, which fixes the motion duration scale. On Linux and macOS desktop builds, it also delays each animation frame to the 16 ms grid that the smooth lyrics position uses. Windows skips this pacing because Swing timer delays round up to the system's ~15.6 ms tick, which makes frames miss vsync. Without it, every word, line and scroll animation steps on each vsync, so a 180 Hz display runs the animation work three times as often as the position changes. Start new lyrics animations inside `withLyricsMotion` instead of calling `withFrameNanos` directly.
 
 Progressive lyrics blur creates its boundary animations only while blur is supported, enabled and visible, outside manual scrolling and selection. Its 350 ms transitions use `withLyricsMotion`, and the platform modifiers read the boundaries during layer updates instead of composition.
 
@@ -124,6 +130,8 @@ Romanized word wipes reuse padded glyph masks and cache their gradient by colors
 Player lyric captions have a separate alignment setting, centered by default. They reserve two line heights and center shorter text vertically. Keep the text crossfade without a size transform and measure the full content height so incoming lines, translations and romanization remain visible.
 
 ## Themes
+
+Dynamic is the default palette for new installs. Updates preserve the saved palette style.
 
 Generated palettes use MaterialKolor 6's upstream color engine, which corrects Expressive primary and on-primary colors for warm and pale seeds. Tonal spot, Vibrant, Expressive and Neutral use `SPEC_2025`; the other bundled styles resolve to `SPEC_2021` upstream. The 2026 specification applies to CMF, a separate palette that requires a second seed color. The selected palette style and accessibility contrast still apply to artwork, custom colors and Samsung wallpaper palettes. Other Android system palettes use the platform's color roles.
 
@@ -153,4 +161,4 @@ Native checks must cover interrupted motion, missing and portrait artwork, theme
 
 Light-theme Liquid backgrounds use a white wash with dark controls. Fullscreen video backdrops retain light controls. Lyrics use the same foreground polarity for blending and contrast scrims; additive blending applies only to light text.
 
-The landscape fullscreen contrast wash covers the sharp artwork as well as its backdrop, so tablet controls remain legible when opening the queue narrows the player pane.
+The landscape fullscreen contrast wash covers only the controls half in phone landscape, so the artwork keeps its brightness. Tablet layouts and an open queue stack the controls over the artwork, so the wash fades in over the artwork too. Canvas backdrops in phone landscape use the same horizontal wash instead of the portrait top and bottom gradient.

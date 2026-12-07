@@ -20,12 +20,14 @@ WORKFLOWS = {
 def classify(paths):
     selected = set()
     shared_only = True
+    common_ios = False
     for path in paths:
         if path.startswith("docs/") or path.endswith(".md"):
             selected.add("repository")
             continue
         if path.startswith("shared/src/commonMain/"):
-            selected.update(PLATFORMS)
+            selected.update(("android", "desktop", "repository"))
+            common_ios = True
             continue
         if path.startswith("shared/src/commonTest/"):
             selected.update(("android", "desktop", "repository"))
@@ -64,7 +66,8 @@ def classify(paths):
             selected.add("repository")
         else:
             selected.update(ALL_CHECKS)
-    return {**{name: name in selected for name in ALL_CHECKS}, "shared-only": shared_only and bool(selected)}
+    return {**{name: name in selected for name in ALL_CHECKS}, "ios": common_ios or "ios" in selected,
+            "ios-specific": "ios" in selected, "shared-only": shared_only and bool(selected)}
 
 
 def changed_paths(base, head):
@@ -105,12 +108,12 @@ def main():
         paths = changed_paths(args.base, args.head)
         if "gradle.properties" in paths and metadata_only(args.base, args.head):
             print("Version and release metadata only; the release gate checks the source revision.")
-            result = {**dict.fromkeys(ALL_CHECKS, False), "shared-only": False}
+            result = {**dict.fromkeys(ALL_CHECKS, False), "ios-specific": False, "shared-only": False}
         else:
             result = classify(paths)
     except (ValueError, subprocess.CalledProcessError):
         print("Cannot read the diff; running every check.")
-        result = {**dict.fromkeys(ALL_CHECKS, True), "shared-only": False}
+        result = {**dict.fromkeys(ALL_CHECKS, True), "ios-specific": True, "shared-only": False}
     output = "".join(f"{key}={str(value).lower()}\n" for key, value in result.items())
     print(output, end="")
     if os.environ.get("GITHUB_OUTPUT"):

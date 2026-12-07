@@ -80,7 +80,22 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
 
     doLast {
         val processBuilder =
-            ProcessBuilder(appImageTool.absolutePath, "--appimage-extract-and-run", appDir.absolutePath, outFile.absolutePath)
+            ProcessBuilder(
+                appImageTool.absolutePath,
+                "--appimage-extract-and-run",
+                "--comp",
+                "zstd",
+                "--mksquashfs-opt",
+                "-b",
+                "--mksquashfs-opt",
+                "1048576",
+                "--mksquashfs-opt",
+                "-Xcompression-level",
+                "--mksquashfs-opt",
+                "19",
+                appDir.absolutePath,
+                outFile.absolutePath,
+            )
         processBuilder.environment().remove("SOURCE_DATE_EPOCH")
         val process = processBuilder.inheritIO().start()
 
@@ -197,8 +212,9 @@ export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
 export WEBKIT_DISABLE_COMPOSITING_MODE="${WEBKIT_DISABLE_COMPOSITING_MODE:-1}"
 
 # ── Cursor theme / size detection ────────────────────────────────────────────
-# Skip discovery if coreutils timeout is unavailable; never block startup indefinitely.
+# Skip discovery if the tool or coreutils timeout is unavailable; never block startup indefinitely.
 probe_cursor() {
+    command -v "$1" >/dev/null 2>&1 || return 1
     command -v timeout >/dev/null 2>&1 || return 1
     timeout --kill-after=1s 2s "$@" 2>/dev/null
 }

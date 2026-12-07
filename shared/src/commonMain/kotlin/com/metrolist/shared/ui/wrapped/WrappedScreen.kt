@@ -116,9 +116,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.metrolist.shared.api.isAlbumBrowseId
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.api.lastfm.LastFmListen
+import com.metrolist.shared.db.HistoryAlbumStatistic
 import com.metrolist.shared.db.HistoryArtistStatistic
+import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.db.HistoryStatisticsSnapshot
 import com.metrolist.shared.db.HistorySyncOutcome
 import com.metrolist.shared.db.MusicDatabase
@@ -143,15 +146,14 @@ import com.metrolist.shared.generated.resources.wrapped_biggest_day
 import com.metrolist.shared.generated.resources.wrapped_chapter
 import com.metrolist.shared.generated.resources.wrapped_cover_heading
 import com.metrolist.shared.generated.resources.wrapped_empty
-import com.metrolist.shared.generated.resources.wrapped_history_scope
 import com.metrolist.shared.generated.resources.wrapped_home_card_dismissed
-import com.metrolist.shared.generated.resources.wrapped_lastfm_coverage
 import com.metrolist.shared.generated.resources.wrapped_lastfm_failed
-import com.metrolist.shared.generated.resources.wrapped_lastfm_loading
+import com.metrolist.shared.generated.resources.wrapped_listening_age_detail
+import com.metrolist.shared.generated.resources.wrapped_listening_age_eyebrow
+import com.metrolist.shared.generated.resources.wrapped_listening_age_headline
 import com.metrolist.shared.generated.resources.wrapped_longest_session
 import com.metrolist.shared.generated.resources.wrapped_longest_streak
 import com.metrolist.shared.generated.resources.wrapped_measured_time
-import com.metrolist.shared.generated.resources.wrapped_merge_note
 import com.metrolist.shared.generated.resources.wrapped_minutes_listened
 import com.metrolist.shared.generated.resources.wrapped_peak_hour
 import com.metrolist.shared.generated.resources.wrapped_share_history_note
@@ -172,6 +174,7 @@ import com.metrolist.shared.generated.resources.wrapped_year
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
@@ -190,11 +193,19 @@ import com.metrolist.shared.ui.statistics.rememberStatisticsFormatter
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.youtube.playback.PlaybackEventKind
+import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -223,7 +234,78 @@ internal enum class WrappedChapter {
     MIX,
     DAY,
     ALBUMS,
+    LISTENING_AGE,
     SUMMARY,
+}
+
+private data class ListeningAgeData(
+    val age: Int,
+    val averageYear: Int,
+    val decade: Int,
+)
+
+private fun Int?.validReleaseYear(maxYear: Int): Int? = this?.takeIf { it in 1920..maxYear }
+
+private fun isFetchableAlbumId(albumId: String): Boolean =
+    albumId.isAlbumBrowseId() || albumId.startsWith("FEmusic_library_privately_owned_release")
+
+private fun accumulateListeningAge(
+    entries: List<Pair<Int?, Double>>,
+    minCount: Int,
+    wrappedYear: Int,
+): ListeningAgeData? {
+    var weightedYearSum = 0.0
+    var totalWeight = 0.0
+    var validCount = 0
+    val decadeWeights = LinkedHashMap<Int, Double>()
+    for ((year, weight) in entries) {
+        val validYear = year.validReleaseYear(wrappedYear) ?: continue
+        if (weight <= 0.0) continue
+        weightedYearSum += validYear * weight
+        totalWeight += weight
+        val decade = (validYear / 10) * 10
+        decadeWeights[decade] = (decadeWeights[decade] ?: 0.0) + weight
+        validCount++
+    }
+    if (validCount < minCount || totalWeight <= 0.0) return null
+    val averageYear = (weightedYearSum / totalWeight).roundToInt().coerceIn(1920, wrappedYear)
+    val dominantDecade = decadeWeights.maxByOrNull { it.value }?.key ?: (averageYear / 10) * 10
+    val age = (wrappedYear - averageYear + 18).coerceIn(13, 99)
+    return ListeningAgeData(
+        age = age,
+        averageYear = averageYear,
+        decade = dominantDecade,
+    )
+}
+
+private fun listeningAgeWeight(
+    playTimeMs: Long,
+    playCount: Int,
+): Double = (if (playTimeMs > 0L) playTimeMs else playCount.toLong() * 60_000L).toDouble()
+
+private fun computeListeningAge(
+    songs: List<HistoryStatGroup>,
+    albums: List<HistoryAlbumStatistic>,
+    songYears: Map<String, Int>,
+    albumYears: Map<String, Int>,
+    songAlbumIds: Map<String, String>,
+    wrappedYear: Int,
+): ListeningAgeData? {
+    val songEntries =
+        songs.map { song ->
+            val albumId = song.albumId ?: songAlbumIds[song.songId]
+            val year = songYears[song.songId] ?: albumId?.let { albumYears[it] }
+            year to listeningAgeWeight(song.playTimeMs, song.playCount)
+        }
+    return accumulateListeningAge(songEntries, minCount = 3, wrappedYear = wrappedYear)
+        ?: accumulateListeningAge(
+            albums.map { album ->
+                val year = album.id?.let { albumYears[it] }
+                year to listeningAgeWeight(album.playTimeMs, album.playCount)
+            },
+            minCount = 2,
+            wrappedYear = wrappedYear,
+        )
 }
 
 @Composable
@@ -238,7 +320,6 @@ fun WrappedScreen(
     showBackButton: Boolean = false,
     onHomeCardRetired: (message: String) -> Unit = {},
 ) {
-    val formatter = rememberStatisticsFormatter()
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     val range = remember(today) { StatisticsDateRange(LocalDate(today.year, 1, 1), today) }
     val lastFmUser =
@@ -297,7 +378,13 @@ fun WrappedScreen(
                 appliedSyncRevision = revision
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                PlaybackEventLog.error(
+                    PlaybackEventKind.OTHER,
+                    "[Wrapped] Statistics load failed",
+                    details = mapOf("stackTrace" to error.stackTraceToString()),
+                    error = error,
+                )
                 loadFailed = true
             } finally {
                 loading = false
@@ -360,33 +447,9 @@ fun WrappedScreen(
                     }
                 }
             } else {
-                val notes =
-                    listOfNotNull(
-                        stringResource(Res.string.wrapped_sync_failed).takeIf { syncFailed },
-                        when {
-                            lastFmLoading || (lastFmLoaded && appliedLastFm !== lastFm) -> {
-                                stringResource(Res.string.wrapped_lastfm_loading)
-                            }
-
-                            lastFmFailed -> {
-                                stringResource(Res.string.wrapped_lastfm_failed)
-                            }
-
-                            lastFmLoaded -> {
-                                stringResource(
-                                    Res.string.wrapped_lastfm_coverage,
-                                    formatter.number(result.lastFmPlays.toLong()),
-                                    formatter.number(result.lastFmAmbiguousPlays.toLong()),
-                                )
-                            }
-
-                            else -> {
-                                null
-                            }
-                        },
-                    )
                 WrappedReport(
                     result,
+                    database,
                     range,
                     playbackController,
                     onExport,
@@ -395,7 +458,6 @@ fun WrappedScreen(
                     bottomContentPadding,
                     onBack,
                     showBackButton,
-                    notes,
                     listOfNotNull(
                         stringResource(Res.string.wrapped_share_history_note),
                         stringResource(Res.string.wrapped_share_sync_failed).takeIf { syncFailed },
@@ -441,6 +503,7 @@ private fun WrappedMessage(message: String) {
 @Composable
 private fun WrappedReport(
     snapshot: HistoryStatisticsSnapshot,
+    database: MusicDatabase,
     range: StatisticsDateRange,
     playbackController: PlaybackController,
     onExport: suspend (ImageBitmap) -> Boolean,
@@ -449,7 +512,6 @@ private fun WrappedReport(
     bottomContentPadding: Dp,
     onBack: () -> Unit,
     showBackButton: Boolean,
-    notes: List<String>,
     shareFooter: String,
     onHomeCardRetired: (message: String) -> Unit,
 ) {
@@ -482,6 +544,137 @@ private fun WrappedReport(
                     StatisticsItem(it.id ?: it.name, it.name, statisticsPlayCountDuration(it.playCount, it.playTimeMs), it.thumbnailUrl)
                 },
         )
+    val youtubeSession = Settings.shared.innerTubeCookie
+    var songYears by remember(database, range) { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var albumYears by remember(database, range) { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var songAlbumIds by remember(database, range) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    LaunchedEffect(database, snapshot.songs, snapshot.albums, youtubeSession) {
+        if (snapshot.songs.isEmpty() && snapshot.albums.isEmpty()) {
+            songYears = emptyMap()
+            albumYears = emptyMap()
+            songAlbumIds = emptyMap()
+            return@LaunchedEffect
+        }
+        val resolvedSongs = LinkedHashMap<String, Int>()
+        val resolvedAlbums = LinkedHashMap<String, Int>()
+        val resolvedSongAlbums = LinkedHashMap<String, String>()
+        val missingAlbumIds = LinkedHashSet<String>()
+
+        val wrappedYear = range.start.year
+        val localSongs =
+            try {
+                database
+                    .dao()
+                    .getSongsByIds(snapshot.songs.map { it.songId })
+                    .associateBy { it.id }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                emptyMap()
+            }
+
+        for (song in localSongs.values) {
+            val album = song.album ?: continue
+            album.year.validReleaseYear(wrappedYear)?.let { resolvedAlbums[album.id] = it }
+        }
+
+        val candidateAlbumIds = LinkedHashSet<String>()
+        val fallbackAlbumIds = LinkedHashSet<String>()
+        for (entry in snapshot.songs) {
+            val song = localSongs[entry.songId]
+            val year = song?.song?.year.validReleaseYear(wrappedYear) ?: song?.album?.year.validReleaseYear(wrappedYear)
+            if (year != null) {
+                resolvedSongs[entry.songId] = year
+            } else {
+                val preferredAlbumId = entry.albumId ?: song?.album?.id
+                val albumId = preferredAlbumId ?: song?.song?.albumId
+                if (!albumId.isNullOrBlank()) {
+                    resolvedSongAlbums[entry.songId] = albumId
+                    if (albumId !in resolvedAlbums) {
+                        if (preferredAlbumId != null) candidateAlbumIds.add(albumId) else fallbackAlbumIds.add(albumId)
+                    }
+                }
+            }
+        }
+        for (album in snapshot.albums) {
+            val albumId = album.id?.takeIf { it.isNotBlank() } ?: continue
+            if (albumId !in resolvedAlbums) candidateAlbumIds.add(albumId)
+        }
+        candidateAlbumIds.addAll(fallbackAlbumIds)
+
+        if (candidateAlbumIds.isNotEmpty()) {
+            val fetchedLocalAlbums =
+                try {
+                    candidateAlbumIds
+                        .chunked(500)
+                        .flatMap { database.dao().albumEntitiesByIds(it) }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    emptyList()
+                }
+            for (album in fetchedLocalAlbums) {
+                album.year.validReleaseYear(wrappedYear)?.let { resolvedAlbums[album.id] = it }
+            }
+            for (albumId in candidateAlbumIds) {
+                if (albumId !in resolvedAlbums && isFetchableAlbumId(albumId)) {
+                    missingAlbumIds.add(albumId)
+                }
+            }
+        }
+
+        for ((songId, albumId) in resolvedSongAlbums) {
+            if (songId !in resolvedSongs) {
+                resolvedAlbums[albumId]?.let { resolvedSongs[songId] = it }
+            }
+        }
+        songYears = resolvedSongs.toMap()
+        albumYears = resolvedAlbums.toMap()
+        songAlbumIds = resolvedSongAlbums.toMap()
+
+        val toFetch = missingAlbumIds.filter { it !in resolvedAlbums }.take(15)
+        if (toFetch.isNotEmpty()) {
+            withTimeoutOrNull(10_000L) {
+                coroutineScope {
+                    val fetched =
+                        toFetch
+                            .map { albumId ->
+                                async {
+                                    val year =
+                                        try {
+                                            withTimeoutOrNull(4_000L) {
+                                                GlobalYouTubeRepository.instance
+                                                    .getAlbumYear(albumId)
+                                                    .validReleaseYear(wrappedYear)
+                                            }
+                                        } catch (_: CancellationException) {
+                                            currentCoroutineContext().ensureActive()
+                                            null
+                                        } catch (_: Exception) {
+                                            null
+                                        }
+                                    if (year != null) albumId to year else null
+                                }
+                            }.awaitAll()
+                            .filterNotNull()
+                    for ((id, year) in fetched) {
+                        resolvedAlbums[id] = year
+                    }
+                }
+            }
+            for ((songId, albumId) in resolvedSongAlbums) {
+                if (songId !in resolvedSongs) {
+                    resolvedAlbums[albumId]?.let { resolvedSongs[songId] = it }
+                }
+            }
+            songYears = resolvedSongs.toMap()
+            albumYears = resolvedAlbums.toMap()
+        }
+    }
+    val listeningAge =
+        remember(snapshot.songs, snapshot.albums, songYears, albumYears, songAlbumIds, range.start.year) {
+            computeListeningAge(snapshot.songs, snapshot.albums, songYears, albumYears, songAlbumIds, range.start.year)
+        }
     val chapters =
         buildList {
             val played = snapshot.daily.any { it.playCount > 0 }
@@ -494,6 +687,7 @@ private fun WrappedReport(
             if (state.artists.size >= 4) add(WrappedChapter.MIX)
             if (played) add(WrappedChapter.DAY)
             if (state.albums.isNotEmpty()) add(WrappedChapter.ALBUMS)
+            if (listeningAge != null) add(WrappedChapter.LISTENING_AGE)
             add(WrappedChapter.SUMMARY)
         }
     val pager = rememberPagerState { chapters.size }
@@ -588,9 +782,9 @@ private fun WrappedReport(
                                     chapter,
                                     state,
                                     snapshot,
+                                    listeningAge,
                                     title,
                                     measuredPlays,
-                                    notes,
                                     true,
                                     motionEnabled,
                                     Modifier.padding(28.dp),
@@ -604,8 +798,9 @@ private fun WrappedReport(
         return
     }
     WrappedStatusBarAppearance(palette.background.luminance() > 0.5f)
+    val settledChapter = chapters.getOrNull(pager.settledPage)
     val retiredMessage = stringResource(Res.string.wrapped_home_card_dismissed, range.start.year.toString())
-    LaunchedEffect(pager.settledPage) {
+    LaunchedEffect(settledChapter, chapters.lastIndex) {
         // Reaching the last chapter finishes Wrapped, so its December Home card has done its job.
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         if (pager.settledPage == chapters.lastIndex && wrappedHomeCardPending(today)) {
@@ -614,15 +809,15 @@ private fun WrappedReport(
         }
     }
     var held by remember { mutableStateOf(false) }
-    val scrolls = remember(chapters.size) { List(chapters.size) { ScrollState(0) } }
-    val pageScroll = scrolls[pager.settledPage.coerceIn(0, chapters.lastIndex)]
+    val scrolls = remember { WrappedChapter.entries.associateWith { ScrollState(0) } }
+    val pageScroll = scrolls.getValue(chapters[pager.settledPage.coerceIn(0, chapters.lastIndex)])
     val scrolling by remember(pageScroll) { derivedStateOf { pageScroll.isScrollInProgress } }
     val reading by remember(pageScroll) { derivedStateOf { pageScroll.isScrollInProgress || pageScroll.value > 0 } }
     val progress = remember { Animatable(0f) }
-    var progressPage by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(pager.settledPage, held && !scrolling, reading, pager.isScrollInProgress, motionEnabled) {
-        if (progressPage != pager.settledPage) {
-            progressPage = pager.settledPage
+    var progressChapter by remember { mutableStateOf<WrappedChapter?>(null) }
+    LaunchedEffect(settledChapter, chapters.lastIndex, held && !scrolling, reading, pager.isScrollInProgress, motionEnabled) {
+        if (progressChapter != settledChapter) {
+            progressChapter = settledChapter
             progress.snapTo(0f)
         }
         // Chapters advance on their own like stories. Holding still pauses one; scrolling through it runs 4x slower.
@@ -649,7 +844,7 @@ private fun WrappedReport(
                 modifier = Modifier.fillMaxSize(),
                 verticalAlignment = Alignment.Top,
             ) { page ->
-                val scroll = scrolls[page]
+                val scroll = scrolls.getValue(chapters[page])
                 val direction = LocalLayoutDirection.current
                 BoxWithConstraints(
                     Modifier.fillMaxSize().pointerInput(chapters.size, direction, scroll, pager, motionEnabled) {
@@ -695,9 +890,9 @@ private fun WrappedReport(
                             chapters[page],
                             state,
                             snapshot,
+                            listeningAge,
                             title,
                             measuredPlays,
-                            notes,
                             visible,
                             motionEnabled,
                             Modifier
@@ -766,6 +961,7 @@ private fun wrappedChapterSongs(
             WrappedChapter.ARTISTS -> byArtist(snapshot.artists.firstOrNull())
             WrappedChapter.MIX -> byArtist(snapshot.artists.getOrNull(1))
             WrappedChapter.ALBUMS -> album
+            WrappedChapter.LISTENING_AGE -> others.getOrNull(5)
         } ?: top
     }
 }
@@ -849,9 +1045,9 @@ private fun WrappedChapterContent(
     chapter: WrappedChapter,
     state: StatisticsUiState,
     snapshot: HistoryStatisticsSnapshot,
+    listeningAge: ListeningAgeData?,
     title: String,
     measuredPlays: Int,
-    notes: List<String>,
     visible: Boolean,
     motionEnabled: Boolean,
     modifier: Modifier = Modifier,
@@ -869,7 +1065,8 @@ private fun WrappedChapterContent(
                 WrappedChapter.STREAK -> WrappedStreak(snapshot, checkNotNull(state.dateRange), palette, visible, motionEnabled, spin)
                 WrappedChapter.DAY -> WrappedBiggestDay(snapshot, palette, visible, motionEnabled, spin)
                 WrappedChapter.MIX -> WrappedMix(state, snapshot, palette, visible, motionEnabled, spin)
-                WrappedChapter.SUMMARY -> WrappedSummary(state, palette, title, notes, visible, motionEnabled, spin, onShare)
+                WrappedChapter.LISTENING_AGE -> WrappedListeningAge(checkNotNull(listeningAge), palette, visible, motionEnabled, spin)
+                WrappedChapter.SUMMARY -> WrappedSummary(state, palette, title, visible, motionEnabled, spin, onShare)
                 else -> WrappedLeaders(chapter, state, snapshot, palette, visible, motionEnabled, spin)
             }
         }
@@ -894,6 +1091,55 @@ private fun WrappedStage(
             contentAlignment = Alignment.Center,
         ) { content(side) }
     }
+}
+
+@Composable
+private fun WrappedListeningAge(
+    data: ListeningAgeData,
+    palette: WrappedPalette,
+    visible: Boolean,
+    motionEnabled: Boolean,
+    spin: () -> Float,
+) {
+    WrappedSticker(
+        stringResource(Res.string.wrapped_listening_age_eyebrow),
+        palette,
+        visible,
+        motionEnabled,
+        Modifier.semantics { heading() },
+        tilt = -2.5f,
+        delayMillis = 80,
+    )
+    WrappedStage(WrappedPattern.RINGS, palette, motionEnabled, spin, bottomBleed = 24.dp) { side ->
+        Surface(
+            modifier = Modifier.size(side * 0.44f).wrappedEntrance(visible, motionEnabled, 1),
+            shape = CircleShape,
+            color = palette.sticker,
+            contentColor = palette.onSticker,
+        ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = data.age.toString(),
+                    style = MaterialTheme.typography.displayLarge,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
+    }
+    WrappedHeadline(
+        stringResource(Res.string.wrapped_listening_age_headline, data.age),
+        palette,
+        Modifier.fillMaxWidth().wrappedEntrance(visible, motionEnabled, 2),
+        visible = visible,
+        motionEnabled = motionEnabled,
+    )
+    Text(
+        text = stringResource(Res.string.wrapped_listening_age_detail, data.averageYear, data.decade),
+        modifier = Modifier.fillMaxWidth().wrappedEntrance(visible, motionEnabled, 3),
+        style = MaterialTheme.typography.bodyLarge,
+        color = palette.ink,
+    )
 }
 
 @Composable
@@ -1583,7 +1829,6 @@ private fun WrappedSummary(
     state: StatisticsUiState,
     palette: WrappedPalette,
     title: String,
-    notes: List<String>,
     visible: Boolean,
     motionEnabled: Boolean,
     spin: () -> Float,
@@ -1647,8 +1892,5 @@ private fun WrappedSummary(
         Icon(MetrolistIcons.Outlined.Share, null)
         Spacer(Modifier.width(10.dp))
         Text(stringResource(Res.string.wrapped_share_summary), style = wrappedLabelStyle(), maxLines = 1)
-    }
-    (notes + stringResource(Res.string.wrapped_history_scope) + stringResource(Res.string.wrapped_merge_note)).forEach {
-        Text(it, style = MaterialTheme.typography.bodySmall)
     }
 }

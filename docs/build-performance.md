@@ -4,7 +4,7 @@
 
 [CI](../.github/workflows/ci.yml) uses one Linux selection job and runs cheap repository checks there. Docs-only changes need no build runner. Common production sources and Compose resources select Android, desktop x64 and iOS. Common tests and JVM shared sources select Android and desktop. Platform source sets select their platform. Global build inputs and unreadable diffs select every platform. Deleted paths and both sides of renames count. See [CI path selection](checks.md#ci-path-selection) for job counts and manual packaging commands.
 
-Main pushes run the affected platform's ktlint and unit tests. Nightly supplies the APK and native desktop builds, so CI skips debug APK assembly and its separate desktop compile task on push. Tests still compile their dependencies. ARM64 verification, other desktop packaging and launch probes stay manual. iOS targets need Apple SDKs and run only on macOS.
+PRs run the affected platform's ktlint and unit tests. A daily scheduled CI run checks every platform on main and refreshes the caches PRs read. Nightly supplies the APK and native desktop builds, so that scheduled run skips debug APK assembly and the separate desktop compile task. Tests still compile their dependencies. ARM64 verification, other desktop packaging and launch probes stay manual. iOS targets need Apple SDKs and run only on macOS.
 
 ## Release verification gate
 

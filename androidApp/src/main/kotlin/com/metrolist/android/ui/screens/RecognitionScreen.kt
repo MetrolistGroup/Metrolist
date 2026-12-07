@@ -75,6 +75,7 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -187,7 +188,9 @@ import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.LocalContentObscured
+import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.Dispatchers
@@ -242,6 +245,16 @@ fun RecognitionScreen(
             showPermissionDialog = !granted
             if (granted) recognitionRequested = true
         }
+
+    val navigator = LocalNavigator.current
+
+    DisposableEffect(Unit) {
+        onDispose {
+            if (navigator.state.currentRoute != Screen.Recognition || activity?.isChangingConfigurations != true) {
+                RecognitionWidgetService.stopIfActive(context)
+            }
+        }
+    }
 
     LaunchedEffect(recognitionRequested, lifecycle) {
         if (recognitionRequested) {

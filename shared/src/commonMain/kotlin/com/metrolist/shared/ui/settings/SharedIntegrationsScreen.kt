@@ -117,6 +117,7 @@ data class IntegrationPlaybackState(
     val durationMs: Long = 0,
     val isPlaying: Boolean = false,
     val playbackSpeed: Float = 1f,
+    val isLoading: Boolean = false,
 )
 
 private enum class ScrobbleLoginProvider {
@@ -804,6 +805,7 @@ internal fun buildMobileDiscordPlaybackUpdate(
                 null
             },
         isPlaying = playback?.isPlaying == true,
+        isLoading = playback?.isLoading == true,
     )
 
 internal fun buildDiscordActivity(
@@ -818,7 +820,14 @@ internal fun buildDiscordActivity(
     val song = playback.song
     val artist = song.artists.joinToString { it.name }.ifBlank { unknownArtist }
     val duration = playback.durationMs.takeIf { it > 0 } ?: song.duration?.times(1000L).orEmptyDuration()
-    val timestamps = discordPlaybackTimestamps(now, playback.positionMs, duration, playback.playbackSpeed, playback.isPlaying)
+    val timestamps =
+        discordPlaybackTimestamps(
+            now,
+            playback.positionMs,
+            duration,
+            playback.playbackSpeed,
+            playback.isPlaying && !playback.isLoading,
+        )
     return DiscordActivityBuilder.build(
         song = song,
         artistName = artist,
@@ -894,7 +903,8 @@ private fun refreshDiscordPresence(
                     button2Default = strings.button2Default,
                 ),
                 playback.song.id,
-                playback.isPlaying,
+                playback.isPlaying && !playback.isLoading,
+                isLoading = playback.isLoading,
             )
         }
     host.onMessage(

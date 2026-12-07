@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import timber.log.Timber
+import java.util.concurrent.atomic.AtomicLong
 
 class RecognitionWidgetService : Service() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -38,12 +39,17 @@ class RecognitionWidgetService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private var currentToken: Long = 0L
+
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
         startId: Int,
     ): Int {
+        val token = intent?.getLongExtra(EXTRA_START_TOKEN, 0L) ?: 0L
+        if (token != 0L) currentToken = token
         if (!MusicRecognitionService.hasRecordPermission(this)) {
+            if (token != 0L && activeStartToken == token) activeStartToken = 0L
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -52,6 +58,7 @@ class RecognitionWidgetService : Service() {
         } catch (error: RuntimeException) {
             if (!isRecognitionStartDenied(error)) throw error
             Timber.w(error, "Microphone foreground promotion denied")
+            if (token != 0L && activeStartToken == token) activeStartToken = 0L
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -64,6 +71,9 @@ class RecognitionWidgetService : Service() {
     }
 
     private fun finish() {
+        if (activeStartToken == currentToken) {
+            activeStartToken = 0L
+        }
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -115,23 +125,47 @@ class RecognitionWidgetService : Service() {
     }
 
     companion object {
+        private val nextStartToken = AtomicLong(0L)
+
+        @Volatile
+        private var activeStartToken: Long = 0L
+
+        val isActiveOrPending: Boolean
+            get() = activeStartToken != 0L
+
         fun start(
             context: Context,
             action: String = ACTION_START,
-        ): Boolean =
-            try {
-                ContextCompat.startForegroundService(context, Intent(context, RecognitionWidgetService::class.java).setAction(action))
+        ): Boolean {
+            val token = nextStartToken.incrementAndGet()
+            activeStartToken = token
+            return try {
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, RecognitionWidgetService::class.java)
+                        .setAction(action)
+                        .putExtra(EXTRA_START_TOKEN, token),
+                )
                 true
             } catch (error: RuntimeException) {
+                if (activeStartToken == token) activeStartToken = 0L
                 if (!isRecognitionStartDenied(error)) throw error
                 Timber.w(error, "Microphone foreground service start denied")
                 false
             }
+        }
 
         fun stop(context: Context) {
+            activeStartToken = 0L
             context.startService(Intent(context, RecognitionWidgetService::class.java).setAction(ACTION_STOP))
             MusicRecognitionService.reset()
         }
+
+        fun stopIfActive(context: Context) {
+            if (isActiveOrPending) stop(context)
+        }
+
+        private const val EXTRA_START_TOKEN = "com.metrolist.music.recognizer.EXTRA_START_TOKEN"
 
         const val ACTION_STOP = "com.metrolist.music.recognizer.STOP"
         const val ACTION_START = "com.metrolist.music.recognizer.START"

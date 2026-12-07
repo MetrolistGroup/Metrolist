@@ -34,3 +34,12 @@ internal suspend fun loadArtistSongs(
             .distinctBy { it.id }
     return BlockedContent.filterSongs(songs)
 }
+
+/** Drops fan uploads that YouTube pads artist video shelves with; they credit only the uploader's channel. */
+fun List<YTItem>.withoutUncreditedArtistVideos(artistId: String): List<YTItem> =
+    filterNot { item ->
+        item is SongItem &&
+            item.isVideoSong &&
+            item.artists.any { it.id != null } &&
+            item.artists.none { it.id == artistId }
+    }.let { if (it.size == size) this else it }

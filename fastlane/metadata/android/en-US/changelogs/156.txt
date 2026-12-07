@@ -1,0 +1,7 @@
+v14.1.0
+Metrolist Wrapped recaps your year with shareable cards.
+Redesigned widgets, updated app icons and album-colored default themes.
+Schedule automatic backups and view Last.fm plays in Statistics.
+Word-by-word lyrics, Kilo AI translation, playlist suggestions and story share cards.
+Cache full songs while playing, auto-resume on launch and install updates with root or Shizuku.
+Sped up startup and resolved audio, equalizer, Bluetooth, watch, sync and casting bugs.

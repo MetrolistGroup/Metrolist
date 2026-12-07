@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,7 +21,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
-import com.metrolist.shared.ui.theme.ComponentShapes
 import androidx.compose.material3.DropdownMenuPopup as MaterialDropdownMenuPopup
 
 internal class PopupMenuAnchorState {
@@ -86,25 +83,19 @@ fun FabMenuPopup(
                     }
                 }
             Popup(positionProvider, onDismissRequest) {
-                Surface(
-                    modifier = Modifier.popupMotion(),
-                    shape = ComponentShapes.MenuExteriorShape,
-                    color = MenuDefaults.containerColor,
-                    tonalElevation = MenuDefaults.TonalElevation,
-                    shadowElevation = MenuDefaults.ShadowElevation,
-                ) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .widthIn(
-                                    min = 200.dp,
-                                    max = 400.dp,
-                                ).width(IntrinsicSize.Max)
-                                .heightIn(max = 720.dp)
-                                .padding(8.dp),
-                        content = content,
-                    )
-                }
+                // No container: the DropdownMenuGroup inside draws its own, as with Material's DropdownMenuPopup.
+                Column(
+                    modifier =
+                        Modifier
+                            .popupMotion()
+                            .widthIn(
+                                min = 200.dp,
+                                max = 400.dp,
+                            ).width(IntrinsicSize.Max)
+                            .heightIn(max = 720.dp)
+                            .padding(8.dp),
+                    content = content,
+                )
             }
         }
     } else {

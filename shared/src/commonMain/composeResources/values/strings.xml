@@ -113,7 +113,7 @@
     <string name="shuffle">Shuffle</string>
     <!-- Translators: Imperative action label for reset in the settings. -->
     <string name="reset">Reset</string>
-    <!-- Translators: Action or icon button label that restores a setting's default value. -->
+    <!-- Translators: Content description of the icon button that restores a setting's default value. -->
     <string name="settings_reset_to_default">Reset to default</string>
     <!-- Translators: Label for mix in the Home and browse screens. -->
     <string name="mix">Mix</string>
@@ -335,7 +335,7 @@
     <!-- Translators: Label for fade out in the sleep timer. -->
     <string name="sleep_timer_fade_out">Fade out in final minute</string>
     <!-- Translators: Message explaining fade out enabled in the sleep timer. -->
-    <string name="sleep_timer_fade_out_enabled">Audio will fade during the final minute.</string>
+    <string name="sleep_timer_fade_out_enabled">Audio will fade during the final minute</string>
     <!-- Translators: Label for remaining in the sleep timer. %1$s is the formatted time remaining. -->
     <string name="sleep_timer_remaining">Remaining: %1$s</string>
     <!-- Translators: Imperative action label for cancel in the sleep timer. -->
@@ -732,7 +732,7 @@
     <!-- Translators: Imperative action label for dismiss in the playlist import and integration settings. -->
     <string name="dismiss">Dismiss</string>
     <string name="bottom_sheet_pane_title">Bottom sheet</string>
-    <!-- Translators: Heading above a preview of how a setting will look. -->
+    <!-- Translators: Label for preview; retained for translation compatibility but not currently referenced by app code. -->
     <string name="preview">Preview</string>
 
     <!-- Translators: Settings destination containing app information and credits. -->
@@ -827,7 +827,7 @@
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
     <string name="discord_browsing">Browsing</string>
-    <string name="discord_paused_details">Paused: %1$s</string>
+    <string name="discord_paused_track" translatable="false">⏸︎ %1$s</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">Token exchange failed. Try again.</string>
     <!-- Translators: Error message about token refresh in the Discord integration. -->
@@ -1352,6 +1352,10 @@
     <string name="android_auto_play_single_song">Selected song only</string>
     <!-- Translators: Option label for playing a radio mix starting from the selected song in the Android Auto settings. -->
     <string name="android_auto_play_radio">Selected song radio mix</string>
+    <!-- Translators: Switch title in the Android Auto settings for the car screens built from Android Auto templates. -->
+    <string name="android_auto_templates">Driver-focused car screens</string>
+    <!-- Translators: Description of the Android Auto templates switch. -->
+    <string name="android_auto_templates_desc">Show home sections and a full playback screen in Android Auto. Turn off to use the standard media browser. Reconnect your phone to apply.</string>
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
@@ -1787,18 +1791,12 @@
     <string name="lyrics_providers_loading">Searching lyrics providers…</string>
     <!-- Translators: Imperative action label for use rounded rect play button in the settings. -->
     <string name="use_rounded_rect_play_button">Rounded rectangle play button</string>
+    <string name="monochrome_player_controls">Monochrome player controls</string>
+    <string name="monochrome_player_controls_description">Use white buttons in dark mode and black buttons in light mode instead of theme colors</string>
     <!-- Translators: Switch label in the player settings that moves the collapse, cast and video buttons from the top of the player to its bottom controls. -->
     <string name="player_actions_at_bottom">Player actions at the bottom</string>
     <!-- Translators: Supporting text beneath the player actions at the bottom option. -->
     <string name="player_actions_at_bottom_description">Move collapse, cast and video into the bottom controls, within reach of your thumb</string>
-    <!-- Translators: Settings page for configuring the buttons in the bottom row of the player. -->
-    <string name="player_bottom_buttons">Player buttons</string>
-    <!-- Translators: Supporting text beneath the Player buttons settings entry and page. -->
-    <string name="player_bottom_buttons_description">Choose the order and visibility of the buttons at the bottom of the player</string>
-    <!-- Translators: Note beneath the preview of the player's bottom buttons in the Player buttons settings. -->
-    <string name="player_bottom_buttons_preview_description">Some buttons appear only when available. Buttons that do not fit move to the overflow menu.</string>
-    <!-- Translators: Accessibility label for the drag handle of a player button. %1$s is the button name, such as Queue or Shuffle. -->
-    <string name="player_bottom_button_reorder">Reorder %1$s</string>
     <!-- Translators: Option or section label for artwork in the settings. -->
     <string name="artwork">Artwork</string>
     <!-- Translators: Heading for artwork in the Apple Music playlist import. -->
@@ -1858,7 +1856,7 @@
     <!-- Translators: Option or section label for date in the update settings. -->
     <string name="updates_date">Date</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
-    <string name="updates_release_date_age" translatable="false">%1$s · %2$s</string>
+    <string name="updates_release_date_age" translatable="false">%1$s (%2$s)</string>
     <!-- Translators: Option or section label for changelog in the update settings. -->
     <string name="updates_changelog">Changelog</string>
     <!-- Translators: Option or section label for install in the update settings. -->
@@ -2241,7 +2239,7 @@
     <!-- Translators: Empty-state message for not found in the downloads. -->
     <string name="download_not_found">Download not found</string>
     <!-- Translators: Label for notifications required in the downloads. -->
-    <!-- Translators: Hint or heading for a list the user can reorder by dragging. -->
+    <!-- Translators: Label for drag to reorder in the playback queue. -->
     <string name="drag_to_reorder">Drag to reorder</string>
     <!-- Translators: Label for duplicate song in the playlist screen. -->
     <string name="duplicate_song">Duplicate song</string>
@@ -2322,6 +2320,7 @@
     <!-- Translators: Dialog or notice body text for remove item in the listening history. %1$s is the song title. -->
     <string name="history_remove_item_message">Remove &quot;%1$s&quot; from your listening history.</string>
     <!-- Translators: Label for sort listening time in the listening history. -->
+    <string name="history_sort_date_listened">Date listened</string>
     <string name="history_sort_listening_time">Listening time</string>
     <!-- Translators: Error message about load item in the Home. %1$s is the home-section title. -->
     <string name="home_load_item_failed">Couldn\u0027t load %1$s</string>
@@ -3324,6 +3323,9 @@
     <string name="listen_together">Listen Together</string>
     <!-- Translators: Label for server URL in the Listen Together. -->
     <string name="listen_together_server_url">Server URL</string>
+    <string name="listen_together_invalid_server_url">Enter a wss:// address, or a ws:// address on your local network</string>
+    <string name="listen_together_insecure_server_title">Use an unencrypted connection?</string>
+    <string name="listen_together_insecure_server_message">People who can monitor or change traffic on this network can join your room as you and change playback. Use this server only on a network you trust.</string>
     <string name="listen_together_server_name">Server name</string>
     <string name="listen_together_server_maintainer">Maintainer</string>
     <string name="listen_together_location_poland">Poland</string>
@@ -5778,28 +5780,30 @@
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">You pressed play.</string>
     <string name="wrapped_time_heading">Time well spent</string>
-    <string name="wrapped_history_scope">Saved Metrolist and YouTube history, plus Last.fm when connected and loaded. The recent YouTube feed may omit older plays.</string>
     <string name="wrapped_year">Your %1$s Wrapped</string>
     <string name="wrapped_chapter">%1$s of %2$s</string>
     <string name="wrapped_summary">Your year in music</string>
     <string name="wrapped_empty">There are no saved plays for this year yet. Listen to music or sync your YouTube history to build your Wrapped.</string>
     <string name="wrapped_measured_time">Measured listening time</string>
     <string name="wrapped_time_coverage">Based on %1$s plays with recorded durations, out of %2$s combined plays. Imported durations may be incomplete.</string>
-    <string name="wrapped_merge_note">Includes saved Metrolist and YouTube history, plus Last.fm when connected and loaded. Uniquely matched artist and title pairs use the largest daily count. Unmatched Last.fm songs add plays; ambiguous matches are excluded. This can undercount separate plays. Listening time includes recorded durations only.</string>
     <string name="wrapped_share_summary">Share your summary</string>
     <string name="wrapped_soundtrack">Soundtrack</string>
-    <string name="wrapped_lastfm_loading">Loading this year of Last.fm history…</string>
     <string name="wrapped_share_history_note">Saved history; older YouTube plays may be missing. Daily overlap may undercount.</string>
     <string name="wrapped_share_sync_failed">YouTube refresh failed.</string>
     <string name="wrapped_share_lastfm_loading">Last.fm history is still loading.</string>
     <string name="wrapped_share_lastfm_failed">Last.fm refresh failed; saved results may be used.</string>
     <string name="wrapped_share_lastfm_included">Last.fm included; ambiguous matches are excluded.</string>
     <string name="wrapped_lastfm_failed">Last.fm could not refresh. This recap uses the last complete result from this visit, if available.</string>
-    <string name="wrapped_lastfm_coverage">%1$s Last.fm scrobbles included; %2$s ambiguous scrobbles excluded. Metadata differences can leave some overlap undetected.</string>
     <string name="wrapped_sync_failed">YouTube history could not refresh. This recap uses history already saved on this device.</string>
     <string name="wrapped_top_song">Your top song</string>
     <string name="wrapped_top_artist">Your top artist</string>
     <string name="wrapped_top_album">Your top album</string>
+    <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
+    <string name="wrapped_listening_age_eyebrow">Your listening age</string>
+    <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
+    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
+    <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
     <string name="wrapped_minutes_listened">minutes listened</string>
     <string name="wrapped_peak_hour">Your peak hour</string>

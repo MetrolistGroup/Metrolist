@@ -47,7 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -65,8 +64,6 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
-
-fun vintageOnButtonColor(buttonColor: Color): Color = if (buttonColor.luminance() > 0.5f) Color.Black else Color.White
 
 data class VintageClassicControlsText(
     val repeat: String,
@@ -471,15 +468,14 @@ fun VintageAudioVideoModeSwitcher(
     videoDescription: String,
     isVideoActive: Boolean,
     isResolving: Boolean,
-    contentColor: Color,
     onSongClick: () -> Unit,
     onVideoClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val capsuleShape = RoundedCornerShape(50)
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-    val selectedColor = contentColor
-    val selectedIconColor = vintageOnButtonColor(contentColor)
+    val trackColor = playerInactiveControlContainerColor()
+    val selectedColor = MaterialTheme.colorScheme.primary
+    val selectedIconColor = MaterialTheme.colorScheme.onPrimary
     Row(
         modifier =
             modifier
@@ -496,7 +492,7 @@ fun VintageAudioVideoModeSwitcher(
             description = songDescription,
             icon = if (isVideoActive) MetrolistIcons.Outlined.Headphones else MetrolistIcons.Filled.Headphones,
             showProgress = isResolving && isVideoActive,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             selectedContentColor = selectedIconColor,
             selectedColor = selectedColor,
             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -508,7 +504,7 @@ fun VintageAudioVideoModeSwitcher(
             description = videoDescription,
             icon = if (isVideoActive) MetrolistIcons.Filled.SmartDisplay else MetrolistIcons.Outlined.SmartDisplay,
             showProgress = isResolving && !isVideoActive,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             selectedContentColor = selectedIconColor,
             selectedColor = selectedColor,
             modifier = Modifier.weight(1f).fillMaxHeight(),

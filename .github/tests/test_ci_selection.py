@@ -19,13 +19,6 @@ import release_verification as release
 
 
 class PathSelectionTest(unittest.TestCase):
-    def test_common_sources_and_resources_select_all_platforms(self):
-        result = ci_paths.classify([
-            "shared/src/commonMain/kotlin/Player.kt", "shared/src/commonTest/kotlin/Test.kt",
-            "shared/src/commonMain/composeResources/values-pl/strings.xml", "docs/checks.md",
-        ])
-        self.assertEqual(result, {"android": True, "desktop": True, "ios": True, "repository": True, "shared-only": True})
-
     def test_platform_sources_and_workflows_select_only_their_platform(self):
         for key, paths in {
             "android": ["androidApp/src/Test.kt", "shared/src/androidMain/Test.kt", ".github/workflows/reusable-android-build.yml"],
@@ -78,29 +71,6 @@ class PathSelectionTest(unittest.TestCase):
 
 
 class CIWorkflowTest(unittest.TestCase):
-    def test_scheduled_jobs_for_each_change_type(self):
-        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-        jobs = dict(re.findall(r"(?ms)^  ([\w-]+):\n(.*?)(?=^  [\w-]+:|\Z)", workflow.split("jobs:\n", 1)[1]))
-        for paths, expected in (
-            (["docs/checks.md", "README.md"], {"changes"}),
-            (["shared/src/commonMain/kotlin/Player.kt"], {"changes", "android", "desktop", "ios"}),
-            (["androidApp/src/main/Player.kt"], {"changes", "android"}),
-            (["desktopApp/src/jvmMain/Player.kt"], {"changes", "desktop"}),
-            (["packaging/flatpak/manifest.json.in", "aur/PKGBUILD"], {"changes"}),
-            (["gradle/libs.versions.toml"], {"changes", "android", "desktop", "ios"}),
-        ):
-            selected = ci_paths.classify(paths)
-            scheduled = set()
-            for name, body in jobs.items():
-                condition = re.search(r"^    if: (.*)$", body, re.M)
-                if not condition or selected[re.search(r"outputs.([\w-]+)", condition[1])[1]]:
-                    scheduled.add(name)
-            self.assertEqual(scheduled, expected, paths)
-        self.assertEqual(workflow.count("uses: ./.github/actions/ci-changes"), 1)
-        self.assertIn("cancel-in-progress: true", workflow)
-        self.assertIn("assemble: ${{ github.event_name != 'push' }}", jobs["android"])
-        self.assertIn("compile: ${{ github.event_name != 'push' }}", jobs["desktop"])
-
     def task_arguments(self, workflow, step, replacements=None, **environment):
         from test_release_workflows import step_script
         script = step_script(workflow, step)

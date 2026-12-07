@@ -57,7 +57,7 @@ class HistoryScreenState(
     var query by mutableStateOf("")
     var debouncedQuery by mutableStateOf("")
     var sortDirection by mutableStateOf(SortDirection.DESCENDING)
-    var sortMode by mutableStateOf(HistorySortMode.NEWEST)
+    var sortMode by mutableStateOf(HistorySortMode.DATE_LISTENED)
     var selectedIds by mutableStateOf(emptySet<Long>())
         private set
     var selectedHasRemoteEntries by mutableStateOf(false)

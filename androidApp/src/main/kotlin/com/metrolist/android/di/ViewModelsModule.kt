@@ -46,7 +46,7 @@ val viewModelsModule =
         singleOf(::AnimatedArtworkService)
 
         viewModel { params ->
-            BrowseViewModel(params[0], params[1], params[2])
+            BrowseViewModel(params[0], params[1], params[2], params[3])
         }
 
         viewModel { params ->

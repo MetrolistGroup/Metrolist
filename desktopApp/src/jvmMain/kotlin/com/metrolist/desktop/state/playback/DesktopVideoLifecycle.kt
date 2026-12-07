@@ -339,7 +339,7 @@ internal class DesktopVideoLifecycle(
         if (originalAudioPlayback?.songId == song.id && player.currentPlaybackResource.value?.musicVideoId == resource.musicVideoId) {
             return true
         }
-        val original =
+        var original =
             originalAudioPlayback?.takeIf { it.songId == song.id }
                 ?: originalAudioResource(song.id, originalResource)?.let { OriginalAudioPlayback(song.id, it, mvPositionMap) }
                 ?: return false
@@ -356,6 +356,9 @@ internal class DesktopVideoLifecycle(
                     handoffPosition = { position -> counterpartPlaybackPosition(position, positionMap, switchToVideo = true) },
                     shouldCommit = { status().song?.id == song.id && (UiState.showVideoViewer || UiState.showVideoFullscreen) },
                     recoveryPlaybackInstanceId = playbackInstanceId,
+                    onOutgoingResource = { outgoing ->
+                        originalAudioResource(song.id, outgoing)?.let { original = original.copy(resource = it) }
+                    },
                 )
             }
         if (switched) {
@@ -667,10 +670,10 @@ internal class DesktopVideoLifecycle(
         runCatching {
             resolver.reportPlaybackFailure(
                 videoId = resource.videoId,
-                clientName = resource.clientName,
+                clientName = resource.videoClientName ?: resource.clientName,
                 responseCode = statusCode,
-                profileId = resource.profileId,
-                hints = track.toContentHints(),
+                profileId = resource.videoProfileId ?: resource.profileId,
+                hints = track.toContentHints(wantVideo = true),
                 category = category,
             )
         }
@@ -836,7 +839,7 @@ internal class DesktopVideoLifecycle(
                         return@launch
                     }
                     val videoUrl = resource.videoUrl
-                    val videoHeaders = resource.headers
+                    val videoHeaders = resource.videoHeaders ?: resource.headers
 
                     val hasPot = videoUrl?.let { it.contains("&pot=") || it.contains("?pot=") } ?: false
                     val urlHost = videoUrl?.let { runCatching { URI(it).host }.getOrNull() } ?: "null"
@@ -882,7 +885,7 @@ internal class DesktopVideoLifecycle(
                                     val freshResource = refreshVideoResource()
                                     if (freshResource != null) {
                                         val freshVideoUrl = freshResource.videoUrl
-                                        val freshHeaders = freshResource.headers
+                                        val freshHeaders = freshResource.videoHeaders ?: freshResource.headers
                                         if (freshResource.hasVideo) {
                                             loadedInner =
                                                 withContext(Dispatchers.IO) {

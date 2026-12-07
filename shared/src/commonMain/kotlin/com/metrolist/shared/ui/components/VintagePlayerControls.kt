@@ -147,7 +147,7 @@ fun VintagePlayerControls(
                     enabled = enabled,
                     colors =
                         IconButtonDefaults.iconToggleButtonColors(
-                            contentColor = sideButtonColor.copy(alpha = 0.6f),
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             checkedContentColor = MaterialTheme.colorScheme.primary,
                         ),
                     modifier = Modifier.tvFocusHighlight(CircleShape),
@@ -237,7 +237,7 @@ fun VintagePlayerControls(
                                 if (repeatMode != RepeatMode.OFF) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
-                                    sideButtonColor.copy(alpha = 0.6f)
+                                    MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                         ),
                     modifier = Modifier.tvFocusHighlight(CircleShape).semantics { stateDescription = repeatDescription },

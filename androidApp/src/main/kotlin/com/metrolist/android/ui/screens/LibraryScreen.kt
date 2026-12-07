@@ -15,6 +15,10 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +46,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -52,6 +57,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -135,6 +141,7 @@ import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.initialLibraryFilter
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.UploadNotificationState
@@ -152,6 +159,7 @@ import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
+import com.metrolist.shared.ui.menu.toggleAlbumInLibrary
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
@@ -255,13 +263,19 @@ fun LibraryScreen(
                 },
             )
         }
+    var selectedPodcastTab by rememberSaveable { mutableStateOf<PodcastLibraryTab?>(null) }
+    var lastRegularLibraryFilter by
+        remember {
+            mutableStateOf(selectedFilter.takeUnless { it == LibraryFilter.PODCASTS })
+        }
 
     BackHandler(enabled = rootActive && selectedFilter != null) {
         selectedFilter = null
+        lastRegularLibraryFilter = null
         Settings.shared.libraryFilter = LibraryFilterType.ALL
     }
-    val gridFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
-    val isGridView = Settings.shared.libraryGridView(gridFilter)
+    val regularGridFilter = lastRegularLibraryFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
+    val isGridView = Settings.shared.libraryGridView(regularGridFilter)
     var manualOrder by remember { mutableStateOf(Settings.shared.libraryManualOrder) }
     var isSearchOpen by remember { mutableStateOf(false) }
     val hiddenItemVersion by HiddenLibraryItems.version.collectAsStateWithLifecycle()
@@ -449,6 +463,7 @@ fun LibraryScreen(
 
     val onFilterChange: (LibraryFilter?) -> Unit = {
         selectedFilter = it
+        if (it != LibraryFilter.PODCASTS) lastRegularLibraryFilter = it
         Settings.shared.libraryFilter =
             when (it) {
                 null -> LibraryFilterType.ALL
@@ -460,119 +475,136 @@ fun LibraryScreen(
             }
     }
 
+    val motionScheme = MaterialTheme.motionScheme
     val content: @Composable () -> Unit = {
-        if (selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(top = topPadding),
-            ) {
-                val text = libraryContentText()
-                ChipShelf(
-                    options = LibraryFilter.entries,
-                    selectedOption = selectedFilter,
-                    onSelectionChange = onFilterChange,
-                    label = { text.filterLabels.getValue(it) },
-                    modifier = Modifier.padding(top = 1.dp),
-                )
-                PodcastLibraryScreen(
-                    onNavigateToPodcast = onNavigateToPodcast,
-                    onNavigateToArtist = onNavigateToArtist,
-                    onNavigateToAutoPlaylist = onNavigateToAutoPlaylist ?: {},
+        AnimatedContent(
+            targetState = selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts,
+            transitionSpec = {
+                fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec())
+            },
+            label = "libraryPodcastContent",
+        ) { showingPodcastLibrary ->
+            if (showingPodcastLibrary) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(top = topPadding),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val text = libraryContentText()
+                    ChipShelf(
+                        options = listOf(LibraryFilter.PODCASTS),
+                        selectedOption = selectedFilter,
+                        onSelectionChange = onFilterChange,
+                        label = { text.filterLabels.getValue(it) },
+                        modifier = Modifier.padding(top = 1.dp),
+                        trailingContent = {
+                            PodcastLibraryTabChips(
+                                selectedTab = selectedPodcastTab,
+                                onSelected = { selectedPodcastTab = it },
+                            )
+                        },
+                    )
+                    PodcastLibraryScreen(
+                        selectedTab = selectedPodcastTab,
+                        onNavigateToPodcast = onNavigateToPodcast,
+                        onNavigateToArtist = onNavigateToArtist,
+                        onNavigateToAutoPlaylist = onNavigateToAutoPlaylist ?: {},
+                    )
+                }
+            } else {
+                LibraryContent(
+                    presentation = viewModel.shared.presentation,
+                    text = libraryContentText(),
+                    items = uiState.items,
+                    albumItems = uiState.albums,
+                    autoPlaylists = autoPlaylists,
+                    hiddenItemKeys = hiddenItemKeys,
+                    isLoading = uiState.isLoading,
+                    error = uiState.error,
+                    onRetry = { viewModel.shared.refresh() },
+                    isGridView = isGridView,
+                    selectedFilter = lastRegularLibraryFilter,
+                    manualOrder = manualOrder,
+                    topPadding = topPadding,
+                    onFilterChange = onFilterChange,
+                    onGridViewChange = {
+                        Settings.shared.setLibraryGridView(regularGridFilter, it)
+                    },
+                    onManualOrderChange = {
+                        manualOrder = it
+                        Settings.shared.libraryManualOrder = it
+                    },
+                    onItemClick = { item ->
+                        handleItemClick(
+                            item,
+                            onNavigateToAlbum,
+                            onNavigateToArtist,
+                            onNavigateToPlaylist,
+                            onNavigateToPodcast,
+                            playerConnection,
+                            scope,
+                        )
+                    },
+                    onPlaySongs = { songs, index -> playerConnection?.playQueue(songs, index) },
+                    currentSongId = currentSong?.id,
+                    isPlaying = isPlaying,
+                    onAutoPlaylistClick = {
+                        if (it == "uploaded") UploadNotificationState.markSeen()
+                        onNavigateToAutoPlaylist?.invoke(it)
+                    },
+                    onPlayAlbum = { album ->
+                        withSongs(album) { songs ->
+                            playerConnection?.playQueue(songs, queueTitle = album.title, finite = true)
+                        }
+                    },
+                    searchQuery = searchQuery,
+                    isSearchOpen = isSearchOpen,
+                    onSearchQueryChange = {
+                        searchQuery = it
+                        viewModel.shared.setSearchQuery(it)
+                    },
+                    onSearchToggle = { isSearchOpen = !isSearchOpen },
+                    contentMatchedSongs = contentMatchedSongs,
+                    contentSearchHasMore = contentSearchHasMore,
+                    onLoadMoreContentMatches = viewModel.shared::loadMoreContentMatches,
+                    onSearchDescendingChange = viewModel.shared::setSearchDescending,
+                    itemContainer = { hiddenItem, item, isGridView, onClick, itemContent ->
+                        val content: @Composable () -> Unit = {
+                            LibraryItemContainer(
+                                isGridView = isGridView,
+                                onMenuClick = { menuItem = hiddenItem to item },
+                                modifier =
+                                    Modifier.combinedClickable(
+                                        onClick = onClick,
+                                        onLongClickLabel = moreOptionsLabel,
+                                        onLongClick = { menuItem = hiddenItem to item },
+                                    ),
+                                content = itemContent,
+                            )
+                        }
+                        if (item is SongItem || item is AlbumItem || item is ArtistItem || item is PlaylistItem) {
+                            SwipeGestureHandler(
+                                onSwipeLeft = { queue(item, playNext = false) },
+                                onSwipeRight = { queue(item, playNext = true) },
+                                enabled =
+                                    playerConnection != null &&
+                                        Settings.shared.swipeToSong &&
+                                        ((item is SongItem && !item.isUnavailable && !isGridView) || searchQuery.isNotBlank()) &&
+                                        !isGuestPlaybackLocked,
+                                shape = gridCellShape(),
+                                content = content,
+                            )
+                        } else {
+                            content()
+                        }
+                    },
+                    bottomPadding = miniPlayerInset,
+                    extraBottomPadding = 0.dp,
+                    scrollState = activeLibraryGridState,
                 )
             }
-        } else {
-            LibraryContent(
-                presentation = viewModel.shared.presentation,
-                text = libraryContentText(),
-                items = uiState.items,
-                albumItems = uiState.albums,
-                autoPlaylists = autoPlaylists,
-                hiddenItemKeys = hiddenItemKeys,
-                isLoading = uiState.isLoading,
-                error = uiState.error,
-                onRetry = { viewModel.shared.refresh() },
-                isGridView = isGridView,
-                selectedFilter = selectedFilter,
-                manualOrder = manualOrder,
-                topPadding = topPadding,
-                onFilterChange = onFilterChange,
-                onGridViewChange = {
-                    Settings.shared.setLibraryGridView(gridFilter, it)
-                },
-                onManualOrderChange = {
-                    manualOrder = it
-                    Settings.shared.libraryManualOrder = it
-                },
-                onItemClick = { item ->
-                    handleItemClick(
-                        item,
-                        onNavigateToAlbum,
-                        onNavigateToArtist,
-                        onNavigateToPlaylist,
-                        onNavigateToPodcast,
-                        playerConnection,
-                        scope,
-                    )
-                },
-                onPlaySongs = { songs, index -> playerConnection?.playQueue(songs, index) },
-                currentSongId = currentSong?.id,
-                isPlaying = isPlaying,
-                onAutoPlaylistClick = {
-                    if (it == "uploaded") UploadNotificationState.markSeen()
-                    onNavigateToAutoPlaylist?.invoke(it)
-                },
-                onPlayAlbum = { album ->
-                    withSongs(album) { songs ->
-                        playerConnection?.playQueue(songs, queueTitle = album.title, finite = true)
-                    }
-                },
-                searchQuery = searchQuery,
-                isSearchOpen = isSearchOpen,
-                onSearchQueryChange = {
-                    searchQuery = it
-                    viewModel.shared.setSearchQuery(it)
-                },
-                onSearchToggle = { isSearchOpen = !isSearchOpen },
-                contentMatchedSongs = contentMatchedSongs,
-                contentSearchHasMore = contentSearchHasMore,
-                onLoadMoreContentMatches = viewModel.shared::loadMoreContentMatches,
-                onSearchDescendingChange = viewModel.shared::setSearchDescending,
-                itemContainer = { hiddenItem, item, isGridView, onClick, itemContent ->
-                    val content: @Composable () -> Unit = {
-                        LibraryItemContainer(
-                            isGridView = isGridView,
-                            onMenuClick = { menuItem = hiddenItem to item },
-                            modifier =
-                                Modifier.combinedClickable(
-                                    onClick = onClick,
-                                    onLongClickLabel = moreOptionsLabel,
-                                    onLongClick = { menuItem = hiddenItem to item },
-                                ),
-                            content = itemContent,
-                        )
-                    }
-                    if (item is SongItem || item is AlbumItem || item is ArtistItem || item is PlaylistItem) {
-                        SwipeGestureHandler(
-                            onSwipeLeft = { queue(item, playNext = false) },
-                            onSwipeRight = { queue(item, playNext = true) },
-                            enabled =
-                                playerConnection != null &&
-                                    Settings.shared.swipeToSong &&
-                                    ((item is SongItem && !item.isUnavailable && !isGridView) || searchQuery.isNotBlank()) &&
-                                    !isGuestPlaybackLocked,
-                            shape = gridCellShape(),
-                            content = content,
-                        )
-                    } else {
-                        content()
-                    }
-                },
-                bottomPadding = miniPlayerInset,
-                extraBottomPadding = 0.dp,
-                scrollState = activeLibraryGridState,
-            )
         }
     }
 
@@ -633,8 +665,17 @@ fun LibraryScreen(
             }
 
             item is AlbumItem -> {
+                val isFavorite by remember(item.id) { AlbumLikeState.albumLiked(item.id) }.collectAsState(false)
                 AlbumMenu(
                     album = item,
+                    isFavorite = isFavorite,
+                    onFavorite = {
+                        scope.launch {
+                            toggleAlbumInLibrary(item, isFavorite) {
+                                Toast.makeText(context, errorOccurredText, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
                     onDismiss = { menuItem = null },
                     onPlay = { playerConnection?.playAlbum(item.id, item.title) },
                     onShuffle = {

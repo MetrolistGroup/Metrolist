@@ -26,7 +26,7 @@ data class HistoryUiState(
     val uiEntries: List<HistoryEntryUi> = emptyList(),
     val uiDisplayedEntries: List<HistoryEntryUi> = emptyList(),
     val query: String = "",
-    val sortMode: HistorySortMode = HistorySortMode.NEWEST,
+    val sortMode: HistorySortMode = HistorySortMode.DATE_LISTENED,
     val sortDirection: SortDirection = SortDirection.DESCENDING,
     val selectedIds: Set<Long> = emptySet(),
     val isLoading: Boolean = true,

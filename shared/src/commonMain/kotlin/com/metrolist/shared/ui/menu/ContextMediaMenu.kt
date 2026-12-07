@@ -617,6 +617,7 @@ fun ExpressiveMenuActionGroup(
     DropdownMenuGroup(
         shapes = MenuDefaults.groupShape(if (isDesktop) 0 else groupIndex, if (isDesktop) 1 else groupCount),
         modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {

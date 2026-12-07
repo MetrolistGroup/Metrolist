@@ -373,9 +373,18 @@ fun PlaylistContent(
                         if (reorderMode) songKeys.withIndex().associate { (index, key) -> key to index } else emptyMap()
                     }
                 val haptics = rememberMetrolistHaptics()
+                var dragWasActive by remember { mutableStateOf(false) }
+                val targetThresholdPadding = if (isWide) PaddingValues(0.dp) else contentPadding
+                var stableThresholdPadding by remember { mutableStateOf(targetThresholdPadding) }
+                if (!dragWasActive) {
+                    stableThresholdPadding = targetThresholdPadding
+                }
                 val reorderableState =
                     if (reorderMode) {
-                        rememberReorderableLazyListState(activeListState) { from, to ->
+                        rememberReorderableLazyListState(
+                            lazyListState = activeListState,
+                            scrollThresholdPadding = stableThresholdPadding,
+                        ) { from, to ->
                             val fromIndex = songIndexByKey[from.key]
                             val toIndex = songIndexByKey[to.key]
                             if (fromIndex != null && toIndex != null) {
@@ -386,7 +395,6 @@ fun PlaylistContent(
                     } else {
                         null
                     }
-                var dragWasActive by remember { mutableStateOf(false) }
                 LaunchedEffect((reorderableState?.isAnyItemDragging == true)) {
                     if ((reorderableState?.isAnyItemDragging == true)) {
                         dragWasActive = true

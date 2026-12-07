@@ -264,7 +264,7 @@ android {
         applicationId = "com.metrolist.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 155
+        versionCode = 156
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -466,6 +466,8 @@ dependencies {
     implementation(libs.media3.session)
     implementation(libs.media3.datasource)
     implementation(libs.media3.ui)
+    implementation(libs.androidx.car.app)
+    implementation(libs.androidx.media)
 
     implementation(libs.coil)
     implementation(libs.coil.network.okhttp)

@@ -1,3 +1,28 @@
+---v14.1.0
+# Metrolist Wrapped is here
+Share your Wrapped recaps on [Discord](https://dsc.gg/metrolist) or [r/metrolist](https://www.reddit.com/r/metrolist/).
+
+## Highlights
+- Metrolist Wrapped recaps your year with shareable cards (@nyxiereal @toohiggh @mostafaalagamy)
+- Desktop apps launch much faster, use less CPU and memory and gain portable mode (@nyxiereal)
+- Better layouts across screens, album-colored default themes and redesigned Android widgets (@nyxiereal @l6t9)
+- iOS gets music videos, animated covers, a widget, Siri recognition and backup import (@kairosci @nyxiereal)
+
+## New features
+- Scheduled backups and Last.fm plays in Statistics (@kairosci @nyxiereal)
+- Word-by-word lyrics, Kilo AI translation and desktop miniplayer lyrics (@nyxiereal @alfa-reza @hilmoo)
+- Auto-resume on launch, full-song caching and root or Shizuku updates (@ImMALWARE @M3RT1N99 @nyxiereal)
+- Playlist song suggestions, story share cards and updated app icons (@alfa-reza @kairosci @nyxiereal)
+
+## Fixes
+- Sped up Android startup and repaired YouTube sync (@nyxiereal @mostafaalagamy @Nerzouille @sahuadarsh0)
+- Fixed Android audio, equalizer, Bluetooth and watch controls (@nyxiereal @rylydou @adrielGGmotion)
+- Resolved Linux, macOS, download, casting, Listen Together and iOS bugs (@nyxiereal @mayuur-naik @hehbveh @kairosci @adrielGGmotion)
+
+New contributors: @rylydou (#5113), @Revilo0509 (#5050), @ibrahim-iqbal (#5043), @alfa-reza (#4869), @noelpatata (#4813), @isyanpcr (#4923), @sahuadarsh0 (#5297), @M3RT1N99 (#5179), @Maseeek (#5197), @Ziyadisalive (#5334), @BadCmdName (#5363), @NumanLUAU (#5417), @hehbveh (#5440), @MetaPixxl (#5435), @toohiggh (#5431), @hilmoo (#5386), @xonha (#5464), @rifatno1 (#5536), @ImMALWARE (#5519), @En-drip (#5532), @ItsDeadlyProgrammer (#5525), @SDRRAUT (#5493), @SledgeSune (#5512), @SachinD6 (#5554), @Nerzouille (#5413) and @Massi03dev (#5192)
+
+Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/v14.0.1...v14.1.0
+
 ---v14.0.1
 # Fixes after 14.0.0
 Metrolist 14.0.1 fixes upgrades from 13.x, playback and desktop stability, and brings back several 13.x features.

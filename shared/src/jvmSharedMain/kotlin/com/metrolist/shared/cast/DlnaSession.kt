@@ -122,15 +122,7 @@ internal class DlnaSession(
         lastPlayingPositionMs = null
         lastPlayingTrackUri = null
         stopRequested = false
-        val mimeType = requireNotNull(media.resource.mimeType).substringBefore(';').trim()
-        // Sonos reports 0:00:00 for a zero duration and then never ends the track, so the attribute is omitted when unknown.
-        val durationAttribute = if (media.durationMs > 0L) " duration=\"${formatDlnaTime(media.durationMs)}\"" else ""
-        val didl =
-            """<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="0" restricted="1"><dc:title>${xmlEscape(
-                media.title,
-            )}</dc:title><upnp:class>object.item.audioItem.musicTrack</upnp:class><res protocolInfo="http-get:*:${xmlEscape(
-                mimeType,
-            )}:*"$durationAttribute>${xmlEscape(mediaUrl)}</res></item></DIDL-Lite>"""
+        val didl = dlnaTrackMetadata(mediaUrl, media)
         val setUriResult =
             runCatching {
                 soap(
@@ -453,6 +445,33 @@ internal class DlnaSession(
     }
 }
 
+internal fun dlnaTrackMetadata(
+    mediaUrl: String,
+    media: CastMedia,
+): String {
+    val mimeType = requireNotNull(media.resource.mimeType).substringBefore(';').trim()
+    // Sonos never ends a track with an explicit zero duration, so omit unknown durations.
+    val durationAttribute = if (media.durationMs > 0L) " duration=\"${formatDlnaTime(media.durationMs)}\"" else ""
+    return buildString {
+        append("""<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" """)
+        append("""xmlns:dc="http://purl.org/dc/elements/1.1/" """)
+        append("""xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="0" parentID="0" restricted="1">""")
+        append("<dc:title>${xmlEscape(media.title)}</dc:title>")
+        append("<upnp:class>object.item.audioItem.musicTrack</upnp:class>")
+        media.artist?.takeIf(String::isNotBlank)?.let {
+            append("<upnp:artist>${xmlEscape(it)}</upnp:artist>")
+        }
+        media.album?.takeIf(String::isNotBlank)?.let {
+            append("<upnp:album>${xmlEscape(it)}</upnp:album>")
+        }
+        media.artworkUrl?.takeIf(String::isNotBlank)?.let {
+            append("<upnp:albumArtURI>${xmlEscape(it)}</upnp:albumArtURI>")
+        }
+        append("""<res protocolInfo="http-get:*:${xmlEscape(mimeType)}:*"$durationAttribute>""")
+        append("${xmlEscape(mediaUrl)}</res></item></DIDL-Lite>")
+    }
+}
+
 internal fun formatDlnaTime(positionMs: Long): String {
     val totalSeconds = positionMs.coerceAtLeast(0L) / 1000L
     val hours = totalSeconds / 3600L
@@ -656,17 +675,15 @@ private fun Document.text(localName: String): String? = elements(localName).firs
 
 private fun xmlEscape(value: String): String =
     buildString(value.length) {
-        value.forEach {
-            append(
-                when (it) {
-                    '&' -> "&amp;"
-                    '<' -> "&lt;"
-                    '>' -> "&gt;"
-                    '"' -> "&quot;"
-                    '\'' -> "&apos;"
-                    else -> it
-                },
-            )
+        value.codePoints().forEach {
+            when (it) {
+                '&'.code -> append("&amp;")
+                '<'.code -> append("&lt;")
+                '>'.code -> append("&gt;")
+                '"'.code -> append("&quot;")
+                '\''.code -> append("&apos;")
+                0x9, 0xA, 0xD, in 0x20..0xD7FF, in 0xE000..0xFFFD, in 0x10000..0x10FFFF -> appendCodePoint(it)
+            }
         }
     }
 

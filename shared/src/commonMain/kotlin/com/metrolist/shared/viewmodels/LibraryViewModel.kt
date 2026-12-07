@@ -7,6 +7,7 @@ import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.Album
 import com.metrolist.shared.db.entities.PlaylistEntity
+import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.preserveKnownPlaylistEditability
 import com.metrolist.shared.db.refreshHistoryPlaylists
@@ -35,6 +36,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -84,7 +86,7 @@ internal enum class LocalLibraryCollection(
     val tables: Set<String>,
 ) {
     PLAYLISTS(setOf("playlist", "playlist_song_map", "song", "album", "song_album_map", "cached_audio")),
-    SONGS(setOf("song", "artist", "song_artist_map", "album", "song_album_map", "format")),
+    SONGS(setOf("song", "artist", "song_artist_map", "album", "song_album_map", "format", "playlist", "playlist_song_map")),
     EPISODES(setOf("song", "artist", "song_artist_map", "album", "song_album_map", "format")),
     ARTISTS(setOf("artist", "song_artist_map", "song")),
     ALBUMS(setOf("album", "album_artist_map", "artist", "song", "song_album_map", "playlist", "playlist_song_map", "cached_audio")),
@@ -193,6 +195,7 @@ class LibraryViewModel(
     private val localReloads = Channel<Unit>(Channel.CONFLATED)
     private val pendingLocalCollections = MutableStateFlow<Set<LocalLibraryCollection>>(emptySet())
     private var localItems = emptyMap<LocalLibraryCollection, List<YTItem>>()
+    private var localCollectionSongs = emptyList<SongItem>()
     private var localItemsAccountKey: String? = null
 
     private fun requestLocalReload(collections: Set<LocalLibraryCollection> = LocalLibraryCollection.entries.toSet()) {
@@ -373,6 +376,11 @@ class LibraryViewModel(
             }
             launch {
                 downloadedSongDates?.distinctUntilChanged()?.collect {
+                    requestLocalReload(setOf(LocalLibraryCollection.SONGS))
+                }
+            }
+            launch {
+                SongLikeState.likedSongsFlow.collect {
                     requestLocalReload(setOf(LocalLibraryCollection.SONGS))
                 }
             }
@@ -595,17 +603,10 @@ class LibraryViewModel(
                         } catch (_: Exception) {
                         }
                         database?.let { db ->
-                            val hasDownloads =
-                                downloadedSongIds?.first()?.isNotEmpty()
-                                    ?: db
-                                        .dao()
-                                        .cachedAudioIdsByKind("DOWNLOAD")
-                                        .first()
-                                        .isNotEmpty()
-                            if (hasDownloads) {
-                                db.repairRemotePlaylistMembership(repository, musicItems.filterIsInstance<PlaylistItem>()) {
-                                    isCurrentRefresh()
-                                }
+                            val savedPlaylists =
+                                loadLocalItems(db, setOf(LocalLibraryCollection.PLAYLISTS)).filterIsInstance<PlaylistItem>()
+                            db.repairRemotePlaylistMembership(repository, savedPlaylists) {
+                                isCurrentRefresh()
                             }
                         }
                     }
@@ -677,11 +678,13 @@ class LibraryViewModel(
         items: List<YTItem>,
         deletionVersion: Long,
         albums: List<AlbumItem>? = null,
+        collectionSongs: List<SongItem> = emptyList(),
     ): Boolean {
         if (deletionVersion != playlistDeletionVersion) return false
         _uiState.update {
             it.copy(
-                items = LibraryDeletionTracker.filterDeleted(items),
+                // Likes and playlist membership survive removal of an individual song save.
+                items = (LibraryDeletionTracker.filterDeleted(items) + collectionSongs).distinctBy(::libraryItemKey),
                 albums = albums?.let(LibraryDeletionTracker::filterDeleted)?.filterIsInstance<AlbumItem>() ?: it.albums,
                 isLoading = false,
             )
@@ -738,7 +741,7 @@ class LibraryViewModel(
             }
         val albums = database?.let { loadAlbumPageItems(it, items) }.orEmpty()
         if (deletionVersion != playlistDeletionVersion || currentLibraryAccountKey() != accountKey) return
-        publishRefreshedItems(items, deletionVersion, albums)
+        publishRefreshedItems(items, deletionVersion, albums, localCollectionSongs)
     }
 
     // The unfiltered Library keeps signed-out saved albums, so the Albums page selects its own list.
@@ -870,14 +873,38 @@ class LibraryViewModel(
         val songs =
             if (LocalLibraryCollection.SONGS in collections) {
                 val downloadDates = downloadedSongDates?.first()
-                dao.songsByCreateDateAsc().first().filterNot { it.song.isEpisode }.map { song ->
-                    val item = song.toSongItem()
-                    item.copy(
-                        downloadedAt = if (downloadDates != null) downloadDates[song.id] else item.downloadedAt,
-                        libraryAddedAt = song.song.inLibrary.toEpochMilliseconds(),
-                        libraryUpdatedAt = song.song.inLibrary.toEpochMilliseconds(),
+
+                fun Song.toLibrarySongItem(): SongItem {
+                    val item = toSongItem()
+                    return item.copy(
+                        downloadedAt = if (downloadDates != null) downloadDates[id] else item.downloadedAt,
+                        libraryAddedAt = song.inLibrary.toEpochMilliseconds(),
+                        libraryUpdatedAt = song.inLibrary.toEpochMilliseconds(),
                     )
                 }
+                val playlistSongs =
+                    dao
+                        .songsFromSavedPlaylists(
+                            listOf(
+                                PlaylistEntity.LIKED_PLAYLIST_ID,
+                                PlaylistEntity.DOWNLOADED_PLAYLIST_ID,
+                                PlaylistEntity.WEEKLY_MOST_PLAYLIST_ID,
+                                PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID,
+                            ),
+                        ).first()
+                        .map { it.toLibrarySongItem() }
+                val likes = SongLikeState.likedSongsFlow.value
+                val storedLikes = dao.getSongsByIds(likes.map(SongItem::id)).associateBy { it.id }
+                localCollectionSongs =
+                    (playlistSongs + likes.map { storedLikes[it.id]?.toLibrarySongItem() ?: it })
+                        .filterNot { it.isPodcast }
+                        .distinctBy(SongItem::id)
+                        .withDownloadDates()
+                dao
+                    .songsByCreateDateAsc()
+                    .first()
+                    .filterNot { it.song.isEpisode }
+                    .map { it.toLibrarySongItem() }
             } else {
                 emptyList()
             }

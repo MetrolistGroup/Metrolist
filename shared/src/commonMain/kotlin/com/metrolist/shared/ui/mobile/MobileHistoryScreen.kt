@@ -72,7 +72,7 @@ internal fun MobileHistoryScreen(
     val hasMore = loader.hasMore
     var query by remember { mutableStateOf("") }
     var sortDirection by remember { mutableStateOf(SortDirection.DESCENDING) }
-    var sortMode by remember { mutableStateOf(HistorySortMode.NEWEST) }
+    var sortMode by remember { mutableStateOf(HistorySortMode.DATE_LISTENED) }
     var selectedIds by remember { mutableStateOf(emptySet<String>()) }
     var selectionJob by remember { mutableStateOf<Job?>(null) }
     var selectionRevision by remember { mutableLongStateOf(0L) }

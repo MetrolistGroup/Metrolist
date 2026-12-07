@@ -22,9 +22,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuGroup
@@ -32,17 +34,24 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,6 +76,7 @@ import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.artist
 import com.metrolist.shared.generated.resources.artists
 import com.metrolist.shared.generated.resources.auto_playlist
+import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.downloaded_episodes
 import com.metrolist.shared.generated.resources.episodes_for_later
 import com.metrolist.shared.generated.resources.filter_channels
@@ -82,16 +92,21 @@ import com.metrolist.shared.generated.resources.playlist_direction_ascending
 import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.podcast
 import com.metrolist.shared.generated.resources.podcasts
+import com.metrolist.shared.generated.resources.search
+import com.metrolist.shared.generated.resources.search_episodes
+import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.sort_by_create_date
 import com.metrolist.shared.generated.resources.sort_by_name
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BuiltinPlaylist
+import com.metrolist.shared.model.matchesSongQuery
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
-import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.EpisodePlayedIndicator
+import com.metrolist.shared.ui.components.ExpandableSearchBar
+import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
@@ -100,18 +115,20 @@ import com.metrolist.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private enum class PodcastLibraryTab { EPISODES, CHANNELS, DOWNLOADED }
+internal enum class PodcastLibraryTab { EPISODES, CHANNELS, DOWNLOADED }
 
 private enum class DownloadSort { CREATE_DATE, NAME, ARTIST }
 
 @Composable
-fun PodcastLibraryScreen(
+internal fun PodcastLibraryScreen(
+    selectedTab: PodcastLibraryTab?,
     onNavigateToPodcast: (String) -> Unit,
     onNavigateToArtist: (String) -> Unit,
     onNavigateToAutoPlaylist: (String) -> Unit = {},
@@ -121,6 +138,13 @@ fun PodcastLibraryScreen(
     val currentSong by playerConnection?.currentSong?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val isPlaying by playerConnection?.isPlaying?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    var previousSelectedTab by remember { mutableStateOf(selectedTab) }
+    LaunchedEffect(selectedTab) {
+        if (previousSelectedTab != selectedTab) {
+            previousSelectedTab = selectedTab
+            listState.scrollToItem(0)
+        }
+    }
     val bottomInset = LocalMiniPlayerBottomInset.current
 
     val subscribedPodcasts by remember(database) { database.dao().subscribedPodcasts() }
@@ -133,9 +157,14 @@ fun PodcastLibraryScreen(
     val bookmarkedChannels by remember(database) { database.dao().bookmarkedPodcastChannels() }
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
-    var selectedTab by remember { mutableStateOf<PodcastLibraryTab?>(null) }
     var downloadSort by remember { mutableStateOf(DownloadSort.CREATE_DATE) }
     var sortDescending by remember { mutableStateOf(true) }
+    var downloadedSearchOpen by rememberSaveable { mutableStateOf(false) }
+    var downloadedSearchQuery by rememberSaveable { mutableStateOf("") }
+    val toggleDownloadedSearch = {
+        if (downloadedSearchOpen) downloadedSearchQuery = ""
+        downloadedSearchOpen = !downloadedSearchOpen
+    }
     val podcastQueueTitle = stringResource(Res.string.downloaded_episodes)
 
     val podcastChannels =
@@ -185,6 +214,12 @@ fun PodcastLibraryScreen(
                 }
             if (sortDescending) sorted.asReversed() else sorted
         }
+    val activeDownloadedSearchQuery = downloadedSearchQuery.takeIf { selectedTab == PodcastLibraryTab.DOWNLOADED }.orEmpty()
+    val filteredDownloaded =
+        remember(sortedDownloaded, activeDownloadedSearchQuery) {
+            val term = activeDownloadedSearchQuery.trim()
+            if (term.isEmpty()) sortedDownloaded else sortedDownloaded.filter { it.toSongItem().matchesSongQuery(term) }
+        }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -195,13 +230,6 @@ fun PodcastLibraryScreen(
                 androidx.compose.foundation.layout
                     .PaddingValues(bottom = bottomInset + 96.dp),
         ) {
-            item(key = "podcast_filters") {
-                PodcastFilterChips(
-                    selectedTab = selectedTab,
-                    onSelected = { selectedTab = it },
-                )
-            }
-
             val showEpisodes = selectedTab == null || selectedTab == PodcastLibraryTab.EPISODES
             val showChannels = selectedTab == null || selectedTab == PodcastLibraryTab.CHANNELS
             val showDownloaded = selectedTab == null || selectedTab == PodcastLibraryTab.DOWNLOADED
@@ -243,8 +271,10 @@ fun PodcastLibraryScreen(
             }
 
             if (showChannels && (selectedTab != null || podcastChannels.isNotEmpty())) {
-                item(key = "channels_header") {
-                    SectionLabel(text = stringResource(Res.string.artists))
+                if (podcastChannels.isNotEmpty()) {
+                    item(key = "channels_header") {
+                        SectionLabel(text = stringResource(Res.string.artists))
+                    }
                 }
                 if (podcastChannels.isEmpty()) {
                     item(key = "channels_empty") {
@@ -274,23 +304,46 @@ fun PodcastLibraryScreen(
                         descending = sortDescending,
                         onSortSelected = { downloadSort = it },
                         onToggleDirection = { sortDescending = !sortDescending },
-                        count = sortedDownloaded.size,
+                        count = filteredDownloaded.size,
+                        searchOpen = downloadedSearchOpen,
+                        showSearch = selectedTab == PodcastLibraryTab.DOWNLOADED,
+                        onSearchToggle = toggleDownloadedSearch,
                     )
                 }
-                if (sortedDownloaded.isEmpty()) {
+                if (selectedTab == PodcastLibraryTab.DOWNLOADED) {
+                    item(key = "downloaded_search") {
+                        ExpandableSearchBar(
+                            visible = downloadedSearchOpen,
+                            query = downloadedSearchQuery,
+                            onQueryChange = { downloadedSearchQuery = it },
+                            onClose = toggleDownloadedSearch,
+                            placeholder = stringResource(Res.string.search_episodes),
+                            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp),
+                        )
+                    }
+                }
+                if (filteredDownloaded.isEmpty()) {
                     item(key = "downloaded_empty") {
-                        EmptyPodcastLibrary(stringResource(Res.string.no_downloaded_episodes))
+                        EmptyPodcastLibrary(
+                            stringResource(
+                                if (activeDownloadedSearchQuery.trim().isNotEmpty()) {
+                                    Res.string.search_no_results
+                                } else {
+                                    Res.string.no_downloaded_episodes
+                                },
+                            ),
+                        )
                     }
                 } else {
-                    items(sortedDownloaded, key = { "downloaded_${it.song.id}" }) { song ->
+                    itemsIndexed(filteredDownloaded, key = { _, song -> "downloaded_${song.song.id}" }) { index, song ->
                         PodcastLibraryEpisodeRow(
                             song = song,
                             isActive = currentSong?.id == song.song.id,
                             isPlaying = isPlaying,
                             onClick = {
                                 playerConnection?.playQueue(
-                                    sortedDownloaded.map { it.toSongItem() },
-                                    sortedDownloaded.indexOf(song).coerceAtLeast(0),
+                                    filteredDownloaded.map { it.toSongItem() },
+                                    index,
                                     podcastQueueTitle,
                                     finite = true,
                                 )
@@ -303,11 +356,11 @@ fun PodcastLibraryScreen(
             }
         }
 
-        if (selectedTab == PodcastLibraryTab.DOWNLOADED && sortedDownloaded.isNotEmpty()) {
+        if (selectedTab == PodcastLibraryTab.DOWNLOADED && filteredDownloaded.isNotEmpty()) {
             ExtendedFloatingActionButton(
                 onClick = {
                     playerConnection?.shuffleQueue(
-                        sortedDownloaded.map { it.toSongItem() },
+                        filteredDownloaded.map { it.toSongItem() },
                         podcastQueueTitle,
                         finite = true,
                     )
@@ -321,25 +374,32 @@ fun PodcastLibraryScreen(
 }
 
 @Composable
-private fun PodcastFilterChips(
+internal fun PodcastLibraryTabChips(
     selectedTab: PodcastLibraryTab?,
     onSelected: (PodcastLibraryTab?) -> Unit,
 ) {
-    ChipShelf(
-        options = PodcastLibraryTab.entries,
-        selectedOption = selectedTab,
-        onSelectionChange = onSelected,
-        label = { tab ->
-            stringResource(
-                when (tab) {
-                    PodcastLibraryTab.EPISODES -> Res.string.filter_episodes
-                    PodcastLibraryTab.CHANNELS -> Res.string.filter_channels
-                    PodcastLibraryTab.DOWNLOADED -> Res.string.filter_downloaded
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        PodcastLibraryTab.entries.forEach { tab ->
+            ExpressiveFilterChip(
+                selected = selectedTab == tab,
+                onClick = { onSelected(if (selectedTab == tab) null else tab) },
+                label = {
+                    Text(
+                        text =
+                            stringResource(
+                                when (tab) {
+                                    PodcastLibraryTab.EPISODES -> Res.string.filter_episodes
+                                    PodcastLibraryTab.CHANNELS -> Res.string.filter_channels
+                                    PodcastLibraryTab.DOWNLOADED -> Res.string.filter_downloaded
+                                },
+                            ),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                    )
                 },
             )
-        },
-        modifier = Modifier.padding(top = 1.dp),
-    )
+        }
+    }
 }
 
 @Composable
@@ -493,55 +553,150 @@ private fun DownloadSortHeader(
     onSortSelected: (DownloadSort) -> Unit,
     onToggleDirection: () -> Unit,
     count: Int,
+    searchOpen: Boolean,
+    showSearch: Boolean,
+    onSearchToggle: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().height(SplitButtonDefaults.MediumContainerHeight).padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box {
-            Text(
-                text =
-                    when (sort) {
-                        DownloadSort.CREATE_DATE -> stringResource(Res.string.sort_by_create_date)
-                        DownloadSort.NAME -> stringResource(Res.string.sort_by_name)
-                        DownloadSort.ARTIST -> stringResource(Res.string.artist)
-                    },
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.menuAnchorSemantics(expanded).clickable { expanded = true }.padding(8.dp),
-            )
-            DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                    DownloadSort.entries.forEachIndexed { index, candidate ->
-                        DropdownMenuItem(
-                            shape = groupedMenuItemShapes(index, DownloadSort.entries.size).shape,
-                            text = {
-                                Text(
-                                    when (candidate) {
+        Row(
+            Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f, fill = false)) {
+                SplitButtonLayout(
+                    leadingButton = {
+                        SplitButtonDefaults.TonalLeadingButton(
+                            onClick = { expanded = true },
+                            modifier =
+                                Modifier
+                                    .tvFocusHighlight(
+                                        RoundedCornerShape(
+                                            topStart = 24.dp,
+                                            bottomStart = 24.dp,
+                                            topEnd = 4.dp,
+                                            bottomEnd = 4.dp,
+                                        ),
+                                    ).menuAnchorSemantics(expanded),
+                        ) {
+                            Text(
+                                text =
+                                    when (sort) {
                                         DownloadSort.CREATE_DATE -> stringResource(Res.string.sort_by_create_date)
                                         DownloadSort.NAME -> stringResource(Res.string.sort_by_name)
                                         DownloadSort.ARTIST -> stringResource(Res.string.artist)
                                     },
-                                )
-                            },
-                            onClick = {
-                                onSortSelected(candidate)
-                                expanded = false
-                            },
-                        )
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    },
+                    trailingButton = {
+                        SplitButtonDefaults.TrailingButton(
+                            colors = ButtonDefaults.filledTonalButtonColors(),
+                            elevation = ButtonDefaults.filledTonalButtonElevation(),
+                            onClick = onToggleDirection,
+                            modifier =
+                                Modifier
+                                    .tvFocusHighlight(
+                                        RoundedCornerShape(
+                                            topStart = 4.dp,
+                                            bottomStart = 4.dp,
+                                            topEnd = 24.dp,
+                                            bottomEnd = 24.dp,
+                                        ),
+                                    ).clip(
+                                        RoundedCornerShape(
+                                            topStart = 4.dp,
+                                            bottomStart = 4.dp,
+                                            topEnd = 24.dp,
+                                            bottomEnd = 24.dp,
+                                        ),
+                                    ),
+                            shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.MediumContainerHeight),
+                        ) {
+                            Icon(
+                                if (descending) MetrolistIcons.Outlined.KeyboardArrowDown else MetrolistIcons.Outlined.KeyboardArrowUp,
+                                contentDescription =
+                                    stringResource(
+                                        if (descending) {
+                                            Res.string.playlist_direction_descending
+                                        } else {
+                                            Res.string.playlist_direction_ascending
+                                        },
+                                    ),
+                            )
+                        }
+                    },
+                )
+                DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                        DownloadSort.entries.forEachIndexed { index, candidate ->
+                            DropdownMenuItem(
+                                shape = groupedMenuItemShapes(index, DownloadSort.entries.size).shape,
+                                text = {
+                                    Text(
+                                        when (candidate) {
+                                            DownloadSort.CREATE_DATE -> stringResource(Res.string.sort_by_create_date)
+                                            DownloadSort.NAME -> stringResource(Res.string.sort_by_name)
+                                            DownloadSort.ARTIST -> stringResource(Res.string.artist)
+                                        },
+                                    )
+                                },
+                                onClick = {
+                                    onSortSelected(candidate)
+                                    expanded = false
+                                },
+                            )
+                        }
                     }
                 }
             }
+            if (showSearch) {
+                FilledTonalIconButton(
+                    onClick = onSearchToggle,
+                    modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape),
+                    colors =
+                        IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor =
+                                if (searchOpen) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                },
+                            contentColor =
+                                if (searchOpen) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                },
+                        ),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        if (searchOpen) MetrolistIcons.Default.Close else MetrolistIcons.Default.Search,
+                        contentDescription = stringResource(if (searchOpen) Res.string.close else Res.string.search),
+                    )
+                }
+            }
         }
-        IconButton(onClick = onToggleDirection, shapes = IconButtonDefaults.shapes()) {
-            Icon(
-                if (descending) MetrolistIcons.Outlined.KeyboardArrowDown else MetrolistIcons.Outlined.KeyboardArrowUp,
-                contentDescription =
-                    stringResource(if (descending) Res.string.playlist_direction_descending else Res.string.playlist_direction_ascending),
+        Surface(
+            shape = ToggleButtonDefaults.shape,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ) {
+            Text(
+                "$count",
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.labelLarge,
             )
         }
-        Spacer(Modifier.weight(1f))
-        Text("$count", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
     }
 }
 

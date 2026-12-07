@@ -108,7 +108,7 @@ On Windows, native WebView creation failures disable embedded browsers until res
 
 ## Discord login
 
-Hiding the window to the tray keeps Discord presence while playback continues. Paused tracks remain visible until they have been paused for two minutes and all app windows are hidden or minimized. Visible windows keep paused presence; dismissing playback shows Browsing instead. Quit, SIGTERM and the JVM shutdown hook clear presence before closing the connection. A fresh connection sends an empty presence before publishing the current activity. A forced process kill cannot run cleanup; Discord controls how long the disconnected Gateway session remains visible. Track-end timestamps describe playback progress and do not guarantee presence expiry.
+Hiding the window to the tray keeps Discord presence while playback continues. Loading and buffering show the track without a pause indicator or running timestamp. Paused tracks show ⏸ and clear after ten seconds, including while a window is visible. Reopening a window or refreshing RPC does not restore an expired paused track; resuming playback restores presence. Dismissing playback shows Browsing instead. Quit, SIGTERM and the JVM shutdown hook clear presence before closing the connection. A fresh connection sends an empty presence before publishing the current activity. A forced process kill cannot run cleanup; Discord controls how long the disconnected Gateway session remains visible. Track-end timestamps describe playback progress and do not guarantee presence expiry.
 
 Presence updates follow track, play/pause, seek, speed, duration, artwork and integration-setting changes. Discord renders elapsed time from playback timestamps, so ordinary progress does not rebuild presence. Disabled integration skips playback updates. Gateway heartbeats keep their protocol schedule.
 
@@ -238,11 +238,11 @@ make flatpak-bundle
 
 ## Runtime and CDS
 
-`desktopApp/build.gradle.kts` defines launcher options. Packaging generates a Java 25 base CDS archive with the target jlinked VM, without running the app. [AutoCreateSharedArchive](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#creating-dynamic-cds-archive-file-with--xxautocreatesharedarchive) saves an optional `appcds-<bundle-id>.jsa` dynamic archive on normal exit and reuses it on later launches.
+`desktopApp/build.gradle.kts` defines launcher options. Packaging generates a Java 25 base CDS archive with the target jlinked VM and the launcher's module options, without running the app. [AutoCreateSharedArchive](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html#creating-dynamic-cds-archive-file-with--xxautocreatesharedarchive) saves an optional `appcds-<bundle-id>.jsa` dynamic archive on normal exit and reuses it on later launches.
 
 The packaging JDK must be Java 25.0.5.1 or a newer Java 25 update, including when supplied through `metrolist.desktop.javaHome`. This fixes [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/) in the bundled runtime. The existing C1 launcher setting also blocks the affected C2 intrinsic, but does not replace the runtime update.
 
-JVM packages include `jdk.accessibility` so Windows can load Java Access Bridge when assistive technology is enabled. Native-image builds use the full GraalVM JDK and the existing AWT AccessBridge metadata rather than a jlink module list.
+Windows JVM packages include `jdk.accessibility` so Windows can load Java Access Bridge when assistive technology is enabled, and Linux JVM packages include `jdk.security.auth` for D-Bus portal authentication. Native-image builds use the full GraalVM JDK and the existing AWT AccessBridge metadata rather than a jlink module list.
 
 | OS | CDS cache |
 | --- | --- |
@@ -268,7 +268,7 @@ The CDS directory is created before crash recovery or a JVM relaunch can exit. O
 
 Initial Linux scale detection has a shared 2 s command-probe budget before AWT, including `xrdb`, `gsettings` and compositor queries through `gdbus`. These results configure JVM/Skiko scaling; deferring them would initialize AWT at the wrong scale. The Swing application scope stays lazy until after this step. Monitor refresh runs on a background watcher. Both the loading frame and full window use `DesktopDensityProvider`, so the user's density preset also applies to the first frame. Linux URL-handler registration waits for the full app frame.
 
-The loading window draws the Home shimmer under the saved theme and locale-aware system font. `DesktopStartup` waits for a draw and a visible window before initializing SQLite, Koin, Room and its downgrade check on IO. The same worker binds song metadata, restores scrobble accounts and content region, and constructs playback, download, cache and Home state. The song cache loads and validates its index before playback starts. Cache size reconciliation and orphan cleanup wait for the full app frame, then run under the same download mutex and index lock as cache writes. Download HTTP clients initialize on their first request. The normal app frame appears without waiting for Home's network response.
+The loading window draws the Home shimmer under the saved theme and locale-aware system font. `DesktopStartup` initializes SQLite, Koin, Room and its downgrade check on IO concurrently while the loading window opens, then binds song metadata and loads scrobble accounts, content region, cache, download, playback and Home state in parallel on IO. The song cache loads and validates its index before playback starts. Cache size reconciliation, automatic backup scheduling and orphan cleanup wait for the full app frame, then run under the same download mutex and index lock as cache writes. Download and Listen Together HTTP clients initialize on first use. The normal app frame appears without waiting for Home's network response.
 
 The Linux loading shell and full app share the custom caption controls. Minimize, maximize/restore and close stay available during initialization when system decorations are disabled. The shell frame must not access `PlayerState`. Fullscreen hides the custom controls.
 

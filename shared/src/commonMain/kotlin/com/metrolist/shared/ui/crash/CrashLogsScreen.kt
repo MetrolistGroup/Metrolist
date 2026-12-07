@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -67,47 +68,50 @@ fun CrashLogsScreen(
         onCopy = if (reportToShare == null) null else ({ scope.launch { clipboard.setText(reportToShare.text) } }),
         onShare = reportToShare?.let { report -> { onShare(report.text) } },
     )
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
-        Text(stringResource(Res.string.crash_logs), style = MaterialTheme.typography.headlineSmall)
-        CrashScreenshotHintText()
-        Row {
-            TextButton(onClick = {
-                if (selected !=
-                    null
-                ) {
-                    selected = null
-                } else {
-                    onClose()
-                }
-            }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.crash_close)) }
-            TextButton(onClick = {
-                selected = null
-                scope.launch { state.clear() }
-            }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.crash_clear)) }
-        }
-        val report = selected
-        if (report != null) {
+    // The Android and iOS hosts draw no background, so without a Surface the text falls back to black.
+    Surface(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
+            Text(stringResource(Res.string.crash_logs), style = MaterialTheme.typography.headlineSmall)
+            CrashScreenshotHintText()
             Row {
-                TextButton(
-                    onClick = { scope.launch { clipboard.setText(report.text) } },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.crash_copy_logs)) }
-                TextButton(
-                    onClick = { onShare(report.text) },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.crash_share_logs)) }
+                TextButton(onClick = {
+                    if (selected !=
+                        null
+                    ) {
+                        selected = null
+                    } else {
+                        onClose()
+                    }
+                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.crash_close)) }
+                TextButton(onClick = {
+                    selected = null
+                    scope.launch { state.clear() }
+                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.crash_clear)) }
             }
-            SelectionContainer(Modifier.weight(1f)) {
-                DragScrollableColumn {
-                    items(chunks.size) { index -> Text(chunks[index].removeSuffix("\n")) }
+            val report = selected
+            if (report != null) {
+                Row {
+                    TextButton(
+                        onClick = { scope.launch { clipboard.setText(report.text) } },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(Res.string.crash_copy_logs)) }
+                    TextButton(
+                        onClick = { onShare(report.text) },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(Res.string.crash_share_logs)) }
                 }
-            }
-        } else {
-            if (reports.isEmpty()) Text(stringResource(Res.string.crash_no_log))
-            DragScrollableColumn {
-                items(reports, key = { it.id }) { entry ->
-                    TextButton(onClick = { selected = entry }, shapes = ButtonDefaults.shapes()) {
-                        Text("${Instant.fromEpochMilliseconds(entry.timestamp)} ·\u00a0${entry.version}")
+                SelectionContainer(Modifier.weight(1f)) {
+                    DragScrollableColumn {
+                        items(chunks.size) { index -> Text(chunks[index].removeSuffix("\n")) }
+                    }
+                }
+            } else {
+                if (reports.isEmpty()) Text(stringResource(Res.string.crash_no_log))
+                DragScrollableColumn {
+                    items(reports, key = { it.id }) { entry ->
+                        TextButton(onClick = { selected = entry }, shapes = ButtonDefaults.shapes()) {
+                            Text("${Instant.fromEpochMilliseconds(entry.timestamp)} ·\u00a0${entry.version}")
+                        }
                     }
                 }
             }

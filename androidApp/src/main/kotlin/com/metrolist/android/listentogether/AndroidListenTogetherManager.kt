@@ -296,16 +296,17 @@ private class AndroidListenTogetherPlayback(
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
-    ) {
-        val player = currentPlayer ?: return
+    ): String? {
+        val player = currentPlayer ?: return null
         readiness.value = PlaybackReadiness.BUFFERING
-        val loaded = player.playQueueFromRemote(songs, startIndex, title)
-        if (!loaded) {
+        val selectedTrackId = player.playQueueFromRemote(songs, startIndex, title)
+        if (selectedTrackId == null) {
             readiness.value = PlaybackReadiness.FAILED
         } else {
             if (!player.castState.value.isConnected) readiness.value = PlaybackReadiness.READY
             AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
         }
+        return selectedTrackId
     }
 
     override fun setQueueTitleFromRemote(title: String?) {

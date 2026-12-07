@@ -36,13 +36,19 @@ import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.sabrAudioPlaybackChunks
 import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import com.metrolist.shared.youtube.playback.withClientPlaybackNonce
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -56,9 +62,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
+import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
@@ -75,6 +83,24 @@ class MusicPlayer(
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
     private var playbackReporter =
         YouTubePlaybackReporter(scope, GlobalYouTubeRepository.instance).also(playbackReporters::add)
+
+    /**
+     * Resolves a replacement for a direct stream the media server rejected with HTTP 403 mid-playback.
+     * A replacement with the same format and size continues the same download without a gap.
+     * Call the completion callback after refreshing player configuration.
+     */
+    @Volatile
+    var directStreamRenewal: (suspend (PlaybackResource, SongItem, PlaybackRecoveryAction, () -> Unit) -> PlaybackResource?)? = null
+
+    // Keep renewed resources for recovery and promotion of prepared players. Guarded by playerLock.
+    private val renewedResources = WeakHashMap<AudioPlayer, PlaybackResource>()
+
+    // Replacement players share recovery state with the outgoing player to keep URL refreshes bounded.
+    private val recoveryStates = WeakHashMap<AudioPlayer, RecoveryState>()
+
+    // Resolved fallbacks for recovery in stored order, with the resource that held the selected video when each was stored.
+    private val pendingRecoveryResources = WeakHashMap<AudioPlayer, ArrayDeque<Pair<PlaybackResource, PlaybackResource?>>>()
+    private val activeDirectRenewals = WeakHashMap<AudioPlayer, CompletableDeferred<Unit>>()
 
     @Volatile
     var isCrossfading = false
@@ -246,6 +272,110 @@ class MusicPlayer(
     private val _currentPlaybackResource = MutableStateFlow<PlaybackResource?>(null)
     val currentPlaybackResource: StateFlow<PlaybackResource?> = _currentPlaybackResource.asStateFlow()
 
+    val recoveryBudget: PlaybackRecoveryBudget?
+        get() = synchronized(playerLock) { recoveryStates[audioPlayer]?.budget }
+
+    suspend fun takeRecoveryResource(
+        playbackInstanceId: Long,
+        shouldContinue: () -> Boolean,
+    ): PlaybackResource? {
+        while (true) {
+            val renewal =
+                synchronized(playerLock) {
+                    if (currentPlaybackInstanceId != playbackInstanceId || !shouldContinue()) return null
+                    activeDirectRenewals[audioPlayer] ?: run {
+                        val pending =
+                            pendingRecoveryResources[audioPlayer]?.let { queue ->
+                                queue.removeFirstOrNull().also { if (queue.isEmpty()) pendingRecoveryResources.remove(audioPlayer) }
+                            }
+                        if (pending != null) return pending.first.withVideoSelectedSince(pending.second)
+                        val renewed = renewedResources.remove(audioPlayer)
+                        if (renewed == null) return null
+                        // Video attached after renewal must not replace the audio the decoder still reads.
+                        return _currentPlaybackResource.value
+                            ?.takeIf {
+                                it.hasVideo && it.videoId == renewed.videoId &&
+                                    (it.musicVideoId ?: it.videoId) == (renewed.musicVideoId ?: renewed.videoId)
+                            }?.let { renewed.withVideoFrom(it) }
+                            ?: renewed
+                    }
+                }
+            awaitDirectRenewal(renewal) { currentPlaybackInstanceId == playbackInstanceId && shouldContinue() }
+        }
+    }
+
+    private suspend fun awaitDirectRenewal(
+        renewal: CompletableDeferred<Unit>,
+        shouldContinue: () -> Boolean,
+    ) {
+        coroutineScope {
+            val obsolete = async { playbackStateChanges.first { !shouldContinue() } }
+            try {
+                select<Unit> {
+                    renewal.onAwait {}
+                    obsolete.onAwait {}
+                }
+            } finally {
+                obsolete.cancel()
+            }
+        }
+    }
+
+    fun resetRecoveryBudget(
+        playbackInstanceId: Long,
+        nowMs: Long,
+    ) {
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId != playbackInstanceId) return
+            val state = recoveryStates.getOrPut(audioPlayer) { RecoveryState() }
+            val reset = PlaybackRecoveryBudget.starting(nowMs)
+            state.budget =
+                state.budget?.let {
+                    reset.copy(urlRefreshesRemaining = it.urlRefreshesRemaining, playerConfigReloaded = it.playerConfigReloaded)
+                } ?: reset
+        }
+    }
+
+    fun decideRecovery(
+        playbackInstanceId: Long,
+        category: PlaybackFailureCategory,
+        nowMs: Long,
+        resource: PlaybackResource?,
+        positionMs: Long,
+    ): PlaybackRecoveryDecision? =
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
+            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs)
+        }
+
+    fun consumeRecoveryRequest(playbackInstanceId: Long): PlaybackRecoveryBudget? =
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
+            val state = recoveryStates[audioPlayer] ?: return@synchronized null
+            state.budget
+                ?.takeIf { it.requestsRemaining > 0 }
+                ?.consumeRequest()
+                ?.also { state.budget = it }
+        }
+
+    /**
+     * Stops current and later recovery candidates of [playbackInstanceId] admitting renewals until
+     * [reopenRecoveryRenewalAdmission] or a candidate commit. Returns whether an admitted renewal is still running.
+     */
+    fun closeRecoveryRenewalAdmission(playbackInstanceId: Long): Boolean =
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized false
+            val state = recoveryStates[audioPlayer] ?: return@synchronized false
+            state.candidateAdmissionClosed = true
+            state.admittedRenewals > 0
+        }
+
+    fun reopenRecoveryRenewalAdmission(playbackInstanceId: Long) {
+        synchronized(playerLock) {
+            if (currentPlaybackInstanceId == playbackInstanceId) recoveryStates[audioPlayer]?.candidateAdmissionClosed = false
+        }
+    }
+
     private val _queuePlaybackRequests =
         MutableSharedFlow<QueuePlaybackRequest>(
             replay = 1,
@@ -364,7 +494,7 @@ class MusicPlayer(
                                     playbackInstanceId = currentPlaybackInstanceId,
                                     positionMs = position,
                                     durationMs = duration,
-                                    expectProgress = playbackPlayer.needsProgressSampling,
+                                    expectProgress = playbackPlayer.needsProgressSampling && activeDirectRenewals[playbackPlayer] == null,
                                     nowMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime()),
                                 )
                             ) {
@@ -384,16 +514,24 @@ class MusicPlayer(
                     }
                 }
                 stalledPlayer?.let { playbackPlayer ->
-                    val resource = currentPlaybackResource.value
-                    PlaybackEventLog.warn(
-                        PlaybackEventKind.PLAYER,
-                        "Playback position stopped advancing; requesting bounded recovery.",
-                        videoId = resource?.videoId ?: _currentSong.value?.id,
-                        clientName = resource?.clientName,
-                        profileId = resource?.profileId,
-                        details = mapOf("playbackInstanceId" to stalledPlaybackInstanceId.toString()),
-                    )
-                    playbackPlayer.reportPlaybackStall(PlaybackProgressTimeoutException())
+                    synchronized(playerLock) {
+                        if (audioPlayer !== playbackPlayer || currentPlaybackInstanceId != stalledPlaybackInstanceId ||
+                            activeDirectRenewals[playbackPlayer] != null
+                        ) {
+                            progressWatchdog.rearm(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()))
+                            return@synchronized
+                        }
+                        val resource = currentPlaybackResource.value
+                        PlaybackEventLog.warn(
+                            PlaybackEventKind.PLAYER,
+                            "Playback position stopped advancing; requesting bounded recovery.",
+                            videoId = resource?.videoId ?: _currentSong.value?.id,
+                            clientName = resource?.clientName,
+                            profileId = resource?.profileId,
+                            details = mapOf("playbackInstanceId" to stalledPlaybackInstanceId.toString()),
+                        )
+                        playbackPlayer.reportPlaybackStall(PlaybackProgressTimeoutException())
+                    }
                 }
                 requestBufferedStreamRecovery()?.let { _streamFailure.emit(it) }
                 if (playing != lastPlaying) {
@@ -533,7 +671,7 @@ class MusicPlayer(
             profileId = resource.profileId,
             details = song.toPlaybackLogDetails() + resource.toPlaybackLogDetails(),
         )
-        val prepared = playbackPlayer.prepareResource(resource, startPaused = true)
+        val prepared = playbackPlayer.prepareResource(resource, startPaused = true, song = song)
         return finishPreparingPlayback(playbackPlayer, playbackInstanceId, resource.videoId, prepared, startPaused, shouldCommit)
     }
 
@@ -583,7 +721,7 @@ class MusicPlayer(
             )
         }
 
-    fun playRecovered(
+    suspend fun playRecovered(
         song: SongItem,
         resource: PlaybackResource,
         positionMs: Long,
@@ -594,7 +732,95 @@ class MusicPlayer(
         recoveryPlaybackInstanceId: Long? = null,
         replaceCurrentQueueItem: Boolean = false,
         warmReplacement: Boolean = false,
+        retainFallback: Boolean = false,
+        onOutgoingResource: (PlaybackResource) -> Unit = {},
     ): Boolean {
+        val recoveryState =
+            synchronized(playerLock) {
+                if (recoveryPlaybackInstanceId == null) {
+                    RecoveryState()
+                } else {
+                    if (currentPlaybackInstanceId != recoveryPlaybackInstanceId || primaryVideoId != resource.videoId) return false
+                    recoveryStates.getOrPut(audioPlayer) { RecoveryState() }
+                }
+            }
+        var nextResource = resource
+        // Fallbacks of failed candidates, each with the resource that held the selected video when it was taken.
+        val fallbacks = ArrayDeque<Pair<PlaybackResource, PlaybackResource?>>()
+        try {
+            while (shouldCommit()) {
+                currentCoroutineContext().ensureActive()
+                val recovered =
+                    prepareRecoveryCandidate(
+                        song = song,
+                        resource = nextResource,
+                        positionMs = positionMs,
+                        resumePlayback = resumePlayback,
+                        handoffPosition = handoffPosition,
+                        shouldCommit = shouldCommit,
+                        onPrepareFailure = onPrepareFailure,
+                        recoveryPlaybackInstanceId = recoveryPlaybackInstanceId,
+                        recoveryState = recoveryState,
+                        replaceCurrentQueueItem = replaceCurrentQueueItem,
+                        warmReplacement = warmReplacement,
+                        onResolvedFallback = { fallbacks.addAll(it) },
+                        retainFallback = retainFallback,
+                        onOutgoingResource = onOutgoingResource,
+                    )
+                if (recovered || retainFallback) return recovered
+                nextResource =
+                    synchronized(playerLock) {
+                        val (fallback, selected) = fallbacks.removeFirstOrNull() ?: return false
+                        if (recoveryPlaybackInstanceId == null) fallback else fallback.withVideoSelectedSince(selected)
+                    }
+            }
+            return false
+        } finally {
+            // Fallbacks this call did not reach stay available to the next recovery attempt.
+            if (recoveryPlaybackInstanceId != null && fallbacks.isNotEmpty()) {
+                synchronized(playerLock) {
+                    fallbacks.forEach { (fallback, selected) ->
+                        retainRecoveryFallback(fallback.withVideoSelectedSince(selected), recoveryPlaybackInstanceId, recoveryState)
+                    }
+                }
+            }
+        }
+    }
+
+    // Caller holds playerLock. Queues a resolved fallback for the next recovery attempt on the failed player.
+    private fun retainRecoveryFallback(
+        fallback: PlaybackResource,
+        recoveryPlaybackInstanceId: Long,
+        recoveryState: RecoveryState,
+    ) {
+        val active = _currentPlaybackResource.value ?: return
+        if (
+            currentPlaybackInstanceId == recoveryPlaybackInstanceId &&
+            primaryVideoId == fallback.videoId &&
+            recoveryStates[audioPlayer] === recoveryState &&
+            (active.musicVideoId ?: active.videoId) == (fallback.musicVideoId ?: fallback.videoId)
+        ) {
+            pendingRecoveryResources.getOrPut(audioPlayer) { ArrayDeque() }.addLast(fallback to active)
+        }
+    }
+
+    private suspend fun prepareRecoveryCandidate(
+        song: SongItem,
+        resource: PlaybackResource,
+        positionMs: Long,
+        resumePlayback: Boolean,
+        handoffPosition: ((Long) -> Long)?,
+        shouldCommit: () -> Boolean,
+        onPrepareFailure: (Throwable?) -> Unit,
+        recoveryPlaybackInstanceId: Long?,
+        recoveryState: RecoveryState,
+        replaceCurrentQueueItem: Boolean,
+        warmReplacement: Boolean,
+        onResolvedFallback: (List<Pair<PlaybackResource, PlaybackResource?>>) -> Unit,
+        retainFallback: Boolean,
+        onOutgoingResource: (PlaybackResource) -> Unit,
+    ): Boolean {
+        var selectedVideo: PlaybackResource? = null
         val preparedResource =
             synchronized(playerLock) {
                 if (recoveryPlaybackInstanceId == null) {
@@ -606,6 +832,7 @@ class MusicPlayer(
                     ) {
                         return false
                     }
+                    selectedVideo = currentPlaybackResource.value
                     currentPlaybackResource.value
                         ?.playbackTracking
                         ?.clientPlaybackNonce
@@ -620,29 +847,24 @@ class MusicPlayer(
                 it.videoEnabled = videoEnabled
                 it.videoFrameListener = audioPlayer.videoFrameListener
             }
-        PlaybackEventLog.info(
-            PlaybackEventKind.PLAYER,
-            "Preparing ${if (preparedResource.isSabr) "SABR" else "direct"} playback candidate via " +
-                "${preparedResource.clientName}/${preparedResource.profileId}.",
-            videoId = preparedResource.videoId,
-            clientName = preparedResource.clientName,
-            profileId = preparedResource.profileId,
-            details = song.toPlaybackLogDetails() + preparedResource.toPlaybackLogDetails(),
-        )
-        if (!candidate.prepareResource(preparedResource, startPaused = true)) {
-            onPrepareFailure(candidate.prepareFailure)
-            PlaybackEventLog.debug(
-                PlaybackEventKind.PLAYER,
-                "Playback candidate preparation did not complete.",
-                videoId = preparedResource.videoId,
-                clientName = preparedResource.clientName,
-                profileId = preparedResource.profileId,
-                error = candidate.prepareFailure,
-            )
-            candidate.close()
-            return false
-        }
+        var committed = false
         var interruptedSource: AudioPlayer? = null
+
+        // Caller holds playerLock. Takes every resolved fallback in stored order. Recovery fallbacks take video
+        // selected after this candidate started preparing, not after their renewal resolved.
+        fun takeFallbacks(): List<PlaybackResource> {
+            val pending = pendingRecoveryResources.remove(candidate)
+            val renewed = renewedResources.remove(candidate)
+            val fallbacks = pending?.map { it.first }.orEmpty() + listOfNotNull(renewed)
+            if (recoveryPlaybackInstanceId == null) return fallbacks
+            return fallbacks.map { it.withVideoSelectedSince(selectedVideo) }
+        }
+
+        // Caller holds playerLock.
+        fun retainOnFailedPlayer(fallbacks: List<PlaybackResource>) {
+            if (recoveryPlaybackInstanceId == null) return
+            fallbacks.forEach { retainRecoveryFallback(it, recoveryPlaybackInstanceId, recoveryState) }
+        }
 
         fun resumeInterruptedSource() {
             if (warmReplacement) return
@@ -651,37 +873,84 @@ class MusicPlayer(
                 if (audioPlayer === source && source.wantsPlayback) source.resume()
             }
         }
-        var targetPositionMs =
-            if (handoffPosition == null) {
-                positionMs
-            } else {
-                val position =
-                    synchronized(playerLock) {
-                        if (
-                            recoveryPlaybackInstanceId == null ||
-                            currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
-                            primaryVideoId != preparedResource.videoId
-                        ) {
-                            null
-                        } else {
-                            audioPlayer.let { source ->
-                                interruptedSource = source
-                                if (!warmReplacement && source.wantsPlayback) source.pauseForHandoff()
-                                handoffPosition(source.getCurrentPosition())
+
+        suspend fun reportPreparationFailure(error: Throwable?) {
+            val renewal =
+                synchronized(playerLock) {
+                    // Stop new renewals while an in-flight renewal hands off its fallback.
+                    recoveryStates.remove(candidate)
+                    activeDirectRenewals[candidate]
+                }
+            if (renewal != null && shouldCommit()) {
+                // Await admitted work with its resolver timeout and this attempt's cancellation.
+                awaitDirectRenewal(renewal, shouldCommit)
+            }
+            val fallbacks =
+                synchronized(playerLock) {
+                    if (activeDirectRenewals[candidate] === renewal) activeDirectRenewals.remove(candidate)
+                    val fallbacks = takeFallbacks()
+                    if (retainFallback) {
+                        retainOnFailedPlayer(fallbacks)
+                        emptyList()
+                    } else {
+                        fallbacks.map { it to _currentPlaybackResource.value }
+                    }
+                }
+            if (fallbacks.isNotEmpty()) onResolvedFallback(fallbacks)
+            onPrepareFailure(error)
+        }
+        try {
+            PlaybackEventLog.info(
+                PlaybackEventKind.PLAYER,
+                "Preparing ${if (preparedResource.isSabr) "SABR" else "direct"} playback candidate via " +
+                    "${preparedResource.clientName}/${preparedResource.profileId}.",
+                videoId = preparedResource.videoId,
+                clientName = preparedResource.clientName,
+                profileId = preparedResource.profileId,
+                details = song.toPlaybackLogDetails() + preparedResource.toPlaybackLogDetails(),
+            )
+            if (!candidate.prepareResource(preparedResource, startPaused = true, song = song, recoveryState = recoveryState)) {
+                reportPreparationFailure(candidate.prepareFailure)
+                PlaybackEventLog.debug(
+                    PlaybackEventKind.PLAYER,
+                    "Playback candidate preparation did not complete.",
+                    videoId = preparedResource.videoId,
+                    clientName = preparedResource.clientName,
+                    profileId = preparedResource.profileId,
+                    error = candidate.prepareFailure,
+                )
+                return false
+            }
+            currentCoroutineContext().ensureActive()
+            var targetPositionMs =
+                if (handoffPosition == null) {
+                    positionMs
+                } else {
+                    val position =
+                        synchronized(playerLock) {
+                            if (
+                                recoveryPlaybackInstanceId == null ||
+                                currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
+                                primaryVideoId != preparedResource.videoId
+                            ) {
+                                null
+                            } else {
+                                audioPlayer.let { source ->
+                                    interruptedSource = source
+                                    if (!warmReplacement && source.wantsPlayback) source.pauseForHandoff()
+                                    handoffPosition(source.getCurrentPosition())
+                                }
                             }
                         }
+                    if (position == null) {
+                        return false
                     }
-                if (position == null) {
-                    candidate.close()
-                    return false
-                }
-                position
-            }.coerceAtLeast(0L)
-        val warmingReplacement = warmReplacement && interruptedSource != null
-        if (warmingReplacement) {
-            val source = interruptedSource
-            val ready =
-                runBlocking {
+                    position
+                }.coerceAtLeast(0L)
+            val warmingReplacement = warmReplacement && interruptedSource != null
+            if (warmingReplacement) {
+                val source = interruptedSource
+                val ready =
                     withTimeoutOrNull(5_000L) {
                         var stalled = false
 
@@ -693,7 +962,6 @@ class MusicPlayer(
                             val canSeekAhead = durationMs <= 0L || durationMs - positionMs >= 1_000L
                             targetPositionMs = positionMs + if (playing && canSeekAhead) 1_000L else 0L
                             if (!candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS) || !candidate.prebuffer()) {
-                                onPrepareFailure(candidate.prepareFailure)
                                 return@withTimeoutOrNull false
                             }
                             var lastPositionMs = source.getCurrentPosition()
@@ -715,100 +983,117 @@ class MusicPlayer(
                         }
                         false
                     } == true
+                if (!ready) {
+                    reportPreparationFailure(candidate.prepareFailure)
+                    return false
                 }
-            if (!ready) {
-                candidate.close()
+            } else if (targetPositionMs > 0L && !candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS)) {
+                reportPreparationFailure(candidate.prepareFailure ?: IllegalStateException("Audio seek did not become ready"))
                 return false
             }
-        } else if (targetPositionMs > 0L && !candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS)) {
-            onPrepareFailure(candidate.prepareFailure ?: IllegalStateException("Audio seek did not become ready"))
-            candidate.close()
-            resumeInterruptedSource()
-            return false
-        }
-        if (!warmingReplacement && !candidate.prebuffer()) {
-            onPrepareFailure(candidate.prepareFailure ?: IllegalStateException("Audio prebuffer did not become ready"))
-            candidate.close()
-            resumeInterruptedSource()
-            return false
-        }
-        if (!shouldCommit()) {
-            candidate.close()
-            resumeInterruptedSource()
-            return false
-        }
-        cancelNext()
-        var committed = false
-        var committedInstanceId = 0L
-        var resumeCommittedPlayback = resumePlayback
-        var stoppedPlayback: Pair<Long, Long>? = null
-        val previous =
-            synchronized(playerLock) {
-                if (!shouldCommit()) return@synchronized null
-                if (
-                    recoveryPlaybackInstanceId != null &&
-                    (
-                        currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
-                            primaryVideoId != preparedResource.videoId
-                    )
-                ) {
-                    return@synchronized null
-                }
-                val old = audioPlayer
-                if (interruptedSource === old) resumeCommittedPlayback = old.wantsPlayback
-                if (warmingReplacement) old.pauseForHandoff()
-                if (recoveryPlaybackInstanceId == null) {
-                    stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }
-                }
-                candidate.setAudioOutputEnabled(audioOutputEnabled)
-                candidate.setPreferredDevice(preferredDevice)
-                audioPlayer = candidate
-                _currentPlaybackResource.value = preparedResource
-                activeAudioIsLocal = preparedResource.clientName == "local"
-                applyPlaybackGains()
-                val nextPlaybackInstanceId = playbackInstanceCounter.incrementAndGet()
-                currentPlaybackInstanceId = nextPlaybackInstanceId
-                committedInstanceId = nextPlaybackInstanceId
-                primaryVideoId = preparedResource.videoId
-                currentPendingTransitionId = 0L
-                if (replaceCurrentQueueItem) queue.replaceCurrent(song)
-                if (resumeCommittedPlayback && interruptedSource != null) candidate.resume()
-                if (recoveryPlaybackInstanceId != null) {
-                    recoveryReportingFloor =
-                        RecoveryReportingFloor(
-                            playbackInstanceId = nextPlaybackInstanceId,
-                            resumePositionMs = targetPositionMs,
-                        )
-                    playbackReporter.onPlaybackRecovered(
-                        previousPlaybackInstanceId = recoveryPlaybackInstanceId,
-                        playbackInstanceId = nextPlaybackInstanceId,
-                        positionMs = targetPositionMs,
-                        format = preparedResource.itag,
-                    )
-                } else {
-                    recoveryReportingFloor = null
-                }
-                committed = true
-                old
+            if (!warmingReplacement && !candidate.prebuffer()) {
+                reportPreparationFailure(candidate.prepareFailure ?: IllegalStateException("Audio prebuffer did not become ready"))
+                return false
             }
-        if (!committed) {
-            candidate.close()
-            resumeInterruptedSource()
-            return false
-        }
-        previous?.closeAsync()
-        stoppedPlayback?.let { (instanceId, stoppedPositionMs) ->
-            playbackReporter.onPlaybackStopped(instanceId, stoppedPositionMs)
-        }
-        return synchronized(playerLock) {
-            if (audioPlayer !== candidate || currentPlaybackInstanceId != committedInstanceId) return@synchronized false
-            _loadError.value = null
-            _loadFailure.value = null
-            _currentPosition.value = targetPositionMs
-            _duration.value = candidate.getDuration()
-            _currentSong.value = song
-            if (resumeCommittedPlayback && interruptedSource == null) candidate.resume()
-            true
+            if (!shouldCommit()) {
+                return false
+            }
+            currentCoroutineContext().ensureActive()
+            cancelNext()
+            var committedInstanceId = 0L
+            var resumeCommittedPlayback = resumePlayback
+            var stoppedPlayback: Pair<Long, Long>? = null
+            val previous =
+                synchronized(playerLock) {
+                    if (!shouldCommit()) return@synchronized null
+                    if (
+                        recoveryPlaybackInstanceId != null &&
+                        (
+                            currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
+                                primaryVideoId != preparedResource.videoId
+                        )
+                    ) {
+                        return@synchronized null
+                    }
+                    val old = audioPlayer
+                    if (interruptedSource === old) resumeCommittedPlayback = old.wantsPlayback
+                    if (warmingReplacement) old.pauseForHandoff()
+                    if (recoveryPlaybackInstanceId == null) {
+                        stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }
+                    }
+                    candidate.setAudioOutputEnabled(audioOutputEnabled)
+                    candidate.setPreferredDevice(preferredDevice)
+                    _currentPlaybackResource.value?.let(onOutgoingResource)
+                    recoveryStates.remove(old)
+                    recoveryStates[candidate] = recoveryState
+                    recoveryState.candidateAdmissionClosed = false
+                    audioPlayer = candidate
+                    val committedResource = renewedResources.remove(candidate) ?: preparedResource
+                    if (recoveryPlaybackInstanceId != null) {
+                        // Later recovery compares retained fallbacks with the video selected before this candidate prepared.
+                        pendingRecoveryResources[candidate]?.replaceAll { it.first to selectedVideo }
+                    }
+                    _currentPlaybackResource.value =
+                        if (recoveryPlaybackInstanceId == null) {
+                            committedResource
+                        } else {
+                            committedResource.withVideoSelectedSince(selectedVideo)
+                        }
+                    activeAudioIsLocal = preparedResource.clientName == "local"
+                    applyPlaybackGains()
+                    val nextPlaybackInstanceId = playbackInstanceCounter.incrementAndGet()
+                    currentPlaybackInstanceId = nextPlaybackInstanceId
+                    committedInstanceId = nextPlaybackInstanceId
+                    primaryVideoId = preparedResource.videoId
+                    currentPendingTransitionId = 0L
+                    if (replaceCurrentQueueItem) queue.replaceCurrent(song)
+                    if (resumeCommittedPlayback && interruptedSource != null) candidate.resume()
+                    if (recoveryPlaybackInstanceId != null) {
+                        recoveryReportingFloor =
+                            RecoveryReportingFloor(
+                                playbackInstanceId = nextPlaybackInstanceId,
+                                resumePositionMs = targetPositionMs,
+                            )
+                        playbackReporter.onPlaybackRecovered(
+                            previousPlaybackInstanceId = recoveryPlaybackInstanceId,
+                            playbackInstanceId = nextPlaybackInstanceId,
+                            positionMs = targetPositionMs,
+                            format = preparedResource.itag,
+                        )
+                    } else {
+                        recoveryReportingFloor = null
+                    }
+                    committed = true
+                    old
+                }
+            if (!committed) {
+                return false
+            }
+            previous?.closeAsync()
+            stoppedPlayback?.let { (instanceId, stoppedPositionMs) ->
+                playbackReporter.onPlaybackStopped(instanceId, stoppedPositionMs)
+            }
+            return synchronized(playerLock) {
+                if (audioPlayer !== candidate || currentPlaybackInstanceId != committedInstanceId) return@synchronized false
+                _loadError.value = null
+                _loadFailure.value = null
+                _currentPosition.value = targetPositionMs
+                _duration.value = candidate.getDuration()
+                _currentSong.value = song
+                if (resumeCommittedPlayback && interruptedSource == null) candidate.resume()
+                true
+            }
+        } finally {
+            if (!committed) {
+                synchronized(playerLock) {
+                    recoveryStates.remove(candidate)
+                    activeDirectRenewals.remove(candidate)
+                    // A cancelled attempt leaves its resolved fallbacks for the next attempt on the failed player.
+                    retainOnFailedPlayer(takeFallbacks())
+                }
+                candidate.close()
+                resumeInterruptedSource()
+            }
         }
     }
 
@@ -1197,6 +1482,7 @@ class MusicPlayer(
         expectedCurrentVideoId: String? = primaryVideoId,
         startPaused: Boolean = false,
         shouldCommit: () -> Boolean = { true },
+        song: SongItem? = null,
     ): PlaybackPreloadToken? {
         val preloadPlayer =
             createAudioPlayer().also {
@@ -1241,7 +1527,7 @@ class MusicPlayer(
         }
         previousPlayer?.close()
         return try {
-            val prepared = preloadPlayer.prepareResource(resource, startPaused = true)
+            val prepared = preloadPlayer.prepareResource(resource, startPaused = true, song = song)
             if (!prepared) {
                 discardPreparedNext(preloadPlayer, generation)
                 return null
@@ -1351,7 +1637,8 @@ class MusicPlayer(
             ) {
                 return false
             }
-            val activeResource = resource ?: nextPlaybackResource ?: return false
+            val requestedResource = resource ?: nextPlaybackResource ?: return false
+            val activeResource = renewedResources.remove(next) ?: requestedResource
             val promotedReporter = nextPlaybackReporter ?: return false
             stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to audioPlayer.getCurrentPosition() }
             previousPlayer = audioPlayer
@@ -1359,6 +1646,7 @@ class MusicPlayer(
 
             next.setAudioOutputEnabled(audioOutputEnabled)
             next.setPreferredDevice(preferredDevice)
+            recoveryStates.remove(audioPlayer)
             audioPlayer = next
             playbackReporter = promotedReporter
             resumePromotedPlayer = startPlaying ?: nextStartsPaused
@@ -1512,14 +1800,25 @@ class MusicPlayer(
             val hints = song.toContentHints().copy(wantVideo = wantVideo)
             val refreshed = resolver.refresh(resource.videoId, hints, sourceSong = song)
             synchronized(playerLock) {
+                val latest = _currentPlaybackResource.value ?: return false
                 if (
                     currentPlaybackInstanceId != playbackInstanceId ||
-                    _currentSong.value?.id != song.id ||
-                    _currentPlaybackResource.value !== resource
+                    _currentSong.value?.id != song.id
                 ) {
                     return false
                 }
-                _currentPlaybackResource.value = refreshed
+                if (wantVideo) {
+                    if (!latest.hasSameVideoSource(resource) ||
+                        refreshed.videoId != latest.videoId ||
+                        (refreshed.musicVideoId ?: refreshed.videoId) != (latest.musicVideoId ?: latest.videoId)
+                    ) {
+                        return false
+                    }
+                    _currentPlaybackResource.value = latest.withVideoFrom(refreshed)
+                } else {
+                    if (latest !== resource) return false
+                    _currentPlaybackResource.value = refreshed
+                }
                 applyPlaybackGains()
                 true
             }
@@ -1805,6 +2104,7 @@ class MusicPlayer(
                 stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to audioPlayer.getCurrentPosition() }
                 previousPlayer = audioPlayer
                 pendingPlaybackIntent = !startPaused
+                recoveryStates.remove(audioPlayer)
                 audioPlayer =
                     createAudioPlayer().also {
                         it.videoEnabled = videoEnabled
@@ -1845,14 +2145,27 @@ class MusicPlayer(
     private fun AudioPlayer.prepareResource(
         resource: PlaybackResource,
         startPaused: Boolean,
-    ): Boolean =
-        resource.sabrInputStream()?.let { input ->
+        song: SongItem? = null,
+        recoveryState: RecoveryState? = null,
+    ): Boolean {
+        val state = recoveryState ?: RecoveryState()
+        synchronized(playerLock) {
+            recoveryStates[this] = state
+            pendingRecoveryResources.remove(this)
+            activeDirectRenewals.remove(this)
+        }
+        return resource.sabrInputStream()?.let { input ->
             prepareStream(input, resource.maximumSabrInputSize(), startPaused)
-        } ?: resource.httpRangeInputStream()?.let { input ->
+        } ?: resource.httpRangeInputStream(song, this, state)?.let { input ->
             prepareStream(input, resource.maximumDirectInputSize(), startPaused)
         } ?: prepareFile(resource.url, resource.headers, startPaused)
+    }
 
-    private fun PlaybackResource.httpRangeInputStream(): HttpRangeInputStream? {
+    private fun PlaybackResource.httpRangeInputStream(
+        song: SongItem?,
+        owner: AudioPlayer,
+        recoveryState: RecoveryState,
+    ): HttpRangeInputStream? {
         if (!url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true)) return null
         val mediaSize = contentLengthBytes?.takeIf { it > 0L } ?: return null
         // Native FFmpeg URL opening cannot reliably cancel; bound direct media through the HTTP stream.
@@ -1870,8 +2183,153 @@ class MusicPlayer(
                 ).coerceIn(1L, HTTP_AUDIO_READ_AHEAD_CHUNK_BYTES).toInt(),
             prefetchAhead = true,
             cacheCapture = playbackCacheCapture(this),
+            renewUrl =
+                song?.let { song ->
+                    directStreamRenewal?.let { renew -> directUrlRenewal(this, song, owner, mediaSize, recoveryState, renew) }
+                },
         )
     }
+
+    private fun directUrlRenewal(
+        initial: PlaybackResource,
+        song: SongItem,
+        owner: AudioPlayer,
+        mediaSize: Long,
+        recoveryState: RecoveryState,
+        renew: suspend (PlaybackResource, SongItem, PlaybackRecoveryAction, () -> Unit) -> PlaybackResource?,
+    ): suspend () -> Pair<String, Map<String, String>>? {
+        var current = initial
+        return renewal@{
+            val nowMs = System.nanoTime() / 1_000_000L
+            val positionMs = owner.getCurrentPosition()
+            val category = PlaybackFailureCategory.CDN_FORBIDDEN
+            val completion = CompletableDeferred<Unit>()
+            val (previousBudget, reservedBudget, action) =
+                synchronized(playerLock) {
+                    if (recoveryStates[owner] !== recoveryState) return@renewal null
+                    if (recoveryState.candidateAdmissionClosed && owner !== audioPlayer) return@renewal null
+                    val previous = recoveryState.budget
+                    val decision = recoveryState.decide(category, nowMs, current, positionMs)
+                    if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
+                    val reserved = decision.budget.consumeRequest()
+                    recoveryState.budget = reserved
+                    recoveryState.admittedRenewals++
+                    activeDirectRenewals[owner] = completion
+                    Triple(previous, reserved, decision.action)
+                }
+            try {
+                var configurationRefreshed = false
+                val resolved =
+                    try {
+                        renew(current, song, action) { configurationRefreshed = true }
+                    } catch (cancelled: CancellationException) {
+                        synchronized(playerLock) {
+                            if (!configurationRefreshed && recoveryState.budget === reservedBudget) recoveryState.budget = previousBudget
+                        }
+                        throw cancelled
+                    }
+                val replacement =
+                    resolved?.takeIf {
+                        it.videoId == current.videoId &&
+                            (it.musicVideoId ?: it.videoId) == (current.musicVideoId ?: current.videoId)
+                    } ?: return@renewal null
+                val canContinueDirect =
+                    replacement.sabrBootstrap == null && replacement.contentLengthBytes == mediaSize &&
+                        current.itag != null && replacement.itag == current.itag &&
+                        (
+                            replacement.url.startsWith("http://", ignoreCase = true) ||
+                                replacement.url.startsWith("https://", ignoreCase = true)
+                        )
+                // Point the slot of the player that owns this stream at the replacement, so reporting and recovery use it.
+                val renewedResource =
+                    synchronized(playerLock) {
+                        if (activeDirectRenewals[owner] !== completion) return@renewal null
+                        val attached =
+                            when {
+                                audioPlayer === owner -> _currentPlaybackResource.value
+                                nextPlayer === owner -> nextPlaybackResource
+                                else -> renewedResources[owner]
+                            } ?: current
+                        // A continuing decoder keeps reading the owner's video; only a fallback player may take fresh video.
+                        val renewed =
+                            if (attached.hasVideo &&
+                                (canContinueDirect || !replacement.hasVideo || !attached.hasSameVideoSource(current)) &&
+                                (attached.musicVideoId ?: attached.videoId) == (replacement.musicVideoId ?: replacement.videoId)
+                            ) {
+                                replacement.withVideoFrom(attached)
+                            } else {
+                                replacement
+                            }
+                        when {
+                            !canContinueDirect -> {
+                                val selected = if (nextPlayer === owner) nextPlaybackResource else _currentPlaybackResource.value
+                                pendingRecoveryResources.getOrPut(owner) { ArrayDeque() }.addLast(renewed to selected)
+                            }
+
+                            audioPlayer === owner -> {
+                                // A stopped player keeps its instance but must not republish the old resource.
+                                if (currentPlaybackInstanceId > 0L && primaryVideoId == renewed.videoId) {
+                                    _currentPlaybackResource.value = renewed
+                                    renewedResources[owner] = renewed
+                                }
+                            }
+
+                            else -> {
+                                if (nextPlayer === owner) nextPlaybackResource = renewed
+                                renewedResources[owner] = renewed
+                            }
+                        }
+                        renewed
+                    }
+                if (!canContinueDirect) return@renewal null
+                current = renewedResource
+                current.url to current.headers
+            } finally {
+                synchronized(playerLock) {
+                    recoveryState.admittedRenewals--
+                    if (activeDirectRenewals[owner] === completion) activeDirectRenewals.remove(owner)
+                    completion.complete(Unit)
+                }
+            }
+        }
+    }
+
+    private fun PlaybackResource.hasSameVideoSource(other: PlaybackResource): Boolean =
+        videoUrl == other.videoUrl && videoItag == other.videoItag && sabrVideoBootstrap == other.sabrVideoBootstrap &&
+            musicVideoId == other.musicVideoId && musicVideoPositionMap == other.musicVideoPositionMap &&
+            (videoClientName ?: clientName) == (other.videoClientName ?: other.clientName) &&
+            (videoProfileId ?: profileId) == (other.videoProfileId ?: other.profileId) &&
+            (videoHeaders ?: headers) == (other.videoHeaders ?: other.headers)
+
+    // Caller holds playerLock. Video selected after [selected] replaces this recovery resource's video.
+    private fun PlaybackResource.withVideoSelectedSince(selected: PlaybackResource?): PlaybackResource =
+        _currentPlaybackResource.value
+            ?.takeIf {
+                it.hasVideo && it.videoId == videoId &&
+                    (it.musicVideoId ?: it.videoId) == (musicVideoId ?: videoId) &&
+                    selected?.hasSameVideoSource(it) != true
+            }?.let { withVideoFrom(it) }
+            ?: this
+
+    private fun PlaybackResource.withVideoFrom(video: PlaybackResource): PlaybackResource =
+        copy(
+            videoUrl = video.videoUrl,
+            videoHeaders = video.videoHeaders ?: video.headers,
+            videoClientName = video.videoClientName ?: video.clientName,
+            videoProfileId = video.videoProfileId ?: video.profileId,
+            videoWidth = video.videoWidth,
+            videoHeight = video.videoHeight,
+            videoMimeType = video.videoMimeType,
+            videoCodecs = video.videoCodecs,
+            videoBitrate = video.videoBitrate,
+            videoItag = video.videoItag,
+            videoContentLengthBytes = video.videoContentLengthBytes,
+            sabrVideoBootstrap = video.sabrVideoBootstrap,
+            availableVideoHeights = video.availableVideoHeights,
+            counterpartSource = video.counterpartSource,
+            musicVideoId = video.musicVideoId,
+            musicVideoPositionMap = video.musicVideoPositionMap,
+        )
 
     private fun PlaybackResource.sabrInputStream(): SabrInputStream? {
         val bootstrap = sabrBootstrap ?: return null
@@ -1925,6 +2383,28 @@ class MusicPlayer(
         val playbackInstanceId: Long,
         val resumePositionMs: Long,
     )
+
+    private class RecoveryState(
+        var budget: PlaybackRecoveryBudget? = null,
+    ) {
+        var admittedRenewals = 0
+        var candidateAdmissionClosed = false
+
+        fun decide(
+            category: PlaybackFailureCategory,
+            nowMs: Long,
+            resource: PlaybackResource?,
+            positionMs: Long,
+        ): PlaybackRecoveryDecision =
+            PlaybackRecoveryPolicy
+                .decide(
+                    category,
+                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category),
+                    nowMs,
+                    resource,
+                    positionMs,
+                ).also { budget = it.budget }
+    }
 
     data class PlaybackPreloadToken(
         val generation: Long,

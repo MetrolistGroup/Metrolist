@@ -703,8 +703,13 @@ class PlayerConnection(
             service.isQueueLoading.collect { _isQueueLoading.value = it }
         }
         scope.launch {
-            combine(service.isPlaybackLoading, _playbackState, wantsPlaybackMutableState) { resolving, state, wantsPlayback ->
-                resolving || (wantsPlayback && state == PlaybackState.BUFFERING)
+            combine(
+                service.isPlaybackLoading,
+                _playbackState,
+                wantsPlaybackMutableState,
+                _castState.map { it.isConnected to it.isBuffering }.distinctUntilChanged(),
+            ) { resolving, state, wantsPlayback, cast ->
+                resolving || if (cast.first) cast.second else wantsPlayback && state == PlaybackState.BUFFERING
             }.collect { _isPlaybackLoading.value = it }
         }
         scope.launch {
@@ -1792,10 +1797,10 @@ class PlayerConnection(
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
-    ): Boolean {
+    ): String? {
         awaitConnected()
         cancelPlaylistRequest()
-        return musicService?.playQueueFromRemote(songs, startIndex, title) == true
+        return musicService?.playQueueFromRemote(songs, startIndex, title)
     }
 
     fun setQueueTitleFromRemote(title: String?) {

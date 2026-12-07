@@ -10,7 +10,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.playbackAnimationDelayMillis
 import com.metrolist.shared.ui.components.playbackAnimationOrigin
-import com.metrolist.shared.utils.isDesktop
+import com.metrolist.shared.utils.pacesLyricsFrames
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -66,7 +66,7 @@ private class PacedLyricsFrameClock(
 internal suspend fun <T> withLyricsMotion(block: suspend CoroutineScope.() -> T): T {
     val clock = currentCoroutineContext()[MonotonicFrameClock]
     val context =
-        if (isDesktop && clock != null && clock !is PacedLyricsFrameClock) {
+        if (pacesLyricsFrames && clock != null && clock !is PacedLyricsFrameClock) {
             FixedMotionDurationScale + PacedLyricsFrameClock(clock)
         } else {
             FixedMotionDurationScale

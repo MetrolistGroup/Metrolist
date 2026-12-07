@@ -29,9 +29,9 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -43,6 +43,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -57,8 +59,8 @@ import androidx.compose.ui.graphics.Canvas as GraphicsCanvas
 // Blur radii in px at REFERENCE_WIDTH. The steps are fine at the low end so the first blurred rows are not a visible band.
 private val BLUR_RADII = floatArrayOf(0f, 1f, 2f, 3.5f, 5.5f, 8f, 11f, 15f, 20f, 27f, 36f, 48f, 63f, 82f, 105f, 135f, 170f, 210f, 250f)
 private const val REFERENCE_WIDTH = 1080f
-private const val BLUR_START = 0.70f
-private const val BLUR_END = 1.55f
+private const val BLUR_START = 0.84f
+private const val BLUR_END = 1.60f
 
 // A steep start keeps the first blurred rows indistinguishable from the sharp art.
 private const val BLUR_CURVE = 1.8f
@@ -85,25 +87,33 @@ private const val BLEED_SOURCE = 0.18f
 private const val CROSSFADE_ROWS = 48
 
 // The cover reaches this share of the player height, cropping its sides, within MAX_COVER_ZOOM.
-private const val COVER_HEIGHT_FRACTION = 0.6f
+private const val COVER_HEIGHT_FRACTION = 0.64f
 private const val MAX_COVER_ZOOM = 1.6f
+
+// How much faster the blur grows above the cover than below it, so the short band under the status bar still ends soft.
+private const val TOP_BLUR_RATE = 3f
 
 private data class BleedKey(
     val url: String,
     val container: IntSize,
+    val topRows: Int,
 )
 
 private class FullscreenBleed(
     val tone: Color,
     val preview: ImageBitmap?,
-    val art: ImageBitmap?,
     val detail: ImageBitmap?,
     val soft: ImageBitmap?,
     val sourceWidth: Int,
+    val topPreview: ImageBitmap?,
+    val top: ImageBitmap?,
 )
 
 // Only touched from the main thread, so a plain map is enough.
 private val bleedCache = LinkedHashMap<BleedKey, FullscreenBleed>()
+
+// Crossfading covers share the rendering budget, including work finishing after cancellation.
+private val bleedRenderMutex = Mutex()
 
 private val grainBrush: ShaderBrush by lazy {
     val random = Random(0)
@@ -118,15 +128,17 @@ internal data class FullscreenArtworkContrast(
 )
 
 /**
- * Static artwork for the portrait Full screen style: the cover pinned to the top and zoomed so it fills most of the
- * player, continuing below into a stretched copy of its bottom rows under a progressive blur, so no sharp layer ghosts
- * over the blur. The bleed is built at the zoomed width and centered, which crops the cover's sides.
+ * Static artwork for the portrait Full screen style: the cover starts [topInset] below the top and is zoomed so it fills
+ * most of the player, continuing below into a stretched copy of its bottom rows under a progressive blur, so no sharp
+ * layer ghosts over the blur. Above it a mirrored copy of its top rows blurs out under the status bar and top buttons.
+ * The bleed is built at the zoomed width and centered, which crops the cover's sides.
  */
 @Composable
 internal fun FullscreenArtworkBleed(
     url: String,
     artwork: ImageBitmap?,
     viewport: IntSize,
+    topInset: Int,
     textBounds: Rect?,
     favoriteBounds: Rect?,
     onContrastChanged: (String, FullscreenArtworkContrast?) -> Unit,
@@ -138,10 +150,25 @@ internal fun FullscreenArtworkBleed(
     }
     if (viewport.width <= 0 || viewport.height <= 0) return
     val coverHeight = viewport.width * artwork.height / artwork.width.toFloat()
-    val zoom = (viewport.height * COVER_HEIGHT_FRACTION / coverHeight).coerceIn(1f, MAX_COVER_ZOOM)
-    val container = IntSize((viewport.width * zoom).roundToInt(), viewport.height)
-    val key = BleedKey(url, container)
-    val artHeight = (container.width * artwork.height / artwork.width.toFloat()).roundToInt().coerceAtLeast(1)
+    val inset = topInset.coerceIn(0, viewport.height / 4)
+    // The cover's bottom stays where it was without the inset, so moving it down zooms and crops it less.
+    val zoom = ((viewport.height * COVER_HEIGHT_FRACTION - inset) / coverHeight).coerceIn(1f, MAX_COVER_ZOOM)
+    val displayWidth = (viewport.width * zoom).roundToInt()
+    val displayArtHeight = (displayWidth * artwork.height / artwork.width.toFloat()).roundToInt().coerceAtLeast(1)
+    // Bound every intermediate canvas, including tall covers, independently of display density.
+    val renderScale = min(1f, REFERENCE_WIDTH / maxOf(displayWidth, viewport.height, displayArtHeight))
+    // A multiple of SOFT_DIVISOR keeps the quarter-size preview of the band aligned with the cover.
+    val topRows = (inset * renderScale / SOFT_DIVISOR).roundToInt() * SOFT_DIVISOR
+    // The container is the part from the cover's top edge down; the band above it is rendered separately.
+    val container =
+        IntSize(
+            (displayWidth * renderScale).roundToInt().coerceAtLeast(1),
+            ((viewport.height * renderScale).roundToInt() - topRows).coerceAtLeast(1),
+        )
+    val displayScale = displayWidth / container.width.toFloat()
+    val coverTop = topRows * displayScale
+    val key = BleedKey(url, container, topRows)
+    val artHeight = (displayArtHeight * renderScale).roundToInt().coerceAtLeast(1)
     // Both bitmaps start on a multiple of SOFT_DIVISOR so the quarter-width part lines up with the detail part.
     val detailTop = fullscreenArtworkDetailTop(container.width, artHeight)
     val softTop = detailTop + ceil(DETAIL_HEIGHT * container.width / SOFT_DIVISOR).toInt() * SOFT_DIVISOR
@@ -151,12 +178,17 @@ internal fun FullscreenArtworkBleed(
         // once the full-size one lands.
         val current = bleed
         if (container.height <= detailTop || (current?.detail != null && current.sourceWidth >= artwork.width)) return@LaunchedEffect
-        val coarse = current ?: withContext(Dispatchers.Default) { renderCoarseBleed(artwork, container, artHeight, detailTop) }
+        val coarse =
+            current ?: withContext(Dispatchers.Default) {
+                bleedRenderMutex.withLock { renderCoarseBleed(artwork, container, artHeight, detailTop, topRows) }
+            }
         bleed = coarse
         bleed =
             withContext(Dispatchers.Default) {
-                val art = artwork.downscaled(container.width, artHeight)
-                renderBleedBitmaps(art, container, artHeight, detailTop, softTop, coarse, artwork.width)
+                bleedRenderMutex.withLock {
+                    val art = artwork.downscaled(container.width, artHeight)
+                    renderBleedBitmaps(art, container, artHeight, detailTop, softTop, topRows, coarse, artwork.width)
+                }
             }.also {
                 bleedCache[key] = it
                 if (bleedCache.size > BLEED_CACHE_SIZE) bleedCache.remove(bleedCache.keys.first())
@@ -165,33 +197,56 @@ internal fun FullscreenArtworkBleed(
     val preview = bleed?.preview
     val tone = bleed?.tone
     // The blurred continuation can be bright even when the artwork palette excludes its white border.
-    LaunchedEffect(url, artwork, preview, textBounds, favoriteBounds) {
+    LaunchedEffect(url, artwork, preview, textBounds, favoriteBounds, displayScale, coverTop) {
         if (preview == null || tone == null || textBounds == null || textBounds.isEmpty) {
             onContrast(url, null)
             return@LaunchedEffect
         }
         val contrast =
             withContext(Dispatchers.Default) {
-                val source = artwork.toPixelMap()
-                val continuation = preview.toPixelMap()
+                // Reads only the sampled region, once per bitmap: a full-size pixel copy ran small-heap phones out of
+                // memory, and on Android every readPixels call copies a whole hardware bitmap.
+                fun ImageBitmap.grid(
+                    xs: List<Int>,
+                    ys: List<Int>,
+                ): (Int, Int) -> Color {
+                    val cx = xs.map { it.coerceIn(0, width - 1) }
+                    val cy = ys.map { it.coerceIn(0, height - 1) }
+                    val left = cx.min()
+                    val top = cy.min()
+                    val regionWidth = cx.max() - left + 1
+                    val pixels = IntArray(regionWidth * (cy.max() - top + 1))
+                    readPixels(pixels, left, top, regionWidth, pixels.size / regionWidth)
+                    return { x, y -> Color(pixels[(cy[y] - top) * regionWidth + cx[x] - left]) }
+                }
 
-                fun samples(bounds: Rect): List<Color> =
-                    buildList {
+                fun samples(bounds: Rect): List<Color> {
+                    val pxs =
+                        List(8) { x ->
+                            (bounds.left + bounds.width * (x + 0.5f) / 8 + (displayWidth - viewport.width) / 2f) /
+                                displayScale
+                        }
+                    val pys = List(8) { y -> (bounds.top + bounds.height * (y + 0.5f) / 8 - coverTop) / displayScale }
+                    val source =
+                        artwork.grid(
+                            pxs.map { (it * artwork.width / container.width).toInt() },
+                            pys.map { (it * artwork.height / artHeight).toInt() },
+                        )
+                    val continuation =
+                        pys.filter { it >= detailTop }.takeIf { it.isNotEmpty() }?.let { rows ->
+                            preview.grid(
+                                pxs.map { (it / SOFT_DIVISOR).toInt() },
+                                rows.map { ((it - detailTop) / SOFT_DIVISOR).toInt() },
+                            )
+                        }
+                    val firstContinuationRow = pys.indexOfFirst { it >= detailTop }
+                    return buildList {
                         repeat(8) { y ->
                             repeat(8) { x ->
-                                val px = bounds.left + bounds.width * (x + 0.5f) / 8 + (container.width - viewport.width) / 2f
-                                val py = bounds.top + bounds.height * (y + 0.5f) / 8
-                                val sourceColor =
-                                    source[
-                                        (px * source.width / container.width).toInt().coerceIn(0, source.width - 1),
-                                        (py * source.height / artHeight).toInt().coerceIn(0, source.height - 1),
-                                    ].compositeOver(tone)
+                                val sourceColor = source(x, y).compositeOver(tone)
                                 add(
-                                    if (py >= detailTop) {
-                                        continuation[
-                                            (px / SOFT_DIVISOR).toInt().coerceIn(0, continuation.width - 1),
-                                            ((py - detailTop) / SOFT_DIVISOR).toInt().coerceIn(0, continuation.height - 1),
-                                        ].compositeOver(sourceColor)
+                                    if (continuation != null && y >= firstContinuationRow) {
+                                        continuation(x, y - firstContinuationRow).compositeOver(sourceColor)
                                     } else {
                                         sourceColor
                                     },
@@ -199,6 +254,7 @@ internal fun FullscreenArtworkBleed(
                             }
                         }
                     }
+                }
                 val backgrounds = samples(textBounds)
                 val darkAlpha = lyricsContrastScrimAlpha(Color.Black, backgrounds)
                 val lightAlpha = lyricsContrastScrimAlpha(Color.White, backgrounds)
@@ -230,8 +286,25 @@ internal fun FullscreenArtworkBleed(
 
     Canvas(Modifier.fillMaxSize()) {
         bleed?.let { drawRect(it.tone) }
-        translate(left = (size.width - container.width) / 2f) {
-            drawBleed(artwork, container.width, artHeight, detailTop, softTop, bleed, previewAlpha, bleedAlpha)
+        translate(left = (size.width - displayWidth) / 2f) {
+            translate(top = coverTop) {
+                drawImage(artwork, dstSize = IntSize(displayWidth, displayArtHeight), filterQuality = FilterQuality.High)
+                scale(displayScale, displayScale, pivot = Offset.Zero) {
+                    drawBleed(container.width, detailTop, softTop, bleed, previewAlpha, bleedAlpha)
+                }
+            }
+            // The band starts at the top edge and overlaps the cover's first rows, where it fades out.
+            scale(displayScale, displayScale, pivot = Offset.Zero) {
+                bleed?.topPreview?.let {
+                    drawImage(
+                        it,
+                        dstSize = IntSize(it.width * SOFT_DIVISOR, it.height * SOFT_DIVISOR),
+                        alpha = previewAlpha * (1f - bleedAlpha),
+                        filterQuality = FilterQuality.Low,
+                    )
+                }
+                bleed?.top?.let { drawImage(it, alpha = bleedAlpha) }
+            }
         }
     }
 }
@@ -246,16 +319,13 @@ internal fun fullscreenArtworkDetailTop(
 }
 
 private fun DrawScope.drawBleed(
-    artwork: ImageBitmap,
     width: Int,
-    artHeight: Int,
     detailTop: Int,
     softTop: Int,
     bleed: FullscreenBleed?,
     previewAlpha: Float,
     bleedAlpha: Float,
 ) {
-    drawImage(artwork, dstSize = IntSize(width, artHeight), filterQuality = FilterQuality.High)
     bleed?.preview?.let {
         drawImage(
             it,
@@ -265,9 +335,6 @@ private fun DrawScope.drawBleed(
             filterQuality = FilterQuality.Low,
         )
     }
-    // The bleed is generated from this exact copy, so the two match pixel for pixel where the blur starts; a separate
-    // GPU-scaled copy of the cover resamples slightly differently and shows as a line.
-    bleed?.art?.let { drawImage(it, alpha = bleedAlpha) }
     bleed?.detail?.let { detail ->
         drawImage(detail, dstOffset = IntOffset(0, detailTop), alpha = bleedAlpha)
         bleed.soft?.let {
@@ -294,24 +361,25 @@ private suspend fun renderBleedBitmaps(
     artHeight: Int,
     detailTop: Int,
     softTop: Int,
+    topRows: Int,
     coarse: FullscreenBleed,
     sourceWidth: Int,
 ): FullscreenBleed {
     val tone = coarse.tone.toArgb()
     val width = container.width
+    val top = topBand(art, width, artHeight, topRows, width.toFloat(), tone, CROSSFADE_ROWS)
     val canvas = bleedCanvas(art, width, artHeight, container.height)
     val detailBottom = min(softTop, container.height)
     val detailRows = renderBleedRows(canvas, width, container.height, width.toFloat(), detailTop, detailBottom - 1, tone)
     fadeInTopRows(detailRows, width, CROSSFADE_ROWS)
-    val art = pixelsToImageBitmap(art, width, artHeight)
     val detail = pixelsToImageBitmap(detailRows, width, detailBottom - detailTop)
-    if (container.height <= softTop) return FullscreenBleed(coarse.tone, coarse.preview, art, detail, null, sourceWidth)
+    if (container.height <= softTop) return FullscreenBleed(coarse.tone, coarse.preview, detail, null, sourceWidth, coarse.topPreview, top)
 
     val softWidth = (width + SOFT_DIVISOR - 1) / SOFT_DIVISOR
     val softHeight = (container.height + SOFT_DIVISOR - 1) / SOFT_DIVISOR
     val softCanvas = canvas.downsampled(width, container.height, 0, container.height - 1, SOFT_DIVISOR)
     val soft = softBitmap(softCanvas, softWidth, softHeight, width, softTop / SOFT_DIVISOR, tone, 0)
-    return FullscreenBleed(coarse.tone, coarse.preview, art, detail, soft, sourceWidth)
+    return FullscreenBleed(coarse.tone, coarse.preview, detail, soft, sourceWidth, coarse.topPreview, top)
 }
 
 // A bleed from a quarter-size copy of the cover, ready within a few frames, so the cover's bottom edge is never shown bare
@@ -321,6 +389,7 @@ private suspend fun renderCoarseBleed(
     container: IntSize,
     artHeight: Int,
     detailTop: Int,
+    topRows: Int,
 ): FullscreenBleed {
     val width = (container.width + SOFT_DIVISOR - 1) / SOFT_DIVISOR
     val artRows = (artHeight + SOFT_DIVISOR - 1) / SOFT_DIVISOR
@@ -329,7 +398,41 @@ private suspend fun renderCoarseBleed(
     val tone = bleedTone(small)
     val canvas = bleedCanvas(small, width, artRows, height)
     val preview = softBitmap(canvas, width, height, container.width, detailTop / SOFT_DIVISOR, tone, CROSSFADE_ROWS / SOFT_DIVISOR)
-    return FullscreenBleed(Color(tone), preview, null, null, null, 0)
+    val unit = container.width.toFloat() / SOFT_DIVISOR
+    val top = topBand(small, width, artRows, topRows / SOFT_DIVISOR, unit, tone, CROSSFADE_ROWS / SOFT_DIVISOR)
+    return FullscreenBleed(Color(tone), preview, null, null, 0, top, null)
+}
+
+/**
+ * The cover's top rows mirrored upward over [rows] rows, blurring toward the top edge, plus [fadeRows] of the cover
+ * itself that fade into the sharp cover. Built by running the bottom bleed on the vertically flipped cover.
+ */
+private suspend fun topBand(
+    art: IntArray,
+    width: Int,
+    artHeight: Int,
+    rows: Int,
+    unit: Float,
+    tone: Int,
+    fadeRows: Int,
+): ImageBitmap? {
+    if (rows <= 0) return null
+    val height = artHeight + rows
+    val canvas = bleedCanvas(art.flippedRows(width), width, artHeight, height)
+    val first = (artHeight - fadeRows).coerceAtLeast(0)
+    val band =
+        renderBleedRows(canvas, width, height, unit, first, height - 1, tone) { row ->
+            BLUR_START + (row - first) / unit * TOP_BLUR_RATE
+        }
+    fadeInTopRows(band, width, artHeight - first)
+    return pixelsToImageBitmap(band.flippedRows(width), width, height - first)
+}
+
+private fun IntArray.flippedRows(width: Int): IntArray {
+    val rows = size / width
+    val out = IntArray(size)
+    for (y in 0 until rows) copyInto(out, (rows - 1 - y) * width, y * width, (y + 1) * width)
+    return out
 }
 
 // Rows [firstRow].. of a quarter-size canvas, with the top [fadeRows] fading in from transparent.
@@ -495,7 +598,8 @@ private fun blurRadiusAt(row: Float): Float {
 
 /**
  * Renders rows [firstRow]..[lastRow] of [canvas]: each row is blended between the two pre-blurred levels nearest its
- * radius, then pulled toward [tone]. [unit] is how many canvas pixels one container width spans.
+ * radius, then pulled toward [tone]. [unit] is how many canvas pixels one container width spans; [position] maps a row
+ * to the distance, in container widths, that sets its blur and toning.
  */
 internal suspend fun renderBleedRows(
     canvas: IntArray,
@@ -505,9 +609,10 @@ internal suspend fun renderBleedRows(
     firstRow: Int,
     lastRow: Int,
     tone: Int,
+    position: (Int) -> Float = { it / unit },
 ): IntArray {
     val rows = lastRow - firstRow + 1
-    val radii = FloatArray(rows) { blurRadiusAt((firstRow + it) / unit) }
+    val radii = FloatArray(rows) { blurRadiusAt(position(firstRow + it)) }
     val upper = IntArray(rows) { BLUR_RADII.indexOfFirst { level -> level >= radii[it] } }
     val lower = IntArray(rows) { max(upper[it] - 1, 0) }
     // A level only feeds the rows between its neighbours, so blur just those rows rather than the whole region.
@@ -548,7 +653,7 @@ internal suspend fun renderBleedRows(
         val upperLevel = levels[high]
         val lowerStart = (firstRow + row - usedFirst[low]) * width
         val upperStart = (firstRow + row - usedFirst[high]) * width
-        val toneMix = TONE_STRENGTH * smootherstep(((firstRow + row) / unit - TONE_START) / TONE_SPAN)
+        val toneMix = TONE_STRENGTH * smootherstep((position(firstRow + row) - TONE_START) / TONE_SPAN)
         for (x in 0 until width) {
             val a = lowerLevel[lowerStart + x]
             val b = upperLevel[upperStart + x]
