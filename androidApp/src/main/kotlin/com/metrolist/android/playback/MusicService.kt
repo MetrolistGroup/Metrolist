@@ -1563,8 +1563,9 @@ class MusicService :
             combine(
                 _repeatMode,
                 sleepTimerController.state.map { it.stopAfterCurrentSong }.distinctUntilChanged(),
-            ) { mode, stopAfterCurrent ->
-                mode == Player.REPEAT_MODE_ONE && !stopAfterCurrent
+                AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
+            ) { mode, stopAfterCurrent, guestLocked ->
+                mode == Player.REPEAT_MODE_ONE && !stopAfterCurrent && !guestLocked
             }.distinctUntilChanged().collect { repeatOne ->
                 player.setRepeatOne(repeatOne)
             }
