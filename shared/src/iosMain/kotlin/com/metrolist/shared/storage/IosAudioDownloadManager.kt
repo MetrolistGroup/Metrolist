@@ -438,7 +438,7 @@ class IosAudioDownloadManager(
                 } == true
             }
         if (alreadyStored) return
-        val directResource = resource ?: return
+        val directResource = resource?.takeUnless(PlaybackResource::isSubstitutedAudio) ?: return
         val capture = playbackCache.acquireForPublication(directResource) ?: return
         try {
             saveAudio(
@@ -661,9 +661,9 @@ class IosAudioDownloadManager(
         val quality = iosPlaybackAudioQuality(Settings.shared.audioQuality)
         return resolveIosAudioResource(quality, refresh, forDownload = true) { requestedQuality, isRefresh, _ ->
             if (isRefresh) {
-                resolver.refresh(song.id, hints, requestedQuality, sourceSong = song)
+                resolver.refresh(song.id, hints, requestedQuality, sourceSong = song, allowAudioSubstitution = false)
             } else {
-                resolver.resolve(song.id, hints, requestedQuality, sourceSong = song)
+                resolver.resolve(song.id, hints, requestedQuality, sourceSong = song, allowAudioSubstitution = false)
             }
         }
     }

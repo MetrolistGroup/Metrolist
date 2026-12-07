@@ -303,11 +303,13 @@ internal class IosPlaybackCapture(
 
     fun failedFor(other: PlaybackResource): Boolean =
         failed && resource.isSabr == other.isSabr && (!resource.isSabr || resource.profileId == other.profileId) &&
-            resource.videoId == other.videoId && resource.itag == other.itag &&
+            resource.videoId == other.videoId && resource.audioSourceVideoId == other.audioSourceVideoId &&
+            resource.itag == other.itag &&
             resource.mimeType == other.mimeType && resource.codecs == other.codecs
 
     fun matches(other: PlaybackResource): Boolean =
         resource.isSabr == other.isSabr && resource.videoId == other.videoId &&
+            resource.audioSourceVideoId == other.audioSourceVideoId &&
             (
                 resource == other ||
                     (

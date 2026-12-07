@@ -740,7 +740,14 @@ object DownloadManager {
                 .toContentHints()
                 .copy(wantVideo = false, playbackClientOverrideId = null, sabrFirst = false)
                 .withStreamCapabilities(allowHls = false, allowSabr = true, allowBoundedRange = true)
-        return resolver.resolveRemote(song.id, hints, resolveAudioQuality(), sourceSong = song, refresh = refresh)
+        return resolver.resolveRemote(
+            song.id,
+            hints,
+            resolveAudioQuality(),
+            sourceSong = song,
+            refresh = refresh,
+            allowAudioSubstitution = false,
+        )
     }
 
     private var playlistDownloadOwnershipRevision = 0L

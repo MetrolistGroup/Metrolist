@@ -558,7 +558,7 @@ object SongCacheManager {
         awaitReady: suspend () -> Unit = {},
     ) {
         if (resource != null && !resource.isDirectFile && !resource.isSabr) return
-        if (resource?.isMuxedProgressive == true || resource?.clientName == "local") return
+        if (resource?.isMuxedProgressive == true || resource?.isSubstitutedAudio == true || resource?.clientName == "local") return
         val mvId = resource?.musicVideoId
         val targetSong =
             if (mvId != null && mvId != song.id) {
@@ -599,10 +599,13 @@ object SongCacheManager {
                                             quality,
                                             sourceSong = targetSong,
                                             refresh = true,
+                                            allowAudioSubstitution = false,
                                         )
                                     }.getOrNull()
                                     ?: throw IOException("Failed to get stream URL")
-                            if (!cacheResource.isDirectFile && !cacheResource.isSabr) {
+                            if ((!cacheResource.isDirectFile && !cacheResource.isSabr) ||
+                                cacheResource.isMuxedProgressive || cacheResource.isSubstitutedAudio
+                            ) {
                                 return@withLock
                             }
                             val maximumCacheBytes = getMaxCacheSizeMB() * 1024 * 1024

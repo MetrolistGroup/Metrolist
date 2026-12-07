@@ -40,7 +40,7 @@ object DirectPlaybackCache {
 
     private fun keyOf(resource: PlaybackResource): Key =
         Key(
-            videoId = resource.videoId,
+            videoId = resource.resolvedAudioVideoId,
             itag = resource.itag,
             mimeType =
                 resource.mimeType

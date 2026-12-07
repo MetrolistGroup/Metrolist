@@ -654,7 +654,7 @@ class MusicService :
                 },
                 onPreloadFailure = { resource, song, wantVideo, error ->
                     streamResolver.reportPlaybackFailure(
-                        videoId = resource.videoId,
+                        videoId = resource.resolvedAudioVideoId,
                         clientName = resource.clientName,
                         responseCode = error.findPlaybackHttpStatusCode(),
                         profileId = resource.profileId,
@@ -1773,7 +1773,7 @@ class MusicService :
                     )
                 }?.let { resource ->
                     streamResolver.reportPlaybackFailure(
-                        videoId = videoId,
+                        videoId = resource.resolvedAudioVideoId,
                         clientName = resource.clientName,
                         responseCode = lastHttpStatusCode ?: lastFailure.findPlaybackHttpStatusCode(),
                         profileId = resource.profileId,
@@ -2368,7 +2368,7 @@ class MusicService :
                         )
                     ) {
                         streamResolver.reportPlaybackFailure(
-                            videoId = playbackSong.id,
+                            videoId = resource.resolvedAudioVideoId,
                             clientName = resource.clientName,
                             responseCode = httpStatusCode,
                             profileId = resource.profileId,

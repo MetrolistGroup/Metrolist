@@ -2093,7 +2093,7 @@ internal class IosPlaybackController(
                                     reportAudioCaptureFailure(captureFailure)
                                 } else {
                                     resolver.reportPlaybackFailure(
-                                        videoId = failed.videoId,
+                                        videoId = failed.resolvedAudioVideoId,
                                         clientName = failed.clientName,
                                         responseCode = null,
                                         profileId = failed.profileId,
@@ -2186,7 +2186,7 @@ internal class IosPlaybackController(
         song: SongItem,
         resource: PlaybackResource,
     ) {
-        if (!resource.url.startsWith("https://", ignoreCase = true)) return
+        if (resource.isSubstitutedAudio || !resource.url.startsWith("https://", ignoreCase = true)) return
         try {
             val storage = audioStorage ?: return
             storage.cacheSong(song, resource)
@@ -2212,7 +2212,7 @@ internal class IosPlaybackController(
         val resource = failure.resource
         val song = player.songQueue.value.firstOrNull { it.id == resource.videoId }
         resolver.reportPlaybackFailure(
-            resource.videoId,
+            resource.resolvedAudioVideoId,
             resource.clientName,
             failure.cause?.findPlaybackHttpStatusCode(),
             resource.profileId,

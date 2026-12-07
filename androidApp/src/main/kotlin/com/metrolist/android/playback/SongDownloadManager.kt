@@ -294,7 +294,7 @@ class SongDownloadManager(
                             if (!task.control.isCancelled) {
                                 error.findPlaybackHttpStatusCode()?.takeIf { it in 400..599 }?.let { status ->
                                     GlobalYouTubeRepository.streamResolver?.reportPlaybackFailure(
-                                        resource.videoId,
+                                        resource.resolvedAudioVideoId,
                                         resource.clientName,
                                         status,
                                         resource.profileId,
@@ -497,7 +497,14 @@ class SongDownloadManager(
         val resolver = GlobalYouTubeRepository.streamResolver ?: return null
         val hints = song.toContentHints().forAudioDownload(preferSabr = refresh && !WebPoTokenHealth.tokensRejected())
         val quality = playbackAudioQuality()
-        return resolver.resolveRemote(song.id, hints, quality, sourceSong = song, refresh = refresh)
+        return resolver.resolveRemote(
+            song.id,
+            hints,
+            quality,
+            sourceSong = song,
+            refresh = refresh,
+            allowAudioSubstitution = false,
+        )
     }
 
     internal fun aggregateNotification(): Notification {

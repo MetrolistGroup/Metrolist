@@ -747,7 +747,7 @@ class PlayerViewModel(
                                 expired = failedResource.expiresAt?.let { it <= Clock.System.now() } == true,
                                 reportFailure = {
                                     GlobalYouTubeRepository.streamResolver?.reportPlaybackFailure(
-                                        videoId = failedResource.videoId,
+                                        videoId = failedResource.resolvedAudioVideoId,
                                         clientName = failedResource.clientName,
                                         responseCode = null,
                                         profileId = failedResource.profileId,

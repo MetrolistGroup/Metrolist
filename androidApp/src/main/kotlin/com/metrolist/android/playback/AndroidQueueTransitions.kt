@@ -587,18 +587,23 @@ internal class AndroidQueueTransitions(
                                 }
                             },
                             store = { resource ->
-                                audioCacheManager.cacheSong(
-                                    song = song,
-                                    resource = resource,
-                                    playbackInstanceId = player.currentPlaybackInstanceId,
-                                    isCurrentSong = song.id == player.currentSong.value?.id,
-                                )
-                                audioCacheManager.isCached(resource.musicVideoId ?: song.id).also { cached ->
-                                    if (cached) {
-                                        pendingAutomaticCacheSongs.remove(song.id)
-                                        cacheRetryPolicy.succeeded(song.id)
-                                    } else if (resource.isSabr) {
-                                        cacheRetryPolicy.failed(song.id)
+                                if (resource.isSubstitutedAudio) {
+                                    pendingAutomaticCacheSongs.remove(song.id)
+                                    false
+                                } else {
+                                    audioCacheManager.cacheSong(
+                                        song = song,
+                                        resource = resource,
+                                        playbackInstanceId = player.currentPlaybackInstanceId,
+                                        isCurrentSong = song.id == player.currentSong.value?.id,
+                                    )
+                                    audioCacheManager.isCached(resource.musicVideoId ?: song.id).also { cached ->
+                                        if (cached) {
+                                            pendingAutomaticCacheSongs.remove(song.id)
+                                            cacheRetryPolicy.succeeded(song.id)
+                                        } else if (resource.isSabr) {
+                                            cacheRetryPolicy.failed(song.id)
+                                        }
                                     }
                                 }
                             },

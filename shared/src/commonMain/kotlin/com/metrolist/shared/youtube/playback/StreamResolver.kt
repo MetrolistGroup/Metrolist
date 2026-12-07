@@ -11,6 +11,7 @@ interface StreamResolver {
         hints: ContentHints = ContentHints(),
         audioQuality: AudioQuality = AudioQuality.AUTO,
         sourceSong: SongItem? = null,
+        allowAudioSubstitution: Boolean = true,
     ): PlaybackResource
 
     suspend fun refresh(
@@ -18,6 +19,7 @@ interface StreamResolver {
         hints: ContentHints = ContentHints(),
         audioQuality: AudioQuality = AudioQuality.AUTO,
         sourceSong: SongItem? = null,
+        allowAudioSubstitution: Boolean = true,
     ): PlaybackResource
 
     suspend fun resolveRemote(
@@ -27,8 +29,13 @@ interface StreamResolver {
         sourceSong: SongItem? = null,
         refresh: Boolean = false,
         excludedProfiles: Set<String> = emptySet(),
+        allowAudioSubstitution: Boolean = true,
     ): PlaybackResource =
-        if (refresh) refresh(videoId, hints, audioQuality, sourceSong) else resolve(videoId, hints, audioQuality, sourceSong)
+        if (refresh) {
+            refresh(videoId, hints, audioQuality, sourceSong, allowAudioSubstitution)
+        } else {
+            resolve(videoId, hints, audioQuality, sourceSong, allowAudioSubstitution)
+        }
 
     suspend fun prewarm() {}
 

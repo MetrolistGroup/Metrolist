@@ -43,6 +43,8 @@ data class PlaybackResource(
     val availableVideoHeights: List<Int> = emptyList(),
     val counterpartSource: String? = null,
     val musicVideoId: String? = null,
+    /** Source video ID when audio playback uses another video's stream. */
+    val audioSourceVideoId: String? = null,
     val musicVideoPositionMap: CounterpartPositionMap? = null,
     val allowPlaybackTrackingFallback: Boolean = false,
     val sabrTokenSupplier: (suspend () -> ByteArray?)? = null,
@@ -69,6 +71,14 @@ data class PlaybackResource(
     /** A muxed audio/video file played for its audio; too large and low quality to keep as cached audio. */
     val isMuxedProgressive: Boolean
         get() = isDirectFile && videoUrl == null && mimeType.orEmpty().startsWith("video/", ignoreCase = true)
+
+    /** True when the audio stream was extracted from a different video than [videoId]. */
+    val isSubstitutedAudio: Boolean
+        get() = audioSourceVideoId != null && audioSourceVideoId != videoId
+
+    /** Video ID that supplied the audio stream, kept distinct from [videoId] for cache keying and failure reports. */
+    val resolvedAudioVideoId: String
+        get() = audioSourceVideoId ?: videoId
 
     val hasDirectVideo: Boolean
         get() = !videoUrl.isNullOrBlank() && !videoUrl.startsWith("sabr-video://")

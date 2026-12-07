@@ -525,7 +525,7 @@ internal class AndroidVideoModeController(
                             )
                         ) {
                             streamResolver.reportPlaybackFailure(
-                                videoId = playbackSong.id,
+                                videoId = resource.resolvedAudioVideoId,
                                 clientName = resource.clientName,
                                 responseCode = failure.findMedia3HttpStatusCode() ?: failure.findPlaybackHttpStatusCode(),
                                 profileId = resource.profileId,

@@ -174,7 +174,7 @@ internal fun cacheableAudioResource(
     now: Instant = Clock.System.now(),
 ): PlaybackResource? =
     resource?.takeIf {
-        (it.isDirectFile || it.isSabr) && !it.isMuxedProgressive && it.profileId != CACHED_AUDIO_PROFILE_ID &&
+        (it.isDirectFile || it.isSabr) && !it.isMuxedProgressive && !it.isSubstitutedAudio && it.profileId != CACHED_AUDIO_PROFILE_ID &&
             !it.url.startsWith("file:") &&
             (it.expiresAt?.let { expiry -> expiry > now + 60.seconds } != false)
     }
@@ -409,7 +409,7 @@ class AudioCacheManager(
         playbackInstanceId: Long = 0L,
         isCurrentSong: Boolean = false,
     ) = withContext(Dispatchers.IO) {
-        if (Settings.shared.maxSongCacheSize == 0) return@withContext
+        if (Settings.shared.maxSongCacheSize == 0 || resource?.isSubstitutedAudio == true) return@withContext
         val generation = cacheGeneration.get()
         val sabrGeneration = sabrPlaybackCache.generation
         val sabrCandidate = sabrPlaybackCache.candidate(song.id)

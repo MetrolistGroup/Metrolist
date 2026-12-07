@@ -22,6 +22,7 @@ class SabrPlaybackCache internal constructor(
 
         fun matches(other: PlaybackResource): Boolean =
             resource.videoId == other.videoId && resource.musicVideoId == other.musicVideoId &&
+                resource.audioSourceVideoId == other.audioSourceVideoId &&
                 resource.itag == other.itag && resource.mimeType == other.mimeType && resource.codecs == other.codecs &&
                 resource.hasSameSabrAudio(other)
     }

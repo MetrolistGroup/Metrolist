@@ -192,7 +192,7 @@ class DefaultStreamResolver(
     }
 
     override suspend fun clearPlaybackFailures(videoId: String) {
-        stateMutex.withLock { uncutAudioSubstitutes[videoId] }?.let { clearPlaybackFailureState(it) }
+        stateMutex.withLock { uncutAudioSubstitutes.remove(videoId) }?.let { clearPlaybackFailureState(it) }
         clearPlaybackFailureState(videoId)
     }
 
@@ -260,16 +260,33 @@ class DefaultStreamResolver(
         hints: ContentHints,
         audioQuality: AudioQuality,
         sourceSong: SongItem?,
-    ): PlaybackResource = resolveInternal(videoId, hints, audioQuality, sourceSong, refresh = false)
+        allowAudioSubstitution: Boolean,
+    ): PlaybackResource =
+        resolveInternal(
+            videoId,
+            hints,
+            audioQuality,
+            sourceSong,
+            refresh = false,
+            allowAudioSubstitution = allowAudioSubstitution,
+        )
 
     override suspend fun refresh(
         videoId: String,
         hints: ContentHints,
         audioQuality: AudioQuality,
         sourceSong: SongItem?,
+        allowAudioSubstitution: Boolean,
     ): PlaybackResource {
         YtLogger.d(TAG, "refresh requested hints=${hints.diagnosticSummary()}")
-        return resolveInternal(videoId, hints, audioQuality, sourceSong, refresh = true)
+        return resolveInternal(
+            videoId,
+            hints,
+            audioQuality,
+            sourceSong,
+            refresh = true,
+            allowAudioSubstitution = allowAudioSubstitution,
+        )
     }
 
     override suspend fun resolveRemote(
@@ -279,7 +296,18 @@ class DefaultStreamResolver(
         sourceSong: SongItem?,
         refresh: Boolean,
         excludedProfiles: Set<String>,
-    ): PlaybackResource = resolveInternal(videoId, hints, audioQuality, sourceSong, refresh, preferLocal = false, excludedProfiles)
+        allowAudioSubstitution: Boolean,
+    ): PlaybackResource =
+        resolveInternal(
+            videoId,
+            hints,
+            audioQuality,
+            sourceSong,
+            refresh,
+            preferLocal = false,
+            excludedProfiles,
+            allowAudioSubstitution,
+        )
 
     override suspend fun reportPlaybackFailure(
         videoId: String,
@@ -289,10 +317,8 @@ class DefaultStreamResolver(
         hints: ContentHints,
         category: PlaybackFailureCategory,
     ) {
-        // A queue item playing its music video audio fails on the stream that was actually extracted.
-        val substitute = stateMutex.withLock { uncutAudioSubstitutes[videoId] }
         recordPlaybackFailure(
-            substitute ?: videoId,
+            videoId,
             clientName,
             responseCode,
             profileId,
@@ -415,8 +441,14 @@ class DefaultStreamResolver(
         refresh: Boolean,
         preferLocal: Boolean = true,
         excludedProfiles: Set<String> = emptySet(),
+        allowAudioSubstitution: Boolean = true,
     ): PlaybackResource {
-        val substitute = uncutAudioSourceOf(videoId, requestedHints, sourceSong)
+        val substitute =
+            if (allowAudioSubstitution) {
+                uncutAudioSourceOf(videoId, requestedHints, sourceSong)
+            } else {
+                null
+            }
         if (substitute != null) {
             stateMutex.withLock { uncutAudioAttempts[substitute.id] = (uncutAudioAttempts[substitute.id] ?: 0) + 1 }
             try {
@@ -447,6 +479,7 @@ class DefaultStreamResolver(
                     return resource.copy(
                         videoId = videoId,
                         counterpartSource = null,
+                        audioSourceVideoId = substitute.id,
                         playbackTracking = null,
                         playbackTrackingSessionFingerprint = null,
                         allowPlaybackTrackingFallback = true,
@@ -464,7 +497,6 @@ class DefaultStreamResolver(
                 }
             }
         }
-        stateMutex.withLock { uncutAudioSubstitutes.remove(videoId) }
         return resolveVideo(videoId, requestedHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
     }
 

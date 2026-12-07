@@ -669,7 +669,7 @@ internal class DesktopVideoLifecycle(
             }
         runCatching {
             resolver.reportPlaybackFailure(
-                videoId = resource.videoId,
+                videoId = resource.resolvedAudioVideoId,
                 clientName = resource.videoClientName ?: resource.clientName,
                 responseCode = statusCode,
                 profileId = resource.videoProfileId ?: resource.profileId,

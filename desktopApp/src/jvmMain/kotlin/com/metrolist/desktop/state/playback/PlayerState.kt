@@ -1549,7 +1549,7 @@ object PlayerState {
                         emptySet()
                     } else {
                         resolver.reportPlaybackFailure(
-                            failed.videoId,
+                            failed.resolvedAudioVideoId,
                             failed.clientName,
                             403,
                             failed.profileId,
@@ -1677,7 +1677,7 @@ object PlayerState {
                             )
                         ) {
                             resolver.reportPlaybackFailure(
-                                videoId = videoId,
+                                videoId = resource.resolvedAudioVideoId,
                                 clientName = resource.clientName,
                                 responseCode = recoveryError.findPlaybackHttpStatusCode(),
                                 profileId = resource.profileId,
@@ -4751,7 +4751,8 @@ object PlayerState {
     ) {
         automaticCacheJob?.cancel()
         if (
-            (!resource.isDirectFile && !resource.isSabr) || resource.isMuxedProgressive || resource.clientName == "local" ||
+            (!resource.isDirectFile && !resource.isSabr) || resource.isMuxedProgressive || resource.isSubstitutedAudio ||
+            resource.clientName == "local" ||
             !automaticCacheAllowedForCurrentTrack ||
             !automaticCachingEnabled()
         ) {
