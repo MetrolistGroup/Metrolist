@@ -137,6 +137,13 @@ internal class MobilePlaylistWorkflow(
         selectedPlaylists = selectedPlaylists.filterNot { it.id in ids && it.id !in completedIds }
     }
 
+    // A playlist deleted or hidden while the sheet is open can no longer be a removal target.
+    fun keepAvailablePlaylists(ids: Set<String>) {
+        removable = removable.filter { it.id in ids }
+        deselectedIds = deselectedIds intersect ids
+        containing = containing.filter { it.id in ids }
+    }
+
     fun togglePlaylist(playlist: PlaylistEntity) {
         if (busy || duplicate != null || playlist.id in completedIds) return
         if (playlist.id in removableIds) {
