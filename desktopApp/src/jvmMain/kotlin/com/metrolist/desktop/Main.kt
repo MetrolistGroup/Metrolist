@@ -1113,6 +1113,8 @@ private fun runDesktopApp(args: Array<String>) {
             null
         }
     val systemJvmLocale = DesktopLocaleManager.systemLocale
+    // Create shared snapshot state before backend coroutines or composition first access it.
+    val _ = UiState
     var backendReady by mutableStateOf(false)
 
     suspend fun initializeBackend() {
