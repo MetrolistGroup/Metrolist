@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
+import com.metrolist.shared.backup.AutoBackupDestination
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.constants.ActiveLyricsAboveArtworkKey
 import com.metrolist.shared.constants.ActiveLyricsTextPositionKey
@@ -43,6 +44,7 @@ import com.metrolist.shared.constants.AppleMusicArtistVideosKey
 import com.metrolist.shared.constants.ArtistNameAliasesJsonKey
 import com.metrolist.shared.constants.AudioBoostDbKey
 import com.metrolist.shared.constants.AudioTrackPlaybackParamsKey
+import com.metrolist.shared.constants.AutoBackupDestinationKey
 import com.metrolist.shared.constants.AutoBackupEnabledKey
 import com.metrolist.shared.constants.AutoBackupFrequencyKey
 import com.metrolist.shared.constants.AutoBackupLastSuccessEpochKey
@@ -92,6 +94,9 @@ import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
+import com.metrolist.shared.constants.DriveBrokerIssuerUrlKey
+import com.metrolist.shared.constants.DriveBrokerSessionKey
+import com.metrolist.shared.constants.DriveCleanupPendingKey
 import com.metrolist.shared.constants.EnableHapticFeedbackKey
 import com.metrolist.shared.constants.EnableLandscapeScalingKey
 import com.metrolist.shared.constants.EqualizerActiveProfileIdKey
@@ -270,7 +275,17 @@ class Settings(
     private val preferenceDefaults = mutableMapOf<String, Any?>()
 
     init {
+        migrateAutoBackupSettings()
         if ((settings as? DeferredSecretMigrationSettings)?.secretRecoveryPending != true) migrateInitialSettings()
+    }
+
+    private fun migrateAutoBackupSettings() {
+        settings.getStringOrNull(AutoBackupFrequencyKey)?.let { value ->
+            if (AutoBackupFrequency.entries.none { it.name == value }) settings.remove(AutoBackupFrequencyKey)
+        }
+        settings.getStringOrNull(AutoBackupDestinationKey)?.let { value ->
+            if (AutoBackupDestination.entries.none { it.name == value }) settings.remove(AutoBackupDestinationKey)
+        }
     }
 
     private fun migrateInitialSettings() {
@@ -330,7 +345,11 @@ class Settings(
 
     var autoBackupEnabled by preference(AutoBackupEnabledKey, false)
     var autoBackupFrequency by preference(AutoBackupFrequencyKey, AutoBackupFrequency.WEEKLY.name)
+    var autoBackupDestination by preference(AutoBackupDestinationKey, AutoBackupDestination.LOCAL.name)
     var autoBackupLastSuccessEpochMillis by preference(AutoBackupLastSuccessEpochKey, 0L)
+    var driveBrokerSession by preference(DriveBrokerSessionKey, "")
+    var driveBrokerIssuerUrl by preference(DriveBrokerIssuerUrlKey, "")
+    var driveCleanupPending by preference(DriveCleanupPendingKey, false)
 
     var artistNameAliasesJson by preference(ArtistNameAliasesJsonKey, "{}")
     var playbackClientStatsJson by preference(PlaybackClientStatsJsonKey, "{}")
@@ -1290,6 +1309,8 @@ class Settings(
                 "Invalid backup setting type for ${entry.key}"
             }
             if (entry.key == ArtistNameAliasesJsonKey) ArtistNameAliases.deserialize(entry.value)
+            if (entry.key == AutoBackupFrequencyKey) AutoBackupFrequency.fromSetting(entry.value)
+            if (entry.key == AutoBackupDestinationKey) AutoBackupDestination.fromSetting(entry.value)
             require(entry.isValidValue()) { "Invalid backup setting value for ${entry.key}" }
             if (entry.key == "maxImageCacheSize") {
                 require(entry.value.toInt() >= 0) { "Invalid backup setting value for ${entry.key}" }
@@ -1457,7 +1478,9 @@ class Settings(
                     "deviceConnectPairedDevices",
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
+                    DriveBrokerIssuerUrlKey,
                     DiscordPendingAuthSessionKey,
+                    DriveBrokerSessionKey,
                 )
         private val nonPortableKeys =
             secureSettingsKeys +
@@ -1501,7 +1524,10 @@ class Settings(
                     LastFmPhotoCacheJsonKey,
                     AutoBackupEnabledKey,
                     AutoBackupFrequencyKey,
+                    AutoBackupDestinationKey,
                     AutoBackupLastSuccessEpochKey,
+                    DriveBrokerIssuerUrlKey,
+                    DriveCleanupPendingKey,
                 )
         private val backupExcludedKeys = nonPortableKeys - backupCredentialKeys
         private const val PORTABLE_SETTINGS_VERSION = 1

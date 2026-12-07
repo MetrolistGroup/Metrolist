@@ -204,7 +204,11 @@ val PauseOnMuteKey = "pauseOnMute"
 val ResumeOnBluetoothConnectKey = "resumeOnBluetoothConnect"
 val AutoBackupEnabledKey = "autoBackupEnabled"
 val AutoBackupFrequencyKey = "autoBackupFrequency"
+val AutoBackupDestinationKey = "autoBackupDestination"
 val AutoBackupLastSuccessEpochKey = "autoBackupLastSuccessEpoch"
+val DriveBrokerSessionKey = "driveBrokerSession"
+val DriveBrokerIssuerUrlKey = "driveBrokerIssuerUrl"
+val DriveCleanupPendingKey = "driveCleanupPending"
 
 enum class SongSortType {
     CREATE_DATE,

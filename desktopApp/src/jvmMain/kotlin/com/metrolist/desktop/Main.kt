@@ -1237,6 +1237,7 @@ private fun runDesktopApp(args: Array<String>) {
                         true -> {
                             withContext(Dispatchers.Main) {
                                 refreshRecoveredDesktopCredentials()
+                                DesktopAutomaticBackupScheduler.schedule()
                                 ScrobbleSessions.restorePersistedAccounts()
                                 if (settings.enableDiscordIntegration) {
                                     DiscordRpcManager.init(GlobalYouTube.client)
