@@ -1622,7 +1622,8 @@ class MusicService :
     ) {
         if (player.latestQueuePlaybackRequestId == requestId && player.currentPlaybackInstanceId == instanceId &&
             player.wantsPlayback && player.playbackState == Player.STATE_IDLE &&
-            transitions.crossfadeState.value == null && !videoMode.isVideoModeResolving.value
+            transitions.crossfadeState.value == null && !videoMode.isVideoModeResolving.value &&
+            !AndroidDeviceConnect.manager.remote.isActive
         ) {
             publishTerminalPlaybackError(error)
         }
