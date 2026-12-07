@@ -435,7 +435,7 @@ class DefaultStreamResolver(
                 // Keep the queue item as the resource identity so likes, history and caching stay on the original track.
                 return resource.copy(videoId = videoId, counterpartSource = UNCUT_AUDIO_COUNTERPART_SOURCE)
             } catch (error: StreamResolveException) {
-                if (error.reason == StreamResolveException.Reason.NETWORK) throw error
+                // The original may still be playable, for example from a download, so it is tried even after a network error.
                 YtLogger.w(TAG, "music video audio unplayable reason=${error.reason}, using the original track")
             }
         }

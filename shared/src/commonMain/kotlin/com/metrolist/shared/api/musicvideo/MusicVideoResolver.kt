@@ -397,7 +397,7 @@ class MusicVideoResolver(
             } catch (e: Exception) {
                 YtLogger.w(TAG, "music video metadata failed type=${e::class.simpleName ?: "unknown"}")
                 return Result.failure(e)
-            } ?: return Result.success(null)
+            } ?: return Result.failure(IllegalStateException("music video metadata unavailable"))
         val videoDuration = video.duration?.takeIf { it > 0L } ?: return Result.success(null)
         // A live or unlabelled video is a different performance or an unverified edit, not the same recording.
         if (video.id != videoId || !isOfficialVideoType(video.musicVideoType) ||

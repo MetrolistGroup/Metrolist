@@ -2869,6 +2869,8 @@ class YouTubeRepository(
         } catch (error: Exception) {
             YtLogger.w(TAG, "Song metadata in language failed type=${error::class.simpleName}")
             null
+        } finally {
+            requestTube.close()
         }
     }
 
