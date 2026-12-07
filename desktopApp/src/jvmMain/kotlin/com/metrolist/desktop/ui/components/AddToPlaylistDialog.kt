@@ -215,13 +215,15 @@ fun AddToPlaylistDialog() {
                 completedIds = completedIds,
                 failedIds = failedIds,
                 busy = addInProgress,
-                onAdd = {
+                onAdd = add@{
+                    // A reload clears the playlist list, so neither plan can be built until it returns.
+                    if (PlayerState.isUserPlaylistsLoading) return@add
                     addErrorPlaylist = null
                     additionStopped = null
                     failedIds = emptySet()
                     addInProgress = true
-                    // Unchecks were validated when made, so a membership reload in progress cannot drop them.
-                    val removals = sortedPlaylists.filter { it.id in deselectedIds }.map { it.id }
+                    // Unchecks were validated when made, so a membership or list reload in progress cannot drop them.
+                    val removals = deselectedIds.toList()
                     if (removals.isEmpty()) {
                         addSelected()
                     } else {
