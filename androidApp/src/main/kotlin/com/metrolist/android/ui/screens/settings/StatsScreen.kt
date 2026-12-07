@@ -326,15 +326,16 @@ private suspend fun HistoryArtistStatistic.statisticsArtistItem(): ArtistItem? {
         .singleOrNull()
 }
 
-private suspend fun HistoryAlbumStatistic.statisticsAlbumMenuItem(): AlbumItem? =
-    id?.let { albumId ->
-        AlbumItem(
+private suspend fun HistoryAlbumStatistic.statisticsAlbumMenuItem(): AlbumItem? {
+    val albumId = id ?: return statisticsMediaItem()
+    return GlobalYouTubeRepository.instance.getAlbum(albumId, loadAllPages = false)?.album
+        ?: AlbumItem(
             id = albumId,
             title = name,
             thumbnail = thumbnailUrl,
             artists = artistNames.ifEmpty { listOfNotNull(artists.takeIf(String::isNotBlank)) }.map { ArtistTiny(id = null, name = it) },
         )
-    } ?: statisticsMediaItem()
+}
 
 @Composable
 private fun rememberStatisticsItemMenu(
