@@ -283,7 +283,7 @@ class ArtworkSizingInterceptor(
                             editor.commit()
                             true
                         } catch (_: IOException) {
-                            runCatching { editor.abort() }
+                            val _ = runCatching { editor.abort() }
                             false
                         }
                     } ?: false

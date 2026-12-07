@@ -407,7 +407,7 @@ class JvmCastManager(
         proxy = null
         thread(name = "cast-close", isDaemon = true) {
             runCatching { oldSession?.close() }
-            runCatching { oldProxy?.close() }
+            val _ = runCatching { oldProxy?.close() }
         }
         mdnsDiscovery?.close()
         _state.value = CastState()

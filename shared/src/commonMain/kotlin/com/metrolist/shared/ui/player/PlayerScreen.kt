@@ -1071,7 +1071,7 @@ fun PlayerScreen(
 
     LaunchedEffect(bottomSheetState.isExpanded, requestPlayPauseFocus, currentSong?.id, controlsVisible) {
         if (bottomSheetState.isExpanded && requestPlayPauseFocus && controlsVisible) {
-            runCatching { playPauseFocusRequester.requestFocus() }
+            val _ = runCatching { playPauseFocusRequester.requestFocus() }
             onPlayPauseFocusRequested()
         }
     }
@@ -1396,7 +1396,7 @@ fun PlayerScreen(
             val currentArtworkContrast =
                 fullscreenContrast
                     ?.takeIf {
-                        staticFullscreenArtwork && !useLandscapeLayout && it.first == currentSong?.displayThumbnail
+                        staticFullscreenArtwork && !useLandscapeLayout && it.first == currentSong.displayThumbnail
                     }?.second
             val metadataColor by animateColorAsState(
                 targetValue = currentArtworkContrast?.textColor ?: textBackgroundColor,
@@ -1536,7 +1536,7 @@ fun PlayerScreen(
                                             textBounds = fullscreenTextBounds,
                                             favoriteBounds = fullscreenFavoriteBounds.takeIf { playerType == PlayerType.CLASSIC },
                                             onContrastChanged = { url, contrast ->
-                                                if (url == currentSong?.displayThumbnail) fullscreenContrast = contrast?.let { url to it }
+                                                if (url == currentSong.displayThumbnail) fullscreenContrast = contrast?.let { url to it }
                                             },
                                             canvasContent =
                                                 if (renderAnimatedCover && !uiState.isLyricsVisible && isArtworkCover) {

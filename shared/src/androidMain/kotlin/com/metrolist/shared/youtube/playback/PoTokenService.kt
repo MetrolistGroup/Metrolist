@@ -48,9 +48,10 @@ class PoTokenService : Service() {
             val videoId = data.getString(PoTokenIpc.VIDEO_ID) ?: return true
 
             fun reply(response: Bundle) {
-                runCatching {
-                    replyTo.send(Message.obtain(null, PoTokenIpc.MINT, requestId, 0).apply { this.data = response })
-                }
+                val _ =
+                    runCatching {
+                        replyTo.send(Message.obtain(null, PoTokenIpc.MINT, requestId, 0).apply { this.data = response })
+                    }
             }
             if (busy) {
                 reply(Bundle().apply { putString(PoTokenIpc.FAILURE_STAGE, "busy") })

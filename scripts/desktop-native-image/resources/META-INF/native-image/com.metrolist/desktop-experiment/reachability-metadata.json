@@ -5161,6 +5161,9 @@
       "glob": "META-INF/services/javax.sound.sampled.spi.MixerProvider"
     },
     {
+      "glob": "META-INF/services/javax.xml.parsers.DocumentBuilderFactory"
+    },
+    {
       "glob": "META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory"
     },
     {

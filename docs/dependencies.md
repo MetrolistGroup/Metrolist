@@ -32,6 +32,10 @@ Compose Material 3 1.13.0 still omits measured scroll limits from its public `Ca
 
 Kotlin 2.5 includes the [fix for Gradle's `KotlinNativeBundleArtifactsTypes` deprecation](https://github.com/gradle/gradle/issues/39685). The build keeps Kotlin 2.5's safe default for common-source incremental compilation. See [build performance](build-performance.md#local-edit-regression-in-kotlin-25).
 
+Kotlin 2.5's unused-result diagnostics use explicit unnamed locals where validation, cleanup or callbacks intentionally discard a result. The native compiler JVM permits the native access required by cinterop. Android SDK setup and Opus toolchain installation use the [Android CLI](https://developer.android.com/tools/agents/android-cli/commands/sdk.md.txt) instead of deprecated `sdkmanager` calls.
+
+Car App Library 1.9 still requires `MediaSessionCompat.Token` in `MediaPlaybackManager.registerMediaPlaybackToken`. AndroidX Media 1.8 deprecates that type without providing a replacement accepted by this Car App API. The service retains the compatibility token with scoped deprecation annotations so templated Android Auto controls keep working.
+
 The current ktlint engine embeds a Kotlin compiler that uses `sun.misc.Unsafe`. Java 25 reports that deprecated access during lint. JVM tests and packaged desktop runtimes already permit their dependencies' Unsafe access explicitly; the build tool warning remains visible.
 
 ## Cast TLS
