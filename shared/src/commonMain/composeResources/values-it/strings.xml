@@ -2862,5 +2862,5 @@
     <string name="listen_together_insecure_server_title">Usare una connessione non crittografata?</string>
     <string name="listen_together_insecure_server_message">Chi può monitorare o modificare il traffico su questa rete può entrare nella tua stanza al posto tuo e controllare la riproduzione. Usa questo server solo su una rete di cui ti fidi.</string>
     <string name="android_auto_templates_desc">Mostra le sezioni della schermata iniziale e la schermata di riproduzione completa in Android Auto. Disattiva questa opzione per utilizzare il browser multimediale standard. Ricollega il telefono per applicare le modifiche.</string>
-    <string name="android_auto_templates">Schermi per auto incentrati sul conducente</string>
+    <string name="android_auto_templates">Schermi per auto orientati alla guida</string>
 </resources>
