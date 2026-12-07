@@ -135,11 +135,12 @@ object ComposeTrayManager {
             }
             window.isVisible = true
             if (OsUtil.isMac) {
-                runCatching {
-                    if (Desktop.isDesktopSupported()) {
-                        Desktop.getDesktop().requestForeground(true)
+                val _ =
+                    runCatching {
+                        if (Desktop.isDesktopSupported()) {
+                            Desktop.getDesktop().requestForeground(true)
+                        }
                     }
-                }
             }
             window.toFront()
             window.requestFocus()

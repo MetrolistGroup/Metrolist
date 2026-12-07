@@ -30,6 +30,8 @@ Navigation3 1.3.0-alpha06 still performs the unchecked z-index lookup behind `Na
 
 Compose Material 3 1.13.0 still omits measured scroll limits from its public `CarouselState`. Desktop carousel arrows read the internal pager to hide correctly at both edges. Foundation also treats precise Windows wheel events as ordinary wheel events, so `DesktopScrollConfig` overrides its internal scroll configuration. Kotlin warns about the required `INVISIBLE_REFERENCE` suppressions. Remove these accesses when Compose exposes suitable public APIs or fixes the upstream behavior.
 
+The iOS settings host also needs Compose's internal resource environment to apply the selected app language. Its scoped `INVISIBLE_REFERENCE` warning remains until that environment has a public override API.
+
 Kotlin 2.5 includes the [fix for Gradle's `KotlinNativeBundleArtifactsTypes` deprecation](https://github.com/gradle/gradle/issues/39685). The build keeps Kotlin 2.5's safe default for common-source incremental compilation. See [build performance](build-performance.md#local-edit-regression-in-kotlin-25).
 
 Kotlin 2.5's unused-result diagnostics use explicit unnamed locals where validation, cleanup or callbacks intentionally discard a result. The native compiler JVM permits the native access required by cinterop. Android SDK setup and Opus toolchain installation use the [Android CLI](https://developer.android.com/tools/agents/android-cli/commands/sdk.md.txt) instead of deprecated `sdkmanager` calls.

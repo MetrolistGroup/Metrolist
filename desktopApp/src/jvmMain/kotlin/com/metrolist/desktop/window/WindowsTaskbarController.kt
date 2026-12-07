@@ -98,7 +98,7 @@ internal class WindowsTaskbarController(
     private fun render() {
         if (!ready || buttons.isEmpty() || closed || !isWindow()) return
         if (registered) {
-            update(buttons)
+            val _ = update(buttons)
         } else {
             registered = register(buttons)
         }

@@ -650,16 +650,17 @@ class DesktopTokenProvider internal constructor(
             downloadAsset(spec.assetName, download)
             check(sha256(download) == spec.assetSha256) { "Downloaded PO token sidecar failed its SHA-256 check" }
             check(isLikelyNativeBinary(download)) { "Downloaded PO token sidecar is not a native executable" }
-            runCatching {
-                Files.move(
-                    download.toPath(),
-                    target.toPath(),
-                    StandardCopyOption.ATOMIC_MOVE,
-                    StandardCopyOption.REPLACE_EXISTING,
-                )
-            }.getOrElse {
-                Files.move(download.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
+            val _ =
+                runCatching {
+                    Files.move(
+                        download.toPath(),
+                        target.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING,
+                    )
+                }.getOrElse {
+                    Files.move(download.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                }
             if (!target.setExecutable(true) || !target.canExecute()) {
                 YtLogger.w(TAG, "Downloaded PO token sidecar is not executable")
                 null
@@ -735,8 +736,8 @@ class DesktopTokenProvider internal constructor(
         bootstrapScope.cancel()
         process?.let(::stopProcess)
         process = null
-        runCatching { sidecarClient.close() }
-        runCatching { client.close() }
+        val _ = runCatching { sidecarClient.close() }
+        val _ = runCatching { client.close() }
     }
 
     private fun stopProcess(activeProcess: Process) {

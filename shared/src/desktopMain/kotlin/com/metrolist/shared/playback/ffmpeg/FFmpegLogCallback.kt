@@ -67,7 +67,7 @@ class FFmpegLogCallback : LogCallback() {
         msg: BytePointer?,
     ) {
         // Never unwind a logging exception through FFmpeg's native callback.
-        runCatching { logNativeMessage(level, msg?.string ?: return) }
+        val _ = runCatching { logNativeMessage(level, msg?.string ?: return) }
     }
 }
 

@@ -71,34 +71,37 @@ internal fun buildListenTogetherDebugReport(
         val orientation =
             if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) "landscape" else "portrait"
         appendLine("Orientation: $orientation, font scale ${config.fontScale}")
-        runCatching {
-            val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            val memory = ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo)
-            appendLine(
-                "Memory: ${memory.availMem / BYTES_PER_MB} MB free of ${memory.totalMem / BYTES_PER_MB} MB " +
-                    "(low memory: ${memory.lowMemory}, low-RAM device: ${activityManager.isLowRamDevice})",
-            )
-        }
+        val _ =
+            runCatching {
+                val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                val memory = ActivityManager.MemoryInfo().also(activityManager::getMemoryInfo)
+                appendLine(
+                    "Memory: ${memory.availMem / BYTES_PER_MB} MB free of ${memory.totalMem / BYTES_PER_MB} MB " +
+                        "(low memory: ${memory.lowMemory}, low-RAM device: ${activityManager.isLowRamDevice})",
+                )
+            }
         appendLine("App heap limit: ${Runtime.getRuntime().maxMemory() / BYTES_PER_MB} MB")
-        runCatching {
-            val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-            appendLine("Battery saver: ${power.isPowerSaveMode}")
-            appendLine("Ignoring battery optimizations: ${power.isIgnoringBatteryOptimizations(context.packageName)}")
-        }
-        runCatching {
-            val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
-            val transports =
-                listOf(
-                    NetworkCapabilities.TRANSPORT_WIFI to "wifi",
-                    NetworkCapabilities.TRANSPORT_CELLULAR to "cellular",
-                    NetworkCapabilities.TRANSPORT_ETHERNET to "ethernet",
-                    NetworkCapabilities.TRANSPORT_VPN to "vpn",
-                ).filter { (type, _) -> capabilities?.hasTransport(type) == true }.joinToString { it.second }
-            appendLine("Network: ${transports.ifEmpty { "none/unknown" }}")
-            appendLine("Metered: ${capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == false}")
-            appendLine("VPN active: ${capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true}")
-        }
+        val _ =
+            runCatching {
+                val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+                appendLine("Battery saver: ${power.isPowerSaveMode}")
+                appendLine("Ignoring battery optimizations: ${power.isIgnoringBatteryOptimizations(context.packageName)}")
+            }
+        val _ =
+            runCatching {
+                val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+                val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+                val transports =
+                    listOf(
+                        NetworkCapabilities.TRANSPORT_WIFI to "wifi",
+                        NetworkCapabilities.TRANSPORT_CELLULAR to "cellular",
+                        NetworkCapabilities.TRANSPORT_ETHERNET to "ethernet",
+                        NetworkCapabilities.TRANSPORT_VPN to "vpn",
+                    ).filter { (type, _) -> capabilities?.hasTransport(type) == true }.joinToString { it.second }
+                appendLine("Network: ${transports.ifEmpty { "none/unknown" }}")
+                appendLine("Metered: ${capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == false}")
+                appendLine("VPN active: ${capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true}")
+            }
         appendLine()
 
         appendLine("-- Listen Together --")

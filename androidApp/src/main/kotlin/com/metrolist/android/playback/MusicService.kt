@@ -3906,7 +3906,7 @@ class MusicService :
                 if (!isForPlayback) {
                     playbackRestoreJob.join()
                     val state = player.queueState.value
-                    state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
+                    val _ = state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
                     return@future MediaSession.MediaItemsWithStartPosition(
                         state.entries.map(::automotiveQueueItem),
                         state.currentIndex,
