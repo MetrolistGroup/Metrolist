@@ -8,7 +8,6 @@ package com.metrolist.desktop.state.playback
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.listentogether.DesktopListenTogetherPlayback
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.utils.AppLogger
@@ -51,6 +50,7 @@ import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.websocket.WebSockets
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import java.io.File
@@ -58,15 +58,16 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Properties
+import java.util.concurrent.ConcurrentHashMap
 
 object ListenTogetherState {
     private const val MAX_FRAME_SIZE_BYTES = 256L * 1024
     private val timestampFormatter = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault())
-    private val presentationTextMap = mutableMapOf<ListenTogetherText, String>()
+    private val presentationTextMap = ConcurrentHashMap<ListenTogetherText, String>()
 
     init {
         migrateLegacySettings()
-        AppState.scope.launch { preloadPresentationText() }
+        AppState.scope.launch(Dispatchers.IO) { preloadPresentationText() }
     }
 
     private suspend fun preloadPresentationText() {
@@ -91,23 +92,26 @@ object ListenTogetherState {
         presentationTextMap[ListenTogetherText.SUGGESTION_RECEIVED] = getString(Res.string.listen_together_log_suggestion_received)
     }
 
-    private val httpClient =
-        HttpClient(CIO) {
-            install(HttpFailureLog)
-            install(WebSockets) {
-                maxFrameSize = MAX_FRAME_SIZE_BYTES
-            }
-            install(HttpTimeout) {
-                connectTimeoutMillis = 30_000L
-                requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
-                socketTimeoutMillis = 60_000L
+    private val httpClientDelegate =
+        lazy {
+            HttpClient(CIO) {
+                install(HttpFailureLog)
+                install(WebSockets) {
+                    maxFrameSize = MAX_FRAME_SIZE_BYTES
+                }
+                install(HttpTimeout) {
+                    connectTimeoutMillis = 30_000L
+                    requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+                    socketTimeoutMillis = 60_000L
+                }
             }
         }
+    private val httpClient by httpClientDelegate
 
     val listenTogetherManager =
         ListenTogetherManager(
             callerScope = AppState.scope,
-            httpClient = httpClient,
+            httpClientProvider = ::httpClient,
             playback = DesktopListenTogetherPlayback(),
             resolver =
                 ListenTogetherTrackResolver { track ->
@@ -139,10 +143,6 @@ object ListenTogetherState {
                 },
         )
 
-    fun initialize() {
-        DesktopDeviceConnect.manager.remote.transferBlocked = { listenTogetherManager.hasActiveOrPendingRoom }
-    }
-
     fun suggestTrack(song: SongItem) {
         listenTogetherManager.suggestTrack(song)
     }
@@ -156,7 +156,7 @@ object ListenTogetherState {
 
     fun close() {
         listenTogetherManager.close()
-        httpClient.close()
+        if (httpClientDelegate.isInitialized()) httpClient.close()
     }
 
     private fun presentationText(key: ListenTogetherText): String = presentationTextMap[key].orEmpty()
