@@ -1611,7 +1611,15 @@ class MusicService :
         val instanceId = player.currentPlaybackInstanceId
         // A terminal error would idle the session while the next track plays and drop its notification.
         advanceQueueAfterCurrent()
-        // With nothing left to skip to, the session would report buffering forever while it wants playback.
+        publishTerminalErrorIfStalled(instanceId, requestId, error)
+    }
+
+    // The session reports an idle player that still wants playback as buffering, so a dead end must end playback.
+    private fun publishTerminalErrorIfStalled(
+        instanceId: Long,
+        requestId: Long,
+        error: Throwable?,
+    ) {
         if (player.latestQueuePlaybackRequestId == requestId && player.currentPlaybackInstanceId == instanceId &&
             player.wantsPlayback && player.playbackState == Player.STATE_IDLE
         ) {
@@ -1635,10 +1643,15 @@ class MusicService :
             return
         }
         if (freshAudioSession) {
-            val resource = player.currentPlaybackResource.value ?: return
+            val resource = player.currentPlaybackResource.value
+            if (resource == null) {
+                publishTerminalErrorIfStalled(failedPlaybackInstanceId, queueRequestId, failure.cause)
+                return
+            }
             if (transitions.crossfadeState.value != null || videoMode.isVideoModeResolving.value) return
             transitions.cancelNextTrackPreload()
             val previousSessionId = player.getAudioSessionId()
+            var replacementError: Throwable? = failure.cause
             val recovered =
                 try {
                     player.prepareAndPlay(
@@ -1662,6 +1675,7 @@ class MusicService :
                     throw error
                 } catch (error: Exception) {
                     PlaybackEventLog.warn(PlaybackEventKind.RECOVERY, "Android Bluetooth output replacement failed.", error = error)
+                    replacementError = error
                     false
                 }
             PlaybackEventLog.info(
@@ -1676,6 +1690,7 @@ class MusicService :
                         "playbackPositionMs" to player.getRealtimePositionMs().toString(),
                     ),
             )
+            if (!recovered) publishTerminalErrorIfStalled(failedPlaybackInstanceId, queueRequestId, replacementError)
             return
         }
         if (isCorruptCachedAudioFailure(player.currentPlaybackResource.value, failure.cause)) {
