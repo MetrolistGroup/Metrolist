@@ -148,6 +148,8 @@ internal class MobilePlaylistWorkflow(
         if (playlist.id in removableIds) {
             deselectedIds = if (playlist.id in deselectedIds) deselectedIds - playlist.id else deselectedIds + playlist.id
         } else {
+            // A tap during a membership reload is the latest choice, so it overrides an earlier uncheck.
+            deselectedIds = deselectedIds - playlist.id
             selectedPlaylists =
                 if (selectedPlaylists.any { it.id == playlist.id }) {
                     selectedPlaylists.filterNot { it.id == playlist.id }
