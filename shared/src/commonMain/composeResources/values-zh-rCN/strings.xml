@@ -1727,7 +1727,7 @@
     <string name="import_deezer_session_sign_in"></string>
     <string name="import_tidal_session_sign_in"></string>
     <string name="import_provider_file_desc"></string>
-    <string name="spotify_import_selected_count"></string>
+    <string name="spotify_import_selected_count">已选择%1$d个</string>
     <string name="import_tidal_selected_count"></string>
     <string name="import_amazon_music_session_sign_in"></string>
     <string name="apple_music_login_failed"></string>
