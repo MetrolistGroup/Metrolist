@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -116,22 +117,26 @@ data class PlayerControlAction(
 
 @Composable
 internal fun playerInactiveControlContainerColor(): Color {
-    val darkTheme = Settings.shared.getCurrentThemeIsDark()
+    val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
 }
 
 /**
  * Replaces the theme accents with white (dark backdrop) or black (light backdrop) when monochrome player controls are on.
- * [darkBackdrop] defaults to the app theme; pass it when the player draws its own backdrop.
+ * [darkBackdrop] defaults to the effective color scheme; pass it when the player draws its own backdrop.
  * [values] are provided to [content] so callers that already provide locals avoid another nesting level.
  */
 @Composable
 fun PlayerControlColors(
     vararg values: ProvidedValue<*>,
-    darkBackdrop: Boolean = Settings.shared.getCurrentThemeIsDark(),
+    darkBackdrop: Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f,
+    colorScheme: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
-    if (!Settings.shared.monochromePlayerControls) return CompositionLocalProvider(*values, content = content)
+    val baseColorScheme = colorScheme ?: MaterialTheme.colorScheme
+    if (!Settings.shared.monochromePlayerControls && colorScheme == null) {
+        return CompositionLocalProvider(*values, content = content)
+    }
 
     val accent = if (darkBackdrop) Color.White else Color.Black
     val onAccent = if (darkBackdrop) Color.Black else Color.White
@@ -139,27 +144,37 @@ fun PlayerControlColors(
     val container = accent.copy(alpha = 0.16f).compositeOver(onAccent)
     MaterialTheme(
         colorScheme =
-            MaterialTheme.colorScheme.copy(
-                primary = accent,
-                onPrimary = onAccent,
-                secondary = accent,
-                onSecondary = onAccent,
-                primaryContainer = container,
-                onPrimaryContainer = accent,
-                secondaryContainer = container,
-                onSecondaryContainer = accent,
-            ),
+            if (Settings.shared.monochromePlayerControls) {
+                baseColorScheme.copy(
+                    primary = accent,
+                    onPrimary = onAccent,
+                    secondary = accent,
+                    onSecondary = onAccent,
+                    primaryContainer = container,
+                    onPrimaryContainer = accent,
+                    secondaryContainer = container,
+                    onSecondaryContainer = accent,
+                )
+            } else {
+                baseColorScheme
+            },
     ) { CompositionLocalProvider(*values, content = content) }
 }
 
 internal val LocalPlayerAppColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+
+@Composable
+internal fun isLightPlayerAppTheme(): Boolean {
+    val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
+    return appColorScheme.surface.luminance() >= 0.5f
+}
 
 internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }
 
 @Composable
 fun Modifier.playerControlBlend(): Modifier {
     val playerBackground = Settings.shared.playerBackgroundStyle
-    val darkTheme = Settings.shared.getCurrentThemeIsDark()
+    val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val blendMode = LocalPlayerControlBlendMode.current
     return graphicsLayer {
         this.blendMode =

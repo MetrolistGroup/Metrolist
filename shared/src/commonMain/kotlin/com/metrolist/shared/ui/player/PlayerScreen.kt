@@ -237,6 +237,7 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.hasPreviousTrack
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isLightPlayerAppTheme
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.nextArtworkUrl
@@ -253,6 +254,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -1056,6 +1058,16 @@ fun PlayerScreen(
         canvasLayers.failed = canvasLayers.failed.filterNot { it.first == CanvasContentSource.APPLE_MUSIC.name }.toSet()
     }
     val playerBackground = Settings.shared.playerBackgroundStyle
+    val playerAppColorScheme = MaterialTheme.colorScheme
+    val usesDarkBackdropPalette =
+        !Settings.shared.getCurrentThemeIsDark() &&
+            playerBackground != PlayerBackgroundStyle.SOLID
+    val playerColorScheme =
+        if (usesDarkBackdropPalette) {
+            LocalPlayerDarkThemeColorScheme.current ?: playerAppColorScheme
+        } else {
+            playerAppColorScheme
+        }
     val useRoundedRectPlayButton = Settings.shared.useRoundedRectPlayButton
     val playPauseFocusRequester = remember { FocusRequester() }
     val lyricsFullscreen = uiState.isLyricsVisible && uiState.isLyricsExpanded
@@ -1104,7 +1116,7 @@ fun PlayerScreen(
                     usesFullscreenThumbnail && currentSong?.displayThumbnail != null && !uiState.isLyricsVisible &&
                         !(
                             isLandscape && !showVideoSurface && playerBackground == PlayerBackgroundStyle.LIQUID &&
-                                MaterialTheme.colorScheme.surface.luminance() >= 0.5f
+                                playerColorScheme.surface.luminance() >= 0.5f
                         )
                 )
             ) {
@@ -1112,15 +1124,15 @@ fun PlayerScreen(
             } else {
                 when (playerBackground) {
                     PlayerBackgroundStyle.BLURRED_ARTWORK,
-                    -> if (currentSong?.displayThumbnail != null) Color.White else MaterialTheme.colorScheme.onSurface
+                    -> if (currentSong?.displayThumbnail != null) Color.White else playerColorScheme.onSurface
 
-                    PlayerBackgroundStyle.LIQUID -> if (MaterialTheme.colorScheme.surface.luminance() >= 0.5f) Color.Black else Color.White
+                    PlayerBackgroundStyle.LIQUID -> if (playerColorScheme.surface.luminance() >= 0.5f) Color.Black else Color.White
 
                     PlayerBackgroundStyle.GRADIENT,
                     PlayerBackgroundStyle.ANIMATED_GRADIENT,
                     -> Color.White
 
-                    PlayerBackgroundStyle.SOLID -> MaterialTheme.colorScheme.onSurface
+                    PlayerBackgroundStyle.SOLID -> playerColorScheme.onSurface
                 }
             },
         animationSpec = if (!playerContentState.isActive) snap() else spring(),
@@ -1211,12 +1223,11 @@ fun PlayerScreen(
             }
         }
 
-    // Monochrome controls follow the player text colour, which stays white over artwork in light theme.
-    val playerAppColorScheme = MaterialTheme.colorScheme
     PlayerControlColors(
         LocalPlayerAppColorScheme provides playerAppColorScheme,
         LocalPlayerImmersiveMode provides shouldHideSystemBars,
-        darkBackdrop = textBackgroundColor.luminance() > 0.5f,
+        darkBackdrop = playerColorScheme.surface.luminance() < 0.5f,
+        colorScheme = playerColorScheme,
     ) {
         val (sideButtonContainerColor, sideButtonContentColor) =
             if (isCanvasBackdropVisible) {
@@ -1868,7 +1879,6 @@ fun PlayerScreen(
                                                                 hapticManager.perform(HapticEvent.PRESS)
                                                                 playerConnection?.setVideoMode(true)
                                                             },
-                                                            modifier = Modifier.playerControlBlend(),
                                                         )
                                                     }
 
@@ -2084,6 +2094,28 @@ fun PlayerScreen(
                                                         }
                                                     }
 
+                                                    val useLightClassicActionColors =
+                                                        playerType == PlayerType.CLASSIC && isLightPlayerAppTheme()
+                                                    val topActionContainerColor =
+                                                        if (playerType == PlayerType.CLASSIC) {
+                                                            if (useLightClassicActionColors) {
+                                                                Color.Black.copy(alpha = 0.5f)
+                                                            } else {
+                                                                MaterialTheme.colorScheme.primary
+                                                            }
+                                                        } else {
+                                                            playerInactiveControlContainerColor()
+                                                        }
+                                                    val topActionContentColor =
+                                                        if (playerType == PlayerType.CLASSIC) {
+                                                            if (useLightClassicActionColors) {
+                                                                Color.White
+                                                            } else {
+                                                                MaterialTheme.colorScheme.onPrimary
+                                                            }
+                                                        } else {
+                                                            MaterialTheme.colorScheme.onSecondaryContainer
+                                                        }
                                                     FilledIconButton(
                                                         onClick = {
                                                             hapticManager.perform(HapticEvent.PRESS)
@@ -2092,15 +2124,20 @@ fun PlayerScreen(
                                                         shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                         colors =
                                                             IconButtonDefaults.filledIconButtonColors(
-                                                                containerColor = playerInactiveControlContainerColor(),
-                                                                contentColor =
-                                                                    MaterialTheme.colorScheme.onSecondaryContainer,
+                                                                containerColor = topActionContainerColor,
+                                                                contentColor = topActionContentColor,
                                                             ),
                                                         modifier =
                                                             Modifier
                                                                 .align(Alignment.CenterStart)
                                                                 .size(36.dp)
-                                                                .playerControlBlend(),
+                                                                .then(
+                                                                    if (useLightClassicActionColors) {
+                                                                        Modifier
+                                                                    } else {
+                                                                        Modifier.playerControlBlend()
+                                                                    },
+                                                                ),
                                                     ) {
                                                         Icon(
                                                             imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
@@ -2126,19 +2163,32 @@ fun PlayerScreen(
                                                                 colors =
                                                                     IconButtonDefaults.filledIconButtonColors(
                                                                         containerColor =
-                                                                            if (castState.isConnected) {
+                                                                            if (playerType == PlayerType.CLASSIC) {
+                                                                                topActionContainerColor
+                                                                            } else if (castState.isConnected) {
                                                                                 MaterialTheme.colorScheme.primary
                                                                             } else {
                                                                                 playerInactiveControlContainerColor()
                                                                             },
                                                                         contentColor =
-                                                                            if (castState.isConnected) {
+                                                                            if (playerType == PlayerType.CLASSIC) {
+                                                                                topActionContentColor
+                                                                            } else if (castState.isConnected) {
                                                                                 MaterialTheme.colorScheme.onPrimary
                                                                             } else {
                                                                                 MaterialTheme.colorScheme.onSecondaryContainer
                                                                             },
                                                                     ),
-                                                                modifier = Modifier.size(36.dp).playerControlBlend(),
+                                                                modifier =
+                                                                    Modifier
+                                                                        .size(36.dp)
+                                                                        .then(
+                                                                            if (useLightClassicActionColors) {
+                                                                                Modifier
+                                                                            } else {
+                                                                                Modifier.playerControlBlend()
+                                                                            },
+                                                                        ),
                                                             ) {
                                                                 Icon(
                                                                     imageVector =
@@ -2734,8 +2784,7 @@ fun PlayerScreen(
                                                         },
                                                         favoriteContentColor =
                                                             favoriteColor.takeIf {
-                                                                currentArtworkContrast?.favoriteColor !=
-                                                                    null
+                                                                currentArtworkContrast?.favoriteColor != null
                                                             },
                                                         favoriteModifier =
                                                             Modifier
@@ -2897,7 +2946,7 @@ fun PlayerScreen(
                                     },
                                     collapsedContent = {
                                         // The collapsed bar sits on the player backdrop, not the sheet surface.
-                                        PlayerControlColors(darkBackdrop = textBackgroundColor.luminance() > 0.5f) {
+                                        PlayerControlColors(darkBackdrop = playerColorScheme.surface.luminance() < 0.5f) {
                                             if (playerType == PlayerType.CLASSIC) {
                                                 VintageClassicBottomBar(
                                                     queueText = stringResource(Res.string.queue),
@@ -2983,48 +3032,53 @@ fun PlayerScreen(
                                         }
                                     },
                                 ) {
-                                    Surface(
-                                        modifier =
-                                            Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
-                                        shape = TopRoundedSurfaceShape(28.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                    ) {
-                                        Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
-                                            QueueSheetDragHandle(
+                                    MaterialTheme(colorScheme = playerAppColorScheme) {
+                                        CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
+                                            Surface(
                                                 modifier =
-                                                    Modifier
-                                                        .align(Alignment.CenterHorizontally)
-                                                        .graphicsLayer {
-                                                            alpha = ((queueSheetState.progress - 0.4f) * 2.5f).coerceIn(0f, 1f)
-                                                        },
-                                            )
-                                            if (playerContentState.isVisible) {
-                                                CompositionLocalProvider(
-                                                    LocalPlayerContentActive provides playerContentState.isActive,
-                                                    LocalPlayerPositionActive provides playerContentState.isPositionActive,
-                                                ) {
-                                                    QueueScreen(
-                                                        session = queueSession,
-                                                        viewModel = viewModel,
-                                                        onClose = { queueSheetState.collapseSoft() },
-                                                        onShowSleepTimer = { showSleepTimerDialog = true },
-                                                        onNavigateToAlbum = { albumId ->
-                                                            queueSheetState.collapseSoft()
-                                                            onNavigateToAlbum(albumId)
-                                                        },
-                                                        onNavigateToArtist = { artistId ->
-                                                            queueSheetState.collapseSoft()
-                                                            onNavigateToArtist(artistId)
-                                                        },
-                                                        onNavigateToListenTogether = {
-                                                            queueSheetState.collapseSoft()
-                                                            onNavigateToListenTogether()
-                                                        },
-                                                        modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
-                                                        nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
-                                                        backHandlerEnabled = isPlayerBackHandlerEnabled && queueHandlesBack,
-                                                        handleDismissalBack = false,
+                                                    Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
+                                                shape = TopRoundedSurfaceShape(28.dp),
+                                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            ) {
+                                                Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
+                                                    QueueSheetDragHandle(
+                                                        modifier =
+                                                            Modifier
+                                                                .align(Alignment.CenterHorizontally)
+                                                                .graphicsLayer {
+                                                                    alpha = ((queueSheetState.progress - 0.4f) * 2.5f).coerceIn(0f, 1f)
+                                                                },
                                                     )
+                                                    if (playerContentState.isVisible) {
+                                                        CompositionLocalProvider(
+                                                            LocalPlayerContentActive provides playerContentState.isActive,
+                                                            LocalPlayerPositionActive provides playerContentState.isPositionActive,
+                                                        ) {
+                                                            QueueScreen(
+                                                                session = queueSession,
+                                                                viewModel = viewModel,
+                                                                onClose = { queueSheetState.collapseSoft() },
+                                                                onShowSleepTimer = { showSleepTimerDialog = true },
+                                                                onNavigateToAlbum = { albumId ->
+                                                                    queueSheetState.collapseSoft()
+                                                                    onNavigateToAlbum(albumId)
+                                                                },
+                                                                onNavigateToArtist = { artistId ->
+                                                                    queueSheetState.collapseSoft()
+                                                                    onNavigateToArtist(artistId)
+                                                                },
+                                                                onNavigateToListenTogether = {
+                                                                    queueSheetState.collapseSoft()
+                                                                    onNavigateToListenTogether()
+                                                                },
+                                                                modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
+                                                                nestedScrollConnection =
+                                                                    queueSheetState.preUpPostDownNestedScrollConnection,
+                                                                backHandlerEnabled = isPlayerBackHandlerEnabled && queueHandlesBack,
+                                                                handleDismissalBack = false,
+                                                            )
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -3075,44 +3129,45 @@ fun PlayerScreen(
                                     WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
                                 ),
                         ) {
-                            // Sheets and dialogs draw app surfaces, so take the accent from the app theme.
-                            PlayerControlColors {
-                                BottomSheet(
-                                    state = queueSheetState,
-                                    backHandlerEnabled = isPlayerBackHandlerEnabled,
-                                    predictiveBack = true,
-                                    isDraggableWhenCollapsed = false,
-                                    contentAlpha = { 1f },
-                                    collapsedContent = {},
-                                ) {
-                                    Surface(
-                                        modifier = Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
-                                        shape = MaterialTheme.shapes.extraLarge,
+                            MaterialTheme(colorScheme = playerAppColorScheme) {
+                                CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
+                                    BottomSheet(
+                                        state = queueSheetState,
+                                        backHandlerEnabled = isPlayerBackHandlerEnabled,
+                                        predictiveBack = true,
+                                        isDraggableWhenCollapsed = false,
+                                        contentAlpha = { 1f },
+                                        collapsedContent = {},
                                     ) {
-                                        Column(Modifier.fillMaxSize().sheetBackContent()) {
-                                            QueueSheetDragHandle(Modifier.align(Alignment.CenterHorizontally))
-                                            QueueScreen(
-                                                session = queueSession,
-                                                viewModel = viewModel,
-                                                onClose = { queueSheetState.collapseSoft() },
-                                                onShowSleepTimer = { showSleepTimerDialog = true },
-                                                onNavigateToAlbum = { albumId ->
-                                                    queueSheetState.collapseSoft()
-                                                    onNavigateToAlbum(albumId)
-                                                },
-                                                onNavigateToArtist = { artistId ->
-                                                    queueSheetState.collapseSoft()
-                                                    onNavigateToArtist(artistId)
-                                                },
-                                                onNavigateToListenTogether = {
-                                                    queueSheetState.collapseSoft()
-                                                    onNavigateToListenTogether()
-                                                },
-                                                modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
-                                                nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
-                                                backHandlerEnabled = isPlayerBackHandlerEnabled,
-                                                handleDismissalBack = false,
-                                            )
+                                        Surface(
+                                            modifier = Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
+                                            shape = MaterialTheme.shapes.extraLarge,
+                                        ) {
+                                            Column(Modifier.fillMaxSize().sheetBackContent()) {
+                                                QueueSheetDragHandle(Modifier.align(Alignment.CenterHorizontally))
+                                                QueueScreen(
+                                                    session = queueSession,
+                                                    viewModel = viewModel,
+                                                    onClose = { queueSheetState.collapseSoft() },
+                                                    onShowSleepTimer = { showSleepTimerDialog = true },
+                                                    onNavigateToAlbum = { albumId ->
+                                                        queueSheetState.collapseSoft()
+                                                        onNavigateToAlbum(albumId)
+                                                    },
+                                                    onNavigateToArtist = { artistId ->
+                                                        queueSheetState.collapseSoft()
+                                                        onNavigateToArtist(artistId)
+                                                    },
+                                                    onNavigateToListenTogether = {
+                                                        queueSheetState.collapseSoft()
+                                                        onNavigateToListenTogether()
+                                                    },
+                                                    modifier = Modifier.fillMaxWidth().weight(1f).then(queueFocusModifier),
+                                                    nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
+                                                    backHandlerEnabled = isPlayerBackHandlerEnabled,
+                                                    handleDismissalBack = false,
+                                                )
+                                            }
                                         }
                                     }
                                 }

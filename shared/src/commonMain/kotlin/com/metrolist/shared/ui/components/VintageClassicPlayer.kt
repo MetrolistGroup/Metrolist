@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -237,6 +238,8 @@ fun VintageClassicActionButtons(
     showExpandButton: Boolean = true,
 ) {
     val isTv = LocalIsTv.current
+    val actionButtonColor = MaterialTheme.colorScheme.primary
+    val actionContentColor = MaterialTheme.colorScheme.onPrimary
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -258,8 +261,8 @@ fun VintageClassicActionButtons(
                     icon = MetrolistIcons.Default.Share,
                     description = shareDescription,
                     onClick = onShareClick,
-                    buttonColor = buttonColor,
-                    onButtonColor = onButtonColor,
+                    buttonColor = actionButtonColor,
+                    onButtonColor = actionContentColor,
                 )
             }
         }
@@ -269,8 +272,8 @@ fun VintageClassicActionButtons(
                 icon = MetrolistIcons.Default.MoreHoriz,
                 description = if (showLyrics) moreLyricsDescription else moreDescription,
                 onClick = if (showLyrics) onShowLyricsMenu else onShowPlayerMenu,
-                buttonColor = buttonColor,
-                onButtonColor = onButtonColor,
+                buttonColor = actionButtonColor,
+                onButtonColor = actionContentColor,
             )
         }
     }
@@ -483,12 +486,25 @@ fun VintageAudioVideoModeSwitcher(
     modifier: Modifier = Modifier,
 ) {
     val capsuleShape = RoundedCornerShape(50)
-    val trackColor = playerInactiveControlContainerColor()
-    val selectedColor = MaterialTheme.colorScheme.primary
-    val selectedIconColor = MaterialTheme.colorScheme.onPrimary
+    val isLightAppTheme = isLightPlayerAppTheme()
+    val isDarkColorScheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val inactiveContainerColor = playerInactiveControlContainerColor()
+    val trackColor =
+        if (isLightAppTheme) {
+            Color.Black.copy(alpha = 0.5f)
+        } else if (isDarkColorScheme) {
+            inactiveContainerColor
+        } else {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        }
+    val iconColor = if (isLightAppTheme) Color.White else MaterialTheme.colorScheme.primary
+    val selectedColor = if (isLightAppTheme) Color.White else MaterialTheme.colorScheme.primary
+    val selectedIconColor = if (isLightAppTheme) Color.Black else MaterialTheme.colorScheme.onPrimary
+    val blendModifier = if (isLightAppTheme) Modifier else Modifier.playerControlBlend()
     Row(
         modifier =
             modifier
+                .then(blendModifier)
                 .width(96.dp)
                 .height(36.dp)
                 .clip(capsuleShape)
@@ -502,7 +518,7 @@ fun VintageAudioVideoModeSwitcher(
             description = songDescription,
             icon = if (isVideoActive) MetrolistIcons.Outlined.Headphones else MetrolistIcons.Filled.Headphones,
             showProgress = isResolving && isVideoActive,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            contentColor = iconColor,
             selectedContentColor = selectedIconColor,
             selectedColor = selectedColor,
             modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -514,7 +530,7 @@ fun VintageAudioVideoModeSwitcher(
             description = videoDescription,
             icon = if (isVideoActive) MetrolistIcons.Filled.SmartDisplay else MetrolistIcons.Outlined.SmartDisplay,
             showProgress = isResolving && !isVideoActive,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            contentColor = iconColor,
             selectedContentColor = selectedIconColor,
             selectedColor = selectedColor,
             modifier = Modifier.weight(1f).fillMaxHeight(),
