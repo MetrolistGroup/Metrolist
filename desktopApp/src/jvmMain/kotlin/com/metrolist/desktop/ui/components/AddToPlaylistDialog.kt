@@ -199,13 +199,15 @@ fun AddToPlaylistDialog() {
                 onDismiss = ::dismiss,
                 onChoosePlaylist = { id ->
                     if (id in removableIds) {
+                        // A row picked before its membership loaded is no longer an addition.
+                        selectedIds = selectedIds - id
                         deselectedIds = if (id in deselectedIds) deselectedIds - id else deselectedIds + id
                     } else {
                         selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
                     }
                     failedIds = failedIds - id
                 },
-                selectedIds = selectedIds + (removableIds - deselectedIds),
+                selectedIds = (selectedIds - removableIds) + (removableIds - deselectedIds),
                 completedIds = completedIds,
                 failedIds = failedIds,
                 busy = addInProgress,
