@@ -1621,7 +1621,8 @@ class MusicService :
         error: Throwable?,
     ) {
         if (player.latestQueuePlaybackRequestId == requestId && player.currentPlaybackInstanceId == instanceId &&
-            player.wantsPlayback && player.playbackState == Player.STATE_IDLE
+            player.wantsPlayback && player.playbackState == Player.STATE_IDLE &&
+            transitions.crossfadeState.value == null && !videoMode.isVideoModeResolving.value
         ) {
             publishTerminalPlaybackError(error)
         }
