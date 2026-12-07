@@ -165,7 +165,12 @@ internal class CarBrowseScreen(
             .coerceAtLeast(1)
 
     init {
-        load()
+        // Reload whenever the screen returns so library changes made from Now playing show up.
+        lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onStart(owner: LifecycleOwner) = load()
+            },
+        )
     }
 
     private fun load() {
