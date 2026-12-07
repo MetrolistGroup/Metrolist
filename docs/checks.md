@@ -335,7 +335,7 @@ Each attempted launch uploads a `desktop-smoke-<platform>-<arch>` artifact, with
 
 Android runs ktlint, lint and unit tests. PRs also assemble the debug APK. Desktop verifies Linux x64 with ktlint, shared and desktop tests, and integrity checks. PRs also request desktop compilation. On the daily run, Nightly supplies Android APK and Linux/Windows native builds, so CI omits debug APK assembly and the separate desktop compile task. Tests still compile their dependencies. iOS runs Swift validation and simulator backend tests on macOS. PRs run it only for iOS, Apple, build-input or iOS workflow changes, because macOS minutes cost about ten times Linux ones; common-code changes get iOS coverage from the daily and release runs. Linux cannot compile Apple SDK targets.
 
-ARM64 desktop verification, macOS and Windows packaging, Arch builds, Flatpak validation and packaged launch checks run only through manual workflows or the existing release paths. Native Nightly builds skip launch probes; native stable release jobs run them. Arch compilation can take an hour and Flatpak validation installs extra tools, so neither runs automatically for packaging edits. Dispatch `build-desktop.yml`, `verify-aur-package.yml` or `verify-repository-checks.yml` when changing their inputs. `release.yml` keeps its verification gate, signing, Sentry finalization and publication steps.
+ARM64 desktop verification, Windows JVM packaging, Arch builds, Flatpak validation and packaged launch checks run only through manual workflows or the existing release paths. Nightly also packages macOS arm64 and iOS on scheduled Flex runners; manual nightlies use standard runners. Native Nightly builds skip launch probes; native stable release jobs run them. Arch compilation can take an hour and Flatpak validation installs extra tools, so neither runs automatically for packaging edits. Dispatch `build-desktop.yml`, `verify-aur-package.yml` or `verify-repository-checks.yml` when changing their inputs. `release.yml` keeps its verification gate, signing, Sentry finalization and publication steps.
 
 The table counts jobs that acquire a runner, including selection jobs and Nightly's five jobs on eligible main pushes. It excludes skipped jobs, tags and manual runs. The before counts use the former path rules. The table predates daily CI and Nightly; main pushes now start no runner jobs. The [main desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43665327533) had both Linux architectures. The [sample PR desktop run](https://github.com/MetrolistGroup/Metrolist/actions/runs/43663069470) had Linux x64 only; its four sibling Verify workflows added five runner jobs.
 
@@ -349,7 +349,15 @@ The table counts jobs that acquire a runner, including selection jobs and Nightl
 
 A PR touching global build inputs now runs four jobs. Run `python3 -m unittest discover -s .github/tests` and `actionlint` after workflow edits. Verification uses Ubuntu 26.04; AppImage packaging keeps Ubuntu 24.04 for its older glibc baseline.
 
+## Blacksmith runners
+
+Scheduled Nightly jobs opt into [Flex scheduling](https://docs.blacksmith.sh/blacksmith-runners/flex-scheduling). The reusable build workflows default to standard scheduling, so PR checks, stable releases and manual builds keep on-demand runners. Each queued Flex job can take up to 24 hours to start; the workflow's dependent stages can extend the total wait beyond a day.
+
+Use [right-sizing](https://docs.blacksmith.sh/blacksmith-runners/rightsizing) metrics before changing runner sizes. Review the last seven days with `blacksmith jobs diagnose rightsize --org MetrolistGroup --repo MetrolistGroup/Metrolist --since 7d --objective cost`. Keep runner sizes when no safe downsizing is recommended. Speed recommendations can increase cost and need a separate decision. New Apple nightly jobs need their own run history before right-sizing them.
+
 ## CI cache rules
+
+Blacksmith automatically routes the upstream `actions/cache` and Gradle setup cache requests to its [colocated dependency cache](https://docs.blacksmith.sh/blacksmith-caching/dependencies-actions). Keep the upstream actions; no Blacksmith cache fork, extra cache step or sticky disk is required.
 
 Preserve these rules when changing workflows:
 

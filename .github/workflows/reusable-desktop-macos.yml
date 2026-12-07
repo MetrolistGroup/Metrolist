@@ -3,8 +3,23 @@ name: Desktop macOS
 on:
   workflow_call:
     inputs:
+      architectures:
+        description: JSON array of macOS architectures to package
+        required: false
+        default: '["arm64", "x64"]'
+        type: string
+      flex-scheduling:
+        description: Queue nightly builds on spare Blacksmith capacity
+        required: false
+        default: false
+        type: boolean
+      app-version:
+        description: Override the shared app version with nightly commit metadata
+        required: false
+        default: ''
+        type: string
       run-verification:
-        description: Run tests and launch checks, disabled only after the release gate succeeds
+        description: Run package verification and launch checks
         required: false
         default: true
         type: boolean
@@ -55,24 +70,25 @@ on:
 jobs:
   package:
     name: ${{ matrix.arch }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.arch == 'x64' && inputs.x64-use-intel-runner && 'macos-15-intel' || format('blacksmith-6vcpu-macos-15{0}', inputs.flex-scheduling && ';scheduling=flex' || '') }}
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: arm64
-            runner: blacksmith-6vcpu-macos-15
-            native_arch: arm64
-          - arch: x64
-            runner: ${{ inputs.x64-use-intel-runner && 'macos-15-intel' || 'blacksmith-6vcpu-macos-15' }}
-            native_arch: x86_64
+        arch: ${{ fromJSON(inputs.architectures) }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: recursive
           persist-credentials: false
+
+      - name: Set nightly app version
+        if: inputs.app-version != ''
+        shell: bash
+        env:
+          APP_VERSION_OVERRIDE: ${{ inputs.app-version }}
+        run: echo "ORG_GRADLE_PROJECT_appVersion=$APP_VERSION_OVERRIDE" >> "$GITHUB_ENV"
 
       - name: Install Rosetta for x64 packaging
         if: matrix.arch == 'x64' && runner.arch == 'ARM64'
@@ -97,7 +113,7 @@ jobs:
       - name: Prepare desktop FFmpeg
         uses: ./.github/actions/desktop-ffmpeg
         with:
-          platform: macosx-${{ matrix.native_arch }}
+          platform: macosx-${{ matrix.arch == 'x64' && 'x86_64' || 'arm64' }}
 
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
@@ -151,7 +167,7 @@ jobs:
       - name: Verify macOS app bundle
         shell: bash
         env:
-          NATIVE_ARCH: ${{ matrix.native_arch }}
+          NATIVE_ARCH: ${{ matrix.arch == 'x64' && 'x86_64' || 'arm64' }}
         run: |
           set -euo pipefail
           app="desktopApp/build/compose/binaries/main-release/app/Metrolist.app"
@@ -186,10 +202,12 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          version=""
-          while IFS='=' read -r key value; do
-            if [[ "$key" == "appVersion" ]]; then version="$value"; break; fi
-          done < gradle.properties
+          version="${ORG_GRADLE_PROJECT_appVersion:-}"
+          if [[ -z "$version" ]]; then
+            while IFS='=' read -r key value; do
+              if [[ "$key" == "appVersion" ]]; then version="$value"; break; fi
+            done < gradle.properties
+          fi
           files=(desktopApp/build/compose/binaries/main-release/dmg/*.dmg)
           test -f "${files[0]}" || { echo "macOS DMG was not produced" >&2; exit 1; }
           test "${#files[@]}" -eq 1 || { echo "Expected one macOS DMG, found ${#files[@]}" >&2; exit 1; }

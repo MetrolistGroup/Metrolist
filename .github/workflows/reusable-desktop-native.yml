@@ -3,6 +3,11 @@ name: Desktop Native Image
 on:
   workflow_call:
     inputs:
+      flex-scheduling:
+        description: Queue nightly builds on spare Blacksmith capacity
+        required: false
+        default: false
+        type: boolean
       platform:
         required: true
         type: string
@@ -49,7 +54,7 @@ jobs:
       (inputs.platform == 'linux-x64' || inputs.platform == 'windows-x64' ||
       inputs.platform == 'macos-arm64' || inputs.platform == 'linux-arm64')
     name: ${{ inputs.platform }} native
-    runs-on: ${{ fromJSON('{"linux-x64":"blacksmith-8vcpu-ubuntu-2404","windows-x64":"blacksmith-8vcpu-windows-2025","macos-arm64":"blacksmith-6vcpu-macos-15","linux-arm64":"blacksmith-8vcpu-ubuntu-2404-arm"}')[inputs.platform] }}
+    runs-on: ${{ format('{0}{1}', fromJSON('{"linux-x64":"blacksmith-8vcpu-ubuntu-2404","windows-x64":"blacksmith-8vcpu-windows-2025","macos-arm64":"blacksmith-6vcpu-macos-15","linux-arm64":"blacksmith-8vcpu-ubuntu-2404-arm"}')[inputs.platform], inputs.flex-scheduling && ';scheduling=flex' || '') }}
     timeout-minutes: 45
     env:
       NATIVE_PLATFORM: ${{ inputs.platform }}
