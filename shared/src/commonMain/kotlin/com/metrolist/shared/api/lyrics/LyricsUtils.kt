@@ -164,6 +164,37 @@ object LyricsUtils {
             else -> TextAlign.Center
         }
 
+    private fun agentType(
+        singerId: String,
+        agents: Map<String, AgentInfo>,
+    ): String {
+        val agentInfo = agents[singerId]
+        return when {
+            agentInfo?.type == AgentType.GROUP -> "group"
+            agentInfo?.type == AgentType.OTHER -> "other"
+            agentInfo != null -> "person"
+            singerId == "v1000" || singerId.startsWith("g") -> "group"
+            singerId == "v2000" || singerId.startsWith("o") -> "other"
+            else -> "person"
+        }
+    }
+
+    /**
+     * True only when at least two distinct, non-group singers actually sing lines, which is the only case where
+     * lines are placed on opposite sides and need the extra opposite-side inset.
+     */
+    fun hasDuetLayout(
+        lyrics: List<LyricsEntry>,
+        agents: Map<String, AgentInfo> = emptyMap(),
+        respectAgentPositioning: Boolean = true,
+    ): Boolean =
+        respectAgentPositioning &&
+            lyrics
+                .mapNotNull { it.agent }
+                .filter { agentType(it, agents) != "group" }
+                .distinct()
+                .size > 1
+
     fun assignLineAlignments(
         lyrics: List<LyricsEntry>,
         agents: Map<String, AgentInfo> = emptyMap(),
@@ -171,64 +202,66 @@ object LyricsUtils {
         lyricsTextPosition: String = "CENTER",
     ): Map<Int, TextAlign> {
         val base = textAlignment(lyricsTextPosition)
-
         val assignments = mutableMapOf<Int, TextAlign>()
-        var currentSideIsLeft = true
-        var lastPersonId: String? = null
-        var rightCount = 0
-        var totalCount = 0
+        // Without a real duet every line follows the user's alignment setting. Previously a single-agent song, or
+        // one set to RIGHT, was treated like a duet and silently flipped to the left.
+        if (!respectAgentPositioning || !hasDuetLayout(lyrics, agents, respectAgentPositioning)) {
+            lyrics.indices.forEach { index ->
+                val singerId = lyrics[index].agent
+                assignments[index] =
+                    if (respectAgentPositioning && singerId != null && agentType(singerId, agents) == "group") {
+                        TextAlign.Center
+                    } else {
+                        base
+                    }
+            }
+            return assignments
+        }
+
+        // A singer keeps the same side for the whole song. Toggling on every singer change moved the same singer
+        // between sides as soon as a third voice appeared.
+        val sideBySinger = mutableMapOf<String, Boolean>()
+        var lastSideIsLeft: Boolean? = null
+        val agentDriven = mutableSetOf<Int>()
+        val unassigned = mutableListOf<Int>()
+        var previous: TextAlign? = null
 
         lyrics.forEachIndexed { index, line ->
             val singerId = line.agent
-            var textAlign: TextAlign
-
-            if (singerId != null) {
-                val agentInfo = agents[singerId]
-                val type =
-                    when {
-                        agentInfo?.type == AgentType.GROUP -> "group"
-                        agentInfo?.type == AgentType.OTHER -> "other"
-                        agentInfo != null -> "person"
-                        singerId == "v1000" || singerId.startsWith("g") -> "group"
-                        singerId == "v2000" || singerId.startsWith("o") -> "other"
-                        else -> "person"
-                    }
-
-                textAlign =
-                    when {
-                        type == "group" -> {
-                            TextAlign.Center
-                        }
-
-                        !respectAgentPositioning -> {
-                            base
-                        }
-
-                        else -> {
-                            if (lastPersonId == null) {
-                                currentSideIsLeft = type != "other"
-                            } else if (singerId != lastPersonId) {
-                                currentSideIsLeft = !currentSideIsLeft
+            val align: TextAlign? =
+                if (singerId == null) {
+                    // No singer on this line: continue the previous line instead of jumping to the user default.
+                    previous
+                } else {
+                    val type = agentType(singerId, agents)
+                    if (type == "group") {
+                        TextAlign.Center
+                    } else {
+                        val isLeft =
+                            sideBySinger.getOrPut(singerId) {
+                                val last = lastSideIsLeft
+                                if (last == null) type != "other" else !last
                             }
-                            lastPersonId = singerId
-                            if (currentSideIsLeft) TextAlign.Start else TextAlign.End
-                        }
+                        lastSideIsLeft = isLeft
+                        agentDriven += index
+                        if (isLeft) TextAlign.Start else TextAlign.End
                     }
+                }
+            if (align == null) {
+                unassigned += index
             } else {
-                textAlign = base
+                assignments[index] = align
+                previous = align
             }
-
-            if (textAlign != TextAlign.Center) {
-                totalCount++
-                if (textAlign == TextAlign.End) rightCount++
-            }
-            assignments[index] = textAlign
         }
 
-        if (respectAgentPositioning && totalCount > 0 &&
-            (rightCount.toFloat() / totalCount) >= 0.85f
-        ) {
-            assignments.keys.forEach { idx ->
+        // Leading lines before the first singer take the side of the first assigned line.
+        val firstAssigned = assignments.entries.minByOrNull { it.key }?.value ?: base
+        unassigned.forEach { assignments[it] = firstAssigned }
+
+        val rightCount = agentDriven.count { assignments[it] == TextAlign.End }
+        if (agentDriven.isNotEmpty() && rightCount.toFloat() / agentDriven.size >= 0.85f) {
+            assignments.keys.toList().forEach { idx ->
                 assignments[idx] =
                     when (assignments[idx]) {
                         TextAlign.Start -> TextAlign.End
