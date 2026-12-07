@@ -24,10 +24,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 data class HistoryStatGroup(
@@ -401,10 +403,29 @@ private const val PRECISE_TIME_FILTER = "AND e.remoteDateLabel IS NULL AND (e.so
 /**
  * Formats when a play happened in the zone it was recorded in. Plays without a recorded offset use the current zone.
  * Matching plays across sources keeps `'localtime'`, because YouTube days and Last.fm scrobbles have no offset.
+ * The period is selected in the current zone, so a recorded day outside [days] also uses the current zone,
+ * which keeps every counted play on a day the period shows.
  */
-private fun playedLocalTime(format: String) =
-    "CASE WHEN e.utcOffsetMinutes IS NULL THEN strftime('$format', e.timestamp / 1000, 'unixepoch', 'localtime') " +
+private fun playedLocalTime(
+    format: String,
+    days: ClosedRange<LocalDate>? = null,
+): String {
+    val recordedDay = "date(e.timestamp / 1000 + e.utcOffsetMinutes * 60, 'unixepoch')"
+    val outside = days?.let { " OR $recordedDay NOT BETWEEN '${it.start}' AND '${it.endInclusive}'" }.orEmpty()
+    return "CASE WHEN e.utcOffsetMinutes IS NULL$outside THEN strftime('$format', e.timestamp / 1000, 'unixepoch', 'localtime') " +
         "ELSE strftime('$format', e.timestamp / 1000 + e.utcOffsetMinutes * 60, 'unixepoch') END"
+}
+
+/** The current zone's days from [sinceMs] to [untilMs], ending no later than today. */
+private fun periodDays(
+    sinceMs: Long,
+    untilMs: Long,
+): ClosedRange<LocalDate> {
+    val zone = TimeZone.currentSystemDefault()
+
+    fun day(epochMs: Long) = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(zone).date
+    return day(sinceMs)..day(minOf(untilMs, Clock.System.now().toEpochMilliseconds()))
+}
 
 /** A pause longer than this between plays ends a listening session. */
 private const val SESSION_GAP_MS = 15 * 60_000L
@@ -417,7 +438,12 @@ private suspend fun MusicDatabase.timeBuckets(
     catalogArtistIds: Boolean,
 ): List<HistoryBucket> {
     val format = if (hourly) "%H" else "%Y-%m-%d"
-    val bucket = if (localTime) playedLocalTime(format) else "strftime('$format', e.timestamp / 1000, 'unixepoch')"
+    val bucket =
+        if (localTime) {
+            playedLocalTime(format, periodDays(sinceMs, untilMs).takeUnless { hourly })
+        } else {
+            "strftime('$format', e.timestamp / 1000, 'unixepoch')"
+        }
     val precisionFilter = if (hourly) PRECISE_TIME_FILTER else ""
     return run {
         dao().historyStatBuckets(
@@ -504,7 +530,7 @@ private suspend fun MusicDatabase.wrappedDays(
             .historyStatBuckets(
                 historyStatsQuery(
                     "SELECT e.songId || ' ' || strftime('%Y-%m-%d', e.timestamp / 1000, 'unixepoch', 'localtime') || ' ' || " +
-                        "${playedLocalTime("%Y-%m-%d")} AS bucket, COUNT(*) AS playCount",
+                        "${playedLocalTime("%Y-%m-%d", periodDays(sinceMs, untilMs))} AS bucket, COUNT(*) AS playCount",
                     sinceMs,
                     untilMs,
                     catalogArtistIds,
