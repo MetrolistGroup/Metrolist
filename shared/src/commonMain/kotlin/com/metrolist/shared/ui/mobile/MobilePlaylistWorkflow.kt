@@ -130,8 +130,8 @@ internal class MobilePlaylistWorkflow(
             } else {
                 emptyList()
             }
+        // Pending unchecks survive a membership reload, which briefly reports no playlists.
         val ids = removableIds
-        deselectedIds = deselectedIds intersect ids
         selectedPlaylists = selectedPlaylists.filterNot { it.id in ids && it.id !in completedIds }
     }
 
