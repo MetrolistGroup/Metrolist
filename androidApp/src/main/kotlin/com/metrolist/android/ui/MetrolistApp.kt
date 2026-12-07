@@ -1789,7 +1789,8 @@ fun MetrolistApp(
                                                             val backInProgress =
                                                                 backState.transitionState is NavigationEventTransitionState.InProgress
                                                             SideEffect {
-                                                                navigationState.containers.backState = backState.takeIf { navigationMotion.enabled }
+                                                                navigationState.containers.backState =
+                                                                    backState.takeIf { navigationMotion.enabled }
                                                                 if (backInProgress) {
                                                                     input.beginBack()
                                                                 } else {
