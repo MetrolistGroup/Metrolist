@@ -412,7 +412,9 @@ class ScrobbleManager internal constructor(
                 if (canReport(reportingGeneration) && metadataNormalizer.hasNetworkNormalization()) {
                     val normalized =
                         try {
-                            metadataNormalizer.normalize(song, { !canReport(reportingGeneration) }, SCROBBLE_ENRICHMENT_TIMEOUT_MS)
+                            withContext(persistenceDispatcher) {
+                                metadataNormalizer.normalize(song, { !canReport(reportingGeneration) }, SCROBBLE_ENRICHMENT_TIMEOUT_MS)
+                            }
                         } catch (error: CancellationException) {
                             throw error
                         } catch (_: Exception) {
@@ -478,7 +480,10 @@ class ScrobbleManager internal constructor(
             scope.launch {
                 val isObsolete = { !canReport(reportingGeneration) || generation != songGeneration }
                 if (isObsolete()) return@launch
-                val normalized = metadataNormalizer.normalize(song, isObsolete, NOW_PLAYING_ENRICHMENT_TIMEOUT_MS)
+                val normalized =
+                    withContext(persistenceDispatcher) {
+                        metadataNormalizer.normalize(song, isObsolete, NOW_PLAYING_ENRICHMENT_TIMEOUT_MS)
+                    }
                 if (isObsolete()) return@launch
                 val eligible = currentAccounts(nowPlaying = true).toSet()
                 initialAccounts.filter { it in eligible }.forEach { account ->
