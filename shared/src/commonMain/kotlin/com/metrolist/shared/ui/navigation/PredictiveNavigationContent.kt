@@ -2,9 +2,12 @@ package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -49,7 +52,8 @@ fun <T> PredictiveNavigationContent(
         try {
             when {
                 gesture != null && backEnabled && !completing && motion.enabled -> {
-                    state.seekTo(gesture.latestEvent.progress, previousState)
+                    // predictiveBackExit draws the gesture; the seek only composes the previous page behind it.
+                    state.seekTo(0f, previousState)
                 }
 
                 finishBack != null && finishBack.first == targetState -> {
@@ -72,13 +76,22 @@ fun <T> PredictiveNavigationContent(
     transition.AnimatedContent(
         modifier = modifier,
         transitionSpec = {
-            val pop = gesture != null || finishBack != null || isPop
-            val source = if (pop) targetState else initialState
-            val destination = if (pop) initialState else targetState
-            motion.transition(pattern(source, destination), pop, origin(destination)) using null
+            if (gesture != null) {
+                ContentTransform(EnterTransition.None, fadeOut(motion.effectsSpec), targetContentZIndex = -1f, sizeTransform = null)
+            } else {
+                val pop = finishBack != null || isPop
+                val source = if (pop) targetState else initialState
+                val destination = if (pop) initialState else targetState
+                motion.transition(pattern(source, destination), pop, origin(destination)) using null
+            }
         },
     ) { destination ->
         val settled = this.transition.acceptsInput(EnterExitState.Visible)
-        Box(Modifier.fillMaxSize().blockInput(!settled || gesture != null || completing)) { content(destination) }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .predictiveBackExit(this, back.takeIf { motion.enabled })
+                .blockInput(!settled || gesture != null || completing),
+        ) { content(destination) }
     }
 }
