@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
+import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -491,9 +492,26 @@ fun VintageAudioVideoModeSwitcher(
     val monochromeControls = Settings.shared.monochromePlayerControls
     val trackColor = classicPlayerControlContainerColor()
     val iconColor = classicPlayerControlContentColor()
-    val selectedColor = if (monochromeControls && isLightAppTheme) Color.White else MaterialTheme.colorScheme.primary
+    val lightSolidBackground =
+        monochromeControls &&
+            isLightAppTheme &&
+            Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
+    val selectedColor =
+        if (lightSolidBackground) {
+            Color.Black
+        } else if (monochromeControls && isLightAppTheme) {
+            Color.White
+        } else {
+            MaterialTheme.colorScheme.primary
+        }
     val selectedIconColor =
-        if (monochromeControls && isLightAppTheme) Color.Black else MaterialTheme.colorScheme.onPrimary
+        if (lightSolidBackground) {
+            Color.White
+        } else if (monochromeControls && isLightAppTheme) {
+            Color.Black
+        } else {
+            MaterialTheme.colorScheme.onPrimary
+        }
     val blendModifier = if (monochromeControls && isLightAppTheme) Modifier else Modifier.playerControlBlend()
     Row(
         modifier =
