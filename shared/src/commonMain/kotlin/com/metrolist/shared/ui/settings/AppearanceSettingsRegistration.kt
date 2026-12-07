@@ -1001,6 +1001,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         description = stringResource(Res.string.settings_mini_player_control_summary),
                     ) { settings.showExpressiveMiniPlayerPreviousButton = it }
                     switch(
+                        id = "showExpressiveMiniPlayerLikeButton",
+                        title = stringResource(Res.string.action_like),
+                        checked = settings.showExpressiveMiniPlayerLikeButton,
+                        description = stringResource(Res.string.settings_mini_player_control_summary),
+                    ) { settings.showExpressiveMiniPlayerLikeButton = it }
+                    switch(
                         id = "showExpressiveMiniPlayerPlayPauseButton",
                         title = stringResource(Res.string.mini_player_play_pause_button),
                         checked = settings.showExpressiveMiniPlayerPlayPauseButton,
@@ -1024,12 +1030,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         checked = settings.showExpressiveMiniPlayerSubscribeButton,
                         description = stringResource(Res.string.settings_mini_player_control_summary),
                     ) { settings.showExpressiveMiniPlayerSubscribeButton = it }
-                    switch(
-                        id = "showExpressiveMiniPlayerLikeButton",
-                        title = stringResource(Res.string.action_like),
-                        checked = settings.showExpressiveMiniPlayerLikeButton,
-                        description = stringResource(Res.string.settings_mini_player_control_summary),
-                    ) { settings.showExpressiveMiniPlayerLikeButton = it }
                 }
             }
             if (settings.miniPlayerType == MiniPlayerType.MODERN) {
