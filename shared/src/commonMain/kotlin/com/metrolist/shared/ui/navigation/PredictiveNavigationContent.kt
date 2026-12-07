@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventInfo
@@ -37,6 +38,7 @@ fun <T> PredictiveNavigationContent(
     isPop: Boolean = false,
     pattern: (T, T) -> NavigationPattern = { _, _ -> NavigationPattern.Default },
     origin: (T) -> TransformOrigin = { TransformOrigin.Center },
+    pageColor: Color = MaterialTheme.colorScheme.background,
     content: @Composable AnimatedVisibilityScope.(T) -> Unit,
 ) {
     val motion = rememberNavigationMotion()
@@ -112,7 +114,7 @@ fun <T> PredictiveNavigationContent(
                 .fillMaxSize()
                 .then(
                     if (destination == leaving) {
-                        Modifier.predictiveBackShape(scrim, { backProgress.value }, { swipeEdge })
+                        Modifier.predictiveBackShape(scrim, pageColor, { backProgress.value }, { swipeEdge })
                     } else {
                         Modifier
                     },

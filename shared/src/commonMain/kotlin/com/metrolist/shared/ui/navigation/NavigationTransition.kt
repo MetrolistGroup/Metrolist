@@ -136,12 +136,18 @@ fun Modifier.predictiveBackExit(
             }
         }
     }
-    return predictiveBackShape(MaterialTheme.colorScheme.scrim, { progress.value }, { swipeEdge })
+    return predictiveBackShape(
+        MaterialTheme.colorScheme.scrim,
+        MaterialTheme.colorScheme.background,
+        { progress.value },
+        { swipeEdge },
+    )
 }
 
 /** Draws a page at predictive Back [progress] over a scrim that dims the page behind it. */
 internal fun Modifier.predictiveBackShape(
     scrim: Color,
+    pageColor: Color,
     progress: () -> Float,
     swipeEdge: () -> Int,
 ): Modifier =
@@ -157,6 +163,9 @@ internal fun Modifier.predictiveBackShape(
         translationX = direction * (size.width / 20f - PredictiveBackEdgeMargin.toPx()).coerceAtLeast(0f) * p
         shape = RoundedCornerShape(PredictiveBackCornerRadius * p)
         clip = true
+    }.drawBehind {
+        // Pages with transparent scaffolds would otherwise show the previous page through them.
+        if (progress() > 0f) drawRect(pageColor)
     }
 
 @Composable
