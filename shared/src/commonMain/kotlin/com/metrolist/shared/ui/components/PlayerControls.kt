@@ -129,11 +129,21 @@ internal fun playerInactiveControlContainerColor(): Color {
 @Composable
 internal fun classicPlayerControlContainerColor(): Color =
     when {
-        Settings.shared.monochromePlayerControls && isLightPlayerAppTheme() -> Color.Black.copy(alpha = 0.5f)
-        Settings.shared.monochromePlayerControls && MaterialTheme.colorScheme.surface.luminance() < 0.5f ->
+        Settings.shared.monochromePlayerControls && isLightPlayerAppTheme() -> {
+            Color.Black.copy(alpha = 0.5f)
+        }
+
+        Settings.shared.monochromePlayerControls && MaterialTheme.colorScheme.surface.luminance() < 0.5f -> {
             playerInactiveControlContainerColor()
-        Settings.shared.monochromePlayerControls -> MaterialTheme.colorScheme.onSecondaryContainer
-        else -> playerInactiveControlContainerColor()
+        }
+
+        Settings.shared.monochromePlayerControls -> {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        }
+
+        else -> {
+            playerInactiveControlContainerColor()
+        }
     }
 
 /** Content color paired with [classicPlayerControlContainerColor]. */
