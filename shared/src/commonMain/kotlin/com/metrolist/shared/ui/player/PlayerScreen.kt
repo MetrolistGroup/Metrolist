@@ -2911,9 +2911,7 @@ fun PlayerScreen(
                                 fadeOut(canvasEffectsSpec) +
                                     slideOutVertically(canvasSlideSpec) { it },
                         ) {
-                            // Sheets and dialogs draw app surfaces, so take the accent from the app theme.
-                            PlayerControlColors {
-                                BottomSheet(
+                            BottomSheet(
                                     state = queueSheetState,
                                     backHandlerEnabled = isPlayerBackHandlerEnabled,
                                     predictiveBack = true,
@@ -3028,16 +3026,16 @@ fun PlayerScreen(
                                             }
                                         }
                                     },
-                                ) {
-                                    MaterialTheme(colorScheme = playerAppColorScheme) {
-                                        CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
-                                            Surface(
+                            ) {
+                                MaterialTheme(colorScheme = playerAppColorScheme) {
+                                    CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
+                                        Surface(
                                                 modifier =
                                                     Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
                                                 shape = TopRoundedSurfaceShape(28.dp),
                                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                            ) {
-                                                Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
+                                        ) {
+                                            Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
                                                     QueueSheetDragHandle(
                                                         modifier =
                                                             Modifier
@@ -3076,7 +3074,6 @@ fun PlayerScreen(
                                                             )
                                                         }
                                                     }
-                                                }
                                             }
                                         }
                                     }
@@ -3172,8 +3169,8 @@ fun PlayerScreen(
                         }
                     }
 
-                    // Sheets and dialogs draw app surfaces, so take the accent from the app theme.
-                    PlayerControlColors {
+                    MaterialTheme(colorScheme = playerAppColorScheme) {
+                        CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
                         PopupVisibility(visible = showPlayerMenu) {
                             platform.PlayerMenu(
                                 viewModel = viewModel,
@@ -3214,6 +3211,7 @@ fun PlayerScreen(
                                     showLyricsOffsetEditor = true
                                 },
                             )
+                        }
                         }
                     }
                 }

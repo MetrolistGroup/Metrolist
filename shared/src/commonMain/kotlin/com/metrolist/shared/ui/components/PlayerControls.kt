@@ -185,7 +185,7 @@ fun PlayerControlColors(
     ) { CompositionLocalProvider(*values, content = content) }
 }
 
-internal val LocalPlayerAppColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+val LocalPlayerAppColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 
 @Composable
 internal fun isLightPlayerAppTheme(): Boolean {
