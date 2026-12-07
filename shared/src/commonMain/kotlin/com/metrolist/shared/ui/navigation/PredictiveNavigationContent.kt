@@ -56,7 +56,7 @@ fun <T> PredictiveNavigationContent(
     var swipeEdge by remember { mutableIntStateOf(NavigationEvent.EDGE_LEFT) }
     var leaving by remember { mutableStateOf<Any?>(null) }
     val settleSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    LaunchedEffect(targetState, previousState, gesture, finishBack) {
+    LaunchedEffect(targetState, previousState, gesture, finishBack, motion.enabled) {
         try {
             when {
                 gesture != null && backEnabled && !completing && motion.enabled -> {
@@ -83,6 +83,8 @@ fun <T> PredictiveNavigationContent(
                 }
 
                 else -> {
+                    backProgress.snapTo(0f)
+                    leaving = null
                     state.snapTo(targetState)
                 }
             }
