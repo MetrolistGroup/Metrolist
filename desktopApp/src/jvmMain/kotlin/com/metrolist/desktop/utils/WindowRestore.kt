@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -27,8 +28,10 @@ import java.awt.Window
 fun DesktopWindowScope.WindowDragHandle(
     isMaximized: Boolean,
     onRestoreFromMaximized: () -> Unit,
+    canStartDrag: (Offset) -> Boolean = { true },
     content: @Composable () -> Unit,
 ) {
+    val currentCanStartDrag by rememberUpdatedState(canStartDrag)
     val tao = taoWindow
     if (tao != null) {
         Box(
@@ -37,7 +40,7 @@ fun DesktopWindowScope.WindowDragHandle(
                     awaitPointerEventScope {
                         while (true) {
                             val down = awaitFirstDown(requireUnconsumed = true, pass = PointerEventPass.Final)
-                            if (!currentEvent.buttons.isPrimaryPressed) continue
+                            if (!currentEvent.buttons.isPrimaryPressed || !currentCanStartDrag(down.position)) continue
                             tao.dragWindow()
                             down.consume()
                         }
@@ -73,7 +76,7 @@ fun DesktopWindowScope.WindowDragHandle(
                 awaitPointerEventScope {
                     while (true) {
                         val down = awaitFirstDown(requireUnconsumed = true, pass = PointerEventPass.Final)
-                        if (!currentEvent.buttons.isPrimaryPressed) continue
+                        if (!currentEvent.buttons.isPrimaryPressed || !currentCanStartDrag(down.position)) continue
                         // A failed native move falls back to moving the window from AWT.
                         if (runCatching { LinuxWindowMove.start(window) }.getOrDefault(false)) {
                             down.consume()
