@@ -954,46 +954,42 @@ class MusicPlayer(
             if (warmingReplacement) {
                 val source = interruptedSource
                 val ready =
-                    try {
-                        withTimeoutOrNull(5_000L) {
-                            var stalled = false
+                    withTimeoutOrNull(5_000L) {
+                        var stalled = false
 
-                            fun advancing() = source.wantsPlayback && !stalled
-                            while (shouldCommit()) {
-                                val playing = advancing()
+                        fun advancing() = source.wantsPlayback && !stalled
+                        while (shouldCommit()) {
+                            val playing = advancing()
+                            val positionMs = source.getCurrentPosition()
+                            val durationMs = source.getDuration()
+                            val canSeekAhead = durationMs <= 0L || durationMs - positionMs >= 1_000L
+                            targetPositionMs = positionMs + if (playing && canSeekAhead) 1_000L else 0L
+                            if (!candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS) || !candidate.prebuffer()) {
+                                return@withTimeoutOrNull false
+                            }
+                            synchronized(playerLock) {
+                                warmingCandidates += candidate
+                                candidate.setOutputWarm(advancing())
+                            }
+                            var lastPositionMs = source.getCurrentPosition()
+                            var lastProgress = TimeSource.Monotonic.markNow()
+                            while (shouldCommit() && playing == advancing() && lastPositionMs < targetPositionMs - 20L) {
+                                delay(10L)
                                 val positionMs = source.getCurrentPosition()
-                                val durationMs = source.getDuration()
-                                val canSeekAhead = durationMs <= 0L || durationMs - positionMs >= 1_000L
-                                targetPositionMs = positionMs + if (playing && canSeekAhead) 1_000L else 0L
-                                if (!candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS) || !candidate.prebuffer()) {
-                                    return@withTimeoutOrNull false
-                                }
-                                synchronized(playerLock) {
-                                    warmingCandidates += candidate
-                                    candidate.setOutputWarm(advancing())
-                                }
-                                var lastPositionMs = source.getCurrentPosition()
-                                var lastProgress = TimeSource.Monotonic.markNow()
-                                while (shouldCommit() && playing == advancing() && lastPositionMs < targetPositionMs - 20L) {
-                                    delay(10L)
-                                    val positionMs = source.getCurrentPosition()
-                                    if (positionMs != lastPositionMs) {
-                                        lastPositionMs = positionMs
-                                        lastProgress = TimeSource.Monotonic.markNow()
-                                    } else if (lastProgress.elapsedNow() >= WARM_REPLACEMENT_STALL) {
-                                        stalled = true
-                                    }
-                                }
-                                if (!shouldCommit()) return@withTimeoutOrNull false
-                                if (playing == advancing() && abs(source.getCurrentPosition() - targetPositionMs) <= 100L) {
-                                    return@withTimeoutOrNull true
+                                if (positionMs != lastPositionMs) {
+                                    lastPositionMs = positionMs
+                                    lastProgress = TimeSource.Monotonic.markNow()
+                                } else if (lastProgress.elapsedNow() >= WARM_REPLACEMENT_STALL) {
+                                    stalled = true
                                 }
                             }
-                            false
-                        } == true
-                    } finally {
-                        synchronized(playerLock) { warmingCandidates -= candidate }
-                    }
+                            if (!shouldCommit()) return@withTimeoutOrNull false
+                            if (playing == advancing() && abs(source.getCurrentPosition() - targetPositionMs) <= 100L) {
+                                return@withTimeoutOrNull true
+                            }
+                        }
+                        false
+                    } == true
                 if (!ready) {
                     reportPreparationFailure(candidate.prepareFailure)
                     return false
@@ -1058,6 +1054,7 @@ class MusicPlayer(
                     primaryVideoId = preparedResource.videoId
                     currentPendingTransitionId = 0L
                     if (replaceCurrentQueueItem) queue.replaceCurrent(song)
+                    warmingCandidates -= candidate
                     if (resumeCommittedPlayback && interruptedSource != null) candidate.resume() else candidate.setOutputWarm(false)
                     if (recoveryPlaybackInstanceId != null) {
                         recoveryReportingFloor =
@@ -1099,6 +1096,7 @@ class MusicPlayer(
                 synchronized(playerLock) {
                     recoveryStates.remove(candidate)
                     activeDirectRenewals.remove(candidate)
+                    warmingCandidates -= candidate
                     // A cancelled attempt leaves its resolved fallbacks for the next attempt on the failed player.
                     retainOnFailedPlayer(takeFallbacks())
                 }
