@@ -130,7 +130,7 @@ def main():
         xcode.chmod(0o755)
         args_file = root / "arguments"
         env = dict(os.environ, PATH=f'{root / "bin"}:{os.environ["PATH"]}', BUILD_TEST_ARGS=str(args_file))
-        for version in ("14.0.0-a16", "14.0.0-rc.test-42", "14.0.0"):
+        for version in ("14.0.0-a16", "14.0.0-rc.test-42", "14.0.0", "14.0.0+abcdef0", "14.0.0-rc1+abcdef0"):
             (root / "gradle.properties").write_text(f"appVersion={version}\n")
             header = root / "version.h"
             subprocess.run(["bash", str(root / "scripts/ios_version.sh"), str(header)], check=True)
@@ -159,6 +159,15 @@ def main():
                 if option in ("--ipa", "--release"):
                     assert "ARCHS=arm64" in args, (option, args)
                     assert "COMPILER_INDEX_STORE_ENABLE=NO" in args, (option, args)
+        (root / "gradle.properties").write_text("appVersion=15.0.0\n")
+        override_env = dict(env, ORG_GRADLE_PROJECT_appVersion="14.0.0+abcdef0")
+        subprocess.run(["bash", str(root / "scripts/ios_version.sh"), str(header)], env=override_env, check=True)
+        assert header.read_text() == "#define METROLIST_VERSION 14.0.0\n"
+        result = subprocess.run(["bash", str(script), "--ipa"], env=override_env, capture_output=True, text=True)
+        assert result.returncode == 77, (result.stdout, result.stderr)
+        args = args_file.read_text().splitlines()
+        assert "MARKETING_VERSION=14.0.0" in args
+        assert "CURRENT_PROJECT_VERSION=14.0.0" in args
         (root / "gradle.properties").write_text("appVersion=invalid\n")
         assert subprocess.run(["bash", str(root / "scripts/ios_version.sh")], capture_output=True).returncode != 0
         xcode.unlink()
