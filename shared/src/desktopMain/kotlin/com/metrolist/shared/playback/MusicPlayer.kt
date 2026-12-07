@@ -150,6 +150,9 @@ class MusicPlayer(
 
     private var audioPlayer: AudioPlayer
     private var nextPlayer: AudioPlayer? = null
+
+    // Renewal candidate whose output may be pre-started; pause() stops it under playerLock.
+    private var warmingCandidate: AudioPlayer? = null
     private var primaryVideoId: String? = null
     private var nextVideoId: String? = null
     private var nextPlaybackResource: PlaybackResource? = null
@@ -964,8 +967,11 @@ class MusicPlayer(
                             if (!candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS) || !candidate.prebuffer()) {
                                 return@withTimeoutOrNull false
                             }
-                            // Recheck after the seek: a pause while it ran must not start the candidate's stream.
-                            candidate.setOutputWarm(playing && advancing())
+                            synchronized(playerLock) {
+                                val warm = playing && advancing()
+                                warmingCandidate = candidate.takeIf { warm }
+                                candidate.setOutputWarm(warm)
+                            }
                             var lastPositionMs = source.getCurrentPosition()
                             var lastProgress = TimeSource.Monotonic.markNow()
                             while (shouldCommit() && playing == advancing() && lastPositionMs < targetPositionMs - 20L) {
@@ -978,7 +984,6 @@ class MusicPlayer(
                                     stalled = true
                                 }
                             }
-                            if (!advancing()) candidate.setOutputWarm(false)
                             if (!shouldCommit()) return@withTimeoutOrNull false
                             if (playing == advancing() && abs(source.getCurrentPosition() - targetPositionMs) <= 100L) {
                                 return@withTimeoutOrNull true
@@ -986,6 +991,7 @@ class MusicPlayer(
                         }
                         false
                     } == true
+                synchronized(playerLock) { if (warmingCandidate === candidate) warmingCandidate = null }
                 if (!ready) {
                     reportPreparationFailure(candidate.prepareFailure)
                     return false
@@ -1158,6 +1164,7 @@ class MusicPlayer(
             if (pendingPlaybackIntent != null) pendingPlaybackIntent = false
             audioPlayer.pause()
             if (isCrossfading) nextPlayer?.pause() else nextPlayer?.setOutputWarm(false)
+            warmingCandidate?.setOutputWarm(false)
         }
     }
 
