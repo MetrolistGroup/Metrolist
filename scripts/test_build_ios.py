@@ -130,15 +130,16 @@ def main():
         xcode.chmod(0o755)
         args_file = root / "arguments"
         env = dict(os.environ, PATH=f'{root / "bin"}:{os.environ["PATH"]}', BUILD_TEST_ARGS=str(args_file))
+        env.pop("ORG_GRADLE_PROJECT_appVersion", None)
         for version in ("14.0.0-a16", "14.0.0-rc.test-42", "14.0.0", "14.0.0+abcdef0", "14.0.0-rc1+abcdef0"):
             (root / "gradle.properties").write_text(f"appVersion={version}\n")
             header = root / "version.h"
-            subprocess.run(["bash", str(root / "scripts/ios_version.sh"), str(header)], check=True)
+            subprocess.run(["bash", str(root / "scripts/ios_version.sh"), str(header)], env=env, check=True)
             assert header.read_text() == "#define METROLIST_VERSION 14.0.0\n"
             plist = subprocess.run(
                 ["cpp", "-P", "-traditional-cpp", "-include", str(header),
                  str(repository / "iosApp/Configuration/Info.plist")],
-                check=True, capture_output=True,
+                env=env, check=True, capture_output=True,
             )
             info = plistlib.loads(plist.stdout.strip())
             assert info["CFBundleShortVersionString"] == "14.0.0"
@@ -169,7 +170,7 @@ def main():
         assert "MARKETING_VERSION=14.0.0" in args
         assert "CURRENT_PROJECT_VERSION=14.0.0" in args
         (root / "gradle.properties").write_text("appVersion=invalid\n")
-        assert subprocess.run(["bash", str(root / "scripts/ios_version.sh")], capture_output=True).returncode != 0
+        assert subprocess.run(["bash", str(root / "scripts/ios_version.sh")], env=env, capture_output=True).returncode != 0
         xcode.unlink()
         for name in ("dirname", "mkdir"):
             (root / "bin" / name).symlink_to(shutil.which(name))
