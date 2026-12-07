@@ -50,6 +50,9 @@ interface AndroidPlaybackPlayer {
     val isShuffleEnabled: Boolean get() = shuffleEnabled.value
     val playbackInstanceId: StateFlow<Long>
     val currentPlaybackInstanceId: Long
+
+    /** The current item already ended through an end-of-stream failure, even though the player is idle. */
+    val playbackCompletedAtEof: Boolean
     val loadError: StateFlow<String?>
     var videoEnabled: Boolean
     var videoFrameListener: ((Any) -> Unit)?

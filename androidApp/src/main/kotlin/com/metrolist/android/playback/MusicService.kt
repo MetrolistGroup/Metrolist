@@ -47,6 +47,7 @@ import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
@@ -590,6 +591,13 @@ class MusicService :
         setupNotificationChannel()
         // An idle session with a restored queue but no current song renders as a blank "is running" card.
         setShowNotificationForIdlePlayer(SHOW_NOTIFICATION_FOR_IDLE_PLAYER_NEVER)
+        setListener(
+            object : MediaSessionService.Listener {
+                override fun onForegroundServiceStartNotAllowedException() {
+                    PlaybackEventLog.warn(PlaybackEventKind.PLAYER, "Android playback foreground start was not allowed.")
+                }
+            },
+        )
 
         mediaNotificationProvider =
             PromotedMediaNotificationProvider(
@@ -792,6 +800,8 @@ class MusicService :
                 if (state.isAtLeast(Lifecycle.State.STARTED)) {
                     taskRemoved.value = false
                     pendingBluetoothResume?.let(::resumeOnBluetoothConnect)
+                    // A foreground start while visible gains while-in-use capability, which Android 17 needs for background audio.
+                    if (player.wantsPlayback) triggerNotificationUpdate()
                 }
             }
         }

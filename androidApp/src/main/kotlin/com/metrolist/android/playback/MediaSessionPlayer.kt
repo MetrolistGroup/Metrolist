@@ -683,6 +683,12 @@ class MediaSessionPlayer(
                 if (musicPlayer.wantsPlayback) Player.STATE_BUFFERING else Player.STATE_READY
             }
 
+            // A stuck stream completed at EOF idles the player until the next track starts. IDLE would make Media3 drop
+            // the foreground service at once, and Android 17 mutes the next track when it starts in the background.
+            musicPlayer.playbackState == Player.STATE_IDLE && musicPlayer.playbackCompletedAtEof -> {
+                Player.STATE_ENDED
+            }
+
             else -> {
                 musicPlayer.playbackState
             }
