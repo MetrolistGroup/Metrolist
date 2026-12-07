@@ -108,9 +108,14 @@ import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import com.metrolist.shared.listentogether.toSongItem as trackInfoToSongItem
 
+private fun defaultListenTogetherReconnectDelayMillis(attempt: Int): Long {
+    val base = (1_000L shl minOf(attempt - 1, 6)).coerceAtMost(60_000L)
+    return base + Random.nextLong((base / 5).coerceAtLeast(1L))
+}
+
 class ListenTogetherManager(
     private val callerScope: CoroutineScope,
-    private val httpClient: HttpClient,
+    private val httpClientProvider: () -> HttpClient,
     private val playback: ListenTogetherPlayback,
     private val resolver: ListenTogetherTrackResolver,
     private val monotonicClockMs: () -> Long,
@@ -119,13 +124,40 @@ class ListenTogetherManager(
     private val presentationText: ListenTogetherPresentationText = ListenTogetherPresentationText { it.name },
     private val logger: ListenTogetherLogger = ListenTogetherLogger { _, _ -> },
     private val sessionPersistenceEnabled: Boolean = true,
-    private val reconnectDelayMillis: (attempt: Int) -> Long = { attempt ->
-        val base = (1_000L shl minOf(attempt - 1, 6)).coerceAtMost(60_000L)
-        base + Random.nextLong((base / 5).coerceAtLeast(1L))
-    },
+    private val reconnectDelayMillis: (attempt: Int) -> Long = ::defaultListenTogetherReconnectDelayMillis,
     private val roomRequestTimeoutMs: Long = ROOM_REQUEST_TIMEOUT_MS,
     private val codecDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
+    constructor(
+        callerScope: CoroutineScope,
+        httpClient: HttpClient,
+        playback: ListenTogetherPlayback,
+        resolver: ListenTogetherTrackResolver,
+        monotonicClockMs: () -> Long,
+        wallClockMs: () -> Long,
+        timestampFormatter: (Long) -> String,
+        presentationText: ListenTogetherPresentationText = ListenTogetherPresentationText { it.name },
+        logger: ListenTogetherLogger = ListenTogetherLogger { _, _ -> },
+        sessionPersistenceEnabled: Boolean = true,
+        reconnectDelayMillis: (attempt: Int) -> Long = ::defaultListenTogetherReconnectDelayMillis,
+        roomRequestTimeoutMs: Long = ROOM_REQUEST_TIMEOUT_MS,
+        codecDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    ) : this(
+        callerScope = callerScope,
+        httpClientProvider = { httpClient },
+        playback = playback,
+        resolver = resolver,
+        monotonicClockMs = monotonicClockMs,
+        wallClockMs = wallClockMs,
+        timestampFormatter = timestampFormatter,
+        presentationText = presentationText,
+        logger = logger,
+        sessionPersistenceEnabled = sessionPersistenceEnabled,
+        reconnectDelayMillis = reconnectDelayMillis,
+        roomRequestTimeoutMs = roomRequestTimeoutMs,
+        codecDispatcher = codecDispatcher,
+    )
+
     private companion object {
         const val DEFAULT_SERVER_URL = "wss://metroserverx.meowery.eu/ws"
         const val MAX_RECONNECT_ATTEMPTS = 15
@@ -434,7 +466,7 @@ class ListenTogetherManager(
                 var transport: DefaultClientWebSocketSession? = null
                 try {
                     if (!Settings.shared.listenTogetherEnabled) return@launch
-                    val session = httpClient.webSocketSession { url(_serverUrl.value) }
+                    val session = httpClientProvider().webSocketSession { url(_serverUrl.value) }
                     transport = session
                     if (!Settings.shared.listenTogetherEnabled || closed || generation != connectionGeneration) {
                         session.close()

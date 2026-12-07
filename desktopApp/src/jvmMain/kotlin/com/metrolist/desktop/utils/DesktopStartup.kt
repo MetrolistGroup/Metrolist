@@ -16,9 +16,7 @@ internal class DesktopStartup {
 
     private val traceEnabled = System.getenv("METROLIST_STARTUP_TRACE") == "1"
 
-    suspend fun initialize(initialize: () -> Unit) {
-        firstFrame.await()
-        windowShown.await()
+    suspend fun initialize(initialize: suspend () -> Unit) {
         withContext(Dispatchers.IO) {
             initialize()
             // Shutdown must clean up even if the window closes before IO returns to Main.
