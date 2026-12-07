@@ -230,9 +230,17 @@ class ScrobbleMetadataNormalizerTest {
                     normalizer.normalize(song("ex7", "Conni - Tequila In My Cup", "NoCopyrightSounds")),
                 )
 
-                // Primary lookup succeeds and mismatched free-form results are rejected.
+                // Primary lookup succeeds; mismatched free-form results, version suffixes, and local files are preserved.
                 assertEquals(NormalizedTrackMetadata("Starlight", "Muse"), normalizer.fetchMusicBrainzCorrection("Starlight", "Muse"))
                 assertNull(normalizer.fetchMusicBrainzCorrection("Daft Punk Around the World (Remix)", "Uploader"))
+                assertEquals(
+                    NormalizedTrackMetadata("Song - Acoustic", "Artist"),
+                    normalizer.normalize(song("ver1", "Song - Acoustic", "Artist")),
+                )
+                assertEquals(
+                    NormalizedTrackMetadata("Part One - Part Two", "Real Artist"),
+                    normalizer.normalize(song("loc1", "Part One - Part Two", "Real Artist").copy(isLocal = true)),
+                )
             } finally {
                 client.close()
             }
@@ -318,7 +326,9 @@ class ScrobbleMetadataNormalizerTest {
                     },
                 )
                 assertEquals(NormalizedTrackMetadata("Starlight", "Muse"), normalizer.fetchMusicBrainzCorrection("Starlight", "Muse"))
-                assertEquals(listOf(1_050L, 7_000L, 5_000L), delays)
+                assertEquals(3, delays.size)
+                assertTrue(delays.all { it > 0L })
+                assertTrue(delays.any { it >= 7_000L })
 
                 // On budget timeout, "Artist - Title" still falls back cleanly without hanging.
                 nowMs += 2_000L

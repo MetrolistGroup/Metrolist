@@ -257,6 +257,7 @@ internal class ScrobbleMetadataNormalizer(
                     isObsolete = isObsolete,
                     lookupDeadlineMs = deadlineMs,
                     checkLiveConfig = true,
+                    allowSplitFallback = !song.isLocal && !song.isUploaded,
                 )
             if (!isObsolete() && corrected != null && configProvider().useMusicBrainz) {
                 title = corrected.title
@@ -353,17 +354,22 @@ internal class ScrobbleMetadataNormalizer(
         isObsolete: () -> Boolean = { false },
         lookupDeadlineMs: Long? = null,
         checkLiveConfig: Boolean = false,
+        allowSplitFallback: Boolean = true,
     ): NormalizedTrackMetadata? {
         if (isObsolete() || (checkLiveConfig && !configProvider().useMusicBrainz)) return null
 
-        val cacheKey = MusicBrainzCacheKey(artist, title)
+        val cacheKey = MusicBrainzCacheKey(artist, title, allowSplitFallback)
         cacheMutex.withLock { if (cacheKey in musicBrainzCache) return musicBrainzCache[cacheKey] }
 
         val parsed = splitArtistTitle(title)
         val parsedArtist = parsed?.first.orEmpty()
         val parsedTitle = parsed?.second.orEmpty()
         val splitFallback =
-            if (parsedArtist.isNotEmpty() && parsedTitle.isNotEmpty()) {
+            if (allowSplitFallback &&
+                parsedArtist.isNotEmpty() &&
+                parsedTitle.isNotEmpty() &&
+                !versionSuffixOnlyRegex.matches(parsedTitle)
+            ) {
                 NormalizedTrackMetadata(parsedTitle, parsedArtist)
             } else {
                 null
@@ -534,6 +540,7 @@ internal class ScrobbleMetadataNormalizer(
     private data class MusicBrainzCacheKey(
         val artist: String,
         val title: String,
+        val allowSplitFallback: Boolean,
     )
 
     companion object {
@@ -560,12 +567,21 @@ internal class ScrobbleMetadataNormalizer(
         private const val MUSICBRAINZ_RETRY_DELAY_MS = 2_000L
         private const val MUSICBRAINZ_503_DELAY_MS = 5_000L
         private const val TOPIC_SUFFIX = " - Topic"
+        private const val VERSION_SUFFIX_TOKEN =
+            """official|radio|album|single|extended|deluxe|bonus|original|mono|stereo|acoustic|""" +
+                """instrumental|live|demo|karaoke|unplugged|acapella|remaster(?:ed)?|re-?recorded|""" +
+                """remix|mix|edit|version|slowed|reverb|sped\s+up|explicit|clean|music\s+video|video|audio|lyrics?|\d{4}"""
 
         private val artistTitleSplitRegex = Regex("""\s+[-–—]\s+""")
         private val whitespaceRegex = Regex("""\s+""")
         private val luceneSpecialChars = Regex("""([+\-&|!(){}\[\]^"~*?:\\/])""")
         private val remixRegex =
             Regex("""\b(remix|mix|mashup|edit|bootleg|cover|flip|vip|slowed|reverb|sped\s*up)\b""", RegexOption.IGNORE_CASE)
+        private val versionSuffixOnlyRegex =
+            Regex(
+                """^(?:$VERSION_SUFFIX_TOKEN)(?:[\s&/+]+(?:$VERSION_SUFFIX_TOKEN))*$""",
+                RegexOption.IGNORE_CASE,
+            )
 
         internal fun parseOEmbedResponse(body: String): NormalizedTrackMetadata? =
             runCatching { json.decodeFromString<YouTubeOEmbedResponse>(body) }.getOrNull()?.let(::extractOEmbedMetadata)
