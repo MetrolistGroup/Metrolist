@@ -91,6 +91,7 @@ import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
 import com.metrolist.shared.youtube.playback.PlaybackBandwidthMeter
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.matchingLiveState
 import com.metrolist.shared.youtube.playback.sabrAudioPlaybackChunks
@@ -808,14 +809,7 @@ class ExoPlaybackPlayer(
                     if (previousInstance > 0L) {
                         playbackReporter.onPlaybackEnded(previousInstance, endPositionMs)
                     }
-                    currentResource =
-                        currentResource?.let { resource ->
-                            if (resource.clientPlaybackNonce != null) {
-                                resource.copy(clientPlaybackNonce = java.util.UUID.randomUUID().toString().replace("-", "").take(16))
-                            } else {
-                                resource
-                            }
-                        }
+                    currentResource = currentResource?.withClientPlaybackNonce(generateClientPlaybackNonce())
                     _currentPlaybackResource.value = currentResource
                     currentInstance = instanceCounter.incrementAndGet()
                     eofInstance = currentInstance
