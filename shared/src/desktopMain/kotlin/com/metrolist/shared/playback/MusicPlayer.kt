@@ -151,7 +151,7 @@ class MusicPlayer(
     private var audioPlayer: AudioPlayer
     private var nextPlayer: AudioPlayer? = null
 
-    // Renewal candidate whose output may be pre-started; pause() stops it under playerLock.
+    // Renewal candidate waiting to take over; pause() and resume() stop and pre-start its output under playerLock.
     private var warmingCandidate: AudioPlayer? = null
     private var primaryVideoId: String? = null
     private var nextVideoId: String? = null
@@ -968,9 +968,8 @@ class MusicPlayer(
                                 return@withTimeoutOrNull false
                             }
                             synchronized(playerLock) {
-                                val warm = playing && advancing()
-                                warmingCandidate = candidate.takeIf { warm }
-                                candidate.setOutputWarm(warm)
+                                warmingCandidate = candidate
+                                candidate.setOutputWarm(advancing())
                             }
                             var lastPositionMs = source.getCurrentPosition()
                             var lastProgress = TimeSource.Monotonic.markNow()
@@ -1180,6 +1179,7 @@ class MusicPlayer(
             if (pendingPlaybackIntent != null) pendingPlaybackIntent = true
             audioPlayer.resume()
             if (isCrossfading && !nextStartsPaused) nextPlayer?.resume() else nextPlayer?.setOutputWarm(true)
+            warmingCandidate?.setOutputWarm(true)
         }
     }
 
@@ -1456,6 +1456,8 @@ class MusicPlayer(
             preferredDevice = device
             audioPlayer.setPreferredDevice(device)
             nextPlayer?.setPreferredDevice(device)
+            // The device switch reopens the preloaded stream stopped.
+            if (audioPlayer.wantsPlayback) nextPlayer?.setOutputWarm(true)
         }
     }
 
