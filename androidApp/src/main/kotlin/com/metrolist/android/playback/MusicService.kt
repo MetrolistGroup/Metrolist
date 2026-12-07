@@ -1551,6 +1551,16 @@ class MusicService :
             }
         }
         transitions.observe(sleepTimerController)
+        serviceScope.launch {
+            combine(
+                _repeatMode,
+                sleepTimerController.state.map { it.stopAfterCurrentSong }.distinctUntilChanged(),
+            ) { mode, stopAfterCurrent ->
+                mode == Player.REPEAT_MODE_ONE && !stopAfterCurrent
+            }.distinctUntilChanged().collect { repeatOne ->
+                player.setRepeatOne(repeatOne)
+            }
+        }
         queueCoordinator.observeAutoLoadMore()
         serviceScope.launch {
             combine(

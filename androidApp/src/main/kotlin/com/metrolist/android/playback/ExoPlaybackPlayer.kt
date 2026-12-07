@@ -447,6 +447,12 @@ class ExoPlaybackPlayer(
                 createdPlayer = this
                 setAudioSessionId(audioSessionId)
                 setHandleAudioBecomingNoisy(true)
+                repeatMode =
+                    if (role == AndroidPlaybackPlayerRole.PRIMARY && repeatOneEnabled) {
+                        Player.REPEAT_MODE_ONE
+                    } else {
+                        Player.REPEAT_MODE_OFF
+                    }
                 normalizationProcessors[this] = normalization
                 silenceSupport[this] = silence
                 silence.attach(this)
@@ -638,6 +644,7 @@ class ExoPlaybackPlayer(
     private var nextProgressJob: Job? = null
     private var nextGeneration = 0L
     private var requestCounter = 0L
+    private var repeatOneEnabled = false
     private var playbackRecoveryCounter = 0L
     private var pendingNetworkRecovery: PlaybackFailure? = null
     private var queueTrackChangePending = false
@@ -789,6 +796,23 @@ class ExoPlaybackPlayer(
                     nextPlaylistPreviousPositionMs = oldPosition.positionMs.coerceAtLeast(0L)
                     removeFinishedPlaylistItems()
                     if (currentInstance == completedInstance) completePlaybackAtEof(oldPosition.positionMs.coerceAtLeast(0L))
+                } else if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION &&
+                    repeatOneEnabled &&
+                    oldPosition.mediaItemIndex == newPosition.mediaItemIndex &&
+                    newPosition.mediaItemIndex != nextPlaylistIndex
+                ) {
+                    val previousInstance = currentInstance
+                    val endPositionMs = oldPosition.positionMs.coerceAtLeast(0L)
+                    if (previousInstance > 0L) {
+                        playbackReporter.onPlaybackEnded(previousInstance, endPositionMs)
+                    }
+                    currentInstance = instanceCounter.incrementAndGet()
+                    eofInstance = currentInstance
+                    lastEofInstance = 0L
+                    minimumPositionMs = newPosition.positionMs.coerceAtLeast(0L)
+                    _currentPosition.value = minimumPositionMs
+                    _bufferedPosition.value = exo.bufferedPosition.coerceAtLeast(0L)
+                    updateProgressState(reportSample = true)
                 }
             }
 
@@ -1497,6 +1521,17 @@ class ExoPlaybackPlayer(
     override fun restoreShuffleMode(enabled: Boolean) {
         queue.restoreShuffleMode(enabled)
         cancelNextIfQueueTargetChanged()
+    }
+
+    override fun setRepeatOne(enabled: Boolean) {
+        if (repeatOneEnabled == enabled) return
+        repeatOneEnabled = enabled
+        if (enabled) {
+            cancelNextInternal()
+        }
+        if (controllerClock == null) {
+            exo.repeatMode = if (enabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        }
     }
 
     override fun setPreferredDevice(device: Any?) {
@@ -2365,6 +2400,7 @@ class ExoPlaybackPlayer(
         nextPlayerListener?.let(candidate::removeListener)
         nextPlayerListener = null
         exo = candidate
+        candidate.repeatMode = if (repeatOneEnabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         sharedAudioSessionId = candidate.audioSessionId
         if (!usesPlaylist) offloadSleepStallTracker.reset()
         sabrPlaybackCache.release(activeAudioSource)
@@ -2976,6 +3012,7 @@ class ExoPlaybackPlayer(
                         promoteIncoming = {
                             offloadSleepStallTracker.reset()
                             exo = candidate
+                            candidate.repeatMode = if (repeatOneEnabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
                             if (freshAudioSession) sharedAudioSessionId = candidate.audioSessionId
                             currentResource = preparedResource
                             activeAudioSource = nextAudioSource

@@ -204,6 +204,8 @@ interface AndroidPlaybackPlayer {
 
     fun restoreShuffleMode(enabled: Boolean)
 
+    fun setRepeatOne(enabled: Boolean)
+
     fun setPreferredDevice(device: Any?)
 
     fun getAudioSessionId(): Int
