@@ -100,6 +100,9 @@ internal fun MobilePlaylistActions(
             songIds,
         ).collect { membership = it }
     }
+    LaunchedEffect(userPlaylists != null, editablePlaylists) {
+        if (userPlaylists != null) workflow.keepAvailablePlaylists(editablePlaylists.mapTo(mutableSetOf()) { it.id })
+    }
     LaunchedEffect(workflow.song, membership, editablePlaylists) {
         workflow.showContainingPlaylists(editablePlaylists.filter { it.id in membership }.map { it.playlist })
     }
