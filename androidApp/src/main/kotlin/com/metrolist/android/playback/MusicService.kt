@@ -677,7 +677,7 @@ class MusicService :
                 isDownloaded = audioCacheManager::isDownloaded,
             )
         player.onPreloadedPlaybackCommitted = videoMode::onPreloadedPlaybackCommitted
-        automotiveLibrary = AutomotiveMediaLibrary(this, database)
+        automotiveLibrary = AutomotiveMediaLibrary(this, database, audioCacheManager::cachedSongIds)
         media3Player =
             MediaSessionPlayer(
                 artworkUri = { mediaArtworkUri(this, it) },
