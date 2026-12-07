@@ -2123,7 +2123,7 @@
     <string name="download_paused">Остановлено</string>
     <string name="downloads_empty">Сейчас ничего не скачивается</string>
     <string name="downloads_empty_hint">Треки, которые вы сохраняете для офлайн-прослушивания, будут появляться здесь во время скачивания.</string>
-    <string name="remove_all_downloads">Удалить все скачивания</string>
+    <string name="remove_all_downloads">Удалить все из скачанных</string>
     <string name="lyrics_song_artist">Исполнитель песни</string>
     <string name="lyrics_capability_line_syllable">Построчно и по слогам</string>
     <string name="lyrics_capability_line_syllable_unsynced">Построчно, по слогам и без синхронизации</string>
@@ -2910,4 +2910,11 @@
     <string name="wrapped_listening_age_headline">Слушаешь музыку, будто тебе %1$d</string>
     <string name="wrapped_listening_age_detail">Средний год твоих прослушиваний — %1$d, а тон задаёт энергия %2$d-х.</string>
     <string name="history_sort_date_listened">Дата прослушивания</string>
+    <string name="android_auto_templates">Экраны для водителя</string>
+    <string name="android_auto_templates_desc">Показывать разделы главного экрана и полноценный экран воспроизведения в Android Auto. Отключите, чтобы использовать стандартный медиабраузер. Переподключите телефон, чтобы применить изменения.</string>
+    <string name="monochrome_player_controls">Монохромные кнопки плеера</string>
+    <string name="monochrome_player_controls_description">Использовать белые кнопки в тёмной теме и чёрные в светлой вместо цветов темы</string>
+    <string name="listen_together_invalid_server_url">Введите адрес wss:// или адрес ws:// в вашей локальной сети</string>
+    <string name="listen_together_insecure_server_title">Использовать незашифрованное соединение?</string>
+    <string name="listen_together_insecure_server_message">Те, кто может отслеживать или изменять трафик в этой сети, смогут присоединиться к вашей комнате от вашего имени и управлять воспроизведением. Используйте этот сервер только в сети, которой доверяете.</string>
 </resources>
