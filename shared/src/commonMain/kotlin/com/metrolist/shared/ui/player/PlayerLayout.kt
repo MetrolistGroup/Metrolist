@@ -160,6 +160,8 @@ import com.metrolist.shared.ui.components.VintageClassicControls
 import com.metrolist.shared.ui.components.VintageClassicControlsText
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
+import com.metrolist.shared.ui.components.classicPlayerControlContainerColor
+import com.metrolist.shared.ui.components.classicPlayerControlContentColor
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.hasPreviousTrack
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -797,25 +799,21 @@ private fun LandscapePlayerCollapseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val useLightClassicColors = isClassic && isLightPlayerAppTheme()
+    val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
     FilledIconButton(
         onClick = onClick,
         shapes = IconButtonDefaults.shapes(shape = CircleShape),
         colors =
             IconButtonDefaults.filledIconButtonColors(
                 containerColor =
-                    if (useLightClassicColors) {
-                        Color.Black.copy(alpha = 0.5f)
-                    } else if (isClassic) {
-                        MaterialTheme.colorScheme.primary
+                    if (isClassic) {
+                        classicPlayerControlContainerColor()
                     } else {
                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     },
                 contentColor =
-                    if (useLightClassicColors) {
-                        Color.White
-                    } else if (isClassic) {
-                        MaterialTheme.colorScheme.onPrimary
+                    if (isClassic) {
+                        classicPlayerControlContentColor()
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     },
@@ -842,27 +840,23 @@ private fun LandscapePlayerCastButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val useLightClassicColors = isClassic && isLightPlayerAppTheme()
+    val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
     FilledIconButton(
         onClick = onClick,
         shapes = IconButtonDefaults.shapes(shape = CircleShape),
         colors =
             IconButtonDefaults.filledIconButtonColors(
                 containerColor =
-                    if (useLightClassicColors) {
-                        Color.Black.copy(alpha = 0.5f)
-                    } else if (isClassic || isCasting) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant
+                    when {
+                        isCasting -> MaterialTheme.colorScheme.primary
+                        isClassic -> classicPlayerControlContainerColor()
+                        else -> MaterialTheme.colorScheme.surfaceVariant
                     },
                 contentColor =
-                    if (useLightClassicColors) {
-                        Color.White
-                    } else if (isClassic || isCasting) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    when {
+                        isCasting -> MaterialTheme.colorScheme.onPrimary
+                        isClassic -> classicPlayerControlContentColor()
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
             ),
         modifier =
@@ -871,12 +865,10 @@ private fun LandscapePlayerCastButton(
                 .tvFocusHighlight(
                     CircleShape,
                     color =
-                        if (useLightClassicColors) {
-                            Color.White
-                        } else if (isClassic || isCasting) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.primary
+                        when {
+                            isCasting -> MaterialTheme.colorScheme.onPrimary
+                            isClassic -> classicPlayerControlContentColor()
+                            else -> MaterialTheme.colorScheme.primary
                         },
                 ).then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend()),
     ) {

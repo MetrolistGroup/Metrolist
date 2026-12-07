@@ -233,6 +233,8 @@ import com.metrolist.shared.ui.components.VintageClassicControls
 import com.metrolist.shared.ui.components.VintageClassicControlsText
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.adjacentArtworkUrls
+import com.metrolist.shared.ui.components.classicPlayerControlContainerColor
+import com.metrolist.shared.ui.components.classicPlayerControlContentColor
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.hasPreviousTrack
@@ -2095,24 +2097,19 @@ fun PlayerScreen(
                                                     }
 
                                                     val useLightClassicActionColors =
-                                                        playerType == PlayerType.CLASSIC && isLightPlayerAppTheme()
+                                                        playerType == PlayerType.CLASSIC &&
+                                                            Settings.shared.monochromePlayerControls &&
+                                                            isLightPlayerAppTheme()
+                                                    // Classic top buttons share the audio/video switcher's container.
                                                     val topActionContainerColor =
                                                         if (playerType == PlayerType.CLASSIC) {
-                                                            if (useLightClassicActionColors) {
-                                                                Color.Black.copy(alpha = 0.5f)
-                                                            } else {
-                                                                MaterialTheme.colorScheme.primary
-                                                            }
+                                                            classicPlayerControlContainerColor()
                                                         } else {
                                                             playerInactiveControlContainerColor()
                                                         }
                                                     val topActionContentColor =
                                                         if (playerType == PlayerType.CLASSIC) {
-                                                            if (useLightClassicActionColors) {
-                                                                Color.White
-                                                            } else {
-                                                                MaterialTheme.colorScheme.onPrimary
-                                                            }
+                                                            classicPlayerControlContentColor()
                                                         } else {
                                                             MaterialTheme.colorScheme.onSecondaryContainer
                                                         }

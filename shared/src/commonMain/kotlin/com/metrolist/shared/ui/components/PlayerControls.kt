@@ -122,6 +122,30 @@ internal fun playerInactiveControlContainerColor(): Color {
 }
 
 /**
+ * Container color the classic player shares between its audio/video switcher and the cast, collapse and other
+ * top-bar buttons. Light app themes draw a black scrim so the controls read over artwork; dark ones reuse the
+ * translucent inactive control container.
+ */
+@Composable
+internal fun classicPlayerControlContainerColor(): Color =
+    when {
+        Settings.shared.monochromePlayerControls && isLightPlayerAppTheme() -> Color.Black.copy(alpha = 0.5f)
+        Settings.shared.monochromePlayerControls && MaterialTheme.colorScheme.surface.luminance() < 0.5f ->
+            playerInactiveControlContainerColor()
+        Settings.shared.monochromePlayerControls -> MaterialTheme.colorScheme.onSecondaryContainer
+        else -> playerInactiveControlContainerColor()
+    }
+
+/** Content color paired with [classicPlayerControlContainerColor]. */
+@Composable
+internal fun classicPlayerControlContentColor(): Color =
+    if (Settings.shared.monochromePlayerControls) {
+        if (isLightPlayerAppTheme()) Color.White else MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+
+/**
  * Replaces the theme accents with white (dark backdrop) or black (light backdrop) when monochrome player controls are on.
  * [darkBackdrop] defaults to the effective color scheme; pass it when the player draws its own backdrop.
  * [values] are provided to [content] so callers that already provide locals avoid another nesting level.

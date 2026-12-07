@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -487,20 +488,13 @@ fun VintageAudioVideoModeSwitcher(
 ) {
     val capsuleShape = RoundedCornerShape(50)
     val isLightAppTheme = isLightPlayerAppTheme()
-    val isDarkColorScheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val inactiveContainerColor = playerInactiveControlContainerColor()
-    val trackColor =
-        if (isLightAppTheme) {
-            Color.Black.copy(alpha = 0.5f)
-        } else if (isDarkColorScheme) {
-            inactiveContainerColor
-        } else {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        }
-    val iconColor = if (isLightAppTheme) Color.White else MaterialTheme.colorScheme.primary
-    val selectedColor = if (isLightAppTheme) Color.White else MaterialTheme.colorScheme.primary
-    val selectedIconColor = if (isLightAppTheme) Color.Black else MaterialTheme.colorScheme.onPrimary
-    val blendModifier = if (isLightAppTheme) Modifier else Modifier.playerControlBlend()
+    val monochromeControls = Settings.shared.monochromePlayerControls
+    val trackColor = classicPlayerControlContainerColor()
+    val iconColor = classicPlayerControlContentColor()
+    val selectedColor = if (monochromeControls && isLightAppTheme) Color.White else MaterialTheme.colorScheme.primary
+    val selectedIconColor =
+        if (monochromeControls && isLightAppTheme) Color.Black else MaterialTheme.colorScheme.onPrimary
+    val blendModifier = if (monochromeControls && isLightAppTheme) Modifier else Modifier.playerControlBlend()
     Row(
         modifier =
             modifier
