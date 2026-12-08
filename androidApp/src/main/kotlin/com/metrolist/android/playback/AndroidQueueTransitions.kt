@@ -477,7 +477,7 @@ internal class AndroidQueueTransitions(
                                 outgoingHasEnded = crossfadeCompletionGuard.hasConsumedCompletion,
                             ),
                         )
-                    crossfadeSkip?.let { progress = maxOf(progress, it.progress(SystemClock.elapsedRealtime(), playing = true)) }
+                    crossfadeSkip?.let { progress = maxOf(progress, it.progress(player.nextPlaybackPositionMs, playing = true)) }
                     val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress)
                     player.setCrossfadeVolumes(outgoingGain * 100f, incomingGain * 100f)
                     crossfadeController.update(
@@ -520,7 +520,8 @@ internal class AndroidQueueTransitions(
     private fun finishCrossfadeForSkip(): Boolean {
         val state = crossfadeController.state.value ?: return false
         if (!crossfadeFramesActive || crossfadeJob?.isActive != true || !player.isPlaying.value || state.progress >= 1f) return false
-        if (crossfadeSkip == null) crossfadeSkip = PlaybackCrossfadeSkip(state.progress, SystemClock.elapsedRealtime())
+        // The incoming position only advances while audio plays, so pauses and late frames cannot skew the ramp.
+        if (crossfadeSkip == null) crossfadeSkip = PlaybackCrossfadeSkip(state.progress, player.nextPlaybackPositionMs)
         return true
     }
 

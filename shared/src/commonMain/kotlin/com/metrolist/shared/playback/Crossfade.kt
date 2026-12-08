@@ -64,7 +64,7 @@ class PlaybackCrossfadeController<T> {
 
 const val PLAYBACK_CROSSFADE_SKIP_MS = 300L
 
-/** Finishes an audible fade over [PLAYBACK_CROSSFADE_SKIP_MS] of playing time after the user skips to the incoming track. */
+/** Finishes an audible fade over [PLAYBACK_CROSSFADE_SKIP_MS] of playing time after the user skips to the incoming track; only time ticked while [progress] reports playing counts. */
 class PlaybackCrossfadeSkip(
     private val fromProgress: Float,
     private var lastTickMs: Long,
@@ -75,8 +75,7 @@ class PlaybackCrossfadeSkip(
         nowMs: Long,
         playing: Boolean,
     ): Float {
-        // Frames arrive every few ms while playing, so a longer gap is a pause and must not advance the fade.
-        if (playing) playingMs += (nowMs - lastTickMs).takeIf { it in 0L..100L } ?: 0L
+        if (playing) playingMs += (nowMs - lastTickMs).coerceAtLeast(0L)
         lastTickMs = nowMs
         return fromProgress + (1f - fromProgress) * (playingMs.toFloat() / PLAYBACK_CROSSFADE_SKIP_MS).coerceIn(0f, 1f)
     }
