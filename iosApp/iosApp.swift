@@ -65,11 +65,13 @@ struct MetrolistApp: App {
 private final class AutomaticBackupAppDelegate: NSObject, UIApplicationDelegate {
     private static let taskIdentifier = "com.metrolist.automatic-backup"
     private let settingsChanged = Notification.Name("com.metrolist.automaticBackupSettingsChanged")
+    private var sentryConsentObserver: SentryConsentObserver?
 
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil,
     ) -> Bool {
+        sentryConsentObserver = SentryConsentObserver()
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.taskIdentifier, using: nil) { [weak self] task in
             guard let task = task as? BGProcessingTask else {
                 task.setTaskCompleted(success: false)
@@ -130,20 +132,55 @@ private final class WidgetTimelineReloader: NSObject, IosWidgetTimelineReloader 
     }
 }
 
+private final class SentryConsentObserver: NSObject, @unchecked Sendable {
+    private static let key = "sentryEnabled"
+    private let lock = NSLock()
+    private var enabled: Bool
+
+    override init() {
+        enabled = UserDefaults.standard.bool(forKey: Self.key)
+        super.init()
+        UserDefaults.standard.addObserver(self, forKeyPath: Self.key, options: [.new], context: nil)
+    }
+
+    deinit {
+        UserDefaults.standard.removeObserver(self, forKeyPath: Self.key)
+    }
+
+    override func observeValue(
+        forKeyPath keyPath: String?,
+        of object: Any?,
+        change: [NSKeyValueChangeKey: Any]?,
+        context: UnsafeMutableRawPointer?
+    ) {
+        guard keyPath == Self.key else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.sync()
+        }
+    }
+
+    func sync() {
+        let consent = UserDefaults.standard.bool(forKey: Self.key)
+        lock.lock()
+        let changed = consent != enabled
+        if changed { enabled = consent }
+        lock.unlock()
+        guard changed else { return }
+        if consent {
+            startSentryReporting()
+        } else {
+            SentrySDK.close()
+        }
+    }
+}
+
 private struct AppHostView: View {
     @State private var statusBarHidden = false
-    @State private var sentryEnabled = UserDefaults.standard.bool(forKey: "sentryEnabled")
 
     var body: some View {
         ComposeView()
             .ignoresSafeArea()
             .statusBarHidden(statusBarHidden)
-            .onAppear {
-                syncSentryConsent()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
-                syncSentryConsent()
-            }
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("com.metrolist.statusBarVisibilityChanged"))) { notification in
                 statusBarHidden = (notification.object as? NSNumber)?.boolValue ?? false
             }
@@ -154,17 +191,6 @@ private struct AppHostView: View {
                 guard let url = activity.webpageURL else { return }
                 MainViewControllerKt.handleOpenUrl(url: url.absoluteString)
             }
-    }
-
-    private func syncSentryConsent() {
-        let consent = UserDefaults.standard.bool(forKey: "sentryEnabled")
-        guard consent != sentryEnabled else { return }
-        sentryEnabled = consent
-        if consent {
-            startSentryReporting()
-        } else {
-            SentrySDK.close()
-        }
     }
 }
 
