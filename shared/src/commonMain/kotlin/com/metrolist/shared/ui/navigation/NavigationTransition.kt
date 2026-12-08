@@ -126,7 +126,8 @@ fun Modifier.predictiveBackExit(
     val transition = visibility.transition
     val event = (back?.transitionState as? NavigationEventTransitionState.InProgress)?.latestEvent
     val leaving = event != null && transition.currentState == EnterExitState.Visible
-    val entering = event != null && !leaving && transition.targetState == EnterExitState.Visible
+    // NavDisplay defers the returning page's target, so it stays PreEnter during the gesture.
+    val entering = event != null && !leaving
     val progress = remember { Animatable(0f) }
     var swipeEdge by remember { mutableIntStateOf(NavigationEvent.EDGE_LEFT) }
     var isEntering by remember { mutableStateOf(false) }
