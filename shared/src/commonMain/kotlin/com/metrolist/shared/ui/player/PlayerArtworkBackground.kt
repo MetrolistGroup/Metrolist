@@ -427,7 +427,16 @@ internal fun FullscreenThumbnailBackground(
                 return@PlayerBackgroundArtwork
             }
             if (usesArtworkBleed) {
-                LaunchedEffect(currentUrl) { onContrastChanged(currentUrl, null) }
+                FullscreenBackdropContrastEffect(
+                    url = currentUrl,
+                    artwork = artworkBitmap,
+                    viewport = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) },
+                    scrimAlpha = effectiveBackdropScrimAlpha(BLURRED_ARTWORK_SCRIM_ALPHA),
+                    bottomGradientSeam = seam.takeIf { playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK },
+                    textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
+                    favoriteBounds = favoriteBounds.takeIf { currentUrl == thumbnailUrl },
+                    onContrastChanged = onContrastChanged,
+                )
             }
             val backdropBitmap = if (canvasTall) null else canvasFrame ?: artworkBitmap
             if (backdropBitmap != null && (hasVideo || isWideArtwork)) {
@@ -910,6 +919,9 @@ private fun DrawScope.drawFullscreenCrop(
     )
 }
 
+private fun effectiveBackdropScrimAlpha(scrimAlpha: Float): Float =
+    if (supportsNativeBlur()) scrimAlpha else max(scrimAlpha, 0.34f)
+
 @Composable
 private fun FullscreenBlurredBackdropCanvas(
     artwork: ImageBitmap,
@@ -921,7 +933,7 @@ private fun FullscreenBlurredBackdropCanvas(
         artwork = artwork,
         modifier = Modifier.fillMaxSize(),
         blurRadiusPx = with(LocalDensity.current) { blurRadius.toPx() },
-        scrimAlpha = if (supportsNativeBlur()) scrimAlpha else max(scrimAlpha, 0.34f),
+        scrimAlpha = effectiveBackdropScrimAlpha(scrimAlpha),
         cropOverride = cropOverride,
     )
 }
