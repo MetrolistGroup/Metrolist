@@ -212,6 +212,8 @@ class MusicPlayer internal constructor(
     internal val sabrPreparationFailures = MutableSharedFlow<IosAudioCaptureFailure>(extraBufferCapacity = 8)
     private val playbackCommandEvents = MutableStateFlow(0L)
     internal val playbackCommands = playbackCommandEvents.asStateFlow()
+    private val automaticSeekEvents = MutableStateFlow(0L)
+    internal val automaticSeeks = automaticSeekEvents.asStateFlow()
     internal var audioCaptureFailure: IosAudioCaptureFailure? = null
         private set
     private var playbackCapture: IosPlaybackCapture? = null
@@ -1905,6 +1907,7 @@ class MusicPlayer internal constructor(
             }
         }
         _currentPosition.value = silence.endMs
+        automaticSeekEvents.update { it + 1 }
     }
 
     fun playbackSpeed(): Float = _playbackSpeed.value

@@ -110,23 +110,23 @@ internal class IosAudioTapState(
         frames: Int,
     ) {
         val format = processingFormat.pointed
-        val gen: Long
-        val createNow: Boolean
-        synchronized(pitchUnitLock) {
-            gen = ++preparedGeneration
-            pitchInitJob?.cancel()
-            pitchInitJob = null
-            pitchUnit?.close()
-            pitchUnit = null
-            pitchUnitFailed = false
-            prepared = true
-            tapRef = tap
-            formatSampleRate = format.mSampleRate
-            formatChannelsPerFrame = format.mChannelsPerFrame
-            formatFlags = format.mFormatFlags
-            createNow = supportsFloat32 && pitch.value != 1f
-            pitchInitializing = createNow
-        }
+        val (gen, createNow) =
+            synchronized(pitchUnitLock) {
+                val nextGen = ++preparedGeneration
+                pitchInitJob?.cancel()
+                pitchInitJob = null
+                pitchUnit?.close()
+                pitchUnit = null
+                pitchUnitFailed = false
+                prepared = true
+                tapRef = tap
+                formatSampleRate = format.mSampleRate
+                formatChannelsPerFrame = format.mChannelsPerFrame
+                formatFlags = format.mFormatFlags
+                val shouldCreate = supportsFloat32 && pitch.value != 1f
+                pitchInitializing = shouldCreate
+                nextGen to shouldCreate
+            }
         if (createNow) {
             val created =
                 IosPitchAudioUnit.create(processingFormat, frames) { count, buffers, framesOut, flagsOut ->
@@ -155,24 +155,18 @@ internal class IosAudioTapState(
     }
 
     private fun ensurePitchUnitAsync() {
-        val gen: Long
-        val tap: MTAudioProcessingTapRef
-        val rate: Double
-        val channels: UInt
-        val flags: UInt
-        val frames: Int
         synchronized(pitchUnitLock) {
             if (!prepared || !supportsFloat32 || pitchUnit != null || pitchUnitFailed ||
                 pitchInitializing || pitchInitJob?.isActive == true
             ) {
                 return
             }
-            tap = tapRef ?: return
-            gen = preparedGeneration
-            rate = formatSampleRate
-            channels = formatChannelsPerFrame
-            flags = formatFlags
-            frames = maxFrames
+            val tap = tapRef ?: return
+            val gen = preparedGeneration
+            val rate = formatSampleRate
+            val channels = formatChannelsPerFrame
+            val flags = formatFlags
+            val frames = maxFrames
             pitchInitializing = true
             pitchInitJob =
                 scope.launch(Dispatchers.Default) {

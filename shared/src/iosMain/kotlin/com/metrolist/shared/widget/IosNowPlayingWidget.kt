@@ -106,7 +106,7 @@ object IosNowPlayingWidget {
                     controller.presentationState,
                     controller.guestLockedFlow,
                     SongMetadataState.revision,
-                    player.playbackCommands,
+                    combine(player.playbackCommands, player.automaticSeeks) { command, autoSeek -> command to autoSeek },
                     combine(
                         player.currentPosition.map { it > 3_000L }.distinctUntilChanged(),
                         snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },

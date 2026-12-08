@@ -742,7 +742,7 @@ internal class IosPlaybackController(
         scope.launch {
             player.isPlaying
                 .flatMapLatest { playing ->
-                    if (playing) emptyFlow() else player.currentPosition.distinctUntilChanged()
+                    if (playing) emptyFlow() else player.currentPosition
                 }.collect { savePlaybackState() }
         }
         scope.launch {
