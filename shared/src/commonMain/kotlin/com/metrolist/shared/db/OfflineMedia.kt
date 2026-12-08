@@ -10,7 +10,6 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.model.matchesNormalizedSongQuery
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.Dispatchers
@@ -96,6 +95,13 @@ private fun PlaylistEntity.toOfflinePlaylistHeader(playlistId: String): Playlist
         isLocal = isLocal,
     )
 
+private fun Song.matchesOfflineQuery(normalizedQuery: String): Boolean =
+    song.title.containsNormalized(normalizedQuery) ||
+        song.customTitle?.containsNormalized(normalizedQuery) == true ||
+        song.customArtist?.containsNormalized(normalizedQuery) == true ||
+        song.albumName?.containsNormalized(normalizedQuery) == true ||
+        orderedArtists.any { it.name.containsNormalized(normalizedQuery) }
+
 suspend fun MusicDatabase.searchOfflineMedia(
     query: String,
     availableSongIds: Set<String>? = null,
@@ -108,7 +114,7 @@ suspend fun MusicDatabase.searchOfflineMedia(
             dao
                 .allSongs()
                 .first()
-                .filter { it.isAvailableOffline(availableSongIds) && it.toSongItem().matchesNormalizedSongQuery(normalized) }
+                .filter { it.isAvailableOffline(availableSongIds) && it.matchesOfflineQuery(normalized) }
         val albums =
             songs
                 .mapNotNull { it.song.albumId }
