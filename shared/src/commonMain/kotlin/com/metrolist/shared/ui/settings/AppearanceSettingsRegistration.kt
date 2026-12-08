@@ -34,6 +34,7 @@ import com.metrolist.shared.settings.ThemePaletteStyle
 import com.metrolist.shared.settings.YouTubeCanvasMode
 import com.metrolist.shared.settings.desktopDefaultOpenTab
 import com.metrolist.shared.settings.desktopDefaultOpenTabs
+import com.metrolist.shared.settings.isDesktopLinux
 import com.metrolist.shared.settings.isDesktopMac
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
@@ -331,15 +332,17 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     settings.disableWaylandScaleFix = it
                     host.onSettingChanged(SettingsChangeEffect.RESTART, null)
                 }
-                switch(
-                    id = "useNativeWaylandBackend",
-                    title = stringResource(Res.string.settings_use_native_wayland),
-                    description = stringResource(Res.string.settings_use_native_wayland_description),
-                    checked = settings.useNativeWaylandBackend,
-                ) {
-                    settings.useNativeWaylandBackend = it
-                    settings.gnomeWaylandBackendDefaultApplied = true
-                    host.onSettingChanged(SettingsChangeEffect.RESTART, null)
+                if (isDesktopLinux()) {
+                    switch(
+                        id = "useNativeWaylandBackend",
+                        title = stringResource(Res.string.settings_use_native_wayland),
+                        description = stringResource(Res.string.settings_use_native_wayland_description),
+                        checked = settings.useNativeWaylandBackend,
+                    ) {
+                        settings.useNativeWaylandBackend = it
+                        settings.gnomeWaylandBackendDefaultApplied = true
+                        host.onSettingChanged(SettingsChangeEffect.RESTART, null)
+                    }
                 }
                 switch(
                     id = "minimizeToTrayOnClose",

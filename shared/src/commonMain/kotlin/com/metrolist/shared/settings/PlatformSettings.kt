@@ -14,6 +14,8 @@ internal expect fun defaultMinimizeToTrayOnClose(): Boolean
 
 internal expect fun isDesktopMac(): Boolean
 
+internal expect fun isDesktopLinux(): Boolean
+
 internal val largeSettingKeys =
     setOf(
         "aiSlopBlocklistCache",
