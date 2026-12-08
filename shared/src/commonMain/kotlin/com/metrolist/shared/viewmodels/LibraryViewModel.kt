@@ -1262,6 +1262,7 @@ internal suspend fun contentMatchedSongIds(
         val term = query.trim()
         if (term.length < 2) return@withContext emptyList()
         val normalized = term.normalizeForSearch()
+        if (normalized.isEmpty()) return@withContext emptyList()
         val comparator =
             compareBy<SongSearchRow> { (it.customTitle ?: it.title).lowercase() }
                 .let { if (descending) it.reversed() else it }

@@ -352,11 +352,11 @@ internal fun settingsSearchResults(
     registry: SettingsUiRegistry,
     normalized: String,
     listenTogetherEnabled: Boolean,
-): List<SettingsSearchResult> =
-    if (normalized.isBlank()) {
+): List<SettingsSearchResult> {
+    val foldedQuery = normalized.trim().normalizeForSearch()
+    return if (foldedQuery.isEmpty()) {
         emptyList()
     } else {
-        val foldedQuery = normalized.normalizeForSearch()
         registry.pages
             .filter { it.id != SettingsPageId.LISTEN_TOGETHER || listenTogetherEnabled }
             .flatMap { page ->
@@ -401,3 +401,4 @@ internal fun settingsSearchResults(
                 }
             }.distinctBy { it.page.id to it.item?.id }
     }
+}

@@ -805,6 +805,7 @@ internal class AutomotiveMediaLibrary(
                 val local =
                     async(Dispatchers.Default) {
                         val normalized = query.trim().normalizeForSearch()
+                        if (normalized.isEmpty()) return@async emptyList()
                         val exactTitleIds = ArrayList<String>(SEARCH_LIMIT)
                         val titleIds = ArrayList<String>(SEARCH_LIMIT)
                         val metadataIds = ArrayList<String>(SEARCH_LIMIT)
