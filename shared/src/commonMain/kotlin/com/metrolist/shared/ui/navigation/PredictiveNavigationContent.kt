@@ -26,6 +26,8 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.rememberNavigationEventState
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import androidx.navigationevent.compose.NavigationBackHandler as EventBackHandler
 
 @Composable
@@ -55,8 +57,10 @@ fun <T> PredictiveNavigationContent(
     )
     val finishBack = completion
     val backProgress = remember { Animatable(0f) }
+    val enterProgress = remember { Animatable(0f) }
     var swipeEdge by remember { mutableIntStateOf(NavigationEvent.EDGE_LEFT) }
     var leaving by remember { mutableStateOf<Any?>(null) }
+    var entering by remember { mutableStateOf<Any?>(null) }
     val settleSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     LaunchedEffect(targetState, previousState, gesture, finishBack, motion.enabled) {
         try {
@@ -64,29 +68,46 @@ fun <T> PredictiveNavigationContent(
                 gesture != null && backEnabled && !completing && motion.enabled -> {
                     val event = gesture.latestEvent
                     leaving = targetState
+                    entering = previousState
                     if (event.swipeEdge != NavigationEvent.EDGE_NONE) swipeEdge = event.swipeEdge
                     backProgress.snapTo(event.progress)
+                    enterProgress.snapTo(event.progress)
                     // predictiveBackShape draws the gesture; the seek only composes the previous page behind it.
                     state.seekTo(0f, previousState)
                 }
 
                 finishBack != null && finishBack.first == targetState -> {
-                    if (motion.enabled) state.animateTo(finishBack.second) else state.snapTo(finishBack.second)
+                    if (motion.enabled) {
+                        coroutineScope {
+                            launch { enterProgress.animateTo(0f, settleSpec) }
+                            state.animateTo(finishBack.second)
+                        }
+                    } else {
+                        state.snapTo(finishBack.second)
+                    }
                     backProgress.snapTo(0f)
+                    enterProgress.snapTo(0f)
                     leaving = null
+                    entering = null
                     onBack()
                 }
 
                 motion.enabled -> {
                     // A cancelled gesture keeps the previous page behind until the page is full size again.
-                    backProgress.animateTo(0f, settleSpec)
+                    coroutineScope {
+                        launch { enterProgress.animateTo(0f, settleSpec) }
+                        backProgress.animateTo(0f, settleSpec)
+                    }
                     leaving = null
+                    entering = null
                     state.animateTo(targetState)
                 }
 
                 else -> {
                     backProgress.snapTo(0f)
+                    enterProgress.snapTo(0f)
                     leaving = null
+                    entering = null
                     state.snapTo(targetState)
                 }
             }
@@ -98,7 +119,8 @@ fun <T> PredictiveNavigationContent(
     transition.AnimatedContent(
         modifier = modifier,
         transitionSpec = {
-            if (gesture != null) {
+            // After a gesture the previous page is already on screen, so only the leaving page fades.
+            if (gesture != null || (finishBack != null && leaving != null)) {
                 ContentTransform(EnterTransition.None, fadeOut(motion.effectsSpec), targetContentZIndex = -1f, sizeTransform = null)
             } else {
                 val pop = finishBack != null || isPop
@@ -113,10 +135,10 @@ fun <T> PredictiveNavigationContent(
             Modifier
                 .fillMaxSize()
                 .then(
-                    if (destination == leaving) {
-                        Modifier.predictiveBackShape(scrim, pageColor, { backProgress.value }, { swipeEdge })
-                    } else {
-                        Modifier
+                    when (destination) {
+                        leaving -> Modifier.predictiveBackShape(scrim, pageColor, { backProgress.value }, { swipeEdge })
+                        entering -> Modifier.predictiveBackShape(scrim, pageColor, { enterProgress.value }, { swipeEdge }, { true })
+                        else -> Modifier
                     },
                 ).blockInput(!settled || gesture != null || completing),
         ) { content(destination) }
