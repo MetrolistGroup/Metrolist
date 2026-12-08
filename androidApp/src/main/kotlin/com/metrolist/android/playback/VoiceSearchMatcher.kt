@@ -16,6 +16,7 @@ internal object VoiceSearchMatcher {
         query: String,
         title: String,
         artists: List<String> = emptyList(),
+        stripBrackets: Boolean = true,
     ): Double {
         val queryLower = normalizedLowercase(query).trim()
         val queryWords = tokenize(queryLower)
@@ -23,6 +24,7 @@ internal object VoiceSearchMatcher {
         val queryTokens = queryWords.toSet()
         val remaining = stripArtistTokens(queryTokens, artists)
         val fullScore = scoreTitle(queryLower, queryWords, tokenize(normalizedLowercase(title)), remaining)
+        if (!stripBrackets) return fullScore
         val core = coreTitle(title)
         if (core == title) return fullScore
         val coreScore = scoreTitle(queryLower, queryWords, tokenize(normalizedLowercase(core)), remaining)

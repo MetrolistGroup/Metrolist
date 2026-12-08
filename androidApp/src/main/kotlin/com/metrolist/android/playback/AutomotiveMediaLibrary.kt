@@ -1304,6 +1304,13 @@ internal class AutomotiveMediaLibrary(
                         .ifEmpty { artistSongsFromVoiceResults(voiceSongs, request.searchQuery, artist) }
                 if (fallbackSongs.isNotEmpty()) return AutomotiveVoiceQueue(fallbackSongs)
             }
+            if (exactArtists.isEmpty()) {
+                val canonicalArtistSongs =
+                    fuzzyArtistSongs(voiceSongs, request.searchQuery) { song ->
+                        if (song.customArtist.isNullOrBlank()) song.artists.map { it.name } else emptyList()
+                    }
+                if (canonicalArtistSongs.isNotEmpty()) return AutomotiveVoiceQueue(canonicalArtistSongs)
+            }
             if (request.focus == VoiceSearchFocus.ANY) {
                 localAlbumSongs(request).takeIf { hasPlayableSongs(it) }?.let { return AutomotiveVoiceQueue(it) }
             }

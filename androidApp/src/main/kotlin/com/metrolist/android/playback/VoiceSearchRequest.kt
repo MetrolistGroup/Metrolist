@@ -86,7 +86,7 @@ internal data class VoiceSearchRequest(
                         } else {
                             VoiceSearchMatcher.matchesExactTitleAndArtist(searchQuery, candidate.title, artists)
                         }
-                val score = VoiceSearchMatcher.score(matchQuery, candidate.title, artists)
+                val score = VoiceSearchMatcher.score(matchQuery, candidate.title, artists, stripBrackets = candidate is SongItem)
                 Triple(candidate, exactTitleAndArtist, score)
             }.filter { (_, exactTitleAndArtist, score) ->
                 exactTitleAndArtist || score >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
