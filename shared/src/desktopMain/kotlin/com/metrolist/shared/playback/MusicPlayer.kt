@@ -1616,6 +1616,8 @@ class MusicPlayer(
         player.close()
     }
 
+    fun queuedOutputMs(): Long = synchronized(playerLock) { audioPlayer }.queuedOutputMs()
+
     fun setNextVolume(level: Float) {
         synchronized(playerLock) {
             nextTransitionGain = (level / 100f).coerceIn(0f, 1f)

@@ -967,7 +967,11 @@ internal class IosPlaybackController(
             }
         }
         scope.launch {
-            player.nextTrackRequests.collect { if (!guestLocked) skipToNextFromListenTogether() }
+            player.nextTrackRequests.collect {
+                if (!guestLocked && !(pendingPlayback.value == null && canApplyListenTogetherPlayback && player.finishCrossfadeForSkip())) {
+                    skipToNextFromListenTogether()
+                }
+            }
         }
         scope.launch {
             player.previousTrackRequests.collect { if (!guestLocked) skipToPreviousFromListenTogether() }
@@ -1367,6 +1371,7 @@ internal class IosPlaybackController(
 
     override fun skipToNext() {
         if (guestLocked) return
+        if (pendingPlayback.value == null && canApplyListenTogetherPlayback && player.finishCrossfadeForSkip()) return
         skipToNextFromListenTogether(startPlaying = localSongChangeStartsPlayback())
     }
 
