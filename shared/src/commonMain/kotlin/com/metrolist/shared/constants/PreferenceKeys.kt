@@ -42,6 +42,7 @@ val PreferWordSyncedLyricsKey = "preferWordSyncedLyrics"
 val LyricsYoutubeCaptionsEnabledKey = "lyricsYoutubeCaptionsEnabled"
 
 val EnableHapticFeedbackKey = "enableHapticFeedback"
+val LowEndDeviceModeKey = "lowEndDeviceMode"
 val AppIconKey = "appIcon"
 val AutoPureBlackKey = "autoPureBlack"
 val MatugenThemeKey = "matugenTheme"

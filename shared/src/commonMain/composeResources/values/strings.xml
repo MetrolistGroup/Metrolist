@@ -5751,6 +5751,7 @@
     <string name="ai_setup_privacy_settings">Open privacy settings</string>
     <string name="ai_setup_sign_in_again">Sign in again</string>
     <string name="ai_setup_key_limits">Review key limits</string>
+<<<<<<< HEAD
     <string name="lyrics_share_square_image">Square image</string>
     <string name="lyrics_share_story_image">Story image</string>
     <string name="discord_presence_listening_to">Listening to</string>
@@ -5861,4 +5862,6 @@
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <string name="low_end_device_mode">Low End Device Mode</string>
+    <string name="low_end_device_mode_description">This option makes it so when enabled, it replaces some blur effects with a simple fade to save on resources.</string>
 </resources>
