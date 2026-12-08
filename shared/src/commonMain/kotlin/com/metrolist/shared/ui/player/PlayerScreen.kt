@@ -1299,6 +1299,7 @@ fun PlayerScreen(
             val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
             val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
             val canExpandLandscapeLyrics = supportsLandscapeLyricsExpansion && !landscapeQueueVisible
+            val landscapeLyricsExpanded = controlsBesideArtwork && canExpandLandscapeLyrics && lyricsFullscreen
             LaunchedEffect(useLandscapeLayout, canExpandLandscapeLyrics, uiState.isLyricsExpanded) {
                 if (useLandscapeLayout && !canExpandLandscapeLyrics && uiState.isLyricsExpanded) {
                     viewModel.setLyricsExpanded(false)
@@ -1379,7 +1380,7 @@ fun PlayerScreen(
                 isVideoModeResolving &&
                     showVideoButton &&
                     !isFullscreen &&
-                    (useLandscapeLayout || (!uiState.isLyricsVisible && !playerActionsAtBottom)) &&
+                    ((useLandscapeLayout && !landscapeLyricsExpanded) || (!uiState.isLyricsVisible && !playerActionsAtBottom)) &&
                     !canvasMinimalUi
             val artworkCrossfade = if (contentActive) platform.artworkCrossfade(currentSong?.id) else PlayerArtworkCrossfade()
             val crossfadeNextArtworkUrl = artworkCrossfade.nextArtworkUrl
@@ -3093,7 +3094,6 @@ fun PlayerScreen(
                         )
                     }
 
-                    val landscapeLyricsExpanded = controlsBesideArtwork && canExpandLandscapeLyrics && lyricsFullscreen
                     val hasVisibleControlsLoadingIndicator =
                         controlsVisible && !landscapeLyricsExpanded && !canvasMinimalUi && !isListenTogetherGuest
                     if (
