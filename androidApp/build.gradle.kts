@@ -375,6 +375,8 @@ android {
                 setOf(
                     "**/libandroidx.graphics.path.so",
                     "**/libdatastore_shared_counter.so",
+                    // Already stripped by LLD; another NDK strip rewrites its ELF section table.
+                    "**/libopusV2JNI.so",
                     "**/libsentry-android.so",
                     "**/libsentry.so",
                 )
