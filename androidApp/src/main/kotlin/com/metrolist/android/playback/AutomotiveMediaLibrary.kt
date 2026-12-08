@@ -920,10 +920,18 @@ internal class AutomotiveMediaLibrary(
                             ) {
                                 dao.likedSongsByCreateDateAsc().first().map { it.toSongItem() }
                             }
+                        val storedLikedById =
+                            dao
+                                .getSongsByIds(likedSource.map { it.id })
+                                .associateBy { it.id }
                         val likedSongs =
                             likedSource
-                                .map(SongMetadataState::apply)
-                                .filter { song ->
+                                .map { song ->
+                                    storedLikedById[song.id]
+                                        ?.toSongItem()
+                                        ?.let(SongMetadataState::apply)
+                                        ?: SongMetadataState.apply(song)
+                                }.filter { song ->
                                     val exactMatch =
                                         song.matchesSongQuery(qTrim) ||
                                             VoiceSearchMatcher.exactNameMatch(song.title, qTrim) ||
