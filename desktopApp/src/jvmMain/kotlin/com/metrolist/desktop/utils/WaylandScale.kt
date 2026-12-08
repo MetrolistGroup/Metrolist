@@ -69,7 +69,12 @@ object WaylandScale {
     fun detectAndApply() {
         if (applied) return
 
-        if (configureNativeWaylandBackend()) {
+        if (hasWaylandDisplay() && isGnome() && !Settings.shared.gnomeWaylandBackendDefaultApplied) {
+            Settings.shared.useNativeWaylandBackend = true
+            Settings.shared.gnomeWaylandBackendDefaultApplied = true
+        }
+
+        if (configureNativeWaylandBackend(Settings.shared.useNativeWaylandBackend)) {
             applied = true
             log("Applied native Wayland backend (Tao)")
             return
@@ -125,10 +130,14 @@ object WaylandScale {
         return defaultSocketExists(File(runtimeDir, "wayland-0"))
     }
 
+    private fun isGnome(environment: Map<String, String> = System.getenv()): Boolean =
+        environment["XDG_CURRENT_DESKTOP"].orEmpty().split(':').any { it.equals("GNOME", ignoreCase = true) }
+
     internal fun shouldUseNativeWayland(
         environment: Map<String, String> = System.getenv(),
         properties: Properties = System.getProperties(),
         waylandDisplayAvailable: Boolean = hasWaylandDisplay(environment),
+        useNativeWaylandSetting: Boolean = false,
     ): Boolean {
         if (properties.getProperty("metrolist.useWayland") == "false") return false
         if (properties.getProperty("metrolist.useWakefield") == "false") return false
@@ -140,11 +149,18 @@ object WaylandScale {
                 properties.getProperty("metrolist.useWakefield") == "true" ||
                 environment["METROLIST_USE_WAYLAND"] == "1" ||
                 environment["METROLIST_USE_WAKEFIELD"] == "1"
-        return explicitlyRequested || environment["DISPLAY"].isNullOrBlank()
+        return explicitlyRequested || useNativeWaylandSetting || environment["DISPLAY"].isNullOrBlank()
     }
 
-    fun configureNativeWaylandBackend(): Boolean {
-        if (!shouldUseNativeWayland()) return false
+    fun configureNativeWaylandBackend(useNativeWaylandSetting: Boolean = false): Boolean {
+        if (!shouldUseNativeWayland(useNativeWaylandSetting = useNativeWaylandSetting)) return false
+        if (System.getenv("GDK_BACKEND") != "wayland") {
+            runCatching {
+                if ((Native.load("c", LibC::class.java) as LibC).setenv("GDK_BACKEND", "wayland", 1) == 0) {
+                    updateJavaEnv("GDK_BACKEND", "wayland")
+                }
+            }.onFailure { log("Failed to set native GDK_BACKEND: ${it.message}") }
+        }
         // Keep AWT headless so accidental Swing/AWT lookups never attempt an X11 connection.
         System.setProperty("java.awt.headless", "true")
         nativeWaylandActive = true

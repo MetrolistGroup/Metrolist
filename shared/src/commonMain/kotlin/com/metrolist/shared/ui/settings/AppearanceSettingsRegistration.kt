@@ -332,6 +332,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     host.onSettingChanged(SettingsChangeEffect.RESTART, null)
                 }
                 switch(
+                    id = "useNativeWaylandBackend",
+                    title = stringResource(Res.string.settings_use_native_wayland),
+                    description = stringResource(Res.string.settings_use_native_wayland_description),
+                    checked = settings.useNativeWaylandBackend,
+                ) {
+                    settings.useNativeWaylandBackend = it
+                    host.onSettingChanged(SettingsChangeEffect.RESTART, null)
+                }
+                switch(
                     id = "minimizeToTrayOnClose",
                     title = stringResource(Res.string.desktop_minimize_to_tray),
                     description = stringResource(Res.string.desktop_minimize_to_tray_desc),

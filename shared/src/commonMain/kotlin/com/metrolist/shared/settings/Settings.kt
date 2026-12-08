@@ -1025,6 +1025,8 @@ class Settings(
     var showTaskbarProgress by preference(ShowTaskbarProgressKey, false)
     var waylandDefaultFrameApplied by preference(false)
     var disableWaylandScaleFix by preference(false)
+    var useNativeWaylandBackend by preference(false)
+    var gnomeWaylandBackendDefaultApplied by preference(false)
     var macDefaultFrameApplied by preference(false)
     var desktopOnboardingComplete by preference(false)
     var desktopOnboardingInitialized by preference(false)
