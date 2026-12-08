@@ -69,12 +69,15 @@ data class SongSearchRow(
     val artistNames: String?,
 )
 
+fun SongSearchRow.matchesNormalizedMetadata(normalizedQuery: String): Boolean =
+    customArtist?.containsNormalized(normalizedQuery) == true ||
+        albumName?.containsNormalized(normalizedQuery) == true ||
+        artistNames?.split('\u001F')?.any { it.containsNormalized(normalizedQuery) } == true
+
 fun SongSearchRow.matchesNormalizedQuery(normalizedQuery: String): Boolean =
     title.containsNormalized(normalizedQuery) ||
         customTitle?.containsNormalized(normalizedQuery) == true ||
-        customArtist?.containsNormalized(normalizedQuery) == true ||
-        albumName?.containsNormalized(normalizedQuery) == true ||
-        artistNames?.split('\u001F')?.any { it.containsNormalized(normalizedQuery) } == true
+        matchesNormalizedMetadata(normalizedQuery)
 
 private const val SQLITE_MAX_BIND_PARAMETERS = 999
 

@@ -15,7 +15,7 @@ import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.daos.matchesNormalizedQuery
+import com.metrolist.shared.db.daos.matchesNormalizedMetadata
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.PlaylistEntity
@@ -805,15 +805,29 @@ internal class AutomotiveMediaLibrary(
                 val local =
                     async(Dispatchers.Default) {
                         val normalized = query.trim().normalizeForSearch()
-                        val matchedIds =
-                            database
-                                .dao()
-                                .librarySongSearchRows()
-                                .asSequence()
-                                .filter { it.matchesNormalizedQuery(normalized) }
-                                .take(SEARCH_LIMIT)
-                                .map { it.id }
-                                .toList()
+                        val exactTitleIds = ArrayList<String>(SEARCH_LIMIT)
+                        val titleIds = ArrayList<String>(SEARCH_LIMIT)
+                        val metadataIds = ArrayList<String>(SEARCH_LIMIT)
+                        for (row in database.dao().librarySongSearchRows()) {
+                            val normalizedTitle = row.title.normalizeForSearch()
+                            val normalizedCustomTitle = row.customTitle?.normalizeForSearch()
+                            when {
+                                normalizedTitle == normalized || normalizedCustomTitle == normalized -> {
+                                    if (exactTitleIds.size < SEARCH_LIMIT) exactTitleIds.add(row.id)
+                                }
+
+                                normalizedTitle.contains(normalized) || normalizedCustomTitle?.contains(normalized) == true -> {
+                                    if (exactTitleIds.size + titleIds.size < SEARCH_LIMIT) titleIds.add(row.id)
+                                }
+
+                                exactTitleIds.size + titleIds.size + metadataIds.size < SEARCH_LIMIT &&
+                                    row.matchesNormalizedMetadata(normalized) -> {
+                                    metadataIds.add(row.id)
+                                }
+                            }
+                            if (exactTitleIds.size >= SEARCH_LIMIT) break
+                        }
+                        val matchedIds = (exactTitleIds + titleIds + metadataIds).take(SEARCH_LIMIT)
                         if (matchedIds.isEmpty()) {
                             emptyList()
                         } else {
