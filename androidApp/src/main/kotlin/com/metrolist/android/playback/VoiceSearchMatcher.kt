@@ -1,6 +1,7 @@
 package com.metrolist.android.playback
 
 import com.metrolist.shared.utils.normalizeForSearch
+import java.text.Normalizer
 
 internal object VoiceSearchMatcher {
     const val STRONG_MATCH_THRESHOLD = 0.60
@@ -78,7 +79,8 @@ internal object VoiceSearchMatcher {
         }
     }
 
-    private fun normalizedLowercase(text: String): String = text.normalizeForSearch()
+    // Recompose Hangul syllables after NFD diacritic stripping so length guards match syllable counts.
+    private fun normalizedLowercase(text: String): String = Normalizer.normalize(text.normalizeForSearch(), Normalizer.Form.NFC)
 
     private fun tokenize(text: String): List<String> =
         PUNCTUATION_REGEX
