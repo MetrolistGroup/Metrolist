@@ -348,6 +348,14 @@ interface SongDao {
     fun allSongs(): Flow<List<Song>>
 
     @Transaction
+    @Query("SELECT * FROM song WHERE isLocal = 1 ORDER BY rowid")
+    suspend fun localSongs(): List<Song>
+
+    @Transaction
+    @Query("SELECT * FROM song WHERE isLocal = 1 OR isDownloaded = 1 OR isCached = 1 ORDER BY rowid")
+    suspend fun offlineCandidateSongs(): List<Song>
+
+    @Transaction
     @Query(
         "SELECT *, (SELECT COUNT(1) FROM song_artist_map JOIN song ON song_artist_map.songId = song.id WHERE artistId = artist.id AND song.inLibrary IS NOT NULL) AS songCount FROM artist WHERE songCount > 0 ORDER BY rowId",
     )

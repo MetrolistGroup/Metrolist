@@ -110,11 +110,13 @@ suspend fun MusicDatabase.searchOfflineMedia(
     if (normalized.isEmpty()) return emptyList()
     return withContext(Dispatchers.Default) {
         val dao = dao()
-        val songs =
-            dao
-                .allSongs()
-                .first()
-                .filter { it.isAvailableOffline(availableSongIds) && it.matchesOfflineQuery(normalized) }
+        val candidates =
+            if (availableSongIds != null) {
+                (dao.localSongs() + dao.getSongsByIds(availableSongIds.toList())).distinctBy { it.id }
+            } else {
+                dao.offlineCandidateSongs()
+            }
+        val songs = candidates.filter { it.matchesOfflineQuery(normalized) }
         val albums =
             songs
                 .mapNotNull { it.song.albumId }
