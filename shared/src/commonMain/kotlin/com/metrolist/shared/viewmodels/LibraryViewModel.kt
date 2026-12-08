@@ -1230,16 +1230,18 @@ internal suspend fun contentMatchedSongs(
         if (term.length < 2) return@withContext emptyList()
         val normalized = term.normalizeForSearch()
         val comparator =
-            compareBy<SongItem> { SongMetadataState.apply(it).title.lowercase() }
+            compareBy<Pair<SongItem, String>> { it.second }
                 .let { if (descending) it.reversed() else it }
-                .thenBy { it.id }
+                .thenBy { it.first.id }
         database
             .dao()
             .songsByNameAsc()
             .first()
             .map { it.toSongItem() }
             .filter { it.matchesNormalizedSongQuery(normalized) }
+            .map { it to SongMetadataState.apply(it).title.lowercase() }
             .sortedWith(comparator)
             .drop(offset)
             .take(LIBRARY_SEARCH_PAGE_SIZE)
+            .map { it.first }
     }
