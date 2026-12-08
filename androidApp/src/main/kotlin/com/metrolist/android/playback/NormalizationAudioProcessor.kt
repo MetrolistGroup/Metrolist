@@ -28,6 +28,8 @@ internal class NormalizationAudioProcessor(
     private var streamResource: PlaybackResource? = null
 
     @Volatile private var streamGain = 1f
+    private var pendingInput = AudioProcessor.EMPTY_BUFFER
+    private var pendingOutput = AudioProcessor.EMPTY_BUFFER
 
     @Synchronized
     fun refreshGain() {
@@ -37,6 +39,8 @@ internal class NormalizationAudioProcessor(
 
     @Synchronized
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
+        pendingInput = AudioProcessor.EMPTY_BUFFER
+        pendingOutput = AudioProcessor.EMPTY_BUFFER
         // The next item's PCM can reach the sink before the playlist transition reaches the app.
         val nextStreamResource =
             streamMetadata.periodUid?.takeUnless { streamMetadata.timeline.isEmpty }?.let { uid ->
@@ -59,18 +63,48 @@ internal class NormalizationAudioProcessor(
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
+        if (pendingOutput.hasRemaining()) return
+        if (pendingInput !== AudioProcessor.EMPTY_BUFFER) {
+            pendingInput.position(pendingInput.limit())
+            pendingInput = AudioProcessor.EMPTY_BUFFER
+            pendingOutput = AudioProcessor.EMPTY_BUFFER
+        }
         // An empty replaceOutputBuffer() can return the shared EMPTY_BUFFER that is also our input.
         if (!inputBuffer.hasRemaining()) return
-        val output = replaceOutputBuffer(inputBuffer.remaining())
         val gain = streamGain
         if (gain == 1f) {
-            output.put(inputBuffer)
-        } else {
-            while (inputBuffer.hasRemaining()) {
-                val sample = inputBuffer.short
-                output.putShort(if (gain < 1f) (sample * gain).toInt().toShort() else normalizationBoostPcm16(sample, gain))
-            }
+            pendingInput = inputBuffer
+            pendingOutput = inputBuffer.duplicate().order(inputBuffer.order())
+            return
+        }
+        val output = replaceOutputBuffer(inputBuffer.remaining())
+        while (inputBuffer.hasRemaining()) {
+            val sample = inputBuffer.short
+            output.putShort(if (gain < 1f) (sample * gain).toInt().toShort() else normalizationBoostPcm16(sample, gain))
         }
         output.flip()
+    }
+
+    override fun getOutput(): ByteBuffer {
+        if (pendingInput !== AudioProcessor.EMPTY_BUFFER) {
+            super.getOutput()
+            return pendingOutput
+        }
+        return super.getOutput()
+    }
+
+    override fun isEnded(): Boolean = super.isEnded() && !pendingOutput.hasRemaining()
+
+    override fun onQueueEndOfStream() {
+        if (!pendingOutput.hasRemaining() && pendingInput !== AudioProcessor.EMPTY_BUFFER) {
+            pendingInput.position(pendingInput.limit())
+            pendingInput = AudioProcessor.EMPTY_BUFFER
+            pendingOutput = AudioProcessor.EMPTY_BUFFER
+        }
+    }
+
+    override fun onReset() {
+        pendingInput = AudioProcessor.EMPTY_BUFFER
+        pendingOutput = AudioProcessor.EMPTY_BUFFER
     }
 }

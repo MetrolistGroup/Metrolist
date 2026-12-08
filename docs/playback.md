@@ -26,13 +26,13 @@ Android video-mode switches use bounded recovery when replacement preparation fa
 
 Client-health persistence is optional on every platform. Writes run in a process-owned IO scope and are serialized. Trackers using the same settings share the latest bounded snapshot until the setter completes off the main thread, where Android waits for blob storage. A failed write logs the storage error and retains the snapshot; later health updates retry it. A completed older write cannot clear a newer update, reset or forgiveness. Cancellation propagates within the writer without cancelling future writes. Health is excluded from backup export and restore.
 
-On Android, an offload AudioTrack that stops advancing its playback head after entering offload sleep is switched to PCM after two seconds. The 12-second playback watchdog remains the fallback for other output stalls.
+Android checks the AudioTrack playback head once per second throughout offload sleep and switches to PCM after two seconds without observed progress. The 12-second playback watchdog remains the fallback for other output stalls.
 
 Linux desktop prefers native PipeWire output. An unavailable library or daemon, a disconnected stream, or five seconds without consuming a full PCM ring selects Java Sound for the session and triggers one in-app notice. Output replacement retains unplayed PCM. Creation failures after fallback and drain failures use the existing audio-output error handling. See [Linux audio setup](desktop.md#linux-audio-setup) for routing and sandbox requirements.
 
 ## Android track transitions
 
-When crossfade is disabled, or same-album gapless is enabled for consecutive tracks on one album, Android adds the resolved next audio source to the active ExoPlayer playlist before the current track ends. ExoPlayer handles the boundary without replacing the player or its audio session. Per-stream metadata selects both normalization attenuation and boost for queued PCM. Player volume applies only user, sleep timer and crossfade gains. Offload requires gapless support and stays disabled when either queued track needs normalization.
+When crossfade is disabled, or same-album gapless is enabled for consecutive tracks on one album, Android adds the resolved next audio source to the active ExoPlayer playlist before the current track ends. ExoPlayer handles the boundary without replacing the player or its audio session. Output volume applies user, sleep timer, crossfade and normalization attenuation gains, while `NormalizationAudioProcessor` handles boost on PCM. Offload requires gapless support only for queued same-album gapless transitions and stays disabled when either queued track needs normalization boost.
 
 After a native handover, Android removes finished playlist items before queue promotion. The active player holds only the current source and, while preloading, the next source.
 
@@ -62,7 +62,7 @@ The shared observer sends a four-character SHA-256 prefix to the [SponsorBlock A
 
 The shared dialog accepts one minute through 23 hours and 59 minutes. Saved defaults include duration, finish-current-song and fade. Reset uses those defaults or 15 minutes with both options off. Closing the dialog keeps an active timer running; canceling stops it and restores gain.
 
-Finish current song arms an end-of-song stop when the countdown expires and cancels crossfade. Fade applies to the final song. Unknown duration keeps full gain until a duration or end event is available. Desktop uses a wall-clock countdown, including suspension time.
+Finish current song arms an end-of-song stop when the countdown expires and cancels crossfade. Fade applies to the final song. Android samples an active end-of-song fade every 500 ms while playing, independently of background progress publishing. Unknown duration keeps full gain until a duration or end event is available. Desktop uses a wall-clock countdown, including suspension time.
 
 ## Network monitoring and casting
 

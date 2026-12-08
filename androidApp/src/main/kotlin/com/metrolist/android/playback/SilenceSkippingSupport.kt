@@ -1,24 +1,32 @@
 package com.metrolist.android.playback
 
 import android.content.Context
+import android.os.Handler
 import androidx.compose.runtime.snapshotFlow
 import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.AudioProcessorChain
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.audio.SonicAudioProcessor
+import androidx.media3.decoder.opus.LibopusAudioRenderer
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.audio.AudioOutputProvider
+import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.AudioTrackAudioOutputProvider
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import com.metrolist.shared.playback.InstantSilenceDetector
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.instantSilenceSeekTarget
@@ -47,6 +55,8 @@ internal class SilenceSkippingSupport(
     onAudioOutputEvent: ((String, Map<String, String>) -> Unit)? = null,
     onOutputSignal: (AudioOutputSignal) -> Unit = {},
 ) {
+    @Volatile var audioOffloadPreferences: AudioOffloadPreferences = AudioOffloadPreferences.DEFAULT
+
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     private val detector = SilenceDetectorAudioProcessor()
     private val audioPositionDiagnostics = AudioPositionDiagnostics()
@@ -91,7 +101,40 @@ internal class SilenceSkippingSupport(
                     },
                 )
             }
-        }.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+
+            override fun buildAudioRenderers(
+                context: Context,
+                extensionRendererMode: Int,
+                mediaCodecSelector: MediaCodecSelector,
+                enableDecoderFallback: Boolean,
+                audioSink: AudioSink,
+                eventHandler: Handler,
+                eventListener: AudioRendererEventListener,
+                out: ArrayList<Renderer>,
+            ) {
+                // Keep MediaCodecAudioRenderer available for Opus hardware offload, while preferring in-process libopus for PCM decoding.
+                val startIndex = out.size
+                super.buildAudioRenderers(
+                    context,
+                    EXTENSION_RENDERER_MODE_OFF,
+                    mediaCodecSelector,
+                    enableDecoderFallback,
+                    audioSink,
+                    eventHandler,
+                    eventListener,
+                    out,
+                )
+                out.add(
+                    startIndex,
+                    OffloadDeferringLibopusAudioRenderer(
+                        eventHandler = eventHandler,
+                        eventListener = eventListener,
+                        audioSink = audioSink,
+                        offloadPreferences = { this@SilenceSkippingSupport.audioOffloadPreferences },
+                    ),
+                )
+            }
+        }
 
     fun attach(player: ExoPlayer) {
         player.skipSilenceEnabled = Settings.shared.skipSilence
@@ -303,5 +346,29 @@ internal class SilenceDetectorAudioProcessor : BaseAudioProcessor() {
         pendingOutput = AudioProcessor.EMPTY_BUFFER
         detector = null
         resetTracking()
+    }
+}
+
+private class OffloadDeferringLibopusAudioRenderer(
+    eventHandler: Handler,
+    eventListener: AudioRendererEventListener,
+    private val audioSink: AudioSink,
+    private val offloadPreferences: () -> AudioOffloadPreferences,
+) : LibopusAudioRenderer(eventHandler, eventListener, audioSink) {
+    override fun supportsFormatInternal(format: Format): Int {
+        val preferences = offloadPreferences()
+        if (
+            preferences.audioOffloadMode != AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED &&
+            MimeTypes.AUDIO_OPUS.equals(format.sampleMimeType, ignoreCase = true)
+        ) {
+            val support = audioSink.getFormatOffloadSupport(format)
+            if (support.isFormatSupported &&
+                (!preferences.isGaplessSupportRequired || support.isGaplessSupported) &&
+                (!preferences.isSpeedChangeSupportRequired || support.isSpeedChangeSupported)
+            ) {
+                return C.FORMAT_UNSUPPORTED_SUBTYPE
+            }
+        }
+        return super.supportsFormatInternal(format)
     }
 }

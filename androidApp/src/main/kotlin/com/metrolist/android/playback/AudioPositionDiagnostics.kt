@@ -15,10 +15,36 @@ import androidx.media3.exoplayer.audio.ForwardingAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
 
 internal class AudioPositionDiagnostics {
-    @Volatile var details: Map<String, String> = emptyMap()
-        private set
-
     @Volatile private var audioTrack: AudioTrack? = null
+
+    @Volatile private var activeOutput: ActiveOutput? = null
+
+    private class ActiveOutput(
+        val track: AudioTrack,
+        val config: AudioOutputProvider.OutputConfig,
+        val output: AudioOutput,
+    ) {
+        @Volatile var lastPositionUs: Long = Long.MIN_VALUE
+
+        @Volatile var lastPositionNs: Long = Long.MIN_VALUE
+    }
+
+    val details: Map<String, String>
+        get() {
+            val current = activeOutput ?: return emptyMap()
+            val positionUs = current.lastPositionUs.takeUnless { it == Long.MIN_VALUE } ?: return emptyMap()
+            val sampleNs = current.lastPositionNs.takeUnless { it == Long.MIN_VALUE } ?: System.nanoTime()
+            return runCatching {
+                snapshot(
+                    track = current.track,
+                    config = current.config,
+                    timestamp = AudioTimestamp(),
+                    positionUs = positionUs,
+                    nowNs = sampleNs,
+                    outputSpeed = current.output.playbackParameters.speed,
+                )
+            }.getOrElse { mapOf("audioPositionDiagnosticError" to it.javaClass.simpleName) }
+        }
 
     fun playbackHeadPosition(): Long? =
         audioTrack?.let { track ->
@@ -53,11 +79,9 @@ internal class AudioPositionDiagnostics {
                     } else {
                         diagnosticOutput
                     }
-                details = emptyMap()
+                val active = ActiveOutput(track, config, output)
+                activeOutput = active
                 return object : ForwardingAudioOutput(output) {
-                    private var lastSampleNs = Long.MIN_VALUE
-                    private val timestamp = AudioTimestamp()
-
                     @Volatile private var released = false
                     private val routingListener =
                         AudioRouting.OnRoutingChangedListener {
@@ -76,13 +100,8 @@ internal class AudioPositionDiagnostics {
 
                     override fun getPositionUs(): Long {
                         val positionUs = super.getPositionUs()
-                        val nowNs = System.nanoTime()
-                        if (lastSampleNs == Long.MIN_VALUE || nowNs - lastSampleNs >= 1_000_000_000L) {
-                            lastSampleNs = nowNs
-                            details =
-                                runCatching { snapshot(track, config, timestamp, positionUs, nowNs, playbackParameters.speed) }
-                                    .getOrElse { mapOf("audioPositionDiagnosticError" to it.javaClass.simpleName) }
-                        }
+                        active.lastPositionUs = positionUs
+                        active.lastPositionNs = System.nanoTime()
                         return positionUs
                     }
 
@@ -90,7 +109,7 @@ internal class AudioPositionDiagnostics {
                         released = true
                         track.removeOnRoutingChangedListener(routingListener)
                         if (audioTrack === track) audioTrack = null
-                        details = emptyMap()
+                        if (activeOutput === active) activeOutput = null
                         super.release()
                     }
                 }
