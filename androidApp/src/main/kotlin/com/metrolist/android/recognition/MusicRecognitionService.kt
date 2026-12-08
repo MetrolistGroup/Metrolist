@@ -2,11 +2,18 @@ package com.metrolist.android.recognition
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.metrolist.shared.db.MusicDatabase
@@ -28,8 +35,12 @@ import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,6 +55,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
 
 object MusicRecognitionService : KoinComponent {
@@ -55,8 +67,12 @@ object MusicRecognitionService : KoinComponent {
     val status: StateFlow<RecognitionStatus> = _status.asStateFlow()
     private val _audioLevel = MutableStateFlow(0f)
 
-    /** Microphone level normalized to 0..1. */
+    /** Microphone or internal audio level normalized to 0..1. */
     val audioLevel: StateFlow<Float> = _audioLevel.asStateFlow()
+    private val _isInternalAudio = MutableStateFlow(false)
+    val isInternalAudio: StateFlow<Boolean> = _isInternalAudio.asStateFlow()
+    private val _pendingLaunchStart = MutableStateFlow(false)
+    val pendingLaunchStart: StateFlow<Boolean> = _pendingLaunchStart.asStateFlow()
     private val database: MusicDatabase by inject()
     private val mutex = Mutex()
     private val applicationScope: CoroutineScope by inject()
@@ -70,14 +86,33 @@ object MusicRecognitionService : KoinComponent {
     fun hasRecordPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
+    fun shouldUseInternalAudio(context: Context): Boolean = InternalAudioCapture.shouldUseInternalAudio(context)
+
+    fun observeInternalAudioEligibility(context: Context): Flow<Boolean> = InternalAudioCapture.observeInternalAudioEligibility(context)
+
+    fun requestLaunchStart() {
+        _pendingLaunchStart.value = true
+    }
+
+    fun consumeLaunchStart() {
+        _pendingLaunchStart.value = false
+    }
+
     fun reset() {
         cancelRequested = true
         activeSession = Any()
+        _pendingLaunchStart.value = false
+        _isInternalAudio.value = false
         _status.value = RecognitionStatus.Ready
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun recognize(context: Context): RecognitionStatus =
+    suspend fun recognize(
+        context: Context,
+        projectionResultCode: Int? = null,
+        projectionData: Intent? = null,
+        onProjectionReleased: () -> Unit = {},
+    ): RecognitionStatus =
         withContext(Dispatchers.IO) {
             if (!hasRecordPermission(context)) {
                 return@withContext RecognitionStatus
@@ -91,12 +126,15 @@ object MusicRecognitionService : KoinComponent {
                 }
                 mutex.lock()
             }
+            val mediaProjection = obtainMediaProjection(context, projectionResultCode, projectionData)
             try {
                 cancelRequested = false
                 val session = Any()
                 activeSession = session
+                _isInternalAudio.value = false
                 _status.value = RecognitionStatus.Listening
-                val audio = recordAudio()
+                val audio = recordAudio(context, mediaProjection, onProjectionReleased)
+                _isInternalAudio.value = false
                 if (cancelRequested) {
                     return@withContext RecognitionStatus.Ready.also { _status.value = it }
                 }
@@ -136,6 +174,9 @@ object MusicRecognitionService : KoinComponent {
                     RecognitionStatus.Error(userFacingMessage(e))
                 }.also { _status.value = it }
             } finally {
+                _isInternalAudio.value = false
+                val _ = runCatching { mediaProjection?.stop() }
+                onProjectionReleased()
                 mutex.unlock()
             }
         }
@@ -147,34 +188,210 @@ object MusicRecognitionService : KoinComponent {
             else -> getString(Res.string.recognition_failed)
         }
 
+    private fun obtainMediaProjection(
+        context: Context,
+        resultCode: Int?,
+        data: Intent?,
+    ): MediaProjection? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        if (resultCode != Activity.RESULT_OK || data == null) return null
+        val manager = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager ?: return null
+        return runCatching { manager.getMediaProjection(resultCode, data) }
+            .onFailure { Timber.tag(LOG_TAG).w(it, "Failed to obtain MediaProjection; falling back to mic") }
+            .getOrNull()
+    }
+
     @SuppressLint("MissingPermission")
-    private suspend fun recordAudio(): ByteArray =
+    private suspend fun recordAudio(
+        context: Context,
+        mediaProjection: MediaProjection?,
+        onProjectionReleased: () -> Unit,
+    ): ByteArray =
         withContext(Dispatchers.IO) {
             val minBuffer = AudioRecord.getMinBufferSize(INPUT_SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val bufferSize = minBuffer.coerceAtLeast(INPUT_SAMPLE_RATE / 2)
-            val recorder =
-                AudioRecord(
-                    MediaRecorder.AudioSource.MIC,
-                    INPUT_SAMPLE_RATE,
-                    AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT,
-                    bufferSize,
-                )
+            val levelLock = Any()
+            var internalLevel = 0f
+            var micLevel = 0f
+            val projectionRevoked = AtomicBoolean(false)
+            val projectionStoppedByUs = AtomicBoolean(false)
+            val internalReleased = AtomicBoolean(false)
+            var internalRecorder: AudioRecord? = null
+            val projectionCallback =
+                if (mediaProjection != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    object : MediaProjection.Callback() {
+                        override fun onStop() {
+                            if (projectionStoppedByUs.get()) return
+                            projectionRevoked.set(true)
+                            _isInternalAudio.value = false
+                            synchronized(levelLock) {
+                                internalLevel = 0f
+                                _audioLevel.value = micLevel
+                            }
+                            onProjectionReleased()
+                            val _ = runCatching { internalRecorder?.stop() }
+                        }
+                    }.also { callback ->
+                        mediaProjection.registerCallback(callback, Handler(Looper.getMainLooper()))
+                    }
+                } else {
+                    null
+                }
+            internalRecorder =
+                if (mediaProjection != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !projectionRevoked.get()) {
+                    runCatching { InternalAudioCapture.createAudioRecord(mediaProjection, INPUT_SAMPLE_RATE, bufferSize) }
+                        .onFailure { Timber.tag(LOG_TAG).w(it, "Failed to initialize internal audio capture") }
+                        .getOrNull()
+                } else {
+                    null
+                }
+            val hasMic = context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)
+            val micRecorder =
+                if (hasMic) {
+                    createMicRecorder(bufferSize)
+                } else {
+                    null
+                }
+            if (internalRecorder == null && micRecorder == null) {
+                if (projectionCallback != null) {
+                    val _ = runCatching { mediaProjection?.unregisterCallback(projectionCallback) }
+                }
+                error("No audio recorder available")
+            }
+            try {
+                coroutineScope {
+                    val internalDeferred =
+                        internalRecorder
+                            ?.takeUnless { projectionRevoked.get() }
+                            ?.let { recorder ->
+                                async {
+                                    try {
+                                        runCatching {
+                                            captureStream(
+                                                recorder = recorder,
+                                                bufferSize = bufferSize,
+                                                stopRequested = { projectionRevoked.get() },
+                                                onStarted = {
+                                                    if (!projectionRevoked.get()) {
+                                                        _isInternalAudio.value = true
+                                                    }
+                                                },
+                                            ) { level ->
+                                                synchronized(levelLock) {
+                                                    internalLevel = if (projectionRevoked.get()) 0f else level
+                                                    _audioLevel.value = maxOf(internalLevel, micLevel)
+                                                }
+                                            }
+                                        }.onFailure { error ->
+                                            _isInternalAudio.value = false
+                                            if (error is CancellationException) throw error
+                                            Timber.tag(LOG_TAG).w(error, "Internal audio capture failed")
+                                        }.getOrNull()
+                                    } finally {
+                                        _isInternalAudio.value = false
+                                        if (internalReleased.compareAndSet(false, true)) {
+                                            val _ = runCatching { recorder.stop() }
+                                            recorder.release()
+                                        }
+                                    }
+                                }
+                            }
+                    val micDeferred =
+                        micRecorder?.let { recorder ->
+                            async {
+                                runCatching {
+                                    captureStream(recorder = recorder, bufferSize = bufferSize) { level ->
+                                        synchronized(levelLock) {
+                                            micLevel = level
+                                            _audioLevel.value = maxOf(internalLevel, micLevel)
+                                        }
+                                    }
+                                }.onFailure { error ->
+                                    if (error is CancellationException) throw error
+                                    Timber.tag(LOG_TAG).w(error, "Microphone capture failed")
+                                }.getOrNull()
+                            }
+                        }
+                    val internalBytes = internalDeferred?.await()
+                    val micBytes = micDeferred?.await()
+                    val usableInternalBytes = internalBytes?.takeUnless { projectionRevoked.get() }
+                    when {
+                        usableInternalBytes != null && InternalAudioCapture.hasAudioSignal(usableInternalBytes) -> usableInternalBytes
+                        micBytes != null && micBytes.isNotEmpty() -> micBytes
+                        usableInternalBytes != null -> usableInternalBytes
+                        else -> error("Audio capture failed")
+                    }
+                }
+            } finally {
+                _isInternalAudio.value = false
+                _audioLevel.value = 0f
+                if (internalReleased.compareAndSet(false, true)) {
+                    internalRecorder?.let {
+                        val _ = runCatching { it.stop() }
+                        it.release()
+                    }
+                }
+                micRecorder?.let {
+                    val _ = runCatching { it.stop() }
+                    it.release()
+                }
+                projectionStoppedByUs.set(true)
+                if (projectionCallback != null) {
+                    val _ = runCatching { mediaProjection?.unregisterCallback(projectionCallback) }
+                }
+                val _ = runCatching { mediaProjection?.stop() }
+                onProjectionReleased()
+            }
+        }
+
+    @SuppressLint("MissingPermission")
+    private fun createMicRecorder(bufferSize: Int): AudioRecord? {
+        val recorder =
+            AudioRecord(
+                MediaRecorder.AudioSource.MIC,
+                INPUT_SAMPLE_RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+                bufferSize,
+            )
+        if (recorder.state != AudioRecord.STATE_INITIALIZED) {
+            recorder.release()
+            return null
+        }
+        return recorder
+    }
+
+    private suspend fun captureStream(
+        recorder: AudioRecord,
+        bufferSize: Int,
+        stopRequested: () -> Boolean = { false },
+        onStarted: () -> Unit = {},
+        onLevel: (Float) -> Unit,
+    ): ByteArray =
+        withContext(Dispatchers.IO) {
             val output = ByteArrayOutputStream(INPUT_SAMPLE_RATE * 2 * 12)
             val buffer = ByteArray(bufferSize)
             val started = SystemClock.elapsedRealtime()
+            recorder.startRecording()
+            onStarted()
             try {
-                recorder.startRecording()
-                while (SystemClock.elapsedRealtime() - started < RECORDING_DURATION_MS && coroutineContext.isActive && !cancelRequested) {
-                    val read = recorder.read(buffer, 0, buffer.size)
-                    check(read > 0) { "AudioRecord.read returned $read" }
+                while (
+                    SystemClock.elapsedRealtime() - started < RECORDING_DURATION_MS &&
+                    coroutineContext.isActive &&
+                    !cancelRequested &&
+                    !stopRequested()
+                ) {
+                    val read = recorder.read(buffer, 0, buffer.size, AudioRecord.READ_NON_BLOCKING)
+                    check(read >= 0) { "AudioRecord.read returned $read" }
+                    if (read == 0) {
+                        delay(15)
+                        continue
+                    }
                     output.write(buffer, 0, read)
-                    _audioLevel.value = computeAudioLevel(buffer, read)
+                    onLevel(computeAudioLevel(buffer, read))
                 }
             } finally {
-                _audioLevel.value = 0f
                 val _ = runCatching { recorder.stop() }
-                recorder.release()
             }
             output.toByteArray()
         }
