@@ -30,7 +30,10 @@ import java.awt.event.WindowEvent
 import java.beans.PropertyChangeListener
 
 @Composable
-fun DesktopWindowScope.DesktopDensityProvider(content: @Composable () -> Unit) {
+fun DesktopWindowScope.DesktopDensityProvider(
+    useWindowOriginForScale: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     val userScale = DensityScale.fromValue(Settings.shared.densityScaleFactor).value
     val systemDensity = LocalDensity.current
     val window = awtWindow
@@ -43,7 +46,10 @@ fun DesktopWindowScope.DesktopDensityProvider(content: @Composable () -> Unit) {
         return
     }
 
-    var scale by remember { mutableStateOf(WaylandScale.getWindowScale(window.x, window.y, window.width, window.height)) }
+    fun windowScale(): Float? =
+        WaylandScale.getWindowScale(window.x, window.y, window.width, window.height, useWindowOrigin = useWindowOriginForScale)
+
+    var scale by remember(window, useWindowOriginForScale) { mutableStateOf(windowScale()) }
 
     var visible by remember { mutableStateOf(window.isVisible && (window !is Frame || window.extendedState and Frame.ICONIFIED == 0)) }
     val boundsChanges = remember(window) { Channel<Unit>(Channel.CONFLATED) }
@@ -91,7 +97,7 @@ fun DesktopWindowScope.DesktopDensityProvider(content: @Composable () -> Unit) {
         }
     }
 
-    LaunchedEffect(window, visible) {
+    LaunchedEffect(window, visible, useWindowOriginForScale) {
         if (!visible) return@LaunchedEffect
         var previousBounds = window.bounds
         var pollUntilNanos = 0L
@@ -101,7 +107,7 @@ fun DesktopWindowScope.DesktopDensityProvider(content: @Composable () -> Unit) {
                 pollUntilNanos = System.nanoTime() + 1_000_000_000L
                 previousBounds = bounds
             }
-            val newScale = WaylandScale.getWindowScale(window.x, window.y, window.width, window.height)
+            val newScale = windowScale()
             if (newScale != scale) {
                 scale = newScale
             }

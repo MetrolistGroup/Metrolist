@@ -10,7 +10,7 @@ class ArtworkPrefetchWindow<T>(
         val wanted = urls.toSet()
         val departing = requests.keys.filterNot { it in wanted }
         departing.forEach { requests.remove(it)?.let(dispose) }
-        urls.forEach { url -> requests.getOrPut(url) { enqueue(url) } }
+        urls.forEach { url -> val _ = requests.getOrPut(url) { enqueue(url) } }
     }
 
     fun clear() {

@@ -152,7 +152,6 @@ tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
             "wrywebview-" to "$jnaPlatform/",
             "nucleus." to "nucleus/native/${jnaPlatform.replace("x86-64", "x64")}/",
             "share-jvm" to "nucleus/native/${jnaPlatform.replace("x86-64", "x64")}/",
-            "ComposeNativeTray-jvm" to "composetray/native/${jnaPlatform.replace("x86-64", "x64")}/",
         )
     val outputFiles = outputs.files
     // doLast must not read script-level values; the configuration cache cannot store the script object.
@@ -322,14 +321,14 @@ kotlin {
 
                 implementation(libs.darkmodedetector)
 
-                implementation(libs.composenativetray)
+                implementation(libs.nucleus.tray)
                 implementation(libs.sharesheet)
                 implementation(libs.windowstaskbar)
                 implementation(libs.taskbarprogress)
                 implementation(libs.mediacontrols)
                 // KMP's dependency handler takes exclusions only with string notation.
                 implementation(
-                    libs.decorated.window.tao
+                    libs.nucleus.window.runtime
                         .get()
                         .toString(),
                 ) {
@@ -649,7 +648,19 @@ tasks.named<ProcessResources>("jvmProcessResources") {
     dependsOn(generateSentryDebugMetaProperties)
     from(sentryDebugMetaProperties)
     from(layout.projectDirectory.dir("src/desktopMain/resources")) {
-        include("logo.svg", "logo.png", "logo_dark.png", "logo.icns", "logo.ico", "nucleus/nucleus-app.properties")
+        include(
+            buildList {
+                add("logo.svg")
+                add("logo.png")
+                add("logo_dark.png")
+                add("nucleus/nucleus-app.properties")
+                if (platform == "mac") add("logo.icns")
+                if (platform == "win") add("logo.ico")
+            },
+        )
+    }
+    if (platform != "win") {
+        exclude("next.ico", "pause.ico", "play.ico", "previous.ico")
     }
 }
 
@@ -657,9 +668,31 @@ compose.resources {
     packageOfResClass = "com.metrolist.desktop.generated.resources"
 }
 
+val desktopModuleJvmArgs =
+    buildList {
+        add("--enable-native-access=ALL-UNNAMED")
+        add("--sun-misc-unsafe-memory-access=allow")
+        add("--add-opens=java.base/java.lang=ALL-UNNAMED")
+        add("--add-opens=java.desktop/sun.awt=ALL-UNNAMED")
+        add("--add-opens=java.desktop/java.awt=ALL-UNNAMED")
+        add("--add-opens=java.desktop/sun.swing=ALL-UNNAMED")
+        when (platform) {
+            "linux" -> {
+                add("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
+                add("--add-opens=jdk.security.auth/com.sun.security.auth.module=ALL-UNNAMED")
+            }
+
+            "mac" -> {
+                add("--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED")
+                add("--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED")
+            }
+        }
+    }
+
 // Compose strips command-line tools from its runtime; temporarily restore java to generate the base CDS archive.
 tasks.withType<AbstractJLinkTask>().configureEach {
-    val cdsOptions = desktopMemoryJvmArgs.toList()
+    // Match the packaged launcher's module options so HotSpot keeps optimized module handling when mapping base CDS.
+    val cdsOptions = desktopModuleJvmArgs + desktopMemoryJvmArgs
     val runtimeDirectory = destinationDir
     val toolchainHome = javaHome
     val javaName = if (platform == "win") "java.exe" else "java"
@@ -763,8 +796,6 @@ compose.desktop {
             }
         jvmArgs +=
             listOf(
-                "--enable-native-access=ALL-UNNAMED",
-                "--sun-misc-unsafe-memory-access=allow",
                 "-Dorg.slf4j.simpleLogger.log.org.freedesktop.dbus=warn",
                 "-XX:ErrorFile=${
                     when (platform) {
@@ -773,7 +804,7 @@ compose.desktop {
                         else -> "\$HOME/.local/state/metrolist/logs/hs_err_pid%p.log"
                     }
                 }",
-            ) + desktopMemoryJvmArgs
+            ) + desktopModuleJvmArgs + desktopMemoryJvmArgs
 
         nativeDistributions {
             when (platform) {
@@ -812,40 +843,18 @@ compose.desktop {
 
             appResourcesRootDir.set(nativeResourcesDir)
 
-            modules(
-                "java.instrument",
-                "java.management",
-                "java.naming",
-                "java.prefs",
-                "java.sql",
-                "java.xml",
-                "jdk.accessibility",
-                "jdk.unsupported",
-                "jdk.security.auth",
-                "jdk.localedata",
-            )
-
-            jvmArgs +=
-                listOf(
-                    "--add-opens=java.base/java.lang=ALL-UNNAMED",
-                    "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
-                    "--add-opens=java.desktop/java.awt=ALL-UNNAMED",
-                    "--add-opens=java.desktop/sun.swing=ALL-UNNAMED",
-                    "--add-opens=jdk.security.auth/com.sun.security.auth.module=ALL-UNNAMED",
-                ) + desktopMemoryJvmArgs
-            when (platform) {
-                "linux" -> {
-                    jvmArgs += "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
+            val runtimeModules =
+                buildList {
+                    add("java.management")
+                    add("java.prefs")
+                    add("java.sql")
+                    add("java.xml")
+                    add("jdk.unsupported")
+                    add("jdk.localedata")
+                    if (platform == "win") add("jdk.accessibility")
+                    if (platform == "linux") add("jdk.security.auth")
                 }
-
-                "mac" -> {
-                    jvmArgs +=
-                        listOf(
-                            "--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED",
-                            "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
-                        )
-                }
-            }
+            modules(*runtimeModules.toTypedArray())
 
             windows {
                 iconFile.set(project.file("src/desktopMain/resources/logo.ico"))

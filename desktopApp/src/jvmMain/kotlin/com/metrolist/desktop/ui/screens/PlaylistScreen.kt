@@ -279,7 +279,7 @@ fun PlaylistScreen(
         PlaylistAlbumState.removeSelectedPlaylistCover(uploadToYouTube) { result ->
             result.onSuccess {
                 showCoverUpdated()
-                coverScope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
+                coverScope.launch(Dispatchers.IO) { previousCovers.forEach { val _ = runCatching { it.delete() } } }
             }
             result.onFailure { coverError = true }
         }
@@ -335,7 +335,7 @@ fun PlaylistScreen(
                 result.onFailure { coverError = true }
                 result.onSuccess {
                     showCoverUpdated()
-                    coverScope.launch(Dispatchers.IO) { previousCovers.forEach { runCatching { it.delete() } } }
+                    coverScope.launch(Dispatchers.IO) { previousCovers.forEach { val _ = runCatching { it.delete() } } }
                 }
             }
         }

@@ -9,6 +9,8 @@ import com.metrolist.shared.equalizer.ParametricEqualizer
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.COpaquePointerVar
 import kotlinx.cinterop.CPointer
@@ -26,6 +28,8 @@ import kotlinx.cinterop.set
 import kotlinx.cinterop.staticCFunction
 import kotlinx.cinterop.value
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -57,6 +61,7 @@ import platform.MediaToolbox.kMTAudioProcessingTapFlag_StartOfStream
 import platform.darwin.OSStatus
 import kotlin.concurrent.Volatile
 
+@OptIn(ExperimentalForeignApi::class)
 internal class IosAudioTapState(
     val scope: CoroutineScope,
     val normalizationGain: StateFlow<Float>,
@@ -70,29 +75,172 @@ internal class IosAudioTapState(
                 configuration = it
             }
         }
+    private val pitchJob =
+        scope.launch {
+            pitch.collect { value ->
+                if (value != 1f) ensurePitchUnitAsync()
+            }
+        }
+    private val pitchUnitLock = SynchronizedObject()
+    private var prepared = false
+    private var preparedGeneration = 0L
+    private var tapRef: MTAudioProcessingTapRef? = null
+    private var pitchInitializing = false
+    private var pitchInitJob: Job? = null
+    private var formatSampleRate = 0.0
+    private var formatChannelsPerFrame = 0u
+    private var formatFlags = 0u
+
     var sampleRate = 0
     var channelCount = 0
     var maxFrames = 0
     var supportsFloat32 = false
     var samples = FloatArray(0)
     var equalizer: ParametricEqualizer? = null
-    var pitchUnit: IosPitchAudioUnit? = null
 
-    fun process(sampleCount: Int) {
+    @Volatile var pitchUnit: IosPitchAudioUnit? = null
+
+    @Volatile var pitchUnitFailed = false
+
+    fun currentConfiguration() = configuration
+
+    fun preparePitchUnit(
+        tap: MTAudioProcessingTapRef?,
+        processingFormat: CPointer<AudioStreamBasicDescription>,
+        frames: Int,
+    ) {
+        val format = processingFormat.pointed
+        val (gen, createNow) =
+            synchronized(pitchUnitLock) {
+                val nextGen = ++preparedGeneration
+                pitchInitJob?.cancel()
+                pitchInitJob = null
+                pitchUnit?.close()
+                pitchUnit = null
+                pitchUnitFailed = false
+                prepared = true
+                tapRef = tap
+                formatSampleRate = format.mSampleRate
+                formatChannelsPerFrame = format.mChannelsPerFrame
+                formatFlags = format.mFormatFlags
+                val shouldCreate = supportsFloat32 && pitch.value != 1f
+                pitchInitializing = shouldCreate
+                nextGen to shouldCreate
+            }
+        if (createNow) {
+            val created =
+                IosPitchAudioUnit.create(processingFormat, frames) { count, buffers, framesOut, flagsOut ->
+                    MTAudioProcessingTapGetSourceAudio(tap, count.toLong(), buffers, flagsOut, null, framesOut)
+                }
+            var published = false
+            var updateAvailability = false
+            synchronized(pitchUnitLock) {
+                if (preparedGeneration == gen) pitchInitializing = false
+                if (!prepared || preparedGeneration != gen || pitchUnit != null) {
+                    created?.close()
+                } else {
+                    pitchUnit = created
+                    pitchUnitFailed = created == null
+                    published = created != null
+                    updateAvailability = true
+                }
+            }
+            if (updateAvailability) {
+                pitchAvailable.value = published
+                if (!published) Logger.e("MusicPlayer", "Unable to initialize iOS pitch audio unit")
+            }
+        } else {
+            pitchAvailable.value = supportsFloat32
+        }
+    }
+
+    private fun ensurePitchUnitAsync() {
+        synchronized(pitchUnitLock) {
+            if (!prepared || !supportsFloat32 || pitchUnit != null || pitchUnitFailed ||
+                pitchInitializing || pitchInitJob?.isActive == true
+            ) {
+                return
+            }
+            val tap = tapRef ?: return
+            val gen = preparedGeneration
+            val rate = formatSampleRate
+            val channels = formatChannelsPerFrame
+            val flags = formatFlags
+            val frames = maxFrames
+            pitchInitializing = true
+            pitchInitJob =
+                scope.launch(Dispatchers.Default) {
+                    var created: IosPitchAudioUnit? = null
+                    var failed = false
+                    try {
+                        created =
+                            memScoped {
+                                val format = alloc<AudioStreamBasicDescription>()
+                                format.mSampleRate = rate
+                                format.mChannelsPerFrame = channels
+                                format.mFormatFlags = flags
+                                IosPitchAudioUnit.create(format.ptr, frames) { count, buffers, framesOut, flagsOut ->
+                                    MTAudioProcessingTapGetSourceAudio(tap, count.toLong(), buffers, flagsOut, null, framesOut)
+                                }
+                            }
+                        synchronized(pitchUnitLock) {
+                            if (preparedGeneration == gen) pitchInitializing = false
+                            if (!prepared || preparedGeneration != gen || pitchUnit != null) {
+                                created?.close()
+                                created = null
+                            } else if (created != null) {
+                                pitchUnit = created
+                                created = null
+                            } else {
+                                pitchUnitFailed = true
+                                pitchAvailable.value = false
+                                failed = true
+                            }
+                        }
+                    } finally {
+                        synchronized(pitchUnitLock) {
+                            if (preparedGeneration == gen) pitchInitializing = false
+                            created?.close()
+                        }
+                    }
+                    if (failed) {
+                        Logger.e("MusicPlayer", "Unable to initialize iOS pitch audio unit")
+                    }
+                }
+        }
+    }
+
+    fun releasePitchUnit() {
+        synchronized(pitchUnitLock) {
+            prepared = false
+            preparedGeneration++
+            pitchInitializing = false
+            pitchInitJob?.cancel()
+            pitchInitJob = null
+            pitchUnit?.close()
+            pitchUnit = null
+            pitchUnitFailed = false
+            tapRef = null
+        }
+    }
+
+    fun process(
+        sampleCount: Int,
+        gain: Float,
+        gainDb: Double,
+    ) {
         val eq = equalizer ?: return
-        val current = configuration
-        eq.update(current.profile)
-        val gainDb = current.preampDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB)
-        val gain = normalizationGain.value
-        for (index in 0 until sampleCount) samples[index] *= gain
+        if (gain != 1f) {
+            for (index in 0 until sampleCount) samples[index] *= gain
+        }
         eq.processPcmFloat(samples, sampleCount, gainDb)
         AudioSpectrumMeter.accept(samples, sampleCount, channelCount, sampleRate, eq.gainReductionDb.toFloat())
     }
 
     fun close() {
         configurationJob.cancel()
-        pitchUnit?.close()
-        pitchUnit = null
+        pitchJob.cancel()
+        releasePitchUnit()
     }
 }
 
@@ -212,7 +360,7 @@ private fun prepareIosAudioTap(
     state.maxFrames = frames
     state.supportsFloat32 = format.mBitsPerChannel == 32u && format.mFormatFlags and kAudioFormatFlagIsFloat != 0u
     state.samples = FloatArray(frames * channels)
-    state.equalizer = ParametricEqualizer(state.sampleRate, channels)
+    state.equalizer = ParametricEqualizer(state.sampleRate, channels, frames)
     val details =
         mapOf(
             "tapSampleRate" to format.mSampleRate.toString(),
@@ -226,24 +374,13 @@ private fun prepareIosAudioTap(
     state.scope.launch {
         PlaybackEventLog.info(PlaybackEventKind.PLAYER, "iOS audio tap prepared", details = details)
     }
-    state.pitchUnit?.close()
-    state.pitchUnit = null
-    state.pitchAvailable.value = false
-    if (state.supportsFloat32) {
-        state.pitchUnit =
-            IosPitchAudioUnit.create(processingFormat, frames) { count, buffers, framesOut, flagsOut ->
-                MTAudioProcessingTapGetSourceAudio(tap, count.toLong(), buffers, flagsOut, null, framesOut)
-            }
-        state.pitchAvailable.value = state.pitchUnit != null
-        if (state.pitchUnit == null) Logger.e("MusicPlayer", "Unable to initialize iOS pitch audio unit")
-    }
+    state.preparePitchUnit(tap, processingFormat, frames)
 }
 
 @OptIn(ExperimentalForeignApi::class)
 private fun unprepareIosAudioTap(tap: MTAudioProcessingTapRef?) {
     val state = audioTapState(tap) ?: return
-    state.pitchUnit?.close()
-    state.pitchUnit = null
+    state.releasePitchUnit()
     state.pitchAvailable.value = false
     state.sampleRate = 0
     state.channelCount = 0
@@ -265,7 +402,7 @@ private fun processIosAudioTap(
     val framesOut = numberFramesOut ?: return
     val sourceFlags = flagsOut ?: return
     val state = audioTapState(tap) ?: return
-    val pitchUnit = state.pitchUnit
+    val pitchUnit = if (state.pitchUnitFailed) null else state.pitchUnit
     val pitch = state.pitch.value
     val status: OSStatus =
         if (pitchUnit != null) {
@@ -281,16 +418,94 @@ private fun processIosAudioTap(
             MTAudioProcessingTapGetSourceAudio(tap, numberFrames, buffers, sourceFlags, null, framesOut)
         }
     if (status != 0) {
-        state.pitchAvailable.value = false
-        state.pitchUnit?.close()
-        state.pitchUnit = null
+        if (pitchUnit != null) {
+            state.pitchUnitFailed = true
+            state.pitchAvailable.value = false
+        }
         framesOut.pointed.value = 0L
         return
     }
     val frames = framesOut.pointed.value.toInt()
     if (!state.supportsFloat32 || frames <= 0 || frames > state.maxFrames) return
-    if (state.equalizer == null) return
-    processIosFloatAudioBuffers(buffers, frames, state.channelCount, state.samples) { _, sampleCount -> state.process(sampleCount) }
+    val eq = state.equalizer ?: return
+    val current = state.currentConfiguration()
+    eq.update(current.profile)
+    val gainDb = current.preampDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB)
+    val gain = state.normalizationGain.value
+    if (gain == 1f && eq.canBypassUnityFloat(gainDb) && iosFloatAudioBuffersInRange(buffers, frames, state.channelCount)) {
+        if (AudioSpectrumMeter.hasConsumers.value) {
+            copyIosFloatAudioBuffersToScratch(buffers, frames, state.channelCount, state.samples)?.let { sampleCount ->
+                AudioSpectrumMeter.accept(state.samples, sampleCount, state.channelCount, state.sampleRate, 0f)
+            }
+        }
+        return
+    }
+    processIosFloatAudioBuffers(buffers, frames, state.channelCount, state.samples) { _, sampleCount ->
+        state.process(sampleCount, gain, gainDb)
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun iosFloatAudioBuffersInRange(
+    buffers: CPointer<AudioBufferList>,
+    frames: Int,
+    channels: Int,
+): Boolean {
+    if (frames <= 0 || channels <= 0) return true
+    val sampleCount = frames * channels
+    val bufferCount = buffers.pointed.mNumberBuffers.toInt()
+    if (bufferCount != 1 && bufferCount != channels) return true
+    val audioBuffers = buffers.pointed.mBuffers
+    if (bufferCount == 1) {
+        val buffer = audioBuffers[0]
+        if (buffer.mNumberChannels.toInt() != channels || buffer.mDataByteSize.toLong() < sampleCount.toLong() * Float.SIZE_BYTES) {
+            return true
+        }
+        val samples = buffer.mData?.reinterpret<FloatVar>() ?: return true
+        for (index in 0 until sampleCount) {
+            if (samples[index] !in -1f..1f) return false
+        }
+    } else {
+        for (channel in 0 until channels) {
+            val buffer = audioBuffers[channel]
+            if (buffer.mNumberChannels != 1u || buffer.mDataByteSize.toLong() < frames.toLong() * Float.SIZE_BYTES) return true
+            val samples = buffer.mData?.reinterpret<FloatVar>() ?: return true
+            for (frame in 0 until frames) {
+                if (samples[frame] !in -1f..1f) return false
+            }
+        }
+    }
+    return true
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun copyIosFloatAudioBuffersToScratch(
+    buffers: CPointer<AudioBufferList>,
+    frames: Int,
+    channels: Int,
+    scratch: FloatArray,
+): Int? {
+    if (frames <= 0 || channels <= 0 || frames > scratch.size / channels) return null
+    val sampleCount = frames * channels
+    val bufferCount = buffers.pointed.mNumberBuffers.toInt()
+    if (bufferCount != 1 && bufferCount != channels) return null
+    val audioBuffers = buffers.pointed.mBuffers
+    if (bufferCount == 1) {
+        val buffer = audioBuffers[0]
+        if (buffer.mNumberChannels.toInt() != channels || buffer.mDataByteSize.toLong() < sampleCount.toLong() * Float.SIZE_BYTES) {
+            return null
+        }
+        val samples = buffer.mData?.reinterpret<FloatVar>() ?: return null
+        for (index in 0 until sampleCount) scratch[index] = samples[index]
+    } else {
+        for (channel in 0 until channels) {
+            val buffer = audioBuffers[channel]
+            if (buffer.mNumberChannels != 1u || buffer.mDataByteSize.toLong() < frames.toLong() * Float.SIZE_BYTES) return null
+            val samples = buffer.mData?.reinterpret<FloatVar>() ?: return null
+            for (frame in 0 until frames) scratch[frame * channels + channel] = samples[frame]
+        }
+    }
+    return sampleCount
 }
 
 @OptIn(ExperimentalForeignApi::class)

@@ -14,10 +14,12 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import java.awt.Rectangle
 import java.io.File
 import java.util.Properties
 import java.util.concurrent.TimeUnit
@@ -45,6 +47,7 @@ object WaylandScale {
     private val outputPattern = Regex("""Output:.*?(?=Output:|\z)""", RegexOption.DOT_MATCHES_ALL)
     private val geometryPattern = Regex("""Geometry:\s*(-?\d+),(-?\d+)\s+(\d+)x(\d+)""")
     private val scalePattern = Regex("""Scale:\s*([\d.]+)""")
+    private val xrandrMonitorPattern = Regex("""^\s*\d+:\s+\S+\s+(\d+)/\d+x(\d+)/\d+([+-]\d+)([+-]\d+)\s+(\S+)\s*$""")
 
     fun requestMonitorRefresh() {
         if (watcherThread != null) monitorWatcher.requestRefresh()
@@ -156,7 +159,7 @@ object WaylandScale {
             lastRefresh.set(System.nanoTime())
             thread(isDaemon = true, name = "WaylandMonitorRefresh") {
                 try {
-                    runCatching { refreshMonitorCache() }
+                    val _ = runCatching { refreshMonitorCache() }
                 } finally {
                     refreshing.set(false)
                 }
@@ -281,6 +284,7 @@ object WaylandScale {
         windowY: Int,
         windowWidth: Int,
         windowHeight: Int,
+        useWindowOrigin: Boolean = false,
     ): Float? {
         if (nativeWaylandActive || (isWayland() && (Settings.shared.disableWaylandScaleFix || shouldUseNativeWayland()))) return null
 
@@ -289,8 +293,26 @@ object WaylandScale {
         // KWin exposes one global Xwayland coordinate scale, even with mixed-scale outputs.
         if (!isWayland() || isKde(System.getenv())) return fallbackScale.get()
 
-        return monitorForWindow(monitorCache.get(), windowX, windowY, windowWidth, windowHeight)?.scale ?: fallbackScale.get()
+        val monitors = monitorCache.get()
+        val monitor =
+            if (useWindowOrigin) {
+                monitorForWindowOrigin(monitors, windowX, windowY)
+            } else {
+                monitorForWindow(monitors, windowX, windowY, windowWidth, windowHeight)
+            }
+        return monitor?.scale ?: fallbackScale.get()
     }
+
+    internal fun monitorForWindowOrigin(
+        monitors: List<Monitor>,
+        x: Int,
+        y: Int,
+    ): Monitor? =
+        monitors.minByOrNull { monitor ->
+            val dx = maxOf(monitor.x.toDouble() - x, x.toDouble() - monitor.x - monitor.w + 1, 0.0)
+            val dy = maxOf(monitor.y.toDouble() - y, y.toDouble() - monitor.y - monitor.h + 1, 0.0)
+            dx * dx + dy * dy
+        }
 
     internal fun monitorForWindow(
         monitors: List<Monitor>,
@@ -358,24 +380,42 @@ object WaylandScale {
             withProbeBudget { detectScale() }?.let(fallbackScale::set)
             return
         }
+        val hyprland = isHyprland()
         val json =
-            if (desktop.contains("hyprland")) {
-                runCommand("hyprctl", "monitors", "-j")
-            } else if (desktop.contains("sway")) {
-                runCommand("swaymsg", "-t", "get_outputs")
+            when {
+                hyprland -> runCommand("hyprctl", "monitors", "-j")
+                desktop.contains("sway") -> runCommand("swaymsg", "-t", "get_outputs")
+                else -> null
+            } ?: return
+        val layout = runCatching { parseMonitorLayout(json, sway = !hyprland) }.getOrNull() ?: return
+        val mapped =
+            if (hyprland && !nativeWaylandActive && !System.getenv("DISPLAY").isNullOrBlank()) {
+                mapXwaylandMonitors(layout, runCommand("xrandr", "--listmonitors"))
             } else {
                 null
             }
-
-        if (json != null) {
-            runCatching { parseJsonMonitors(json, desktop.contains("sway")) }.getOrNull()?.let(::updateMonitorCache)
-        }
+        updateMonitorCache(mapped ?: layout.map { (_, monitor) -> monitor })
     }
+
+    private fun parseXrandrMonitorBounds(output: String?): Map<String, Rectangle> =
+        output
+            .orEmpty()
+            .lineSequence()
+            .mapNotNull { line ->
+                val match = xrandrMonitorPattern.matchEntire(line) ?: return@mapNotNull null
+                val (width, height, x, y, name) = match.destructured
+                name to Rectangle(x.toInt(), y.toInt(), width.toInt(), height.toInt())
+            }.toMap()
 
     internal fun parseJsonMonitors(
         output: String,
         sway: Boolean,
-    ): List<Monitor> =
+    ): List<Monitor> = parseMonitorLayout(output, sway).map { (_, monitor) -> monitor }
+
+    internal fun parseMonitorLayout(
+        output: String,
+        sway: Boolean,
+    ): List<Pair<String?, Monitor>> =
         Json.parseToJsonElement(output).jsonArray.mapNotNull { element ->
             val monitor = element as? JsonObject ?: return@mapNotNull null
             if (monitor["disabled"]?.jsonPrimitive?.booleanOrNull == true ||
@@ -401,8 +441,20 @@ object WaylandScale {
                 height = (height / scale).roundToInt()
             }
             if (width <= 0 || height <= 0) return@mapNotNull null
-            Monitor(x, y, width, height, scale)
+            monitor["name"]?.jsonPrimitive?.contentOrNull to Monitor(x, y, width, height, scale)
         }
+
+    internal fun mapXwaylandMonitors(
+        layout: List<Pair<String?, Monitor>>,
+        xrandr: String?,
+    ): List<Monitor>? {
+        val x11Bounds = parseXrandrMonitorBounds(xrandr)
+        // Do not mix logical and RandR bounds in the same layout.
+        return layout.map { (name, monitor) ->
+            val bounds = name?.let(x11Bounds::get) ?: return null
+            Monitor(bounds.x, bounds.y, bounds.width, bounds.height, monitor.scale)
+        }
+    }
 
     internal fun parseKScreenMonitors(output: String): List<Monitor> =
         outputPattern
@@ -543,7 +595,7 @@ object WaylandScale {
             val compositorScale =
                 when {
                     desktop.contains("gnome") -> detectScaleFromGnome(query)
-                    desktop.contains("hyprland") -> detectScaleFromHyprland { query("hyprctl", listOf("monitors", "-j")) }
+                    isHyprland(environment) -> detectScaleFromHyprland { query("hyprctl", listOf("monitors", "-j")) }
                     isKde(environment) -> detectScaleFromKScreen { query("kscreen-doctor", listOf("-o")) }
                     desktop.contains("sway") -> detectScaleFromSway { query("swaymsg", listOf("-t", "get_outputs")) }
                     else -> null
@@ -562,6 +614,10 @@ object WaylandScale {
         return detectScaleFromGsettings { query("gsettings", listOf("get", "org.gnome.desktop.interface", "scaling-factor")) }
             ?: detectScaleFromWlrRandr { query("wlr-randr", emptyList()) }
     }
+
+    internal fun isHyprland(environment: Map<String, String> = System.getenv()): Boolean =
+        environment["XDG_CURRENT_DESKTOP"]?.contains("hyprland", ignoreCase = true) == true ||
+            !environment["HYPRLAND_INSTANCE_SIGNATURE"].isNullOrBlank()
 
     private fun isKde(environment: Map<String, String>): Boolean =
         environment["XDG_CURRENT_DESKTOP"]?.lowercase()?.let { it.contains("kde") || it.contains("plasma") } == true
@@ -759,17 +815,18 @@ object WaylandScale {
             val output = StringBuilder()
             val readerThread =
                 Thread {
-                    runCatching {
-                        process.inputStream.bufferedReader().use { reader ->
-                            val buffer = CharArray(1_024)
-                            while (true) {
-                                val count = reader.read(buffer)
-                                if (count < 0) break
-                                val remaining = MAX_COMMAND_OUTPUT_CHARS - output.length
-                                if (remaining > 0) output.appendRange(buffer, 0, minOf(count, remaining))
+                    val _ =
+                        runCatching {
+                            process.inputStream.bufferedReader().use { reader ->
+                                val buffer = CharArray(1_024)
+                                while (true) {
+                                    val count = reader.read(buffer)
+                                    if (count < 0) break
+                                    val remaining = MAX_COMMAND_OUTPUT_CHARS - output.length
+                                    if (remaining > 0) output.appendRange(buffer, 0, minOf(count, remaining))
+                                }
                             }
                         }
-                    }
                 }.apply {
                     isDaemon = true
                     start()

@@ -226,7 +226,7 @@ class DeviceConnectRemote(
         enqueue {
             if (isActive || peers.isEmpty() || transferBlocked()) return@enqueue
             if (port?.snapshot()?.playing != false) return@enqueue
-            peers.toList().forEach { send(it, DcSyncMessage(DcSyncMessageType.ATTACH, auto = true)) }
+            peers.toList().forEach { val _ = send(it, DcSyncMessage(DcSyncMessageType.ATTACH, auto = true)) }
         }
     }
 
@@ -381,10 +381,11 @@ class DeviceConnectRemote(
         val session = newId()
         if (local.queue.displayedItems.isEmpty()) {
             previousTarget?.let {
-                send(
-                    it,
-                    DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId, pause = true),
-                )
+                val _ =
+                    send(
+                        it,
+                        DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId, pause = true),
+                    )
             }
             beginControlling(deviceId, session, null)
             if (!send(deviceId, DcSyncMessage(DcSyncMessageType.ATTACH))) abortControlling(DcSyncError.UNAVAILABLE)
@@ -403,7 +404,7 @@ class DeviceConnectRemote(
                 queueStateId = newId(),
             )
         if (!fitsTransport(DcSyncMessageType.TRANSFER, snapshot)) return fail(DcSyncError.TOO_LARGE)
-        previousTarget?.let { send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId, pause = true)) }
+        previousTarget?.let { val _ = send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId, pause = true)) }
         beginControlling(deviceId, session, snapshot)
         if (!send(deviceId, DcSyncMessage(DcSyncMessageType.TRANSFER, sessionId = session, snapshot = snapshot))) {
             abortControlling(DcSyncError.UNAVAILABLE)
@@ -611,10 +612,11 @@ class DeviceConnectRemote(
         }
         if (isFollowing) {
             state.value.targetId?.let {
-                send(
-                    it,
-                    DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId, pause = true),
-                )
+                val _ =
+                    send(
+                        it,
+                        DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId, pause = true),
+                    )
             }
             endSession(pause = false)
         }
@@ -669,7 +671,7 @@ class DeviceConnectRemote(
             return
         }
         controllers -= peerId
-        controllers.toList().forEach { send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = current.sessionId)) }
+        controllers.toList().forEach { val _ = send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = current.sessionId)) }
         endSession(pause = true)
     }
 
@@ -1077,7 +1079,7 @@ class DeviceConnectRemote(
         peerId: String,
         error: DcSyncError,
     ) {
-        send(peerId, DcSyncMessage(DcSyncMessageType.ERROR, sessionId = state.value.sessionId, error = error))
+        val _ = send(peerId, DcSyncMessage(DcSyncMessageType.ERROR, sessionId = state.value.sessionId, error = error))
     }
 
     private fun fail(error: DcSyncError) {
@@ -1086,9 +1088,9 @@ class DeviceConnectRemote(
 
     private suspend fun notifyPeersOfStop() {
         if (isFollowing) {
-            state.value.targetId?.let { send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId)) }
+            state.value.targetId?.let { val _ = send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId)) }
         } else {
-            controllers.toList().forEach { send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId)) }
+            controllers.toList().forEach { val _ = send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId)) }
         }
     }
 

@@ -12,11 +12,13 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import coil3.BitmapImage
@@ -39,6 +41,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 val DefaultThemeColor = Color(0xFF6750A4)
+
+val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 
 // Official material-color-utilities Score fallback (Google Blue), used when the artwork has no usable colour.
 val ArtworkFallbackSeedColor = Color(0xFF4285F4)
@@ -88,9 +92,11 @@ fun MetrolistTheme(
     pureBlack: Boolean = false,
     seedFromArtwork: Boolean = false,
     colorScheme: ColorScheme? = null,
+    playerDarkColorScheme: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
     val baseColorScheme = colorScheme ?: rememberDynamicColorScheme(seedColor, darkTheme, seedFromArtwork)
+    val darkPlayerColorScheme = playerDarkColorScheme ?: rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
@@ -104,14 +110,16 @@ fun MetrolistTheme(
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
 
-    IosAppearanceProvider {
-        MaterialExpressiveTheme(
-            colorScheme = animatedColorScheme,
-            typography = MetrolistTypography(),
-            shapes = MetrolistShapes,
-            motionScheme = motionScheme,
-            content = { MetrolistHapticsProvider(content) },
-        )
+    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme) {
+        IosAppearanceProvider {
+            MaterialExpressiveTheme(
+                colorScheme = animatedColorScheme,
+                typography = MetrolistTypography(),
+                shapes = MetrolistShapes,
+                motionScheme = motionScheme,
+                content = { MetrolistHapticsProvider(content) },
+            )
+        }
     }
 }
 

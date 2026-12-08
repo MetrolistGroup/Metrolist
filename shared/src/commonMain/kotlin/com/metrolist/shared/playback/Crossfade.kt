@@ -4,8 +4,11 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.LoudnessLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.nextDown
 import kotlin.math.pow
+import kotlin.math.sin
 
 data class PlaybackCrossfadeState<T>(
     val nextSong: T,
@@ -56,6 +59,27 @@ class PlaybackCrossfadeController<T> {
 
     fun cancel() {
         mutableState.value = null
+    }
+}
+
+const val PLAYBACK_CROSSFADE_SKIP_MS = 300L
+
+/** Finishes an audible fade over [PLAYBACK_CROSSFADE_SKIP_MS] of playing time after the user skips to the incoming track; only time ticked while [progress] reports playing counts. */
+class PlaybackCrossfadeSkip(
+    private val fromProgress: Float,
+    private var lastTickMs: Long,
+) {
+    private var playingMs = 0L
+
+    fun progress(
+        nowMs: Long,
+        playing: Boolean,
+        clockSpeed: Float = 1f,
+    ): Float {
+        // A media-time clock runs at the playback speed, so each step is converted back to playing time.
+        if (playing) playingMs += ((nowMs - lastTickMs).coerceAtLeast(0L) / clockSpeed).toLong()
+        lastTickMs = nowMs
+        return fromProgress + (1f - fromProgress) * (playingMs.toFloat() / PLAYBACK_CROSSFADE_SKIP_MS).coerceIn(0f, 1f)
     }
 }
 
@@ -111,9 +135,9 @@ fun playbackCrossfadeDurationMs(
 fun playbackCrossfadeGains(progress: Float): Pair<Float, Float> {
     if (!progress.isFinite() || progress <= 0f) return 1f to 0f
     if (progress >= 1f) return 0f to 1f
-    val t = progress.coerceIn(0f, 1f)
-    val shaped = t * t * t * (t * (t * 6f - 15f) + 10f)
-    return (1f - shaped).coerceAtLeast(0f) to shaped.coerceAtMost(1f.nextDown())
+    // Equal-power gains keep the summed loudness of two unrelated songs constant; amplitude-linear gains dip 3 dB mid-fade.
+    val angle = progress * (PI.toFloat() / 2f)
+    return cos(angle).coerceIn(0f, 1f) to sin(angle).coerceIn(0f, 1f.nextDown())
 }
 
 fun playbackNormalizationGain(

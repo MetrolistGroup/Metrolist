@@ -16,6 +16,7 @@ import platform.AVFoundation.currentItem
 import platform.AVFoundation.currentTime
 import platform.AVFoundation.muted
 import platform.AVFoundation.pause
+import platform.AVFoundation.preventsDisplaySleepDuringVideoPlayback
 import platform.AVFoundation.rate
 import platform.AVFoundation.replaceCurrentItemWithPlayerItem
 import platform.AVFoundation.seekToTime
@@ -63,6 +64,7 @@ internal class IosMusicVideoSurfacePlayer(
 
     init {
         player.muted = true
+        player.preventsDisplaySleepDuringVideoPlayback = false
         setFillContainer(false)
         val nativeUrl = NSURL.URLWithString(url)
         if (nativeUrl != null) {

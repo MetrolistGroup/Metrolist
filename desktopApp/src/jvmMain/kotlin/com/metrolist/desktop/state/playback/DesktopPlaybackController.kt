@@ -62,6 +62,7 @@ class DesktopPlaybackController(
         }
 
     val position: StateFlow<Long> = PlayerState.player.currentPosition
+    override val positionFlow: StateFlow<Long> = position
 
     override val presentationState: StateFlow<PlaybackUiState> =
         combine(

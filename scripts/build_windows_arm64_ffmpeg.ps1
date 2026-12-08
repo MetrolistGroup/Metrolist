@@ -11,15 +11,15 @@ $ProgressPreference = "SilentlyContinue"
 # JavaCPP runs the compiler from its output directory, so every path handed to it must be absolute.
 if (-not [IO.Path]::IsPathRooted($Output)) { $Output = Join-Path (Get-Location).Path $Output }
 
-$release = "autobuild-2026-10-31-12-59"
-$name = "ffmpeg-n8.1.3-27-g8dca1586f4-winarm64-lgpl-shared-8.1"
-$sha256 = "7cc09ffd85f4f74609564f157d037b202cf91f9d3a349ef42e3f72ee19277320"
+$release = "autobuild-2026-12-06-12-40"
+$name = "ffmpeg-n8.1.4-4-g49be4137df-winarm64-lgpl-shared-8.1"
+$sha256 = "4c06f95f05d3e945a3d6170760ec1be970146f604d2e02a27b6ff50bf42d40ab"
 
 $work = Join-Path (Split-Path -Parent $Output) "windows-arm64-ffmpeg-work"
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 $archive = Join-Path $work "$name.zip"
 if (-not (Test-Path $archive) -or (Get-FileHash -Algorithm SHA256 $archive).Hash -ne $sha256.ToUpper()) {
-    Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/$release/$name.zip" -OutFile $archive
+    Invoke-WebRequest -Uri "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/$release/$name.zip" -OutFile $archive
 }
 $actual = (Get-FileHash -Algorithm SHA256 $archive).Hash
 if ($actual -ne $sha256.ToUpper()) { throw "FFmpeg archive checksum mismatch: $actual" }

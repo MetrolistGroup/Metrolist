@@ -152,19 +152,20 @@ internal class LinuxPhysicalKeyCapture : PlatformPhysicalKeyCapture {
         val activeContext = recordContext
         if (currentWorker?.isAlive == true && activeContext != null) {
             // Use a separate connection so this caller never shares Xlib state with the capture thread.
-            runCatching {
-                val display = X11.INSTANCE.XOpenDisplay(null) ?: return@runCatching
-                try {
-                    recordApi?.XRecordDisableContext(display, activeContext)
-                    X11.INSTANCE.XSync(display, false)
-                } finally {
-                    X11.INSTANCE.XCloseDisplay(display)
+            val _ =
+                runCatching {
+                    val display = X11.INSTANCE.XOpenDisplay(null) ?: return@runCatching
+                    try {
+                        recordApi?.XRecordDisableContext(display, activeContext)
+                        X11.INSTANCE.XSync(display, false)
+                    } finally {
+                        X11.INSTANCE.XCloseDisplay(display)
+                    }
                 }
-            }
         }
         val wakeupFd = wakeupPipe[1]
         if (currentWorker?.isAlive == true && wakeupFd >= 0) {
-            runCatching { Posix.INSTANCE.write(wakeupFd, byteArrayOf(1), NativeLong(1)) }
+            val _ = runCatching { Posix.INSTANCE.write(wakeupFd, byteArrayOf(1), NativeLong(1)) }
         }
         currentWorker?.join(1_000)
         lifecycleLock.withLock {
@@ -306,11 +307,11 @@ internal class LinuxPhysicalKeyCapture : PlatformPhysicalKeyCapture {
                 if (recordContext === activeContext) recordContext = null
             }
             if (activeContext != null && controlDisplayForCleanup != null) {
-                runCatching { recordApi?.XRecordFreeContext(controlDisplayForCleanup, activeContext) }
+                val _ = runCatching { recordApi?.XRecordFreeContext(controlDisplayForCleanup, activeContext) }
             }
-            range?.let { runCatching { X11.INSTANCE.XFree(it) } }
-            eventDisplay?.let { runCatching { X11.INSTANCE.XCloseDisplay(it) } }
-            controlDisplayForCleanup?.let { runCatching { X11.INSTANCE.XCloseDisplay(it) } }
+            range?.let { val _ = runCatching { X11.INSTANCE.XFree(it) } }
+            eventDisplay?.let { val _ = runCatching { X11.INSTANCE.XCloseDisplay(it) } }
+            controlDisplayForCleanup?.let { val _ = runCatching { X11.INSTANCE.XCloseDisplay(it) } }
             recordApi = null
         }
     }
@@ -420,7 +421,9 @@ internal class LinuxPhysicalKeyCapture : PlatformPhysicalKeyCapture {
             if (closed) return
             closed = true
             wakeupPipe.forEach { fd ->
-                if (fd >= 0) runCatching { Posix.INSTANCE.close(fd) }
+                if (fd >= 0) {
+                    val _ = runCatching { Posix.INSTANCE.close(fd) }
+                }
             }
         }
     }

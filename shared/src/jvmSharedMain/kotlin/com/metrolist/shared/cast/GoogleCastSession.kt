@@ -581,7 +581,7 @@ internal class GoogleCastSession(
         closed = true
         pollingJob?.cancel()
         readerJob?.cancel()
-        runCatching { socket.close() }
+        val _ = runCatching { socket.close() }
         _state.value = CastSessionState(mediaGeneration = mediaGeneration)
     }
 

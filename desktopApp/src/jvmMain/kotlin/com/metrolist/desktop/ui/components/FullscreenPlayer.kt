@@ -97,6 +97,7 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LiquidBackground
+import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -260,14 +261,17 @@ fun FullscreenPlayerView(
                 val isWide = maxWidth >= 760.dp
 
                 val content = @Composable {
-                    FullscreenContentLayout(
-                        currentTrack = currentTrack,
-                        isPlaying = isPlaying,
-                        availableHeight = maxHeight,
-                        isWide = isWide,
-                        toggleWindowFullscreen = toggleFullscreen,
-                        closeExpandedPlayer = ::closeExpandedPlayer,
-                    )
+                    // Non-solid backdrops are dark even in light theme; iconTint already tracks that.
+                    PlayerControlColors(darkBackdrop = iconTint.luminance() > 0.5f) {
+                        FullscreenContentLayout(
+                            currentTrack = currentTrack,
+                            isPlaying = isPlaying,
+                            availableHeight = maxHeight,
+                            isWide = isWide,
+                            toggleWindowFullscreen = toggleFullscreen,
+                            closeExpandedPlayer = ::closeExpandedPlayer,
+                        )
+                    }
                 }
 
                 val closeButton = @Composable {

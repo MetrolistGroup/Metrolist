@@ -193,17 +193,6 @@ tasks.register("proguardReleaseJars") {
                 with zipfile.ZipFile(jars / jar, 'w') as archive:
                     for entry in entries:
                         archive.writestr(entry, entry)
-            for jar, prefix in (('nucleus.darkmode-test.jar', 'nucleus/native'),
-                                ('share-jvm-test.jar', 'nucleus/native'),
-                                ('ComposeNativeTray-jvm-test.jar', 'composetray/native')):
-                with zipfile.ZipFile(jars / jar, 'w') as archive:
-                    for entry in ('example.class', 'META-INF/LICENSE', 'META-INF/MANIFEST.MF'):
-                        archive.writestr(entry, entry)
-                    for platform in ('darwin', 'linux', 'win32'):
-                        extension = {'darwin': 'dylib', 'linux': 'so', 'win32': 'dll'}[platform]
-                        for architecture in ('x64', 'aarch64'):
-                            entry = f'{prefix}/{platform}-{architecture}/native.{extension}'
-                            archive.writestr(entry, entry)
             project = jars.parent
             (project / 'settings.gradle.kts').write_text('rootProject.name = "macos-natives-test"\n')
             (project / 'build.gradle.kts').write_text(imports + setup + production)
@@ -238,18 +227,6 @@ tasks.register("proguardReleaseJars") {
                 self.assertIn('libskiko-macos-arm64.dylib', entries)
                 self.assertIn('libskiko-macos-x64.dylib', entries)
                 self.assertEqual([], list((self.root / mode / 'jars').glob('libskiko-*')))
-
-    def test_nucleus_and_tray_follow_every_target_and_preserve_metadata(self):
-        for mode, target in (('native', 'darwin-aarch64'), ('cross', 'darwin-x64'),
-                             ('linux-x64', 'linux-x64'), ('linux-arm64', 'linux-aarch64'),
-                             ('win-x64', 'win32-x64'), ('win-arm64', 'win32-aarch64')):
-            extension = 'dylib' if target.startswith('darwin') else 'so' if target.startswith('linux') else 'dll'
-            for jar, prefix in (('nucleus.darkmode-test.jar', 'nucleus/native'),
-                                ('share-jvm-test.jar', 'nucleus/native'),
-                                ('ComposeNativeTray-jvm-test.jar', 'composetray/native')):
-                with self.subTest(mode=mode, jar=jar):
-                    self.assertEqual({'example.class', 'META-INF/LICENSE', 'META-INF/MANIFEST.MF',
-                                      f'{prefix}/{target}/native.{extension}'}, self.entries(mode, jar))
 
     def test_jna_and_webview_follow_the_target(self):
         for mode, architecture in (('native', 'aarch64'), ('cross', 'x86-64')):

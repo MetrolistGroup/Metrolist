@@ -14,36 +14,37 @@ internal actual fun playbackLogPlatformDetails(): Map<String, String> =
         put("manufacturer", Build.MANUFACTURER.orEmpty())
         put("model", Build.MODEL.orEmpty())
         Build.SUPPORTED_ABIS?.takeIf { it.isNotEmpty() }?.let { put("abis", it.joinToString(",")) }
-        runCatching {
-            val context = AndroidContextProvider.applicationContext
-            val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-            val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
-            put(
-                "network",
-                when {
-                    capabilities == null -> {
-                        "none"
-                    }
+        val _ =
+            runCatching {
+                val context = AndroidContextProvider.applicationContext
+                val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+                val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork)
+                put(
+                    "network",
+                    when {
+                        capabilities == null -> {
+                            "none"
+                        }
 
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> {
-                        "wifi"
-                    }
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> {
+                            "wifi"
+                        }
 
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> {
-                        "cellular"
-                    }
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> {
+                            "cellular"
+                        }
 
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> {
-                        "ethernet"
-                    }
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> {
+                            "ethernet"
+                        }
 
-                    else -> {
-                        "other"
-                    }
-                },
-            )
-            capabilities?.let { caps ->
-                put("networkValidated", caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED).toString())
+                        else -> {
+                            "other"
+                        }
+                    },
+                )
+                capabilities?.let { caps ->
+                    put("networkValidated", caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED).toString())
+                }
             }
-        }
     }

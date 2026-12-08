@@ -24,12 +24,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
@@ -44,8 +40,6 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.model.WordTimestamp
 import com.metrolist.shared.settings.Settings
@@ -783,12 +777,10 @@ internal fun BraccatoWordAnimation(
                         } else {
                             val x0 = e0 * w
                             val x1 = (e0 + edgeLen) * w
-                            val brush =
-                                if (rtl) {
-                                    Brush.horizontalGradient(listOf(litColor, litTransparent), startX = w - x0, endX = w - x1)
-                                } else {
-                                    Brush.horizontalGradient(listOf(litColor, litTransparent), startX = x0, endX = max(x1, x0 + 0.01f))
-                                }
+                            val edgeStart = if (rtl) w - x0 else x0
+                            val edgeEnd = if (rtl) w - x1 else max(x1, x0 + 0.01f)
+                            val edgeColors = listOf(litColor, litTransparent)
+                            val brush = Brush.horizontalGradient(edgeColors, startX = edgeStart, endX = edgeEnd)
                             val fullyLit = e0 >= 1f
                             val litMask = baseCache.peek(i)
                             if (litMask != null) {
@@ -803,7 +795,15 @@ internal fun BraccatoWordAnimation(
                                         alpha = litOpacity,
                                     )
                                 } else {
-                                    drawMaskLit(litMask, baseCache.scaleOf(i), baseCache.padPx, brush, baseCache.layerPaint, litOpacity)
+                                    drawMaskGradient(
+                                        litMask,
+                                        baseCache.scaleOf(i),
+                                        baseCache.padPx,
+                                        edgeStart,
+                                        edgeEnd,
+                                        edgeColors,
+                                        alpha = litOpacity,
+                                    )
                                 }
                             } else {
                                 drawText(
@@ -903,41 +903,4 @@ internal fun BraccatoWordAnimation(
             padOffset
         }
     }
-}
-
-private fun DrawScope.drawMaskLit(
-    mask: ImageBitmap,
-    maskScale: Float,
-    padPx: Float,
-    brush: Brush,
-    layerPaint: Paint,
-    alpha: Float,
-) {
-    val inv = 1f / maskScale
-    val localW = mask.width * inv
-    val localH = mask.height * inv
-    val canvas = drawContext.canvas
-    layerPaint.alpha = alpha
-    canvas.saveLayer(Rect(-padPx, -padPx, localW - padPx, localH - padPx), layerPaint)
-    withTransform({
-        scale(inv, inv, Offset.Zero)
-        translate(-padPx * maskScale, -padPx * maskScale)
-    }) {
-        drawImage(
-            image = mask,
-            srcOffset = IntOffset.Zero,
-            srcSize = IntSize(mask.width, mask.height),
-            dstOffset = IntOffset.Zero,
-            dstSize = IntSize(mask.width, mask.height),
-            filterQuality = FilterQuality.Low,
-        )
-    }
-    drawRect(
-        brush = brush,
-        topLeft = Offset(-padPx, -padPx),
-        size = Size(localW, localH),
-        blendMode = BlendMode.SrcIn,
-    )
-    canvas.restore()
-    layerPaint.alpha = 1f
 }

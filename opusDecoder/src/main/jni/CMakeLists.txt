@@ -17,6 +17,8 @@ set(OPUS_INSTALL_CMAKE_CONFIG_MODULE OFF CACHE BOOL "" FORCE)
 # libopus embeds `git describe` output as its version, which depends on clone depth and tags; skip it so
 # every checkout builds the same library.
 set(CMAKE_DISABLE_FIND_PACKAGE_Git ON)
+# The version of the pinned libopus revision, independent of the checkout's Git metadata.
+set(OPUS_PACKAGE_VERSION "1.6.1-85-ga8b2545e")
 
 # libopus' hardening asserts embed __FILE__; map the checkout path away so builds are reproducible.
 set(opus_common_flags "-ffunction-sections -fdata-sections -ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=.")

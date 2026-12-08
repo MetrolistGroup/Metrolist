@@ -22,15 +22,10 @@ import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
@@ -43,8 +38,6 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import com.metrolist.shared.model.WordTimestamp
 import com.metrolist.shared.ui.components.lyrics.LYRICS_LINE_HORIZONTAL_PADDING
 import kotlin.math.PI
@@ -108,39 +101,7 @@ internal fun experimentalGlyphProgress(
     return ((wProg - cInW / wLen) * wLen).coerceIn(0.0, 1.0).toFloat()
 }
 
-private fun DrawScope.drawMaskGradient(
-    mask: androidx.compose.ui.graphics.ImageBitmap,
-    maskScale: Float,
-    padPx: Float,
-    brush: Brush,
-    layerPaint: Paint,
-) {
-    val inv = 1f / maskScale
-    val localW = mask.width * inv
-    val localH = mask.height * inv
-    val canvas = drawContext.canvas
-    canvas.saveLayer(Rect(-padPx, -padPx, localW - padPx, localH - padPx), layerPaint)
-    withTransform({
-        scale(inv, inv, Offset.Zero)
-        translate(-padPx * maskScale, -padPx * maskScale)
-    }) {
-        drawImage(
-            image = mask,
-            srcOffset = IntOffset.Zero,
-            srcSize = IntSize(mask.width, mask.height),
-            dstOffset = IntOffset.Zero,
-            dstSize = IntSize(mask.width, mask.height),
-            filterQuality = FilterQuality.Low,
-        )
-    }
-    drawRect(
-        brush = brush,
-        topLeft = Offset(-padPx, -padPx),
-        size = Size(localW, localH),
-        blendMode = BlendMode.SrcIn,
-    )
-    canvas.restore()
-}
+private val EDGE_STOPS = listOf(0f, 0.98f, 1f)
 
 private class ExpressiveClusterStatics(
     val visible: BooleanArray,
@@ -843,6 +804,10 @@ internal fun ExpressiveWordAnimation(
                             )
                         }
                     }
+                    var edgeStart = 0f
+                    var edgeEnd = 0f
+                    var edgeColor = Color.Unspecified
+                    var baseColor = Color.Unspecified
                     val glyphBrush: Brush =
                         when {
                             wordIdx == -1 -> {
@@ -861,15 +826,17 @@ internal fun ExpressiveWordAnimation(
                                 val fXL = cWidth * charLp
                                 val eW = (cWidth * 0.45f).coerceAtLeast(1f)
                                 val sWL = (fXL - eW).coerceAtLeast(0f)
-                                val baseColor = expressiveAccent.copy(alpha = wordBaseAlphas[wordIdx])
+                                baseColor = expressiveAccent.copy(alpha = wordBaseAlphas[wordIdx])
                                 val edgeProgress = ((fXL - sWL) / eW).coerceIn(0f, 1f)
-                                val edgeColor = lerp(litColor, baseColor, edgeProgress)
+                                edgeColor = lerp(litColor, baseColor, edgeProgress)
+                                edgeStart = sWL
+                                edgeEnd = (fXL + 0.5f).coerceAtLeast(sWL + 0.5f)
                                 Brush.linearGradient(
                                     0.0f to litColor,
                                     0.98f to edgeColor,
                                     1.0f to baseColor,
-                                    start = Offset(sWL, 0f),
-                                    end = Offset((fXL + 0.5f).coerceAtLeast(sWL + 0.5f), 0f),
+                                    start = Offset(edgeStart, 0f),
+                                    end = Offset(edgeEnd, 0f),
                                 )
                             }
                         }
@@ -891,7 +858,15 @@ internal fun ExpressiveWordAnimation(
                             }
 
                             else -> {
-                                drawMaskGradient(mask, ms, pad, glyphBrush, glowMaskCache.layerPaint)
+                                drawMaskGradient(
+                                    mask,
+                                    ms,
+                                    pad,
+                                    edgeStart,
+                                    edgeEnd,
+                                    listOf(litColor, edgeColor, baseColor),
+                                    EDGE_STOPS,
+                                )
                             }
                         }
                     } else {

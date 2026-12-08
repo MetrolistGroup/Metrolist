@@ -2,9 +2,12 @@
 set -euo pipefail
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-app_version="$(awk -F= '$1 == "appVersion" { print $2; exit }' "$root_dir/gradle.properties")"
-if [[ ! "$app_version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)(-[A-Za-z0-9][A-Za-z0-9._-]*)?$ ]]; then
-  echo "Error: appVersion must use MAJOR.MINOR.PATCH with an optional alphanumeric suffix: $app_version" >&2
+app_version="${ORG_GRADLE_PROJECT_appVersion:-}"
+if [[ -z "$app_version" ]]; then
+  app_version="$(awk -F= '$1 == "appVersion" { print $2; exit }' "$root_dir/gradle.properties")"
+fi
+if [[ ! "$app_version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)(-[A-Za-z0-9][A-Za-z0-9._-]*)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+  echo "Error: appVersion must use MAJOR.MINOR.PATCH with optional prerelease and build metadata: $app_version" >&2
   exit 1
 fi
 version="${BASH_REMATCH[1]}"

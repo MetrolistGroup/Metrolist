@@ -34,18 +34,19 @@ object DesktopUrlHandler {
     private var isUiReady: Boolean = false
 
     fun install() {
-        runCatching {
-            if (Desktop.isDesktopSupported()) {
-                val desktop = Desktop.getDesktop()
-                if (desktop.isSupported(Desktop.Action.APP_OPEN_URI)) {
-                    desktop.setOpenURIHandler { event ->
-                        event.uri?.let { uri ->
-                            handleUrl(uri.toString())
+        val _ =
+            runCatching {
+                if (Desktop.isDesktopSupported()) {
+                    val desktop = Desktop.getDesktop()
+                    if (desktop.isSupported(Desktop.Action.APP_OPEN_URI)) {
+                        desktop.setOpenURIHandler { event ->
+                            event.uri?.let { uri ->
+                                handleUrl(uri.toString())
+                            }
                         }
                     }
                 }
             }
-        }
     }
 
     fun onUiReady() {

@@ -1,5 +1,24 @@
 package com.metrolist.shared.listentogether.network
 
+internal fun validatePlaybackPayload(payload: Any?) {
+    fun validateNumbers(
+        position: Long?,
+        volume: Float?,
+        revision: Long,
+    ) {
+        require(position == null || position >= 0L) { "Invalid playback position" }
+        require(volume == null || (volume.isFinite() && volume in 0f..1f)) { "Invalid playback volume" }
+        require(revision >= 0L) { "Unsupported playback revision" }
+    }
+
+    when (payload) {
+        is PlaybackActionPayload -> validateNumbers(payload.position, payload.volume, payload.revision)
+        is SyncStatePayload -> validateNumbers(payload.position, payload.volume, payload.revision)
+        is JoinApprovedPayload -> validateNumbers(payload.state.position, payload.state.volume, payload.state.revision)
+        is ReconnectedPayload -> validateNumbers(payload.state.position, payload.state.volume, payload.state.revision)
+    }
+}
+
 internal fun payloadMatchesMessageType(
     msgType: String,
     payload: Any?,

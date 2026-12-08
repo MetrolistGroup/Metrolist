@@ -24,6 +24,8 @@ internal class EqualizerAudioProcessor(
 
     private var equalizer: ParametricEqualizer? = null
     private var samples = ShortArray(0)
+    private var pendingInput = AudioProcessor.EMPTY_BUFFER
+    private var pendingOutput = AudioProcessor.EMPTY_BUFFER
 
     @Volatile private var configuredFormat = AudioProcessor.AudioFormat.NOT_SET
 
@@ -45,13 +47,25 @@ internal class EqualizerAudioProcessor(
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
+        if (pendingOutput.hasRemaining()) return
+        if (pendingInput !== AudioProcessor.EMPTY_BUFFER) {
+            pendingInput.position(pendingInput.limit())
+            pendingInput = AudioProcessor.EMPTY_BUFFER
+            pendingOutput = AudioProcessor.EMPTY_BUFFER
+        }
         val size = inputBuffer.remaining()
         if (size == 0) return
-        val output = replaceOutputBuffer(size)
         val eq = equalizer
         val current = configuration()
         eq?.update(current.profile)
         val boostDb = current.preampDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB)
+        if ((eq == null || eq.canBypassPcm16(boostDb)) && !AudioSpectrumMeter.hasConsumers.value) {
+            gainReductionDb = 0f
+            pendingInput = inputBuffer
+            pendingOutput = inputBuffer.duplicate().order(inputBuffer.order())
+            return
+        }
+        val output = replaceOutputBuffer(size)
         val count = size / 2
         if (samples.size < count) samples = ShortArray(count)
         // Media3 PCM buffers use native byte order, which the short views inherit.
@@ -73,11 +87,33 @@ internal class EqualizerAudioProcessor(
         output.flip()
     }
 
+    override fun getOutput(): ByteBuffer {
+        if (pendingInput !== AudioProcessor.EMPTY_BUFFER) {
+            super.getOutput()
+            return pendingOutput
+        }
+        return super.getOutput()
+    }
+
+    override fun isEnded(): Boolean = super.isEnded() && !pendingOutput.hasRemaining()
+
+    override fun onQueueEndOfStream() {
+        if (!pendingOutput.hasRemaining() && pendingInput !== AudioProcessor.EMPTY_BUFFER) {
+            pendingInput.position(pendingInput.limit())
+            pendingInput = AudioProcessor.EMPTY_BUFFER
+            pendingOutput = AudioProcessor.EMPTY_BUFFER
+        }
+    }
+
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
+        pendingInput = AudioProcessor.EMPTY_BUFFER
+        pendingOutput = AudioProcessor.EMPTY_BUFFER
         equalizer?.reset()
     }
 
     override fun onReset() {
+        pendingInput = AudioProcessor.EMPTY_BUFFER
+        pendingOutput = AudioProcessor.EMPTY_BUFFER
         equalizer = null
         configuredFormat = AudioProcessor.AudioFormat.NOT_SET
         gainReductionDb = 0f

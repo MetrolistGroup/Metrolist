@@ -22,6 +22,15 @@ fun singleAccountDataSyncId(
         ?: accounts.singleOrNull()?.selectionDataSyncId(currentDataSyncId)
         ?: currentDataSyncId
 
+fun activeAccountDataSyncId(
+    currentDataSyncId: String,
+    accounts: List<AccountsListResponse.Account>,
+): String =
+    sanitizeDataSyncId(currentDataSyncId).takeIf(String::isNotBlank)
+        ?: accounts.firstOrNull { it.isSelected }?.selectionDataSyncId(currentDataSyncId)
+        ?: accounts.singleOrNull()?.selectionDataSyncId(currentDataSyncId)
+        ?: currentDataSyncId
+
 /** Page id of a brand-account `DATASYNC_ID` (`<page>||<user>`); null for a personal `<user>||` or `||<user>` value. */
 fun delegatedSessionIdFromDataSyncId(rawDataSyncId: String): String? {
     val raw = rawDataSyncId.trim()

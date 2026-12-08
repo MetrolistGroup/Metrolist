@@ -133,6 +133,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
+import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.GridCard
 import com.metrolist.shared.ui.components.LibraryItemContainer
 import com.metrolist.shared.ui.components.ListCard
@@ -756,10 +757,27 @@ private fun LibraryHeader(
     val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val ascending = sorting.direction == SortDirection.ASCENDING
+    val filterOptions =
+        when {
+            selectedFilter == LibraryFilter.ALBUMS -> {
+                listOf(LibraryFilter.ALBUMS)
+            }
+
+            selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts -> {
+                listOf(LibraryFilter.PODCASTS)
+            }
+
+            else -> {
+                LibraryFilter.entries
+                    .filterNot { it == LibraryFilter.TRACKS || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts) } +
+                    LibraryFilter.TRACKS
+            }
+        }
+    val visibleFilter = selectedFilter.takeIf { it in filterOptions }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChipShelf(
-            options = LibraryFilter.entries.filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts },
-            selectedOption = selectedFilter,
+            options = filterOptions,
+            selectedOption = visibleFilter,
             onSelectionChange = onFilterChange,
             label = { text.filterLabels.getValue(it) },
             modifier = Modifier.padding(top = 1.dp),
@@ -768,25 +786,29 @@ private fun LibraryHeader(
                 collectionShortcuts.forEach { shortcut ->
                     ShelfChip(text = shortcut.title, selected = false, onClick = shortcut.onClick)
                 }
+                if (selectedFilter == LibraryFilter.ALBUMS) {
+                    AlbumFilter.entries.forEach { filter ->
+                        ExpressiveFilterChip(
+                            selected = Settings.shared.albumFilter == filter,
+                            onClick = { Settings.shared.albumFilter = filter },
+                            label = {
+                                Text(
+                                    text =
+                                        stringResource(
+                                            when (filter) {
+                                                AlbumFilter.LIKED -> Res.string.liked
+                                                AlbumFilter.LIBRARY -> Res.string.filter_library
+                                            },
+                                        ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                )
+                            },
+                        )
+                    }
+                }
             },
         )
-        if (selectedFilter == LibraryFilter.ALBUMS) {
-            ChipShelf(
-                options = AlbumFilter.entries,
-                selectedOption = Settings.shared.albumFilter,
-                onSelectionChange = { filter -> filter?.let { Settings.shared.albumFilter = it } },
-                label = {
-                    stringResource(
-                        when (it) {
-                            AlbumFilter.LIKED -> Res.string.liked
-                            AlbumFilter.LIBRARY -> Res.string.filter_library
-                        },
-                    )
-                },
-                selectionRequired = true,
-                contentPadding = PaddingValues(horizontal = 2.dp),
-            )
-        }
         Row(
             // LazyVerticalGrid supplies unbounded height, which can inflate expressive buttons under release optimizations.
             Modifier.fillMaxWidth().height(SplitButtonDefaults.MediumContainerHeight),

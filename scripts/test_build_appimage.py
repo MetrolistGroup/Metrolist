@@ -144,7 +144,7 @@ Path(sys.argv[sys.argv.index("--output") + 1]).write_bytes(b"corrupted download"
             (root/'dist/Metrolist.AppImage').write_text('JVM artifact')
             (root/'native app/AppRun').write_text('#!/bin/sh\n');(root/'native app/AppRun').chmod(0o755)
             tool=root/'tools/appimagetool.AppImage'
-            tool.write_text('#!/bin/sh\ntest -z "${SOURCE_DATE_EPOCH+x}" || exit 2\nprintf native > "$3"\n')
+            tool.write_text('#!/bin/sh\ntest -z "${SOURCE_DATE_EPOCH+x}" || exit 2\nshift $(( $# - 1 ))\nprintf native > "$1"\n')
             tool.chmod(0o755)
             for name,body in {'sha256sum':'cat >/dev/null','uname':'echo x86_64','gradle':'exit 99'}.items():
                 path=root/'commands'/name;path.write_text('#!/bin/sh\n'+body+'\n');path.chmod(0o755)

@@ -51,6 +51,7 @@ import com.metrolist.shared.listentogether.network.UserReconnectedPayload
 import com.metrolist.shared.listentogether.network.knownMessageTypes
 import com.metrolist.shared.listentogether.network.payloadMatchesMessageType
 import com.metrolist.shared.listentogether.network.payloadlessMessageTypes
+import com.metrolist.shared.listentogether.network.validatePlaybackPayload
 import com.metrolist.shared.listentogether.network.validateRoomResponse
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -497,7 +498,7 @@ class MessageCodec(
         require(payloadBytes.size <= MAX_PAYLOAD_BYTES) { "Listen Together payload exceeds the size limit" }
         if (payloadBytes.isEmpty() && msgType in payloadlessMessageTypes) return null
 
-        return decodeProtobufPayload(msgType, payloadBytes)
+        return decodeProtobufPayload(msgType, payloadBytes).also(::validatePlaybackPayload)
     }
 
     private fun decodeProtobufPayload(

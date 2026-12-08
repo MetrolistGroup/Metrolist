@@ -41,11 +41,12 @@ interface ListenTogetherPlayback {
 
     fun playbackInstanceId(): Long? = null
 
+    /** Returns the track selected after filtering. Readiness is reported separately. */
     suspend fun playQueueFromRemote(
         songs: List<SongItem>,
         startIndex: Int = 0,
         title: String? = null,
-    )
+    ): String?
 
     fun setQueueTitleFromRemote(title: String?)
 

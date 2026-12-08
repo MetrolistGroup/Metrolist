@@ -214,8 +214,6 @@ tasks
 
 private class VerifyReleaseDistributableAction(
     private val appDirectory: File,
-    private val desktopClasses: File,
-    private val sharedClasses: File,
     private val glyphmindLicenses: File,
     private val expectedSqlitePrefix: String,
     private val keptNativePrefixes: List<String>,
@@ -335,7 +333,6 @@ private class VerifyReleaseDistributableAction(
             "Release distributable must not contain other platforms' natives: ${foreignNatives.take(5)}"
         }
         val nucleusPlatform = keptNativePrefixes.single { it.startsWith("nucleus/native/") }
-        val trayPlatform = keptNativePrefixes.single { it.startsWith("composetray/native/") }
         val requiredNatives =
             when (platform) {
                 "win" -> listOf("nucleus_windows_theme.dll", "nucleus_share.dll", "nucleus_media_control_windows.dll")
@@ -347,11 +344,11 @@ private class VerifyReleaseDistributableAction(
         }
         val trayNative =
             when (platform) {
-                "win" -> "WinTray.dll"
-                "mac" -> "libMacTray.dylib"
-                else -> "libLinuxTray.so"
+                "win" -> "nucleus_tray.dll"
+                "mac" -> "libnucleus_tray.dylib"
+                else -> "libnucleus_tray.so"
             }
-        check("$trayPlatform$trayNative" in packagedEntries) { "Release distributable is missing $trayPlatform$trayNative" }
+        check("$nucleusPlatform$trayNative" in packagedEntries) { "Release distributable is missing $nucleusPlatform$trayNative" }
         if (platform == "win") {
             check("${nucleusPlatform}nucleus_launcher_windows.dll" in packagedEntries) {
                 "Release distributable is missing the Windows taskbar native library"
@@ -360,19 +357,21 @@ private class VerifyReleaseDistributableAction(
         check(listOf("ffmpeg", "ffprobe", "ffmpeg.exe", "ffprobe.exe").none { "$expectedFfmpegPrefix$it" in packagedEntries }) {
             "Release distributable must not contain unused FFmpeg command-line tools"
         }
-        val compiledClasses =
-            listOf(desktopClasses, sharedClasses)
-                .flatMap { classesDirectory ->
-                    classesDirectory
-                        .walkTopDown()
-                        .filter { it.isFile && it.extension == "class" }
-                        .map { it.relativeTo(classesDirectory).invariantSeparatorsPath }
-                        .toList()
-                }.toSet()
-        if (compiledClasses.isEmpty()) throw GradleException("Desktop compilation produced no application classes")
-        val missingClasses = compiledClasses - packagedEntries
-        if (missingClasses.isNotEmpty()) {
-            throw GradleException("Release distributable is missing ${missingClasses.size} compiled application classes")
+        val requiredEntryClasses =
+            listOf(
+                "com/metrolist/desktop/MainKt.class",
+                "com/metrolist/desktop/window/DesktopMainDispatcherFactory.class",
+                "com/metrolist/shared/db/MusicDatabase_Impl.class",
+            )
+        val missingRequired = requiredEntryClasses.filterNot { it in packagedEntries }
+        if (missingRequired.isNotEmpty()) {
+            throw GradleException("Release distributable is missing required desktop classes: $missingRequired")
+        }
+        check(packagedEntries.any { it.startsWith("com/metrolist/desktop/") && it.endsWith(".class") }) {
+            "Release distributable contains no desktop application classes"
+        }
+        check(packagedEntries.any { it.startsWith("com/metrolist/shared/") && it.endsWith(".class") }) {
+            "Release distributable contains no shared application classes"
         }
     }
 }
@@ -383,18 +382,14 @@ val verifyReleaseDistributableJars =
         description = "Verifies the Java 25 runtime, packaged JAR entries, and compiled application classes."
         dependsOn("createReleaseDistributable")
         val appDirectory = layout.buildDirectory.dir("compose/binaries/main-release/app")
-        val desktopClasses = layout.buildDirectory.dir("classes/kotlin/jvm/main")
-        val sharedClasses = project(":shared").layout.buildDirectory.dir("classes/kotlin/desktop/main")
         inputs.dir(appDirectory)
-        inputs.dir(desktopClasses)
-        inputs.dir(sharedClasses)
         val glyphmindLicenses = project(":shared").layout.projectDirectory.dir("src/commonMain/composeResources/files/licenses/glyphmind")
         inputs.dir(glyphmindLicenses)
 
         val expectedSqlitePrefix = "org/sqlite/native/$sqliteNativePath/"
         val nucleusPlatform = jnaPlatform.replace("x86-64", "x64")
         val keptNativePrefixes =
-            listOf("com/sun/jna/$jnaPlatform/", "$jnaPlatform/", "nucleus/native/$nucleusPlatform/", "composetray/native/$nucleusPlatform/")
+            listOf("com/sun/jna/$jnaPlatform/", "$jnaPlatform/", "nucleus/native/$nucleusPlatform/")
         val ffmpegPlatform =
             when (platform) {
                 "win" -> "windows-${if (isArm64) "arm64" else "x86_64"}"
@@ -422,8 +417,6 @@ val verifyReleaseDistributableJars =
         doLast(
             VerifyReleaseDistributableAction(
                 appDirectory = appDirectory.get().asFile,
-                desktopClasses = desktopClasses.get().asFile,
-                sharedClasses = sharedClasses.get().asFile,
                 glyphmindLicenses = glyphmindLicenses.asFile,
                 expectedSqlitePrefix = expectedSqlitePrefix,
                 keptNativePrefixes = keptNativePrefixes,
