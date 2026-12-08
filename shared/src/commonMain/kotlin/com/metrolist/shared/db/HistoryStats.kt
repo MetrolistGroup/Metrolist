@@ -13,6 +13,8 @@ import com.metrolist.shared.model.filterAndSortHistory
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.md5Hex
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -158,6 +160,23 @@ private data class HistoryExclusionScope(
     val blocklist: String,
 )
 
+private data class HistoryOrderCacheKey(
+    val database: MusicDatabase,
+    val sinceMs: Long?,
+    val untilMs: Long?,
+    val before: HistoryCursor?,
+    val catalogArtistIds: Boolean,
+    val accountKey: String,
+    val query: String,
+    val sortMode: HistorySortMode,
+    val direction: SortDirection,
+    val generation: Long,
+)
+
+private val historyOrderCacheLock = SynchronizedObject()
+private var historyOrderGeneration = 0L
+private var cachedHistoryOrder: Pair<HistoryOrderCacheKey, List<Long>>? = null
+
 internal suspend fun MusicDatabase.installHistoryExclusionInvalidation() {
     useWriterConnection { connection ->
         val installed =
@@ -233,6 +252,10 @@ private suspend fun <T> MusicDatabase.withHistoryStatExclusions(
         entries += HistoryStatExclusion("prepared", "scope", Json.encodeToString(HistoryExclusionScope(sinceMs, untilMs, blocklist)))
         dao().clearHistoryStatExclusions()
         entries.chunked(250).forEach { dao().insertHistoryStatExclusions(it) }
+        synchronized(historyOrderCacheLock) {
+            historyOrderGeneration++
+            cachedHistoryOrder = null
+        }
         block()
     }
 
@@ -874,32 +897,55 @@ internal suspend fun MusicDatabase.visibleHistoryRows(
                 if (query.isNotBlank() ||
                     (preserveUnicodeOrder && (sortMode != HistorySortMode.DATE_LISTENED || direction != SortDirection.DESCENDING))
                 ) {
-                    dao()
-                        .historyOrderRows(
-                            historyStatsQuery(
-                                "SELECT e.id, $HISTORY_TITLE AS title, COALESCE($HISTORY_ARTISTS, '') AS artists, " +
-                                    "$HISTORY_ALBUM AS album, " +
-                                    "e.timestamp AS playedAt, CASE WHEN e.playTimeKnown THEN e.playTime ELSE NULL END AS playTimeMs, e.remoteOrder",
-                                sinceMs ?: Long.MIN_VALUE,
-                                untilMs ?: Long.MAX_VALUE,
-                                catalogArtistIds,
-                                "$cursor $distinctSongs ORDER BY e.timestamp DESC, e.remoteOrder DESC, e.id DESC",
-                                suffixArgs = listOf(accountKey, accountKey),
-                            ),
-                        ).filterAndSortHistory(
-                            query,
-                            sortMode,
-                            HistoryOrderRow::title,
-                            HistoryOrderRow::artists,
-                            HistoryOrderRow::album,
-                            HistoryOrderRow::playedAt,
-                            HistoryOrderRow::playTimeMs,
-                            checkCancelled = { context.ensureActive() },
+                    val generation = synchronized(historyOrderCacheLock) { historyOrderGeneration }
+                    val cacheKey =
+                        HistoryOrderCacheKey(
+                            database = this@visibleHistoryRows,
+                            sinceMs = sinceMs,
+                            untilMs = untilMs,
+                            before = before,
+                            catalogArtistIds = catalogArtistIds,
+                            accountKey = accountKey,
+                            query = query,
+                            sortMode = sortMode,
                             direction = direction,
-                            extractRemoteOrder = HistoryOrderRow::remoteOrder,
-                        ).drop(offset)
-                        .take(limit)
-                        .map { it.id }
+                            generation = generation,
+                        )
+                    val allIds =
+                        synchronized(historyOrderCacheLock) {
+                            cachedHistoryOrder?.takeIf { it.first == cacheKey }?.second
+                        } ?: dao()
+                            .historyOrderRows(
+                                historyStatsQuery(
+                                    "SELECT e.id, $HISTORY_TITLE AS title, COALESCE($HISTORY_ARTISTS, '') AS artists, " +
+                                        "$HISTORY_ALBUM AS album, " +
+                                        "e.timestamp AS playedAt, CASE WHEN e.playTimeKnown THEN e.playTime ELSE NULL END AS playTimeMs, e.remoteOrder",
+                                    sinceMs ?: Long.MIN_VALUE,
+                                    untilMs ?: Long.MAX_VALUE,
+                                    catalogArtistIds,
+                                    "$cursor $distinctSongs ORDER BY e.timestamp DESC, e.remoteOrder DESC, e.id DESC",
+                                    suffixArgs = listOf(accountKey, accountKey),
+                                ),
+                            ).filterAndSortHistory(
+                                query,
+                                sortMode,
+                                HistoryOrderRow::title,
+                                HistoryOrderRow::artists,
+                                HistoryOrderRow::album,
+                                HistoryOrderRow::playedAt,
+                                HistoryOrderRow::playTimeMs,
+                                checkCancelled = { context.ensureActive() },
+                                direction = direction,
+                                extractRemoteOrder = HistoryOrderRow::remoteOrder,
+                            ).map { it.id }
+                            .also { ids ->
+                                synchronized(historyOrderCacheLock) {
+                                    if (historyOrderGeneration == generation) {
+                                        cachedHistoryOrder = cacheKey to ids
+                                    }
+                                }
+                            }
+                    allIds.drop(offset).take(limit)
                 } else {
                     null
                 }
