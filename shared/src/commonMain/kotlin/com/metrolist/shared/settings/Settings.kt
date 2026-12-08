@@ -158,6 +158,7 @@ import com.metrolist.shared.constants.LyricsShowOriginalLyricsKey
 import com.metrolist.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
+import com.metrolist.shared.constants.MonochromePlayerControlsKey
 import com.metrolist.shared.constants.MultilineSongTitlesKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
@@ -459,6 +460,7 @@ class Settings(
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
     var useRoundedRectPlayButton by preference(false)
     var playerActionsAtBottom by preference(PlayerActionsAtBottomKey, false)
+    var monochromePlayerControls by preference(MonochromePlayerControlsKey, false)
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
     var immersivePlayer by preference(false)

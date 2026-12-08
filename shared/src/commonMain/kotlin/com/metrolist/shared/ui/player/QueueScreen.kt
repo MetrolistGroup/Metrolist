@@ -158,6 +158,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.components.animateCurrentSongColors
@@ -1966,45 +1967,48 @@ fun QueueScreen(
         val track = tracks.firstOrNull { it.entryKey == menuEntryKey }
         val song = viewModel.getQueueSong(menuEntryKey)
         if (track != null && song != null) {
-            platform.QueueMenu(
-                song = song.copy(thumbnail = track.thumbnailUrl ?: song.thumbnail),
-                durationText = track.durationText(track.entryKey == currentEntryKey, uiState.duration),
-                isLiked = track.isLiked,
-                onDismiss = { trackMenuEntryKey = null },
-                onRemoveFromQueue =
-                    if (track.canRemove && canControlPlayback) {
-                        { showRemovalUndo(viewModel.removeQueueEntry(menuEntryKey)) }
-                    } else {
-                        null
+            val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
+            MaterialTheme(colorScheme = appColorScheme) {
+                platform.QueueMenu(
+                    song = song.copy(thumbnail = track.thumbnailUrl ?: song.thumbnail),
+                    durationText = track.durationText(track.entryKey == currentEntryKey, uiState.duration),
+                    isLiked = track.isLiked,
+                    onDismiss = { trackMenuEntryKey = null },
+                    onRemoveFromQueue =
+                        if (track.canRemove && canControlPlayback) {
+                            { showRemovalUndo(viewModel.removeQueueEntry(menuEntryKey)) }
+                        } else {
+                            null
+                        },
+                    onPlayNext = {
+                        viewModel.playNextQueueEntry(menuEntryKey)
                     },
-                onPlayNext = {
-                    viewModel.playNextQueueEntry(menuEntryKey)
-                },
-                onStartRadio = {
-                    viewModel.startRadio(song)
-                },
-                onAddToQueue = {
-                    viewModel.addQueueEntry(menuEntryKey)
-                },
-                onLike = {
-                    viewModel.toggleLikeQueueEntry(menuEntryKey)
-                },
-                onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
-                onGoToArtist = onNavigateToArtist,
-                onShare = {
-                    viewModel.shareSong(song)
-                },
-                onAltShare = {
-                    viewModel.copySongLink(song)
-                },
-                onDownload = {
-                    downloadQueueSongs(setOf(menuEntryKey))
-                },
-                onNavigateToListenTogether = {
-                    platform.prepareListenTogetherQueueImport(song.title, listOf(song))
-                    onNavigateToListenTogether()
-                },
-            )
+                    onStartRadio = {
+                        viewModel.startRadio(song)
+                    },
+                    onAddToQueue = {
+                        viewModel.addQueueEntry(menuEntryKey)
+                    },
+                    onLike = {
+                        viewModel.toggleLikeQueueEntry(menuEntryKey)
+                    },
+                    onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
+                    onGoToArtist = onNavigateToArtist,
+                    onShare = {
+                        viewModel.shareSong(song)
+                    },
+                    onAltShare = {
+                        viewModel.copySongLink(song)
+                    },
+                    onDownload = {
+                        downloadQueueSongs(setOf(menuEntryKey))
+                    },
+                    onNavigateToListenTogether = {
+                        platform.prepareListenTogetherQueueImport(song.title, listOf(song))
+                        onNavigateToListenTogether()
+                    },
+                )
+            }
         } else {
             trackMenuEntryKey = null
         }

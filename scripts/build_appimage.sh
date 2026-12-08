@@ -50,7 +50,11 @@ chmod +x "$appimagetool"
 if [[ "${1:-}" == "--native-appdir" ]]; then
     [[ "$#" == 3 ]] || { echo "Usage: --native-appdir APPDIR OUTPUT" >&2; exit 1; }
     test -x "$2/AppRun"
-    env -u SOURCE_DATE_EPOCH "$appimagetool" --appimage-extract-and-run "$2" "$3"
+    env -u SOURCE_DATE_EPOCH "$appimagetool" --appimage-extract-and-run \
+        --comp zstd \
+        --mksquashfs-opt -b --mksquashfs-opt 1048576 \
+        --mksquashfs-opt -Xcompression-level --mksquashfs-opt 19 \
+        "$2" "$3"
     test -s "$3"
     chmod +x "$3"
     exit 0

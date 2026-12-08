@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,12 +52,15 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.metrolist.android.R
 import com.metrolist.android.extensions.findActivity
+import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.enter_fullscreen
 import com.metrolist.shared.generated.resources.enter_pip
 import com.metrolist.shared.ui.LocalIsInPipMode
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.player.LocalPlayerPositionActive
 import org.jetbrains.compose.resources.stringResource
 import timber.log.Timber
 
@@ -218,6 +222,14 @@ fun MusicVideoSurface(
 
     if (effectivePlayer == null) return
 
+    val connection = checkNotNull(LocalPlayerConnection.current)
+    val wantsPlayback by connection.wantsPlaybackState.collectAsState()
+    val playbackState by connection.playbackState.collectAsState()
+    val castState by connection.castState.collectAsState()
+    val keepScreenOn =
+        wantsPlayback && playbackState != PlayerConnection.PlaybackState.IDLE &&
+            playbackState != PlayerConnection.PlaybackState.ENDED && !castState.isConnected && LocalPlayerPositionActive.current
+
     val shape = if (useSurfaceView) null else RoundedCornerShape(cornerRadius)
     val targetLayoutId =
         if (useSurfaceView) {
@@ -266,6 +278,7 @@ fun MusicVideoSurface(
                     }
             },
             update = { view ->
+                view.keepScreenOn = keepScreenOn
                 if (view.resizeMode != targetResizeMode) {
                     view.resizeMode = targetResizeMode
                 }

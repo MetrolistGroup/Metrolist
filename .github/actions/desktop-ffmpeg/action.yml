@@ -39,7 +39,7 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: dist/ffmpeg
-        key: desktop-ffmpeg-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ inputs.platform }}-${{ hashFiles('scripts/ffmpeg/**', '.github/actions/desktop-ffmpeg/**', 'scripts/desktop-native-image/verify_linux_audio.py') }}
+        key: desktop-ffmpeg-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.id }}-${{ inputs.platform }}-${{ hashFiles('scripts/ffmpeg/**', '.github/actions/desktop-ffmpeg/**', 'scripts/desktop-native-image/verify_linux_audio.py', 'shared/src/desktopTest/resources/ffmpeg/aac-140.m4a') }}
 
     - name: Set up Python
       if: steps.cache.outputs.cache-hit != 'true' && runner.os != 'Linux'
@@ -82,7 +82,7 @@ runs:
             export PATH="$JAVA_HOME/bin:$PATH"
             apt-get update
             apt-get install -y --no-install-recommends ca-certificates build-essential cmake ninja-build nasm pkg-config perl python3-pip python-is-python3 libva-dev libdrm-dev
-            python3 -m pip install meson==1.8.2
+            python3 -m pip install meson==1.12.1
             python3 scripts/ffmpeg/build.py check
             python3 scripts/ffmpeg/build.py build --platform "$FFMPEG_PLATFORM" --work "$RUNNER_TEMP/ffmpeg-build"
             python3 scripts/desktop-native-image/verify_linux_audio.py dist/ffmpeg
@@ -112,7 +112,7 @@ runs:
     - name: Install Meson
       if: steps.cache.outputs.cache-hit != 'true' && runner.os != 'Linux'
       shell: bash
-      run: python -m pip install meson==1.8.2
+      run: python -m pip install meson==1.12.1
 
     - name: Build Windows FFmpeg and JNI
       if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Windows'

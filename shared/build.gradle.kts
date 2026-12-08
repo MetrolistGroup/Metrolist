@@ -188,6 +188,12 @@ dependencies.add(icu4jSource.name, "com.ibm.icu:icu4j:79.1")
 val icu4jSourceJar = icu4jSource.elements.map { it.single().asFile }
 val desktopIcu4j =
     tasks.register<Jar>("desktopIcu4j") {
+        // DecimalFormatSymbols reads curr/ during NumberFormat initialization inside RelativeDateTimeFormatter.
+        val excludedDataDirs = listOf("brkitr", "coll", "lang", "rbnf", "region", "translit", "unit", "zone")
+        val excludedDataFiles =
+            listOf("unames.icu", "zoneinfo64.res", "metaZones.res", "uts46.nrm", "confusables*.cfu", "*.spp", "nfkc*.nrm")
+        inputs.property("excludedDataDirs", excludedDataDirs)
+        inputs.property("excludedDataFiles", excludedDataFiles)
         archiveFileName.set("icu4j-79.1-relative-dates.jar")
         destinationDirectory.set(layout.buildDirectory.dir("platform-libs"))
         isPreserveFileTimestamps = false
@@ -195,8 +201,8 @@ val desktopIcu4j =
         from(icu4jSourceJar.map(archiveOps::zipTree)) {
             exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA")
             val data = "com/ibm/icu/impl/data/icudata"
-            listOf("brkitr", "coll", "lang", "rbnf", "region", "translit", "unit", "zone").forEach { exclude("$data/$it/**") }
-            listOf("unames.icu", "zoneinfo64.res", "uts46.nrm", "confusables*.cfu", "*.spp", "nfkc*.nrm").forEach { exclude("$data/$it") }
+            excludedDataDirs.forEach { exclude("$data/$it/**") }
+            excludedDataFiles.forEach { exclude("$data/$it") }
         }
     }
 
@@ -438,7 +444,12 @@ kotlin {
         getByName("androidMain") {
             dependsOn(jvmSharedMain)
             dependencies {
-                api(project.dependencies.platform(libs.androidx.compose.bom))
+                api(libs.androidx.compose.animation)
+                api(libs.androidx.compose.foundation)
+                api(libs.androidx.compose.material.ripple)
+                api(libs.androidx.compose.material3)
+                api(libs.androidx.compose.runtime)
+                api(libs.androidx.compose.ui)
                 implementation(libs.multiplatform.settings.coroutines)
                 implementation(libs.androidx.core.ktx)
                 implementation(libs.browser)

@@ -287,10 +287,11 @@ fun RecognitionScreen(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && MusicRecognitionService.shouldUseInternalAudio(context)) {
                         val manager = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as? MediaProjectionManager
                         if (manager != null) {
-                            runCatching { mediaProjectionLauncher.launch(manager.createScreenCaptureIntent()) }
-                                .onFailure {
-                                    if (hasMicrophone) RecognitionWidgetService.start(context)
-                                }
+                            val _ =
+                                runCatching { mediaProjectionLauncher.launch(manager.createScreenCaptureIntent()) }
+                                    .onFailure {
+                                        if (hasMicrophone) RecognitionWidgetService.start(context)
+                                    }
                         } else if (hasMicrophone) {
                             RecognitionWidgetService.start(context)
                         }

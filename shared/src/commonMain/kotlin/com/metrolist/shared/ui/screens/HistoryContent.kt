@@ -33,7 +33,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -106,6 +105,7 @@ import com.metrolist.shared.model.groupHistory
 import com.metrolist.shared.model.historyEntryTimeText
 import com.metrolist.shared.model.toggleDisplayedHistorySelection
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.HistoryEntryGroupPosition
 import com.metrolist.shared.ui.components.HistoryEntryRow
@@ -253,8 +253,8 @@ fun HistoryContent(
                 moreEnabled = true,
             )
         } else if (onNavigateBack != null) {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(Res.string.history), fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight) },
+            CollapsingTopAppBar(
+                title = stringResource(Res.string.history),
                 navigationIcon = {
                     IconButton(
                         onClick = onNavigateBack,

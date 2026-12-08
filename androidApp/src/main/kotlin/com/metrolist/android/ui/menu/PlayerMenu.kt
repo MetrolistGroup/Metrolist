@@ -102,6 +102,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerMenuActionGroup
 import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
@@ -155,6 +156,7 @@ fun PlayerMenu(
     onShowSongDetails: () -> Unit = onDismiss,
     extraActions: List<PlayerMenuAction> = emptyList(),
 ) {
+    val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
     val suggestedToHostText = stringResource(Res.string.suggested_to_host)
 
     val uiState by playerViewModel.uiState.collectAsState()
@@ -373,9 +375,9 @@ fun PlayerMenu(
                                                 modifier = Modifier.weight(1f),
                                                 colors =
                                                     SliderDefaults.colors(
-                                                        thumbColor = MaterialTheme.colorScheme.primary,
-                                                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                                                        inactiveTrackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                                                        thumbColor = appColorScheme.primary,
+                                                        activeTrackColor = appColorScheme.primary,
+                                                        inactiveTrackColor = appColorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                                                     ),
                                             )
 

@@ -34,7 +34,17 @@ actual fun openDiscordUrl(
         val opener = if (OsUtil.isLinux) "xdg-open" else "open"
         runCatching { ProcessBuilder(opener, targetUrl).start() }
             .onSuccess { process ->
-                if (targetUrl != url) process.onExit().thenAccept { if (it.exitValue() != 0) runCatching { openUrl(url) } }
-            }.onFailure { if (targetUrl != url) runCatching { openUrl(url) } }
+                if (targetUrl != url) {
+                    process.onExit().thenAccept {
+                        if (it.exitValue() != 0) {
+                            val _ = runCatching { openUrl(url) }
+                        }
+                    }
+                }
+            }.onFailure {
+                if (targetUrl != url) {
+                    val _ = runCatching { openUrl(url) }
+                }
+            }
     }
 }

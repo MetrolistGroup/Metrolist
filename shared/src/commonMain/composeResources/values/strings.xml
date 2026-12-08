@@ -335,7 +335,7 @@
     <!-- Translators: Label for fade out in the sleep timer. -->
     <string name="sleep_timer_fade_out">Fade out in final minute</string>
     <!-- Translators: Message explaining fade out enabled in the sleep timer. -->
-    <string name="sleep_timer_fade_out_enabled">Audio will fade during the final minute.</string>
+    <string name="sleep_timer_fade_out_enabled">Audio will fade during the final minute</string>
     <!-- Translators: Label for remaining in the sleep timer. %1$s is the formatted time remaining. -->
     <string name="sleep_timer_remaining">Remaining: %1$s</string>
     <!-- Translators: Imperative action label for cancel in the sleep timer. -->
@@ -827,7 +827,7 @@
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
     <string name="discord_browsing">Browsing</string>
-    <string name="discord_paused_details">Paused: %1$s</string>
+    <string name="discord_paused_track" translatable="false">⏸︎ %1$s</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">Token exchange failed. Try again.</string>
     <!-- Translators: Error message about token refresh in the Discord integration. -->
@@ -998,8 +998,8 @@
     <string name="appearance_style">Style</string>
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
     <string name="appearance_app_icon">App icon</string>
-    <!-- Translators: Option or section label for app icon credit in the Appearance settings. -->
-    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k on Discord)</string>
+    <!-- Translators: Credit line shown in the app icon selector for alternate icon designers. -->
+    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k) and Tenzor (@tenzor_kaelith)</string>
     <!-- Translators: Option or section label for material you in the settings. -->
     <string name="material_you" translatable="false">Material You</string>
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
@@ -1352,6 +1352,10 @@
     <string name="android_auto_play_single_song">Selected song only</string>
     <!-- Translators: Option label for playing a radio mix starting from the selected song in the Android Auto settings. -->
     <string name="android_auto_play_radio">Selected song radio mix</string>
+    <!-- Translators: Switch title in the Android Auto settings for the car screens built from Android Auto templates. -->
+    <string name="android_auto_templates">Driver-focused car screens</string>
+    <!-- Translators: Description of the Android Auto templates switch. -->
+    <string name="android_auto_templates_desc">Show home sections and a full playback screen in Android Auto. Turn off to use the standard media browser. Reconnect your phone to apply.</string>
     <!-- Translators: Label for my top 100 in the multiple app screens. -->
     <string name="my_top_100">My top 100</string>
     <!-- Translators: Confirmation message about uploaded playlist name in the multiple app screens. -->
@@ -1779,6 +1783,8 @@
     <string name="lyrics_providers_loading">Searching lyrics providers…</string>
     <!-- Translators: Imperative action label for use rounded rect play button in the settings. -->
     <string name="use_rounded_rect_play_button">Rounded rectangle play button</string>
+    <string name="monochrome_player_controls">Monochrome player controls</string>
+    <string name="monochrome_player_controls_description">Use white buttons in dark mode and black buttons in light mode instead of theme colors</string>
     <!-- Translators: Switch label in the player settings that moves the collapse, cast and video buttons from the top of the player to its bottom controls. -->
     <string name="player_actions_at_bottom">Player actions at the bottom</string>
     <!-- Translators: Supporting text beneath the player actions at the bottom option. -->
@@ -1842,7 +1848,7 @@
     <!-- Translators: Option or section label for date in the update settings. -->
     <string name="updates_date">Date</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
-    <string name="updates_release_date_age" translatable="false">%1$s · %2$s</string>
+    <string name="updates_release_date_age" translatable="false">%1$s (%2$s)</string>
     <!-- Translators: Option or section label for changelog in the update settings. -->
     <string name="updates_changelog">Changelog</string>
     <!-- Translators: Option or section label for install in the update settings. -->
@@ -3309,6 +3315,9 @@
     <string name="listen_together">Listen Together</string>
     <!-- Translators: Label for server URL in the Listen Together. -->
     <string name="listen_together_server_url">Server URL</string>
+    <string name="listen_together_invalid_server_url">Enter a wss:// address, or a ws:// address on your local network</string>
+    <string name="listen_together_insecure_server_title">Use an unencrypted connection?</string>
+    <string name="listen_together_insecure_server_message">People who can monitor or change traffic on this network can join your room as you and change playback. Use this server only on a network you trust.</string>
     <string name="listen_together_server_name">Server name</string>
     <string name="listen_together_server_maintainer">Maintainer</string>
     <string name="listen_together_location_poland">Poland</string>

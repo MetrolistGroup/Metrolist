@@ -30,8 +30,9 @@ export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
 export WEBKIT_DISABLE_COMPOSITING_MODE="${WEBKIT_DISABLE_COMPOSITING_MODE:-1}"
 
 # Discover cursor settings.
-# Skip discovery if coreutils timeout is unavailable; never block startup indefinitely.
+# Skip discovery if the tool or coreutils timeout is unavailable; never block startup indefinitely.
 probe_cursor() {
+    command -v "$1" >/dev/null 2>&1 || return 1
     command -v timeout >/dev/null 2>&1 || return 1
     timeout --kill-after=1s 2s "$@" 2>/dev/null
 }

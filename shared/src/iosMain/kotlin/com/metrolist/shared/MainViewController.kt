@@ -415,7 +415,9 @@ fun MetrolistIOSApp() {
                     throw error
                 } catch (error: Exception) {
                     backupFailure = error
-                    if (sessionClosed) runCatching { reopenDatabaseAfterRestore() }
+                    if (sessionClosed) {
+                        val _ = runCatching { reopenDatabaseAfterRestore() }
+                    }
                     backupStatus = BackupRestoreStatus.RESTORE_FAILED
                 } finally {
                     copiedPath?.let { path ->
@@ -521,15 +523,16 @@ fun MetrolistIOSApp() {
                             if (uploadToYouTube) {
                                 check(!playlist.isLocal && playlist.canEdit && repository.canManagePlaylists())
                                 if (bytes == null) {
-                                    removeStoredPlaylistCover(
-                                        database,
-                                        repository,
-                                        playlist.id,
-                                        playlist,
-                                        removeFromYouTube = true,
-                                    ).getOrThrow()
+                                    val _ =
+                                        removeStoredPlaylistCover(
+                                            database,
+                                            repository,
+                                            playlist.id,
+                                            playlist,
+                                            removeFromYouTube = true,
+                                        ).getOrThrow()
                                 } else {
-                                    uploadStoredPlaylistCover(database, repository, playlist.id, bytes, playlist).getOrThrow()
+                                    val _ = uploadStoredPlaylistCover(database, repository, playlist.id, bytes, playlist).getOrThrow()
                                 }
                                 if (database.dao().findPlaylistEntity(playlist.id)?.customThumbnailUrl != previousCover) {
                                     storeIosPlaylistCover(null, previousCover) { }
@@ -537,13 +540,14 @@ fun MetrolistIOSApp() {
                             } else {
                                 storeIosPlaylistCover(bytes, previousCover) { path ->
                                     if (path == null) {
-                                        removeStoredPlaylistCover(
-                                            database,
-                                            repository,
-                                            playlist.id,
-                                            playlist,
-                                            removeFromYouTube = false,
-                                        ).getOrThrow()
+                                        val _ =
+                                            removeStoredPlaylistCover(
+                                                database,
+                                                repository,
+                                                playlist.id,
+                                                playlist,
+                                                removeFromYouTube = false,
+                                            ).getOrThrow()
                                     } else {
                                         setStoredPlaylistCover(database, repository, playlist.id, path, playlist).getOrThrow()
                                     }

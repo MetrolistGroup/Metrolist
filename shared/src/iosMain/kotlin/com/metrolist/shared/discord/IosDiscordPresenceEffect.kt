@@ -84,6 +84,7 @@ internal fun IosDiscordPresenceEffect(
                                                 durationMs = state.durationMs,
                                                 isPlaying = state.isPlaying,
                                                 playbackSpeed = speed,
+                                                isLoading = state.isLoading,
                                             )
                                         }
                                     }.distinctUntilChanged()
@@ -109,7 +110,12 @@ internal fun IosDiscordPresenceEffect(
                     if (activity == null) {
                         DiscordRpcManager.clear()
                     } else {
-                        DiscordRpcManager.setActivity(activity, update.songId, update.isPlaying)
+                        DiscordRpcManager.setActivity(
+                            activity,
+                            update.songId,
+                            update.isPlaying && !update.isLoading,
+                            isLoading = update.isLoading,
+                        )
                     }
                 },
             )

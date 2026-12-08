@@ -87,7 +87,7 @@ object MlxParser {
                     ?.lowercase()
             if (section != null && section in SECTION_NAMES) {
                 current = section
-                sections.getOrPut(current) { mutableListOf() }
+                val _ = sections.getOrPut(current) { mutableListOf() }
             } else if (current.isNotEmpty()) {
                 sections[current]?.add(rawLine)
             }

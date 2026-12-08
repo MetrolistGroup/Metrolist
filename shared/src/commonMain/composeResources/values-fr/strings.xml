@@ -3,7 +3,7 @@
     <string name="home">Accueil</string>
     <string name="offline_mode">Hors ligne</string>
     <string name="songs">Titres</string>
-    <string name="artists">Voir les artistes</string>
+    <string name="artists">Artistes</string>
     <string name="albums">Albums</string>
     <string name="playlists">Playlists</string>
     <plurals name="n_selected">
@@ -170,7 +170,7 @@
     <string name="persistent_queue_desc">Restaure la file d\u0027attente au démarrage de l\u0027application</string>
     <string name="auto_load_more">Ajout automatique</string>
     <string name="auto_load_more_desc">Ajoute automatiquement des titres similaires lorsque les files d\u0027attente des radios et mix arrivent à leur fin</string>
-    <string name="skip_silence">Passer les silences</string>
+    <string name="skip_silence">Sauter les silences</string>
     <string name="audio_normalization">Normalisation audio</string>
     <string name="auto_skip_next_on_error">Passer le titre en cas d'erreur</string>
     <string name="auto_skip_next_on_error_desc">Passe au titre suivant en cas d'erreur de lecture</string>
@@ -226,7 +226,7 @@
     <string name="settings_clear_search_history_confirm_message">Toutes les recherches effectuées seront supprimées. Cette action est irréversible.</string>
     <string name="settings_show_secret">Afficher le jeton</string>
     <string name="settings_hide_secret">Masquer le jeton</string>
-    <string name="block_screenshots">Bloquer les captures d\u0027écran</string>
+    <string name="block_screenshots">Bloquer les captures d'écran</string>
     <string name="block_screenshots_desc">Bloque les captures et les enregistrements d'écran. Le contenu de l'application est également masqué dans l'écran des applications récentes et sur les affichages non sécurisés.</string>
     <string name="hidden_playlists">Éléments masqués de la bibliothèque</string>
     <string name="hidden_playlists_desc">Restaurez les éléments que vous avez masqués de votre bibliothèque</string>
@@ -313,7 +313,7 @@
     <string name="appearance_title">Apparence</string>
     <string name="appearance_theme">Thème</string>
     <string name="appearance_style">Style</string>
-    <string name="appearance_app_icon">Icône de l\u0027application</string>
+    <string name="appearance_app_icon">Icône de l'application</string>
     <string name="appearance_app_icon_credit">Icônes alternatives par Kayé (@thy_k sur Discord)</string>
     <string name="material_you_description">Utilise la palette de couleurs Material You</string>
     <string name="song_artwork_colors">Couleurs tirées des pochettes</string>
@@ -376,7 +376,7 @@
     <string name="radio">Radio</string>
     <string name="imported_playlist">Playlist importée</string>
     <string name="bitrate_value">%1$d kbit/s</string>
-    <string name="sample_rate_value">%1$d Hz</string>
+    <string name="sample_rate_value">%1$d Hz</string>
     <string name="import_error_unsupported_playlist_entries">Cette playlist contient des fichiers locaux ou des liens directs auxquels Android ne peut pas accéder. Importez une playlist contenant des liens YouTube ou sélectionnez les fichiers locaux sur ordinateur.</string>
     <string name="import_error_local_files_require_local_playlist">Les fichiers audio locaux ne peuvent être importés que dans une playlist locale.</string>
     <string name="import_error_file_read_failed">Impossible de lire le fichier de playlist. Sélectionnez-le à nouveau et autorisez l’accès au fichier.</string>
@@ -684,7 +684,7 @@
     <string name="already_in_playlist_name">Déjà dans %1$s</string>
     <string name="animated_gradient">Dégradé animé</string>
     <string name="artist_link">Lien de l\u0027artiste</string>
-    <string name="artist_refresh">Rafraîchir l\u0027artiste</string>
+    <string name="artist_refresh">Actualiser l'artiste</string>
     <string name="authentication_data_extraction_failed">Échec de l'extraction des données d'authentification. Veuillez réessayer.</string>
     <string name="automatic">Automatique</string>
     <string name="block">Bloquer</string>
@@ -925,7 +925,7 @@
     <string name="statistics_top_albums">Albums préférés</string>
     <string name="statistics_top_artists">Artistes préféré·e·s</string>
     <string name="statistics_top_tracks">Titres préférés</string>
-    <string name="statistics_no_data">Aucune donnée</string>
+    <string name="statistics_no_data">Aucunes données</string>
     <plurals name="statistics_tracks">
         <item quantity="one">%1$d titre</item>
         <item quantity="many">%1$d titres</item>
@@ -936,10 +936,10 @@
     <string name="theme_mode_dark">Sombre</string>
     <string name="settings_solid">Uni</string>
     <string name="done">Valider</string>
-    <string name="solid_black">Noir uni</string>
+    <string name="solid_black">Noir</string>
     <string name="themed">Thème</string>
     <string name="skip_silence_desc">Accélère les parties silencieuses des titres</string>
-    <string name="seek_duration">Durée de l\u0027avance rapide</string>
+    <string name="seek_duration">Durée de l'avance rapide</string>
     <string name="seek_duration_description">Durée à sauter en utilisant les flèches du clavier</string>
     <string name="crossfade_gapless">Désactiver dans les albums gapless</string>
     <string name="crossfade_gapless_desc">Désactive le fondu enchainé dans les albums gapless</string>
@@ -978,15 +978,15 @@
     <string name="ai_deepl_formality_less">Moins formel</string>
     <string name="lyrics_romanization_display">Affichage</string>
     <string name="lyrics_romanization_enable">Afficher les paroles dans l'alphabet latin</string>
-    <string name="lyrics_romanization_enable_description">Affiche la transcription des paroles dans l\u0027alphabet latin pour les langues qui utilisent un alphabet différent</string>
+    <string name="lyrics_romanization_enable_description">Affiche la transcription des paroles dans l'alphabet latin pour les langues qui utilisent un alphabet différent</string>
     <string name="lyrics_romanize_title">Transcription</string>
     <string name="lyrics_romanization_languages_description">Les paroles en caractères chinois (hànzì) requièrent l'IA pour une transcription précise</string>
-    <string name="lyrics_romanization_syllable_title">Transcription par syllabes sous chaque mots</string>
+    <string name="lyrics_romanization_syllable_title">Transcription par syllabe sous chaque mot</string>
     <string name="lyrics_romanization_syllable_description">Affiche la transcription des syllabes sous chaque mot pour les paroles synchronisées mot par mot (style Apple Music)</string>
-    <string name="add_romanization_below_lyrics">Affiche la romanisation sous les paroles</string>
-    <string name="lyrics_romanization_detect_cyrillic_per_line_description">Utile pour les titres mélangeant différentes langues qui utilisent l\u0027alphabet cyrillique</string>
+    <string name="add_romanization_below_lyrics">Affiche la transcription sous les paroles</string>
+    <string name="lyrics_romanization_detect_cyrillic_per_line_description">Détecte le cyrillique indépendamment à chaque ligne, utile pour les titres qui mélangent plusieurs langues utilisant cet alphabet</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Améliorer la détection du cyrillique</string>
-    <string name="lyrics_romanization_as_main_description">Affiche les paroles originales au-dessous. Le surlignage mot par mot ne s\u0027applique qu\u0027au texte original.</string>
+    <string name="lyrics_romanization_as_main_description">Affiche les paroles originales en-dessous. L'animation mot par mot ne s'applique qu'au texte original.</string>
     <string name="history_duration">Durée minimale pour ajouter à l\u0027historique</string>
     <string name="information">Informations</string>
     <string name="thumbnail">Pochette</string>
@@ -1143,7 +1143,7 @@
     <string name="search_songs">Rechercher des titres</string>
     <string name="see_all">Voir tout</string>
     <string name="select_track_by_artist">Sélectionner %1$s de %2$s</string>
-    <string name="share_album">Partager l\u0027album</string>
+    <string name="share_album">Partager l'album</string>
     <string name="share_artist">Partager l'artiste</string>
     <string name="share_playlist">Partager la playlist</string>
     <string name="share_podcast">Partager le podcast</string>
@@ -1256,7 +1256,7 @@
     <string name="home_load_item_failed">Impossible de charger %1$s</string>
     <string name="suggested_to_host">Suggéré à l\u0027hôte</string>
     <string name="suggestions">Suggestions</string>
-    <string name="token_login">Se connecter à l\u0027aide d\u0027un jeton</string>
+    <string name="token_login">Se connecter à l'aide d'un jeton</string>
     <string name="top_results">Meilleurs résultats</string>
     <string name="track">Titre</string>
     <string name="tracks">Titres</string>
@@ -1288,7 +1288,7 @@
     <string name="no_device_found">Aucun appareil trouvé</string>
     <string name="no_compatible_devices">Aucun appareil compatible avec Metrolist, Google Cast, FCast ou DLNA n’a été trouvé.</string>
     <string name="show_player_cast_button">Afficher le bouton de diffusion</string>
-    <string name="show_player_video_button">Afficher le sélecteur audio/vidéo</string>
+    <string name="show_player_video_button">Sélecteur audio/vidéo</string>
     <string name="onboarding_language_lyrics_description">Choisissez la langue de l’application et la façon d’afficher les paroles.</string>
     <string name="onboarding_playback_description">Choisissez si vous souhaitez écouter de la musique sur des téléviseurs et des enceintes.</string>
     <string name="play_music_videos_description">Affiche le clip vidéo lorsque les titres en ont un (consomme plus de données)</string>
@@ -1370,12 +1370,12 @@
     <string name="lyrics_share_artwork_failed">La pochette n\u0027a pas pu être chargée. Vous pouvez quand même partager avec un fond uni.</string>
     <string name="secondary_text_color">Couleur du texte secondaire</string>
     <string name="text_color">Couleur du texte</string>
-    <string name="background_color">Couleur de l\u0027arrière-plan</string>
+    <string name="background_color">Couleur de l'arrière-plan</string>
     <string name="customize_colors">Modifier les couleurs</string>
     <string name="share_as_text">Partager en tant que texte</string>
     <string name="share_lyrics">Partager les paroles</string>
     <string name="seek_feedback_description">%1$s, %2$s</string>
-    <string name="seek_feedback_seconds">%1$d s</string>
+    <string name="seek_feedback_seconds">%1$d s</string>
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="keep_screen_on">Garder l\u0027écran allumé</string>
     <string name="device_connect_unshareable_queue">La file d'attente contient des fichiers locaux et ne peut être partagée.</string>
@@ -1397,7 +1397,7 @@
     <string name="onboarding_sentry_opt_in">L\u0027envoi des données de diagnostic est optionnel et n\u0027aura lieu que si vous choisissez "Oui".</string>
     <string name="onboarding_sentry_diagnostics">Les rapports nous aident à diagnostiquer les plantages et les erreurs de l\u0027application ou de lecture.</string>
     <string name="onboarding_sentry_private">Les données de connexion, jetons, cookies et URL signées sont exclus des rapports.</string>
-    <string name="onboarding_notification_downloads">Progression des téléchargements</string>
+    <string name="onboarding_notification_downloads">Progression du téléchargement</string>
     <string name="onboarding_notification_playback">Lecture en arrière-plan plus fiable</string>
     <string name="onboarding_step_of">Étape %1$d sur %2$d</string>
     <string name="onboarding_finish_title">Tout est prêt</string>
@@ -1475,7 +1475,7 @@
     <string name="spotify_import_review">Vérifier (%1$d)</string>
     <string name="spotify_import_error_no_matched_songs">Aucune correspondance trouvée pour les titres de cette playlist.</string>
     <string name="settings_layouts">Dispositions</string>
-    <string name="settings_app_layout">Disposition de l\u0027application</string>
+    <string name="settings_app_layout">Disposition de l'application</string>
     <string name="settings_layout_canvas">Tableau</string>
     <string name="settings_system_window_frame_description">Utilise les bordures de fenêtre par défaut du système au lieu de bordures personnalisées. Nécessite un redémarrage.</string>
     <string name="settings_system_window_frame">Cadre de fenêtre système</string>
@@ -1492,13 +1492,13 @@
     <string name="more_lyrics_options">Options supplémentaires de paroles</string>
     <string name="no_playable_items">Aucun élément jouable trouvé</string>
     <string name="removed_dislike">Le titre n'est plus masqué</string>
-    <string name="shuffle_playlist">Mélanger la playlist</string>
+    <string name="shuffle_playlist">Lire la playlist en aléatoire</string>
     <string name="song_updated">Titre mis à jour</string>
     <string name="unable_to_update_podcast">Impossible d\u0027actualiser le podcast</string>
     <string name="unavailable">Indisponible</string>
     <string name="unknown_artist">Artiste inconnu·e</string>
     <string name="unlike">Retirer des favoris</string>
-    <string name="skip_silence_instant">Passer instantanément les silences</string>
+    <string name="skip_silence_instant">Sauter instantanément les silences</string>
     <string name="skip_silence_instant_desc">Après 2 secondes de silence, saute jusqu\u0027à 15 secondes. Peut parfois passer des sections dont le volume est faible.</string>
     <string name="cast">Écouter sur un téléviseur ou des enceintes</string>
     <string name="discord_activity_playing">Joue à</string>
@@ -1680,7 +1680,7 @@
     <string name="shortcut_toggle_device_connect">Afficher les appareils connectés</string>
     <string name="shortcut_open_settings">Ouvrir les paramètres</string>
     <string name="shortcut_toggle_shortcuts">Ouvrir la liste des raccourcis</string>
-    <string name="shortcut_reload_app">Recharger l\u0027application</string>
+    <string name="shortcut_reload_app">Recharger l'application</string>
     <string name="ai_translation">Traduction par IA</string>
     <string name="display_gaps_between_sections">Affiche un indicateur pendant les passages sans paroles</string>
     <string name="downloading_percent">Téléchargement · %1$d %2$s</string>
@@ -1700,7 +1700,7 @@
         <item quantity="many">%1$d titres</item>
         <item quantity="other">%1$d titres</item>
     </plurals>
-    <string name="app_data">Données de l\u0027application</string>
+    <string name="app_data">Données de l'application</string>
     <string name="backup_picker_title">Restaurer une sauvegarde de Metrolist</string>
     <string name="create_backup_dialog_title">Créer une sauvegarde de Metrolist</string>
     <string name="backup_created">Sauvegarde créée</string>
@@ -1775,7 +1775,7 @@
     <string name="uploaded_songs_empty">Aucun titre importé</string>
     <string name="import_spotify_account_playlists">Choisir depuis ma bibliothèque Spotify</string>
     <string name="import_action_start">Importer</string>
-    <string name="import_status_fetching_metadata">Récupération des playlists…</string>
+    <string name="import_status_fetching_metadata">Récupération du contenu…</string>
     <string name="import_status_fetching_tracks">Chargement des titres : %1$d / %2$s…</string>
     <string name="import_destination_favorites">Favoris</string>
     <string name="favorites">Favoris</string>
@@ -1783,7 +1783,7 @@
     <string name="import_duplicate_playlist_import_anyway">Importer quand même</string>
     <string name="import_duplicate_playlist_skip">Passer</string>
     <string name="import_error_details_title">Détails et erreurs d'importation</string>
-    <string name="import_notification_in_progress">Importation de "%1$s"</string>
+    <string name="import_notification_in_progress">Importation de %1$s</string>
     <string name="import_notifier_title">Importation de la playlist</string>
     <string name="import_status_matching_tracks_short">%1$d sur %2$d titres…</string>
     <string name="import_status_completed">Importation terminée</string>
@@ -1866,7 +1866,7 @@
     <string name="import_amazon_selected_count">%1$d sélectionnées</string>
     <string name="amazon_music_login_failed">Échec de la connexion à Amazon Music</string>
     <string name="import_status_saving_tracks">Sauvegarde dans la bibliothèque : %1$d / %2$d…</string>
-    <string name="import_status_failed">Échec de l\u0027importation</string>
+    <string name="import_status_failed">Échec de l'importation</string>
     <string name="import_notification_channel_name">Importation de playlists</string>
     <string name="import_notification_channel_desc">Affiche la progression et le résultat des importations de playlists</string>
     <string name="import_notification_partial">%1$d titres importés vers la playlist \u0022%2$s\u0022 (%3$d n\u0027ont pas été trouvés)</string>
@@ -1973,7 +1973,7 @@
     <string name="partial_song_count">≥ %1$s</string>
     <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d ms</string>
-    <string name="lyrics_offset_increase">+%1$d ms</string>
+    <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d titres traités sur %2$d</string>
     <string name="playlist_add_stopped">%1$d titres ajoutés ou déjà présents ; l'ajout de %2$d titres reste à confirmer. Les titres ajoutés ont été conservés.</string>
@@ -1986,7 +1986,7 @@
     <string name="upload_already_exists">Ce titre figure déjà dans vos importations YouTube Music.</string>
     <string name="delete_upload">Supprimer l'importation</string>
     <string name="delete_upload_question">Supprimer cette importation de YouTube Music ?</string>
-    <string name="like_all">Aimer tout</string>
+    <string name="like_all">Tout ajouter aux favoris</string>
     <string name="dislike_all">Ne pas aimer tout</string>
     <string name="downloads_empty">Aucun téléchargement en cours</string>
     <string name="downloads_empty_hint">Les titres en cours de téléchargement apparaîtront ici.</string>
@@ -2145,7 +2145,7 @@
     <string name="appearance_floating_bottom_nav_description">Affiche une barre de navigation flottante avec les boutons Accueil et Bibliothèque, et un bouton de recherche séparé</string>
     <string name="lyrics_provider_lrcred_description">Base de données de paroles ligne par ligne et mot par mot avec horodatage ou synchronisation automatique</string>
     <string name="lyrics_accessibility">Accessibilité</string>
-    <string name="lyrics_plus_lighter">Plus-lighter</string>
+    <string name="lyrics_plus_lighter">Plus lighter</string>
     <string name="lyrics_plus_lighter_desc">Éclaire les paroles avec l'effet plus-lighter si l'arrière-plan "Fluide" est activé</string>
     <string name="privacy_diagnostics">Diagnostics</string>
     <string name="foreign_import_title">Importer depuis une autre application</string>
@@ -2176,7 +2176,7 @@
     <string name="settings_mini_player_overview">Disposition, images et boutons de lecture</string>
     <string name="settings_lyrics_sources_overview">Activez les sources de paroles et définissez leur priorité</string>
     <string name="settings_lyrics_translation_overview">Langues de traduction, fournisseurs et modèles</string>
-    <string name="settings_lyrics_romanization_overview">Paroles en alphabet latin, position et détection de langue</string>
+    <string name="settings_lyrics_romanization_overview">Paroles dans l'alphabet latin, position et détection de langue</string>
     <string name="settings_updates_overview">Recherche de mises à jour, notifications et notes de version</string>
     <string name="settings_devtools_overview">Clients de lecture et journaux de diagnostic</string>
     <string name="settings_discord_overview">Activité d'écoute, personnalisation et liens</string>
@@ -2199,8 +2199,8 @@
     <string name="settings_bottom_navigation_summary">Gardez la navigation en bas sur les écrans larges</string>
     <string name="settings_app_layout_summary">Choisissez la répartition du contenu et du lecteur dans la fenêtre</string>
     <string name="settings_swipe_sensitivity_summary">Réglez la facilité à changer de titre par balayage</string>
-    <string name="settings_player_control_summary">Affichez cette commande dans le lecteur agrandi</string>
-    <string name="settings_mini_player_control_summary">Affichez cette commande dans le mini-lecteur</string>
+    <string name="settings_player_control_summary">Affiche cette commande dans le lecteur</string>
+    <string name="settings_mini_player_control_summary">Affiche cette commande dans le mini-lecteur</string>
     <string name="settings_mini_player_progress_summary">Affiche la barre de progression sous forme de cercle autour de la pochette du mini-lecteur</string>
     <string name="settings_canvas_playback_summary">Lisez de courts extraits ou le clip musical complet derrière le lecteur</string>
     <string name="settings_normalization_summary">Équilibre le volume entre chaque titre pour éviter de trop grands écarts</string>
@@ -2312,7 +2312,7 @@
     <string name="updates_share_app">Partager l'application</string>
     <string name="updates_share_apk">Partager l'APK</string>
     <string name="updates_share_apk_error">Impossible de partager le fichier APK.</string>
-    <string name="play_oldest_first">Lire à partir du plus ancien</string>
+    <string name="play_oldest_first">Lire le plus ancien</string>
     <string name="move_to_bottom">Déplacer tout en bas</string>
     <string name="move_to_top">Déplacer tout en haut</string>
     <string name="playback_error_message">Erreur de lecture : %1$s</string>
@@ -2498,7 +2498,7 @@
     <string name="mini_player_shape_motion">Rotation du biscuit pendant la lecture</string>
     <string name="mini_player_progress_overlay">Barre de progression circulaire</string>
     <string name="mini_player_artwork_playback">Appuyer sur la pochette pour mettre en pause</string>
-    <string name="mini_player_play_pause_button">Bouton lecture/pause</string>
+    <string name="mini_player_play_pause_button">Lecture/pause</string>
     <string name="lyrics_provider_user">Utilisateur</string>
     <string name="lyrics_editor_title">Modifier %1$s</string>
     <string name="lyrics_editor_earlier">-0,5 s</string>
@@ -2622,7 +2622,7 @@
     <string name="ai_api_key_optional">Optionnel, les modèles gratuits fonctionnent sans clé</string>
     <string name="lastfm_session_expired_title">La connexion à Last.fm a expiré</string>
     <string name="lastfm_session_expired">Se reconnecter à Last.fm</string>
-    <string name="support_prompt_never_show">Ne plus afficher cette fenêtre</string>
+    <string name="support_prompt_never_show">Ne plus afficher</string>
     <string name="support_prompt_message">Aidez au développement de Metrolist en soutenant ses développeurs. Appuyez sur l'un deux pour accéder à sa page de soutien.</string>
     <string name="support_prompt_title">L'application vous plait ?</string>
     <string name="duration_two_units">%1$s, %2$s</string>
@@ -2708,5 +2708,23 @@
     <string name="updates_install_method_desc">Les mises à jour via l'accès root ou Shizuku s'installent sans demander de confirmation</string>
     <string name="lastfm_session_expired_description">Vous avez été déconnecté de Last.fm. Vos lectures sont sauvegardées et seront envoyées quand vous serez de nouveau connecté.</string>
     <string name="matugen_colors">Couleurs Matugen</string>
-    <string name="lyrics_romanization_larger_text_description">Choisissez quel texte apparait en plus grand entre les paroles originales et la transcription quand les deux sont affichées</string>
+    <string name="lyrics_romanization_larger_text_description">Choisissez quel texte apparait en grand entre les paroles originales et la transcription quand les deux sont affichées</string>
+    <string name="view_artists">Voir les artistes</string>
+    <string name="clipboard_copy_failed">Impossible de copier dans le presse-papiers</string>
+    <string name="app_icon_aurum_dark">Or Sombre</string>
+    <string name="app_icon_aurum_light">Or Clair</string>
+    <string name="app_icon_haze_light">Brume Claire</string>
+    <string name="app_icon_leap_dark">Rebond Sombre</string>
+    <string name="app_icon_leap_light">Rebond Clair</string>
+    <string name="app_icon_metromallow">Metromallow</string>
+    <string name="app_icon_pride_aurora">Pride Aurora</string>
+    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
+    <string name="app_icon_zenith_dark">Zénith Sombre</string>
+    <string name="app_icon_zenith_light">Zénith Clair</string>
+    <string name="app_icon_gradient_dark">Dégradé Sombre</string>
+    <string name="app_icon_gradient_light">Dégradé Clair</string>
+    <string name="app_icon_train_black">Métro Noir</string>
+    <string name="app_icon_train_white">Métro Blanc</string>
+    <string name="resume_on_open_nothing">Ne rien faire</string>
+    <string name="theme_palette_dynamic">Dynamique</string>
 </resources>

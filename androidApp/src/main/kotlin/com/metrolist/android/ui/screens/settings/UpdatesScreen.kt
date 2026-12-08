@@ -169,6 +169,9 @@ import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import java.text.DateFormat
 import java.time.Instant
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import java.util.Date
 import com.metrolist.shared.settings.Settings as AppSettings
 
@@ -315,7 +318,6 @@ fun UpdatesScreen(
                 listOf(
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.updates_share_apk),
-                        icon = MetrolistIcons.Outlined.Share,
                         onClick = {
                             scope.launch {
                                 try {
@@ -335,6 +337,7 @@ fun UpdatesScreen(
         if (releases.isNotEmpty()) {
             val locale = LocalConfiguration.current.locales[0]
             val formatter = remember(locale) { RelativeDateTimeFormatter.getInstance(locale) }
+            val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("dd/MM/yyyy", locale) }
             val now by produceState(Instant.now()) {
                 while (true) {
                     delay(60_000)
@@ -348,14 +351,17 @@ fun UpdatesScreen(
                         SettingsSubScreenItem(
                             title = release.version,
                             description =
-                                settingsPageSubtitle(
-                                    stringResource(Res.string.settings_release_overview),
-                                    release.publishedAt?.let { publishedAt ->
-                                        val date = publishedAt.substringBefore('T')
-                                        val age = formatReleaseAge(publishedAt, now, formatter)
-                                        if (age == null) date else stringResource(Res.string.updates_release_date_age, date, age)
-                                    },
-                                ),
+                                release.publishedAt?.let { publishedAt ->
+                                    val rawDate = publishedAt.substringBefore('T')
+                                    val date =
+                                        try {
+                                            LocalDate.parse(rawDate).format(dateFormatter)
+                                        } catch (_: DateTimeParseException) {
+                                            rawDate
+                                        }
+                                    val age = formatReleaseAge(publishedAt, now, formatter)
+                                    if (age == null) date else stringResource(Res.string.updates_release_date_age, date, age)
+                                },
                             onClick = { expandedRelease = release },
                         )
                     },

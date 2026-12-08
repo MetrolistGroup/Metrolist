@@ -4,7 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PortableMessageCodecTest {
     @Test
@@ -97,6 +99,18 @@ class PortableMessageCodecTest {
         val queue = listOf(TrackInfo("next", "", "", duration = 0), TrackInfo("später", "", "", duration = 0))
         assertEquals(1_549_424_594L, roomStateHash("current", queue))
         assertEquals(852_952_723L, roomStateHash(null, emptyList()))
+    }
+
+    @Test
+    fun serverClockRejectsImpossibleSamplesAndClampsLongPositions() {
+        val clock = ServerClock { 200L }
+        assertFalse(clock.recordSample(100L, 1_000L, 1_101L))
+        assertNull(clock.serverTimeNow())
+        assertTrue(clock.recordSample(100L, 1_000L, 1_020L))
+        assertEquals(1_060L, clock.serverTimeNow())
+        assertEquals(560L, clock.positionAt(500L, 1_000L, true))
+        assertEquals(Long.MAX_VALUE, clock.positionAt(Long.MAX_VALUE - 5L, 1_000L, true))
+        assertEquals(10_000L, clock.positionAt(Long.MAX_VALUE - 5L, 1_000L, true, duration = 10_000L))
     }
 
     @Test

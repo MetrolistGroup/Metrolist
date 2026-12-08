@@ -191,7 +191,7 @@ class MediaArtworkProvider : ContentProvider() {
             try {
                 context.imageLoader.diskCache
             } catch (error: CancellationException) {
-                retainedArtwork?.let { runCatching { it.descriptor.close() } }
+                retainedArtwork?.let { val _ = runCatching { it.descriptor.close() } }
                 throw error
             } catch (error: Exception) {
                 return retainedArtwork?.descriptor ?: throw error
@@ -338,14 +338,14 @@ private fun findCurrentArtwork(
                 // Open the descriptor before releasing the snapshot so eviction cannot race the open.
                 val candidate = it.data.toFile().openSizedArtwork(maxOf(minimumDetail, bestDetail + 1))
                 if (candidate != null) {
-                    best?.let { runCatching { it.descriptor.close() } }
+                    best?.let { val _ = runCatching { it.descriptor.close() } }
                     best = candidate
                 }
             }
         }
         return best
     } catch (error: CancellationException) {
-        best?.let { runCatching { it.descriptor.close() } }
+        best?.let { val _ = runCatching { it.descriptor.close() } }
         throw error
     } catch (_: IOException) {
         return best
@@ -378,10 +378,10 @@ private suspend fun preferCurrentArtwork(
     try {
         if (!shouldUpgrade()) return fallback
         val upgraded = upgrade() ?: return fallback
-        runCatching { fallback.close() }
+        val _ = runCatching { fallback.close() }
         return upgraded
     } catch (error: CancellationException) {
-        runCatching { fallback.close() }
+        val _ = runCatching { fallback.close() }
         throw error
     } catch (_: Exception) {
         // A failed quality upgrade must not hide an already readable cover.

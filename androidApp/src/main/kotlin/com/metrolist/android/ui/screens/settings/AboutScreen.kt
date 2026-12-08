@@ -50,9 +50,9 @@ fun AndroidAboutScreen(
         onNavigateBack = onNavigateBack.takeUnless { LocalSettingsPageHasTopBar.current },
         onOpenCommunityLink = { link ->
             if (link.kind == AboutCommunityLinkKind.DISCORD) {
-                runCatching { context.openDiscordUrl(link.url) }
+                val _ = runCatching { context.openDiscordUrl(link.url) }
             } else {
-                runCatching { uriHandler.openUri(link.url) }
+                val _ = runCatching { uriHandler.openUri(link.url) }
             }
         },
         onDevtoolsUnlocked = onDevtoolsUnlocked,

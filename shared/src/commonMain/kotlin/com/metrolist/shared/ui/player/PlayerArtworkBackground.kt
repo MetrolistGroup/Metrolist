@@ -383,6 +383,7 @@ internal fun FullscreenThumbnailBackground(
                     url = currentUrl,
                     artwork = artworkBitmap,
                     viewport = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) },
+                    topInset = with(density) { statusBarFadeHeight.roundToPx() },
                     textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
                     favoriteBounds = favoriteBounds.takeIf { currentUrl == thumbnailUrl },
                     onContrastChanged = onContrastChanged,

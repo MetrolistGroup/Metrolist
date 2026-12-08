@@ -224,19 +224,20 @@ fun IosPlaylistImportSettings(
                             return@launch
                         }
                     }
-                    UnifiedPlaylistImporter
-                        .executeImport(
-                            manager,
-                            title,
-                            tracks,
-                            target,
-                            provider,
-                            sourceYouTubePlaylistId,
-                            coverUrl,
-                        ) {
-                            progress = it
-                            PlaylistImportStatusManager.updateProgress(statusId, it)
-                        }.getOrThrow()
+                    val _ =
+                        UnifiedPlaylistImporter
+                            .executeImport(
+                                manager,
+                                title,
+                                tracks,
+                                target,
+                                provider,
+                                sourceYouTubePlaylistId,
+                                coverUrl,
+                            ) {
+                                progress = it
+                                PlaylistImportStatusManager.updateProgress(statusId, it)
+                            }.getOrThrow()
                 } catch (error: CancellationException) {
                     if (operation === currentJob && progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
                     if (progress !is ImportProgressState.Cancelled) PlaylistImportStatusManager.clear(statusId)

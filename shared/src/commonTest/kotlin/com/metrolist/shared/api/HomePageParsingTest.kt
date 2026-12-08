@@ -208,7 +208,7 @@ class HomePageParsingTest {
                     { repository, _ -> repository.getHomePageData() },
                     { repository, _ -> repository.getHomeSectionsContinuation("next") },
                     { repository, _ -> repository.getPlaylistPageData("PLtest") },
-                    { repository, _ -> repository.getLibraryUploadSongsResult().getOrThrow() },
+                    { repository, _ -> val _ = repository.getLibraryUploadSongsResult().getOrThrow() },
                     { repository, session ->
                         repository.continuePlaylistPage(
                             PlaylistPage(

@@ -129,6 +129,7 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.block
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.clear
+import com.metrolist.shared.generated.resources.connect
 import com.metrolist.shared.generated.resources.copy_logs
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.invalid_room_code
@@ -167,6 +168,9 @@ import com.metrolist.shared.generated.resources.listen_together_host_card_title
 import com.metrolist.shared.generated.resources.listen_together_how_it_works
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_body
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_bullets
+import com.metrolist.shared.generated.resources.listen_together_insecure_server_message
+import com.metrolist.shared.generated.resources.listen_together_insecure_server_title
+import com.metrolist.shared.generated.resources.listen_together_invalid_server_url
 import com.metrolist.shared.generated.resources.listen_together_invitation_leave_message
 import com.metrolist.shared.generated.resources.listen_together_join_tab
 import com.metrolist.shared.generated.resources.listen_together_leave
@@ -253,6 +257,7 @@ import com.metrolist.shared.listentogether.network.RejectionReasons
 import com.metrolist.shared.listentogether.network.RoomState
 import com.metrolist.shared.listentogether.network.TrackInfo
 import com.metrolist.shared.listentogether.network.UserInfo
+import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
@@ -628,6 +633,7 @@ fun ListenTogetherServerScreen(
     val servers by manager.servers.collectAsState()
     val selectedServerUrl by manager.serverUrl.collectAsState()
     var showCustomServerDialog by remember { mutableStateOf(false) }
+    var pendingUnencryptedServer by remember { mutableStateOf<String?>(null) }
     var editingServer by remember { mutableStateOf<ListenTogetherServer?>(null) }
 
     SettingsSubScreen(
@@ -655,7 +661,13 @@ fun ListenTogetherServerScreen(
                         ServerRow(
                             server = server,
                             selected = server.url == selectedServerUrl,
-                            onClick = { manager.setServerUrl(server.url) },
+                            onClick = {
+                                if (server.url.startsWith("ws://", ignoreCase = true)) {
+                                    pendingUnencryptedServer = server.url
+                                } else {
+                                    manager.setServerUrl(server.url)
+                                }
+                            },
                             onEdit = if (server.isCustom) ({ editingServer = server }) else null,
                             onRemove =
                                 if (server.isCustom) {
@@ -676,10 +688,42 @@ fun ListenTogetherServerScreen(
             label = stringResource(Res.string.listen_together_server_url),
             value = "",
             confirmText = stringResource(Res.string.save),
+            isValid = ::isAllowedListenTogetherServerUrl,
+            errorMessage = stringResource(Res.string.listen_together_invalid_server_url),
             onDismiss = { showCustomServerDialog = false },
             onConfirm = {
-                manager.addCustomServer(it)
-                showCustomServerDialog = false
+                if (it.startsWith("ws://", ignoreCase = true)) {
+                    pendingUnencryptedServer = it
+                } else {
+                    manager.addCustomServer(it)
+                    showCustomServerDialog = false
+                }
+            },
+        )
+    }
+    pendingUnencryptedServer?.let { url ->
+        AlertDialog(
+            onDismissRequest = { pendingUnencryptedServer = null },
+            title = { Text(stringResource(Res.string.listen_together_insecure_server_title)) },
+            text = { Text(stringResource(Res.string.listen_together_insecure_server_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (showCustomServerDialog) {
+                            manager.addCustomServer(url)
+                        } else {
+                            manager.setServerUrl(url)
+                        }
+                        pendingUnencryptedServer = null
+                        showCustomServerDialog = false
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(if (showCustomServerDialog) Res.string.save else Res.string.connect)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingUnencryptedServer = null }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.cancel))
+                }
             },
         )
     }
@@ -2353,11 +2397,12 @@ private fun ListenTogetherTextDialog(
     confirmText: String,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
+    isValid: (String) -> Boolean = String::isNotBlank,
+    errorMessage: String = stringResource(Res.string.required),
 ) {
     val text = remember(value) { TextFieldState(value) }
     var rejectedText by remember(value) { mutableStateOf<String?>(null) }
-    val requiredError = stringResource(Res.string.required)
-    val error = if (rejectedText != null) requiredError else null
+    val error = if (rejectedText != null) errorMessage else null
     LaunchedEffect(text) {
         snapshotFlow { text.text.toString() }.collect {
             if (text.text.toString() != rejectedText) rejectedText = null
@@ -2398,7 +2443,7 @@ private fun ListenTogetherTextDialog(
                     Button(
                         onClick = {
                             val submitted = text.text.toString()
-                            if (submitted.isBlank()) {
+                            if (!isValid(submitted.trim())) {
                                 rejectedText = submitted
                             } else {
                                 onConfirm(submitted.trim())

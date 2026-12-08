@@ -488,19 +488,20 @@ object AppleMusicPlaylistImporter {
 
             val jwt = Regex("""eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+""").find(js)?.value ?: return null
             var exp = now + 86400
-            runCatching {
-                val parts = jwt.split('.')
-                if (parts.size >= 2) {
-                    val payload =
-                        json.decodeFromString<TokenPayload>(
-                            Base64.UrlSafe
-                                .withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
-                                .decode(parts[1])
-                                .decodeToString(),
-                        )
-                    exp = payload.exp ?: exp
+            val _ =
+                runCatching {
+                    val parts = jwt.split('.')
+                    if (parts.size >= 2) {
+                        val payload =
+                            json.decodeFromString<TokenPayload>(
+                                Base64.UrlSafe
+                                    .withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
+                                    .decode(parts[1])
+                                    .decodeToString(),
+                            )
+                        exp = payload.exp ?: exp
+                    }
                 }
-            }
 
             tokenMutex.withLock {
                 cachedToken = jwt

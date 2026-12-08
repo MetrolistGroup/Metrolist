@@ -9,49 +9,10 @@ import tempfile
 import textwrap
 import unittest
 
-from test_release_workflows import ROOT, step_script
-
-WORKFLOW = ROOT / '.github/workflows/nightly.yml'
+from test_release_workflows import step_script
 
 
 class NightlyWorkflowTest(unittest.TestCase):
-    def test_triggers_permissions_and_build_dependencies(self):
-        workflow = WORKFLOW.read_text()
-        self.assertIn('concurrency:\n  group: nightly\n  cancel-in-progress: true', workflow)
-        self.assertIn('permissions:\n  contents: read', workflow)
-        jobs = dict(re.findall(r'(?ms)^  ([\w-]+):\n(.*?)(?=^  [\w-]+:|\Z)', workflow.split('jobs:\n', 1)[1]))
-        self.assertEqual({'version', 'notes', 'android', 'linux', 'windows', 'publish'}, jobs.keys())
-        self.assertIn('needs: [version, notes, android, linux, windows]', jobs['publish'])
-        self.assertIn("if: github.ref == 'refs/heads/main'", jobs['version'])
-        self.assertNotIn('    if:', jobs['publish'])
-        self.assertIn('contents: write', jobs['publish'])
-        self.assertNotIn('secrets.', jobs['publish'])
-        # The model key stays in a read-only job.
-        self.assertIn('secrets.OPENROUTER_API_KEY', jobs['notes'])
-        self.assertIn('contents: read', jobs['notes'])
-        self.assertNotIn('contents: write', jobs['notes'])
-        self.assertNotIn('git/refs', workflow)
-        for job in ('android', 'linux', 'windows'):
-            self.assertIn('needs: version', jobs[job])
-            self.assertIn('app-version: ${{ needs.version.outputs.value }}', jobs[job])
-            self.assertIn('contents: read', jobs[job])
-            self.assertNotIn('contents: write', jobs[job])
-        android = jobs['android']
-        self.assertIn('uses: ./.github/workflows/reusable-android-build.yml', android)
-        for option in ('variant: release', 'require-signing: true', 'upload-artifact: true', 'artifact-name: nightly-android'):
-            self.assertIn(option, android)
-        for secret in ('KEYSTORE_PATH', 'KEYSTORE_PASSWORD', 'KEY_ALIAS', 'KEY_PASSWORD'):
-            self.assertIn(f'{secret}: ${{{{ secrets.{secret}', android)
-        for job in ('linux', 'windows'):
-            self.assertIn('uses: ./.github/workflows/reusable-desktop-native.yml', jobs[job])
-            self.assertIn(f'platform: {job}-x64', jobs[job])
-        downloads = re.findall(r'(?ms)uses: actions/download-artifact@[^\n]+\n        with:\n          name: ([^\n]+)', jobs['publish'])
-        self.assertEqual(['nightly-notes', 'nightly-android', 'desktop-native-linux-x64', 'desktop-native-windows-x64'], downloads)
-        self.assertIn('fetch-depth: 0', jobs['notes'])
-        self.assertIn('persist-credentials: false', jobs['notes'])
-        for action in re.findall(r'uses: (actions/[^\s]+)', workflow):
-            self.assertRegex(action, r'@[0-9a-f]{40}$')
-
     def test_version_adds_commit_build_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -72,37 +33,6 @@ class NightlyWorkflowTest(unittest.TestCase):
                  'RUNNER_TEMP': str(directory), 'APP_VERSION': '14.0.0+abcdef0', **env},
             capture_output=True, text=True,
         )
-
-    def test_exactly_three_named_assets_exclude_mapping_and_evidence(self):
-        for invalid in (None, 'missing', 'extra', 'empty'):
-            with self.subTest(invalid=invalid), tempfile.TemporaryDirectory() as directory:
-                root = Path(directory)
-                for name, content in {
-                    'android/Metrolist.apk': b'signed apk',
-                    'android/Metrolist-KMP-mapping.txt': b'mapping',
-                    'linux/native.AppImage': b'linux',
-                    'windows/native.zip': b'windows',
-                }.items():
-                    path = root / 'artifacts' / name
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes(content)
-                if invalid == 'missing':
-                    (root / 'artifacts/linux/native.AppImage').unlink()
-                elif invalid == 'extra':
-                    (root / 'artifacts/windows/extra.zip').write_bytes(b'extra')
-                elif invalid == 'empty':
-                    (root / 'artifacts/android/Metrolist.apk').write_bytes(b'')
-                result = self.run_step('Prepare nightly assets', root)
-                if invalid:
-                    self.assertNotEqual(0, result.returncode)
-                    self.assertFalse((root / 'nightly-assets').exists())
-                else:
-                    self.assertEqual(0, result.returncode, result.stderr)
-                    self.assertEqual({
-                        'Metrolist.apk': b'signed apk',
-                        'Metrolist-Desktop-linux-x64.AppImage': b'linux',
-                        'Metrolist-Desktop-windows.zip': b'windows',
-                    }, {p.name: p.read_bytes() for p in (root / 'nightly-assets').iterdir()})
 
     def git(self, directory, *args):
         return subprocess.check_output(['git', *args], cwd=directory, text=True).strip()

@@ -35,7 +35,7 @@ class FileCrashStore(
     fun count(): Int =
         locked {
             val files = checkNotNull(directory.listFiles()).filter { it.extension == "json" }
-            files.forEach { json.decodeFromString<CrashReport>(it.readText()) }
+            files.forEach { val _ = json.decodeFromString<CrashReport>(it.readText()) }
             files.size
         }
 

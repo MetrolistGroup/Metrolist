@@ -208,11 +208,11 @@ internal object AudioDownloadTranscoder {
             }
             onProgress(1f)
         } finally {
-            runCatching { encoder?.close() }
+            val _ = runCatching { encoder?.close() }
             if (grabberStarted) {
-                runCatching { grabber.stop() }
+                val _ = runCatching { grabber.stop() }
             }
-            runCatching { grabber.release() }
+            val _ = runCatching { grabber.release() }
             temp.delete()
         }
     }

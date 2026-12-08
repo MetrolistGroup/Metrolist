@@ -177,7 +177,7 @@ object MusicRecognitionService : KoinComponent {
                 }.also { _status.value = it }
             } finally {
                 _isInternalAudio.value = false
-                runCatching { mediaProjection?.stop() }
+                val _ = runCatching { mediaProjection?.stop() }
                 onProjectionReleased()
                 mutex.unlock()
             }
@@ -233,7 +233,7 @@ object MusicRecognitionService : KoinComponent {
                             }
                             onProjectionReleased()
                             internalJob?.cancel()
-                            runCatching { internalRecorder?.stop() }
+                            val _ = runCatching { internalRecorder?.stop() }
                         }
                     }.also { callback ->
                         mediaProjection.registerCallback(callback, Handler(Looper.getMainLooper()))
@@ -258,7 +258,7 @@ object MusicRecognitionService : KoinComponent {
                 }
             if (internalRecorder == null && micRecorder == null) {
                 if (projectionCallback != null) {
-                    runCatching { mediaProjection?.unregisterCallback(projectionCallback) }
+                    val _ = runCatching { mediaProjection?.unregisterCallback(projectionCallback) }
                 }
                 error("No audio recorder available")
             }
@@ -295,7 +295,7 @@ object MusicRecognitionService : KoinComponent {
                                     } finally {
                                         _isInternalAudio.value = false
                                         if (internalReleased.compareAndSet(false, true)) {
-                                            runCatching { recorder.stop() }
+                                            val _ = runCatching { recorder.stop() }
                                             recorder.release()
                                         }
                                     }
@@ -332,19 +332,19 @@ object MusicRecognitionService : KoinComponent {
                 _audioLevel.value = 0f
                 if (internalReleased.compareAndSet(false, true)) {
                     internalRecorder?.let {
-                        runCatching { it.stop() }
+                        val _ = runCatching { it.stop() }
                         it.release()
                     }
                 }
                 micRecorder?.let {
-                    runCatching { it.stop() }
+                    val _ = runCatching { it.stop() }
                     it.release()
                 }
                 projectionStoppedByUs.set(true)
                 if (projectionCallback != null) {
-                    runCatching { mediaProjection?.unregisterCallback(projectionCallback) }
+                    val _ = runCatching { mediaProjection?.unregisterCallback(projectionCallback) }
                 }
-                runCatching { mediaProjection?.stop() }
+                val _ = runCatching { mediaProjection?.stop() }
                 onProjectionReleased()
             }
         }
@@ -390,7 +390,7 @@ object MusicRecognitionService : KoinComponent {
                     onLevel(computeAudioLevel(buffer, read))
                 }
             } finally {
-                runCatching { recorder.stop() }
+                val _ = runCatching { recorder.stop() }
             }
             output.toByteArray()
         }

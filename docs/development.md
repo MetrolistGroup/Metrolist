@@ -23,7 +23,7 @@ git submodule update --init --recursive
 
 `metroproto` supplies the shared protocol definitions; coordinate schema changes in its upstream repository. `opusDecoder` needs its `libopus` submodule for native builds.
 
-Install Android SDK Platform 37.2, as required by the Android modules and Navigation3, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Temurin 25 and the Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. With SDK command-line tools available, `buildOpusJni` installs its pinned NDK and CMake when missing.
+Install Android SDK Platform 37.2, as required by the Android modules and Navigation3, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Temurin 25 and the Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. Use current command-line tools with the `android` CLI, which replaces `sdkmanager`. `buildOpusJni` uses `android sdk install` to install its pinned NDK and CMake when missing.
 
 ## Build and run
 
@@ -115,7 +115,7 @@ Android's standard and retained-root navigation hosts scope Playlist, Album, Art
 
 New album routes save the album ID and artwork source. The unused gallery field stays readable for existing saved routes.
 
-The Android build rewrites navigation3-ui's `NavDisplay` so a scene without a recorded z-index animates as z-index 0. In 1.3.0-alpha05, `NavDisplay` still drops the z-indices of settled scenes that `AnimatedContent` can still build transitions for, and the lookup crashed with `There is no key AnimatedSceneKey`. Remove `NavDisplayZIndexFallback` from `androidApp/build.gradle.kts` once a navigation3 release fixes this.
+The Android build rewrites navigation3-ui's `NavDisplay` so a scene without a recorded z-index animates as z-index 0. In 1.3.0-alpha06, `NavDisplay` still drops the z-indices of settled scenes that `AnimatedContent` can still build transitions for, and the lookup crashed with `There is no key AnimatedSceneKey`. Remove `NavDisplayZIndexFallback` from `androidApp/build.gradle.kts` once a navigation3 release fixes this.
 
 Desktop uses the same navigator with a separate page host. Neither desktop nor iOS calls `toEntries`. iOS artist, album and browse loaders belong to live back-stack entries, so Back reuses loaded pages; popping an entry cancels its work, and session or content-locale changes replace retained detail state. Desktop reuses a retained album only when its ID and session match; explicit refresh reloads it.
 
@@ -221,6 +221,8 @@ Dragging a selected queue or playlist row moves all selected occurrences togethe
 
 ## Android Auto and system controls
 
+Android Auto hosts with Car App API level 8 or later show the templated media UI from `MetrolistCarAppService` ([templated media apps](https://developer.android.com/training/cars/apps/media)). Its screens browse and play through an in-process Media3 `MediaBrowser` on `MusicService`, so they use the same folders, queues and settings as the media browser. The home screen previews pinned driving playlists and Home as grids above all root folders. Pages fit the host content limits, and a **More** row opens the next page. Every browse screen has the Media Playback action, and the `SHOW_MEDIA_PLAYBACK` intent opens the `MediaPlaybackTemplate`, which reads the session token registered from `MusicService.compatSessionToken` and shows a loading template until registration completes. Artwork reaches the host through `MediaArtworkProvider` while the car session is open. The **Driver-focused car screens** setting disables the service component so Android Auto uses the media browser instead. Android Automotive OS keeps the media browser.
+
 Android Auto lists **Shuffle** as the first row of playlists, albums, Liked songs and Downloads. It starts at a random song with shuffle on; song IDs keep their collection positions.
 
 **Add to queue** appears on songs in Home, History, Library and playlists when the host supports browse actions. It uses the queue handler, filters unavailable offline content and respects Listen Together guest locks. Browse actions require a positive `ControllerInfo.maxCommandsForMediaItems`, which a legacy host supplies through `BROWSER_ROOT_HINTS_KEY_CUSTOM_BROWSER_ACTION_LIMIT`. Media3 publishes the action definitions on the root and supported action IDs on song rows; the app does not gate them by Auto version. Each root request logs `browsableOnly` and `maxCommandsForMediaItems` to `PlaybackEventLog`. Play next is not advertised. See [custom browse actions](https://developer.android.com/training/cars/media/create-media-browser/custom-browse-actions) and [Media3 item commands](https://developer.android.com/media/media3/session/serve-content#command-buttons-for-media-items).
@@ -243,7 +245,7 @@ Verify Android Auto changes on a head unit or the Desktop Head Unit.
 
 Tapping the version in the account menu or account popup copies a support summary in English. It includes the app version, OS build, device model, sign-in and integration status, saved crash count and Devtools playback override. It contains no account names or credentials. An unreadable crash store is reported as unavailable.
 
-Android YouTube sign-in keeps trusted HTTPS redirects and popup handoffs inside its login WebView. Untrusted hosts and external schemes such as `intent://` and `market://` are blocked. Verify sign-in with Chrome and YouTube Music installed.
+Android YouTube sign-in keeps HTTPS redirects and popup handoffs inside its login WebView, including institutional identity providers used by Google Workspace accounts. URLs with credentials, nonstandard ports and external schemes such as `intent://` and `market://` are blocked. Credential extraction uses page-scoped JavaScript callbacks restricted to the YouTube Music origin, without exposing a native JavaScript bridge to sign-in pages. Verify personal and Workspace sign-in with Chrome and YouTube Music installed, including the institution's SSO page and return to YouTube Music.
 
 Switch Channel waits for an explicit choice before saving credentials. Multiple discovered channels use the app's channel picker. With zero or one channel, or after a discovery failure, the login browser stays open: choose the channel in YouTube Music, then press **Complete sign-in**. Canceling leaves the stored session unchanged.
 
@@ -273,7 +275,7 @@ Deleting a synced search-history entry refreshes the list. The session ignores s
 
 ## Library, playlists and artists
 
-Library filter chips are Tracks, Playlists, Artists, Albums and Podcasts. A saved Owned selection opens Playlists. Episodes, Channels and Downloaded are podcast subfilters. Tracks lists saved local and synced songs, excluding podcast episodes and collection shortcuts. Playlist subtitles show the known song count before the author and omit unknown counts.
+Library filter chips are Tracks, Playlists, Artists, Albums and Podcasts. A saved Owned selection opens Playlists. Episodes, Channels and Downloaded are podcast subfilters. Tracks combines saved local and synced songs, liked songs and songs in saved or local playlists, with each song listed once. Library sync loads missing saved-playlist contents even without downloads. Cache-only tracks, unsaved remote playlists, automatic history and download collections, podcast episodes and collection shortcuts do not add songs to Tracks. Playlist subtitles show the known song count before the author and omit unknown counts.
 
 Library observes database changes only while Library or a history playlist is visible and the host lifecycle is started. Returning to Library reloads saved items and aggregates. Opening or playing a history playlist refreshes its period first.
 
@@ -463,7 +465,7 @@ Desktop song selection, skips, receiver EOF and Radio use one transition owner. 
 
 ### Discord
 
-Discord initializes only once the integration is enabled or its settings open; Android OAuth callbacks also initialize it. Song changes and pauses keep the gateway connected. Paused tracks show a paused label without a running timestamp. After two minutes paused, presence clears only if the app is in the background; returning to the foreground restores it. Dismissing playback shows Browsing while the app is visible, including desktop player windows. Browsing clears when the app goes into the background. Once presence clears, a 30-second idle grace period closes the gateway but keeps credentials. Playback or foreground use reconnects. Known offline state suspends retries until the network monitor reports connectivity. Handshakes time out after 15 seconds and retry with capped backoff.
+Discord initializes only once the integration is enabled or its settings open; Android OAuth callbacks also initialize it. Song changes and pauses keep the gateway connected. Loading and buffering retain the track without a pause indicator or running timestamp. Paused tracks show ⏸ without a running timestamp, then clear after ten seconds in both foreground and background. Refreshing or reopening the app does not restore an expired paused track; resuming playback restores presence. Dismissing playback shows Browsing while the app is visible, including desktop player windows. Browsing clears when the app goes into the background. Once presence clears, a 30-second idle grace period closes the gateway but keeps credentials. Playback or foreground use reconnects. Known offline state suspends retries until the network monitor reports connectivity. Handshakes time out after 15 seconds and retry with capped backoff.
 
 The Discord settings page shows a live preview of the rendered activity, including the album artwork text. Its edit mode maps each preview line to a template editor with placeholder highlighting and a rendered preview of the playing song. When playback is paused or empty, the preview uses Never Gonna Give You Up by Rick Astley; this example is never sent to Discord. Saving a template enables advanced mode; opening or canceling an editor leaves the settings unchanged. A pull-to-refresh gesture on touch platforms resends the current presence, with the same result message as the manual Refresh RPC action.
 
