@@ -202,7 +202,10 @@ class LibraryViewModel(
     private var localItemsAccountKey: String? = null
 
     private fun requestLocalReload(collections: Set<LocalLibraryCollection> = LocalLibraryCollection.entries.toSet()) {
-        if (LocalLibraryCollection.SONGS in collections) preparedSearchMatches = null
+        if (LocalLibraryCollection.SONGS in collections) {
+            songsInvalidationGeneration++
+            preparedSearchMatches = null
+        }
         pendingLocalCollections.update { it + collections }
         localReloads.trySend(Unit)
     }
@@ -219,6 +222,8 @@ class LibraryViewModel(
     private var loadedSearchRequest: SearchRequest? = null
     private var preparedSearchMatches: List<SongItem>? = null
     private var preparedSearchMetadataRevision = -1L
+    private var preparedSearchSongsGeneration = -1L
+    private var songsInvalidationGeneration = 0L
     private var searchPageJob: Job? = null
     private val _contentSearchHasMore = MutableStateFlow(false)
     val contentSearchHasMore = _contentSearchHasMore.asStateFlow()
@@ -276,16 +281,25 @@ class LibraryViewModel(
             scope.launch {
                 val offset = _contentMatchedSongs.value.size
                 val currentMetadataRevision = SongMetadataState.revision.value
+                val currentSongsGeneration = songsInvalidationGeneration
                 val allMatches =
                     preparedSearchMatches
-                        ?.takeIf { preparedSearchMetadataRevision == currentMetadataRevision }
+                        ?.takeIf {
+                            preparedSearchMetadataRevision == currentMetadataRevision &&
+                                preparedSearchSongsGeneration == currentSongsGeneration
+                        }
                         ?: database
                             ?.let { allContentMatchedSongs(it, request.query, descending = request.descending) }
                             .orEmpty()
                             .also { matches ->
-                                if (loadedSearchRequest == request && searchRequest.value == request) {
+                                if (loadedSearchRequest == request &&
+                                    searchRequest.value == request &&
+                                    songsInvalidationGeneration == currentSongsGeneration &&
+                                    SongMetadataState.revision.value == currentMetadataRevision
+                                ) {
                                     preparedSearchMatches = matches
                                     preparedSearchMetadataRevision = currentMetadataRevision
+                                    preparedSearchSongsGeneration = currentSongsGeneration
                                 }
                             }
                 val page = allMatches.drop(offset).take(LIBRARY_SEARCH_PAGE_SIZE).withDownloadDates()
@@ -418,6 +432,7 @@ class LibraryViewModel(
                     .distinctUntilChanged()
                     .collectLatest { request ->
                         val metadataRevision = SongMetadataState.revision.value
+                        val currentSongsGeneration = songsInvalidationGeneration
                         val allMatches =
                             database
                                 ?.let { allContentMatchedSongs(it, request.query, descending = request.descending) }
@@ -425,8 +440,15 @@ class LibraryViewModel(
                         val page = allMatches.take(LIBRARY_SEARCH_PAGE_SIZE).withDownloadDates()
                         if (searchRequest.value == request) {
                             loadedSearchRequest = request
-                            preparedSearchMatches = allMatches
-                            preparedSearchMetadataRevision = metadataRevision
+                            if (songsInvalidationGeneration == currentSongsGeneration &&
+                                SongMetadataState.revision.value == metadataRevision
+                            ) {
+                                preparedSearchMatches = allMatches
+                                preparedSearchMetadataRevision = metadataRevision
+                                preparedSearchSongsGeneration = currentSongsGeneration
+                            } else {
+                                preparedSearchMatches = null
+                            }
                             _contentMatchedSongs.value = page
                             _contentSearchHasMore.value = allMatches.size > page.size
                         }
