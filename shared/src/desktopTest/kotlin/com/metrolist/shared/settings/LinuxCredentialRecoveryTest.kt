@@ -1150,6 +1150,42 @@ class LinuxCredentialRecoveryTest {
         }
     }
 
+    @Test
+    fun accountIdentityResolvesFallbackCredentialsAndPairsWhilePending() {
+        val root = createTempDirectory("metrolist-pending-fallback-identity").toFile()
+        try {
+            val secretsFile =
+                File(root, "secrets.properties").apply {
+                    writeText("innerTubeCookie=SAPISID=fallback\ndataSyncId=fallback-user\n")
+                }
+            val service = Service().apply { failure = "absent" }
+            val store = service.store(secretsFile)
+            val backing = DesktopFileSettings(File(root, "settings.properties"), migratedProperties(), store)
+            val settings = Settings(backing)
+            Settings.replaceSharedForTest(settings)
+
+            assertTrue(settings.credentialsPending)
+            val identity = AccountIdentity.snapshot()
+            assertTrue(identity.resolved)
+            assertFalse(identity.anonymous)
+            assertEquals(AccountIdentity.accountFingerprint("fallback-user"), identity.fingerprint)
+
+            val pairStore = DevicePairStore(settings)
+            pairStore.save(
+                peerDeviceId = "peer-fallback",
+                peerDeviceName = "Phone",
+                peerModel = "Pixel",
+                identity = identity,
+                secret = ByteArray(32) { 2 },
+            )
+
+            assertEquals(listOf("peer-fallback"), pairStore.pairsFor(identity).map { it.peerDeviceId })
+        } finally {
+            Settings.replaceSharedForTest(null)
+            root.deleteRecursively()
+        }
+    }
+
     private fun migratedProperties() =
         Properties().apply {
             setProperty("desktopLegacySecretCleanupV2", "true")

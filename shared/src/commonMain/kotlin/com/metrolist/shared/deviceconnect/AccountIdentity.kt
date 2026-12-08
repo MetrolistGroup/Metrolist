@@ -48,23 +48,24 @@ object AccountIdentity {
         rawDataSyncId: String,
         credentialsPending: Boolean,
     ): AccountIdentitySnapshot {
-        if (credentialsPending) {
+        val dataSyncId = sanitizeDataSyncId(rawDataSyncId).trim()
+        val credential = supportedYouTubeAuthCredential(cookie.trim())
+        if (credential == null) {
+            if (credentialsPending) {
+                return AccountIdentitySnapshot(
+                    secret = UNRESOLVED_SENTINEL,
+                    fingerprint = "",
+                    anonymous = false,
+                    resolved = false,
+                )
+            }
             return AccountIdentitySnapshot(
-                secret = UNRESOLVED_SENTINEL,
+                secret = "",
                 fingerprint = "",
-                anonymous = false,
-                resolved = false,
+                anonymous = true,
+                resolved = true,
             )
         }
-        val dataSyncId = sanitizeDataSyncId(rawDataSyncId).trim()
-        val credential =
-            supportedYouTubeAuthCredential(cookie.trim())
-                ?: return AccountIdentitySnapshot(
-                    secret = "",
-                    fingerprint = "",
-                    anonymous = true,
-                    resolved = true,
-                )
 
         if (dataSyncId.isBlank()) {
             return AccountIdentitySnapshot(
