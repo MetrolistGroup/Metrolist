@@ -187,6 +187,19 @@ internal object VoiceSearchMatcher {
             artistTokens.all { a -> queryTokens.any { q -> strictArtistTokenMatch(q, a) } }
     }
 
+    fun matchingArtistAliases(
+        names: List<String>,
+        query: String,
+    ): List<String> {
+        val queryKey = artistAliasKey(query)
+        return names
+            .distinctBy(::artistAliasKey)
+            .filter { !exactNameMatch(it, query) && artistMatchesQuery(it, query) }
+            .sortedByDescending { jaroWinkler(artistAliasKey(it), queryKey) }
+    }
+
+    fun artistAliasKey(name: String): String = tokenize(normalizedLowercase(name)).sorted().joinToString(" ")
+
     fun exactNameMatch(
         name: String,
         query: String,

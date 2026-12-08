@@ -1205,15 +1205,8 @@ internal class AutomotiveMediaLibrary(
                 val fallbackArtist = exactArtist ?: exactLibraryArtist
                 val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery, fallbackArtist)
                 if (hasPlayableSongs(songs)) return AutomotiveVoiceQueue(songs)
-            }
-            if (artistQuery || request.focus == VoiceSearchFocus.ARTIST) {
-                val fuzzyCustomArtistSongs =
-                    voiceSongs.filter { song ->
-                        song.customArtist?.let {
-                            VoiceSearchMatcher.artistMatchesQuery(it, request.searchQuery)
-                        } == true
-                    }
-                if (hasPlayableSongs(fuzzyCustomArtistSongs)) return AutomotiveVoiceQueue(fuzzyCustomArtistSongs)
+                val fuzzySongs = fuzzyCustomArtistSongs(voiceSongs, request.searchQuery)
+                if (fuzzySongs.isNotEmpty()) return AutomotiveVoiceQueue(fuzzySongs)
             }
         }
         val online = isNetworkConnected()
@@ -1265,31 +1258,37 @@ internal class AutomotiveMediaLibrary(
             val remoteArtists = candidates.filterIsInstance<ArtistItem>()
             val exactRemoteArtists =
                 remoteArtists.filter { matchesArtistName(it.title, it.displayTitle, request.searchQuery) }
-            val preferredArtists = listOfNotNull(exactArtist, exactLibraryArtist)
-            val fallbackRemoteArtist =
-                if (preferredArtists.isEmpty() && exactRemoteArtists.isEmpty()) {
-                    request.bestMatch(remoteArtists)
-                } else {
-                    null
-                }
-            val matchedArtists =
-                (preferredArtists + exactRemoteArtists + listOfNotNull(fallbackRemoteArtist))
-                    .distinctBy { it.id }
-            matchedArtists.forEach { artist ->
+            val exactArtists =
+                (listOfNotNull(exactArtist, exactLibraryArtist) + exactRemoteArtists).distinctBy { it.id }
+            exactArtists.forEach { artist ->
                 val songs = filterSongs(repository.getArtistSongs(artist.id))
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
             val songs =
-                if (matchedArtists.isEmpty()) {
+                if (exactArtists.isEmpty()) {
                     artistSongsFromVoiceResults(voiceSongs, request.searchQuery)
                 } else {
-                    matchedArtists
+                    exactArtists
                         .asSequence()
                         .map { artist -> artistSongsFromVoiceResults(voiceSongs, request.searchQuery, artist) }
                         .firstOrNull { it.isNotEmpty() }
                         .orEmpty()
                 }
             if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
+            val fuzzySongs = fuzzyCustomArtistSongs(voiceSongs, request.searchQuery)
+            if (fuzzySongs.isNotEmpty()) return AutomotiveVoiceQueue(fuzzySongs)
+            val fallbackRemoteArtist =
+                if (exactArtists.isEmpty()) {
+                    request.bestMatch(remoteArtists)
+                } else {
+                    null
+                }
+            fallbackRemoteArtist?.let { artist ->
+                val fallbackSongs =
+                    filterSongs(repository.getArtistSongs(artist.id))
+                        .ifEmpty { artistSongsFromVoiceResults(voiceSongs, request.searchQuery, artist) }
+                if (fallbackSongs.isNotEmpty()) return AutomotiveVoiceQueue(fallbackSongs)
+            }
             if (request.focus == VoiceSearchFocus.ANY) {
                 localAlbumSongs(request).takeIf { hasPlayableSongs(it) }?.let { return AutomotiveVoiceQueue(it) }
             }
@@ -1833,6 +1832,19 @@ internal class AutomotiveMediaLibrary(
         val cached = cachedSongIds(songs.mapTo(hashSetOf()) { it.id })
         return songs.filter { it.isLocal || it.id.startsWith("local_") || it.id in cached }
     }
+
+    private suspend fun fuzzyCustomArtistSongs(
+        songs: List<SongItem>,
+        query: String,
+    ): List<SongItem> =
+        VoiceSearchMatcher
+            .matchingArtistAliases(songs.mapNotNull { it.customArtist }, query)
+            .firstNotNullOfOrNull { alias ->
+                val key = VoiceSearchMatcher.artistAliasKey(alias)
+                songs
+                    .filter { song -> song.customArtist?.let(VoiceSearchMatcher::artistAliasKey) == key }
+                    .takeIf { hasPlayableSongs(it) }
+            }.orEmpty()
 
     private fun strongTitleMatch(
         query: String,
