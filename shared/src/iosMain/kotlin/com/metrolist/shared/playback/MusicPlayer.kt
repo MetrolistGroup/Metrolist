@@ -219,7 +219,6 @@ class MusicPlayer internal constructor(
     private var crossfadeEndMs: Long? = null
     private var crossfadeAwaitingIncoming = false
     private var crossfadeSkipAccepted = false
-    private var crossfadeSkipAccepted = false
     private var crossfadeOutgoingInstance: Pair<Long, SongItem>? = null
     private var crossfadeIncomingInstance: Pair<Long, SongItem>? = null
     private var crossfadePlaybackReporter: YouTubePlaybackReporter? = null
