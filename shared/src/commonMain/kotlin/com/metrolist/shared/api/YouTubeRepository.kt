@@ -1890,6 +1890,7 @@ class YouTubeRepository(
         continuation: String? = null,
         recordSearchHistory: Boolean = false,
         allowOfflineFallback: Boolean = true,
+        applyContentFilters: Boolean = true,
     ): SearchResultPage {
         check(allowOfflineFallback || PlaybackNetworkStateStore.current.connected) { "Network unavailable for track resolution" }
         val wasConnected = PlaybackNetworkStateStore.current.connected
@@ -1902,6 +1903,7 @@ class YouTubeRepository(
                         continuation,
                         recordSearchHistory,
                         throwOnFailure = !allowOfflineFallback,
+                        applyContentFilters = applyContentFilters,
                     )
                 }
             } else {

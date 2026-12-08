@@ -516,9 +516,10 @@ internal class YouTubeSearchOperations(
         continuation: String?,
         recordSearchHistory: Boolean,
         throwOnFailure: Boolean = false,
+        applyContentFilters: Boolean = true,
     ): SearchResultPage? =
         withContext(responseDecodeDispatcher) {
-            searchFilteredOnCaller(query, filter, continuation, recordSearchHistory, throwOnFailure)
+            searchFilteredOnCaller(query, filter, continuation, recordSearchHistory, throwOnFailure, applyContentFilters)
         }
 
     private suspend fun searchFilteredOnCaller(
@@ -527,6 +528,7 @@ internal class YouTubeSearchOperations(
         continuation: String?,
         recordSearchHistory: Boolean,
         throwOnFailure: Boolean = false,
+        applyContentFilters: Boolean = true,
     ): SearchResultPage? =
         try {
             val response =
@@ -669,8 +671,9 @@ internal class YouTubeSearchOperations(
                         ?.jsonPrimitive
                         ?.contentOrNull
 
+            val results = items.distinctBy { it.id }.filterEpisodeSearchResults(filter)
             SearchResultPage(
-                BlockedContent.filterItems(items.distinctBy { it.id }.filterEpisodeSearchResults(filter)),
+                if (applyContentFilters) BlockedContent.filterItems(results) else results,
                 nextContinuation,
             )
         } catch (e: CancellationException) {

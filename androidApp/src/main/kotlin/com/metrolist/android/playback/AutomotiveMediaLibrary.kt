@@ -30,6 +30,7 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isNonMusicalVideo
+import com.metrolist.shared.model.isVideoType
 import com.metrolist.shared.model.matchesSongQuery
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -974,7 +975,7 @@ internal class AutomotiveMediaLibrary(
                 val remote =
                     async {
                         if (!connected) return@async null
-                        repository.searchFiltered(query.trim(), SearchFilter.SONG)
+                        repository.searchFiltered(query.trim(), SearchFilter.SONG, applyContentFilters = false)
                     }
                 val page = remote.await()
                 val combinedSongs = local.await() + page?.items.orEmpty().filterIsInstance<SongItem>()
@@ -1087,8 +1088,9 @@ internal class AutomotiveMediaLibrary(
                     searchSongs(request.searchQuery)
                 }
             voiceSongs = filterSongs(localSongs + searchedSongs).distinctBy { it.id }
+            val playableVoiceSongs = playableSongs(voiceSongs)
             val hasExactTitle =
-                voiceSongs.any { VoiceSearchMatcher.exactNameMatch(it.title, request.searchQuery) }
+                playableVoiceSongs.any { VoiceSearchMatcher.exactNameMatch(it.title, request.searchQuery) }
             if (request.focus == VoiceSearchFocus.ANY) {
                 val relevant =
                     (
@@ -1172,7 +1174,7 @@ internal class AutomotiveMediaLibrary(
                             }
                     }
                 }
-                request.bestMatch(playableSongs(voiceSongs))?.let { return AutomotiveVoiceQueue(listOf(it)) }
+                request.bestMatch(playableVoiceSongs)?.let { return AutomotiveVoiceQueue(listOf(it)) }
             }
             if (request.focus == VoiceSearchFocus.SONG) return AutomotiveVoiceQueue(emptyList())
         }
@@ -1237,10 +1239,7 @@ internal class AutomotiveMediaLibrary(
                 val fuzzySongs = fuzzyArtistSongs(voiceSongs, request.searchQuery) { listOfNotNull(it.customArtist) }
                 if (fuzzySongs.isNotEmpty()) return AutomotiveVoiceQueue(fuzzySongs)
                 if (exactArtist == null && exactLibraryArtist == null) {
-                    val canonicalArtistSongs =
-                        fuzzyArtistSongs(voiceSongs, request.searchQuery) { song ->
-                            if (song.customArtist.isNullOrBlank()) song.artists.map { it.name } else emptyList()
-                        }
+                    val canonicalArtistSongs = fuzzyCanonicalArtistSongs(voiceSongs, request.searchQuery)
                     if (canonicalArtistSongs.isNotEmpty()) return AutomotiveVoiceQueue(canonicalArtistSongs)
                 }
             }
@@ -1318,10 +1317,7 @@ internal class AutomotiveMediaLibrary(
                 if (fallbackSongs.isNotEmpty()) return AutomotiveVoiceQueue(fallbackSongs)
             }
             if (exactArtists.isEmpty()) {
-                val canonicalArtistSongs =
-                    fuzzyArtistSongs(voiceSongs, request.searchQuery) { song ->
-                        if (song.customArtist.isNullOrBlank()) song.artists.map { it.name } else emptyList()
-                    }
+                val canonicalArtistSongs = fuzzyCanonicalArtistSongs(voiceSongs, request.searchQuery)
                 if (canonicalArtistSongs.isNotEmpty()) return AutomotiveVoiceQueue(canonicalArtistSongs)
             }
             if (request.focus == VoiceSearchFocus.ANY) {
@@ -1854,8 +1850,9 @@ internal class AutomotiveMediaLibrary(
             val musicVideoType = song.musicVideoType ?: return@forEach
             val rank =
                 when {
-                    song.isNonMusicalVideo -> 2
-                    musicVideoType != MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO -> 1
+                    song.isNonMusicalVideo -> 3
+                    isVideoType(musicVideoType) -> 2
+                    musicVideoType == MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO -> 1
                     else -> 0
                 }
             if (rank > (videoRanks[song.id] ?: -1)) {
@@ -1901,6 +1898,35 @@ internal class AutomotiveMediaLibrary(
                     .filter { song -> names(song).any { VoiceSearchMatcher.artistAliasKey(it) == key } }
                     .takeIf { hasPlayableSongs(it) }
             }.orEmpty()
+
+    private suspend fun fuzzyCanonicalArtistSongs(
+        songs: List<SongItem>,
+        query: String,
+    ): List<SongItem> {
+        val candidates = songs.filter { it.customArtist.isNullOrBlank() }
+        return VoiceSearchMatcher
+            .matchingArtistAliases(candidates.flatMap { song -> song.artists.map { it.name } }, query)
+            .firstNotNullOfOrNull { alias ->
+                val key = VoiceSearchMatcher.artistAliasKey(alias)
+                val matchingSongs =
+                    candidates.filter { song ->
+                        song.artists.any { VoiceSearchMatcher.artistAliasKey(it.name) == key }
+                    }
+                val artistIds =
+                    matchingSongs
+                        .flatMap { it.artists }
+                        .filter { VoiceSearchMatcher.artistAliasKey(it.name) == key }
+                        .mapNotNull { it.id }
+                        .distinct()
+                artistIds
+                    .firstNotNullOfOrNull { artistId ->
+                        matchingSongs
+                            .filter { song -> song.artists.any { it.id == artistId } }
+                            .takeIf { hasPlayableSongs(it) }
+                    }
+                    ?: matchingSongs.takeIf { hasPlayableSongs(it) }
+            }.orEmpty()
+    }
 
     private fun strongTitleMatch(
         query: String,
