@@ -12,7 +12,7 @@ El modo aleatorio inteligente está planificado. Intercalará recomendaciones de
 
 ## Proyecto original
 
-Los enlaces de comunidad, versiones, donaciones y traducciones de abajo corresponden a Metrolist y a su equipo.
+Los enlaces de comunidad de esta sección corresponden a Metrolist y a su equipo.
 
 <div style="display: flex; gap: 0.5rem; align-items: center;">
   <a href="https://www.blacksmith.sh"><img src="assets/blacksmith-powered.svg" alt="CI powered by Blacksmith" height="32" /></a>
@@ -50,119 +50,41 @@ DO NOT REMOVE THIS SECTION, I WANT TO ADD IT LATER!!!
 </div>
 -->
 
-<div align="center">
-<h1>Features</h1>
-</div>
+## Características
 
-- YouTube Music playback with or without signing in
-- Android 7+, iOS 15+, Windows 10+, macOS 15+ and Linux support
-- Material 3 Expressive design
-- Discord Rich Presence and scrobbling through Last.fm and ListenBrainz
-- No ads
-- Listen Together for shared playback online
-- Casting to Google Cast, F-Cast and SONOS devices, and over DLNA (Android and desktop)
-- Backup and playlist imports from 30+ clients and 6 services
-- Music recognition through Shazam
-- Lyrics with translation and romanization
-- Translations in over 15 languages
-- Video playback (Android and desktop)
-- Content filters for AI-generated content, explicit-only playback and SFW-only playback
-- Canvas from Apple Music, Spotify and YouTube Music
-- Player, thumbnail, miniplayer and background styles
-- Custom fonts and app icons
+### Aportes de Al Toke
 
-> [!TIP]
-> <p>See the <a href="https://metrolist.cc/#faq">FAQ</a> for common questions.</p>
+Estos cambios forman parte de la versión en desarrollo para Android y Windows.
 
-<br>
+- Colecciones personales que agrupan álbumes y playlists de YouTube Music y permiten reproducirlos en orden.
+- Calificaciones para canciones, álbumes y playlists, con filtros por nota, artista y álbum.
+- Tarjetas de recomendación para compartir canciones y álbumes, con portada y calificación cuando la hayas puesto.
+- Sincronización de colecciones y calificaciones entre el teléfono y el PC mediante Device Connect en la red local. También puedes sincronizar el historial de escucha si lo habilitas en ambos dispositivos.
+- Estadísticas de escucha por dispositivo, con vistas para teléfono, PC y el total combinado.
 
-<div align="center">
+### Funciones heredadas de Metrolist
 
-<h1><a id="download-now"></a>Metrolist downloads</h1>
+- Reproducción de YouTube Music con o sin iniciar sesión y sin anuncios.
+- Compatibilidad con Android 7+, iOS 15+, Windows 10+, macOS 15+ y Linux.
+- Interfaz Material 3 Expressive con estilos y tipografías personalizables.
+- Discord Rich Presence y registro de reproducciones en Last.fm y ListenBrainz.
+- Listen Together para escuchar en grupo por internet.
+- Envío de audio a Google Cast, F-Cast y Sonos, y por DLNA en Android y escritorio.
+- Copias de seguridad e importación de playlists.
+- Reconocimiento de música con Shazam.
+- Letras con traducción y romanización.
+- Interfaz traducida a más de 15 idiomas.
+- Reproducción de video en Android y escritorio.
+- Filtros de contenido explícito, seguro para el trabajo y generado por IA.
+- Canvas de Apple Music, Spotify y YouTube Music.
 
-<p>Setup guides: <a href="docs/install/android.md">Android</a> · <a href="docs/install/ios.md">iOS</a> · <a href="docs/install/windows.md">Windows</a> · <a href="docs/install/macos.md">macOS</a> · <a href="docs/install/linux.md">Linux</a></p>
+Consulta las [preguntas frecuentes de Metrolist](https://metrolist.cc/#faq).
 
-<h3>Android</h3>
-<p><sub>Android 7+ · updates itself from inside the app</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist.apk"><img alt="Download the stable Android APK" src="assets/badges/platform/android-stable.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/download/nightly/Metrolist.apk"><img alt="Download the nightly Android APK" src="assets/badges/platform/android-nightly.svg"></a>
-</p>
-<p>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MetrolistGroup/Metrolist/"><img alt="Add Metrolist to Obtainium" src="assets/badges/platform/store-obtainium.svg"></a>
-  <a href="https://apt.izzysoft.de/fdroid/index/apk/com.metrolist.music"><img alt="Get Metrolist from IzzyOnDroid" src="assets/badges/platform/store-izzyondroid.svg"></a>
-  <a href="https://www.openapk.net/metrolist/com.metrolist.music/"><img alt="Get Metrolist on OpenAPK" src="assets/badges/platform/store-openapk.svg"></a>
-</p>
+<h2 id="download-now">Descargas</h2>
 
-<h3>iOS</h3>
-<p><sub>iPhone and iPad · iOS 15+ · sideload with AltStore, SideStore, TrollStore or Sideloadly</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist.ipa"><img alt="Download the iOS IPA" src="assets/badges/platform/ios-ipa.svg"></a>
-</p>
-<p><sub>For updates, add the <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/metrolist-altstore.json">AltStore and SideStore source</a></sub></p>
+Al Toke todavía no tiene instaladores publicados. La primera compilación prevista es para Windows. Aquí aparecerán las versiones cuando estén disponibles: [versiones de Al Toke](https://github.com/naxoruto/AlToke/releases).
 
-<h3>Windows</h3>
-<p><sub>Windows 10+</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the Windows x64 installer" src="assets/badges/platform/windows-installer.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist-Desktop-windows.zip"><img alt="Download the portable Windows x64 ZIP" src="assets/badges/platform/windows-portable.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the portable Windows ARM64 ZIP" src="assets/badges/platform/windows-arm64.svg"></a>
-</p>
-<p><b>Scoop</b></p>
-
-```powershell
-scoop bucket add metrolist https://github.com/MetrolistGroup/scoop-bucket
-scoop install metrolist/metrolist
-```
-
-<h3>macOS</h3>
-<p><sub>macOS 15+ · unsigned, so you need to trust it on first launch</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the macOS DMG for Apple silicon" src="assets/badges/platform/macos-apple-silicon.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the macOS DMG for Intel" src="assets/badges/platform/macos-intel.svg"></a>
-</p>
-<p><b>Homebrew</b></p>
-
-```sh
-brew trust metrolistgroup/tap
-brew install --cask metrolistgroup/tap/metrolist
-brew install metrolistgroup/tap/metrolist
-```
-
-<h3>Linux</h3>
-<p><sub>glibc · x86_64 and ARM64</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the Linux AppImage" src="assets/badges/platform/linux-appimage.svg"></a>
-</p>
-<p><b>Flatpak</b> <sub>from <a href="https://flatpark.org/apps/com.metrolist.desktop/">flatpark</a></sub></p>
-
-```sh
-flatpak install https://dl.flatpark.org/com.metrolist.desktop.flatpakref
-```
-
-<p><b>Arch Linux</b> <sub>community <a href="https://aur.archlinux.org/packages/metrolist-desktop-bin">AUR package</a>, x86_64 only</sub></p>
-
-```sh
-yay -S metrolist-desktop-bin
-```
-
-<p><b>Nix</b></p>
-
-```sh
-nix profile install github:MetrolistGroup/Metrolist
-```
-
-<p><b>Homebrew</b></p>
-
-```sh
-brew trust metrolistgroup/tap
-brew install --cask metrolistgroup/tap/metrolist
-brew install metrolistgroup/tap/metrolist
-```
-
-</div>
-
-<br>
+Para descargar la aplicación original, visita las [versiones de Metrolist](https://github.com/MetrolistGroup/Metrolist/releases) o su [guía de instalación](docs/install/README.md).
 
 <div align="center">
 
