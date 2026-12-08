@@ -5851,4 +5851,52 @@
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <string name="personal_album_playlists">Album playlists</string>
+    <string name="personal_album_playlists_empty">No album playlists yet</string>
+    <string name="personal_album_playlist_empty">No albums or playlists in this collection</string>
+    <string name="personal_album_playlists_description">Your collections of albums and playlists</string>
+    <string name="personal_ratings_description">Albums, playlists and songs rated by you</string>
+    <plurals name="personal_collection_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="add_to_personal_album_playlist">Add to album playlist</string>
+    <string name="personal_album_playlist_playback_error">Could not load playable tracks from %1$s</string>
+    <string name="personal_ratings">Ratings</string>
+    <string name="personal_edit_rating">Rate</string>
+    <string name="personal_clear_rating">Clear rating</string>
+    <string name="personal_empty_rating">Nothing has this rating yet</string>
+    <string name="personal_rating_save_error">Unable to save the rating</string>
+    <string name="personal_rating_list_title">%1$s · %2$s</string>
+    <string name="personal_rating_filter">Rating: %1$s</string>
+    <string name="personal_rating_unrated">Unrated</string>
+    <string name="personal_rating_filter_artist">Artist: %1$s</string>
+    <string name="personal_rating_filter_album">Album: %1$s</string>
+    <string name="personal_rating_all_artists">All artists</string>
+    <string name="personal_rating_all_albums">All albums</string>
+    <string name="personal_rating_album_source">Album rating</string>
+    <string name="personal_rate_album">Rate album</string>
+    <string name="personal_rating_song_average">Song average</string>
+    <string name="share_recommendation">Share recommendation</string>
+    <string name="recommendation_card_failed">Couldn't create the recommendation image</string>
+    <string name="recommendation_card_share_failed">Couldn't share the recommendation image</string>
+    <plurals name="personal_rating_stars">
+        <item quantity="one">%1$s star</item>
+        <item quantity="other">%1$s stars</item>
+    </plurals>
+    <string name="personal_library_sync">Sync library</string>
+    <string name="personal_library_sync_description">Merge album playlists and ratings with this device over your local network.</string>
+    <string name="personal_library_sync_update_required">Update both devices to a version that supports library sync.</string>
+    <string name="personal_library_sync_progress">Syncing library…</string>
+    <string name="personal_library_sync_success">Library synced with this device.</string>
+    <string name="personal_library_sync_error">Couldn't finish syncing. Keep both apps open on the same network and try again.</string>
+    <string name="device_connect_history_sync">Include listening history</string>
+    <string name="device_connect_history_sync_description">Share Metrolist listens and measured listening time with a paired device when you sync.</string>
+    <string name="device_connect_history_sync_peer_unavailable">Update the other device and enable listening history on both devices.</string>
+    <string name="statistics_source_combined">All sources</string>
+    <string name="statistics_source_total">Metrolist total</string>
+    <string name="statistics_source_android">Phone</string>
+    <string name="statistics_source_desktop">PC</string>
+    <string name="personal_library_sync_description_with_history">Merge album playlists, ratings and listening history over your local network.</string>
+    <string name="personal_library_sync_success_no_history">Album playlists and ratings synced. Turn on listening history on both devices to include your plays.</string>
 </resources>

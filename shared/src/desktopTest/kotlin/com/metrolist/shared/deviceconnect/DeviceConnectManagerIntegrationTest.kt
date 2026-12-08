@@ -5,6 +5,14 @@
 
 package com.metrolist.shared.deviceconnect
 
+import com.metrolist.shared.db.addItemToAlbumPlaylist
+import com.metrolist.shared.db.createAlbumPlaylist
+import com.metrolist.shared.db.getDesktopDatabaseBuilder
+import com.metrolist.shared.db.observeAlbumPlaylistItems
+import com.metrolist.shared.db.observeAlbumPlaylists
+import com.metrolist.shared.db.observeMediaRating
+import com.metrolist.shared.db.setMediaRating
+import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.settings.Settings
@@ -30,8 +38,10 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import org.junit.Assume.assumeNotNull
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -1707,6 +1717,65 @@ class DeviceConnectManagerIntegrationTest {
                 assertFalse(restored.reportDiscoveredDeviceForTest(unpaired))
             } finally {
                 release(restored)
+            }
+        }
+
+    @Test
+    fun librarySyncMergesCollectionsAndRatingsAfterPairing() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("device-connect-library-sync").toFile()
+            val albumA = AlbumItem("album-a", "Album A", null, emptyList())
+            val albumB = AlbumItem("album-b", "Album B", null, emptyList())
+            val song = SongItem("song-sync", "Song", null, emptyList(), null, 240L)
+            val databaseA = getDesktopDatabaseBuilder(File(directory, "a.db")).build()
+            val databaseB = getDesktopDatabaseBuilder(File(directory, "b.db")).build()
+            val left = manager(Settings(MapSettings()), ::anonymousIdentity, LEFT_INFO)
+            val right = manager(Settings(MapSettings()), ::anonymousIdentity, RIGHT_INFO)
+            try {
+                databaseA.createAlbumPlaylist("Shared").also { databaseA.addItemToAlbumPlaylist(it, albumA) }
+                databaseA.setMediaRating(song, 8)
+                databaseB.createAlbumPlaylist("Shared").also { databaseB.addItemToAlbumPlaylist(it, albumB) }
+                left.attachPersonalLibraryDatabase { databaseA }
+                right.attachPersonalLibraryDatabase { databaseB }
+
+                connect(left, right)
+                left.approvePairing(left.awaitPairingRequest(RIGHT_ID, requiresApproval = true).requestId)
+                right.approvePairing(right.awaitPairingRequest(LEFT_ID, requiresApproval = true).requestId)
+                left.awaitConnectedAndPaired(RIGHT_ID)
+                right.awaitConnectedAndPaired(LEFT_ID)
+                left.awaitState { state ->
+                    state.peers.any { it.id == RIGHT_ID && it.supportsPersonalLibrarySync }
+                }
+                right.awaitState { state ->
+                    state.peers.any { it.id == LEFT_ID && it.supportsPersonalLibrarySync }
+                }
+
+                left.syncPersonalLibrary(RIGHT_ID)
+                withTimeout(TEST_TIMEOUT_MS.milliseconds) {
+                    left.personalLibrarySyncState.first { it[RIGHT_ID] == PersonalLibrarySyncStatus.SUCCESS }
+                }
+                withTimeout(TEST_TIMEOUT_MS.milliseconds) {
+                    right.personalLibrarySyncState.first { it[LEFT_ID] == PersonalLibrarySyncStatus.SUCCESS }
+                }
+
+                for (database in listOf(databaseA, databaseB)) {
+                    val collections = database.observeAlbumPlaylists().first()
+                    assertEquals(2, collections.size)
+                    assertEquals(
+                        setOf(albumA.id, albumB.id),
+                        collections.flatMap { database.observeAlbumPlaylistItems(it.id).first() }.map { it.id }.toSet(),
+                    )
+                }
+                assertEquals(8, databaseB.observeMediaRating(song).first())
+                databaseA.setMediaRating(song, 6)
+                withTimeout(20_000) {
+                    databaseB.observeMediaRating(song).first { it == 6 }
+                }
+            } finally {
+                release(left, right)
+                databaseA.close()
+                databaseB.close()
+                directory.deleteRecursively()
             }
         }
 }

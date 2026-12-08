@@ -52,6 +52,7 @@ fun <T> ChipShelf(
     contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp),
     leadingContent: (@Composable () -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier =
@@ -94,12 +95,13 @@ fun <T> ChipShelf(
                 },
             )
         }
+        trailingContent?.invoke()
     }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ShelfChip(
+fun ShelfChip(
     text: String,
     selected: Boolean,
     onClick: () -> Unit,

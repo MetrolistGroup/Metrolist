@@ -64,6 +64,7 @@ import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.launchSystemEqualizer
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
+import com.metrolist.android.ui.screens.PersonalMediaRatingDialog
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
@@ -80,11 +81,13 @@ import com.metrolist.shared.generated.resources.music_video_resolution
 import com.metrolist.shared.generated.resources.music_video_resolution_current
 import com.metrolist.shared.generated.resources.music_video_resolution_desc
 import com.metrolist.shared.generated.resources.percent_symbol
+import com.metrolist.shared.generated.resources.personal_edit_rating
 import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.queued_song
 import com.metrolist.shared.generated.resources.remove_download
 import com.metrolist.shared.generated.resources.removed_dislike
 import com.metrolist.shared.generated.resources.removed_download
+import com.metrolist.shared.generated.resources.share_recommendation
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.song_details
 import com.metrolist.shared.generated.resources.suggested_to_host
@@ -94,6 +97,8 @@ import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.MusicVideoQuality
@@ -193,6 +198,16 @@ fun PlayerMenu(
     var showEqualizer by remember { mutableStateOf(false) }
     val playerSession = LocalPlayerSession.current
     var showSleepTimer by remember { mutableStateOf(false) }
+    var itemToRate by remember { mutableStateOf<SongItem?>(null) }
+    var recommendationToShare by remember { mutableStateOf<SongItem?>(null) }
+    recommendationToShare?.let {
+        RecommendationShareDialog(item = it, onDismiss = onDismiss)
+        return
+    }
+    itemToRate?.let {
+        PersonalMediaRatingDialog(item = it, onDismiss = onDismiss)
+        return
+    }
     if (playerSession != null) {
         PopupVisibility(visible = showSleepTimer) {
             val timerState by playerSession.sleepTimerState.collectAsState()
@@ -445,6 +460,24 @@ fun PlayerMenu(
                                                     onClick = onShowSongDetails,
                                                 ),
                                             )
+                                            currentSong?.toSongItem()?.takeUnless { it.isPodcast }?.let { song ->
+                                                if (!isTv) {
+                                                    add(
+                                                        PlayerMenuAction(
+                                                            icon = MetrolistIcons.Outlined.Share,
+                                                            title = stringResource(Res.string.share_recommendation),
+                                                            onClick = { recommendationToShare = song },
+                                                        ),
+                                                    )
+                                                }
+                                                add(
+                                                    PlayerMenuAction(
+                                                        icon = MetrolistIcons.Outlined.Star,
+                                                        title = stringResource(Res.string.personal_edit_rating),
+                                                        onClick = { itemToRate = song },
+                                                    ),
+                                                )
+                                            }
                                         },
                                 )
                             }

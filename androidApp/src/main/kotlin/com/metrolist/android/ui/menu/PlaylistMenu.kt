@@ -1,15 +1,27 @@
 package com.metrolist.android.ui.menu
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.metrolist.android.ui.screens.AddToPersonalAlbumPlaylistDialog
+import com.metrolist.android.ui.screens.PersonalMediaRatingDialog
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.add_to_personal_album_playlist
+import com.metrolist.shared.generated.resources.personal_edit_rating
+import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.ui.menu.playlistMediaMenuModel
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PlaylistMenu(
@@ -34,6 +46,9 @@ fun PlaylistMenu(
     hideFromLibraryLabel: String? = null,
 ) {
     val playlist = localizedBuiltinPlaylist(playlist)
+    var addingToPersonalPlaylist by remember(playlist.id) { mutableStateOf(false) }
+    var ratingOpen by remember(playlist.id) { mutableStateOf(false) }
+    val canAddToPersonalPlaylist = !playlist.isLocal && !playlist.id.startsWith("auto:") && BuiltinPlaylist.fromId(playlist.id) == null
     val download = rememberMediaDownloadAction(playlist, onDismiss, onDownload, loadSongs)
     val pin = rememberSpeedDialToggle(playlist)
     val model =
@@ -57,11 +72,34 @@ fun PlaylistMenu(
             hideFromLibraryLabel = hideFromLibraryLabel,
             onExport = onExport,
             onRename = onRename,
-            additionalActions = additionalActions,
+            additionalActions =
+                buildList {
+                    addAll(additionalActions)
+                    if (canAddToPersonalPlaylist) {
+                        add(
+                            PlayerMenuAction(
+                                MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                stringResource(Res.string.add_to_personal_album_playlist),
+                            ) { addingToPersonalPlaylist = true },
+                        )
+                        add(
+                            PlayerMenuAction(
+                                MetrolistIcons.Outlined.Star,
+                                stringResource(Res.string.personal_edit_rating),
+                            ) { ratingOpen = true },
+                        )
+                    }
+                },
             onDelete = onDelete,
         )
-    MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !download.isConfirming() }) {
-        MediaMenuSheetContent(model)
+    if (ratingOpen) {
+        PersonalMediaRatingDialog(item = playlist, onDismiss = onDismiss)
+    } else if (addingToPersonalPlaylist) {
+        AddToPersonalAlbumPlaylistDialog(item = playlist, onDismiss = onDismiss)
+    } else {
+        MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !download.isConfirming() }) {
+            MediaMenuSheetContent(model)
+        }
     }
     download.confirmationDialog(onDismiss)
 }

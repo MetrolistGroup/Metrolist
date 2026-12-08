@@ -90,13 +90,20 @@ private fun SQLiteConnection.copyLegacyTable(
         sharedColumns.remove("index")
     }
     val needsCachedAudioKind = table == "cached_audio" && "kind" !in legacyColumns
+    val needsHalfStarConversion = table == "personal_media_rating" && legacyVersion == 70 && "stars" in legacyColumns
+    val needsCollectionConversion = table == "personal_album_playlist_entry" && legacyVersion in 70..71
     val suppliedColumns =
         buildSet {
             if (needsSpeedDialIndex) add("index")
             if (needsCachedAudioKind) add("kind")
+            if (needsHalfStarConversion) add("halfStars")
+            if (needsCollectionConversion) addAll(listOf("mediaType", "mediaId", "itemJson"))
         }
     val missingRequired = requiredColumns(table) - legacyColumns - suppliedColumns
     check(missingRequired.isEmpty()) { "Legacy $table data is missing required columns: ${missingRequired.joinToString()}" }
+    if (needsCollectionConversion) {
+        check(legacyColumns.containsAll(listOf("albumId", "albumJson"))) { "Legacy collection data is missing album snapshots" }
+    }
     if (sharedColumns.isEmpty() && suppliedColumns.isEmpty()) return
     val columns = sharedColumns.map { it.sqlIdentifier() }
     val targetColumns =
@@ -104,6 +111,8 @@ private fun SQLiteConnection.copyLegacyTable(
             addAll(columns)
             if (needsSpeedDialIndex) add("\"index\"")
             if (needsCachedAudioKind) add("\"kind\"")
+            if (needsHalfStarConversion) add("\"halfStars\"")
+            if (needsCollectionConversion) addAll(listOf("\"mediaType\"", "\"mediaId\"", "\"itemJson\""))
         }.joinToString(",")
     val sourceColumns =
         buildList {
@@ -119,6 +128,8 @@ private fun SQLiteConnection.copyLegacyTable(
             )
             if (needsSpeedDialIndex) add(legacySpeedDialIndexExpression(sourceTable))
             if (needsCachedAudioKind) add("'CACHE'")
+            if (needsHalfStarConversion) add("\"stars\" * 2")
+            if (needsCollectionConversion) addAll(listOf("'album'", "\"albumId\"", "\"albumJson\""))
         }.joinToString(",")
     execSQL(
         "INSERT INTO main.${table.sqlIdentifier()} ($targetColumns) " +

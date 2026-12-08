@@ -9,6 +9,7 @@ package com.metrolist.desktop.ui.screens
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.defaultScrollbarStyle
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -90,6 +91,8 @@ import com.metrolist.shared.generated.resources.library_sort_updated
 import com.metrolist.shared.generated.resources.list_view
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.new_playlist
+import com.metrolist.shared.generated.resources.personal_album_playlists
+import com.metrolist.shared.generated.resources.personal_ratings
 import com.metrolist.shared.generated.resources.playlist_create_action
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_rename_action
@@ -126,6 +129,8 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.menu.toggleAlbumInLibrary
+import com.metrolist.shared.ui.navigation.LocalNavigator
+import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 import com.metrolist.shared.ui.screens.LibraryContent
@@ -133,6 +138,7 @@ import com.metrolist.shared.ui.screens.LibraryContentText
 import com.metrolist.shared.ui.screens.LibraryFilter
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
+import com.metrolist.shared.ui.screens.personalLibraryCollectionShortcuts
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -147,6 +153,7 @@ fun LibraryScreen(
     libraryGridState: LazyGridState,
     onScrollStateChange: (LazyGridState) -> Unit,
 ) {
+    val navigator = LocalNavigator.current
     var selectedFilter by
         remember {
             mutableStateOf(
@@ -202,6 +209,11 @@ fun LibraryScreen(
                 items = items,
                 albumItems = LibraryContentState.libraryAlbums,
                 autoPlaylists = autoPlaylists,
+                collectionShortcuts =
+                    personalLibraryCollectionShortcuts(
+                        onAlbumPlaylists = { navigator.navigate(Screen.PersonalAlbumPlaylists) },
+                        onRatings = { navigator.navigate(Screen.PersonalRatings) },
+                    ),
                 hiddenItemKeys = hiddenItemKeys,
                 isLoading = LibraryContentState.isLibraryLoading,
                 error = LibraryContentState.libraryError,

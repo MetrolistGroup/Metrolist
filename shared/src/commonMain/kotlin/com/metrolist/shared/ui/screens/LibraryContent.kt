@@ -10,6 +10,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
@@ -133,9 +134,12 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
 import com.metrolist.shared.ui.components.GridCard
+import com.metrolist.shared.ui.components.LibraryItemContainer
 import com.metrolist.shared.ui.components.ListCard
 import com.metrolist.shared.ui.components.ReorderMenu
+import com.metrolist.shared.ui.components.ShelfChip
 import com.metrolist.shared.ui.components.albumPlayOverlay
+import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
@@ -153,6 +157,7 @@ import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
+import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -269,6 +274,7 @@ fun LibraryContent(
     onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     presentation: LibraryPresentation = remember { LibraryPresentation() },
     albumItems: List<AlbumItem>? = null,
+    collectionShortcuts: List<LibraryCollectionShortcut> = emptyList(),
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -394,6 +400,16 @@ fun LibraryContent(
             }
         }
 
+    val searchedCollectionShortcuts =
+        remember(collectionShortcuts, effectiveFilter, searchQuery) {
+            if (effectiveFilter != null && effectiveFilter != LibraryFilter.PLAYLISTS) {
+                emptyList()
+            } else {
+                val term = searchQuery.trim()
+                collectionShortcuts.filter { term.isBlank() || it.title.contains(term, ignoreCase = true) }
+            }
+        }
+
     val toggleSearch = {
         if (isSearchOpen) onSearchQueryChange?.invoke("")
         onSearchToggle()
@@ -515,6 +531,7 @@ fun LibraryContent(
                                 onSearchToggle = toggleSearch,
                                 onFilterChange = onFilterChange,
                                 onGridViewChange = onGridViewChange,
+                                collectionShortcuts = collectionShortcuts,
                             )
                         }
                         if (onSearchQueryChange != null) {
@@ -564,7 +581,26 @@ fun LibraryContent(
                                 }
                             }
                         }
-                        if (searchedItems.isEmpty() && searchedAutoPlaylists.isEmpty() && !error) {
+                        items(
+                            count = searchedCollectionShortcuts.size,
+                            key = { "collection_${searchedCollectionShortcuts[it].id}" },
+                            contentType = { "collection_shortcut" },
+                            span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
+                        ) { index ->
+                            val shortcut = searchedCollectionShortcuts[index]
+                            LibraryItemContainer(
+                                isGridView = isGridView,
+                                onMenuClick = null,
+                                modifier = Modifier.animateItem().focusOutline(gridCellShape()).clickable(onClick = shortcut.onClick),
+                            ) {
+                                AutoPlaylistItem(
+                                    LibraryAutoPlaylist(shortcut.id, shortcut.title, shortcut.subtitle, shortcut.icon),
+                                    isGridView,
+                                    sharedArtwork("collection_${shortcut.id}"),
+                                )
+                            }
+                        }
+                        if (searchedItems.isEmpty() && searchedAutoPlaylists.isEmpty() && searchedCollectionShortcuts.isEmpty() && !error) {
                             item(key = "library_empty", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
                                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
                                     if (isLoading) {
@@ -711,6 +747,7 @@ private fun LibraryHeader(
     onSearchToggle: () -> Unit,
     onFilterChange: (LibraryFilter?) -> Unit,
     onGridViewChange: (Boolean) -> Unit,
+    collectionShortcuts: List<LibraryCollectionShortcut>,
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
     var sortMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
@@ -727,6 +764,11 @@ private fun LibraryHeader(
             label = { text.filterLabels.getValue(it) },
             modifier = Modifier.padding(top = 1.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
+            trailingContent = {
+                collectionShortcuts.forEach { shortcut ->
+                    ShelfChip(text = shortcut.title, selected = false, onClick = shortcut.onClick)
+                }
+            },
         )
         if (selectedFilter == LibraryFilter.ALBUMS) {
             ChipShelf(

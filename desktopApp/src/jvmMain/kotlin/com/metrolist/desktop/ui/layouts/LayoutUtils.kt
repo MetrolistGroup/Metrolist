@@ -31,6 +31,8 @@ import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.history
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.listen_together
+import com.metrolist.shared.generated.resources.personal_album_playlists
+import com.metrolist.shared.generated.resources.personal_ratings
 import com.metrolist.shared.generated.resources.podcast
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.top_playlist_title
@@ -109,6 +111,8 @@ object LayoutUtils {
         val appName = stringResource(Res.string.app_name)
         val browse = stringResource(Res.string.browse)
         val podcast = stringResource(Res.string.podcast)
+        val personalAlbums = stringResource(Res.string.personal_album_playlists)
+        val personalRatings = stringResource(Res.string.personal_ratings)
         val navigationTitle =
             when (visibleItems.getOrNull(selectedNavIndex)?.id) {
                 NavigationId.HOME -> stringResource(Res.string.home)
@@ -135,6 +139,8 @@ object LayoutUtils {
             browse,
             podcast,
             autoPlaylistTitle,
+            personalAlbums,
+            personalRatings,
         ) {
             derivedStateOf {
                 when (route) {
@@ -142,6 +148,8 @@ object LayoutUtils {
                     is Screen.Browse -> BrowseState.selectedBrowseTitle ?: route.title ?: browse
                     is Screen.HomeSection -> route.title
                     is Screen.AutoPlaylist -> autoPlaylistTitle ?: navigationTitle
+                    Screen.PersonalAlbumPlaylists, is Screen.PersonalAlbumPlaylist -> personalAlbums
+                    Screen.PersonalRatings, is Screen.PersonalRatedItems -> personalRatings
                     else -> navigationTitle
                 }
             }
@@ -211,6 +219,10 @@ object LayoutUtils {
             Screen.History,
             Screen.Statistics,
             Screen.ListenTogether,
+            Screen.PersonalAlbumPlaylists,
+            is Screen.PersonalAlbumPlaylist,
+            Screen.PersonalRatings,
+            is Screen.PersonalRatedItems,
             -> {
                 clearContentSelection(clearSearch = true)
             }

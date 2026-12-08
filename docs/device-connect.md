@@ -14,6 +14,20 @@ Desktop renews mDNS sessions every 10 minutes, closing the old sockets and liste
 
 Desktop opens at most one IPv4 and one IPv6 mDNS instance per LAN interface, preferring ULA over link-local IPv6. It excludes virtual, tunnel and peer-to-peer adapters. Each instance has a separate host and service name, including its address family. An incomplete record gets one fallback TXT lookup per service appearance. Later TXT updates still arrive through JmDNS's collector.
 
+## Personal library synchronization (local fork)
+
+While both clients are connected, a five-second debounce starts a library sync after collection, rating or listening-history records change. Pairing and reconnection also trigger a sync. The manual Sync library action remains available. Automatic observers stop with the connection and do not keep a closed Android app running.
+
+Manual library synchronization can also transfer Metrolist listening events when **Include listening history** is enabled on both peers. Each event keeps a stable identity and the platform where it was recorded. Statistics offer Total, Phone and PC filters. Total combines measured listening time and play counts from Android and Windows. Plays imported from YouTube and Last.fm remain available through All sources. Existing local plays from older databases have unknown origin and appear in Total. Repeating a synchronization preserves event identities, and deleting a synchronized event leaves a deletion marker for the next exchange.
+
+Android and Windows can manually exchange personal album collections and ratings through a paired Device Connect connection. Both apps must be open on the same reachable local network and support library synchronization. Enable Device Connect in Settings > Integrations, approve the matching pairing code on both devices, then choose Sync library beside the connected peer. This action does not transfer playback.
+
+The exchange uses the existing authenticated encrypted transport and retains its account and pairing checks. It sends collection metadata and references, including remote playlists saved as collection entries, plus album/song ratings. Audio files, downloads, ordinary song playlists and account credentials are not synchronized. No cloud service is involved.
+
+Collections have stable synchronization identities. Independently created collections with the same name remain separate. New memberships are combined; conflicting ratings, names and memberships use the newest change, with a stable tie-breaker. Conflicting order changes use the newest order and retain additional entries. Keep system clocks automatic on both devices. Deletions, including cleared ratings, are retained so reconnecting devices do not restore stale data.
+
+Success requires remote persistence acknowledgement. A disconnect may leave only one side updated; retrying completes the exchange without duplicating entries. Older peers need an update before the action is enabled. Library sync is manual and does not run when either application is closed. Each snapshot is bounded by the existing Device Connect message limit; a library too large for one message reports an error instead of syncing.
+
 ## Direct connections
 
 Connect by IP address accepts the listener's current ephemeral port with `IPv4:port` or `[IPv6]:port`. It supports private IPv4, shared IPv4 space `100.64.0.0/10` and local IPv6. Public addresses and hostnames are blocked. Multicast discovery is unnecessary, but the firewall/VPN must permit peer traffic. Re-enter the endpoint after losing a manual connection.

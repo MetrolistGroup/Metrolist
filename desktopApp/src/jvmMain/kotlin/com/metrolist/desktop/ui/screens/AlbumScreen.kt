@@ -77,6 +77,7 @@ import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.filterForPlaylistSearch
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.withDownloadsPlayable
@@ -169,6 +170,7 @@ fun AlbumScreen(
     val albumMenu = rememberCursorContextMenuState()
     val songMenu = rememberCursorContextMenuState()
     var menuSong by remember { mutableStateOf<SongItem?>(null) }
+    var itemToRate by remember(albumId) { mutableStateOf<YTItem?>(null) }
     var searchQuery by remember(album.id) { mutableStateOf("") }
     val selection = rememberSelectionState(album.id)
     val inFlightAlbumIds by AlbumLikeState.inFlightAlbumIds.collectAsState()
@@ -228,6 +230,12 @@ fun AlbumScreen(
             trackContainer = { song, content -> SongSwipeActions(song, content = content) },
             album = album,
             songs = songs,
+            allSongsLoaded =
+                loaded != null &&
+                    (
+                        (page.playlistPage != null && page.playlistPage?.hasMore != true) ||
+                            (page.playlistPage == null && album.songCount != null && album.songCount == songs.size)
+                    ),
             paginationContent = {
                 if (selected && PlaylistAlbumState.isAlbumLoading) {
                     CollectionSongsLoadingPlaceholder()
@@ -300,6 +308,8 @@ fun AlbumScreen(
                 menuSong = it
                 songMenu.open()
             },
+            onRateAlbum = { itemToRate = album },
+            onRateSong = { itemToRate = it },
             listState = listState,
             selectionBottomPadding = 0.dp,
             contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
@@ -329,6 +339,9 @@ fun AlbumScreen(
                 offset = songMenu.offset,
                 onDismiss = songMenu::dismiss,
             )
+        }
+        itemToRate?.let { item ->
+            PersonalMediaRatingDialog(item = item, onDismiss = { itemToRate = null })
         }
     }
 }

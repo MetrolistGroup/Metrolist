@@ -1624,7 +1624,8 @@ class YouTubeRepository(
         albumId: String,
         loadAllPages: Boolean = true,
         applyContentFilters: Boolean = true,
-    ): AlbumPage? = loadAlbum(albumId, loadAllPages, applyContentFilters, allowOfflineFallback = true, innerTube.sessionSnapshot())
+        allowOfflineFallback: Boolean = true,
+    ): AlbumPage? = loadAlbum(albumId, loadAllPages, applyContentFilters, allowOfflineFallback, innerTube.sessionSnapshot())
 
     private suspend fun loadAlbum(
         albumId: String,

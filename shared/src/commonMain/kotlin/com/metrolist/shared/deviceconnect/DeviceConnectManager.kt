@@ -12,6 +12,9 @@
 package com.metrolist.shared.deviceconnect
 
 import androidx.compose.runtime.snapshotFlow
+import com.metrolist.shared.db.HistorySyncIdentity
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.PersonalLibrarySyncRecord
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -42,9 +45,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -114,6 +120,8 @@ class DeviceConnectManager
             val model: String = "",
             val serviceName: String = "",
             val deviceType: DeviceConnectDeviceType = DeviceConnectDeviceType.UNKNOWN,
+            val supportsPersonalLibrarySync: Boolean = false,
+            val supportsHistorySync: Boolean = false,
         )
 
         data class PairingRequest(
@@ -154,6 +162,36 @@ class DeviceConnectManager
         private val scope = CoroutineScope(SupervisorJob() + dispatcher)
         private val _state = MutableStateFlow(State())
         val state: StateFlow<State> = _state.asStateFlow()
+
+        @Volatile private var personalLibraryDatabase: (() -> MusicDatabase?)? = null
+
+        @Volatile private var historySyncEnabled: () -> Boolean = { false }
+        private val _personalLibrarySyncState = MutableStateFlow<Map<String, PersonalLibrarySyncStatus>>(emptyMap())
+        val personalLibrarySyncState: StateFlow<Map<String, PersonalLibrarySyncStatus>> = _personalLibrarySyncState.asStateFlow()
+
+        fun attachPersonalLibraryDatabase(provider: () -> MusicDatabase?) {
+            personalLibraryDatabase = provider
+        }
+
+        fun attachHistorySyncEnabled(provider: () -> Boolean) {
+            historySyncEnabled = provider
+        }
+
+        fun refreshHistorySyncCapability() {
+            scope.launch {
+                val sessions = stateMutex.withLock { connections.values.toList() }
+                sessions.forEach { it.sendDeviceInfo() }
+            }
+        }
+
+        suspend fun syncPersonalLibrary(peerId: String) {
+            val session = stateMutex.withLock { connections.values.firstOrNull { it.device.id == peerId && it.supportsPersonalLibrary() } }
+            if (session == null) {
+                _personalLibrarySyncState.update { it + (peerId to PersonalLibrarySyncStatus.ERROR) }
+                return
+            }
+            session.synchronizePersonalLibrary()
+        }
 
         @Volatile private var context: Any? = null
 
@@ -1248,6 +1286,51 @@ class DeviceConnectManager
             private val playbackReceiveMutex = Mutex()
             private var playbackTimeoutJob: Job? = null
 
+            @Volatile private var personalLibraryVersion = 0
+
+            @Volatile private var historySyncVersion = 0
+            private val libraryAssembler = DeviceConnectPlaybackAssembler()
+            private val libraryReceiveMutex = Mutex()
+            private var libraryTimeoutJob: Job? = null
+            private val historyAssembler = DeviceConnectPlaybackAssembler()
+            private val historyReceiveMutex = Mutex()
+            private var historyTimeoutJob: Job? = null
+            private var automaticLibrarySyncJob: Job? = null
+            private val libraryExchange =
+                DeviceConnectLibraryExchange(
+                    scope = scope,
+                    database = { personalLibraryDatabase?.invoke() },
+                    isAuthorized = { supportsPersonalLibrary() && ensureSessionIdentityCurrent() },
+                    send = ::sendLibraryMessage,
+                    onStatus = { status -> _personalLibrarySyncState.update { it + (device.id to status) } },
+                )
+
+            fun supportsPersonalLibrary(): Boolean =
+                !closing && device.state == PeerState.CONNECTED && personalLibraryDatabase != null &&
+                    personalLibraryVersion == PERSONAL_LIBRARY_SYNC_VERSION
+
+            private val historyExchange =
+                DeviceConnectHistoryExchange(
+                    database = { personalLibraryDatabase?.invoke() },
+                    isAuthorized = { supportsHistorySync() && ensureSessionIdentityCurrent() },
+                    send = ::sendHistoryMessage,
+                )
+
+            fun supportsHistorySync(): Boolean =
+                !closing && device.state == PeerState.CONNECTED && personalLibraryDatabase != null && historySyncEnabled() &&
+                    historySyncVersion == HISTORY_SYNC_VERSION
+
+            suspend fun synchronizePersonalLibrary() {
+                libraryExchange.synchronize()
+                if (_personalLibrarySyncState.value[device.id] == PersonalLibrarySyncStatus.SUCCESS && supportsHistorySync()) {
+                    _personalLibrarySyncState.update { it + (device.id to PersonalLibrarySyncStatus.SYNCING) }
+                    val success = historyExchange.synchronize()
+                    _personalLibrarySyncState.update {
+                        it + (device.id to if (success) PersonalLibrarySyncStatus.SUCCESS else PersonalLibrarySyncStatus.ERROR)
+                    }
+                }
+            }
+
             fun supportsPlayback(): Boolean =
                 !closing && device.state == PeerState.CONNECTED &&
                     advertisedPlaybackVersion == DEVICE_CONNECT_PLAYBACK_VERSION && playbackVersion == DEVICE_CONNECT_PLAYBACK_VERSION
@@ -1440,6 +1523,14 @@ class DeviceConnectManager
 
                     is PlaybackChunkPayload -> {
                         onPlaybackChunk(payload)
+                    }
+
+                    is LibraryChunkPayload -> {
+                        onLibraryChunk(payload)
+                    }
+
+                    is HistoryChunkPayload -> {
+                        onHistoryChunk(payload)
                     }
 
                     is PingPayload -> {
@@ -2159,12 +2250,16 @@ class DeviceConnectManager
                         PeerState.CONNECTED,
                         payload.model,
                         authenticatedDeviceType = DeviceConnectDeviceType.fromWireName(payload.deviceType),
+                        authenticatedLibraryVersion = payload.personalLibraryVersion,
+                        authenticatedHistoryVersion = payload.historySyncVersion,
                     )
                 ) {
                     return
                 }
                 stateMutex.withLock {
                     playbackVersion = payload.playbackVersion
+                    personalLibraryVersion = payload.personalLibraryVersion
+                    historySyncVersion = payload.historySyncVersion
                     if (supportsPlayback()) {
                         playbackPeers.add(device.id)
                         remote.onPeerConnected(
@@ -2176,6 +2271,154 @@ class DeviceConnectManager
                         playbackPeers.remove(device.id)
                         remote.onPeerDisconnected(device.id, intentional = true)
                     }
+                }
+                if (supportsPersonalLibrary() && automaticLibrarySyncJob == null) {
+                    automaticLibrarySyncJob = scope.launch { observeAutomaticLibrarySync() }
+                }
+            }
+
+            @OptIn(kotlinx.coroutines.FlowPreview::class)
+            private suspend fun observeAutomaticLibrarySync() {
+                val database = personalLibraryDatabase?.invoke() ?: return
+                var previous: Pair<List<PersonalLibrarySyncRecord>, List<HistorySyncIdentity>>? = null
+                combine(
+                    database.personalLibraryDao().observeSyncRecords(),
+                    database.dao().observeHistorySyncIdentities(),
+                ) { library, history -> library to history }
+                    .debounce(5_000)
+                    .collect { current ->
+                        if (!supportsPersonalLibrary()) return@collect
+                        if (current == previous) return@collect
+                        synchronizePersonalLibrary()
+                        previous =
+                            database.personalLibraryDao().observeSyncRecords().first() to
+                            database.dao().observeHistorySyncIdentities().first()
+                    }
+            }
+
+            private suspend fun onLibraryChunk(payload: LibraryChunkPayload) {
+                if (!supportsPersonalLibrary()) {
+                    protocolViolation("library before capability negotiation")
+                    return
+                }
+                val message =
+                    libraryReceiveMutex.withLock {
+                        try {
+                            val bytes = libraryAssembler.accept(payload.chunk, nowMs())
+                            if (bytes != null) {
+                                libraryTimeoutJob?.cancel()
+                                libraryTimeoutJob = null
+                                DcJson.decodeFromString<LibrarySyncMessage>(bytes.decodeToString(throwOnInvalidSequence = true))
+                            } else {
+                                if (libraryTimeoutJob == null) {
+                                    libraryTimeoutJob =
+                                        scope.launch {
+                                            delay(DEVICE_CONNECT_PLAYBACK_TIMEOUT_MS.milliseconds)
+                                            libraryReceiveMutex.withLock {
+                                                libraryAssembler.clear()
+                                                protocolViolation("library assembly timed out")
+                                            }
+                                        }
+                                }
+                                null
+                            }
+                        } catch (_: Exception) {
+                            libraryAssembler.clear()
+                            protocolViolation("invalid library assembly")
+                            null
+                        }
+                    }
+                if (message != null && supportsPersonalLibrary() && ensureSessionIdentityCurrent()) {
+                    try {
+                        libraryExchange.receive(message)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        protocolViolation("invalid library exchange")
+                    }
+                }
+            }
+
+            private suspend fun onHistoryChunk(payload: HistoryChunkPayload) {
+                if (!supportsHistorySync()) {
+                    protocolViolation("history before capability negotiation")
+                    return
+                }
+                val message =
+                    historyReceiveMutex.withLock {
+                        try {
+                            val bytes = historyAssembler.accept(payload.chunk, nowMs())
+                            if (bytes != null) {
+                                historyTimeoutJob?.cancel()
+                                historyTimeoutJob = null
+                                DcJson.decodeFromString<HistorySyncMessage>(bytes.decodeToString(throwOnInvalidSequence = true))
+                            } else {
+                                if (historyTimeoutJob == null) {
+                                    historyTimeoutJob =
+                                        scope.launch {
+                                            delay(DEVICE_CONNECT_PLAYBACK_TIMEOUT_MS.milliseconds)
+                                            historyReceiveMutex.withLock {
+                                                historyAssembler.clear()
+                                                protocolViolation("history assembly timed out")
+                                            }
+                                        }
+                                }
+                                null
+                            }
+                        } catch (_: Exception) {
+                            historyAssembler.clear()
+                            protocolViolation("invalid history assembly")
+                            null
+                        }
+                    }
+                if (message != null && supportsHistorySync() && ensureSessionIdentityCurrent()) {
+                    try {
+                        historyExchange.receive(message)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        protocolViolation("invalid history exchange")
+                    }
+                }
+            }
+
+            private suspend fun sendHistoryMessage(message: HistorySyncMessage): Boolean {
+                if (!supportsHistorySync() || !ensureSessionIdentityCurrent()) return false
+                val bytes = DcJson.encodeToString(message).encodeToByteArray()
+                if (bytes.size > DEVICE_CONNECT_MAX_PLAYBACK_BYTES) return false
+                return try {
+                    sendMutex.withLock {
+                        for (chunk in chunkDeviceConnectPlayback(bytes)) {
+                            if (!supportsHistorySync() || !ensureSessionIdentityCurrent()) return false
+                            sendEncryptedLocked(DcMessageTypes.HISTORY, DcJson.encodeToString(HistoryChunkPayload(chunk)))
+                        }
+                    }
+                    true
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    close()
+                    false
+                }
+            }
+
+            private suspend fun sendLibraryMessage(message: LibrarySyncMessage): Boolean {
+                if (!supportsPersonalLibrary() || !ensureSessionIdentityCurrent()) return false
+                val bytes = DcJson.encodeToString(message).encodeToByteArray()
+                if (bytes.size > DEVICE_CONNECT_MAX_PLAYBACK_BYTES) return false
+                return try {
+                    sendMutex.withLock {
+                        for (chunk in chunkDeviceConnectPlayback(bytes)) {
+                            if (!supportsPersonalLibrary() || !ensureSessionIdentityCurrent()) return false
+                            sendEncryptedLocked(DcMessageTypes.LIBRARY, DcJson.encodeToString(LibraryChunkPayload(chunk)))
+                        }
+                    }
+                    true
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    close()
+                    false
                 }
             }
 
@@ -2261,6 +2504,8 @@ class DeviceConnectManager
                         playbackVersion = advertisedPlaybackVersion,
                         supportsPlaybackClock = supportsPlaybackClock,
                         supportsPlaybackPitch = supportsPlaybackPitch,
+                        personalLibraryVersion = if (personalLibraryDatabase != null) PERSONAL_LIBRARY_SYNC_VERSION else 0,
+                        historySyncVersion = if (personalLibraryDatabase != null && historySyncEnabled()) HISTORY_SYNC_VERSION else 0,
                     ),
                 )
             }
@@ -2336,6 +2581,7 @@ class DeviceConnectManager
                 handshakeTimeoutJob?.cancel()
                 pairingTimeoutJob?.cancel()
                 playbackTimeoutJob?.cancel()
+                libraryTimeoutJob?.cancel()
                 scope.launch {
                     try {
                         if (notifyPeer) {
@@ -2356,6 +2602,15 @@ class DeviceConnectManager
                 closing = true
                 playbackOutbox.close()
                 playbackTimeoutJob?.cancel()
+                libraryTimeoutJob?.cancel()
+                historyTimeoutJob?.cancel()
+                automaticLibrarySyncJob?.cancel()
+                automaticLibrarySyncJob = null
+                libraryExchange.close()
+                historyExchange.close()
+                _personalLibrarySyncState.update { it - device.id }
+                libraryReceiveMutex.withLock { libraryAssembler.clear() }
+                historyReceiveMutex.withLock { historyAssembler.clear() }
                 playbackReceiveMutex.withLock { playbackAssembler.clear() }
                 pairingMutex.withLock { rollbackUnconfirmedPair() }
                 logInfo("$logTag session closed.")
@@ -2455,6 +2710,8 @@ class DeviceConnectManager
                 state: PeerState,
                 model: String = device.model,
                 authenticatedDeviceType: DeviceConnectDeviceType = DeviceConnectDeviceType.UNKNOWN,
+                authenticatedLibraryVersion: Int = 0,
+                authenticatedHistoryVersion: Int = 0,
             ): Boolean {
                 if (state == PeerState.CONNECTED) handshakeTimeoutJob?.cancel()
                 val safeName =
@@ -2491,6 +2748,8 @@ class DeviceConnectManager
                                 port = port,
                                 serviceName = serviceName,
                                 deviceType = safeType,
+                                supportsPersonalLibrarySync = authenticatedLibraryVersion == PERSONAL_LIBRARY_SYNC_VERSION,
+                                supportsHistorySync = authenticatedHistoryVersion == HISTORY_SYNC_VERSION,
                             )
                         if (state == PeerState.CONNECTED) {
                             discoveredEndpoints.authenticated(device)
@@ -2512,6 +2771,8 @@ class DeviceConnectManager
                                 safeModel,
                                 serviceName,
                                 safeType,
+                                authenticatedLibraryVersion == PERSONAL_LIBRARY_SYNC_VERSION,
+                                authenticatedHistoryVersion == HISTORY_SYNC_VERSION,
                             )
                         rebuildPeers()
                         if (state != PeerState.CONNECTED) {

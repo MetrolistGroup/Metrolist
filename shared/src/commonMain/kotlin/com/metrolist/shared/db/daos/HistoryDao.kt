@@ -16,6 +16,7 @@ import com.metrolist.shared.db.HistoryPlay
 import com.metrolist.shared.db.HistorySnapshotCredit
 import com.metrolist.shared.db.HistorySongCount
 import com.metrolist.shared.db.HistoryStatGroup
+import com.metrolist.shared.db.HistorySyncIdentity
 import com.metrolist.shared.db.HistorySyncRow
 import com.metrolist.shared.db.HistoryTotals
 import com.metrolist.shared.db.entities.Event
@@ -30,6 +31,27 @@ import kotlinx.datetime.LocalDateTime
 
 @Dao
 interface HistoryDao {
+    @Query("SELECT * FROM history_sync_record ORDER BY syncId")
+    fun observeHistorySyncIdentities(): Flow<List<HistorySyncIdentity>>
+
+    @Query("SELECT * FROM history_sync_record WHERE (:afterSyncId IS NULL OR syncId > :afterSyncId) ORDER BY syncId LIMIT :limit")
+    suspend fun historySyncIdentities(
+        afterSyncId: String?,
+        limit: Int,
+    ): List<HistorySyncIdentity>
+
+    @Query("SELECT * FROM history_sync_record WHERE syncId = :syncId")
+    suspend fun historySyncIdentity(syncId: String): HistorySyncIdentity?
+
+    @Query("SELECT * FROM event WHERE id = :eventId")
+    suspend fun historySyncEvent(eventId: Long): Event?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertHistorySyncIdentity(identity: HistorySyncIdentity)
+
+    @Query("UPDATE history_sync_record SET eventId = NULL, deleted = 1 WHERE eventId IN (:ids)")
+    suspend fun deleteHistorySyncIds(ids: List<Long>)
+
     @Query("SELECT encodedValue FROM history_stat_exclusion WHERE kind = 'prepared' AND value = 'scope'")
     suspend fun historyExclusionScope(): String?
 

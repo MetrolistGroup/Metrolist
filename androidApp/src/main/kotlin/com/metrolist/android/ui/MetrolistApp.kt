@@ -213,6 +213,9 @@ import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.LoginScreen
+import com.metrolist.android.ui.screens.PersonalAlbumPlaylistScreen
+import com.metrolist.android.ui.screens.PersonalAlbumPlaylistsScreen
+import com.metrolist.android.ui.screens.PersonalRatingsScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
 import com.metrolist.android.ui.screens.RecognitionHistoryScreen
@@ -2666,11 +2669,45 @@ fun getEntryProvider(
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
+                onNavigateToAlbumPlaylists = { navigator.navigate(Screen.PersonalAlbumPlaylists) },
+                onNavigateToRatings = { navigator.navigate(Screen.PersonalRatings) },
                 onNavigateToAutoPlaylist = { type ->
                     // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
                     navigator.navigate(Screen.Library)
                     navigator.navigate(Screen.AutoPlaylist(type))
                 },
+            )
+        }
+
+        entry<Screen.PersonalAlbumPlaylists>(metadata = navTabMetadata) {
+            PersonalAlbumPlaylistsScreen(
+                onBack = { navigator.goBack() },
+                onOpenPlaylist = { navigator.navigate(Screen.PersonalAlbumPlaylist(it)) },
+            )
+        }
+
+        entry<Screen.PersonalAlbumPlaylist>(metadata = navTabMetadata) { route ->
+            PersonalAlbumPlaylistScreen(
+                playlistId = route.playlistId,
+                onBack = { navigator.goBack() },
+                onOpenAlbum = { navigator.navigate(Screen.Album(it)) },
+                onOpenPlaylist = { navigator.navigate(Screen.Playlist(it.id, thumbnailHint = it.thumbnail)) },
+            )
+        }
+
+        entry<Screen.PersonalRatings>(metadata = navTabMetadata) {
+            PersonalRatingsScreen(
+                onBack = { navigator.goBack() },
+                onOpenAlbum = { navigator.navigate(Screen.Album(it)) },
+            )
+        }
+
+        entry<Screen.PersonalRatedItems>(metadata = navTabMetadata) { route ->
+            PersonalRatingsScreen(
+                initialAlbums = route.albums,
+                initialHalfStars = (route.stars * 2).takeIf { it in 2..10 },
+                onBack = { navigator.goBack() },
+                onOpenAlbum = { navigator.navigate(Screen.Album(it)) },
             )
         }
 

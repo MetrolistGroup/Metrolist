@@ -25,6 +25,23 @@ sealed class Screen : NavKey {
     data object Library : Screen()
 
     @Serializable
+    data object PersonalAlbumPlaylists : Screen()
+
+    @Serializable
+    data class PersonalAlbumPlaylist(
+        val playlistId: Long,
+    ) : Screen()
+
+    @Serializable
+    data object PersonalRatings : Screen()
+
+    @Serializable
+    data class PersonalRatedItems(
+        val albums: Boolean,
+        val stars: Int,
+    ) : Screen()
+
+    @Serializable
     data object Search : Screen()
 
     @Serializable

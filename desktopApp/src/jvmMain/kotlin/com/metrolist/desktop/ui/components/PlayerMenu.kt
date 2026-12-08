@@ -506,6 +506,7 @@ fun PlayerMenuPanel(
     isFullscreen: Boolean = false,
 ) {
     val currentTrack = PlayerState.currentTrack
+    val personalMenu = rememberPersonalMediaMenu(currentTrack, onDismiss)
     val playback = LocalPlaybackController.current
     var editingSong by remember { mutableStateOf<SongItem?>(null) }
     editingSong?.let { song ->
@@ -561,7 +562,7 @@ fun PlayerMenuPanel(
     val sleepActive = PlayerState.sleepTimerEnabled
     val sleepTimeLeft = if (expanded && sleepActive) PlayerState.sleepTimerTimeLeftMs.collectAsState().value else 0L
     MediaContextMenu(
-        expanded = expanded && editingSong == null,
+        expanded = expanded && editingSong == null && !personalMenu.dialogOpen,
         offset = offset,
         onDismiss = onDismiss,
         preferSidePlacement = true,
@@ -598,6 +599,7 @@ fun PlayerMenuPanel(
             ),
         actionGroups =
             listOf(
+                personalMenu.actions,
                 listOfNotNull(
                     artistAction,
                     albumNavigationMenuAction(

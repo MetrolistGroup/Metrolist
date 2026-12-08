@@ -9,6 +9,7 @@ import com.metrolist.shared.db.HistoryAlbumStatistic
 import com.metrolist.shared.db.HistoryArtistStatistic
 import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.db.HistoryStatisticsSnapshot
+import com.metrolist.shared.db.HistoryStatisticsSource
 import com.metrolist.shared.db.HistorySyncOutcome
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.screens.StatisticsPeriod
@@ -33,6 +34,7 @@ import com.metrolist.android.data.HistoryEntry as PlayHistoryEntry
 typealias StatsPeriod = StatisticsPeriod
 
 data class StatsUiState(
+    val source: HistoryStatisticsSource = HistoryStatisticsSource.TOTAL,
     val period: StatsPeriod = StatsPeriod.WEEK,
     val dateRange: StatisticsDateRange? = null,
     val mode: StatisticsPeriodMode = StatisticsPeriodMode.CONTINUOUS,
@@ -53,7 +55,7 @@ data class StatsUiState(
 )
 
 class StatsViewModel internal constructor(
-    private val loadSnapshot: suspend (Long, Long, List<LastFmListen>) -> HistoryStatisticsSnapshot,
+    private val loadSnapshot: suspend (Long, Long, List<LastFmListen>, HistoryStatisticsSource) -> HistoryStatisticsSnapshot,
     private val loadRecent: suspend () -> List<PlayHistoryEntry>,
     private val loadSongs: suspend (List<HistoryStatGroup>) -> List<SongItem>,
     private val syncHistory: suspend () -> HistorySyncOutcome = { HistorySyncOutcome.UNCHANGED },
@@ -63,7 +65,7 @@ class StatsViewModel internal constructor(
     constructor(
         repository: PlayHistoryRepository,
     ) : this(
-        repository::getStatisticsSnapshot,
+        { since, until, lastFm, source -> repository.getStatisticsSnapshot(since, until, lastFm, source) },
         { repository.getRecentHistory(20) },
         repository::getStatisticsSongs,
         repository::refreshFromYouTubeHistory,
@@ -101,6 +103,12 @@ class StatsViewModel internal constructor(
         loadStats(_uiState.value.period, _uiState.value.dateRange, _uiState.value.mode)
     }
 
+    fun setSource(source: HistoryStatisticsSource) {
+        if (_uiState.value.source == source) return
+        _uiState.value = _uiState.value.copy(source = source)
+        refreshStats()
+    }
+
     private fun loadStats(
         period: StatsPeriod,
         dateRange: StatisticsDateRange? = null,
@@ -114,25 +122,26 @@ class StatsViewModel internal constructor(
                     val (sinceMs, untilMs) = period.epochRange(dateRange, clock, mode = mode)
 
                     var recent = loadRecent()
-                    showSnapshot(loadSnapshot(sinceMs, untilMs, emptyList()), period, mode, dateRange, recent)
+                    val source = _uiState.value.source
+                    showSnapshot(loadSnapshot(sinceMs, untilMs, emptyList(), source), period, mode, dateRange, recent)
                     // Run Last.fm and YouTube history sync concurrently so local numbers show first
                     // and neither source blocks the other.
                     var lastFm = emptyList<LastFmListen>()
                     val publishMutex = Mutex()
                     coroutineScope {
                         launch {
-                            val loaded = loadLastFm(sinceMs, untilMs)
-                            if (loaded.isNotEmpty()) {
+                            val loaded = if (source == HistoryStatisticsSource.COMBINED) loadLastFm(sinceMs, untilMs) else emptyList()
+                            if (loaded.isNotEmpty() && source == HistoryStatisticsSource.COMBINED) {
                                 publishMutex.withLock {
                                     lastFm = loaded
-                                    showSnapshot(loadSnapshot(sinceMs, untilMs, lastFm), period, mode, dateRange, recent)
+                                    showSnapshot(loadSnapshot(sinceMs, untilMs, lastFm, source), period, mode, dateRange, recent)
                                 }
                             }
                         }
                         launch {
                             val outcome =
                                 try {
-                                    syncHistory()
+                                    if (source == HistoryStatisticsSource.COMBINED) syncHistory() else HistorySyncOutcome.UNCHANGED
                                 } catch (error: CancellationException) {
                                     throw error
                                 } catch (_: Exception) {
@@ -142,7 +151,7 @@ class StatsViewModel internal constructor(
                                 val refreshedRecent = loadRecent()
                                 publishMutex.withLock {
                                     recent = refreshedRecent
-                                    showSnapshot(loadSnapshot(sinceMs, untilMs, lastFm), period, mode, dateRange, recent)
+                                    showSnapshot(loadSnapshot(sinceMs, untilMs, lastFm, source), period, mode, dateRange, recent)
                                 }
                             }
                         }
@@ -174,6 +183,7 @@ class StatsViewModel internal constructor(
         currentCoroutineContext().ensureActive()
         _uiState.value =
             StatsUiState(
+                source = _uiState.value.source,
                 period = period,
                 mode = mode,
                 dateRange = dateRange,

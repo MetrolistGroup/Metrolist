@@ -13,6 +13,7 @@ import androidx.room3.RoomDatabaseConstructor
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.daos.ImportTrackMatchDao
 import com.metrolist.shared.db.daos.PendingScrobbleDao
+import com.metrolist.shared.db.daos.PersonalLibraryDao
 import com.metrolist.shared.db.daos.SpeedDialDao
 import com.metrolist.shared.db.entities.AlbumArtistMap
 import com.metrolist.shared.db.entities.AlbumEntity
@@ -43,7 +44,82 @@ import com.metrolist.shared.db.entities.SortedSongArtistMap
 import com.metrolist.shared.db.entities.SpeedDialItem
 import com.metrolist.shared.scrobble.PendingScrobble
 
-const val DATABASE_VERSION = 69
+const val DATABASE_VERSION = 74
+
+internal val MIGRATION_73_74_SQL =
+    listOf(
+        "CREATE TABLE IF NOT EXISTS `history_sync_record` (`syncId` TEXT NOT NULL, `eventId` INTEGER, `origin` TEXT NOT NULL, `deleted` INTEGER NOT NULL, PRIMARY KEY(`syncId`))",
+        "CREATE UNIQUE INDEX IF NOT EXISTS `index_history_sync_record_eventId` ON `history_sync_record` (`eventId`)",
+        "INSERT INTO history_sync_record (syncId, eventId, origin, deleted) SELECT lower(hex(randomblob(16))), id, 'UNKNOWN', 0 FROM event WHERE source = 'LOCAL'",
+    )
+
+internal val MIGRATION_72_73_SQL =
+    listOf(
+        "CREATE TABLE IF NOT EXISTS `personal_sync_identity` (`localId` INTEGER NOT NULL, `syncId` TEXT NOT NULL, PRIMARY KEY(`localId`))",
+        "CREATE UNIQUE INDEX IF NOT EXISTS `index_personal_sync_identity_syncId` ON `personal_sync_identity` (`syncId`)",
+        "INSERT INTO personal_sync_identity (localId, syncId) SELECT id, lower(hex(randomblob(16))) FROM personal_album_playlist",
+        """
+        CREATE TABLE IF NOT EXISTS `personal_sync_record` (
+            `kind` TEXT NOT NULL, `collectionId` TEXT NOT NULL, `mediaType` TEXT NOT NULL, `mediaId` TEXT NOT NULL,
+            `updatedAt` INTEGER NOT NULL, `changeId` TEXT NOT NULL, `deleted` INTEGER NOT NULL, `payloadJson` TEXT NOT NULL,
+            PRIMARY KEY(`kind`, `collectionId`, `mediaType`, `mediaId`)
+        )
+        """.trimIndent(),
+    )
+
+internal val MIGRATION_71_72_SQL =
+    listOf(
+        "ALTER TABLE personal_album_playlist_entry RENAME TO personal_album_playlist_entry_v71",
+        """
+        CREATE TABLE IF NOT EXISTS `personal_album_playlist_entry` (
+            `playlistId` INTEGER NOT NULL, `mediaType` TEXT NOT NULL, `mediaId` TEXT NOT NULL,
+            `position` INTEGER NOT NULL, `itemJson` TEXT NOT NULL,
+            PRIMARY KEY(`playlistId`, `mediaType`, `mediaId`),
+            FOREIGN KEY(`playlistId`) REFERENCES `personal_album_playlist`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+        )
+        """.trimIndent(),
+        """
+        INSERT INTO personal_album_playlist_entry (playlistId, mediaType, mediaId, position, itemJson)
+        SELECT playlistId, 'album', albumId, position, albumJson FROM personal_album_playlist_entry_v71
+        """.trimIndent(),
+        "DROP TABLE personal_album_playlist_entry_v71",
+    )
+
+internal val MIGRATION_70_71_SQL =
+    listOf(
+        "ALTER TABLE personal_media_rating RENAME TO personal_media_rating_v70",
+        """
+        CREATE TABLE IF NOT EXISTS `personal_media_rating` (
+            `mediaType` TEXT NOT NULL, `mediaId` TEXT NOT NULL, `halfStars` INTEGER NOT NULL,
+            `updatedAt` INTEGER NOT NULL, `itemJson` TEXT NOT NULL, PRIMARY KEY(`mediaType`, `mediaId`)
+        )
+        """.trimIndent(),
+        """
+        INSERT INTO personal_media_rating (mediaType, mediaId, halfStars, updatedAt, itemJson)
+        SELECT mediaType, mediaId, stars * 2, updatedAt, itemJson FROM personal_media_rating_v70
+        """.trimIndent(),
+        "DROP TABLE personal_media_rating_v70",
+        "CREATE INDEX IF NOT EXISTS `index_personal_media_rating_mediaType_halfStars` ON `personal_media_rating` (`mediaType`, `halfStars`)",
+    )
+
+internal val MIGRATION_69_70_SQL =
+    listOf(
+        "CREATE TABLE IF NOT EXISTS `personal_album_playlist` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL)",
+        """
+        CREATE TABLE IF NOT EXISTS `personal_album_playlist_entry` (
+            `playlistId` INTEGER NOT NULL, `albumId` TEXT NOT NULL, `position` INTEGER NOT NULL, `albumJson` TEXT NOT NULL,
+            PRIMARY KEY(`playlistId`, `albumId`),
+            FOREIGN KEY(`playlistId`) REFERENCES `personal_album_playlist`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+        )
+        """.trimIndent(),
+        """
+        CREATE TABLE IF NOT EXISTS `personal_media_rating` (
+            `mediaType` TEXT NOT NULL, `mediaId` TEXT NOT NULL, `stars` INTEGER NOT NULL,
+            `updatedAt` INTEGER NOT NULL, `itemJson` TEXT NOT NULL, PRIMARY KEY(`mediaType`, `mediaId`)
+        )
+        """.trimIndent(),
+        "CREATE INDEX IF NOT EXISTS `index_personal_media_rating_mediaType_stars` ON `personal_media_rating` (`mediaType`, `stars`)",
+    )
 
 internal val MIGRATION_68_69_SQL =
     listOf("ALTER TABLE playlist_song_map ADD COLUMN pendingAccountKey TEXT")
@@ -272,6 +348,12 @@ internal val MIGRATION_53_54_SQL =
         PodcastEntity::class,
         CachedAudioEntity::class,
         PendingScrobble::class,
+        PersonalAlbumPlaylist::class,
+        PersonalAlbumPlaylistEntry::class,
+        PersonalMediaRating::class,
+        PersonalSyncIdentity::class,
+        PersonalLibrarySyncRecord::class,
+        HistorySyncIdentity::class,
     ],
     views = [
         SortedSongArtistMap::class,
@@ -291,6 +373,8 @@ abstract class MusicDatabase : RoomDatabase() {
     abstract fun importTrackMatchDao(): ImportTrackMatchDao
 
     abstract fun speedDialDao(): SpeedDialDao
+
+    abstract fun personalLibraryDao(): PersonalLibraryDao
 }
 
 @Suppress("KotlinNoActualForExpect")

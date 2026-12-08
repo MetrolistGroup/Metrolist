@@ -20,6 +20,7 @@ import com.metrolist.shared.deviceconnect.DcSyncState
 import com.metrolist.shared.deviceconnect.DeviceConnectDirectConnection
 import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.deviceconnect.DeviceConnectPlaybackStatus
+import com.metrolist.shared.deviceconnect.PersonalLibrarySyncStatus
 import com.metrolist.shared.deviceconnect.deviceConnectDeviceMetadata
 import com.metrolist.shared.deviceconnect.deviceConnectPeerStatus
 import com.metrolist.shared.generated.resources.*
@@ -31,6 +32,9 @@ import org.jetbrains.compose.resources.stringResource
 data class DeviceConnectSettingsHost(
     val state: StateFlow<DeviceConnectManager.State>,
     val playbackState: StateFlow<DcSyncState>,
+    val personalLibrarySyncState: StateFlow<Map<String, PersonalLibrarySyncStatus>>,
+    val onSyncPersonalLibrary: (String) -> Unit,
+    val onHistorySyncEnabledChange: (Boolean) -> Unit,
     val permissionRequired: Boolean = false,
     val onEnabledChange: (Boolean) -> Unit,
     val onRequestPermission: () -> Unit = {},
@@ -48,6 +52,7 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
     // State changes must rebuild the registry that owns these rows.
     val state by host.state.collectAsState()
     val playbackState by host.playbackState.collectAsState()
+    val librarySyncState by host.personalLibrarySyncState.collectAsState()
     val enabled = Settings.shared.deviceConnectEnabled
     val pairedIds = state.pairedDevices.mapTo(mutableSetOf()) { it.deviceId }
     val visiblePeerIds = state.peers.mapTo(mutableSetOf()) { it.id }
@@ -70,6 +75,13 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
             )
         }
         group("deviceConnectSettings", stringResource(Res.string.settings), enabled = enabled) {
+            mainSwitch(
+                id = "deviceConnectHistorySyncEnabled",
+                title = stringResource(Res.string.device_connect_history_sync),
+                checked = Settings.shared.deviceConnectHistorySyncEnabled,
+                description = stringResource(Res.string.device_connect_history_sync_description),
+                onCheckedChange = host.onHistorySyncEnabledChange,
+            )
             text(
                 id = "deviceConnectName",
                 title = stringResource(Res.string.device_connect_name_label),
@@ -159,6 +171,48 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
                         title = stringResource(Res.string.cancel),
                         description = peer.name.ifBlank { peer.id },
                     ) { host.onCancelPairing(pairingRequest.requestId) }
+                }
+                if (paired && peer.state == DeviceConnectManager.PeerState.CONNECTED) {
+                    val syncStatus = librarySyncState[peer.id]
+                    action(
+                        id = "deviceConnectLibrarySync:${peer.id}",
+                        title = stringResource(Res.string.personal_library_sync),
+                        description =
+                            stringResource(
+                                if (!peer.supportsPersonalLibrarySync) {
+                                    Res.string.personal_library_sync_update_required
+                                } else if (Settings.shared.deviceConnectHistorySyncEnabled && !peer.supportsHistorySync) {
+                                    Res.string.device_connect_history_sync_peer_unavailable
+                                } else {
+                                    when (syncStatus) {
+                                        PersonalLibrarySyncStatus.SYNCING -> {
+                                            Res.string.personal_library_sync_progress
+                                        }
+
+                                        PersonalLibrarySyncStatus.SUCCESS -> {
+                                            if (Settings.shared.deviceConnectHistorySyncEnabled) {
+                                                Res.string.personal_library_sync_success
+                                            } else {
+                                                Res.string.personal_library_sync_success_no_history
+                                            }
+                                        }
+
+                                        PersonalLibrarySyncStatus.ERROR -> {
+                                            Res.string.personal_library_sync_error
+                                        }
+
+                                        null -> {
+                                            if (Settings.shared.deviceConnectHistorySyncEnabled) {
+                                                Res.string.personal_library_sync_description_with_history
+                                            } else {
+                                                Res.string.personal_library_sync_description
+                                            }
+                                        }
+                                    }
+                                },
+                            ),
+                        enabled = peer.supportsPersonalLibrarySync && syncStatus != PersonalLibrarySyncStatus.SYNCING,
+                    ) { host.onSyncPersonalLibrary(peer.id) }
                 }
             }
             offlinePairedDevices.forEach { device ->

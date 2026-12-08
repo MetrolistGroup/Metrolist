@@ -273,6 +273,12 @@ Deleting a synced search-history entry refreshes the list. The session ignores s
 
 ## Library, playlists and artists
 
+On Android and desktop, Album playlists and Ratings appear in Library's top chip shelf and as collection rows or grid cards after the built-in collections. Their entries participate in library search and appear in the unfiltered and Playlists views.
+
+Album playlists store albums and remote YouTube playlists in a user-defined order. Each playlist remains one entry with its own name and artwork. Open an entry manually or use Play all to queue every entry's tracks in order, preserving repeated songs. Album and remote playlist menus can add an entry to a named collection. All entries finish loading before replacing the queue, so a loading failure keeps current playback. Schema 72 migrates existing album entries to typed collection entries without changing their order or ratings.
+
+Library also contains Ratings, with separate album and song views ordered by score and a filter for exact ratings. The Rate action saves one local score from 1 to 5 in half-star increments. Changing or clearing it updates the library immediately. Album and song scores are independent. Android and desktop backups include both ratings and album playlists in the library database. Collections stay local unless both devices are paired in Device Connect and the user runs Sync library; that manual exchange merges them over the local network. Schema 71 converts existing whole-star ratings into integer half-star units.
+
 Library filter chips are Tracks, Playlists, Artists, Albums and Podcasts. A saved Owned selection opens Playlists. Episodes, Channels and Downloaded are podcast subfilters. Tracks lists saved local and synced songs, excluding podcast episodes and collection shortcuts. Playlist subtitles show the known song count before the author and omit unknown counts.
 
 Library observes database changes only while Library or a history playlist is visible and the host lifecycle is started. Returning to Library reloads saved items and aggregates. Opening or playing a history playlist refreshes its period first.

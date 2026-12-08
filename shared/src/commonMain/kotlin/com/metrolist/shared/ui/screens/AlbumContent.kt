@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,9 +24,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -44,8 +50,17 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.averageAlbumSongRating
+import com.metrolist.shared.db.observeMediaRating
+import com.metrolist.shared.db.observeRatedSongs
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_order_original
+import com.metrolist.shared.generated.resources.personal_edit_rating
+import com.metrolist.shared.generated.resources.personal_rate_album
+import com.metrolist.shared.generated.resources.personal_rating_album_source
+import com.metrolist.shared.generated.resources.personal_rating_song_average
+import com.metrolist.shared.generated.resources.personal_rating_stars
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistSongSort
@@ -54,6 +69,7 @@ import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.filterForPlaylistSearch
 import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.sortedForPlaylist
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AlbumHeader
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
@@ -67,6 +83,7 @@ import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.components.mediumCollectionArtworkSize
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -80,7 +97,9 @@ import com.metrolist.shared.ui.utils.forLazyRow
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isDesktop
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.mp.KoinPlatform
 
 private val AlbumSortOptions =
     setOf(
@@ -104,6 +123,7 @@ data class AlbumContentText(
 fun AlbumContent(
     album: AlbumItem,
     songs: List<SongItem>,
+    allSongsLoaded: Boolean = true,
     text: AlbumContentText,
     paginationContent: (@Composable () -> Unit)? = null,
     onPlayAll: (List<SongItem>) -> Unit,
@@ -114,6 +134,8 @@ fun AlbumContent(
     onArtistClick: (String) -> Unit,
     onTrackClick: (SongItem, List<SongItem>, Int) -> Unit,
     onTrackMenuClick: (SongItem) -> Unit,
+    onRateAlbum: (() -> Unit)? = null,
+    onRateSong: ((SongItem) -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
@@ -188,6 +210,81 @@ fun AlbumContent(
         }
 
     val showPlayback = displayedSongs.isNotEmpty()
+    val database = remember { KoinPlatform.getKoin().get<MusicDatabase>() }
+    val albumRating by remember(database, album.id) { database.observeMediaRating(album) }.collectAsState(initial = null)
+    val songRatings by remember(database) { database.observeRatedSongs() }.collectAsState(initial = emptyList())
+    val ratingsById = remember(songRatings) { songRatings.associate { it.item.id to it.halfStars } }
+    val allSongRatings =
+        remember(songs, ratingsById, album.songCount, allSongsLoaded) {
+            val complete = allSongsLoaded && songs.isNotEmpty() && (album.songCount == null || songs.size == album.songCount)
+            if (!complete) null else songs.map { song -> ratingsById[song.id] }
+        }
+    val completeSongRatings =
+        allSongRatings
+            ?.takeIf {
+                it.all { rating ->
+                    rating != null
+                }
+            }?.mapNotNull { it }
+            ?.let(::averageAlbumSongRating)
+    val selectedSongAverage = Settings.shared.prefersAlbumSongAverage(album.id)
+    val displayedRating =
+        if (completeSongRatings != null &&
+            (albumRating == null || selectedSongAverage)
+        ) {
+            completeSongRatings
+        } else {
+            albumRating
+        }
+    val ratingContent: @Composable () -> Unit = {
+        if (onRateAlbum != null) {
+            TextButton(onClick = onRateAlbum, shapes = ButtonDefaults.shapes()) {
+                Icon(MetrolistIcons.Outlined.Star, contentDescription = null)
+                Text(stringResource(Res.string.personal_rate_album))
+            }
+        }
+        if (completeSongRatings != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (albumRating != null) {
+                    FilterChip(
+                        selected = selectedSongAverage,
+                        onClick = { Settings.shared.setAlbumSongAverage(album.id, true) },
+                        label = { Text(stringResource(Res.string.personal_rating_song_average)) },
+                    )
+                    FilterChip(
+                        selected = !selectedSongAverage,
+                        onClick = { Settings.shared.setAlbumSongAverage(album.id, false) },
+                        label = { Text(stringResource(Res.string.personal_rating_album_source)) },
+                    )
+                } else {
+                    Text(stringResource(Res.string.personal_rating_song_average))
+                }
+            }
+        }
+        displayedRating?.let { rating ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(MetrolistIcons.Filled.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    pluralStringResource(Res.plurals.personal_rating_stars, if (rating == 2) 1 else 2, rating / 2.0),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+        }
+    }
+    val ratingActionLabel = stringResource(Res.string.personal_edit_rating)
+    val trackActions: @Composable (SongItem, Int) -> Unit = { song, index ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!selectionActive && onRateSong != null) {
+                IconButton(onClick = { onRateSong(song) }) {
+                    Icon(
+                        if (song.id in ratingsById) MetrolistIcons.Filled.Star else MetrolistIcons.Outlined.Star,
+                        contentDescription = ratingActionLabel,
+                    )
+                }
+            }
+            trackTrailingContent?.invoke(song, index)
+        }
+    }
     var titleBottom by remember(album.id) { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
     var listTop by remember { mutableFloatStateOf(0f) }
     val headerIndex = if (header != null) 1 else 0
@@ -258,6 +355,7 @@ fun AlbumContent(
                                 showPlayback = showPlayback,
                                 isFavorite = isFavorite,
                                 onFavorite = onFavorite,
+                                additionalContent = ratingContent,
                             )
                         }
                     } else {
@@ -386,7 +484,7 @@ fun AlbumContent(
                                                                 onShowMenu = { onTrackMenuClick(song) },
                                                                 onArtistClick = onArtistClick,
                                                                 onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
-                                                                trailingContent = trackTrailingContent?.let { { it(song, index) } },
+                                                                trailingContent = { trackActions(song, index) },
                                                                 showThumbnail = false,
                                                                 showAlbum = false,
                                                                 clickableMetadata = isDesktop,
@@ -554,7 +652,7 @@ fun AlbumContent(
                                                 onShowMenu = { onTrackMenuClick(song) },
                                                 onArtistClick = onArtistClick,
                                                 onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
-                                                trailingContent = trackTrailingContent?.let { { it(song, index) } },
+                                                trailingContent = { trackActions(song, index) },
                                                 showThumbnail = false,
                                                 showAlbum = false,
                                                 clickableMetadata = isDesktop,

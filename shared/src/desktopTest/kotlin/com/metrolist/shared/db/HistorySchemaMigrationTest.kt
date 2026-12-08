@@ -1,14 +1,9 @@
 package com.metrolist.shared.db
 
 import androidx.sqlite.execSQL
-import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Files
-import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -21,44 +16,9 @@ class HistorySchemaMigrationTest {
         runBlocking<Unit> {
             val path = Files.createTempFile("history-index-migration", ".db")
             Files.delete(path)
-            val original = getDesktopDatabaseBuilder(path.toFile()).build()
-            try {
-                original.recordHistoryPlay(SongItem("song", "Song", null, emptyList(), null), 1000, playTimeMs = 100)
-            } finally {
-                original.close()
-            }
-            val connection = JdbcSQLiteDriver().open(path.toString())
-            try {
-                fun exec(sql: String) = connection.prepare(sql).use { it.step() }
-                exec("DROP INDEX index_event_songId_timestamp_remoteOrder_id")
-                exec("ALTER TABLE song DROP COLUMN isUnavailable")
-                exec("ALTER TABLE event DROP COLUMN remoteAccountKey")
-                exec("ALTER TABLE event DROP COLUMN remoteDateLabel")
-                exec("ALTER TABLE event DROP COLUMN remoteOrder")
-                exec("ALTER TABLE lyrics DROP COLUMN isUserSelected")
-                exec("ALTER TABLE playlist_song_map DROP COLUMN pendingAccountKey")
-                exec("DROP INDEX index_event_timestamp")
-                exec("DROP TABLE history_stat_exclusion")
-                val schemaPath =
-                    sequenceOf(
-                        Path.of("schemas/com.metrolist.shared.db.MusicDatabase/54.json"),
-                        Path.of("shared/schemas/com.metrolist.shared.db.MusicDatabase/54.json"),
-                    ).first { Files.exists(it) }
-                val hash =
-                    Json
-                        .parseToJsonElement(Files.readString(schemaPath))
-                        .jsonObject
-                        .getValue("database")
-                        .jsonObject
-                        .getValue("identityHash")
-                        .jsonPrimitive.content
-                connection.prepare("UPDATE room_master_table SET identity_hash = ? WHERE id = 42").use {
-                    it.bindText(1, hash)
-                    it.step()
-                }
-                exec("PRAGMA user_version = 54")
-            } finally {
-                connection.close()
+            createHistoricalLibrary(path.toString(), 54, JdbcSQLiteDriver())
+            JdbcSQLiteDriver().open(path.toString()).use { connection ->
+                connection.execSQL("INSERT INTO history_snapshot (eventId, title, artists) VALUES (1, 'Song', '')")
             }
             val migrated = getDesktopDatabaseBuilder(path.toFile()).build()
             try {

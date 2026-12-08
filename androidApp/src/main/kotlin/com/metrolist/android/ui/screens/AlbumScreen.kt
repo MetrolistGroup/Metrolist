@@ -79,6 +79,7 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.withDownloadsPlayable
 import com.metrolist.shared.settings.Settings
@@ -232,6 +233,7 @@ fun AlbumScreen(
 
     var showMenu by remember { mutableStateOf(false) }
     var selectedMenuSong by remember { mutableStateOf<SongItem?>(null) }
+    var itemToRate by remember { mutableStateOf<YTItem?>(null) }
 
     val listState = rememberLazyListState()
     val indexByKey = remember(songs) { songs.mapIndexed { index, song -> "${song.id}_$index" to index }.toMap() }
@@ -366,6 +368,10 @@ fun AlbumScreen(
                         AlbumContent(
                             album = info,
                             songs = songs,
+                            allSongsLoaded =
+                                albumPage?.let { page ->
+                                    page.playlistPage?.let { !it.hasMore } ?: (page.album.songCount == songs.size)
+                                } == true,
                             text = albumContentText(),
                             paginationContent = {
                                 if (albumInfo == null) {
@@ -437,6 +443,8 @@ fun AlbumScreen(
                                 }
                             },
                             onTrackMenuClick = { selectedMenuSong = it },
+                            onRateAlbum = { itemToRate = info },
+                            onRateSong = { itemToRate = it },
                             currentSongId = currentSong?.id,
                             isPlaying = isPlaying,
                             downloadedSongIds = downloadedSongIds,
@@ -527,5 +535,8 @@ fun AlbumScreen(
             onGoToAlbum = song.album?.id?.let { albumId -> { onAlbumClick(albumId) } },
             onGoToArtist = onArtistClick,
         )
+    }
+    itemToRate?.let { item ->
+        PersonalMediaRatingDialog(item = item, onDismiss = { itemToRate = null })
     }
 }

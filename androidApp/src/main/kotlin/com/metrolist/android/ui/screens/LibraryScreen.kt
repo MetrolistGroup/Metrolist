@@ -115,6 +115,8 @@ import com.metrolist.shared.generated.resources.import_playlist
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.new_playlist
+import com.metrolist.shared.generated.resources.personal_album_playlists
+import com.metrolist.shared.generated.resources.personal_ratings
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.remove_from_library
 import com.metrolist.shared.generated.resources.rename
@@ -162,6 +164,7 @@ import com.metrolist.shared.ui.screens.LibraryContent
 import com.metrolist.shared.ui.screens.LibraryFilter
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
+import com.metrolist.shared.ui.screens.personalLibraryCollectionShortcuts
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
 import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -191,6 +194,8 @@ fun LibraryScreen(
     floatingActionsBottomInset: State<Dp>,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: LibraryViewModel = koinViewModel(),
+    onNavigateToAlbumPlaylists: () -> Unit,
+    onNavigateToRatings: () -> Unit,
 ) {
     val shareAlbumText = stringResource(Res.string.share_album)
     val shareArtistText = stringResource(Res.string.share_artist)
@@ -492,6 +497,7 @@ fun LibraryScreen(
                 items = uiState.items,
                 albumItems = uiState.albums,
                 autoPlaylists = autoPlaylists,
+                collectionShortcuts = personalLibraryCollectionShortcuts(onNavigateToAlbumPlaylists, onNavigateToRatings),
                 hiddenItemKeys = hiddenItemKeys,
                 isLoading = uiState.isLoading,
                 error = uiState.error,

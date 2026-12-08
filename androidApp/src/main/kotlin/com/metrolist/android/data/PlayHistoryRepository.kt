@@ -3,17 +3,18 @@ package com.metrolist.android.data
 import com.metrolist.shared.api.lastfm.LastFmListen
 import com.metrolist.shared.db.HistoryCursor
 import com.metrolist.shared.db.HistoryStatGroup
+import com.metrolist.shared.db.HistoryStatisticsSource
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.RemoteHistoryDate
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.deleteHistoryEntries
-import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.RelatedSongMap
 import com.metrolist.shared.db.historyArtistStatistics
 import com.metrolist.shared.db.historySongStatistics
 import com.metrolist.shared.db.historyStatisticsSnapshot
 import com.metrolist.shared.db.parseHistoryDate
 import com.metrolist.shared.db.recentVisibleHistory
+import com.metrolist.shared.db.recordHistoryPlay
 import com.metrolist.shared.db.refreshYouTubeHistory
 import com.metrolist.shared.db.statisticsSongs
 import com.metrolist.shared.db.syncYouTubeHistory
@@ -35,11 +36,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import timber.log.Timber
 import java.util.Locale
-import kotlin.time.Instant
 
 private const val HISTORY_LOG_TAG = "PlayHistory"
 private const val RELATED_SONGS_LIMIT = 20
@@ -141,7 +139,8 @@ class PlayHistoryRepository(
         sinceMs: Long,
         untilMs: Long,
         lastFm: List<LastFmListen> = emptyList(),
-    ) = database.historyStatisticsSnapshot(sinceMs, untilMs, catalogArtistIds = true, lastFm = lastFm)
+        source: HistoryStatisticsSource = HistoryStatisticsSource.COMBINED,
+    ) = database.historyStatisticsSnapshot(sinceMs, untilMs, catalogArtistIds = true, lastFm = lastFm, source = source)
 
     suspend fun getMostPlayed(
         limit: Int = 20,
@@ -170,18 +169,7 @@ class PlayHistoryRepository(
         playTimeMs: Long,
     ) = withContext(Dispatchers.IO) {
         if (song.id.isBlank()) return@withContext
-        database.withDatabaseTransaction {
-            dao.upsertHistorySong(song)
-            dao.incrementTotalPlayTime(song.id, playTimeMs)
-            dao.insert(
-                Event(
-                    songId = song.id,
-                    timestamp = Instant.fromEpochMilliseconds(System.currentTimeMillis()).toLocalDateTime(TimeZone.UTC),
-                    playTime = playTimeMs,
-                    source = "LOCAL",
-                ),
-            )
-        }
+        database.recordHistoryPlay(song, System.currentTimeMillis(), playTimeMs = playTimeMs, origin = "ANDROID")
         Timber.tag(HISTORY_LOG_TAG).d(
             "local play recorded songId=%s playTimeMs=%d artists=%d",
             song.id,

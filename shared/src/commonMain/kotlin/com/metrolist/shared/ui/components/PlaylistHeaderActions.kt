@@ -48,32 +48,36 @@ fun PlaylistHeaderActions(
     isFavorite: Boolean,
     onFavorite: (() -> Unit)?,
     buttonHeight: Dp,
+    additionalContent: @Composable (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (showPlayback) {
-            HeaderPlaybackButtons(onPlayAll, onShuffle, playLabel, shuffleLabel, buttonHeight, Modifier.weight(1f))
-        } else {
-            Spacer(Modifier.weight(1f))
-        }
-        if (onFavorite != null) {
-            ToggleButton(
-                checked = isFavorite,
-                onCheckedChange = { onFavorite() },
-                modifier = Modifier.height(buttonHeight).width(48.dp).tvFocusHighlight(CircleShape),
-                shapes = ToggleButtonDefaults.shapesFor(buttonHeight).withStaticCorners(),
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                Icon(
-                    if (isFavorite) MetrolistIcons.Filled.Favorite else MetrolistIcons.Default.FavoriteBorder,
-                    stringResource(if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites),
-                    Modifier.size(20.dp),
-                )
+    androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showPlayback) {
+                HeaderPlaybackButtons(onPlayAll, onShuffle, playLabel, shuffleLabel, buttonHeight, Modifier.weight(1f))
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            if (onFavorite != null) {
+                ToggleButton(
+                    checked = isFavorite,
+                    onCheckedChange = { onFavorite() },
+                    modifier = Modifier.height(buttonHeight).width(48.dp).tvFocusHighlight(CircleShape),
+                    shapes = ToggleButtonDefaults.shapesFor(buttonHeight).withStaticCorners(),
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Icon(
+                        if (isFavorite) MetrolistIcons.Filled.Favorite else MetrolistIcons.Default.FavoriteBorder,
+                        stringResource(if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites),
+                        Modifier.size(20.dp),
+                    )
+                }
             }
         }
+        additionalContent?.invoke()
     }
 }
 

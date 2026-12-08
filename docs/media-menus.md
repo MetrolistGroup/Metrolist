@@ -12,6 +12,10 @@ Android and iOS use the shared lyrics menu. Android supplies web search, a new A
 
 ## Capabilities
 
+Android and desktop album and remote playlist menus offer Add to album playlist. A remote playlist is stored as one collection entry; built-in and local playlists do not offer this action. Collection entry order and each source's track order are preserved during Play all.
+
+On Android and desktop, Share recommendation presents a preview for a single song or album from media menus and Ratings. The portrait PNG contains the cover, title, artists and any local star rating. Android copies the public YouTube Music link when available and opens the share sheet. Desktop saves the PNG through a file chooser and copies the public link after saving successfully. Clipboard failures do not prevent the image export.
+
 Unavailable episodes remain visible for management and sharing. Disable playback, queue insertion and new downloads while keeping removal of existing downloads.
 
 Keep downloads, storage permissions, confirmation, native sharing, clipboard modifiers, file export and System equalizer as platform callbacks. Guests cannot start radio or bypass host transport restrictions.

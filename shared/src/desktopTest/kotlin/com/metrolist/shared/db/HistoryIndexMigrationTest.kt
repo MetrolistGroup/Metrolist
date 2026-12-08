@@ -1,16 +1,9 @@
 package com.metrolist.shared.db
 
-import com.metrolist.shared.db.entities.HistoryProvenance
-import com.metrolist.shared.db.entities.PlaylistEntity
-import com.metrolist.shared.db.entities.PlaylistSongMap
-import com.metrolist.shared.model.SongItem
+import androidx.sqlite.execSQL
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Files
-import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -21,44 +14,13 @@ class HistoryIndexMigrationTest {
         runBlocking {
             val directory = Files.createTempDirectory("history-indexes")
             val path = directory.resolve("music.db")
-            val original = getDesktopDatabaseBuilder(path.toFile()).build()
-            try {
-                val eventId =
-                    requireNotNull(original.recordHistoryPlay(SongItem("song", "Song", null, emptyList(), null), 1000, playTimeMs = 10))
-                original.dao().insert(HistoryProvenance("legacy", 7, "song", 1000, null, eventId))
-                original.dao().upsert(PlaylistEntity(id = "local", name = "Playlist", browseId = "remote"))
-                original.dao().insert(PlaylistSongMap(playlistId = "local", songId = "song", position = 0))
-            } finally {
-                original.close()
-            }
+            createHistoricalLibrary(path.toString(), 55, JdbcSQLiteDriver())
             JdbcSQLiteDriver().open(path.toString()).use { connection ->
-                fun exec(sql: String) = connection.prepare(sql).use { it.step() }
-                exec("DROP INDEX index_event_songId_timestamp_remoteOrder_id")
-                exec("ALTER TABLE song DROP COLUMN isUnavailable")
-                exec("ALTER TABLE event DROP COLUMN remoteAccountKey")
-                exec("ALTER TABLE event DROP COLUMN remoteDateLabel")
-                exec("ALTER TABLE event DROP COLUMN remoteOrder")
-                exec("ALTER TABLE lyrics DROP COLUMN isUserSelected")
-                exec("ALTER TABLE playlist_song_map DROP COLUMN pendingAccountKey")
-                exec("DROP INDEX index_playlist_browseId")
-                exec("DROP INDEX index_history_provenance_legacyId_songId")
-                val schema =
-                    sequenceOf(Path.of("schemas"), Path.of("shared/schemas"))
-                        .map { it.resolve("com.metrolist.shared.db.MusicDatabase/55.json") }
-                        .first { Files.exists(it) }
-                val hash =
-                    Json
-                        .parseToJsonElement(Files.readString(schema))
-                        .jsonObject
-                        .getValue("database")
-                        .jsonObject
-                        .getValue("identityHash")
-                        .jsonPrimitive.content
-                connection.prepare("UPDATE room_master_table SET identity_hash = ? WHERE id = 42").use {
-                    it.bindText(1, hash)
-                    it.step()
-                }
-                exec("PRAGMA user_version = 55")
+                connection.execSQL(
+                    "INSERT INTO history_provenance (source, legacyId, songId, playedAt, eventId) VALUES ('legacy', 7, 'song', 1000, 1)",
+                )
+                connection.execSQL("INSERT INTO playlist (id, name, browseId) VALUES ('local', 'Playlist', 'remote')")
+                connection.execSQL("INSERT INTO playlist_song_map (playlistId, songId, position) VALUES ('local', 'song', 0)")
             }
             val migrated = getDesktopDatabaseBuilder(path.toFile()).build()
             try {

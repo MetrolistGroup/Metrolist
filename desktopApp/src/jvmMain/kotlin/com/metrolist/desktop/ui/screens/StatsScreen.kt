@@ -30,6 +30,7 @@ import com.metrolist.shared.db.HistoryAlbumStatistic
 import com.metrolist.shared.db.HistoryArtistStatistic
 import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.db.HistoryStatisticsSnapshot
+import com.metrolist.shared.db.HistoryStatisticsSource
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.isPlayable
 import com.metrolist.shared.generated.resources.Res
@@ -73,6 +74,7 @@ fun StatsScreen() {
     var menuJob by remember { mutableStateOf<Job?>(null) }
     var playbackJob by remember { mutableStateOf<Job?>(null) }
     var mode by remember { mutableStateOf(StatisticsPeriodMode.CONTINUOUS) }
+    var source by remember { mutableStateOf(HistoryStatisticsSource.TOTAL) }
     var period by remember { mutableStateOf(StatisticsPeriod.WEEK) }
     var dateRange by remember { mutableStateOf<StatisticsDateRange?>(null) }
     var refreshKey by remember { mutableStateOf(0) }
@@ -106,7 +108,7 @@ fun StatsScreen() {
         return
     }
 
-    LaunchedEffect(period, mode, dateRange, refreshKey) {
+    LaunchedEffect(period, mode, dateRange, refreshKey, source) {
         isLoading = true
         loadFailed = false
         artistLookupGeneration++
@@ -139,11 +141,11 @@ fun StatsScreen() {
                 isLoading = false
                 artistLookupGeneration++
             }
-            show(withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs) })
+            show(withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, source = source) })
             // Last.fm can take a while for long periods, so local numbers show first.
-            val lastFm = LastFmHistoryCache.listens(sinceMs, untilMs)
+            val lastFm = if (source == HistoryStatisticsSource.COMBINED) LastFmHistoryCache.listens(sinceMs, untilMs) else emptyList()
             if (lastFm.isNotEmpty()) {
-                show(withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, lastFm) })
+                show(withContext(Dispatchers.IO) { HistoryRepository.getStatisticsSnapshot(sinceMs, untilMs, lastFm, source) })
             }
         } catch (error: CancellationException) {
             throw error
@@ -190,6 +192,7 @@ fun StatsScreen() {
         artistLookupGeneration = artistLookupGeneration,
         state =
             StatisticsUiState(
+                source = source,
                 period = period,
                 mode = mode,
                 dateRange = dateRange,
@@ -314,6 +317,7 @@ fun StatsScreen() {
                     }
                 }
         },
+        onSourceSelected = { source = it },
         onModeSelected = {
             if (mode != it || dateRange != null) {
                 isLoading = true

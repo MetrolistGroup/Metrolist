@@ -9,9 +9,11 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import java.io.File
 import java.nio.file.Files
 import kotlin.io.path.createTempDirectory
@@ -23,6 +25,184 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DesktopDatabaseMigrationTest {
+    @Test
+    fun version73HistoryMigrationPreservesLocalListenWithUnknownOrigin() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("history-sync-migration").toFile()
+            val file = File(directory, "library.db")
+            try {
+                createHistoricalLibrary(file.path, 73, JdbcSQLiteDriver())
+                val migrated = getDesktopDatabaseBuilder(file).build()
+                val syncId = try {
+                    val record = migrated.exportHistorySyncBatch().records.single()
+                    assertEquals("UNKNOWN", record.origin)
+                    assertEquals("song", record.song?.id)
+                    assertEquals(30_000L, record.playTimeMs)
+                    record.syncId
+                } finally {
+                    migrated.close()
+                }
+                val reopened = getDesktopDatabaseBuilder(file).build()
+                try {
+                    assertEquals(syncId, reopened.exportHistorySyncBatch().records.single().syncId)
+                } finally {
+                    reopened.close()
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun historySyncKeepsOriginAndDeletionAcrossRetries() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("history-sync").toFile()
+            val left = getDesktopDatabaseBuilder(File(directory, "left.db")).build()
+            val right = getDesktopDatabaseBuilder(File(directory, "right.db")).build()
+            try {
+                val song = SongItem("history-sync-song", "Shared listen", null, emptyList(), null)
+                val leftId = requireNotNull(left.recordHistoryPlay(song, 1_700_000_000_000L, playTimeMs = 60_000, origin = "ANDROID"))
+                right.recordHistoryPlay(song, 1_700_000_200_000L, playTimeMs = 90_000, origin = "DESKTOP")
+                val leftBatch = left.exportHistorySyncBatch()
+                val rightBatch = right.exportHistorySyncBatch()
+                right.mergeHistorySyncBatch(leftBatch)
+                left.mergeHistorySyncBatch(rightBatch)
+                assertEquals(2, right.exportHistorySyncBatch().records.size)
+                assertEquals(
+                    setOf("ANDROID", "DESKTOP"),
+                    right
+                        .exportHistorySyncBatch()
+                        .records
+                        .map { it.origin }
+                        .toSet(),
+                )
+                right.mergeHistorySyncBatch(leftBatch)
+                assertEquals(2, right.exportHistorySyncBatch().records.size)
+                left.deleteHistoryEntries(setOf(leftId))
+                right.mergeHistorySyncBatch(left.exportHistorySyncBatch())
+                assertEquals(1, right.history().size)
+                assertEquals(2, right.exportHistorySyncBatch().records.size)
+                assertTrue(right.exportHistorySyncBatch().records.any { it.origin == "ANDROID" && it.deleted })
+            } finally {
+                left.close()
+                right.close()
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun version71PreservesAlbumSnapshotsAndMixedCollectionsAcrossReopen() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("mixed-personal-library-migration").toFile()
+            val file = File(directory, "library.db")
+            val album = AlbumItem("shared-id", "Saved album", "album-cover", emptyList())
+            val playlist = PlaylistItem(album.id, "Saved playlist", "playlist-cover", author = "Owner")
+            val browsePlaylist = playlist.copy(id = "VL${playlist.id}")
+            try {
+                createHistoricalLibrary(file.path, 71, JdbcSQLiteDriver())
+                JdbcSQLiteDriver().open(file.path).use { connection ->
+                    connection.execSQL("INSERT INTO personal_album_playlist (id, name) VALUES (1, 'Collection')")
+                    connection.prepare("INSERT INTO personal_album_playlist_entry VALUES (1, ?, 17, ?)").use {
+                        it.bindText(1, album.id)
+                        it.bindText(2, Json.encodeToString(album))
+                        it.step()
+                    }
+                }
+                val migrated = getDesktopDatabaseBuilder(file).build()
+                try {
+                    assertEquals(listOf(album), migrated.observeAlbumPlaylistItems(1).first())
+                    assertTrue(migrated.addItemToAlbumPlaylist(1, playlist))
+                    assertFalse(migrated.addItemToAlbumPlaylist(1, playlist))
+                    assertFalse(migrated.addItemToAlbumPlaylist(1, browsePlaylist))
+                    migrated.moveItemInAlbumPlaylist(1, browsePlaylist, -1)
+                    assertEquals(listOf(playlist, album), migrated.observeAlbumPlaylistItems(1).first())
+                } finally {
+                    migrated.close()
+                }
+                val reopened = getDesktopDatabaseBuilder(file).build()
+                try {
+                    assertEquals(listOf(playlist, album), reopened.observeAlbumPlaylistItems(1).first())
+                    val preview = reopened.observeAlbumPlaylistPreviews().first().single()
+                    assertEquals(2, preview.albumCount)
+                    assertEquals(listOf("playlist-cover", "album-cover"), preview.artworkThumbnails)
+                    reopened.removeItemFromAlbumPlaylist(1, browsePlaylist)
+                    assertEquals(listOf(album), reopened.observeAlbumPlaylistItems(1).first())
+                    reopened.deleteAlbumPlaylist(1)
+                    assertEquals(emptyList(), reopened.observeAlbumPlaylistItems(1).first())
+                } finally {
+                    reopened.close()
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun version70PreservesPersonalCollectionsAcrossReopen() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("personal-library-migration").toFile()
+            val file = File(directory, "library.db")
+            val first = AlbumItem("album-one", "First album", null, emptyList())
+            val second = AlbumItem("album-two", "Second album", null, emptyList())
+            val song = SongItem(first.id, "Same identifier, different media", null, emptyList(), null)
+            try {
+                createHistoricalLibrary(file.absolutePath, 70, JdbcSQLiteDriver())
+                JdbcSQLiteDriver().open(file.absolutePath).use { connection ->
+                    connection.prepare("INSERT INTO personal_media_rating VALUES ('album', ?, 5, 0, ?)").use {
+                        it.bindText(1, first.id)
+                        it.bindText(2, Json.encodeToString(first))
+                        it.step()
+                    }
+                }
+                val migrated = getDesktopDatabaseBuilder(file).build()
+                val playlistId =
+                    try {
+                        val id = migrated.createAlbumPlaylist("My albums")
+                        migrated.addAlbumToPlaylist(id, first)
+                        migrated.addAlbumToPlaylist(id, second)
+                        assertFalse(migrated.addAlbumToPlaylist(id, second))
+                        migrated.moveAlbumInPlaylist(id, second.id, -1)
+                        assertEquals(10, migrated.observeMediaRating(first).first())
+                        migrated.setMediaRating(song, 10)
+                        migrated.setMediaRating(song, 7)
+                        id
+                    } finally {
+                        migrated.close()
+                    }
+                val reopened = getDesktopDatabaseBuilder(file).build()
+                try {
+                    assertEquals(
+                        "Keep my music",
+                        reopened
+                            .dao()
+                            .song("song")
+                            .first()
+                            ?.song
+                            ?.title,
+                    )
+                    assertEquals(
+                        "My albums",
+                        reopened
+                            .observeAlbumPlaylists()
+                            .first()
+                            .single()
+                            .name,
+                    )
+                    assertEquals(listOf(second, first), reopened.observeAlbumsInPlaylist(playlistId).first())
+                    assertEquals(listOf(RatedMedia(first, 10)), reopened.observeRatedAlbums().first())
+                    assertEquals(emptyList(), reopened.observeRatedSongs(10).first())
+                    assertEquals(listOf(RatedMedia(song, 7)), reopened.observeRatedSongs(7).first())
+                    reopened.setMediaRating(song, null)
+                    assertEquals(emptyList(), reopened.observeRatedSongs().first())
+                    assertEquals(10, reopened.observeMediaRating(first).first())
+                } finally {
+                    reopened.close()
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
     @Test
     fun reportedSchemasUpgradeThroughRoomWithoutLosingLibraryData() =
         runBlocking<Unit> {
@@ -356,6 +536,199 @@ class DesktopDatabaseMigrationTest {
                     }
                 }
             } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun version72MigrationSeedsStableSyncIdentities() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("personal-library-sync-migration").toFile()
+            val file = File(directory, "library.db")
+            val album = AlbumItem("album-sync", "Sync album", null, emptyList())
+            val song = SongItem("song-sync", "Sync song", null, emptyList(), null, 240L)
+            try {
+                createHistoricalLibrary(file.absolutePath, 72, JdbcSQLiteDriver())
+                JdbcSQLiteDriver().open(file.absolutePath).use { connection ->
+                    connection.execSQL("INSERT INTO personal_album_playlist (id, name) VALUES (7, 'Keep collection')")
+                    connection.prepare("INSERT INTO personal_album_playlist_entry VALUES (7, 'album', ?, 0, ?)").use {
+                        it.bindText(1, album.id)
+                        it.bindText(2, Json.encodeToString(album))
+                        it.step()
+                    }
+                    connection.prepare("INSERT INTO personal_media_rating VALUES ('song', ?, 8, 100, ?)").use {
+                        it.bindText(1, song.id)
+                        it.bindText(2, Json.encodeToString(song))
+                        it.step()
+                    }
+                }
+                val first =
+                    getDesktopDatabaseBuilder(file).build().let { database ->
+                        try {
+                            database.exportPersonalLibrarySync()
+                        } finally {
+                            database.close()
+                        }
+                    }
+                val collection = first.records.single { it.kind == "collection" }
+                assertTrue(collection.collectionId.isNotBlank())
+                assertEquals("Keep collection", Json.decodeFromString<String>(collection.payloadJson))
+                assertTrue(first.records.any { it.kind == "member" && it.mediaId == album.id })
+                assertTrue(first.records.any { it.kind == "order" && it.collectionId == collection.collectionId })
+                assertTrue(first.records.any { it.kind == "rating" && it.mediaId == song.id && it.updatedAt == 100L })
+
+                val reopened = getDesktopDatabaseBuilder(file).build()
+                try {
+                    assertEquals(first, reopened.exportPersonalLibrarySync())
+                } finally {
+                    reopened.close()
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun personalLibrarySyncKeepsSameNameCollectionsSeparateAndIsIdempotent() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("personal-library-sync-merge").toFile()
+            val albumA = AlbumItem("album-a", "Album A", null, emptyList())
+            val albumB = AlbumItem("album-b", "Album B", null, emptyList())
+            val song = SongItem("song-shared", "Shared song", null, emptyList(), null, 240L)
+            val databaseA = getDesktopDatabaseBuilder(File(directory, "a.db")).build()
+            val databaseB = getDesktopDatabaseBuilder(File(directory, "b.db")).build()
+            try {
+                val playlistA = databaseA.createAlbumPlaylist("Same name")
+                databaseA.addItemToAlbumPlaylist(playlistA, albumA)
+                databaseA.setMediaRating(song, 8)
+                val playlistB = databaseB.createAlbumPlaylist("Same name")
+                databaseB.addItemToAlbumPlaylist(playlistB, albumB)
+
+                val fromA = databaseA.exportPersonalLibrarySync()
+                val fromB = databaseB.exportPersonalLibrarySync()
+                databaseA.mergePersonalLibrarySync(fromB)
+                databaseB.mergePersonalLibrarySync(fromA)
+
+                for (database in listOf(databaseA, databaseB)) {
+                    val collections = database.observeAlbumPlaylists().first()
+                    assertEquals(2, collections.size)
+                    assertEquals(
+                        setOf(albumA.id, albumB.id),
+                        collections.flatMap { database.observeAlbumPlaylistItems(it.id).first() }.map { it.id }.toSet(),
+                    )
+                }
+                assertEquals(8, databaseB.observeMediaRating(song).first())
+
+                val mergedA = databaseA.exportPersonalLibrarySync()
+                val mergedB = databaseB.exportPersonalLibrarySync()
+                databaseA.mergePersonalLibrarySync(mergedA)
+                databaseB.mergePersonalLibrarySync(mergedB)
+                assertEquals(mergedA, databaseA.exportPersonalLibrarySync())
+                assertEquals(mergedB, databaseB.exportPersonalLibrarySync())
+                assertEquals(2, databaseA.observeAlbumPlaylists().first().size)
+            } finally {
+                databaseA.close()
+                databaseB.close()
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun personalLibrarySyncUsesNewestRatingAndKeepsDeletions() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("personal-library-sync-delete").toFile()
+            val album = AlbumItem("album-delete", "Album", null, emptyList())
+            val song = SongItem("song-delete", "Song", null, emptyList(), null, 240L)
+            val databaseA = getDesktopDatabaseBuilder(File(directory, "a.db")).build()
+            val databaseB = getDesktopDatabaseBuilder(File(directory, "b.db")).build()
+            try {
+                val playlist = databaseA.createAlbumPlaylist("Shared")
+                databaseA.addItemToAlbumPlaylist(playlist, album)
+                databaseA.setMediaRating(song, 8)
+                databaseB.mergePersonalLibrarySync(databaseA.exportPersonalLibrarySync())
+                assertEquals(8, databaseB.observeMediaRating(song).first())
+
+                databaseB.setMediaRating(song, 4)
+                databaseA.mergePersonalLibrarySync(databaseB.exportPersonalLibrarySync())
+                assertEquals(4, databaseA.observeMediaRating(song).first())
+
+                databaseA.deleteAlbumPlaylist(
+                    databaseA
+                        .observeAlbumPlaylists()
+                        .first()
+                        .single()
+                        .id,
+                )
+                databaseB.mergePersonalLibrarySync(databaseA.exportPersonalLibrarySync())
+                assertEquals(emptyList(), databaseB.observeAlbumPlaylists().first())
+                databaseA.mergePersonalLibrarySync(databaseB.exportPersonalLibrarySync())
+                assertEquals(emptyList(), databaseA.observeAlbumPlaylists().first())
+
+                databaseB.setMediaRating(song, null)
+                databaseA.mergePersonalLibrarySync(databaseB.exportPersonalLibrarySync())
+                assertNull(databaseA.observeMediaRating(song).first())
+                databaseB.mergePersonalLibrarySync(databaseA.exportPersonalLibrarySync())
+                assertNull(databaseB.observeMediaRating(song).first())
+            } finally {
+                databaseA.close()
+                databaseB.close()
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun personalLibrarySyncKeepsLosingOrderAdditionsInRelativeOrder() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("personal-library-sync-order").toFile()
+            val first = AlbumItem("first", "First", null, emptyList())
+            val second = AlbumItem("second", "Second", null, emptyList())
+            val third = AlbumItem("third", "Third", null, emptyList())
+            val fourth = AlbumItem("fourth", "Fourth", null, emptyList())
+            val fifth = AlbumItem("fifth", "Fifth", null, emptyList())
+            val databaseA = getDesktopDatabaseBuilder(File(directory, "a.db")).build()
+            val databaseB = getDesktopDatabaseBuilder(File(directory, "b.db")).build()
+            try {
+                val playlistA = databaseA.createAlbumPlaylist("Order")
+                listOf(first, second, third).forEach { databaseA.addItemToAlbumPlaylist(playlistA, it) }
+                databaseB.mergePersonalLibrarySync(databaseA.exportPersonalLibrarySync())
+                val playlistB =
+                    databaseB
+                        .observeAlbumPlaylists()
+                        .first()
+                        .single()
+                        .id
+                // Separate mutations keep the two additions strictly ordered by timestamp.
+                databaseB.addItemToAlbumPlaylist(playlistB, fourth)
+                databaseB.addItemToAlbumPlaylist(playlistB, fifth)
+
+                databaseA.moveItemInAlbumPlaylist(playlistA, third, -2)
+                val fromA = databaseA.exportPersonalLibrarySync()
+                val collectionId = fromA.records.single { it.kind == "collection" }.collectionId
+                val newerOrder =
+                    fromA.copy(
+                        records =
+                            fromA.records.map {
+                                if (it.kind == "order" && it.collectionId == collectionId) {
+                                    it.copy(updatedAt = 9_000_000_000_000L, changeId = "newest-order")
+                                } else {
+                                    it
+                                }
+                            },
+                    )
+                databaseB.mergePersonalLibrarySync(newerOrder)
+                assertEquals(
+                    listOf(third.id, first.id, second.id, fourth.id, fifth.id),
+                    databaseB.observeAlbumPlaylistItems(playlistB).first().map { it.id },
+                )
+
+                databaseA.mergePersonalLibrarySync(databaseB.exportPersonalLibrarySync())
+                assertEquals(
+                    listOf(third.id, first.id, second.id, fourth.id, fifth.id),
+                    databaseA.observeAlbumPlaylistItems(playlistA).first().map { it.id },
+                )
+            } finally {
+                databaseA.close()
+                databaseB.close()
                 directory.deleteRecursively()
             }
         }

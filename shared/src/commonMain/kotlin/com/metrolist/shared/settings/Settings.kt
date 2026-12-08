@@ -20,6 +20,7 @@ import com.metrolist.shared.constants.AiSlopBlocklistCacheKey
 import com.metrolist.shared.constants.AiSlopBlocklistUpdatedAtKey
 import com.metrolist.shared.constants.AlbumFilter
 import com.metrolist.shared.constants.AlbumFilterKey
+import com.metrolist.shared.constants.AlbumRatingSourcesJsonKey
 import com.metrolist.shared.constants.AndroidActiveFontIdKey
 import com.metrolist.shared.constants.AndroidAutoPinnedPlaylistPlaybackModeKey
 import com.metrolist.shared.constants.AndroidAutoPinnedPlaylistsJsonKey
@@ -83,6 +84,7 @@ import com.metrolist.shared.constants.DesktopWindowPlacementKey
 import com.metrolist.shared.constants.DesktopWindowPositionKey
 import com.metrolist.shared.constants.DeviceConnectDefaultDeviceIdKey
 import com.metrolist.shared.constants.DeviceConnectExperimentalEnabledKey
+import com.metrolist.shared.constants.DeviceConnectHistorySyncEnabledKey
 import com.metrolist.shared.constants.DevtoolsBenchmarkClientsKey
 import com.metrolist.shared.constants.DevtoolsPlaybackClientKey
 import com.metrolist.shared.constants.DevtoolsUnlockedKey
@@ -332,6 +334,21 @@ class Settings(
     var autoBackupLastSuccessEpochMillis by preference(AutoBackupLastSuccessEpochKey, 0L)
 
     var artistNameAliasesJson by preference(ArtistNameAliasesJsonKey, "{}")
+    private var albumRatingSourcesJson by preference(AlbumRatingSourcesJsonKey, "{}")
+    private val albumRatingSources by derivedStateOf {
+        runCatching { Json.decodeFromString<Map<String, String>>(albumRatingSourcesJson) }.getOrDefault(emptyMap())
+    }
+
+    fun prefersAlbumSongAverage(albumId: String): Boolean = albumRatingSources[albumId] != "album"
+
+    fun setAlbumSongAverage(
+        albumId: String,
+        songAverage: Boolean,
+    ) {
+        val selections = if (songAverage) albumRatingSources - albumId else albumRatingSources + (albumId to "album")
+        albumRatingSourcesJson = Json.encodeToString(selections)
+    }
+
     var playbackClientStatsJson by preference(PlaybackClientStatsJsonKey, "{}")
     var playbackClientStatsLaunches by preference(PlaybackClientStatsLaunchesKey, 0)
     val artistNameAliases: Map<String, String> by derivedStateOf { ArtistNameAliases.deserialize(artistNameAliasesJson) }
@@ -762,6 +779,7 @@ class Settings(
     var deviceConnectDeviceId by preference("")
     var deviceConnectDeviceName by preference("")
     var deviceConnectPairedDevices by preference("")
+    var deviceConnectHistorySyncEnabled by preference(DeviceConnectHistorySyncEnabledKey, false)
     var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
 
     var swipeThumbnail by preference(true)

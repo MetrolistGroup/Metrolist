@@ -558,6 +558,11 @@ class DesktopBackupRestoreManagerTest {
                     sql.execute("ALTER TABLE history_snapshot DROP COLUMN artistNamesJson")
                     sql.execute("ALTER TABLE history_snapshot DROP COLUMN albumId")
                     sql.execute("DROP TABLE pending_scrobble")
+                    sql.execute("DROP TABLE personal_album_playlist_entry")
+                    sql.execute("DROP TABLE personal_album_playlist")
+                    sql.execute("DROP TABLE personal_media_rating")
+                    sql.execute("DROP TABLE personal_sync_record")
+                    sql.execute("DROP TABLE personal_sync_identity")
                     sql.execute("PRAGMA user_version = 51")
                 }
             }
@@ -640,6 +645,11 @@ class DesktopBackupRestoreManagerTest {
                     sql.execute("DROP TABLE history_import_policy")
                     sql.execute("ALTER TABLE event DROP COLUMN playTimeKnown")
                     sql.execute("DROP TABLE pending_scrobble")
+                    sql.execute("DROP TABLE personal_album_playlist_entry")
+                    sql.execute("DROP TABLE personal_album_playlist")
+                    sql.execute("DROP TABLE personal_media_rating")
+                    sql.execute("DROP TABLE personal_sync_record")
+                    sql.execute("DROP TABLE personal_sync_identity")
                     sql.execute("PRAGMA user_version = 50")
                 }
             }

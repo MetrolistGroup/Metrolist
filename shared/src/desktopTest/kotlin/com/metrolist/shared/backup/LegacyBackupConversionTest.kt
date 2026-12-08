@@ -2,9 +2,15 @@ package com.metrolist.shared.backup
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.JdbcSQLiteDriver
+import com.metrolist.shared.db.addItemToAlbumPlaylist
+import com.metrolist.shared.db.createAlbumPlaylist
 import com.metrolist.shared.db.createHistoricalLibrary
 import com.metrolist.shared.db.getDatabaseBuilder
+import com.metrolist.shared.db.observeAlbumPlaylistItems
+import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.scrobble.PendingScrobble
 import com.metrolist.shared.scrobble.ScrobbleProvider
 import kotlinx.coroutines.flow.first
@@ -16,6 +22,87 @@ import kotlin.test.assertFails
 import kotlin.test.assertFalse
 
 class LegacyBackupConversionTest {
+    @Test
+    fun convertsPersonalCollectionsFromVersion70And71Backups() =
+        runBlocking {
+            val directory = Files.createTempDirectory("personal-ratings-backup").toFile()
+            try {
+                for (version in listOf(70, 71)) {
+                    val legacy = directory.resolve("legacy-$version.db")
+                    val current = directory.resolve("current-$version.db")
+                    val driver = JdbcSQLiteDriver()
+                    createHistoricalLibrary(legacy.path, version, driver)
+                    driver.open(legacy.path).use { connection ->
+                        connection.execSQL("INSERT INTO personal_media_rating VALUES ('song', 'song', 4, 1000, '{}')")
+                        connection.execSQL("INSERT INTO personal_album_playlist (id, name) VALUES (1, 'Saved albums')")
+                        connection.execSQL("INSERT INTO personal_album_playlist_entry VALUES (1, 'album', 0, '{}')")
+                    }
+                    val database = getDatabaseBuilder(current).build()
+                    try {
+                        database.dao().eventCount().first()
+                    } finally {
+                        database.close()
+                    }
+                    driver.open(current.path).use { connection ->
+                        copyLegacyBackupTables(connection, legacy.path, version)
+                        val expectedRating = if (version == 70) "8" else "4"
+                        assertEquals(
+                            listOf(expectedRating),
+                            connection.texts("SELECT halfStars FROM personal_media_rating WHERE mediaId = 'song'"),
+                        )
+                        assertEquals(
+                            listOf("album"),
+                            connection.texts(
+                                "SELECT mediaId FROM personal_album_playlist_entry WHERE playlistId = 1 AND mediaType = 'album' AND itemJson = '{}' AND position = 0",
+                            ),
+                        )
+                    }
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun currentBackupConversionPreservesMixedCollectionSnapshotsAndOrder() =
+        runBlocking {
+            val directory = Files.createTempDirectory("mixed-collections-backup").toFile()
+            val album = AlbumItem("same-id", "Album", "album-cover", emptyList())
+            val playlist = PlaylistItem(album.id, "Playlist", "playlist-cover", songCount = "23")
+            try {
+                val source = directory.resolve("source.db")
+                val target = directory.resolve("target.db")
+                val original = getDatabaseBuilder(source).build()
+                val id =
+                    try {
+                        val collection = original.createAlbumPlaylist("Collection")
+                        original.addItemToAlbumPlaylist(collection, playlist)
+                        original.addItemToAlbumPlaylist(collection, album)
+                        collection
+                    } finally {
+                        original.close()
+                    }
+                getDatabaseBuilder(target).build().also {
+                    try {
+                        it.dao().eventCount().first()
+                    } finally {
+                        it.close()
+                    }
+                }
+                JdbcSQLiteDriver().open(target.path).use {
+                    copyLegacyBackupTables(it, source.path, DATABASE_VERSION)
+                }
+                val restored = getDatabaseBuilder(target).build()
+                try {
+                    assertEquals(listOf(playlist, album), restored.observeAlbumPlaylistItems(id).first())
+                } finally {
+                    restored.close()
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
     @Test
     fun conversionKeepsVersionThirteenArtistEdits() =
         runBlocking {
@@ -203,17 +290,21 @@ class LegacyBackupConversionTest {
                     val legacy = directory.resolve("legacy-$version.db")
                     val current = directory.resolve("current-$version.db")
                     val pending = PendingScrobble("play", ScrobbleProvider.LAST_FM, "account", "Track", "Artist", timestamp = 123)
-                    for (file in listOf(legacy, current)) {
-                        val database = getDatabaseBuilder(file).build()
-                        try {
-                            database.pendingScrobbleDao().upsert(listOf(pending.copy(id = if (file == legacy) "play" else "replaced")))
-                        } finally {
-                            database.close()
-                        }
+                    createHistoricalLibrary(legacy.path, version, JdbcSQLiteDriver())
+                    val database = getDatabaseBuilder(current).build()
+                    try {
+                        database.pendingScrobbleDao().upsert(listOf(pending.copy(id = "replaced")))
+                    } finally {
+                        database.close()
                     }
                     JdbcSQLiteDriver().open(legacy.path).use { connection ->
-                        if (version < 58) connection.execSQL("DROP TABLE pending_scrobble")
-                        connection.execSQL("PRAGMA user_version = $version")
+                        if (version >= 58) {
+                            connection.execSQL(
+                                "INSERT INTO pending_scrobble " +
+                                    "(id, provider, account, track, artist, timestamp, attemptCount, nextAttemptAtMs) " +
+                                    "VALUES ('play', 'LAST_FM', 'account', 'Track', 'Artist', 123, 0, 0)",
+                            )
+                        }
                     }
                     JdbcSQLiteDriver().open(current.path).use { connection ->
                         copyLegacyBackupTables(connection, legacy.path, version)

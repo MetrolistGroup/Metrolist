@@ -212,6 +212,12 @@ internal fun MobileAlbumScreen(
                 trackContainer = { song, content -> SongSwipeActions(song, onSwipeFeedback, content = content) },
                 album = page.album,
                 songs = page.songs,
+                allSongsLoaded =
+                    !isLoading &&
+                        (
+                            (page.playlistPage != null && page.playlistPage?.hasMore != true) ||
+                                (page.playlistPage == null && page.album.songCount != null && page.album.songCount == page.songs.size)
+                        ),
                 text = albumContentText(),
                 onPlayAll = { queue ->
                     playbackController.playQueue(queue)

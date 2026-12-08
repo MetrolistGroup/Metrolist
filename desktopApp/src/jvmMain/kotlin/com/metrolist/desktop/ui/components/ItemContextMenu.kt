@@ -288,6 +288,7 @@ fun SongContextMenu(
     onDismiss: () -> Unit,
 ) {
     var showDetails by remember(song.id) { mutableStateOf(false) }
+    val personalMenu = rememberPersonalMediaMenu(song, onDismiss)
     var showEditDialog by remember(song.id) { mutableStateOf(false) }
     val deleteUploadAction =
         if (expanded) rememberDeleteUploadAction(song, remember { GlobalContext.get().get<MusicDatabase>() }, onDismiss) else null
@@ -307,7 +308,11 @@ fun SongContextMenu(
             onDismiss()
         })
     }
-    MediaContextMenu(expanded = expanded && !showEditDialog && !showDetails, offset = offset, onDismiss = onDismiss) {
+    MediaContextMenu(
+        expanded = expanded && !showEditDialog && !showDetails && !personalMenu.dialogOpen,
+        offset = offset,
+        onDismiss = onDismiss,
+    ) {
         val playback = LocalPlaybackController.current
         val isLiked = SongLikeState.isLikedAsState(song.id)
         val isDisliked = SongLikeState.isDislikedAsState(song.id)
@@ -381,7 +386,7 @@ fun SongContextMenu(
                         }
                     }
                 },
-            additionalActions = additionalActions,
+            additionalActions = personalMenu.actions + additionalActions,
         )
     }
 }
@@ -399,7 +404,8 @@ fun AlbumContextMenu(
     pinnedId: String? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
 ) {
-    MediaContextMenu(expanded = expanded, offset = offset, onDismiss = onDismiss) {
+    val personalMenu = rememberPersonalMediaMenu(album, onDismiss)
+    MediaContextMenu(expanded = expanded && !personalMenu.dialogOpen, offset = offset, onDismiss = onDismiss) {
         val playback = LocalPlaybackController.current
         val isPinned = album.id in HomeState.uiState.speedDialPinnedIds
         val playbackActions =
@@ -426,7 +432,7 @@ fun AlbumContextMenu(
             onDownload = { withMediaSongs(album, songs, DownloadManager::downloadAll) },
             onHideFromLibrary = onHideFromLibrary,
             onGoToArtist = ArtistState::fetchArtistData,
-            additionalActions = additionalActions,
+            additionalActions = personalMenu.actions + additionalActions,
         )
     }
 }
@@ -503,6 +509,7 @@ fun PlaylistContextMenu(
     onPlaybackAction: () -> Unit = {},
 ) {
     val playlist = localizedBuiltinPlaylist(playlist)
+    val personalMenu = rememberPersonalMediaMenu(playlist, onDismiss)
     var showExportDialog by remember(playlist.id) { mutableStateOf(false) }
     val removal = remember(playlist.id) { DownloadRemovalState() }
     val isDownloadedCollection = playlist.id == "auto:downloaded"
@@ -514,7 +521,7 @@ fun PlaylistContextMenu(
         } else {
             downloadSongs.ifEmpty { actionSongs }
         }
-    MediaContextMenu(expanded = expanded, offset = offset, onDismiss = onDismiss) {
+    MediaContextMenu(expanded = expanded && !personalMenu.dialogOpen, offset = offset, onDismiss = onDismiss) {
         val playback = LocalPlaybackController.current
         val isPinned = HomeState.uiState.speedDialPinnedIds.any { speedDialItemId(it) == speedDialItemId(playlist.id) }
         val builtin = BuiltinPlaylist.fromId(playlist.id)
@@ -526,7 +533,7 @@ fun PlaylistContextMenu(
                 onTogglePin = {
                     if (isPinned) HomeState.unpinSpeedDialItem(playlist.id) else HomeState.pinSpeedDialItem(playlist)
                 },
-                additionalActions = additionalActions,
+                additionalActions = personalMenu.actions + additionalActions,
             )
         }
         val isAuto = playlist.id.startsWith("auto:")
@@ -624,7 +631,7 @@ fun PlaylistContextMenu(
             onSelect = onSelect,
             onRename = onRename,
             onDelete = onDelete,
-            additionalActions = additionalActions,
+            additionalActions = personalMenu.actions + additionalActions,
         )
     }
     PopupContent(removal.pendingIds) { ids ->

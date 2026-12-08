@@ -60,6 +60,8 @@ import com.metrolist.desktop.ui.screens.HomeScreen
 import com.metrolist.desktop.ui.screens.LibraryScreen
 import com.metrolist.desktop.ui.screens.ListenTogetherScreen
 import com.metrolist.desktop.ui.screens.LocalPlaylistScreen
+import com.metrolist.desktop.ui.screens.PersonalAlbumPlaylistsScreen
+import com.metrolist.desktop.ui.screens.PersonalRatingsScreen
 import com.metrolist.desktop.ui.screens.PlaylistScreen
 import com.metrolist.desktop.ui.screens.PodcastScreen
 import com.metrolist.desktop.ui.screens.SearchResultsList
@@ -217,6 +219,22 @@ fun AppContentHost(
 
                     is Screen.AutoPlaylist -> {
                         LocalPlaylistScreen(destination.type)
+                    }
+
+                    Screen.PersonalAlbumPlaylists -> {
+                        PersonalAlbumPlaylistsScreen()
+                    }
+
+                    is Screen.PersonalAlbumPlaylist -> {
+                        PersonalAlbumPlaylistsScreen(destination.playlistId)
+                    }
+
+                    Screen.PersonalRatings -> {
+                        PersonalRatingsScreen()
+                    }
+
+                    is Screen.PersonalRatedItems -> {
+                        PersonalRatingsScreen(destination.albums, destination.stars * 2)
                     }
 
                     Screen.ListenTogetherBlockedUsers -> {

@@ -49,6 +49,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -104,6 +105,7 @@ import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.ListThumbnailSize
 import com.metrolist.shared.constants.currentGridThumbnailHeight
+import com.metrolist.shared.db.HistoryStatisticsSource
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.albums
 import com.metrolist.shared.generated.resources.artists
@@ -138,6 +140,10 @@ import com.metrolist.shared.generated.resources.statistics_period_summary_no_tim
 import com.metrolist.shared.generated.resources.statistics_play_count_duration
 import com.metrolist.shared.generated.resources.statistics_plays
 import com.metrolist.shared.generated.resources.statistics_plays_label
+import com.metrolist.shared.generated.resources.statistics_source_android
+import com.metrolist.shared.generated.resources.statistics_source_combined
+import com.metrolist.shared.generated.resources.statistics_source_desktop
+import com.metrolist.shared.generated.resources.statistics_source_total
 import com.metrolist.shared.generated.resources.statistics_time
 import com.metrolist.shared.generated.resources.wrapped
 import com.metrolist.shared.generated.resources.wrapped_short
@@ -217,6 +223,7 @@ data class StatisticsItem(
 )
 
 data class StatisticsUiState(
+    val source: HistoryStatisticsSource = HistoryStatisticsSource.COMBINED,
     val period: StatisticsPeriod = StatisticsPeriod.WEEK,
     val dateRange: StatisticsDateRange? = null,
     val mode: StatisticsPeriodMode = StatisticsPeriodMode.CONTINUOUS,
@@ -238,6 +245,7 @@ data class StatisticsUiState(
 fun StatisticsScreen(
     state: StatisticsUiState,
     onPeriodSelected: (StatisticsPeriod) -> Unit,
+    onSourceSelected: ((HistoryStatisticsSource) -> Unit)? = null,
     onModeSelected: (StatisticsPeriodMode) -> Unit,
     onDateRangeSelected: (StatisticsDateRange) -> Unit,
     onPlayAll: (shuffle: Boolean) -> Unit,
@@ -286,7 +294,7 @@ fun StatisticsScreen(
             }
         }
     }
-    LaunchedEffect(state.period, state.mode, state.dateRange) {
+    LaunchedEffect(state.period, state.mode, state.dateRange, state.source) {
         snapshotFlow { isLoading }.first { !it }
         // Off-screen carousels wait for layout, so reset each one independently.
         launch { tracksState.scrollToItem(0) }
@@ -433,6 +441,29 @@ fun StatisticsScreen(
                                                 Text(stringResource(Res.string.shuffle), style = MaterialTheme.typography.titleMedium)
                                             }
                                             HorizontalDivider(Modifier.padding(top = 8.dp))
+                                        }
+                                    }
+                                    if (onSourceSelected != null) {
+                                        item {
+                                            Row(
+                                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                HistoryStatisticsSource.entries.forEach { source ->
+                                                    val label =
+                                                        when (source) {
+                                                            HistoryStatisticsSource.COMBINED -> Res.string.statistics_source_combined
+                                                            HistoryStatisticsSource.TOTAL -> Res.string.statistics_source_total
+                                                            HistoryStatisticsSource.ANDROID -> Res.string.statistics_source_android
+                                                            HistoryStatisticsSource.DESKTOP -> Res.string.statistics_source_desktop
+                                                        }
+                                                    FilterChip(
+                                                        selected = state.source == source,
+                                                        onClick = { onSourceSelected(source) },
+                                                        label = { Text(stringResource(label)) },
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                     item { PeriodButtons(state, onPeriodSelected, onModeSelected, onDateRangeSelected) }

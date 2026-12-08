@@ -123,6 +123,12 @@ fun rememberDeviceConnectSettingsHost(): DeviceConnectSettingsHost {
     return DeviceConnectSettingsHost(
         state = manager.state,
         playbackState = manager.remote.state,
+        personalLibrarySyncState = manager.personalLibrarySyncState,
+        onSyncPersonalLibrary = { id -> scope.launch { manager.syncPersonalLibrary(id) } },
+        onHistorySyncEnabledChange = { enabled ->
+            Settings.shared.deviceConnectHistorySyncEnabled = enabled
+            manager.refreshHistorySyncCapability()
+        },
         permissionRequired = !permissionGranted && requiredPermission != null,
         onEnabledChange = { enabled ->
             if (!enabled) {

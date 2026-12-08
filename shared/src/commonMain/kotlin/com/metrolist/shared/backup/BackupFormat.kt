@@ -94,6 +94,7 @@ fun requireSupportedBackupDatabaseVersion(
 
 // Holds per-query scratch rows only, so its presence says nothing about the backup's version.
 private val TRANSIENT_TABLES = setOf("history_stat_exclusion")
+private val PERSONAL_LIBRARY_TABLES = setOf("personal_album_playlist", "personal_album_playlist_entry", "personal_media_rating")
 
 fun requireSupportedBackupDatabaseTables(
     version: Int,
@@ -101,6 +102,10 @@ fun requireSupportedBackupDatabaseTables(
 ) {
     requireSupportedBackupDatabaseVersion(version, DATABASE_VERSION)
     val tables = allTables - TRANSIENT_TABLES
+    val personalLibraryTables =
+        (if (version >= 70) PERSONAL_LIBRARY_TABLES else emptySet()) +
+            (if (version >= 73) setOf("personal_sync_identity", "personal_sync_record") else emptySet()) +
+            (if (version >= 74) setOf("history_sync_record") else emptySet())
     val required =
         when {
             version == 1 -> setOf("song", "artist", "playlist", "playlist_song")
@@ -108,7 +113,7 @@ fun requireSupportedBackupDatabaseTables(
             version < 50 -> ROOM_DATA_TABLES
             version < 51 -> ROOM_DATA_TABLES + "import_track_match"
             else -> ROOM_DATA_TABLES + setOf("import_track_match", "history_snapshot", "history_provenance", "history_import_policy")
-        } + (if (version >= 58) setOf("pending_scrobble") else emptySet())
+        } + (if (version >= 58) setOf("pending_scrobble") else emptySet()) + personalLibraryTables
     val supported =
         when {
             version == 1 -> {
@@ -125,7 +130,7 @@ fun requireSupportedBackupDatabaseTables(
                     (if (version >= 51) setOf("history_snapshot", "history_provenance", "history_import_policy") else emptySet()) +
                     (if (version >= 58) setOf("pending_scrobble") else emptySet())
             }
-        }
+        } + personalLibraryTables
     val speedDialTables = tables.intersect(setOf("speed_dial", "speed_dial_item"))
     require(
         tables.containsAll(required) &&

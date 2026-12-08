@@ -3,6 +3,7 @@ package com.metrolist.desktop.history
 import com.metrolist.shared.api.lastfm.LastFmListen
 import com.metrolist.shared.db.HistoryCursor
 import com.metrolist.shared.db.HistoryStatGroup
+import com.metrolist.shared.db.HistoryStatisticsSource
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.StoredHistoryPlay
 import com.metrolist.shared.db.StoredHistoryRow
@@ -213,7 +214,7 @@ object HistoryRepository {
         playTimeMs: Long? = null,
     ) {
         initialize()
-        database.recordHistoryPlay(song, playedAt, source, remoteFeedbackToken, remoteSynced, playTimeMs)
+        database.recordHistoryPlay(song, playedAt, source, remoteFeedbackToken, remoteSynced, playTimeMs, origin = "DESKTOP")
     }
 
     suspend fun getRecentHistory(
@@ -259,9 +260,10 @@ object HistoryRepository {
         sinceMs: Long,
         untilMs: Long,
         lastFm: List<LastFmListen> = emptyList(),
+        source: HistoryStatisticsSource = HistoryStatisticsSource.COMBINED,
     ) = run {
         initialize()
-        database.historyStatisticsSnapshot(sinceMs, untilMs, lastFm = lastFm)
+        database.historyStatisticsSnapshot(sinceMs, untilMs, lastFm = lastFm, source = source)
     }
 
     suspend fun getMostPlayed(

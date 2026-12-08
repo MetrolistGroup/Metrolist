@@ -445,6 +445,7 @@ suspend fun MusicDatabase.recordHistoryPlay(
     remoteDateLabel: String? = null,
     remoteOrder: Int = 0,
     remoteAccountKey: String? = null,
+    origin: String = "UNKNOWN",
 ): Long? {
     if (song.id.isBlank()) return null
     return withDatabaseTransaction {
@@ -470,6 +471,7 @@ suspend fun MusicDatabase.recordHistoryPlay(
                 ),
             )
         if (id > 0) {
+            if (source == "LOCAL") markHistorySyncEvent(id, origin)
             if (source == "LOCAL" && playTimeMs != null && playTimeMs > 0) {
                 dao.incrementTotalPlayTime(song.id, playTimeMs)
             }
@@ -553,6 +555,9 @@ suspend fun MusicDatabase.deleteHistoryEntries(
         removeRemote(tokens)
     }
     withDatabaseTransaction {
-        chunks.forEach { dao().deleteHistoryIds(it) }
+        chunks.forEach {
+            dao().deleteHistorySyncIds(it)
+            dao().deleteHistoryIds(it)
+        }
     }
 }

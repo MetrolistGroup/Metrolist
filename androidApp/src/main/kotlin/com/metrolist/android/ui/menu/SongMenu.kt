@@ -20,14 +20,17 @@ import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.PlayerConnection
+import com.metrolist.android.ui.screens.PersonalMediaRatingDialog
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.blocked_artists_count
 import com.metrolist.shared.generated.resources.disliked_song
+import com.metrolist.shared.generated.resources.personal_edit_rating
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.refetch_desc
 import com.metrolist.shared.generated.resources.removed_dislike
+import com.metrolist.shared.generated.resources.share_recommendation
 import com.metrolist.shared.generated.resources.share_song
 import com.metrolist.shared.generated.resources.song_updated
 import com.metrolist.shared.generated.resources.suggested_to_host
@@ -104,6 +107,8 @@ fun SongMenu(
         ?: remember { mutableStateOf(false) }
     val isGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
     var showEditDialog by remember { mutableStateOf(false) }
+    var showRatingDialog by remember(song.id) { mutableStateOf(false) }
+    var showRecommendationDialog by remember(song.id) { mutableStateOf(false) }
     var showDetails by remember(song.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val menuSheetState = rememberModalSheetState(confirmValueChange = { it != SheetValue.Hidden || !downloadAction.isConfirming() })
@@ -204,6 +209,22 @@ fun SongMenu(
             trailingPrimaryActions = trailingPrimaryActions,
             additionalActions =
                 listOfNotNull(
+                    if (!isTv && !song.isPodcast) {
+                        PlayerMenuAction(
+                            MetrolistIcons.Outlined.Share,
+                            stringResource(Res.string.share_recommendation),
+                        ) { showRecommendationDialog = true }
+                    } else {
+                        null
+                    },
+                    if (!song.isPodcast) {
+                        PlayerMenuAction(
+                            MetrolistIcons.Outlined.Star,
+                            stringResource(Res.string.personal_edit_rating),
+                        ) { showRatingDialog = true }
+                    } else {
+                        null
+                    },
                     onRefetch?.let {
                         PlayerMenuAction(
                             MetrolistIcons.Outlined.Refresh,
@@ -216,7 +237,11 @@ fun SongMenu(
                     },
                 ),
         )
-    if (showDetails) {
+    if (showRecommendationDialog) {
+        RecommendationShareDialog(item = song, onDismiss = onDismiss)
+    } else if (showRatingDialog) {
+        PersonalMediaRatingDialog(item = song, onDismiss = onDismiss)
+    } else if (showDetails) {
         SongDetailsSheet(song = song, onDismiss = onDismiss)
     } else if (showEditDialog) {
         val effectiveSong = SongMetadataState.displayed(song)
@@ -239,7 +264,7 @@ fun SongMenu(
             onReset = { withContext(Dispatchers.IO) { resetSongMetadata(database, song.id) } },
         )
     }
-    if (!showEditDialog) {
+    if (!showEditDialog && !showRatingDialog && !showRecommendationDialog) {
         MediaMenuBottomSheet(
             model = model,
             expanded = !showDetails,
