@@ -793,8 +793,11 @@ internal class AutomotiveMediaLibrary(
 
     suspend fun searchSongs(query: String): List<SongItem> {
         invalidateChangedLikeQueues()
-        val key = query.trim().lowercase()
+        val trimmed = query.trim()
+        val key = trimmed.lowercase()
         if (key.isBlank()) return emptyList()
+        val normalized = trimmed.normalizeForSearch().trim()
+        if (normalized.isEmpty()) return emptyList()
         val connected = isNetworkConnected()
         searchResults[key]
             ?.takeIf { nowMs() - it.cachedAtMs < SEARCH_CACHE_TTL_MS && (!connected || it.remoteSucceeded) }
@@ -804,8 +807,6 @@ internal class AutomotiveMediaLibrary(
             coroutineScope {
                 val local =
                     async(Dispatchers.Default) {
-                        val normalized = query.trim().normalizeForSearch()
-                        if (normalized.isEmpty()) return@async emptyList()
                         val exactTitleIds = ArrayList<String>(SEARCH_LIMIT)
                         val titleIds = ArrayList<String>(SEARCH_LIMIT)
                         val metadataIds = ArrayList<String>(SEARCH_LIMIT)
@@ -839,7 +840,7 @@ internal class AutomotiveMediaLibrary(
                 val remote =
                     async {
                         if (!connected) return@async null
-                        repository.searchFiltered(query.trim(), SearchFilter.SONG)
+                        repository.searchFiltered(trimmed, SearchFilter.SONG)
                     }
                 val page = remote.await()
                 val combined =

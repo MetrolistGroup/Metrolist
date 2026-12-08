@@ -295,7 +295,7 @@ private fun highlightSearchMatches(
     text: String,
     query: String,
 ): AnnotatedString {
-    val match = query.trim().normalizeForSearch()
+    val match = query.normalizeForSearch().trim()
     if (match.isEmpty()) return AnnotatedString(text)
     val folded = StringBuilder(text.length)
     val indexMap = ArrayList<Int>(text.length)
@@ -341,7 +341,7 @@ internal fun rememberSettingsSearchResults(
     registry: SettingsUiRegistry,
     query: String,
 ): List<SettingsSearchResult> {
-    val normalized = query.trim().normalizeForSearch()
+    val normalized = query.normalizeForSearch().trim()
     val listenTogetherEnabled = Settings.shared.listenTogetherEnabled
     return remember(registry, normalized, listenTogetherEnabled) {
         settingsSearchResults(registry, normalized, listenTogetherEnabled)
@@ -353,7 +353,7 @@ internal fun settingsSearchResults(
     normalized: String,
     listenTogetherEnabled: Boolean,
 ): List<SettingsSearchResult> {
-    val foldedQuery = normalized.trim().normalizeForSearch()
+    val foldedQuery = normalized.normalizeForSearch().trim()
     return if (foldedQuery.isEmpty()) {
         emptyList()
     } else {
