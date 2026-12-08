@@ -59,6 +59,15 @@ data class SongPlayTime(
     val totalPlayTime: Long,
 )
 
+data class SongSearchRow(
+    val id: String,
+    val title: String,
+    val customTitle: String?,
+    val customArtist: String?,
+    val albumName: String?,
+    val artistNames: String?,
+)
+
 private const val SQLITE_MAX_BIND_PARAMETERS = 999
 
 @Dao
@@ -354,6 +363,17 @@ interface SongDao {
     @Transaction
     @Query("SELECT * FROM song WHERE isLocal = 1 OR isDownloaded = 1 OR isCached = 1 ORDER BY rowid")
     suspend fun offlineCandidateSongs(): List<Song>
+
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist, song.albumName,
+            (SELECT GROUP_CONCAT(a.name, char(31)) FROM song_artist_map sam JOIN artist a ON a.id = sam.artistId WHERE sam.songId = song.id) AS artistNames
+        FROM song
+        WHERE song.inLibrary IS NOT NULL
+        ORDER BY COALESCE(song.customTitle, song.title), song.id
+        """,
+    )
+    suspend fun librarySongSearchRows(): List<SongSearchRow>
 
     @Transaction
     @Query(

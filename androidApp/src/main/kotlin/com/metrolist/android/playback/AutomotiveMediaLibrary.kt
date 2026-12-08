@@ -28,7 +28,6 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.model.matchesNormalizedSongQuery
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.AutomotiveAutoPlaylist
@@ -44,6 +43,7 @@ import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.libraryArtwork
+import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -805,22 +805,26 @@ internal class AutomotiveMediaLibrary(
                 val local =
                     async(Dispatchers.Default) {
                         val normalized = query.trim().normalizeForSearch()
-                        val matches = ArrayList<SongItem>(SEARCH_LIMIT)
-                        var offset = 0
-                        while (matches.size < SEARCH_LIMIT) {
-                            val batch = database.dao().songsByNameAsc(SEARCH_BATCH_SIZE, offset).first()
-                            if (batch.isEmpty()) break
-                            for (song in batch) {
-                                val item = song.toSongItem()
-                                if (item.matchesNormalizedSongQuery(normalized)) {
-                                    matches.add(item)
-                                    if (matches.size >= SEARCH_LIMIT) break
-                                }
-                            }
-                            if (batch.size < SEARCH_BATCH_SIZE) break
-                            offset += batch.size
+                        val matchedIds =
+                            database
+                                .dao()
+                                .librarySongSearchRows()
+                                .asSequence()
+                                .filter { row ->
+                                    row.title.containsNormalized(normalized) ||
+                                        row.customTitle?.containsNormalized(normalized) == true ||
+                                        row.customArtist?.containsNormalized(normalized) == true ||
+                                        row.albumName?.containsNormalized(normalized) == true ||
+                                        row.artistNames?.split('\u001F')?.any { it.containsNormalized(normalized) } == true
+                                }.take(SEARCH_LIMIT)
+                                .map { it.id }
+                                .toList()
+                        if (matchedIds.isEmpty()) {
+                            emptyList()
+                        } else {
+                            val byId = database.dao().getSongsByIds(matchedIds).associateBy { it.id }
+                            matchedIds.mapNotNull { byId[it]?.toSongItem() }
                         }
-                        matches
                     }
                 val remote =
                     async {
@@ -1573,7 +1577,6 @@ internal class AutomotiveMediaLibrary(
 
     private companion object {
         const val SEARCH_LIMIT = 100
-        const val SEARCH_BATCH_SIZE = 200
         const val MAX_CACHED_SEARCHES = 32
         const val SEARCH_CACHE_TTL_MS = 2 * 60 * 1000L
         const val MAX_REMOTE_PLAYLIST_PAGES = 100
