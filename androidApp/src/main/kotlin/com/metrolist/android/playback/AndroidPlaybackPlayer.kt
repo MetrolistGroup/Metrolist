@@ -188,6 +188,7 @@ interface AndroidPlaybackPlayer {
 
     var onPreloadedPlaybackCommitted: ((SongItem, PlaybackResource) -> Unit)?
     var consumePreloadedNext: (() -> Boolean)?
+    var skipDuringCrossfade: (() -> Boolean)?
     var startPreloadedNextAtEof: ((Long) -> Unit)?
 
     fun skipToNext(resumePlayback: Boolean = wantsPlayback)

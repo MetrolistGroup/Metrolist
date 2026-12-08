@@ -3597,6 +3597,7 @@ object PlayerState {
             clearSleepTimer()
             return
         }
+        if (!fromEOF && !fromFailure && !castManager.state.value.isConnected && transitions.finishCrossfadeForSkip()) return
 
         val startPlaying =
             if (fromEOF || fromFailure || fromListenTogether || fromRemoteControl || castManager.state.value.isConnected) {

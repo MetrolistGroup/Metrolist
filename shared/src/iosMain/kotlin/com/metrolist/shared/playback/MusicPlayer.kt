@@ -1410,6 +1410,24 @@ class MusicPlayer internal constructor(
         cancelPreparedPlayback()
     }
 
+    // Skipping during a fade finishes it quickly and keeps the incoming track playing instead of restarting it.
+    internal fun finishCrossfadeForSkip(): Boolean {
+        val startMs = crossfadeStartMs ?: return false
+        val endMs = crossfadeEndMs ?: return false
+        if (!wantsPlayback || preparedPlayback?.player?.timeControlStatus != AVPlayerTimeControlStatusPlaying) return false
+        val positionMs = nativePositionMs()
+        // The window is in media time, which runs at the playback speed.
+        val remainingMs = PLAYBACK_CROSSFADE_SKIP_MS * _playbackSpeed.value
+        if (endMs - positionMs <= remainingMs) return true
+        // Keep the current progress and stretch the window so the rest of the fade takes PLAYBACK_CROSSFADE_SKIP_MS.
+        val progress = playbackCrossfadeProgress(startMs, endMs, positionMs)
+        val windowMs = (remainingMs / (1f - progress).coerceAtLeast(0.01f)).toLong()
+        val newStartMs = positionMs - (progress * windowMs).toLong()
+        crossfadeStartMs = newStartMs
+        crossfadeEndMs = newStartMs + windowMs
+        return true
+    }
+
     private fun beginCrossfadeReporting(prepared: PreparedPlayback) {
         if (crossfadeReportingActiveFlow.value) return
         val outgoingSong = _currentSong.value ?: return

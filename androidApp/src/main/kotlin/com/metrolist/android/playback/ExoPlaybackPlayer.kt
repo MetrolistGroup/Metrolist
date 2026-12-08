@@ -1490,9 +1490,11 @@ class ExoPlaybackPlayer(
 
     override var onPreloadedPlaybackCommitted: ((SongItem, PlaybackResource) -> Unit)? = null
     override var consumePreloadedNext: (() -> Boolean)? = null
+    override var skipDuringCrossfade: (() -> Boolean)? = null
     override var startPreloadedNextAtEof: ((Long) -> Unit)? = null
 
     override fun skipToNext(resumePlayback: Boolean) {
+        if (resumePlayback && nextStarted && skipDuringCrossfade?.invoke() == true) return
         advanceWithPreloadedNext(
             ready =
                 resumePlayback && wantsPlayback && !nextStarted &&
