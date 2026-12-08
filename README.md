@@ -1,17 +1,18 @@
-<div style="display: flex; gap: 1rem;">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
-  <div>
-      <h1>Metrolist</h1>
-      <h3>A Material Design YouTube Music client for Android, iOS and desktop</h3>
-      <div style="display: flex; gap: 1rem;">
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Latest release" /></a>
-        <a href="https://github.com/MetrolistGroup/Metrolist/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MetrolistGroup/metrolist?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/downloads/MetrolistGroup/Metrolist/total?style=for-the-badge&labelColor=0d1117" alt="Downloads" /></a>
-      </div>
-  </div>
-</div>
+# Al Toke
 
-<br>
+**Dale play a lo que te gusta y descubre algo nuevo por el camino.**
+
+Al Toke es un reproductor de YouTube Music con un toque chileno, basado en [Metrolist](https://github.com/MetrolistGroup/Metrolist). El proyecto parte de su reproductor para Android, iOS y escritorio. Las primeras pruebas de Al Toke serán en Windows.
+
+## En desarrollo
+
+El modo aleatorio inteligente está planificado. Intercalará recomendaciones de YouTube Music en la cola para descubrir canciones que todavía no tienes en tus «Me gusta» ni has escuchado en los últimos siete días.
+
+[Guía de desarrollo](docs/development.md) · [Licencia GPL-3.0](LICENSE)
+
+## Proyecto original
+
+Los enlaces de comunidad, versiones, donaciones y traducciones de abajo corresponden a Metrolist y a su equipo.
 
 <div style="display: flex; gap: 0.5rem; align-items: center;">
   <a href="https://www.blacksmith.sh"><img src="assets/blacksmith-powered.svg" alt="CI powered by Blacksmith" height="32" /></a>
@@ -77,7 +78,7 @@ DO NOT REMOVE THIS SECTION, I WANT TO ADD IT LATER!!!
 
 <div align="center">
 
-<h1><a id="download-now"></a>Download now</h1>
+<h1><a id="download-now"></a>Metrolist downloads</h1>
 
 <p>Setup guides: <a href="docs/install/android.md">Android</a> · <a href="docs/install/ios.md">iOS</a> · <a href="docs/install/windows.md">Windows</a> · <a href="docs/install/macos.md">macOS</a> · <a href="docs/install/linux.md">Linux</a></p>
 
@@ -165,7 +166,7 @@ brew install metrolistgroup/tap/metrolist
 
 <div align="center">
 
-<h1><a id="support-the-project"></a>Support the project</h1>
+<h1><a id="support-the-project"></a>Support Metrolist</h1>
 
 Metrolist is free and open-source. Donations support its development.
 
@@ -259,7 +260,7 @@ Metrolist uses these projects and services.
 <br>
 
 <div align="center">
-<h1>Contributors</h1>
+<h1>Metrolist contributors</h1>
 <p>To contribute code, start with the <a href="docs/README.md">developer docs</a>.</p>
 <a href="https://github.com/MetrolistGroup/Metrolist/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=MetrolistGroup/Metrolist" alt="Contributors" />
