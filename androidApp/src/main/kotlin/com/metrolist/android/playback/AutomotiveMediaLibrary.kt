@@ -907,16 +907,17 @@ internal class AutomotiveMediaLibrary(
                                     return result
                                 }
 
+                                val compoundReserve = if (compoundCustomIds.isEmpty()) 0 else 1
                                 val titleSlots =
                                     if (exactArtistCustomIds.isEmpty()) {
-                                        SEARCH_LIMIT
+                                        (SEARCH_LIMIT - compoundReserve).coerceAtLeast(1)
                                     } else {
-                                        (SEARCH_LIMIT - exactArtistCustomIds.size).coerceAtLeast(1)
+                                        (SEARCH_LIMIT - exactArtistCustomIds.size - compoundReserve).coerceAtLeast(1)
                                     }
                                 val playableTitles = resolvePlayable(exactTitleCustomIds, SEARCH_LIMIT - size)
                                 addAll(playableTitles.take(titleSlots))
                                 val playableCompounds = resolvePlayable(compoundCustomIds, SEARCH_LIMIT - size)
-                                addAll(playableCompounds.take(1))
+                                addAll(playableCompounds.take(compoundReserve))
                                 addAll(resolvePlayable(exactArtistCustomIds, SEARCH_LIMIT - size))
                                 addAll(playableTitles.drop(titleSlots).take((SEARCH_LIMIT - size).coerceAtLeast(0)))
                                 addAll(playableCompounds.drop(1).take((SEARCH_LIMIT - size).coerceAtLeast(0)))
@@ -943,6 +944,7 @@ internal class AutomotiveMediaLibrary(
                                                 stored.copy(
                                                     isExplicit = stored.isExplicit || song.isExplicit,
                                                     isUnavailable = song.isUnavailable,
+                                                    musicVideoType = song.musicVideoType ?: stored.musicVideoType,
                                                 ),
                                             )
                                         }
@@ -974,10 +976,11 @@ internal class AutomotiveMediaLibrary(
                         repository.searchFiltered(query.trim(), SearchFilter.SONG)
                     }
                 val page = remote.await()
+                val combinedSongs = local.await() + page?.items.orEmpty().filterIsInstance<SongItem>()
+                val combinedExplicitIds = combinedSongs.filter { it.isExplicit }.mapTo(hashSetOf()) { it.id }
                 val combinedCandidates =
-                    filterSongs(
-                        local.await() + page?.items.orEmpty().filterIsInstance<SongItem>(),
-                    ).distinctBy { it.id }
+                    filterSongs(combinedSongs.map { if (it.id in combinedExplicitIds) it.copy(isExplicit = true) else it })
+                        .distinctBy { it.id }
                 val combined = rankExactMatches(query.trim(), combinedCandidates)
                 combined to (page?.onlineSearchFailed == false)
             }
