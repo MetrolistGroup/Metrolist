@@ -35,7 +35,6 @@ import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -89,8 +88,7 @@ object MusicRecognitionService : KoinComponent {
 
     fun shouldUseInternalAudio(context: Context): Boolean = InternalAudioCapture.shouldUseInternalAudio(context)
 
-    fun observeInternalAudioEligibility(context: Context): Flow<Boolean> =
-        InternalAudioCapture.observeInternalAudioEligibility(context)
+    fun observeInternalAudioEligibility(context: Context): Flow<Boolean> = InternalAudioCapture.observeInternalAudioEligibility(context)
 
     fun requestLaunchStart() {
         _pendingLaunchStart.value = true
@@ -219,7 +217,6 @@ object MusicRecognitionService : KoinComponent {
             val projectionStoppedByUs = AtomicBoolean(false)
             val internalReleased = AtomicBoolean(false)
             var internalRecorder: AudioRecord? = null
-            var internalJob: Job? = null
             val projectionCallback =
                 if (mediaProjection != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     object : MediaProjection.Callback() {
@@ -232,7 +229,6 @@ object MusicRecognitionService : KoinComponent {
                                 _audioLevel.value = micLevel
                             }
                             onProjectionReleased()
-                            internalJob?.cancel()
                             val _ = runCatching { internalRecorder?.stop() }
                         }
                     }.also { callback ->
@@ -274,6 +270,7 @@ object MusicRecognitionService : KoinComponent {
                                             captureStream(
                                                 recorder = recorder,
                                                 bufferSize = bufferSize,
+                                                stopRequested = { projectionRevoked.get() },
                                                 onStarted = {
                                                     if (!projectionRevoked.get()) {
                                                         _isInternalAudio.value = true
@@ -287,10 +284,8 @@ object MusicRecognitionService : KoinComponent {
                                             }
                                         }.onFailure { error ->
                                             _isInternalAudio.value = false
-                                            if (error is CancellationException && !projectionRevoked.get()) throw error
-                                            if (error !is CancellationException) {
-                                                Timber.tag(LOG_TAG).w(error, "Internal audio capture failed")
-                                            }
+                                            if (error is CancellationException) throw error
+                                            Timber.tag(LOG_TAG).w(error, "Internal audio capture failed")
                                         }.getOrNull()
                                     } finally {
                                         _isInternalAudio.value = false
@@ -299,7 +294,7 @@ object MusicRecognitionService : KoinComponent {
                                             recorder.release()
                                         }
                                     }
-                                }.also { internalJob = it }
+                                }
                             }
                     val micDeferred =
                         micRecorder?.let { recorder ->
@@ -369,6 +364,7 @@ object MusicRecognitionService : KoinComponent {
     private suspend fun captureStream(
         recorder: AudioRecord,
         bufferSize: Int,
+        stopRequested: () -> Boolean = { false },
         onStarted: () -> Unit = {},
         onLevel: (Float) -> Unit,
     ): ByteArray =
@@ -379,7 +375,12 @@ object MusicRecognitionService : KoinComponent {
             recorder.startRecording()
             onStarted()
             try {
-                while (SystemClock.elapsedRealtime() - started < RECORDING_DURATION_MS && coroutineContext.isActive && !cancelRequested) {
+                while (
+                    SystemClock.elapsedRealtime() - started < RECORDING_DURATION_MS &&
+                    coroutineContext.isActive &&
+                    !cancelRequested &&
+                    !stopRequested()
+                ) {
                     val read = recorder.read(buffer, 0, buffer.size, AudioRecord.READ_NON_BLOCKING)
                     check(read >= 0) { "AudioRecord.read returned $read" }
                     if (read == 0) {

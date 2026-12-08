@@ -162,11 +162,11 @@ import com.metrolist.shared.generated.resources.processing
 import com.metrolist.shared.generated.resources.re_listen
 import com.metrolist.shared.generated.resources.recognition
 import com.metrolist.shared.generated.resources.recognition_error
-import com.metrolist.shared.generated.resources.recognition_listening_internal_hint
 import com.metrolist.shared.generated.resources.recognition_history
 import com.metrolist.shared.generated.resources.recognition_history_earlier
 import com.metrolist.shared.generated.resources.recognition_history_save_failed
 import com.metrolist.shared.generated.resources.recognition_listening_hint
+import com.metrolist.shared.generated.resources.recognition_listening_internal_hint
 import com.metrolist.shared.generated.resources.recognition_match_found
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_description
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_not_granted
