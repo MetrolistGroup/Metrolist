@@ -946,7 +946,7 @@ internal class AutomotiveMediaLibrary(
                                             SongMetadataState.apply(
                                                 stored.copy(
                                                     isExplicit = stored.isExplicit || song.isExplicit,
-                                                    isUnavailable = stored.isUnavailable || song.isUnavailable,
+                                                    isUnavailable = song.isUnavailable,
                                                     musicVideoType = song.musicVideoType ?: stored.musicVideoType,
                                                 ),
                                             )
@@ -1199,16 +1199,8 @@ internal class AutomotiveMediaLibrary(
                     ?.let { return AutomotiveVoiceQueue(it) }
                 voiceSongs = searchSongs(request.searchQuery)
             }
-            exactArtist =
-                playableSongs(voiceSongs)
-                    .asSequence()
-                    .filter { it.customArtist.isNullOrBlank() }
-                    .flatMap { it.artists.asSequence() }
-                    .firstNotNullOfOrNull { artist ->
-                        artist.id
-                            ?.takeIf { matchesArtistName(artist.name, artist.displayName, request.searchQuery) }
-                            ?.let { ArtistItem(it, artist.name, null) }
-                    }
+            exactArtist = exactVoiceArtist(voiceSongs, request.searchQuery)
+            val playableExactArtist = exactVoiceArtist(playableSongs(voiceSongs), request.searchQuery)
             val localArtist =
                 exactArtist
                     ?: exactLibraryArtist
@@ -1233,7 +1225,7 @@ internal class AutomotiveMediaLibrary(
                 if (hasPlayableSongs(songs)) return AutomotiveVoiceQueue(songs)
             }
             if ((artistQuery || request.focus == VoiceSearchFocus.ARTIST) && !isNetworkConnected()) {
-                val fallbackArtist = exactArtist ?: exactLibraryArtist
+                val fallbackArtist = playableExactArtist ?: exactArtist ?: exactLibraryArtist
                 val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery, fallbackArtist)
                 if (hasPlayableSongs(songs)) return AutomotiveVoiceQueue(songs)
                 val fuzzySongs = fuzzyArtistSongs(voiceSongs, request.searchQuery) { listOfNotNull(it.customArtist) }
@@ -1368,21 +1360,32 @@ internal class AutomotiveMediaLibrary(
         VoiceSearchMatcher.exactNameMatch(name, query) ||
             VoiceSearchMatcher.exactNameMatch(alias, query)
 
+    private fun canonicalCredits(song: SongItem): List<ArtistTiny> = song.canonicalArtists?.takeIf { it.isNotEmpty() } ?: song.artists
+
+    private fun exactVoiceArtist(
+        songs: List<SongItem>,
+        query: String,
+    ): ArtistItem? =
+        songs
+            .asSequence()
+            .flatMap { canonicalCredits(it).asSequence() }
+            .firstNotNullOfOrNull { artist ->
+                artist.id
+                    ?.takeIf { matchesArtistName(artist.name, artist.displayName, query) }
+                    ?.let { ArtistItem(it, artist.name, null) }
+            }
+
     private fun artistSongsFromVoiceResults(
         songs: List<SongItem>,
         query: String,
         matchedArtist: ArtistItem? = null,
     ): List<SongItem> =
         songs.filter { song ->
-            song.artists.any { artist ->
+            val artists = if (matchedArtist == null) song.artists else canonicalCredits(song)
+            artists.any { artist ->
                 when {
                     matchedArtist == null -> {
                         matchesArtistName(artist.name, artist.displayName, query)
-                    }
-
-                    !song.customArtist.isNullOrBlank() -> {
-                        matchesArtistName(artist.name, artist.displayName, matchedArtist.title) ||
-                            matchesArtistName(artist.name, artist.displayName, matchedArtist.displayTitle)
                     }
 
                     artist.id != null -> {
@@ -1903,25 +1906,25 @@ internal class AutomotiveMediaLibrary(
         songs: List<SongItem>,
         query: String,
     ): List<SongItem> {
-        val candidates = songs.filter { it.customArtist.isNullOrBlank() }
+        val candidates = songs.filter { canonicalCredits(it).isNotEmpty() }
         return VoiceSearchMatcher
-            .matchingArtistAliases(candidates.flatMap { song -> song.artists.map { it.name } }, query)
+            .matchingArtistAliases(candidates.flatMap { song -> canonicalCredits(song).map { it.name } }, query)
             .firstNotNullOfOrNull { alias ->
                 val key = VoiceSearchMatcher.artistAliasKey(alias)
                 val matchingSongs =
                     candidates.filter { song ->
-                        song.artists.any { VoiceSearchMatcher.artistAliasKey(it.name) == key }
+                        canonicalCredits(song).any { VoiceSearchMatcher.artistAliasKey(it.name) == key }
                     }
                 val artistIds =
                     matchingSongs
-                        .flatMap { it.artists }
+                        .flatMap { canonicalCredits(it) }
                         .filter { VoiceSearchMatcher.artistAliasKey(it.name) == key }
                         .mapNotNull { it.id }
                         .distinct()
                 artistIds
                     .firstNotNullOfOrNull { artistId ->
                         matchingSongs
-                            .filter { song -> song.artists.any { it.id == artistId } }
+                            .filter { song -> canonicalCredits(song).any { it.id == artistId } }
                             .takeIf { hasPlayableSongs(it) }
                     }
                     ?: matchingSongs.takeIf { hasPlayableSongs(it) }
