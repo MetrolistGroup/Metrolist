@@ -24,16 +24,19 @@ internal class AudioPositionDiagnostics {
         val config: AudioOutputProvider.OutputConfig,
         val output: AudioOutput,
     ) {
-        @Volatile var lastPositionUs: Long = Long.MIN_VALUE
+        var lastPositionUs: Long = Long.MIN_VALUE
 
-        @Volatile var lastPositionNs: Long = Long.MIN_VALUE
+        var lastPositionNs: Long = Long.MIN_VALUE
     }
 
     val details: Map<String, String>
         get() {
             val current = activeOutput ?: return emptyMap()
-            val positionUs = current.lastPositionUs.takeUnless { it == Long.MIN_VALUE } ?: return emptyMap()
-            val sampleNs = current.lastPositionNs.takeUnless { it == Long.MIN_VALUE } ?: System.nanoTime()
+            val (positionUs, sampleNs) =
+                synchronized(current) {
+                    if (current.lastPositionUs == Long.MIN_VALUE) return emptyMap()
+                    current.lastPositionUs to current.lastPositionNs
+                }
             return runCatching {
                 snapshot(
                     track = current.track,
@@ -100,8 +103,10 @@ internal class AudioPositionDiagnostics {
 
                     override fun getPositionUs(): Long {
                         val positionUs = super.getPositionUs()
-                        active.lastPositionUs = positionUs
-                        active.lastPositionNs = System.nanoTime()
+                        synchronized(active) {
+                            active.lastPositionUs = positionUs
+                            active.lastPositionNs = System.nanoTime()
+                        }
                         return positionUs
                     }
 
