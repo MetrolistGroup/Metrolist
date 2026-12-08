@@ -946,7 +946,7 @@ internal class AutomotiveMediaLibrary(
                                             SongMetadataState.apply(
                                                 stored.copy(
                                                     isExplicit = stored.isExplicit || song.isExplicit,
-                                                    isUnavailable = song.isUnavailable,
+                                                    isUnavailable = stored.isUnavailable || song.isUnavailable,
                                                     musicVideoType = song.musicVideoType ?: stored.musicVideoType,
                                                 ),
                                             )
@@ -1174,7 +1174,7 @@ internal class AutomotiveMediaLibrary(
                             }
                     }
                 }
-                request.bestMatch(playableVoiceSongs)?.let { return AutomotiveVoiceQueue(listOf(it)) }
+                request.bestMatch(playableSongs(voiceSongs))?.let { return AutomotiveVoiceQueue(listOf(it)) }
             }
             if (request.focus == VoiceSearchFocus.SONG) return AutomotiveVoiceQueue(emptyList())
         }
@@ -1200,7 +1200,7 @@ internal class AutomotiveMediaLibrary(
                 voiceSongs = searchSongs(request.searchQuery)
             }
             exactArtist =
-                voiceSongs
+                playableSongs(voiceSongs)
                     .asSequence()
                     .filter { it.customArtist.isNullOrBlank() }
                     .flatMap { it.artists.asSequence() }
