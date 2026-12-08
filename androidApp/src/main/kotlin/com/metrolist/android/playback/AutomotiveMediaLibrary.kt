@@ -1096,7 +1096,9 @@ internal class AutomotiveMediaLibrary(
                     (
                         localSongs.filter {
                             it.matchesSongQuery(request.searchQuery) ||
-                                it.artists.any { a -> matchesArtistName(a.name, a.displayName, request.searchQuery) }
+                                (it.artists + it.canonicalArtists.orEmpty()).any { a ->
+                                    matchesArtistName(a.name, a.displayName, request.searchQuery)
+                                }
                         } + searchedSongs
                     ).distinctBy { it.id }
                 val exactCustomArtistMatch =
@@ -1107,7 +1109,7 @@ internal class AutomotiveMediaLibrary(
                     }
                 val exactArtistNameOrAliasMatch =
                     relevant.any { song ->
-                        song.artists.any { artist ->
+                        (song.artists + song.canonicalArtists.orEmpty()).any { artist ->
                             matchesArtistName(artist.name, artist.displayName, request.searchQuery)
                         }
                     }
