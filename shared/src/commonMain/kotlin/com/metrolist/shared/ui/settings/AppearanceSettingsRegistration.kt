@@ -338,6 +338,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.useNativeWaylandBackend,
                 ) {
                     settings.useNativeWaylandBackend = it
+                    settings.gnomeWaylandBackendDefaultApplied = true
                     host.onSettingChanged(SettingsChangeEffect.RESTART, null)
                 }
                 switch(

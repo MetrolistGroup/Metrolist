@@ -108,6 +108,7 @@ import com.metrolist.shared.constants.ForceBottomNavBarKey
 import com.metrolist.shared.constants.GitHubNTransformConfigUrlKey
 import com.metrolist.shared.constants.GitHubNTransformEnabledKey
 import com.metrolist.shared.constants.GlobalLyricsOffsetMsKey
+import com.metrolist.shared.constants.GnomeWaylandBackendDefaultAppliedKey
 import com.metrolist.shared.constants.GridItemSizeKey
 import com.metrolist.shared.constants.HasNewUploadsKey
 import com.metrolist.shared.constants.HiddenHomeItemsJsonKey
@@ -227,6 +228,7 @@ import com.metrolist.shared.constants.TempoPitchPresetsJsonKey
 import com.metrolist.shared.constants.TokenLoginWarningDismissedKey
 import com.metrolist.shared.constants.UpdateInstallMethodKey
 import com.metrolist.shared.constants.UseLegacyShuffleKey
+import com.metrolist.shared.constants.UseNativeWaylandBackendKey
 import com.metrolist.shared.constants.VarispeedKey
 import com.metrolist.shared.constants.VideoViewerVisibleKey
 import com.metrolist.shared.constants.VoiceSearchEnabledKey
@@ -1025,8 +1027,8 @@ class Settings(
     var showTaskbarProgress by preference(ShowTaskbarProgressKey, false)
     var waylandDefaultFrameApplied by preference(false)
     var disableWaylandScaleFix by preference(false)
-    var useNativeWaylandBackend by preference(false)
-    var gnomeWaylandBackendDefaultApplied by preference(false)
+    var useNativeWaylandBackend by preference(UseNativeWaylandBackendKey, false)
+    var gnomeWaylandBackendDefaultApplied by preference(GnomeWaylandBackendDefaultAppliedKey, false)
     var macDefaultFrameApplied by preference(false)
     var desktopOnboardingComplete by preference(false)
     var desktopOnboardingInitialized by preference(false)

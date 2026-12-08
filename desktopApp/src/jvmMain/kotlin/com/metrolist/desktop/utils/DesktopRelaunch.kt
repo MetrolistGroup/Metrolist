@@ -78,6 +78,7 @@ internal fun windowsDelayedRestartCommand(appCommand: List<String>): List<String
 internal fun ProcessBuilder.prepareDesktopRelaunch(): ProcessBuilder =
     apply {
         environment().remove("_JPACKAGE_LAUNCHER")
+        WaylandScale.restoreRelaunchEnvironment(environment())
         if (System.getProperty("os.name").startsWith("Mac", ignoreCase = true)) {
             val command = command()
             val launcherIndex = command.indexOf("/usr/bin/open")

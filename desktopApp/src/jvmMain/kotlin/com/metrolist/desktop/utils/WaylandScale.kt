@@ -152,11 +152,26 @@ object WaylandScale {
         return explicitlyRequested || useNativeWaylandSetting || environment["DISPLAY"].isNullOrBlank()
     }
 
+    @Volatile private var gdkBackendOverridden = false
+
+    @Volatile private var originalGdkBackend: String? = null
+
+    internal fun restoreRelaunchEnvironment(environment: MutableMap<String, String>) {
+        if (!gdkBackendOverridden) return
+        val original = originalGdkBackend
+        if (original == null) environment.remove("GDK_BACKEND") else environment["GDK_BACKEND"] = original
+    }
+
     fun configureNativeWaylandBackend(useNativeWaylandSetting: Boolean = false): Boolean {
         if (!shouldUseNativeWayland(useNativeWaylandSetting = useNativeWaylandSetting)) return false
         if (System.getenv("GDK_BACKEND") != "wayland") {
             runCatching {
+                val previous = System.getenv("GDK_BACKEND")
                 if ((Native.load("c", LibC::class.java) as LibC).setenv("GDK_BACKEND", "wayland", 1) == 0) {
+                    if (!gdkBackendOverridden) {
+                        originalGdkBackend = previous
+                        gdkBackendOverridden = true
+                    }
                     updateJavaEnv("GDK_BACKEND", "wayland")
                 }
             }.onFailure { log("Failed to set native GDK_BACKEND: ${it.message}") }
