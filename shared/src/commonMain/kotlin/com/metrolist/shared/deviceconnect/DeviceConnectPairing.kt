@@ -356,25 +356,6 @@ internal class DevicePairStore(
     }
 }
 
-internal fun mergeStoredDevicePairs(
-    existingRaw: String,
-    pendingRaw: String,
-): String {
-    if (existingRaw.isBlank()) return pendingRaw
-    if (pendingRaw.isBlank()) return existingRaw
-    val existing =
-        runCatching {
-            DcJson.decodeFromString<StoredDevicePairs>(existingRaw).takeIf { it.version == DEVICE_PAIR_STORE_VERSION }
-        }.getOrNull() ?: return pendingRaw
-    val pending =
-        runCatching {
-            DcJson.decodeFromString<StoredDevicePairs>(pendingRaw).takeIf { it.version == DEVICE_PAIR_STORE_VERSION }
-        }.getOrNull() ?: return pendingRaw
-    val pendingKeys = pending.pairs.mapTo(mutableSetOf()) { Triple(it.peerDeviceId, it.accountFingerprint, it.anonymous) }
-    val merged = existing.pairs.filterNot { Triple(it.peerDeviceId, it.accountFingerprint, it.anonymous) in pendingKeys } + pending.pairs
-    return DcJson.encodeToString(StoredDevicePairs(version = DEVICE_PAIR_STORE_VERSION, pairs = merged))
-}
-
 private fun StoredDevicePair.toDevicePair(): DevicePair? =
     runCatching {
         require(isValidDeviceId(peerDeviceId)) { "invalid peer device id" }

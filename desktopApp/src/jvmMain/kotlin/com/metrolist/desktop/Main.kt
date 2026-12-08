@@ -1279,7 +1279,10 @@ private fun runDesktopApp(args: Array<String>) {
                                 }
                             }
                             if (settings.deviceConnectEnabled) {
-                                applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
+                                applicationScope.launch(Dispatchers.Default) {
+                                    DesktopDeviceConnect.manager.restoreIfEnabled(Unit)
+                                    DesktopDeviceConnect.manager.refreshPairingState()
+                                }
                             }
                             if (!isLinux) break
                             retryDelayMs = 1_000L
