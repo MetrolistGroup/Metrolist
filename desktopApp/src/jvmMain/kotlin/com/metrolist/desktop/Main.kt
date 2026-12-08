@@ -1006,9 +1006,9 @@ private fun DrawScope.drawIconForeground(
                         color =
                             if (ColorUtils.calculateLuminance(iconColor.toArgb()) > 0.4) {
                                 Color(
-                                    red = (iconColor.red / 255) * (32 / 255),
-                                    green = (iconColor.green / 255) * (32 / 255),
-                                    blue = (iconColor.blue / 255) * (32 / 255),
+                                    red = iconColor.red * (32f / 255f),
+                                    green = iconColor.green * (32f / 255f),
+                                    blue = iconColor.blue * (32f / 255f),
                                 )
                             } else {
                                 Color.White
