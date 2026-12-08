@@ -2516,7 +2516,7 @@
     <string name="lyrics_editor_invalid_timestamp">Marcaj temporal nevalid la linia %1$d. Folosește formatul [mm:ss.cc]. Ciorna este păstrată până când corectezi valoarea.</string>
     <string name="lyrics_editor_save_error">Nu s-au putut salva versurile. Încearcă din nou înainte de a părăsi editorul.</string>
     <string name="lyrics_editor_limit_error">Aceste versuri depășesc dimensiunea acceptată. Ciorna este păstrată. Scurteaz-o înainte de export sau sincronizare.</string>
-    <string name="lyrics_curated_by">(trmise de %1$s)</string>
+    <string name="lyrics_curated_by">(trimise de %1$s)</string>
     <string name="hide_from_home">Ascunde de pe pagina Acasă</string>
     <string name="hidden_from_home">%1$s ascuns(ă) de pe pagina Acasă</string>
     <string name="hidden_home_items">Ascunse de pe pagina Acasă</string>
@@ -2841,7 +2841,7 @@
     <string name="linux_audio_legacy_fallback">Metrolist folosește PipeIre pentru audio pe Linux. PipeWire este indisponibil, așadar redarea se face folosind ieșirea audio moștenită. Utilizatorii PulseAudio pot asculta în continuare sau pot trece la PipeWire.</string>
     <string name="wrapped_listening_age_eyebrow">Vârsta ta de ascultare</string>
     <string name="wrapped_listening_age_headline">Asculți ca și cum ai avea %1$d (de) ani</string>
-    <string name="wrapped_listening_age_detail">Fluxurile tale au o medie de %1$d, cu o energide de %2$ds în frunte.</string>
+    <string name="wrapped_listening_age_detail">Fluxurile tale au o medie de %1$d, cu o energie de %2$ds în frunte.</string>
     <string name="lyrics_share_square_image">Imagine pătrată</string>
     <string name="lyrics_share_story_image">Imagine pentru poveste</string>
     <string name="discord_presence_listening_to">Ascultă</string>
