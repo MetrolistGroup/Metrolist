@@ -645,9 +645,7 @@ class MusicPlayer internal constructor(
                         playbackSpeed = _playbackSpeed.value,
                     )
                 }
-                if (sleepTimerProgress.subscriptionCount.value > 0) {
-                    sleepTimerProgress.tryEmit(_currentPosition.value to _duration.value)
-                }
+                sleepTimerProgress.tryEmit(_currentPosition.value to _duration.value)
                 updatePlaybackObservation()
             }
         }
@@ -1151,6 +1149,7 @@ class MusicPlayer internal constructor(
                         source.replaceCurrentItemWithPlayerItem(null)
                         committed = true
                         updateNowPlayingInfo()
+                        ensureAudioTapIfNeeded()
                         return@withTimeoutOrNull true
                     }
                     false
@@ -1647,7 +1646,7 @@ class MusicPlayer internal constructor(
         val previousPlayer = player
         val wasCrossfading = crossfadeStartMs != null
         if (wasCrossfading) updatePreparedPlayback(positionMs, playbackEndMs())
-        if (stopAfterSongFade && sleepTimerProgress.subscriptionCount.value > 0) {
+        if (stopAfterSongFade) {
             sleepTimerProgress.tryEmit(positionMs to _duration.value)
         }
         if (previousPlayer != player || (wasCrossfading && crossfadeStartMs == null)) sampleChanges.trySend(Unit)
@@ -1843,6 +1842,7 @@ class MusicPlayer internal constructor(
         loadNowPlayingArtwork(transitionedSong)
         updateNowPlayingInfo()
         if (isSameSongOccurrence && incomingInstance == null) transitionRequestsFlow.tryEmit(transitionedSong)
+        ensureAudioTapIfNeeded()
         return true
     }
 

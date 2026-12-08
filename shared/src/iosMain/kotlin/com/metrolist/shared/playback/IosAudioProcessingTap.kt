@@ -193,6 +193,7 @@ internal class IosAudioTapState(
                                 created = null
                             } else {
                                 pitchUnitFailed = true
+                                pitchAvailable.value = false
                                 failed = true
                             }
                         }
@@ -203,7 +204,6 @@ internal class IosAudioTapState(
                         }
                     }
                     if (failed) {
-                        pitchAvailable.value = false
                         Logger.e("MusicPlayer", "Unable to initialize iOS pitch audio unit")
                     }
                 }
@@ -418,8 +418,10 @@ private fun processIosAudioTap(
             MTAudioProcessingTapGetSourceAudio(tap, numberFrames, buffers, sourceFlags, null, framesOut)
         }
     if (status != 0) {
-        state.pitchUnitFailed = true
-        state.pitchAvailable.value = false
+        if (pitchUnit != null) {
+            state.pitchUnitFailed = true
+            state.pitchAvailable.value = false
+        }
         framesOut.pointed.value = 0L
         return
     }

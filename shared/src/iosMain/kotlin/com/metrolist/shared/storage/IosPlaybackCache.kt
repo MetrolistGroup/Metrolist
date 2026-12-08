@@ -111,7 +111,7 @@ internal class IosPlaybackCache(
         if (captures.any { it.failedFor(resource) }) return null
         captures.lastOrNull { it.matches(resource) && (it.mayPublish || (required && !publish && it.users > 0)) }?.let {
             it.bind(resource)
-            it.users++
+            it.retainOwner()
             return it
         }
         val configured = Settings.shared.maxSongCacheSize.toLong() * AUDIO_RANGE_BYTES
@@ -151,7 +151,7 @@ internal class IosPlaybackCache(
                 }
             IosPlaybackCapture(resource, reservation, path, file, client, scope, onFilesChanged, remuxOpus).also {
                 it.mayPublish = publish
-                it.users++
+                it.retainOwner()
                 captures.add(it)
             }
         }.getOrNull()
@@ -159,11 +159,8 @@ internal class IosPlaybackCache(
 
     fun release(capture: IosPlaybackCapture?) {
         if (capture == null) return
-        check(capture.users > 0)
-        capture.users--
-        if (capture.users == 0) {
-            capture.cancelRequests()
-            if (!capture.mayPublish) discard(capture)
+        if (capture.releaseOwner() && !capture.mayPublish) {
+            discard(capture)
         }
     }
 
@@ -171,7 +168,7 @@ internal class IosPlaybackCache(
         withContext(Dispatchers.Main) {
             captures.lastOrNull { it.owns(resource) }?.takeIf { it.mayPublish && !it.failed }?.also {
                 it.resumeRequests()
-                it.users++
+                it.retainOwner()
             }
         }
 
@@ -424,7 +421,19 @@ internal class IosPlaybackCapture(
                     synchronized(requestsLock) { requests.remove(request) }
                 }
             }
-        synchronized(requestsLock) { requests[request] = job }
+        val enrolled =
+            synchronized(requestsLock) {
+                if (users == 0) {
+                    false
+                } else {
+                    requests[request] = job
+                    true
+                }
+            }
+        if (!enrolled) {
+            job.cancel()
+            return false
+        }
         job.start()
         return true
     }
@@ -437,11 +446,30 @@ internal class IosPlaybackCapture(
         synchronized(requestsLock) { requests.remove(didCancelLoadingRequest) }?.cancel()
     }
 
+    internal fun retainOwner() {
+        synchronized(requestsLock) { users++ }
+    }
+
+    internal fun releaseOwner(): Boolean {
+        val active =
+            synchronized(requestsLock) {
+                check(users > 0)
+                users--
+                if (users == 0) requests.values.toList().also { requests.clear() } else null
+            } ?: return false
+        cancelActiveRequests(active)
+        return true
+    }
+
     fun cancelRequests() {
         val active =
             synchronized(requestsLock) {
                 requests.values.toList().also { requests.clear() }
             }
+        cancelActiveRequests(active)
+    }
+
+    private fun cancelActiveRequests(active: List<Job>) {
         active.forEach { it.cancel() }
         if (remuxed?.isCompleted == false) remuxed.cancel()
         source.cancelPendingRequests()

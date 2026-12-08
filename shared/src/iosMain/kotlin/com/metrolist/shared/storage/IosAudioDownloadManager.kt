@@ -32,6 +32,8 @@ import com.metrolist.shared.youtube.playback.withCachedFormat
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.HttpTimeout
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -96,6 +98,7 @@ class IosAudioDownloadManager(
     internal val storageMutex = Mutex()
     private val songStorageLocks = List(32) { Mutex() }
     private val activeTemporaryPaths = mutableSetOf<String>()
+    private val verifiedMp4PathsLock = SynchronizedObject()
     private val verifiedMp4Paths = mutableSetOf<String>()
     private val storageUsageRefreshes = Channel<Unit>(Channel.CONFLATED)
     private val mutableStorageUsage = MutableStateFlow<IosStorageUsage?>(null)
@@ -391,16 +394,10 @@ class IosAudioDownloadManager(
         ready.await()
         return withContext(Dispatchers.IO) {
             storageMutex.withLock {
-                var entry = database.dao().cachedAudio(song.id) ?: return@withLock null
-                if (isQuarantinedDownload(entry)) return@withLock null
+                val rawEntry = database.dao().cachedAudio(song.id) ?: return@withLock null
+                if (isQuarantinedDownload(rawEntry)) return@withLock null
+                val entry = rebaseEntryIfNeeded(rawEntry)
                 val expectedDirectory = if (entry.kind == KIND_DOWNLOAD) downloadsDirectory else cacheDirectory
-                if (!fileManager.fileExistsAtPath(entry.filePath)) {
-                    val rebased = rebasedAudioPath(entry.filePath, expectedDirectory)
-                    if (rebased != null && fileManager.fileExistsAtPath(rebased)) {
-                        entry = entry.copy(filePath = rebased)
-                        database.dao().upsert(entry)
-                    }
-                }
                 val size = if (isManagedPath(entry.filePath, expectedDirectory)) audioSize(entry.filePath) else 0L
                 if (size < MINIMUM_AUDIO_BYTES) {
                     removeStoredAudio(entry)
@@ -410,13 +407,13 @@ class IosAudioDownloadManager(
                     if (entry.kind == KIND_CACHE) removeStoredAudio(entry)
                     return@withLock null
                 }
-                if (entry.filePath !in verifiedMp4Paths) {
+                if (synchronized(verifiedMp4PathsLock) { entry.filePath !in verifiedMp4Paths }) {
                     if (entry.mimeType == null || entry.mimeType.startsWith("audio/mp4", ignoreCase = true) ||
                         entry.filePath.endsWith(".m4a", ignoreCase = true)
                     ) {
                         clearFragmentedMp4Durations(entry.filePath)
                     }
-                    verifiedMp4Paths += entry.filePath
+                    synchronized(verifiedMp4PathsLock) { verifiedMp4Paths += entry.filePath }
                 }
                 val dao = database.dao()
                 val format = dao.format(song.id).first()
@@ -566,11 +563,15 @@ class IosAudioDownloadManager(
         val candidateIds = candidates.mapTo(mutableSetOf(), SongItem::id)
         val downloaded =
             withContext(Dispatchers.IO) {
-                database
-                    .dao()
-                    .cachedAudioByLastAccessed(KIND_DOWNLOAD)
-                    .filter { it.songId in candidateIds && canUseDownloadedAudio(it, isValidAudio(it.filePath, KIND_DOWNLOAD)) }
-                    .mapTo(mutableSetOf()) { it.songId }
+                storageMutex.withLock {
+                    database
+                        .dao()
+                        .cachedAudioByLastAccessed(KIND_DOWNLOAD)
+                        .filter { it.songId in candidateIds }
+                        .map { rebaseEntryIfNeeded(it) }
+                        .filter { canUseDownloadedAudio(it, isValidAudio(it.filePath, KIND_DOWNLOAD)) }
+                        .mapTo(mutableSetOf()) { it.songId }
+                }
             }
         return queueMutex.withLock {
             if (generation != enqueueGeneration ||
@@ -736,7 +737,7 @@ class IosAudioDownloadManager(
                 require(resource.isDirectFile && !resource.isSabr) { "Resolved audio is not a downloadable file" }
                 require(resource.url.startsWith("https://", ignoreCase = true)) { "Audio resource must use HTTPS" }
                 ensureDirectories()
-                previous = database.dao().cachedAudio(song.id)
+                previous = database.dao().cachedAudio(song.id)?.let { rebaseEntryIfNeeded(it) }
                 generation = cacheGeneration
                 if (kind == KIND_CACHE && !cacheMayPublish()) return@songLock
                 if (previous?.kind == kind && isValidAudio(previous.filePath, kind) &&
@@ -806,7 +807,7 @@ class IosAudioDownloadManager(
                     check(
                         fileManager.moveItemAtPath(temporaryPath, toPath = publishedPath, error = null),
                     ) { "Could not publish audio file" }
-                    verifiedMp4Paths += publishedPath
+                    synchronized(verifiedMp4PathsLock) { verifiedMp4Paths += publishedPath }
                     if (kind == KIND_DOWNLOAD) excludeFromBackup(publishedPath)
                     val currentTime = now()
                     replaceAudioAfterCommit(previous?.filePath, {
@@ -1087,9 +1088,21 @@ class IosAudioDownloadManager(
             }
         }
 
+    private suspend fun rebaseEntryIfNeeded(entry: CachedAudioEntity): CachedAudioEntity {
+        val expectedDirectory = if (entry.kind == KIND_DOWNLOAD) downloadsDirectory else cacheDirectory
+        if (fileManager.fileExistsAtPath(entry.filePath)) return entry
+        val rebased = rebasedAudioPath(entry.filePath, expectedDirectory)
+        if (rebased != null && fileManager.fileExistsAtPath(rebased)) {
+            val updated = entry.copy(filePath = rebased)
+            database.dao().upsert(updated)
+            return updated
+        }
+        return entry
+    }
+
     private fun deleteManagedFile(path: String): Boolean {
         try {
-            verifiedMp4Paths.remove(path)
+            synchronized(verifiedMp4PathsLock) { verifiedMp4Paths.remove(path) }
             if (!fileManager.fileExistsAtPath(path)) return true
             val removed =
                 (isManagedPath(path, downloadsDirectory) || isManagedPath(path, cacheDirectory)) &&

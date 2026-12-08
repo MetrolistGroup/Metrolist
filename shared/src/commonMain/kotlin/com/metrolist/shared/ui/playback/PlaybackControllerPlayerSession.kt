@@ -121,9 +121,10 @@ class PlaybackControllerPlayerSession(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override val canSkipNext =
-        controller.presentationState
-            .flatMapLatest { snapshotFlow { controller.canSkipNext } }
-            .stateIn(scope, SharingStarted.Eagerly, controller.canSkipNext)
+        (
+            controller.canSkipNextFlow
+                ?: controller.presentationState.flatMapLatest { snapshotFlow { controller.canSkipNext } }
+        ).stateIn(scope, SharingStarted.Eagerly, controller.canSkipNext)
     override val currentMediaItemIndex = derive { it.currentQueueIndex }
     override val isQueueLoading = derive { it.isQueueLoading }
     override val queueTitle = derive { it.queueTitle }

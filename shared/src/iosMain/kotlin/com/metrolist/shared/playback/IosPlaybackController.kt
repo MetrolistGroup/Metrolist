@@ -59,6 +59,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -156,6 +157,13 @@ internal class IosPlaybackController(
     private var listenTogether: ListenTogetherManager? = null
     private val mutableGuestLocked = MutableStateFlow(false)
     internal val guestLockedFlow: StateFlow<Boolean> = mutableGuestLocked.asStateFlow()
+    override val canSkipNextFlow: Flow<Boolean>
+        get() =
+            combine(
+                presentationState,
+                guestLockedFlow,
+                snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
+            ) { _, _, _ -> canSkipNext }.distinctUntilChanged()
     private val wrappedSharedPlayback = MutableStateFlow(false)
     override val wrappedSoundtrackAllowed = wrappedSharedPlayback.map { !it }
     override val playbackCommandGeneration: Long get() = player.playbackCommands.value
@@ -1046,7 +1054,7 @@ internal class IosPlaybackController(
         scope.launch {
             combine(
                 presentationState,
-                player.currentPosition.map { it > 3_000L }.distinctUntilChanged(),
+                positionFlow.map { it > 3_000L }.distinctUntilChanged(),
                 guestLockedFlow,
                 snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
             ) { _, _, _, _ ->

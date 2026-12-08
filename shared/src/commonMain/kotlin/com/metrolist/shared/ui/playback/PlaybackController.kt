@@ -75,6 +75,7 @@ interface PlaybackController {
     val playbackCommands: Flow<Long> get() = flowOf(0L)
     val listState: Flow<PlaybackListState> get() = presentationState.listStates()
     val canSkipNext: Boolean get() = state.value.canSkipNext()
+    val canSkipNextFlow: Flow<Boolean>? get() = null
     val canSkipPrevious: Boolean get() = state.value.canSkipPrevious
     val supportsVideoPlayback: Boolean get() = true
     val supportsCasting: Boolean get() = true
