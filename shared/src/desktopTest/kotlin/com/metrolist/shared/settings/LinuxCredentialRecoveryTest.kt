@@ -14,6 +14,9 @@ import com.metrolist.shared.auth.resolveDelegatedSessionSafely
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.deviceconnect.AccountIdentity
+import com.metrolist.shared.deviceconnect.AccountIdentitySnapshot
+import com.metrolist.shared.deviceconnect.DEVICE_CONNECT_PAIR_SECRET_BYTES
+import com.metrolist.shared.deviceconnect.DevicePairStore
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.GlobalYouTube
@@ -1103,6 +1106,81 @@ class LinuxCredentialRecoveryTest {
                 root.deleteRecursively()
             }
         }
+
+    @Test
+    fun pendingDevicePairsMergeWithKeyringOnRecoveryWithoutResurrectingForgottenPairs() {
+        val root = createTempDirectory("metrolist-device-pair-merge").toFile()
+        try {
+            val existingIdentity =
+                AccountIdentitySnapshot(
+                    secret = "acct-secret",
+                    fingerprint = "acct-fp",
+                    anonymous = false,
+                    resolved = true,
+                )
+            val anonymousIdentity = AccountIdentitySnapshot(secret = "", fingerprint = "", anonymous = true, resolved = true)
+            val seedSettings = Settings(MapSettings())
+            val seedStore = DevicePairStore(seedSettings)
+            seedStore.save(
+                peerDeviceId = "peer-existing",
+                peerDeviceName = "Phone",
+                peerModel = "Pixel",
+                identity = existingIdentity,
+                secret = ByteArray(DEVICE_CONNECT_PAIR_SECRET_BYTES) { 1 },
+            )
+            val seededPayload =
+                Properties()
+                    .apply {
+                        setProperty("deviceConnectPairedDevices", seedSettings.deviceConnectPairedDevices)
+                    }.let { props ->
+                        java.io.ByteArrayOutputStream().use { out ->
+                            props.store(out, null)
+                            out.toString(Charsets.UTF_8)
+                        }
+                    }
+
+            val service =
+                Service().apply {
+                    failure = "locked"
+                    payload = seededPayload
+                }
+            val secretFile = File(root, "secrets.properties")
+            val store = service.store(secretFile)
+            val backing = DesktopFileSettings(File(root, "settings.properties"), migratedProperties(), store)
+            val settings = Settings(backing)
+            assertTrue(settings.credentialsPending)
+
+            // Pair a new device while the keyring is still locked and pending journal is empty.
+            val pairStore = DevicePairStore(settings)
+            pairStore.save(
+                peerDeviceId = "peer-pending",
+                peerDeviceName = "Tablet",
+                peerModel = "Tab",
+                identity = anonymousIdentity,
+                secret = ByteArray(DEVICE_CONNECT_PAIR_SECRET_BYTES) { 2 },
+            )
+
+            // Keyring unlocks: recovery must preserve existing keyring pairs alongside the pending pair.
+            service.failure = null
+            assertEquals(true, backing.recoverSecrets(settings::finishPendingSecretMigrations))
+            settings.refreshStoredValues()
+            assertFalse(settings.credentialsPending)
+            assertEquals(listOf("peer-existing"), pairStore.pairsFor(existingIdentity).map { it.peerDeviceId })
+            assertEquals(listOf("peer-pending"), pairStore.pairsFor(anonymousIdentity).map { it.peerDeviceId })
+
+            // Once recovered (isPending == false), forgetting a pair while keyring writes fail must not resurrect it.
+            service.failWrites = true
+            pairStore.forget("peer-existing", existingIdentity)
+            assertEquals(false, backing.recoverSecrets(settings::finishPendingSecretMigrations))
+            service.failWrites = false
+            assertNull(backing.recoverSecrets(settings::finishPendingSecretMigrations))
+            settings.refreshStoredValues()
+            assertEquals(emptyList(), pairStore.pairsFor(existingIdentity))
+            assertEquals(listOf("peer-pending"), pairStore.pairsFor(anonymousIdentity).map { it.peerDeviceId })
+        } finally {
+            root.deleteRecursively()
+        }
+    }
 
     private fun migratedProperties() =
         Properties().apply {

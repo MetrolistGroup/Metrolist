@@ -10,6 +10,7 @@ import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
+import com.metrolist.shared.deviceconnect.mergeStoredDevicePairs
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.OsUtil
@@ -826,7 +827,7 @@ internal class LinuxSecretServiceStore(
                 while (!committed) {
                     val (version, dirty) =
                         synchronized(lock) {
-                            applyPending(recovered)
+                            applyPending(recovered, mergeDevicePairs = isPending)
                             if (pending.isNotEmpty()) {
                                 operation = "save"
                                 val journal = (pending.clone() as Properties).apply { putAll(recovered) }
@@ -884,16 +885,31 @@ internal class LinuxSecretServiceStore(
             }
         }
 
-    private fun applyPending(target: MutableMap<String, String>) {
+    private fun applyPending(
+        target: MutableMap<String, String>,
+        mergeDevicePairs: Boolean = false,
+    ) {
         if (pending.getProperty(CLEAR_KEY).toBoolean()) target.clear()
         pending.stringPropertyNames().forEach { key ->
             when {
                 key == CLEAR_KEY -> Unit
                 key.startsWith(REMOVED_PREFIX) -> target.remove(key.removePrefix(REMOVED_PREFIX))
-                else -> target[key] = pending.getProperty(key)
+                else -> target[key] = resolvePendingValue(key, target[key], pending.getProperty(key), mergeDevicePairs)
             }
         }
     }
+
+    private fun resolvePendingValue(
+        key: String,
+        existing: String?,
+        pendingValue: String,
+        mergeDevicePairs: Boolean,
+    ): String =
+        if (mergeDevicePairs && key == DEVICE_CONNECT_PAIRED_DEVICES_KEY && existing != null) {
+            mergeStoredDevicePairs(existing, pendingValue)
+        } else {
+            pendingValue
+        }
 
     override fun get(key: String): String? = synchronized(lock) { properties[key] }
 
@@ -992,6 +1008,7 @@ internal class LinuxSecretServiceStore(
     private companion object {
         const val REMOVED_PREFIX = "__metrolist_removed__."
         const val CLEAR_KEY = "__metrolist_clear__"
+        const val DEVICE_CONNECT_PAIRED_DEVICES_KEY = "deviceConnectPairedDevices"
 
         // Portable copies keep their own keyring entry so they never share sign-ins with an installed copy.
         val attributes =
