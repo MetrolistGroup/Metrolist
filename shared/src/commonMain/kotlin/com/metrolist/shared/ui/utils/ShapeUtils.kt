@@ -88,16 +88,17 @@ internal fun Path.settled(): Path = apply { getBounds() }
 internal class FittedPolygonShape(
     private val sourcePath: Path,
 ) : Shape {
+    private val sourceBounds = sourcePath.getBounds()
+
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline {
         val path = Path().apply { addPath(sourcePath) }
-        val bounds = path.getBounds()
-        if (bounds.width > 0f && bounds.height > 0f && size.width > 0f && size.height > 0f) {
-            val scale = minOf(size.width / bounds.width, size.height / bounds.height)
-            path.translate(-bounds.center)
+        if (sourceBounds.width > 0f && sourceBounds.height > 0f && size.width > 0f && size.height > 0f) {
+            val scale = minOf(size.width / sourceBounds.width, size.height / sourceBounds.height)
+            path.translate(-sourceBounds.center)
             path.transform(Matrix().apply { scale(scale, scale) })
             path.translate(Offset(size.width / 2f, size.height / 2f))
         }

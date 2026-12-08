@@ -1,14 +1,37 @@
 package com.metrolist.shared.utils
 
 fun redactDiagnosticText(text: String): String =
-    text
-        .replace(COOKIE_HEADER_PATTERN, "$1=<redacted>")
-        .replace(URL_PATTERN) { redactDiagnosticUrl(it.value) }
-        .replace(AUTH_SCHEME_PATTERN, "$1 <redacted>")
-        .replace(SECRET_PATTERN, "$1=<redacted>")
-        .replace(OPAQUE_TOKEN_PATTERN) { if (it.value.startsWith(R8_MAP_ID_PREFIX)) it.value else "<redacted>" }
-        .let(::redactIpv6Addresses)
-        .replace(IPV4_PATTERN, "<redacted-ip>")
+    if (cannotContainSecret(text)) {
+        text
+    } else {
+        text
+            .replace(COOKIE_HEADER_PATTERN, "$1=<redacted>")
+            .replace(URL_PATTERN) { redactDiagnosticUrl(it.value) }
+            .replace(AUTH_SCHEME_PATTERN, "$1 <redacted>")
+            .replace(SECRET_PATTERN, "$1=<redacted>")
+            .replace(OPAQUE_TOKEN_PATTERN) { if (it.value.startsWith(R8_MAP_ID_PREFIX)) it.value else "<redacted>" }
+            .let(::redactIpv6Addresses)
+            .replace(IPV4_PATTERN, "<redacted-ip>")
+    }
+
+/**
+ * Playback logging redacts every detail value, and most are plain numbers or words. Each pattern below needs
+ * ':' or '=', a digit next to '.', an auth scheme name or a 40-character token run, so text without them is unchanged.
+ */
+private fun cannotContainSecret(text: String): Boolean {
+    var tokenRun = 0
+    for (index in text.indices) {
+        val char = text[index]
+        if (char == ':' || char == '=') return false
+        if (char == '.' && (text.getOrNull(index - 1)?.isDigit() == true || text.getOrNull(index + 1)?.isDigit() == true)) return false
+        tokenRun = if (char.isLetterOrDigit() || char in OPAQUE_TOKEN_SYMBOLS) tokenRun + 1 else 0
+        if (tokenRun >= 40) return false
+    }
+    return AUTH_SCHEMES.none { text.contains(it, ignoreCase = true) }
+}
+
+private const val OPAQUE_TOKEN_SYMBOLS = "_-+/%"
+private val AUTH_SCHEMES = arrayOf("bearer", "basic", "sapisid")
 
 /** Signed media URLs can hide signatures in both queries and long path segments. */
 fun redactDiagnosticUrl(url: String): String {

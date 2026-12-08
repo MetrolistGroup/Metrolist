@@ -22,6 +22,9 @@ internal class TimestampAudioOutput(
     private var currentRouteId = routeId()
     private var lastPositionUs = 0L
 
+    // AudioTrack.getPlaybackParams allocates through JNI; Media3 polls the position hundreds of times per second.
+    private var speed = output.playbackParameters.speed
+
     override fun getPositionUs(): Long {
         val fallbackUs = super.getPositionUs()
         if (!playing) return pausedPositionUs ?: fallbackUs
@@ -30,7 +33,7 @@ internal class TimestampAudioOutput(
             currentRouteId = route
             clock.reset()
         }
-        val positionUs = clock.positionUs(writtenBytes / bytesPerFrame, playbackParameters.speed, sampleTimestamp = !stopped) ?: fallbackUs
+        val positionUs = clock.positionUs(writtenBytes / bytesPerFrame, speed, sampleTimestamp = !stopped) ?: fallbackUs
         lastPositionUs = maxOf(lastPositionUs, positionUs)
         return lastPositionUs
     }
@@ -76,6 +79,7 @@ internal class TimestampAudioOutput(
 
     override fun setPlaybackParameters(playbackParams: PlaybackParameters) {
         super.setPlaybackParameters(playbackParams)
+        speed = playbackParameters.speed
         clock.reset()
     }
 }

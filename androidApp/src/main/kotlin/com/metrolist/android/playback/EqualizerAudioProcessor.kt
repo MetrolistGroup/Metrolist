@@ -26,6 +26,7 @@ internal class EqualizerAudioProcessor(
     private var samples = ShortArray(0)
     private var pendingInput = AudioProcessor.EMPTY_BUFFER
     private var pendingOutput = AudioProcessor.EMPTY_BUFFER
+    private val passthrough = PassthroughView()
 
     @Volatile private var configuredFormat = AudioProcessor.AudioFormat.NOT_SET
 
@@ -62,7 +63,7 @@ internal class EqualizerAudioProcessor(
         if ((eq == null || eq.canBypassPcm16(boostDb)) && !AudioSpectrumMeter.hasConsumers.value) {
             gainReductionDb = 0f
             pendingInput = inputBuffer
-            pendingOutput = inputBuffer.duplicate().order(inputBuffer.order())
+            pendingOutput = passthrough.of(inputBuffer)
             return
         }
         val output = replaceOutputBuffer(size)
