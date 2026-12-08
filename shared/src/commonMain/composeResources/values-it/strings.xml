@@ -314,7 +314,7 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Stile</string>
     <string name="appearance_app_icon">Icona dell'app</string>
-    <string name="appearance_app_icon_credit">Icone alternative realizzate da Kayé (@thy_k su Discord)</string>
+    <string name="appearance_app_icon_credit">Icone alternative realizzate da Kayé (@thy_k) e Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Usa una combinazione di colori Material generata</string>
     <string name="song_artwork_colors">Colori dalla copertina del brano</string>
     <string name="song_artwork_colors_description">Sostituisci i colori dell'app con quelli della copertina del brano attuale, se disponibile</string>
@@ -2863,4 +2863,5 @@
     <string name="listen_together_insecure_server_message">Chi può monitorare o modificare il traffico su questa rete può entrare nella tua stanza al posto tuo e controllare la riproduzione. Usa questo server solo su una rete di cui ti fidi.</string>
     <string name="android_auto_templates_desc">Mostra le sezioni della schermata iniziale e la schermata di riproduzione completa in Android Auto. Disattiva questa opzione per utilizzare il browser multimediale standard. Ricollega il telefono per applicare le modifiche.</string>
     <string name="android_auto_templates">Schermi per auto orientati alla guida</string>
+    <string name="recognition_listening_internal_hint">Ascolto dell'audio del dispositivo</string>
 </resources>
