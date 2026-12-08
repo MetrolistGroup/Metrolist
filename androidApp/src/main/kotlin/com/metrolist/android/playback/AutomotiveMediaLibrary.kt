@@ -861,13 +861,14 @@ internal class AutomotiveMediaLibrary(
                                             item.artists.any {
                                                 VoiceSearchMatcher.exactNameMatch(it.displayName, qTrim)
                                             }
-                                    val fuzzyAliasMatch =
-                                        item.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, qTrim) } == true
+                                    val fuzzyArtistMatch =
+                                        item.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, qTrim) } == true ||
+                                            item.artists.any { VoiceSearchMatcher.artistMatchesQuery(it.name, qTrim) }
                                     val matched =
                                         item.matchesSongQuery(qTrim) ||
                                             exactTitleMatch ||
                                             exactArtistMatch ||
-                                            fuzzyAliasMatch ||
+                                            fuzzyArtistMatch ||
                                             strongTitleMatch(qTrim, title, artists)
                                     id
                                         .takeIf { matched }
@@ -1222,11 +1223,13 @@ internal class AutomotiveMediaLibrary(
                 if (hasPlayableSongs(songs)) return AutomotiveVoiceQueue(songs)
                 val fuzzySongs = fuzzyArtistSongs(voiceSongs, request.searchQuery) { listOfNotNull(it.customArtist) }
                 if (fuzzySongs.isNotEmpty()) return AutomotiveVoiceQueue(fuzzySongs)
-                val canonicalArtistSongs =
-                    fuzzyArtistSongs(voiceSongs, request.searchQuery) { song ->
-                        if (song.customArtist.isNullOrBlank()) song.artists.map { it.name } else emptyList()
-                    }
-                if (canonicalArtistSongs.isNotEmpty()) return AutomotiveVoiceQueue(canonicalArtistSongs)
+                if (exactArtist == null && exactLibraryArtist == null) {
+                    val canonicalArtistSongs =
+                        fuzzyArtistSongs(voiceSongs, request.searchQuery) { song ->
+                            if (song.customArtist.isNullOrBlank()) song.artists.map { it.name } else emptyList()
+                        }
+                    if (canonicalArtistSongs.isNotEmpty()) return AutomotiveVoiceQueue(canonicalArtistSongs)
+                }
             }
         }
         val online = isNetworkConnected()
