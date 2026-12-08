@@ -100,7 +100,7 @@ import com.metrolist.shared.generated.resources.sort_by_create_date
 import com.metrolist.shared.generated.resources.sort_by_name
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BuiltinPlaylist
-import com.metrolist.shared.model.matchesSongQuery
+import com.metrolist.shared.model.matchesNormalizedSongQuery
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.CollectionPreviews
@@ -117,6 +117,7 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.formatDuration
+import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -217,8 +218,8 @@ internal fun PodcastLibraryScreen(
     val activeDownloadedSearchQuery = downloadedSearchQuery.takeIf { selectedTab == PodcastLibraryTab.DOWNLOADED }.orEmpty()
     val filteredDownloaded =
         remember(sortedDownloaded, activeDownloadedSearchQuery) {
-            val term = activeDownloadedSearchQuery.trim()
-            if (term.isEmpty()) sortedDownloaded else sortedDownloaded.filter { it.toSongItem().matchesSongQuery(term) }
+            val term = activeDownloadedSearchQuery.trim().normalizeForSearch()
+            if (term.isEmpty()) sortedDownloaded else sortedDownloaded.filter { it.toSongItem().matchesNormalizedSongQuery(term) }
         }
 
     Box(Modifier.fillMaxSize()) {

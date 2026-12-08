@@ -10,6 +10,9 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.matchesNormalizedSongQuery
+import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -97,30 +100,35 @@ suspend fun MusicDatabase.searchOfflineMedia(
     query: String,
     availableSongIds: Set<String>? = null,
 ): List<YTItem> {
-    if (query.isBlank()) return emptyList()
+    val normalized = query.trim().normalizeForSearch()
+    if (normalized.isEmpty()) return emptyList()
     return withContext(Dispatchers.Default) {
         val dao = dao()
-        val songs = dao.storedSearchSongs(query).first().filter { it.isAvailableOffline(availableSongIds) }
+        val songs =
+            dao
+                .allSongs()
+                .first()
+                .filter { it.isAvailableOffline(availableSongIds) && it.toSongItem().matchesNormalizedSongQuery(normalized) }
         val albums =
             songs
                 .mapNotNull { it.song.albumId }
                 .distinct()
                 .mapNotNull { loadOfflineAlbumHeader(it, availableSongIds) }
                 .filter {
-                    it.title.contains(query, ignoreCase = true) ||
-                        it.artists.any { artist -> artist.name.contains(query, ignoreCase = true) }
+                    it.title.containsNormalized(normalized) ||
+                        it.artists.any { artist -> artist.name.containsNormalized(normalized) }
                 }
         val artists =
             songs
                 .flatMap { it.orderedArtists }
                 .distinctBy { it.id }
-                .filter { it.name.contains(query, ignoreCase = true) }
+                .filter { it.name.containsNormalized(normalized) }
                 .map { ArtistItem(it.id, it.name, it.thumbnailUrl, channelId = it.channelId, isSubscribed = it.bookmarkedAt != null) }
         val playlists =
             dao
                 .allPlaylists()
                 .first()
-                .filter { it.name.contains(query, ignoreCase = true) }
+                .filter { it.name.containsNormalized(normalized) }
                 .mapNotNull { loadOfflinePlaylistHeader(it.id, availableSongIds) }
         songs.map { it.toSongItem() } + albums + artists + playlists
     }

@@ -28,6 +28,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.matchesNormalizedSongQuery
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.AutomotiveAutoPlaylist
@@ -43,6 +44,7 @@ import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.libraryArtwork
+import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -802,11 +804,14 @@ internal class AutomotiveMediaLibrary(
             coroutineScope {
                 val local =
                     async {
+                        val normalized = query.trim().normalizeForSearch()
                         database
                             .dao()
-                            .searchSongs(query.trim(), SEARCH_LIMIT)
+                            .songsByNameAsc()
                             .first()
                             .map { it.toSongItem() }
+                            .filter { it.matchesNormalizedSongQuery(normalized) }
+                            .take(SEARCH_LIMIT)
                     }
                 val remote =
                     async {

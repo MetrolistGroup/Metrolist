@@ -134,7 +134,9 @@ import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.isDesktop
+import com.metrolist.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
@@ -184,8 +186,8 @@ fun PodcastContent(
     NavigationBackHandler(enabled = searchOpen, onBack = closeSearch)
     val episodes =
         remember(page?.episodes, searchQuery) {
-            val term = searchQuery.trim()
-            page?.episodes.orEmpty().let { all -> if (term.isEmpty()) all else all.filter { it.title.contains(term, ignoreCase = true) } }
+            val term = searchQuery.trim().normalizeForSearch()
+            page?.episodes.orEmpty().let { all -> if (term.isEmpty()) all else all.filter { it.title.containsNormalized(term) } }
         }
     // Searching covers the whole podcast, so keep loading pages until none remain.
     LaunchedEffect(searchQuery.isNotBlank(), page?.continuation, isLoading, error) {

@@ -27,6 +27,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.librarySearchKey
+import com.metrolist.shared.model.matchesNormalizedSongQuery
 import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
@@ -37,6 +38,8 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -1225,6 +1228,18 @@ internal suspend fun contentMatchedSongs(
     withContext(Dispatchers.Default) {
         val term = query.trim()
         if (term.length < 2) return@withContext emptyList()
-        val escapedTerm = term.replace("!", "!!").replace("%", "!%").replace("_", "!_")
-        database.dao().contentMatchedSongs(escapedTerm, LIBRARY_SEARCH_PAGE_SIZE, offset, descending).map { it.toSongItem() }
+        val normalized = term.normalizeForSearch()
+        val comparator =
+            compareBy<SongItem> { SongMetadataState.apply(it).title.lowercase() }
+                .let { if (descending) it.reversed() else it }
+                .thenBy { it.id }
+        database
+            .dao()
+            .songsByNameAsc()
+            .first()
+            .map { it.toSongItem() }
+            .filter { it.matchesNormalizedSongQuery(normalized) }
+            .sortedWith(comparator)
+            .drop(offset)
+            .take(LIBRARY_SEARCH_PAGE_SIZE)
     }
