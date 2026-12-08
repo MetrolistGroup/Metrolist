@@ -283,8 +283,12 @@ internal class DesktopQueueTransitions(
                 }.first { it }
             }
         }
-        // Gains apply when PCM is queued, so keep the muted outgoing player until its queued audio has played.
-        delay(player.queuedOutputMs().coerceAtMost(1_000L))
+        // Gains apply when PCM is queued, so keep the muted outgoing player until its queued audio has played; pauses hold the wait.
+        var drainMs = player.queuedOutputMs().coerceAtMost(1_000L)
+        while (drainMs > 0) {
+            delay(16L)
+            if (player.isPlaying.value) drainMs -= 16L
+        }
         if (!allowed() || !hasCurrentTarget() || !player.isPreloadedNextActive(token) || player.nextPlayerFailed) {
             abortCrossfade()
             return
