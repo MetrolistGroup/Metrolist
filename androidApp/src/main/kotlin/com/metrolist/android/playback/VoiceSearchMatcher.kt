@@ -16,7 +16,7 @@ internal object VoiceSearchMatcher {
         query: String,
         title: String,
         artists: List<String> = emptyList(),
-        stripBrackets: Boolean = true,
+        stripBrackets: Boolean = false,
     ): Double {
         val queryLower = normalizedLowercase(query).trim()
         val queryWords = tokenize(queryLower)

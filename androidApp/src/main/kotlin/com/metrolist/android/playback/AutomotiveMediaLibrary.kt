@@ -864,8 +864,11 @@ internal class AutomotiveMediaLibrary(
                                     val fuzzyArtistMatch =
                                         item.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, qTrim) } == true ||
                                             item.artists.any { VoiceSearchMatcher.artistMatchesQuery(it.name, qTrim) }
+                                    val compoundMatch =
+                                        VoiceSearchMatcher.matchesExactTitleAndArtist(qTrim, title, artists)
                                     val matched =
-                                        item.matchesSongQuery(qTrim) ||
+                                        compoundMatch ||
+                                            item.matchesSongQuery(qTrim) ||
                                             exactTitleMatch ||
                                             exactArtistMatch ||
                                             fuzzyArtistMatch ||
@@ -875,13 +878,15 @@ internal class AutomotiveMediaLibrary(
                                         ?.let {
                                             it to
                                                 when {
-                                                    exactTitleMatch -> 2
+                                                    exactTitleMatch -> 3
+                                                    compoundMatch -> 2
                                                     exactArtistMatch -> 1
                                                     else -> 0
                                                 }
                                         }
                                 }
-                        val exactTitleCustomIds = matchingCustom.filter { it.second == 2 }.map { it.first }
+                        val exactTitleCustomIds = matchingCustom.filter { it.second == 3 }.map { it.first }
+                        val compoundCustomIds = matchingCustom.filter { it.second == 2 }.map { it.first }
                         val exactArtistCustomIds = matchingCustom.filter { it.second == 1 }.map { it.first }
                         val otherCustomIds = matchingCustom.filter { it.second == 0 }.map { it.first }
                         val songsCustomMetadata =
@@ -910,8 +915,11 @@ internal class AutomotiveMediaLibrary(
                                     }
                                 val playableTitles = resolvePlayable(exactTitleCustomIds, SEARCH_LIMIT - size)
                                 addAll(playableTitles.take(titleSlots))
+                                val playableCompounds = resolvePlayable(compoundCustomIds, SEARCH_LIMIT - size)
+                                addAll(playableCompounds.take(1))
                                 addAll(resolvePlayable(exactArtistCustomIds, SEARCH_LIMIT - size))
                                 addAll(playableTitles.drop(titleSlots).take((SEARCH_LIMIT - size).coerceAtLeast(0)))
+                                addAll(playableCompounds.drop(1).take((SEARCH_LIMIT - size).coerceAtLeast(0)))
                                 addAll(resolvePlayable(otherCustomIds, SEARCH_LIMIT - size))
                             }
                         val likedSource =
@@ -953,8 +961,10 @@ internal class AutomotiveMediaLibrary(
                                         fuzzyArtistMatch ||
                                         strongTitleMatch(qTrim, song.title, song.artists.map { it.name })
                                 }
+                        val localSongs = songsCustomMetadata + likedSongs + searchSongs
+                        val explicitSongIds = localSongs.filter { it.isExplicit }.mapTo(hashSetOf()) { it.id }
                         val localCandidates =
-                            filterSongs(songsCustomMetadata + likedSongs + searchSongs)
+                            filterSongs(localSongs.map { if (it.id in explicitSongIds) it.copy(isExplicit = true) else it })
                                 .distinctBy { it.id }
                         rankExactMatches(qTrim, localCandidates)
                     }
@@ -1056,7 +1066,7 @@ internal class AutomotiveMediaLibrary(
                 request
                     .bestMatch(localSongs)
                     ?.takeIf { song ->
-                        VoiceSearchMatcher.score(request.matchQuery, song.title) == 1.0 &&
+                        VoiceSearchMatcher.score(request.matchQuery, song.title, stripBrackets = true) == 1.0 &&
                             (
                                 request.artist.isBlank() ||
                                     song.artists.any { VoiceSearchMatcher.exactNameMatch(it.name, request.artist) }
@@ -1865,7 +1875,7 @@ internal class AutomotiveMediaLibrary(
         query: String,
         title: String,
         artists: List<String>,
-    ): Boolean = VoiceSearchMatcher.score(query, title, artists) >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
+    ): Boolean = VoiceSearchMatcher.score(query, title, artists, stripBrackets = true) >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
 
     private fun rankExactMatches(
         query: String,
