@@ -998,8 +998,8 @@
     <string name="appearance_style">Style</string>
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
     <string name="appearance_app_icon">App icon</string>
-    <!-- Translators: Option or section label for app icon credit in the Appearance settings. -->
-    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k on Discord)</string>
+    <!-- Translators: Credit line shown in the app icon selector for alternate icon designers. -->
+    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k) and Tenzor (@tenzor_kaelith)</string>
     <!-- Translators: Option or section label for material you in the settings. -->
     <string name="material_you" translatable="false">Material You</string>
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
