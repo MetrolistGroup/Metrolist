@@ -1,5 +1,6 @@
 package com.metrolist.shared.model
 
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
 
@@ -179,7 +180,11 @@ fun List<YTItem>.filterForLibrarySearch(query: String): List<YTItem> {
     val term = query.trim().normalizeForSearch()
     if (term.isEmpty()) return this
     return filter { item ->
-        if (item is SongItem) item.matchesNormalizedSongQuery(term) else item.searchableText().containsNormalized(term)
+        if (item is SongItem) {
+            item.matchesNormalizedSongQuery(term) || SongMetadataState.apply(item).searchableText().containsNormalized(term)
+        } else {
+            item.searchableText().containsNormalized(term)
+        }
     }
 }
 
