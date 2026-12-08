@@ -218,6 +218,8 @@ class MusicPlayer internal constructor(
     private var crossfadeStartMs: Long? = null
     private var crossfadeEndMs: Long? = null
     private var crossfadeAwaitingIncoming = false
+    private var crossfadeSkipAccepted = false
+    private var crossfadeSkipAccepted = false
     private var crossfadeOutgoingInstance: Pair<Long, SongItem>? = null
     private var crossfadeIncomingInstance: Pair<Long, SongItem>? = null
     private var crossfadePlaybackReporter: YouTubePlaybackReporter? = null
@@ -1108,6 +1110,9 @@ class MusicPlayer internal constructor(
         pauseOnMute.cancelResume()
         wasPlayingBeforeInterruption = false
         pendingInterruptionRecovery = false
+        // A Next accepted during the fade has already committed to the incoming track, so pause there instead of reverting.
+        if (crossfadeSkipAccepted && crossfadeStartMs != null) finishPreparedPlaybackTransition()
+        crossfadeSkipAccepted = false
         cancelActiveCrossfade()
         player.pause()
         wantsPlayback = false
@@ -1416,6 +1421,7 @@ class MusicPlayer internal constructor(
         val endMs = crossfadeEndMs ?: return false
         if (!wantsPlayback || preparedPlayback?.player?.timeControlStatus != AVPlayerTimeControlStatusPlaying) return false
         val positionMs = nativePositionMs()
+        crossfadeSkipAccepted = true
         // The window is in media time, which runs at the playback speed.
         val remainingMs = PLAYBACK_CROSSFADE_SKIP_MS * _playbackSpeed.value
         if (endMs - positionMs <= remainingMs) return true
@@ -1636,6 +1642,7 @@ class MusicPlayer internal constructor(
                     crossfadeStartMs = positionMs
                     crossfadeEndMs = durationMs
                     crossfadeAwaitingIncoming = false
+                    crossfadeSkipAccepted = false
                 }
             }
         }

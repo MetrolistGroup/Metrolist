@@ -89,7 +89,7 @@ internal class DesktopQueueTransitions(
 
     // Skipping during a fade finishes it quickly and keeps the incoming track playing instead of restarting it.
     fun finishCrossfadeForSkip(): Boolean {
-        if (!isCrossfading || crossfadeJob?.isActive != true || !player.isPlaying.value) return false
+        if (!isCrossfading || crossfadeJob?.isActive != true || !player.isPlaying.value || player.nextPlayerFailed) return false
         crossfadeSkip.compareAndSet(null, PlaybackCrossfadeSkip(crossfadeProgress, System.nanoTime() / 1_000_000L))
         return true
     }
@@ -285,9 +285,12 @@ internal class DesktopQueueTransitions(
         }
         // Gains apply when PCM is queued, so keep the muted outgoing player until its queued audio has played; pauses hold the wait.
         var drainMs = player.queuedOutputMs().coerceAtMost(1_000L)
-        while (drainMs > 0) {
+        var drainTickMs = System.nanoTime() / 1_000_000L
+        while (drainMs > 0 && !pendingEof) {
             delay(16L)
-            if (player.isPlaying.value) drainMs -= 16L
+            val nowMs = System.nanoTime() / 1_000_000L
+            if (player.isPlaying.value) drainMs -= nowMs - drainTickMs
+            drainTickMs = nowMs
         }
         if (!allowed() || !hasCurrentTarget() || !player.isPreloadedNextActive(token) || player.nextPlayerFailed) {
             abortCrossfade()

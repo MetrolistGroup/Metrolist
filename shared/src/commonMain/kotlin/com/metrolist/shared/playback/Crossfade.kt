@@ -75,8 +75,8 @@ class PlaybackCrossfadeSkip(
         nowMs: Long,
         playing: Boolean,
     ): Float {
-        // Capping each step keeps a pause or a late tick from jumping straight to the end of the fade.
-        if (playing) playingMs += (nowMs - lastTickMs).coerceIn(0L, 100L)
+        // Frames arrive every few ms while playing, so a longer gap is a pause and must not advance the fade.
+        if (playing) playingMs += (nowMs - lastTickMs).takeIf { it in 0L..100L } ?: 0L
         lastTickMs = nowMs
         return fromProgress + (1f - fromProgress) * (playingMs.toFloat() / PLAYBACK_CROSSFADE_SKIP_MS).coerceIn(0f, 1f)
     }
