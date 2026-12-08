@@ -929,7 +929,14 @@ internal class AutomotiveMediaLibrary(
                                 .map { song ->
                                     storedLikedById[song.id]
                                         ?.toSongItem()
-                                        ?.let(SongMetadataState::apply)
+                                        ?.let { stored ->
+                                            SongMetadataState.apply(
+                                                stored.copy(
+                                                    isExplicit = stored.isExplicit || song.isExplicit,
+                                                    isUnavailable = song.isUnavailable,
+                                                ),
+                                            )
+                                        }
                                         ?: SongMetadataState.apply(song)
                                 }.filter { song ->
                                     val exactMatch =
@@ -1213,8 +1220,13 @@ internal class AutomotiveMediaLibrary(
                 val fallbackArtist = exactArtist ?: exactLibraryArtist
                 val songs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery, fallbackArtist)
                 if (hasPlayableSongs(songs)) return AutomotiveVoiceQueue(songs)
-                val fuzzySongs = fuzzyCustomArtistSongs(voiceSongs, request.searchQuery)
+                val fuzzySongs = fuzzyArtistSongs(voiceSongs, request.searchQuery) { listOfNotNull(it.customArtist) }
                 if (fuzzySongs.isNotEmpty()) return AutomotiveVoiceQueue(fuzzySongs)
+                val canonicalArtistSongs =
+                    fuzzyArtistSongs(voiceSongs, request.searchQuery) { song ->
+                        if (song.customArtist.isNullOrBlank()) song.artists.map { it.name } else emptyList()
+                    }
+                if (canonicalArtistSongs.isNotEmpty()) return AutomotiveVoiceQueue(canonicalArtistSongs)
             }
         }
         val online = isNetworkConnected()
@@ -1275,7 +1287,7 @@ internal class AutomotiveMediaLibrary(
                         .orEmpty()
                 }
             if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
-            val fuzzySongs = fuzzyCustomArtistSongs(voiceSongs, request.searchQuery)
+            val fuzzySongs = fuzzyArtistSongs(voiceSongs, request.searchQuery) { listOfNotNull(it.customArtist) }
             if (fuzzySongs.isNotEmpty()) return AutomotiveVoiceQueue(fuzzySongs)
             val fallbackRemoteArtist =
                 if (exactArtists.isEmpty()) {
@@ -1825,16 +1837,17 @@ internal class AutomotiveMediaLibrary(
         return songs.filter { it.isLocal || it.id.startsWith("local_") || it.id in cached }
     }
 
-    private suspend fun fuzzyCustomArtistSongs(
+    private suspend fun fuzzyArtistSongs(
         songs: List<SongItem>,
         query: String,
+        names: (SongItem) -> List<String>,
     ): List<SongItem> =
         VoiceSearchMatcher
-            .matchingArtistAliases(songs.mapNotNull { it.customArtist }, query)
+            .matchingArtistAliases(songs.flatMap { song -> names(song) }, query)
             .firstNotNullOfOrNull { alias ->
                 val key = VoiceSearchMatcher.artistAliasKey(alias)
                 songs
-                    .filter { song -> song.customArtist?.let(VoiceSearchMatcher::artistAliasKey) == key }
+                    .filter { song -> names(song).any { VoiceSearchMatcher.artistAliasKey(it) == key } }
                     .takeIf { hasPlayableSongs(it) }
             }.orEmpty()
 
