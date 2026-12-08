@@ -107,9 +107,23 @@ internal fun playbackPollIntervalMs(
     playbackSpeed: Float,
     crossfadeEnabled: Boolean,
     crossfadeDurationMs: Long,
+    urgentBackgroundCheck: Boolean = false,
 ): Long {
-    if (fineProgressActive) return 100L
-    if (!crossfadeEnabled || durationMs <= 0L) return 1_000L
-    val untilCrossfadeMs = durationMs - positionMs - crossfadeDurationMs
-    return if (untilCrossfadeMs <= 1_100L * playbackSpeed.coerceAtLeast(1f)) 100L else 1_000L
+    val effectiveSpeed = playbackSpeed.coerceAtLeast(1f)
+    val untilCrossfadeMs =
+        if (crossfadeEnabled && durationMs > 0L) {
+            ((durationMs - positionMs - crossfadeDurationMs) / effectiveSpeed).toLong()
+        } else {
+            Long.MAX_VALUE
+        }
+    if (untilCrossfadeMs <= 1_100L) return 100L
+    if (fineProgressActive) return 250L
+    val baseIntervalMs = if (urgentBackgroundCheck) 1_000L else 5_000L
+    val wakeBeforeCrossfadeMs =
+        if (untilCrossfadeMs < Long.MAX_VALUE) {
+            (untilCrossfadeMs - 1_000L).coerceAtLeast(100L)
+        } else {
+            Long.MAX_VALUE
+        }
+    return minOf(baseIntervalMs, wakeBeforeCrossfadeMs)
 }

@@ -11,7 +11,6 @@ import androidx.media3.exoplayer.audio.AudioOutputProvider
 import androidx.media3.exoplayer.audio.AudioTrackAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutput
 import java.nio.ByteBuffer
-import kotlin.math.abs
 
 internal class DiagnosticAudioOutput(
     output: AudioOutput,
@@ -21,7 +20,6 @@ internal class DiagnosticAudioOutput(
     private val onOutputSignal: (AudioOutputSignal) -> Unit = {},
 ) : ForwardingAudioOutput(output) {
     private val track = (output as? AudioTrackAudioOutput)?.audioTrack
-    private val probe = AudioOutputProbe()
     private val stallProbe = PcmOutputStallProbe()
     private val timestamp = AudioTimestamp()
     private var playing = false
@@ -29,8 +27,6 @@ internal class DiagnosticAudioOutput(
     private var lastSampleMs = Long.MIN_VALUE
     private var routedDeviceId: Int? = null
     private var preferredDevice: AudioDeviceInfo? = null
-    private var peak = 0
-    private var silentFrames = 0L
     private var writtenBytes = 0L
     private var sampledWrittenBytes = 0L
     private var probeAvailable = true
@@ -49,28 +45,18 @@ internal class DiagnosticAudioOutput(
         val start = buffer.position()
         val handled = super.write(buffer, encodedAccessUnitCount, presentationTimeUs)
         writtenBytes += buffer.position() - start
-        if (pcm16) {
-            var offset = start
-            while (offset + bytesPerFrame <= buffer.position()) {
-                var framePeak = 0
-                for (channel in 0 until bytesPerFrame / 2) {
-                    framePeak = maxOf(framePeak, abs(buffer.getShort(offset + channel * 2).toInt()))
-                }
-                peak = maxOf(peak, framePeak)
-                silentFrames = if (framePeak == 0) silentFrames + 1 else 0L
-                offset += bytesPerFrame
-            }
-        }
-        sample()
+        if (pcm16 && !config.isOffload && playing && volume > 0f) sample()
         return handled
     }
 
-    override fun getPositionUs(): Long = super.getPositionUs().also { sample() }
+    override fun getPositionUs(): Long =
+        super.getPositionUs().also {
+            if (pcm16 && !config.isOffload && playing && volume > 0f) sample()
+        }
 
     override fun play() {
         super.play()
         playing = true
-        probe.reset()
         stallProbe.reset()
         record("play")
     }
@@ -78,14 +64,12 @@ internal class DiagnosticAudioOutput(
     override fun pause() {
         super.pause()
         playing = false
-        probe.reset()
         stallProbe.reset()
         record("pause")
     }
 
     override fun stop() {
         playing = false
-        probe.reset()
         stallProbe.reset()
         record("stop")
         super.stop()
@@ -93,12 +77,9 @@ internal class DiagnosticAudioOutput(
 
     override fun flush() {
         super.flush()
-        probe.reset()
         stallProbe.reset()
         writtenBytes = 0L
         sampledWrittenBytes = 0L
-        silentFrames = 0L
-        peak = 0
         record("flush")
     }
 
@@ -140,17 +121,6 @@ internal class DiagnosticAudioOutput(
             routedDeviceId = device?.id
             record("route_changed")
         }
-        if (pcm16) {
-            probe
-                .observe(
-                    nowMs = now,
-                    playbackHead = track.playbackHeadPosition.toLong() and 0xffffffffL,
-                    writtenFrames = writtenBytes / bytesPerFrame,
-                    silentFrames = silentFrames,
-                    sampleRate = config.sampleRate,
-                    expectProgress = playing && volume > 0f,
-                )?.let(::record)
-        }
         val stalled =
             pcm16 && !config.isOffload &&
                 stallProbe.observe(
@@ -165,8 +135,6 @@ internal class DiagnosticAudioOutput(
             ),
         )
         sampledWrittenBytes = writtenBytes
-        record("sample")
-        peak = 0
     }
 
     private fun record(event: String) {
@@ -190,8 +158,6 @@ internal class DiagnosticAudioOutput(
                 put("outputPreferredDevice", preferredDevice.diagnosticId())
                 if (pcm16) {
                     put("outputWrittenFrames", (writtenBytes / bytesPerFrame).toString())
-                    put("outputPcmPeak", peak.toString())
-                    put("outputSilentFrames", silentFrames.toString())
                 }
                 try {
                     put("outputSessionId", audioSessionId.toString())
@@ -244,44 +210,3 @@ internal fun AudioDeviceInfo?.outputSignal(stalled: Boolean = false): AudioOutpu
                 null
             },
     )
-
-// These signals request diagnostics only. Neither proves that the endpoint is audible.
-internal class AudioOutputProbe {
-    private var previousHead = -1L
-    private var unchangedSinceMs = 0L
-    private var reported: String? = null
-    private var hadPendingFrames = false
-
-    fun reset() {
-        previousHead = -1L
-        reported = null
-        hadPendingFrames = false
-    }
-
-    fun observe(
-        nowMs: Long,
-        playbackHead: Long,
-        writtenFrames: Long,
-        silentFrames: Long,
-        sampleRate: Int,
-        expectProgress: Boolean,
-    ): String? {
-        val pendingFrames = expectProgress && writtenFrames > playbackHead
-        if (!pendingFrames || !hadPendingFrames || playbackHead != previousHead) {
-            unchangedSinceMs = nowMs
-        }
-        hadPendingFrames = pendingFrames
-        previousHead = playbackHead
-        val reason =
-            when {
-                !expectProgress -> null
-                pendingFrames && nowMs - unchangedSinceMs >= 2_000L -> "playback_head_stalled"
-                silentFrames >= sampleRate * 2L -> "zero_pcm"
-                else -> null
-            }
-        if (reason == reported) return null
-        val previous = reported
-        reported = reason
-        return reason ?: previous?.takeIf { expectProgress }?.let { "${it}_cleared" }
-    }
-}
