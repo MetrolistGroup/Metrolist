@@ -456,7 +456,7 @@ class MusicPlayer internal constructor(
         configureRemoteCommands()
 
         scope.launch {
-            combine(_currentSong, SongLikeState.likedSongIds) { song, likedIds -> song != null && song.id in likedIds }
+            combine(_currentSong, SongLikeState.likedSongIdsForDisplay) { song, likedIds -> song != null && song.id in likedIds }
                 .distinctUntilChanged()
                 .collect { liked ->
                     val likeCommand = MPRemoteCommandCenter.sharedCommandCenter().likeCommand
