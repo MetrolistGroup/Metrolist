@@ -174,6 +174,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
@@ -207,6 +208,7 @@ internal suspend fun observeAndroidScrobbles(
     var previousInstance = player.currentPlaybackInstanceId
     var previousQueueKey = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
     var previousQueueIndex = player.queueState.value.currentIndex
+    var previousRepeatLoopCount = player.repeatLoopCount.value
     var previousRequestId =
         player.queuePlaybackRequests.replayCache
             .lastOrNull()
@@ -219,6 +221,7 @@ internal suspend fun observeAndroidScrobbles(
             player.playbackInstanceId,
             player.duration,
         ) { _, _, _, _, _ -> Unit },
+        player.repeatLoopCount.map { Unit },
         player.queuePlaybackRequests.map { Unit },
     ).map {
         val queue = player.queueState.value
@@ -241,9 +244,15 @@ internal suspend fun observeAndroidScrobbles(
         .collect { (songAndPlaying, queueAndInstance, requestId) ->
             val (song, playing) = songAndPlaying
             val (queueKey, queueIndex, instance) = queueAndInstance
+            val repeatLoopCount = player.repeatLoopCount.value
+            val repeatLoopChanged = repeatLoopCount != previousRepeatLoopCount
             val queueOccurrenceChanged = queueIndex != previousQueueIndex && queueKey != previousQueueKey
-            val newPlayback = requestId != previousRequestId || (queueOccurrenceChanged && instance != previousInstance)
+            val newPlayback =
+                repeatLoopChanged ||
+                    requestId != previousRequestId ||
+                    (queueOccurrenceChanged && instance != previousInstance)
             onState(song, playing, newPlayback)
+            previousRepeatLoopCount = repeatLoopCount
             // Queue and instance flows may arrive in either order; retain the old occurrence until both change.
             if (!queueOccurrenceChanged || newPlayback) {
                 if (queueKey != previousQueueKey || queueIndex != previousQueueIndex || requestId != previousRequestId) {
@@ -1551,6 +1560,27 @@ class MusicService :
             }
         }
         transitions.observe(sleepTimerController)
+        serviceScope.launch {
+            combine(
+                _repeatMode,
+                sleepTimerController.state.map { it.stopAfterCurrentSong }.distinctUntilChanged(),
+                AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
+                AndroidDeviceConnect.manager.remote.state
+                    .map { it.sessionId != null }
+                    .distinctUntilChanged(),
+            ) { mode, stopAfterCurrent, guestLocked, deviceConnectActive ->
+                mode == Player.REPEAT_MODE_ONE && !stopAfterCurrent && !guestLocked && !deviceConnectActive
+            }.distinctUntilChanged().collect { repeatOne ->
+                player.setRepeatOne(repeatOne)
+            }
+        }
+        serviceScope.launch {
+            player.repeatLoopCount.drop(1).collect {
+                flushPodcastProgress()
+                savePlaybackState()
+                if (Settings.shared.enableDiscordIntegration) syncDiscordState()
+            }
+        }
         queueCoordinator.observeAutoLoadMore()
         serviceScope.launch {
             combine(
