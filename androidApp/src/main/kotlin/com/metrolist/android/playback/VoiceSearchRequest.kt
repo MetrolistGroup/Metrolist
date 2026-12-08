@@ -81,8 +81,8 @@ internal data class VoiceSearchRequest(
                 val exactTitleAndArtist =
                     candidate is SongItem &&
                         if (focus == VoiceSearchFocus.SONG && title.isNotBlank()) {
-                            VoiceSearchMatcher.hasExactTitleMatch(title, listOf(candidate)) &&
-                                artists.any { VoiceSearchMatcher.exactArtistNameMatch(it, artist) }
+                            VoiceSearchMatcher.exactNameMatch(candidate.title, title) &&
+                                artists.any { VoiceSearchMatcher.exactNameMatch(it, artist) }
                         } else {
                             VoiceSearchMatcher.matchesExactTitleAndArtist(searchQuery, candidate.title, artists)
                         }

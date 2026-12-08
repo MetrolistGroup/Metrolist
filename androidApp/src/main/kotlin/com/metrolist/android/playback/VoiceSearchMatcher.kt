@@ -23,8 +23,6 @@ internal object VoiceSearchMatcher {
         val queryTokens = queryWords.toSet()
         val remaining = stripArtistTokens(queryTokens, artists)
         val fullScore = scoreTitle(queryLower, queryWords, tokenize(normalizedLowercase(title)), remaining)
-
-        if (remaining.size == queryTokens.size) return fullScore
         val core = coreTitle(title)
         if (core == title) return fullScore
         val coreScore = scoreTitle(queryLower, queryWords, tokenize(normalizedLowercase(core)), remaining)
@@ -184,18 +182,18 @@ internal object VoiceSearchMatcher {
         if (artistWords.size != queryWords.size) return false
         val artistTokens = artistWords.toSet()
         val queryTokens = queryWords.toSet()
-        if (artistTokens == queryTokens) return exactArtistNameMatch(artistName, query)
+        if (artistTokens == queryTokens) return exactNameMatch(artistName, query)
         return queryTokens.all { q -> artistTokens.any { a -> strictArtistTokenMatch(q, a) } } &&
             artistTokens.all { a -> queryTokens.any { q -> strictArtistTokenMatch(q, a) } }
     }
 
-    fun exactArtistNameMatch(
-        artistName: String,
+    fun exactNameMatch(
+        name: String,
         query: String,
     ): Boolean {
-        val artistTokens = tokenize(normalizedLowercase(artistName)).groupingBy { it }.eachCount()
+        val nameTokens = tokenize(normalizedLowercase(name)).groupingBy { it }.eachCount()
         val queryTokens = tokenize(normalizedLowercase(query)).groupingBy { it }.eachCount()
-        return artistTokens.isNotEmpty() && artistTokens == queryTokens
+        return nameTokens.isNotEmpty() && nameTokens == queryTokens
     }
 
     fun looksLikeArtistQuery(
@@ -207,17 +205,6 @@ internal object VoiceSearchMatcher {
         if (unique.isEmpty()) return false
         val matches = unique.count { song -> song.artists.any { artistMatchesQuery(it.name, query) } }
         return matches.toDouble() / unique.size >= ARTIST_QUERY_MIN_RATIO
-    }
-
-    fun hasExactTitleMatch(
-        query: String,
-        songs: List<SongItem>,
-    ): Boolean {
-        val queryTokens = tokenize(normalizedLowercase(query)).groupingBy { it }.eachCount()
-        return queryTokens.isNotEmpty() &&
-            songs.any { song ->
-                tokenize(normalizedLowercase(song.title)).groupingBy { it }.eachCount() == queryTokens
-            }
     }
 
     fun matchesExactTitleAndArtist(

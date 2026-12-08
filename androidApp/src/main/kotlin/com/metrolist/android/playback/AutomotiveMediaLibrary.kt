@@ -855,15 +855,18 @@ internal class AutomotiveMediaLibrary(
                                         )
                                     val title = item.customTitle?.takeIf(String::isNotBlank) ?: item.title
                                     val artists = item.artists.map { it.name } + listOfNotNull(item.customArtist)
-                                    val exactTitleMatch = VoiceSearchMatcher.exactArtistNameMatch(title, qTrim)
-                                    val exactAliasMatch =
-                                        item.customArtist?.let { VoiceSearchMatcher.exactArtistNameMatch(it, qTrim) } == true
+                                    val exactTitleMatch = VoiceSearchMatcher.exactNameMatch(title, qTrim)
+                                    val exactArtistMatch =
+                                        artists.any { VoiceSearchMatcher.exactNameMatch(it, qTrim) } ||
+                                            item.artists.any {
+                                                VoiceSearchMatcher.exactNameMatch(it.displayName, qTrim)
+                                            }
                                     val fuzzyAliasMatch =
                                         item.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, qTrim) } == true
                                     val matched =
                                         item.matchesSongQuery(qTrim) ||
                                             exactTitleMatch ||
-                                            exactAliasMatch ||
+                                            exactArtistMatch ||
                                             fuzzyAliasMatch ||
                                             strongTitleMatch(qTrim, title, artists)
                                     id
@@ -872,35 +875,43 @@ internal class AutomotiveMediaLibrary(
                                             it to
                                                 when {
                                                     exactTitleMatch -> 2
-                                                    exactAliasMatch -> 1
+                                                    exactArtistMatch -> 1
                                                     else -> 0
                                                 }
                                         }
                                 }
                         val exactTitleCustomIds = matchingCustom.filter { it.second == 2 }.map { it.first }
-                        val exactAliasCustomIds = matchingCustom.filter { it.second == 1 }.map { it.first }
+                        val exactArtistCustomIds = matchingCustom.filter { it.second == 1 }.map { it.first }
                         val otherCustomIds = matchingCustom.filter { it.second == 0 }.map { it.first }
-                        val prioritizedCustomIds =
-                            buildList {
-                                if (exactAliasCustomIds.isEmpty()) {
-                                    addAll(exactTitleCustomIds)
-                                } else {
-                                    // Keep exact alias groups inside the cap so titles cannot drop them.
-                                    val titleSlots = (SEARCH_LIMIT - exactAliasCustomIds.size).coerceAtLeast(1)
-                                    addAll(exactTitleCustomIds.take(titleSlots))
-                                    addAll(exactAliasCustomIds)
-                                    addAll(exactTitleCustomIds.drop(titleSlots))
-                                }
-                                addAll(otherCustomIds)
-                            }
                         val songsCustomMetadata =
                             buildList {
-                                for (ids in prioritizedCustomIds.chunked(SEARCH_LIMIT)) {
-                                    val songsById = dao.getSongsByIds(ids).associateBy { it.id }
-                                    val playable = filterSongs(ids.mapNotNull { songsById[it]?.toSongItem() })
-                                    addAll(playable.take(SEARCH_LIMIT - size))
-                                    if (size == SEARCH_LIMIT) break
+                                suspend fun resolvePlayable(
+                                    ids: List<String>,
+                                    limit: Int,
+                                ): List<SongItem> {
+                                    if (ids.isEmpty() || limit <= 0 || size >= SEARCH_LIMIT) return emptyList()
+                                    val result = mutableListOf<SongItem>()
+                                    for (chunk in ids.chunked(SEARCH_LIMIT)) {
+                                        if (result.size >= limit) break
+                                        val songsById = dao.getSongsByIds(chunk).associateBy { it.id }
+                                        result +=
+                                            filterSongs(chunk.mapNotNull { songsById[it]?.toSongItem() })
+                                                .take(limit - result.size)
+                                    }
+                                    return result
                                 }
+
+                                val titleSlots =
+                                    if (exactArtistCustomIds.isEmpty()) {
+                                        SEARCH_LIMIT
+                                    } else {
+                                        (SEARCH_LIMIT - exactArtistCustomIds.size).coerceAtLeast(1)
+                                    }
+                                val playableTitles = resolvePlayable(exactTitleCustomIds, SEARCH_LIMIT - size)
+                                addAll(playableTitles.take(titleSlots))
+                                addAll(resolvePlayable(exactArtistCustomIds, SEARCH_LIMIT - size))
+                                addAll(playableTitles.drop(titleSlots).take((SEARCH_LIMIT - size).coerceAtLeast(0)))
+                                addAll(resolvePlayable(otherCustomIds, SEARCH_LIMIT - size))
                             }
                         val likedSource =
                             automotiveLikedSongs(
@@ -915,8 +926,8 @@ internal class AutomotiveMediaLibrary(
                                 .filter { song ->
                                     val exactMatch =
                                         song.matchesSongQuery(qTrim) ||
-                                            VoiceSearchMatcher.hasExactTitleMatch(qTrim, listOf(song)) ||
-                                            song.customArtist?.let { VoiceSearchMatcher.exactArtistNameMatch(it, qTrim) } == true
+                                            VoiceSearchMatcher.exactNameMatch(song.title, qTrim) ||
+                                            song.customArtist?.let { VoiceSearchMatcher.exactNameMatch(it, qTrim) } == true
                                     val fuzzyAliasMatch =
                                         song.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, qTrim) } == true
                                     val fuzzyArtistMatch =
@@ -1032,7 +1043,7 @@ internal class AutomotiveMediaLibrary(
                         VoiceSearchMatcher.score(request.matchQuery, song.title) == 1.0 &&
                             (
                                 request.artist.isBlank() ||
-                                    song.artists.any { VoiceSearchMatcher.exactArtistNameMatch(it.name, request.artist) }
+                                    song.artists.any { VoiceSearchMatcher.exactNameMatch(it.name, request.artist) }
                             )
                     }?.let { return AutomotiveVoiceQueue(listOf(it)) }
             }
@@ -1047,7 +1058,8 @@ internal class AutomotiveMediaLibrary(
                     searchSongs(request.searchQuery)
                 }
             voiceSongs = filterSongs(localSongs + searchedSongs).distinctBy { it.id }
-            val hasExactTitle = VoiceSearchMatcher.hasExactTitleMatch(request.searchQuery, voiceSongs)
+            val hasExactTitle =
+                voiceSongs.any { VoiceSearchMatcher.exactNameMatch(it.title, request.searchQuery) }
             if (request.focus == VoiceSearchFocus.ANY) {
                 val relevant =
                     (
@@ -1059,7 +1071,7 @@ internal class AutomotiveMediaLibrary(
                 val exactCustomArtistMatch =
                     relevant.any { song ->
                         song.customArtist?.let {
-                            VoiceSearchMatcher.exactArtistNameMatch(it, request.searchQuery)
+                            VoiceSearchMatcher.exactNameMatch(it, request.searchQuery)
                         } == true
                     }
                 val exactArtistNameOrAliasMatch =
@@ -1174,10 +1186,17 @@ internal class AutomotiveMediaLibrary(
                 val exactCustomArtistSongs =
                     voiceSongs.filter { song ->
                         song.customArtist?.let {
-                            VoiceSearchMatcher.exactArtistNameMatch(it, request.searchQuery)
+                            VoiceSearchMatcher.exactNameMatch(it, request.searchQuery)
                         } == true
                     }
                 if (hasPlayableSongs(exactCustomArtistSongs)) return AutomotiveVoiceQueue(exactCustomArtistSongs)
+                val fuzzyCustomArtistSongs =
+                    voiceSongs.filter { song ->
+                        song.customArtist?.let {
+                            VoiceSearchMatcher.artistMatchesQuery(it, request.searchQuery)
+                        } == true
+                    }
+                if (hasPlayableSongs(fuzzyCustomArtistSongs)) return AutomotiveVoiceQueue(fuzzyCustomArtistSongs)
             }
             if (request.focus != VoiceSearchFocus.ARTIST && exactArtist == null && exactLibraryArtist == null) {
                 val exactNameSongs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery)
@@ -1221,7 +1240,12 @@ internal class AutomotiveMediaLibrary(
                 .takeIf { hasPlayableSongs(it) }
                 ?.let { return AutomotiveVoiceQueue(it) }
         }
-        if (!online) return AutomotiveVoiceQueue(emptyList())
+        if (!online) {
+            if (artistQuery) {
+                request.bestMatch(playableSongs(voiceSongs))?.let { return AutomotiveVoiceQueue(listOf(it)) }
+            }
+            return AutomotiveVoiceQueue(emptyList())
+        }
         val filters =
             if (artistQuery) {
                 listOf(SearchFilter.ARTIST)
@@ -1266,6 +1290,9 @@ internal class AutomotiveMediaLibrary(
             if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             if (request.focus == VoiceSearchFocus.ANY) {
                 localAlbumSongs(request).takeIf { hasPlayableSongs(it) }?.let { return AutomotiveVoiceQueue(it) }
+            }
+            if (artistQuery) {
+                request.bestMatch(playableSongs(voiceSongs))?.let { return AutomotiveVoiceQueue(listOf(it)) }
             }
             return AutomotiveVoiceQueue(emptyList())
         }
@@ -1314,8 +1341,8 @@ internal class AutomotiveMediaLibrary(
         alias: String,
         query: String,
     ): Boolean =
-        VoiceSearchMatcher.exactArtistNameMatch(name, query) ||
-            VoiceSearchMatcher.exactArtistNameMatch(alias, query)
+        VoiceSearchMatcher.exactNameMatch(name, query) ||
+            VoiceSearchMatcher.exactNameMatch(alias, query)
 
     private fun artistSongsFromVoiceResults(
         songs: List<SongItem>,
@@ -1794,8 +1821,15 @@ internal class AutomotiveMediaLibrary(
     private suspend fun hasPlayableSongs(songs: List<SongItem>): Boolean {
         if (songs.isEmpty()) return false
         if (isNetworkConnected()) return true
+        if (songs.any { it.isLocal || it.id.startsWith("local_") }) return true
         val ids = songs.mapTo(hashSetOf()) { it.id }
         return cachedSongIds(ids).isNotEmpty()
+    }
+
+    private suspend fun playableSongs(songs: List<SongItem>): List<SongItem> {
+        if (songs.isEmpty() || isNetworkConnected()) return songs
+        val cached = cachedSongIds(songs.mapTo(hashSetOf()) { it.id })
+        return songs.filter { it.isLocal || it.id.startsWith("local_") || it.id in cached }
     }
 
     private fun strongTitleMatch(
@@ -1818,27 +1852,31 @@ internal class AutomotiveMediaLibrary(
             }
         val (exactTitles, otherTitles) =
             rest.partition { candidate ->
-                VoiceSearchMatcher.hasExactTitleMatch(query, listOf(candidate))
+                VoiceSearchMatcher.exactNameMatch(candidate.title, query)
             }
-        val (exactArtistAliases, otherMatches) =
+        val (exactArtistMatches, otherMatches) =
             otherTitles.partition { candidate ->
                 candidate.customArtist?.let {
-                    VoiceSearchMatcher.exactArtistNameMatch(it, query)
-                } == true
+                    VoiceSearchMatcher.exactNameMatch(it, query)
+                } == true ||
+                    (candidate.artists + candidate.canonicalArtists.orEmpty()).any { artist ->
+                        VoiceSearchMatcher.exactNameMatch(artist.name, query) ||
+                            VoiceSearchMatcher.exactNameMatch(artist.displayName, query)
+                    }
             }
-        // Keep all exact alias matches when possible, but reserve one slot for each
-        // category when both exact titles and aliases are present.
+        // Keep all exact artist matches when possible, but reserve one slot for each
+        // category when both exact titles and artist matches are present.
         val hasTitleMatches = artistTitleMatches.isNotEmpty() || exactTitles.isNotEmpty()
         val aliasSlots =
             if (!hasTitleMatches) {
                 SEARCH_LIMIT
             } else {
-                exactArtistAliases.size.coerceAtMost(SEARCH_LIMIT - 1)
+                exactArtistMatches.size.coerceAtMost(SEARCH_LIMIT - 1)
             }
         val titleSlots = SEARCH_LIMIT - aliasSlots
         val titles = artistTitleMatches.take(titleSlots)
         val fullTitles = exactTitles.take((titleSlots - titles.size).coerceAtLeast(0))
-        val aliases = exactArtistAliases.take(aliasSlots)
+        val aliases = exactArtistMatches.take(aliasSlots)
         return (titles + fullTitles + aliases + otherMatches).take(SEARCH_LIMIT)
     }
 
