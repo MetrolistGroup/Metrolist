@@ -62,6 +62,9 @@ import platform.darwin.dispatch_queue_create
 import kotlin.concurrent.Volatile
 import kotlin.coroutines.resume
 
+private const val RESOURCE_LOADER_CHUNK_BYTES = 256L * 1024L
+private const val SPACE_CHECK_INTERVAL_BYTES = 1_048_576L
+
 internal class IosPlaybackCache(
     private val client: HttpClient,
     private val scope: CoroutineScope,
@@ -475,10 +478,5 @@ internal class IosPlaybackCapture(
         } finally {
             onFilesChanged()
         }
-    }
-
-    private companion object {
-        const val RESOURCE_LOADER_CHUNK_BYTES = 256L * 1024L
-        const val SPACE_CHECK_INTERVAL_BYTES = 1_048_576L
     }
 }
