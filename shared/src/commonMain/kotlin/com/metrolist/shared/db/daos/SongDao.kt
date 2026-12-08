@@ -367,13 +367,41 @@ interface SongDao {
     @Query("SELECT * FROM song")
     fun allSongs(): Flow<List<Song>>
 
-    @Transaction
-    @Query("SELECT * FROM song WHERE isLocal = 1 ORDER BY rowid")
-    suspend fun localSongs(): List<Song>
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist, song.albumName,
+            (SELECT GROUP_CONCAT(a.name, char(31)) FROM song_artist_map sam JOIN artist a ON a.id = sam.artistId WHERE sam.songId = song.id) AS artistNames
+        FROM song
+        WHERE song.isLocal = 1
+        ORDER BY song.rowid
+        """,
+    )
+    suspend fun localSongSearchRows(): List<SongSearchRow>
 
-    @Transaction
-    @Query("SELECT * FROM song WHERE isLocal = 1 OR isDownloaded = 1 OR isCached = 1 ORDER BY rowid")
-    suspend fun offlineCandidateSongs(): List<Song>
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist, song.albumName,
+            (SELECT GROUP_CONCAT(a.name, char(31)) FROM song_artist_map sam JOIN artist a ON a.id = sam.artistId WHERE sam.songId = song.id) AS artistNames
+        FROM song
+        WHERE song.id IN (:songIds)
+        ORDER BY song.rowid
+        """,
+    )
+    suspend fun songSearchRowsByIdsChunk(songIds: List<String>): List<SongSearchRow>
+
+    suspend fun songSearchRowsByIds(songIds: List<String>): List<SongSearchRow> =
+        songIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS).flatMap { songSearchRowsByIdsChunk(it) }
+
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist, song.albumName,
+            (SELECT GROUP_CONCAT(a.name, char(31)) FROM song_artist_map sam JOIN artist a ON a.id = sam.artistId WHERE sam.songId = song.id) AS artistNames
+        FROM song
+        WHERE song.isLocal = 1 OR song.isDownloaded = 1 OR song.isCached = 1
+        ORDER BY song.rowid
+        """,
+    )
+    suspend fun offlineSongSearchRows(): List<SongSearchRow>
 
     @Query(
         """

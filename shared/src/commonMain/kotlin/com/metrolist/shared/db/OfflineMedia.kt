@@ -1,5 +1,6 @@
 package com.metrolist.shared.db
 
+import com.metrolist.shared.db.daos.matchesNormalizedQuery
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.toSongItem
@@ -95,13 +96,6 @@ private fun PlaylistEntity.toOfflinePlaylistHeader(playlistId: String): Playlist
         isLocal = isLocal,
     )
 
-private fun Song.matchesOfflineQuery(normalizedQuery: String): Boolean =
-    song.title.containsNormalized(normalizedQuery) ||
-        song.customTitle?.containsNormalized(normalizedQuery) == true ||
-        song.customArtist?.containsNormalized(normalizedQuery) == true ||
-        song.albumName?.containsNormalized(normalizedQuery) == true ||
-        orderedArtists.any { it.name.containsNormalized(normalizedQuery) }
-
 suspend fun MusicDatabase.searchOfflineMedia(
     query: String,
     availableSongIds: Set<String>? = null,
@@ -110,13 +104,20 @@ suspend fun MusicDatabase.searchOfflineMedia(
     if (normalized.isEmpty()) return emptyList()
     return withContext(Dispatchers.Default) {
         val dao = dao()
-        val candidates =
+        val candidateRows =
             if (availableSongIds != null) {
-                (dao.localSongs() + dao.getSongsByIds(availableSongIds.toList())).distinctBy { it.id }
+                (dao.localSongSearchRows() + dao.songSearchRowsByIds(availableSongIds.toList())).distinctBy { it.id }
             } else {
-                dao.offlineCandidateSongs()
+                dao.offlineSongSearchRows()
             }
-        val songs = candidates.filter { it.matchesOfflineQuery(normalized) }
+        val matchedIds = candidateRows.filter { it.matchesNormalizedQuery(normalized) }.map { it.id }
+        val songs =
+            if (matchedIds.isEmpty()) {
+                emptyList()
+            } else {
+                val byId = dao.getSongsByIds(matchedIds).associateBy { it.id }
+                matchedIds.mapNotNull { byId[it] }
+            }
         val albums =
             songs
                 .mapNotNull { it.song.albumId }
