@@ -24,10 +24,12 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.isNonMusicalVideo
 import com.metrolist.shared.model.matchesSongQuery
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -964,9 +966,8 @@ internal class AutomotiveMediaLibrary(
                                         strongTitleMatch(qTrim, song.title, song.artists.map { it.name })
                                 }
                         val localSongs = songsCustomMetadata + likedSongs + searchSongs
-                        val explicitSongIds = localSongs.filter { it.isExplicit }.mapTo(hashSetOf()) { it.id }
                         val localCandidates =
-                            filterSongs(localSongs.map { if (it.id in explicitSongIds) it.copy(isExplicit = true) else it })
+                            filterSongs(mergeDuplicateSongMetadata(localSongs))
                                 .distinctBy { it.id }
                         rankExactMatches(qTrim, localCandidates)
                     }
@@ -977,9 +978,8 @@ internal class AutomotiveMediaLibrary(
                     }
                 val page = remote.await()
                 val combinedSongs = local.await() + page?.items.orEmpty().filterIsInstance<SongItem>()
-                val combinedExplicitIds = combinedSongs.filter { it.isExplicit }.mapTo(hashSetOf()) { it.id }
                 val combinedCandidates =
-                    filterSongs(combinedSongs.map { if (it.id in combinedExplicitIds) it.copy(isExplicit = true) else it })
+                    filterSongs(mergeDuplicateSongMetadata(combinedSongs))
                         .distinctBy { it.id }
                 val combined = rankExactMatches(query.trim(), combinedCandidates)
                 combined to (page?.onlineSearchFailed == false)
@@ -1172,7 +1172,7 @@ internal class AutomotiveMediaLibrary(
                             }
                     }
                 }
-                request.bestMatch(voiceSongs)?.let { return AutomotiveVoiceQueue(listOf(it)) }
+                request.bestMatch(playableSongs(voiceSongs))?.let { return AutomotiveVoiceQueue(listOf(it)) }
             }
             if (request.focus == VoiceSearchFocus.SONG) return AutomotiveVoiceQueue(emptyList())
         }
@@ -1845,6 +1845,34 @@ internal class AutomotiveMediaLibrary(
     }
 
     private fun filterSongs(songs: List<SongItem>): List<SongItem> = BlockedContent.filterPlayableSongs(songs)
+
+    private fun mergeDuplicateSongMetadata(songs: List<SongItem>): List<SongItem> {
+        val explicitSongIds = songs.filter { it.isExplicit }.mapTo(hashSetOf()) { it.id }
+        val videoTypes = mutableMapOf<String, String>()
+        val videoRanks = mutableMapOf<String, Int>()
+        songs.forEach { song ->
+            val musicVideoType = song.musicVideoType ?: return@forEach
+            val rank =
+                when {
+                    song.isNonMusicalVideo -> 2
+                    musicVideoType != MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO -> 1
+                    else -> 0
+                }
+            if (rank > (videoRanks[song.id] ?: -1)) {
+                videoTypes[song.id] = musicVideoType
+                videoRanks[song.id] = rank
+            }
+        }
+        return songs.map { song ->
+            val isExplicit = song.isExplicit || song.id in explicitSongIds
+            val musicVideoType = videoTypes[song.id] ?: song.musicVideoType
+            if (isExplicit == song.isExplicit && musicVideoType == song.musicVideoType) {
+                song
+            } else {
+                song.copy(isExplicit = isExplicit, musicVideoType = musicVideoType)
+            }
+        }
+    }
 
     private suspend fun hasPlayableSongs(songs: List<SongItem>): Boolean {
         if (songs.isEmpty()) return false
