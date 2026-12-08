@@ -788,6 +788,14 @@ object PlaylistAlbumState {
         }
     }
 
+    suspend fun getPlaylistSuggestions(): YouTubeRepository.PlaylistSuggestions? {
+        val id = selectedPlaylistId ?: return null
+        return withContext(Dispatchers.IO) {
+            val remoteId = database.dao().findPlaylistEntity(id)?.browseId ?: id.takeUnless { it.startsWith("LP") } ?: return@withContext null
+            GlobalYouTubeRepository.instance.getPlaylistSuggestions(remoteId)
+        }
+    }
+
     fun addSong(
         song: SongItem,
         allowDuplicate: Boolean,

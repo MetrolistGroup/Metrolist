@@ -64,6 +64,7 @@ import com.metrolist.desktop.utils.readPlaylistCover
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.PlaylistSongAlreadyPresentException
+import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.api.playlistSuggestions
 import com.metrolist.shared.db.isHistoryPlaylistId
@@ -161,7 +162,7 @@ fun PlaylistScreen(
         }
     val currentSongs = PlaylistAlbumState.playlistData.playlistSongs()
     val songs = remember(currentSongs) { currentSongs }
-    val suggestions = PlaylistAlbumState.playlistData.playlistSuggestions()
+    val inlineSuggestions = PlaylistAlbumState.playlistData.playlistSuggestions()
     val sorting =
         Settings.shared.playlistSongSorting(
             "playlist:${playlistInfo?.id.orEmpty()}",
@@ -171,6 +172,26 @@ fun PlaylistScreen(
     val sortMode = sorting.sort
     val sortDirection = sorting.direction
     val isEditable = playlistInfo.isUserCreatedPlaylist() && !PlaylistAlbumState.playlistHasMore
+    // The browse response only carries the suggestions shelf behind a continuation, so it is requested separately.
+    var remoteSuggestions by remember(playlistInfo?.id) { mutableStateOf<YouTubeRepository.PlaylistSuggestions?>(null) }
+    val loadRemoteSuggestions = !Settings.shared.hidePlaylistRecommendations && isEditable
+    LaunchedEffect(playlistInfo?.id, loadRemoteSuggestions) {
+        if (loadRemoteSuggestions && remoteSuggestions == null) {
+            remoteSuggestions =
+                try {
+                    PlaylistAlbumState.getPlaylistSuggestions()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+        }
+    }
+    val suggestions =
+        remember(remoteSuggestions, inlineSuggestions, songs) {
+            val songIds = songs.mapTo(hashSetOf()) { it.id }
+            (remoteSuggestions?.songs.orEmpty() + inlineSuggestions).filterNot { it.id in songIds }.distinctBy { it.id }
+        }
     val reorderMode = sortMode.isReordering(Settings.shared.playlistEditLock, isEditable)
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val selection = rememberSelectionState(playlistInfo?.id)
