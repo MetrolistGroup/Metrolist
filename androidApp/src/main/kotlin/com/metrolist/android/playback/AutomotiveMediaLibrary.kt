@@ -1213,25 +1213,17 @@ internal class AutomotiveMediaLibrary(
         val fuzzyArtistOnly = artistQuery && exactArtist == null && exactLibraryArtist == null
         var remoteArtistCandidates: List<ArtistItem>? = null
         if (fuzzyArtistOnly && online) {
-            val artists =
+            remoteArtistCandidates =
                 repository
                     .searchFiltered(request.searchQuery, SearchFilter.ARTIST)
                     .items
                     .filterIsInstance<ArtistItem>()
-            remoteArtistCandidates = artists
-            artists
-                .filter { matchesArtistName(it.title, it.displayTitle, request.searchQuery) }
-                .distinctBy { it.id }
-                .forEach { artist ->
-                    val songs = filterSongs(repository.getArtistSongs(artist.id))
-                    if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
-                }
         }
         val shouldTryLocalAlbum =
             request.focus == VoiceSearchFocus.ALBUM ||
-                (request.focus == VoiceSearchFocus.ANY && (!artistQuery || fuzzyArtistOnly || !online))
+                (request.focus == VoiceSearchFocus.ANY && (!artistQuery || !online))
         if (shouldTryLocalAlbum) {
-            localAlbumSongs(request, exactOnly = fuzzyArtistOnly && online)
+            localAlbumSongs(request)
                 .takeIf { hasPlayableSongs(it) }
                 ?.let { return AutomotiveVoiceQueue(it) }
         }
@@ -1317,22 +1309,14 @@ internal class AutomotiveMediaLibrary(
         }.let(::filterSongs).let(::AutomotiveVoiceQueue)
     }
 
-    private suspend fun localAlbumSongs(
-        request: VoiceSearchRequest,
-        exactOnly: Boolean = false,
-    ): List<SongItem> {
+    private suspend fun localAlbumSongs(request: VoiceSearchRequest): List<SongItem> {
         val albums =
             database
                 .dao()
                 .albumsByNameAsc(includeBookmarked = true)
                 .first()
                 .map { AlbumItem(it.id, it.title, it.thumbnailUrl, it.artists.map { artist -> ArtistTiny(artist.id, artist.name) }) }
-        val album =
-            if (exactOnly) {
-                albums.firstOrNull { VoiceSearchMatcher.score(request.searchQuery, it.title) == 1.0 }
-            } else {
-                request.bestMatch(albums)
-            } ?: return emptyList()
+        val album = request.bestMatch(albums) ?: return emptyList()
         return collectionChildren(AutomotiveMediaIds.album(album.id), Int.MAX_VALUE, false)
             .mapNotNull(::cachedOrTaggedSong)
     }
