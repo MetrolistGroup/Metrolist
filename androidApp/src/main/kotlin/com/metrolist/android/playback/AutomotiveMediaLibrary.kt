@@ -803,15 +803,24 @@ internal class AutomotiveMediaLibrary(
         val (songs, remoteSucceeded) =
             coroutineScope {
                 val local =
-                    async {
+                    async(Dispatchers.Default) {
                         val normalized = query.trim().normalizeForSearch()
-                        database
-                            .dao()
-                            .songsByNameAsc()
-                            .first()
-                            .map { it.toSongItem() }
-                            .filter { it.matchesNormalizedSongQuery(normalized) }
-                            .take(SEARCH_LIMIT)
+                        val matches = ArrayList<SongItem>(SEARCH_LIMIT)
+                        var offset = 0
+                        while (matches.size < SEARCH_LIMIT) {
+                            val batch = database.dao().songsByNameAsc(SEARCH_BATCH_SIZE, offset).first()
+                            if (batch.isEmpty()) break
+                            for (song in batch) {
+                                val item = song.toSongItem()
+                                if (item.matchesNormalizedSongQuery(normalized)) {
+                                    matches.add(item)
+                                    if (matches.size >= SEARCH_LIMIT) break
+                                }
+                            }
+                            if (batch.size < SEARCH_BATCH_SIZE) break
+                            offset += batch.size
+                        }
+                        matches
                     }
                 val remote =
                     async {
@@ -1564,6 +1573,7 @@ internal class AutomotiveMediaLibrary(
 
     private companion object {
         const val SEARCH_LIMIT = 100
+        const val SEARCH_BATCH_SIZE = 200
         const val MAX_CACHED_SEARCHES = 32
         const val SEARCH_CACHE_TTL_MS = 2 * 60 * 1000L
         const val MAX_REMOTE_PLAYLIST_PAGES = 100
