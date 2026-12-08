@@ -271,13 +271,29 @@ fun selectArtworkSeedColor(
     if (width <= 0 || height <= 0) return DefaultThemeColor
     val sampleWidth = minOf(width, 128)
     val sampleHeight = minOf(height, 128)
-    val pixels =
-        IntArray(sampleWidth * sampleHeight) { index ->
-            pixelAt((index % sampleWidth) * width / sampleWidth, (index / sampleWidth) * height / sampleHeight)
-        }.filter { it ushr 24 >= 128 }
-    if (pixels.isEmpty()) return ArtworkFallbackSeedColor
+    val sampleCount = sampleWidth * sampleHeight
     // The sample is bounded; keep its exact colors so sparse accents are not merged into neutrals.
-    val colors = pixels.groupingBy { it or 0xFF000000.toInt() }.eachCount()
+    // Counted in primitive arrays in first-seen order, so Score sees the same map without boxing every pixel.
+    val keys = IntArray(sampleCount)
+    val counts = IntArray(sampleCount)
+    val mask = ((sampleCount * 2 - 1).takeHighestOneBit() shl 1) - 1
+    val slots = IntArray(mask + 1) { -1 }
+    var unique = 0
+    for (index in 0 until sampleCount) {
+        val pixel = pixelAt((index % sampleWidth) * width / sampleWidth, (index / sampleWidth) * height / sampleHeight)
+        if (pixel ushr 24 < 128) continue
+        val color = pixel or 0xFF000000.toInt()
+        var slot = (color * -0x61c88647) ushr 8 and mask
+        while (slots[slot] >= 0 && keys[slots[slot]] != color) slot = (slot + 1) and mask
+        if (slots[slot] < 0) {
+            slots[slot] = unique
+            keys[unique++] = color
+        }
+        counts[slots[slot]]++
+    }
+    if (unique == 0) return ArtworkFallbackSeedColor
+    val colors = LinkedHashMap<Int, Int>(unique * 2)
+    for (i in 0 until unique) colors[keys[i]] = counts[i]
     return Color(Score.score(colors, fallbackColorArgb = ArtworkFallbackSeedColor.toArgb()).first())
 }
 

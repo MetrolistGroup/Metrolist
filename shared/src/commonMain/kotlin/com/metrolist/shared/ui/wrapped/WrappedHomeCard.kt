@@ -2,11 +2,6 @@
 
 package com.metrolist.shared.ui.wrapped
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +21,7 @@ import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,8 +37,12 @@ import com.metrolist.shared.generated.resources.wrapped_home_body
 import com.metrolist.shared.generated.resources.wrapped_home_card_dismissed
 import com.metrolist.shared.generated.resources.wrapped_home_title
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.utils.toPolygonShape
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
@@ -100,12 +99,11 @@ private fun WrappedHomeCardContent(
     val content = if (dark) c.onPrimaryContainer else c.onPrimaryFixed
     val badge = if (dark) c.tertiary else c.tertiaryFixedDim
     val onBadge = if (dark) c.onTertiary else c.onTertiaryFixed
-    val turn: State<Float>? =
-        if (wrappedMotionEnabled()) {
-            rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(24_000, easing = LinearEasing)))
-        } else {
-            null
-        }
+    val playback = LocalPlaybackController.current
+    val isPlaying by remember(playback) { playback.state.map { it.isPlaying }.distinctUntilChanged() }
+        .collectAsState(playback.state.value.isPlaying)
+    // Spins like current-song artwork: every step repaints the whole window, so an idle Home stays still.
+    val turn = rememberArtworkShapeRotation(spinning = isPlaying, motionEnabled = wrappedMotionEnabled())
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -122,7 +120,7 @@ private fun WrappedHomeCardContent(
                 Box(
                     Modifier
                         .matchParentSize()
-                        .graphicsLayer { rotationZ = turn?.value ?: 0f }
+                        .graphicsLayer { rotationZ = turn.value }
                         .background(badge, MaterialShapes.SoftBurst.toPolygonShape()),
                 )
                 Text(year.takeLast(2), color = onBadge, style = wrappedLabelStyle())
