@@ -322,7 +322,7 @@
     <string name="appearance_theme">Тема</string>
     <string name="appearance_style">Стиль</string>
     <string name="appearance_app_icon">Иконка приложения</string>
-    <string name="appearance_app_icon_credit">Альтернативные иконки от Kayé (@thy_k в Discord)</string>
+    <string name="appearance_app_icon_credit">Альтернативные иконки от Kayé (@thy_k) и Tenzor (@tenzor_kaelith)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Использовать сгенерированную цветовую схему Material</string>
     <string name="song_artwork_colors">Цвета из обложки песни</string>
@@ -335,7 +335,7 @@
     <string name="theme_palette_monochrome">Монохромный</string>
     <string name="theme_palette_neutral">Нейтральный</string>
     <string name="app_icon_original">Оригинал</string>
-    <string name="app_icon_static">Статический</string>
+    <string name="app_icon_static">Шум</string>
     <string name="app_font_choose">Выбрать файл шрифта</string>
     <string name="app_font_picker_desc">Выберите TTF или OTF файл. Metrolist копирует его в приватное хранилище приложения.</string>
     <string name="app_font_system">По умолчанию системы</string>
@@ -1612,7 +1612,7 @@
     <string name="liked_songs_title">Понравившиеся треки</string>
     <string name="liked_songs_subtitle">Ваши любимые треки</string>
     <string name="liked_songs_empty">Нет понравившихся треков</string>
-    <string name="liked_songs_empty_hint">Здесь появятся треки, которым вы поставили отметку Нравится.\nНажмите на значок сердечка у любого трека, чтобы добавить его в понравившиеся.</string>
+    <string name="liked_songs_empty_hint">Здесь появятся треки, которым вы поставили отметку «Нравится».\nНажмите на значок сердечка у любого трека, чтобы добавить его в понравившиеся.</string>
     <string name="top_playlist_title">Мой топ-100</string>
     <string name="top_playlist_subtitle">Основано на вашей истории воспроизведения</string>
     <string name="top_playlist_empty">Нет треков</string>
@@ -2446,7 +2446,7 @@
         <item quantity="other">Импортировать плейлисты</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Импорт %1$s из %2$d плейлиста будет выполняться в фоновом режиме. По завершении вы получите уведомление.</item>
+        <item quantity="one">Импорт %1$s из одного плейлиста будет выполняться в фоновом режиме. По завершении вы получите уведомление.</item>
         <item quantity="few">Импорт %1$s из %2$d плейлистов будет выполняться в фоновом режиме. По завершении вы получите уведомление.</item>
         <item quantity="many">Импорт %1$s из %2$d плейлистов будет выполняться в фоновом режиме. По завершении вы получите уведомление.</item>
         <item quantity="other">Импорт %1$s из %2$d плейлистов будет выполняться в фоновом режиме. По завершении вы получите уведомление.</item>
@@ -2858,8 +2858,8 @@
     <string name="app_icon_aurum_light">Аурум (светлая)</string>
     <string name="app_icon_haze_dark">Дымка (тёмная)</string>
     <string name="app_icon_haze_light">Дымка (светлая)</string>
-    <string name="app_icon_leap_dark">Leap (тёмная)</string>
-    <string name="app_icon_leap_light">Leap (светлая)</string>
+    <string name="app_icon_leap_dark">Лаванда (тёмная)</string>
+    <string name="app_icon_leap_light">Лаванда (светлая)</string>
     <string name="app_icon_pride_aurora">Прайд (Аврора)</string>
     <string name="app_icon_pride_spectrum">Прайд (Спектр)</string>
     <string name="app_icon_zenith_dark">Зенит (тёмная)</string>
@@ -2892,7 +2892,7 @@
     <string name="youtube_request_failed_http">YouTube Music не удалось выполнить запрос (HTTP %1$d). Повторите попытку позже.</string>
     <string name="view_artists">Показать исполнителей</string>
     <string name="discord_browsing">Просматривает</string>
-    <string name="app_icon_metromallow">Metroмэллоу</string>
+    <string name="app_icon_metromallow">Metromallow</string>
     <string name="app_icon_gradient_dark">Тёмный градиент</string>
     <string name="app_icon_gradient_light">Светлый градиент</string>
     <string name="app_icon_train_black">Чёрный поезд</string>
@@ -2917,4 +2917,5 @@
     <string name="listen_together_invalid_server_url">Введите адрес wss:// или адрес ws:// в вашей локальной сети</string>
     <string name="listen_together_insecure_server_title">Использовать незашифрованное соединение?</string>
     <string name="listen_together_insecure_server_message">Те, кто может отслеживать или изменять трафик в этой сети, смогут присоединиться к вашей комнате от вашего имени и управлять воспроизведением. Используйте этот сервер только в сети, которой доверяете.</string>
+    <string name="recognition_listening_internal_hint">Слушаем звук устройства</string>
 </resources>
