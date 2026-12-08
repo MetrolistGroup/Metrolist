@@ -285,8 +285,9 @@ class DeviceConnectRemote(
         val stopped = CompletableDeferred<Unit>()
         events.send {
             try {
+                val shouldPause = pause && isActive
                 notifyPeersOfStop()
-                endSession(pause)
+                endSession(shouldPause)
                 peers = emptySet()
                 clockPeers.clear()
                 pitchPeers.clear()

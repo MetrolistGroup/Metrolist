@@ -1296,7 +1296,7 @@ private fun runDesktopApp(args: Array<String>) {
                 }
             }
         }
-        if (settings.deviceConnectEnabled) {
+        if (settings.deviceConnectEnabled && (!settings.credentialsPending || isLinux)) {
             applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
         }
 

@@ -1709,6 +1709,26 @@ class DeviceConnectManagerIntegrationTest {
                 release(restored)
             }
         }
+
+    @Test
+    fun identityResolutionWithoutRemoteSessionDoesNotPauseLocalPlayback() =
+        runBlocking<Unit> {
+            var currentIdentity = AccountIdentitySnapshot("unresolved", "", anonymous = false, resolved = false)
+            val port = MemoryPlaybackPort(playingState())
+            val local = manager(Settings(MapSettings()), { currentIdentity }, LEFT_INFO)
+            try {
+                local.remote.attach(port)
+                local.enable(Unit)
+                assertTrue(port.state.value.playing)
+
+                currentIdentity = signedIdentity("recovered-user")
+                local.refreshPairingState()
+
+                assertTrue(port.state.value.playing)
+            } finally {
+                release(local)
+            }
+        }
 }
 
 private fun manager(
