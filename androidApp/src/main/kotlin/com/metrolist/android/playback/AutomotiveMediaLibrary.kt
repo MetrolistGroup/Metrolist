@@ -15,6 +15,7 @@ import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.daos.matchesNormalizedQuery
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.PlaylistEntity
@@ -43,7 +44,6 @@ import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.libraryArtwork
-import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -810,13 +810,8 @@ internal class AutomotiveMediaLibrary(
                                 .dao()
                                 .librarySongSearchRows()
                                 .asSequence()
-                                .filter { row ->
-                                    row.title.containsNormalized(normalized) ||
-                                        row.customTitle?.containsNormalized(normalized) == true ||
-                                        row.customArtist?.containsNormalized(normalized) == true ||
-                                        row.albumName?.containsNormalized(normalized) == true ||
-                                        row.artistNames?.split('\u001F')?.any { it.containsNormalized(normalized) } == true
-                                }.take(SEARCH_LIMIT)
+                                .filter { it.matchesNormalizedQuery(normalized) }
+                                .take(SEARCH_LIMIT)
                                 .map { it.id }
                                 .toList()
                         if (matchedIds.isEmpty()) {

@@ -27,6 +27,7 @@ import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.extensions.reversed
+import com.metrolist.shared.utils.containsNormalized
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -67,6 +68,13 @@ data class SongSearchRow(
     val albumName: String?,
     val artistNames: String?,
 )
+
+fun SongSearchRow.matchesNormalizedQuery(normalizedQuery: String): Boolean =
+    title.containsNormalized(normalizedQuery) ||
+        customTitle?.containsNormalized(normalizedQuery) == true ||
+        customArtist?.containsNormalized(normalizedQuery) == true ||
+        albumName?.containsNormalized(normalizedQuery) == true ||
+        artistNames?.split('\u001F')?.any { it.containsNormalized(normalizedQuery) } == true
 
 private const val SQLITE_MAX_BIND_PARAMETERS = 999
 
