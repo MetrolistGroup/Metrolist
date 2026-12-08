@@ -483,6 +483,7 @@ fun VintageAudioVideoModeSwitcher(
     videoDescription: String,
     isVideoActive: Boolean,
     isResolving: Boolean,
+    darkBackdrop: Boolean = false,
     onSongClick: () -> Unit,
     onVideoClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -490,16 +491,19 @@ fun VintageAudioVideoModeSwitcher(
     val capsuleShape = RoundedCornerShape(50)
     val isLightAppTheme = isLightPlayerAppTheme()
     val monochromeControls = Settings.shared.monochromePlayerControls
-    val trackColor = classicPlayerControlContainerColor()
-    val iconColor = classicPlayerControlContentColor()
+    val trackColor =
+        if (darkBackdrop) MaterialTheme.colorScheme.secondaryContainer else classicPlayerControlContainerColor()
+    val iconColor =
+        if (darkBackdrop) MaterialTheme.colorScheme.onSecondaryContainer else classicPlayerControlContentColor()
     val lightSolidBackground =
         monochromeControls &&
             isLightAppTheme &&
+            !darkBackdrop &&
             Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
     val selectedColor =
         if (lightSolidBackground) {
             Color.Black
-        } else if (monochromeControls && isLightAppTheme) {
+        } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.White
         } else {
             MaterialTheme.colorScheme.primary
@@ -507,12 +511,13 @@ fun VintageAudioVideoModeSwitcher(
     val selectedIconColor =
         if (lightSolidBackground) {
             Color.White
-        } else if (monochromeControls && isLightAppTheme) {
+        } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.Black
         } else {
             MaterialTheme.colorScheme.onPrimary
         }
-    val blendModifier = if (monochromeControls && isLightAppTheme) Modifier else Modifier.playerControlBlend()
+    val blendModifier =
+        if (monochromeControls && isLightAppTheme && !darkBackdrop) Modifier else Modifier.playerControlBlend()
     Row(
         modifier =
             modifier

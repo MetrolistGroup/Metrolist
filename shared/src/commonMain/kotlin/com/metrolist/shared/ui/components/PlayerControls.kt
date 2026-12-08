@@ -118,10 +118,10 @@ data class PlayerControlAction(
 @Composable
 internal fun playerInactiveControlContainerColor(): Color {
     if (usesSolidMonochromePlayerControls()) {
-        return if (isLightPlayerAppTheme()) {
-            Color.Black.copy(alpha = 0.14f)
-        } else {
+        return if (LocalPlayerDarkBackdrop.current) {
             Color.White.copy(alpha = 0.14f)
+        } else {
+            Color.Black.copy(alpha = 0.14f)
         }
     }
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -130,6 +130,8 @@ internal fun playerInactiveControlContainerColor(): Color {
 
 internal fun usesSolidMonochromePlayerControls(): Boolean =
     Settings.shared.monochromePlayerControls && Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
+
+internal val LocalPlayerDarkBackdrop = staticCompositionLocalOf { false }
 
 /**
  * Container color the classic player shares between its audio/video switcher and the cast, collapse and other
@@ -212,7 +214,13 @@ fun PlayerControlColors(
             } else {
                 baseColorScheme
             },
-    ) { CompositionLocalProvider(*values, content = content) }
+    ) {
+        CompositionLocalProvider(
+            LocalPlayerDarkBackdrop provides darkBackdrop,
+            *values,
+            content = content,
+        )
+    }
 }
 
 val LocalPlayerAppColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
