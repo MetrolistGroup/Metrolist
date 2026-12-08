@@ -1111,7 +1111,6 @@ class MusicPlayer internal constructor(
         pendingInterruptionRecovery = false
         // A Next accepted during the fade has already committed to the incoming track, so pause there instead of reverting.
         if (crossfadeSkipAccepted && crossfadeStartMs != null) finishPreparedPlaybackTransition()
-        crossfadeSkipAccepted = false
         cancelActiveCrossfade()
         player.pause()
         wantsPlayback = false
@@ -1483,6 +1482,7 @@ class MusicPlayer internal constructor(
         crossfadeStartMs = null
         crossfadeEndMs = null
         crossfadeAwaitingIncoming = false
+        crossfadeSkipAccepted = false
         applyPlaybackVolume()
         sampleChanges.trySend(Unit)
     }
@@ -1499,6 +1499,7 @@ class MusicPlayer internal constructor(
         crossfadeStartMs = null
         crossfadeEndMs = null
         crossfadeAwaitingIncoming = false
+        crossfadeSkipAccepted = false
         applyPlaybackVolume()
         sampleChanges.trySend(Unit)
     }
@@ -1639,9 +1640,14 @@ class MusicPlayer internal constructor(
                     )
                 ) {
                     crossfadeStartMs = positionMs
-                    crossfadeEndMs = durationMs
+                    // An accepted Next survives an incoming stall, so the restarted fade keeps the short skip length.
+                    crossfadeEndMs =
+                        if (crossfadeSkipAccepted) {
+                            minOf(durationMs, positionMs + (PLAYBACK_CROSSFADE_SKIP_MS * _playbackSpeed.value).toLong())
+                        } else {
+                            durationMs
+                        }
                     crossfadeAwaitingIncoming = false
-                    crossfadeSkipAccepted = false
                 }
             }
         }
@@ -1712,6 +1718,7 @@ class MusicPlayer internal constructor(
         crossfadeStartMs = null
         crossfadeEndMs = null
         crossfadeAwaitingIncoming = false
+        crossfadeSkipAccepted = false
         _currentPlaybackResource.value = prepared.resource
         _currentSong.value = transitionedSong
         metadataDurationSeconds = transitionedSong.duration?.takeIf { it > 0L } ?: prepared.resource.durationSeconds?.takeIf { it > 0L }

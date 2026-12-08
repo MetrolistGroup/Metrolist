@@ -74,8 +74,10 @@ class PlaybackCrossfadeSkip(
     fun progress(
         nowMs: Long,
         playing: Boolean,
+        clockSpeed: Float = 1f,
     ): Float {
-        if (playing) playingMs += (nowMs - lastTickMs).coerceAtLeast(0L)
+        // A media-time clock runs at the playback speed, so each step is converted back to playing time.
+        if (playing) playingMs += ((nowMs - lastTickMs).coerceAtLeast(0L) / clockSpeed).toLong()
         lastTickMs = nowMs
         return fromProgress + (1f - fromProgress) * (playingMs.toFloat() / PLAYBACK_CROSSFADE_SKIP_MS).coerceIn(0f, 1f)
     }

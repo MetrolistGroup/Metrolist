@@ -240,6 +240,8 @@ internal class DesktopQueueTransitions(
         }
         originalSong = player.currentSong.value
         originalInstanceId = player.currentPlaybackInstanceId
+        crossfadeSkip.value = null
+        crossfadeProgress = 0f
         isCrossfading = true
         player.isCrossfading = true
         video.stopVideo()
@@ -251,8 +253,6 @@ internal class DesktopQueueTransitions(
         val startPosition = player.currentPosition.value
         val clock = DesktopCrossfadeClock(startPosition, fadeDurationMs)
         var progress = 0f
-        crossfadeSkip.value = null
-        crossfadeProgress = 0f
         while (progress < 1f) {
             if (!allowed() || !hasCurrentTarget() || !player.isPreloadedNextActive(token) || player.nextPlayerFailed) {
                 abortCrossfade()
