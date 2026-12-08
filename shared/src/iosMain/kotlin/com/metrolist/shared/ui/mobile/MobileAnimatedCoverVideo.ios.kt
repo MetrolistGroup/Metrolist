@@ -62,16 +62,18 @@ internal actual fun MobileAnimatedCoverVideo(
             currentOnReadyChanged?.invoke(false)
         }
     }
+    var wasReady by remember(cover) { mutableStateOf(cover.ready) }
     LaunchedEffect(cover, playing, foreground) {
         cover.setPlaying(playing && foreground)
-    }
-    LaunchedEffect(cover) {
+        if (!foreground) return@LaunchedEffect
         val started = TimeSource.Monotonic.markNow()
-        var wasReady = false
         while (isActive) {
             if (cover.hasFailed(started.elapsedNow().inWholeMilliseconds)) {
                 cover.close()
-                currentOnReadyChanged?.invoke(false)
+                if (wasReady) {
+                    wasReady = false
+                    currentOnReadyChanged?.invoke(false)
+                }
                 currentOnError?.invoke()
                 break
             }
@@ -80,7 +82,8 @@ internal actual fun MobileAnimatedCoverVideo(
                 wasReady = ready
                 currentOnReadyChanged?.invoke(ready)
             }
-            delay(100)
+            if (!playing && wasReady) break
+            delay(if (wasReady) 500L else 150L)
         }
     }
     key(cover) {

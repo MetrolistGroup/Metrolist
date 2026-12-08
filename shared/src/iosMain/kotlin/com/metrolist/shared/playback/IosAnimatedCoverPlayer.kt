@@ -15,6 +15,7 @@ import platform.AVFoundation.currentTime
 import platform.AVFoundation.muted
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
+import platform.AVFoundation.preventsDisplaySleepDuringVideoPlayback
 import platform.AVFoundation.status
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.Foundation.NSURL
@@ -35,6 +36,7 @@ internal class IosAnimatedCoverPlayer(
 
     init {
         player.muted = true
+        player.preventsDisplaySleepDuringVideoPlayback = false
         layer.videoGravity = AVLayerVideoGravityResizeAspectFill
         looper =
             NSURL.URLWithString(url)?.let { nativeUrl ->
