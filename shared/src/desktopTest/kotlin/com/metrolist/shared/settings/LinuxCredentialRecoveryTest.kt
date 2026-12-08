@@ -1168,15 +1168,19 @@ class LinuxCredentialRecoveryTest {
             assertEquals(listOf("peer-existing"), pairStore.pairsFor(existingIdentity).map { it.peerDeviceId })
             assertEquals(listOf("peer-pending"), pairStore.pairsFor(anonymousIdentity).map { it.peerDeviceId })
 
-            // Once recovered (isPending == false), forgetting a pair while keyring writes fail must not resurrect it.
+            // Once recovered (isPending == false), forgetting a pair while keyring writes fail must not resurrect it,
+            // even if the app restarts before the keyring write succeeds.
             service.failWrites = true
             pairStore.forget("peer-existing", existingIdentity)
             assertEquals(false, backing.recoverSecrets(settings::finishPendingSecretMigrations))
+            val restartedStore = service.store(secretFile)
+            val restartedBacking = DesktopFileSettings(File(root, "settings.properties"), migratedProperties(), restartedStore)
+            val restartedSettings = Settings(restartedBacking)
+            val restartedPairStore = DevicePairStore(restartedSettings)
             service.failWrites = false
-            assertNull(backing.recoverSecrets(settings::finishPendingSecretMigrations))
-            settings.refreshStoredValues()
-            assertEquals(emptyList(), pairStore.pairsFor(existingIdentity))
-            assertEquals(listOf("peer-pending"), pairStore.pairsFor(anonymousIdentity).map { it.peerDeviceId })
+            assertTrue(restartedStore.recover())
+            assertEquals(emptyList(), restartedPairStore.pairsFor(existingIdentity))
+            assertEquals(listOf("peer-pending"), restartedPairStore.pairsFor(anonymousIdentity).map { it.peerDeviceId })
         } finally {
             root.deleteRecursively()
         }

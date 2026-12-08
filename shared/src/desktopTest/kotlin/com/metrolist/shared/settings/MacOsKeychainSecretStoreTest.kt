@@ -1,5 +1,9 @@
 package com.metrolist.shared.settings
 
+import com.metrolist.shared.deviceconnect.AccountIdentitySnapshot
+import com.metrolist.shared.deviceconnect.DEVICE_CONNECT_PAIR_SECRET_BYTES
+import com.metrolist.shared.deviceconnect.DevicePairStore
+import com.russhwolf.settings.MapSettings
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.PrintStream
@@ -159,8 +163,62 @@ class MacOsKeychainSecretStoreTest {
         }
     }
 
+    @Test
+    fun legacyKeychainDevicePairsSurvivePendingFallbackPairingOnRecovery() {
+        val directory = createTempDirectory("metrolist-macos-legacy-pairs").toFile()
+        try {
+            val file = File(directory, "secrets.properties")
+            val existingIdentity = AccountIdentitySnapshot("acct-secret", "acct-fp", anonymous = false, resolved = true)
+            val anonymousIdentity = AccountIdentitySnapshot("", "", anonymous = true, resolved = true)
+            val seedSettings = Settings(MapSettings())
+            DevicePairStore(seedSettings).save(
+                peerDeviceId = "peer-legacy",
+                peerDeviceName = "Phone",
+                peerModel = "Pixel",
+                identity = existingIdentity,
+                secret = ByteArray(DEVICE_CONNECT_PAIR_SECRET_BYTES) { 1 },
+            )
+            val legacyPayload =
+                Properties()
+                    .apply { setProperty("deviceConnectPairedDevices", seedSettings.deviceConnectPairedDevices) }
+                    .let { props ->
+                        ByteArrayOutputStream().use { out ->
+                            props.store(out, null)
+                            out.toString(Charsets.UTF_8.name())
+                        }
+                    }
+
+            val keychain =
+                TestKeychain().apply {
+                    this.legacyPayload = legacyPayload
+                    locked = true
+                }
+            val failure = assertFailsWith<IllegalStateException> { MacOsKeychainSecretStore(file, keychain::run) }
+            val fallback = UnavailableSecretStore(file, failure) { MacOsKeychainSecretStore(file, keychain::run) }
+            val backing = DesktopFileSettings(File(directory, "settings.properties"), Properties(), fallback)
+            val settings = Settings(backing)
+            val pairStore = DevicePairStore(settings)
+            pairStore.save(
+                peerDeviceId = "peer-pending",
+                peerDeviceName = "Tablet",
+                peerModel = "Tab",
+                identity = anonymousIdentity,
+                secret = ByteArray(DEVICE_CONNECT_PAIR_SECRET_BYTES) { 2 },
+            )
+
+            keychain.locked = false
+            assertEquals(true, backing.recoverSecrets(settings::finishPendingSecretMigrations))
+            settings.refreshStoredValues()
+            assertEquals(listOf("peer-legacy"), pairStore.pairsFor(existingIdentity).map { it.peerDeviceId })
+            assertEquals(listOf("peer-pending"), pairStore.pairsFor(anonymousIdentity).map { it.peerDeviceId })
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
     private class TestKeychain {
         var encryptionKey: String? = null
+        var legacyPayload: String? = null
         var locked = false
 
         fun run(command: List<String>): CredentialCommandResult {
@@ -168,7 +226,12 @@ class MacOsKeychainSecretStoreTest {
             return when (command[1]) {
                 "find-generic-password" -> {
                     val service = command[command.indexOf("-s") + 1]
-                    val value = if (service == "com.metrolist.desktop.encryption-key-v1") encryptionKey else null
+                    val value =
+                        when (service) {
+                            "com.metrolist.desktop.encryption-key-v1" -> encryptionKey
+                            "com.metrolist.desktop" -> legacyPayload
+                            else -> null
+                        }
                     if (value == null) CredentialCommandResult(44, "", "") else CredentialCommandResult(0, value, "")
                 }
 

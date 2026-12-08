@@ -59,6 +59,7 @@ private val MAC_ENCRYPTED_FILE_MAGIC = byteArrayOf(0x4d, 0x4c, 0x53, 0x4b, 0x31)
 private const val LEGACY_PREFERENCES_MIGRATED = "desktopLegacyPreferencesMigrated"
 private const val LEGACY_SECRET_CLEANUP_V2 = "desktopLegacySecretCleanupV2"
 private const val AUTO_CACHE_DEFAULT_MIGRATION = "desktopAutoCacheDefaultDisabledV1"
+private const val DEVICE_CONNECT_PAIRED_DEVICES_KEY = "deviceConnectPairedDevices"
 
 internal actual fun defaultMinimizeToTrayOnClose(): Boolean = OsUtil.isMac
 
@@ -663,7 +664,7 @@ internal class UnavailableSecretStore(
     internal fun recover(): SecretStore? =
         runCatching {
             val recovered = recoverStore?.invoke() ?: return null
-            properties.forEach { (key, value) -> recovered.put(key.toString(), value.toString()) }
+            recovered.applyPendingProperties(properties)
             recovered.flush()
             recovered
         }.getOrNull()
@@ -714,7 +715,7 @@ internal class UnavailableSecretStore(
                             it,
                         )
                     }
-            properties.forEach { (key, value) -> recoveredStore.put(key.toString(), value.toString()) }
+            recoveredStore.applyPendingProperties(properties)
             recoveredStore.flush()
             return
         }
@@ -725,6 +726,20 @@ internal class UnavailableSecretStore(
     }
 
     override fun asMutableMap(): MutableMap<String, String> = properties.asMutableStringMap()
+}
+
+private fun SecretStore.applyPendingProperties(pending: Properties) {
+    pending.forEach { (key, value) ->
+        val name = key.toString()
+        val pendingValue = value.toString()
+        val resolved =
+            if (name == DEVICE_CONNECT_PAIRED_DEVICES_KEY) {
+                get(name)?.let { mergeStoredDevicePairs(it, pendingValue) } ?: pendingValue
+            } else {
+                pendingValue
+            }
+        put(name, resolved)
+    }
 }
 
 internal class LinuxSecretServiceStore(
@@ -774,6 +789,15 @@ internal class LinuxSecretServiceStore(
                         value: String,
                     ): String? {
                         changes.remove(REMOVED_PREFIX + key)
+                        if (key == DEVICE_CONNECT_PAIRED_DEVICES_KEY) {
+                            val hasAuthoritativePending =
+                                changes.containsKey(key) && !changes.getProperty(MERGE_DEVICE_PAIRS_KEY).toBoolean()
+                            if (isPending && !hasAuthoritativePending) {
+                                changes.setProperty(MERGE_DEVICE_PAIRS_KEY, "true")
+                            } else {
+                                changes.remove(MERGE_DEVICE_PAIRS_KEY)
+                            }
+                        }
                         changes.setProperty(key, value)
                         return values.put(key, value)
                     }
@@ -782,6 +806,7 @@ internal class LinuxSecretServiceStore(
 
                     override fun remove(key: String): String? {
                         changes.remove(key)
+                        if (key == DEVICE_CONNECT_PAIRED_DEVICES_KEY) changes.remove(MERGE_DEVICE_PAIRS_KEY)
                         changes.setProperty(REMOVED_PREFIX + key, "true")
                         return values.remove(key)
                     }
@@ -827,10 +852,14 @@ internal class LinuxSecretServiceStore(
                 while (!committed) {
                     val (version, dirty) =
                         synchronized(lock) {
-                            applyPending(recovered, mergeDevicePairs = isPending)
+                            applyPending(recovered)
                             if (pending.isNotEmpty()) {
                                 operation = "save"
-                                val journal = (pending.clone() as Properties).apply { putAll(recovered) }
+                                val journal =
+                                    (pending.clone() as Properties).apply {
+                                        remove(MERGE_DEVICE_PAIRS_KEY)
+                                        putAll(recovered)
+                                    }
                                 atomicStore(legacyFile, journal, "Metrolist pending desktop secrets")
                                 pending = journal
                             }
@@ -885,14 +914,12 @@ internal class LinuxSecretServiceStore(
             }
         }
 
-    private fun applyPending(
-        target: MutableMap<String, String>,
-        mergeDevicePairs: Boolean = false,
-    ) {
+    private fun applyPending(target: MutableMap<String, String>) {
+        val mergeDevicePairs = pending.getProperty(MERGE_DEVICE_PAIRS_KEY).toBoolean()
         if (pending.getProperty(CLEAR_KEY).toBoolean()) target.clear()
         pending.stringPropertyNames().forEach { key ->
             when {
-                key == CLEAR_KEY -> Unit
+                key == CLEAR_KEY || key == MERGE_DEVICE_PAIRS_KEY -> Unit
                 key.startsWith(REMOVED_PREFIX) -> target.remove(key.removePrefix(REMOVED_PREFIX))
                 else -> target[key] = resolvePendingValue(key, target[key], pending.getProperty(key), mergeDevicePairs)
             }
@@ -1008,7 +1035,7 @@ internal class LinuxSecretServiceStore(
     private companion object {
         const val REMOVED_PREFIX = "__metrolist_removed__."
         const val CLEAR_KEY = "__metrolist_clear__"
-        const val DEVICE_CONNECT_PAIRED_DEVICES_KEY = "deviceConnectPairedDevices"
+        const val MERGE_DEVICE_PAIRS_KEY = "__metrolist_merge_device_pairs__"
 
         // Portable copies keep their own keyring entry so they never share sign-ins with an installed copy.
         val attributes =
@@ -1068,7 +1095,16 @@ internal class MacOsKeychainSecretStore(
         if (!legacyPayload.isNullOrBlank()) {
             val legacy = Properties()
             parseKeychainPayload(legacyPayload).byteInputStream().use { legacy.load(it) }
-            legacy.forEach { (key, value) -> if (!properties.containsKey(key)) properties[key] = value }
+            legacy.forEach { (key, value) ->
+                val name = key.toString()
+                val legacyValue = value.toString()
+                val existing = properties.getProperty(name)
+                if (existing == null) {
+                    properties.setProperty(name, legacyValue)
+                } else if (name == DEVICE_CONNECT_PAIRED_DEVICES_KEY) {
+                    properties.setProperty(name, mergeStoredDevicePairs(legacyValue, existing))
+                }
+            }
             shouldMigrate = true
         }
 
