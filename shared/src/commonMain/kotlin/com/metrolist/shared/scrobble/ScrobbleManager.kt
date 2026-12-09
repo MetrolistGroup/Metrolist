@@ -281,7 +281,11 @@ class ScrobbleManager internal constructor(
         updatePlayedTime()
         currentSong = if (song.isLive) song else song.copy(duration = song.duration?.takeIf { it > 0L } ?: currentSong?.duration)
         lastUpdateMs = monotonicClock()
-        if (reportingEnabled) startTicker()
+        if (reportingEnabled) {
+            // teal.fm statuses carry an absolute expiry, so a pause can outlast the one sent at the start.
+            updateNowPlaying(currentSong ?: song, ScrobbleProvider.TEAL)
+            startTicker()
+        }
     }
 
     fun onSongPause() {
@@ -435,7 +439,10 @@ class ScrobbleManager internal constructor(
 
     private fun canReport(generation: Long): Boolean = reportingEnabled && generation == reportingGeneration
 
-    private fun updateNowPlaying(song: SongItem) {
+    private fun updateNowPlaying(
+        song: SongItem,
+        onlyProvider: ScrobbleProvider? = null,
+    ) {
         val artist =
             song.artists
                 .firstOrNull()
@@ -443,7 +450,7 @@ class ScrobbleManager internal constructor(
                 .orEmpty()
         val reportingGeneration = reportingGeneration
         val playedSeconds = totalPlayedMs / 1000
-        currentAccounts(nowPlaying = true).forEach { account ->
+        currentAccounts(nowPlaying = true).filter { onlyProvider == null || it.provider == onlyProvider }.forEach { account ->
             scope.launch {
                 if (!canReport(reportingGeneration)) return@launch
                 Logger.i(REPORTING_TAG, "now-playing attempt provider=${account.provider} generation=$reportingGeneration")
