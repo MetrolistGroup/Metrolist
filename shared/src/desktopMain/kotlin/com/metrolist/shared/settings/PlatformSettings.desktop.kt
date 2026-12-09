@@ -75,6 +75,8 @@ private val secretKeys =
         "lastFmSession",
         "spotifySession",
         "listenBrainzToken",
+        "sonosphereToken",
+        "tealAppPassword",
         "lyricsAiApiKey",
         "lyricsAiApiKeys",
         LyricsOpenRouterOAuthKey,

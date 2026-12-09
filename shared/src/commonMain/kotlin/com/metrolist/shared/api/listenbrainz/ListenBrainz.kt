@@ -31,6 +31,7 @@ data class ListenBrainzUser(
 
 object ListenBrainz {
     const val DEFAULT_API_ROOT = "https://api.listenbrainz.org/1"
+    const val SONOSPHERE_API_ROOT = "https://sonosphere.fm/1"
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Returns the API root for [input], [DEFAULT_API_ROOT] when blank, or null when it is not an http(s) URL. */
@@ -70,7 +71,8 @@ object ListenBrainz {
         track: String,
         album: String? = null,
         duration: Long? = null,
-    ): Result<Unit> = submit(httpClient, token, "playing_now", artist, track, null, album, duration)
+        apiRoot: String = apiRoot(),
+    ): Result<Unit> = submit(httpClient, token, "playing_now", artist, track, null, album, duration, apiRoot)
 
     suspend fun scrobble(
         httpClient: HttpClient,
@@ -80,7 +82,8 @@ object ListenBrainz {
         timestamp: Long,
         album: String? = null,
         duration: Long? = null,
-    ): Result<Unit> = submit(httpClient, token, "single", artist, track, timestamp, album, duration)
+        apiRoot: String = apiRoot(),
+    ): Result<Unit> = submit(httpClient, token, "single", artist, track, timestamp, album, duration, apiRoot)
 
     private suspend fun submit(
         httpClient: HttpClient,
@@ -91,6 +94,7 @@ object ListenBrainz {
         timestamp: Long?,
         album: String?,
         duration: Long?,
+        apiRoot: String,
     ): Result<Unit> =
         catchingApi {
             check(token.isNotBlank()) { "ListenBrainz token is empty" }
@@ -115,7 +119,7 @@ object ListenBrainz {
                     put("track_metadata", metadata)
                 }
             val response =
-                httpClient.post("${apiRoot()}/submit-listens") {
+                httpClient.post("$apiRoot/submit-listens") {
                     header(HttpHeaders.Authorization, "Token $token")
                     header(HttpHeaders.ContentType, ContentType.Application.Json)
                     setBody(

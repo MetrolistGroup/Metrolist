@@ -17,7 +17,7 @@ import kotlinx.serialization.json.jsonArray
 import org.koin.mp.KoinPlatform
 
 @Serializable
-enum class ScrobbleProvider { LAST_FM, LISTEN_BRAINZ }
+enum class ScrobbleProvider { LAST_FM, LISTEN_BRAINZ, SONOSPHERE, TEAL }
 
 @Serializable
 @Entity(tableName = "pending_scrobble")

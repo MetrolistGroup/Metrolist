@@ -17,6 +17,8 @@ internal val secureSettingsKeys =
         "innerTubeAuthUser",
         "lastFmSession",
         "listenBrainzToken",
+        "sonosphereToken",
+        "tealAppPassword",
         "lyricsAiApiKey",
         "lyricsAiApiKeys",
         LyricsOpenRouterOAuthKey,

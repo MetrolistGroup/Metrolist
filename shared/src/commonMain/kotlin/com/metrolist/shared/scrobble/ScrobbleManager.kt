@@ -10,6 +10,7 @@ import com.metrolist.shared.api.ScrobbleApiException
 import com.metrolist.shared.api.ScrobbleFailureDisposition
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.api.listenbrainz.ListenBrainz
+import com.metrolist.shared.api.teal.TealFm
 import com.metrolist.shared.deviceconnect.DcScrobbleSession
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
@@ -87,7 +88,9 @@ class ScrobbleManager internal constructor(
                     snapshotFlow { currentAccounts() to currentAccounts(nowPlaying = true) },
                     ScrobbleSessions.lastFmAccount,
                     ScrobbleSessions.listenBrainzAccount,
-                ) { _, _, _ -> currentAccounts() to currentAccounts(nowPlaying = true) }.collect { accounts ->
+                    ScrobbleSessions.sonosphereAccount,
+                    ScrobbleSessions.tealAccount,
+                ) { _, _, _, _, _ -> currentAccounts() to currentAccounts(nowPlaying = true) }.collect { accounts ->
                     if (accounts != previousAccounts) {
                         previousAccounts = accounts
                         retryChanges.trySend(Unit)
@@ -115,6 +118,12 @@ class ScrobbleManager internal constructor(
                             lastFmEnabled,
                             lastFmActivityEnabled,
                             listenBrainzEnabled,
+                            sonosphereUsername,
+                            sonosphereToken,
+                            sonosphereEnabled,
+                            tealHandle,
+                            tealAppPassword,
+                            tealEnabled,
                         )
                     }
                 }.collect { retryChanges.trySend(Unit) }
@@ -461,6 +470,31 @@ class ScrobbleManager internal constructor(
                                 song.duration,
                             )
                         }
+
+                        ScrobbleProvider.SONOSPHERE -> {
+                            ListenBrainz.updateNowPlaying(
+                                GlobalInnerTube.client,
+                                account.credential,
+                                artist,
+                                song.title,
+                                song.album?.name,
+                                song.duration,
+                                ListenBrainz.SONOSPHERE_API_ROOT,
+                            )
+                        }
+
+                        ScrobbleProvider.TEAL -> {
+                            val session = ScrobbleSessions.tealSession(account) ?: return@launch
+                            TealFm.updateNowPlaying(
+                                GlobalInnerTube.client,
+                                session,
+                                account.credential,
+                                artist,
+                                song.title,
+                                song.album?.name,
+                                song.duration,
+                            )
+                        }
                     }
                 Logger.i(
                     REPORTING_TAG,
@@ -504,6 +538,25 @@ class ScrobbleManager internal constructor(
                     album,
                     duration,
                 )
+            }
+
+            ScrobbleProvider.SONOSPHERE -> {
+                ListenBrainz.scrobble(
+                    GlobalInnerTube.client,
+                    account.credential,
+                    artist,
+                    track,
+                    timestamp,
+                    album,
+                    duration,
+                    ListenBrainz.SONOSPHERE_API_ROOT,
+                )
+            }
+
+            ScrobbleProvider.TEAL -> {
+                ScrobbleSessions.tealSession(account)?.let { session ->
+                    TealFm.scrobble(GlobalInnerTube.client, session, account.credential, artist, track, timestamp, album, duration)
+                } ?: Result.failure<Unit>(ScrobbleApiException("teal.fm account is incomplete", ScrobbleFailureDisposition.AUTHENTICATION))
             }
         }
 
@@ -608,6 +661,12 @@ class ScrobbleManager internal constructor(
             }
             if (Settings.shared.listenBrainzEnabled && (!nowPlaying || Settings.shared.listenBrainzUseNowPlaying)) {
                 ScrobbleSessions.current(ScrobbleProvider.LISTEN_BRAINZ)?.let(::add)
+            }
+            if (Settings.shared.sonosphereEnabled && (!nowPlaying || Settings.shared.sonosphereUseNowPlaying)) {
+                ScrobbleSessions.current(ScrobbleProvider.SONOSPHERE)?.let(::add)
+            }
+            if (Settings.shared.tealEnabled && (!nowPlaying || Settings.shared.tealUseNowPlaying)) {
+                ScrobbleSessions.current(ScrobbleProvider.TEAL)?.let(::add)
             }
         }
 
