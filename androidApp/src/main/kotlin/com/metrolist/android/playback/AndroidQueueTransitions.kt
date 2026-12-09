@@ -474,6 +474,8 @@ internal class AndroidQueueTransitions(
             } catch (_: IllegalArgumentException) {
                 AudioQuality.AUTO
             }
+        val preloadedQueueSongId = nextTrackPreloadToken?.queueSongId
+        val preloadedAudioQuality = nextTrackPreloadAudioQuality
         preCacheJob =
             scope.launch(Dispatchers.IO) {
                 for ((index, candidate) in upcoming.withIndex()) {
@@ -490,8 +492,8 @@ internal class AndroidQueueTransitions(
                     }
                     val resource =
                         if (index == 0 && preloadedNextResource != null &&
-                            nextTrackPreloadAudioQuality == audioQualitySetting &&
-                            (preloadedNextResource.videoId == candidate.id || nextTrackPreloadToken?.queueSongId == candidate.id)
+                            preloadedAudioQuality == audioQualitySetting &&
+                            (preloadedNextResource.videoId == candidate.id || preloadedQueueSongId == candidate.id)
                         ) {
                             preloadedNextResource
                         } else {
