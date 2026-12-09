@@ -903,6 +903,7 @@ class LyricsRepository(
         entries: List<LyricsEntry>,
         forceAiTranslation: Boolean = false,
         allowRemoteTranslation: Boolean = true,
+        skipTranslationCache: Boolean = false,
         onDictionaryPreparation: suspend () -> Unit = {},
         onTranslationProgress: suspend (LyricsTranslationProgress) -> Unit = {},
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit = {},
@@ -910,16 +911,27 @@ class LyricsRepository(
         if (entries.isEmpty()) return entries
         val targetLanguage = lyricsTranslationTargetLanguage()
         val translationStyle = Settings.shared.lyricsAiTranslationMode
+        val remoteTranslationAllowed = allowRemoteTranslation && (isOnline() || isLoopbackAiEndpoint())
+        val aiTranslationEnabled = Settings.shared.lyricsAiTranslationEnabled
+        val aiTranslationAvailable = aiTranslationEnabled && (hasAiTranslationCredentials() || forceAiTranslation)
+        val refreshAiTranslation = skipTranslationCache && aiTranslationAvailable && remoteTranslationAllowed && targetLanguage.isNotBlank()
         val preserveUserTranslations =
             entries.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() } &&
                 getUserLyrics(videoId) != null
         var enriched =
             entries.map { entry ->
-                if (preserveUserTranslations ||
-                    (
-                        entry.translationMode == translationStyle &&
-                            lyricsTranslationLanguageMatches(entry.translationLanguage.orEmpty(), targetLanguage)
+                if (preserveUserTranslations) {
+                    entry
+                } else if (refreshAiTranslation) {
+                    entry.copy(
+                        translatedText = null,
+                        backgroundTranslatedText = null,
+                        translationLanguage = null,
+                        romanizedText = if (translationStyle == "Romanized") null else entry.romanizedText,
+                        romanizedWords = if (translationStyle == "Romanized") null else entry.romanizedWords,
                     )
+                } else if (entry.translationMode == translationStyle &&
+                    lyricsTranslationLanguageMatches(entry.translationLanguage.orEmpty(), targetLanguage)
                 ) {
                     entry
                 } else {
@@ -970,9 +982,6 @@ class LyricsRepository(
         val sourceWordsPerLine = nonEmpty.map { (_, entry) -> translationSourceWords(entry) } + backgroundSources.map { null }
         val sourceHash = translationLines.joinToString("\n").hashCode().toString()
         val skipLanguageDetection = forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Automatic"
-        val remoteTranslationAllowed = allowRemoteTranslation && (isOnline() || isLoopbackAiEndpoint())
-        val aiTranslationEnabled = Settings.shared.lyricsAiTranslationEnabled
-        val aiTranslationAvailable = aiTranslationEnabled && (hasAiTranslationCredentials() || forceAiTranslation)
         if (aiTranslationAvailable && remoteTranslationAllowed && targetLanguage.isNotBlank() &&
             (forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Manual")
         ) {
@@ -980,19 +989,23 @@ class LyricsRepository(
         }
         val configKey = buildTranslationConfigKey() + if (translationStyle != "Romanized") "|glyphmind-v2|$skipLanguageDetection" else ""
 
-        if (Settings.shared.lyricsAiTranslationEnabled && targetLanguage.isNotBlank()) {
+        if (aiTranslationEnabled && targetLanguage.isNotBlank()) {
             val activationMode = Settings.shared.lyricsAiActivationMode
             val cachedTranslation =
-                loadCachedTranslation(
-                    videoId,
-                    targetLanguage,
-                    translationStyle,
-                    sourceHash,
-                    configKey,
-                    translationLines,
-                    sourceWordsPerLine,
-                    allowNotNeeded = !forceAiTranslation,
-                )
+                if (refreshAiTranslation) {
+                    null
+                } else {
+                    loadCachedTranslation(
+                        videoId,
+                        targetLanguage,
+                        translationStyle,
+                        sourceHash,
+                        configKey,
+                        translationLines,
+                        sourceWordsPerLine,
+                        allowNotNeeded = !forceAiTranslation,
+                    )
+                }
             val aiResult =
                 if (cachedTranslation != null) {
                     cachedTranslation.result
@@ -1002,16 +1015,21 @@ class LyricsRepository(
                     val lockKey = "$videoId|$targetLanguage|$translationStyle|$sourceHash|$configKey"
                     lockFor(lockKey).withLock {
                         val lockedCache =
-                            loadCachedTranslation(
-                                videoId,
-                                targetLanguage,
-                                translationStyle,
-                                sourceHash,
-                                configKey,
-                                translationLines,
-                                sourceWordsPerLine,
-                                allowNotNeeded = !forceAiTranslation,
-                            )
+                            if (refreshAiTranslation) {
+                                clearCachedTranslation(videoId)
+                                null
+                            } else {
+                                loadCachedTranslation(
+                                    videoId,
+                                    targetLanguage,
+                                    translationStyle,
+                                    sourceHash,
+                                    configKey,
+                                    translationLines,
+                                    sourceWordsPerLine,
+                                    allowNotNeeded = !forceAiTranslation,
+                                )
+                            }
                         if (lockedCache != null) {
                             lockedCache.result
                         } else {
@@ -1033,7 +1051,7 @@ class LyricsRepository(
                                                         .mapNotNull { nonEmpty.getOrNull(it)?.first }
                                                         .filter {
                                                             if (translationStyle == "Romanized") {
-                                                                entries[it].romanizedText.isNullOrBlank()
+                                                                enriched[it].romanizedText.isNullOrBlank()
                                                             } else {
                                                                 enriched[it].translatedText.isNullOrBlank()
                                                             }
@@ -1435,6 +1453,31 @@ class LyricsRepository(
             )
         updateTranslationCache(videoId, aligned, targetLanguage, translationStyle, sourceHash, configKey, notNeeded = false)
         return aligned
+    }
+
+    private suspend fun clearCachedTranslation(videoId: String) {
+        val current = databaseDao?.lyrics(videoId)?.firstOrNull() ?: return
+        if (current.userLyrics != null) return
+        if (current.translatedLyrics.isEmpty() &&
+            current.translationLanguage.isEmpty() &&
+            current.translationMode.isEmpty() &&
+            current.translationSourceHash.isEmpty() &&
+            current.translationConfigKey.isEmpty() &&
+            !current.translationNotNeeded
+        ) {
+            return
+        }
+        databaseDao.cacheLyricsIfUnchanged(
+            current.copy(
+                translatedLyrics = "",
+                translationLanguage = "",
+                translationMode = "",
+                translationSourceHash = "",
+                translationConfigKey = "",
+                translationNotNeeded = false,
+            ),
+            expected = current,
+        )
     }
 
     private suspend fun updateTranslationCache(
