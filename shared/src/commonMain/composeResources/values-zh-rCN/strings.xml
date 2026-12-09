@@ -1802,9 +1802,9 @@
     <string name="lock_queue">锁定队列</string>
     <string name="listen_together_server">服务器</string>
     <string name="listen_together_users">用户</string>
-    <string name="server"></string>
-    <string name="listen_together_log_kicked_from_room">已被移出房间</string>
-    <string name="playlist_reorder">重新订购</string>
+    <string name="server">服务器</string>
+    <string name="listen_together_log_kicked_from_room">已被踢出房间</string>
+    <string name="playlist_reorder">重新排序</string>
     <string name="listen_together_log_user_joined">用户已加入</string>
     <string name="listen_together_log_user_left">用户已离开</string>
     <string name="listen_together_log_server_error">服务器错误</string>
@@ -1815,8 +1815,8 @@
     <string name="playlist_lock">锁定</string>
     <string name="listen_together_log_reconnected_to_room">已重新连接到房间</string>
     <string name="listen_together_share_logs">分享一起听日志</string>
-    <string name="listen_together_android_user">安卓用户</string>
-    <string name="listen_together_log_room_created">已创建房间</string>
-    <string name="listen_together_add_queue_title">要添加%1$s吗?</string>
+    <string name="listen_together_android_user">Android 用户</string>
+    <string name="listen_together_log_room_created">房间已创建</string>
+    <string name="listen_together_add_queue_title">要添加 %1$s 吗？</string>
     <string name="statistics_no_data">无数据</string>
 </resources>
