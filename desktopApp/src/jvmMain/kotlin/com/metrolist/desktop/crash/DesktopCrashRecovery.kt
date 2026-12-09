@@ -70,14 +70,7 @@ object DesktopCrashRecovery {
         Thread.setDefaultUncaughtExceptionHandler(
             FatalCrashHandler(fallback) { thread, error ->
                 onFailure(error)
-                val report =
-                    CrashReport.create(
-                        BuildConfig.APP_VERSION,
-                        "${System.getProperty(
-                            "os.name",
-                        )} ${System.getProperty("os.version")} ${System.getProperty("os.arch")} / ${thread.name}",
-                        error,
-                    )
+                val report = createReport(thread, error)
                 handoffDesktopCrash(report, store, { prompt(report.text) }, ::desktopRestartCommand) { command ->
                     ProcessBuilder(command).prepareDesktopRelaunch().inheritIO().start()
                 }
@@ -85,6 +78,24 @@ object DesktopCrashRecovery {
             },
         )
     }
+
+    fun saveRecoveredFailure(error: Throwable) {
+        runCatching { store.save(createReport(Thread.currentThread(), error), markPending = false) }
+            .onFailure {
+                System.err.println(redactCrashReport(error.stackTraceToString()))
+                System.err.println("[CrashRecovery] Could not save recovered failure: ${it.javaClass.simpleName}")
+            }
+    }
+
+    private fun createReport(
+        thread: Thread,
+        error: Throwable,
+    ): CrashReport =
+        CrashReport.create(
+            BuildConfig.APP_VERSION,
+            "${System.getProperty("os.name")} ${System.getProperty("os.version")} ${System.getProperty("os.arch")} / ${thread.name}",
+            error,
+        )
 
     private fun label(resource: StringResource) = runBlocking { getString(resource) }
 

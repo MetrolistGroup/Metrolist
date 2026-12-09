@@ -921,7 +921,7 @@ private fun retryWithXWayland(error: Throwable) {
         !System.getenv("DISPLAY").isNullOrBlank() ||
             System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
     if (!hasX11Display || !waylandFallbackAttempted.compareAndSet(false, true)) return
-    System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.message}")
+    System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.javaClass.simpleName}")
     val supervisorPid = System.getenv("METROLIST_WAYLAND_SUPERVISOR_PID")?.toLongOrNull()
     val parentPid =
         ProcessHandle
@@ -931,6 +931,7 @@ private fun retryWithXWayland(error: Throwable) {
             ?.pid()
     if (supervisorPid != null && parentPid == supervisorPid) {
         // Let the launcher keep ownership of the replacement process and terminal signals.
+        DesktopCrashRecovery.saveRecoveredFailure(error)
         Runtime.getRuntime().halt(1)
     }
     val result =
@@ -943,9 +944,10 @@ private fun retryWithXWayland(error: Throwable) {
             builder.inheritIO().start()
         }
     if (result.isSuccess) {
+        DesktopCrashRecovery.saveRecoveredFailure(error)
         Runtime.getRuntime().halt(0)
     }
-    System.err.println("[Main] XWayland retry failed: ${result.exceptionOrNull()?.message}")
+    System.err.println("[Main] XWayland retry failed: ${result.exceptionOrNull()?.javaClass?.simpleName}")
 }
 
 fun main(args: Array<String>) {
