@@ -89,7 +89,10 @@ export METROLIST_DESKTOP_LAUNCHER="$DIR/Metrolist"
 if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ] &&
     { [ -n "${DISPLAY:-}" ] || [ -f "${XDG_RUNTIME_DIR:-}/x11-display" ]; }; then
+    attempt_file="$(mktemp "${TMPDIR:-/tmp}/metrolist-wayland.XXXXXX")" || exec "$DIR/../lib/native/Metrolist" "$@"
     export METROLIST_WAYLAND_SUPERVISOR_PID="$$"
+    export METROLIST_WAYLAND_ATTEMPT_FILE="$attempt_file"
+    trap 'rm -f -- "$attempt_file"' EXIT
     "$DIR/../lib/native/Metrolist" "$@" &
     child=$!
     trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 143' TERM
@@ -98,12 +101,13 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     wait "$child"
     status=$?
     case "$status" in 129|130|137|143) exit "$status" ;; esac
-    if [ "$status" -ne 0 ]; then
+    if [ "$status" -ne 0 ] && [ -s "$attempt_file" ]; then
         printf '%s\n' 'Metrolist Wayland failed, retrying with XWayland' >&2
         export METROLIST_WAYLAND_FALLBACK="${METROLIST_USE_WAYLAND-}"
         export METROLIST_USE_WAYLAND=0 GDK_BACKEND=x11
-        unset METROLIST_WAYLAND_SUPERVISOR_PID
-        trap - TERM INT HUP
+        unset METROLIST_WAYLAND_SUPERVISOR_PID METROLIST_WAYLAND_ATTEMPT_FILE
+        rm -f -- "$attempt_file"
+        trap - EXIT TERM INT HUP
         exec "$DIR/../lib/native/Metrolist" "$@"
     fi
     exit "$status"

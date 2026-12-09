@@ -922,14 +922,8 @@ private fun retryWithXWayland(error: Throwable) {
             System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
     if (!hasX11Display || !waylandFallbackAttempted.compareAndSet(false, true)) return
     System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.javaClass.simpleName}")
-    val supervisorPid = System.getenv("METROLIST_WAYLAND_SUPERVISOR_PID")?.toLongOrNull()
-    val parentPid =
-        ProcessHandle
-            .current()
-            .parent()
-            .orElse(null)
-            ?.pid()
-    if (supervisorPid != null && parentPid == supervisorPid) {
+    val recordedWaylandAttempt = System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).length() > 0 } == true
+    if (WaylandScale.hasLauncherSupervisor() && recordedWaylandAttempt) {
         // Let the launcher keep ownership of the replacement process and terminal signals.
         DesktopCrashRecovery.saveRecoveredFailure(error)
         Runtime.getRuntime().halt(1)

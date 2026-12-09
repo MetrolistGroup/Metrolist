@@ -154,6 +154,7 @@ object WaylandScale {
         resetWaylandFallback: Boolean,
     ) {
         environment.remove("METROLIST_WAYLAND_SUPERVISOR_PID")
+        environment.remove("METROLIST_WAYLAND_ATTEMPT_FILE")
         if (resetWaylandFallback) {
             environment.remove("METROLIST_WAYLAND_FALLBACK")?.let { original ->
                 if (original.isEmpty()) environment.remove("METROLIST_USE_WAYLAND") else environment["METROLIST_USE_WAYLAND"] = original
@@ -164,10 +165,22 @@ object WaylandScale {
         if (original == null) environment.remove("GDK_BACKEND") else environment["GDK_BACKEND"] = original
     }
 
+    fun hasLauncherSupervisor(): Boolean {
+        val supervisorPid = System.getenv("METROLIST_WAYLAND_SUPERVISOR_PID")?.toLongOrNull() ?: return false
+        return ProcessHandle
+            .current()
+            .parent()
+            .orElse(null)
+            ?.pid() == supervisorPid
+    }
+
     fun configureNativeWaylandBackend(): Boolean {
         if (nativeWaylandActive) return true
         if (!shouldUseNativeWayland()) return false
         nativeWaylandActive = true
+        if (hasLauncherSupervisor()) {
+            System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).writeText("1") }
+        }
         if (System.getenv("GDK_BACKEND") != "wayland") {
             val previous = System.getenv("GDK_BACKEND")
             check((Native.load("c", LibC::class.java) as LibC).setenv("GDK_BACKEND", "wayland", 1) == 0) {
