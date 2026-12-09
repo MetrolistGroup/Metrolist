@@ -12,6 +12,7 @@ import com.metrolist.shared.model.canSwitchToAudioTrack
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.playback.PLAYBACK_FORWARD_PRE_CACHE_COUNT
+import com.metrolist.shared.playback.PLAYBACK_PRE_CACHE_DELAY_MS
 import com.metrolist.shared.playback.PlaybackCrossfadeController
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
 import com.metrolist.shared.playback.SleepTimerController
@@ -59,6 +60,15 @@ internal class AndroidQueueTransitions(
         private const val TAG = "MusicService"
         private const val NEXT_RENDER_WAIT_TIMEOUT_MS = 5_000L
     }
+
+    private data class ForwardPreCacheKey(
+        val sessionId: Long,
+        val instanceId: Long,
+        val upcomingIds: List<String>,
+        val cacheSize: Int,
+        val wholeSong: Boolean,
+        val clientMode: String,
+    )
 
     private var nextTrackPreloadJob: Job? = null
     private var nextTrackPreloadToken: AndroidPlaybackPlayer.PlaybackPreloadToken? = null
@@ -217,7 +227,56 @@ internal class AndroidQueueTransitions(
                         cancelSongCache()
                     } else {
                         scheduleQueuePreCache(queue.queueSessionId)
-                        scheduleForwardPreCache(queue.queueSessionId, player.currentPlaybackInstanceId, nextTrackPreloadResource)
+                    }
+                }
+        }
+
+        // Pre-cache up to two upcoming audio tracks independently of renderer preload, including repeat-all wraps and queue moves.
+        scope.launch {
+            combine(
+                combine(player.currentPosition, player.isPlaying) { pos, playing -> playing && pos >= PLAYBACK_PRE_CACHE_DELAY_MS },
+                player.currentMediaItemIndex,
+                player.songQueue,
+                queue.repeatMode,
+                PlaybackNetworkStateStore.state.map { it.connected },
+            ) { reached, currentIndex, songs, repeatMode, connected ->
+                val upcomingIds =
+                    if (!reached || !connected) {
+                        emptyList()
+                    } else {
+                        upcomingPreCacheSongs(
+                            queue = songs,
+                            currentIndex = currentIndex,
+                            repeatMode = repeatMode,
+                            hasMore = queue.playlistPage?.hasMore == true,
+                            maxCount = PLAYBACK_FORWARD_PRE_CACHE_COUNT,
+                        ).map { it.id }
+                    }
+                ForwardPreCacheKey(
+                    sessionId = queue.queueSessionId,
+                    instanceId = player.currentPlaybackInstanceId,
+                    upcomingIds = upcomingIds,
+                    cacheSize = Settings.shared.maxSongCacheSize,
+                    wholeSong = Settings.shared.cacheWholeSongWhilePlaying,
+                    clientMode = Settings.shared.devtoolsPlaybackClient,
+                )
+            }.combine(
+                snapshotFlow {
+                    Triple(
+                        Settings.shared.maxSongCacheSize,
+                        Settings.shared.cacheWholeSongWhilePlaying,
+                        Settings.shared.devtoolsPlaybackClient,
+                    )
+                },
+            ) { key, (cacheSize, wholeSong, clientMode) ->
+                key.copy(cacheSize = cacheSize, wholeSong = wholeSong, clientMode = clientMode)
+            }.distinctUntilChanged()
+                .collect { key ->
+                    if (key.upcomingIds.isEmpty()) {
+                        preCacheJob?.cancel()
+                        preCacheJob = null
+                    } else {
+                        scheduleForwardPreCache(key.sessionId, key.instanceId, nextTrackPreloadResource)
                     }
                 }
         }
@@ -363,7 +422,6 @@ internal class AndroidQueueTransitions(
                 nextTrackPreloadSong = playbackSong
                 nextTrackPreloadSourceSong = sourceSong
                 nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
-                scheduleForwardPreCache(sessionId, trigger.currentPlaybackInstanceId, resource)
             }
     }
 
@@ -426,8 +484,10 @@ internal class AndroidQueueTransitions(
         }
 
     fun cancelNextTrackPreload(resetAttempt: Boolean = true) {
-        preCacheJob?.cancel()
-        preCacheJob = null
+        if (resetAttempt) {
+            preCacheJob?.cancel()
+            preCacheJob = null
+        }
         nextTrackPreloadJob?.cancel()
         nextTrackPreloadJob = null
         nextTrackPreloadToken = null

@@ -471,6 +471,7 @@ object PlayerState {
         val reached: Boolean,
         val connected: Boolean,
         val enabled: Boolean,
+        val audioQuality: String,
     )
 
     private val playbackTransitions = DesktopPlaybackTransitions(scope)
@@ -2205,7 +2206,7 @@ object PlayerState {
                         Settings.shared.audioQuality,
                     )
                 },
-            ) { (position, playing), song, state, connected, (mode, autoClient, _) ->
+            ) { (position, playing), song, state, connected, (mode, autoClient, audioQualitySetting) ->
                 val upcomingIds =
                     if (mode == RepeatMode.ONE || state.entries.isEmpty() || state.currentIndex !in state.entries.indices) {
                         emptyList()
@@ -2234,6 +2235,7 @@ object PlayerState {
                     reached = playing && position >= PLAYBACK_PRE_CACHE_DELAY_MS,
                     connected = connected,
                     enabled = autoClient && SongCacheManager.getMaxCacheSizeMB() != 0L,
+                    audioQuality = audioQualitySetting,
                 )
             }.distinctUntilChanged().collectLatest { selection ->
                 preCacheJob?.cancel()
@@ -2241,14 +2243,21 @@ object PlayerState {
                 if (!selection.reached || !selection.connected || !selection.enabled || selection.upcomingSongIds.isEmpty()) {
                     return@collectLatest
                 }
-                val quality = playbackAudioQuality()
+                val quality =
+                    try {
+                        AudioQuality.valueOf(selection.audioQuality)
+                    } catch (_: Exception) {
+                        AudioQuality.AUTO
+                    }
                 preCacheJob =
                     scope.launch {
                         dependenciesReady.await()
                         sessionReady.await()
                         val sessionFingerprint = GlobalYouTube.innerTube.sessionSnapshot().playbackSessionIdentityFingerprint()
                         for (songId in selection.upcomingSongIds) {
-                            if (currentTrack?.id != selection.currentSongId) return@launch
+                            if (currentTrack?.id != selection.currentSongId || Settings.shared.audioQuality != selection.audioQuality) {
+                                return@launch
+                            }
                             val target = queue.items.value.firstOrNull { it.id == songId } ?: continue
                             if (target.isLocal || target.id.startsWith("local_") || isSongBlocked(target)) continue
                             if (DownloadManager.isDownloaded(target.id) || SongCacheManager.isSongCached(target.id) ||
@@ -2265,7 +2274,9 @@ object PlayerState {
                                         song = target,
                                     )
                                 } ?: continue
-                            if (currentTrack?.id != selection.currentSongId) return@launch
+                            if (currentTrack?.id != selection.currentSongId || Settings.shared.audioQuality != selection.audioQuality) {
+                                return@launch
+                            }
                             val allowSabr = !player.shouldDeferSabrCache(target.id, completedCachePlaybackInstanceId.value)
                             withContext(Dispatchers.IO) {
                                 SongCacheManager.prefetchPlayback(resource, allowSabr = allowSabr, audioQuality = quality)

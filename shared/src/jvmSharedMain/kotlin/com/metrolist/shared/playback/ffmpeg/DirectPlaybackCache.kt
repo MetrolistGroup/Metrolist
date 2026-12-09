@@ -105,10 +105,12 @@ object DirectPlaybackCache {
         budgetBytes: Long,
         prefetch: Boolean = false,
         audioQuality: AudioQuality? = null,
+        currentBudgetBytes: () -> Long = { budgetBytes },
     ): Capture? {
+        val effectiveBudget = minOf(budgetBytes, currentBudgetBytes())
         val size = resource.contentLengthBytes ?: return null
         if (!resource.isDirectFile || !resource.url.startsWith("https://") ||
-            budgetBytes < 1024L || size !in 1024L..minOf(budgetBytes, MAX_CAPTURE_BYTES)
+            effectiveBudget < 1024L || size !in 1024L..minOf(effectiveBudget, MAX_CAPTURE_BYTES)
         ) {
             return null
         }
@@ -126,13 +128,34 @@ object DirectPlaybackCache {
             captures.remove(key)
             existing.discard()
         }
-        if (!evictForIncoming(size, budgetBytes)) return null
+        if (!evictForIncoming(size, effectiveBudget)) return null
         return Capture(directory, size, audioResource, audioQuality) { discarded ->
             synchronized(this@DirectPlaybackCache) { captures.remove(key, discarded) }
         }.also {
             captures[key] = it
             it.attach(prefetch)
         }
+    }
+
+    /**
+     * Evicts unattached captures if needed for [expectedBytes] and returns the maximum bytes a staging download
+     * may write without exceeding [budgetBytes] alongside currently held captures.
+     */
+    @Synchronized
+    fun prepareStagingBudget(
+        expectedBytes: Long?,
+        budgetBytes: Long,
+    ): Long {
+        if (budgetBytes < 1024L) return 0L
+        val cappedBudget = minOf(budgetBytes, MAX_CAPTURE_BYTES)
+        if (expectedBytes != null) {
+            if (expectedBytes !in 1024L..cappedBudget) return 0L
+            if (!evictForIncoming(expectedBytes, budgetBytes)) return 0L
+            val remaining = budgetBytes - captures.values.sumOf { it.size }
+            return minOf(remaining.coerceAtLeast(0L), MAX_CAPTURE_BYTES)
+        }
+        val attachedBytes = captures.values.filter { it.isAttached() }.sumOf { it.size }
+        return minOf((budgetBytes - attachedBytes).coerceAtLeast(0L), MAX_CAPTURE_BYTES)
     }
 
     /** Adopts a validated complete audio file (such as a pre-cached SABR stream) into the session capture cache. */
@@ -154,7 +177,8 @@ object DirectPlaybackCache {
         val key = keyOf(audioResource.copy(contentLengthBytes = size))
         captures[key]?.let { existing ->
             if (existing.matches(size) && existing.isComplete &&
-                existing.matchesSession(audioResource.playbackTrackingSessionFingerprint)
+                existing.matchesSession(audioResource.playbackTrackingSessionFingerprint) &&
+                (!audioResource.isSabr || existing.matchesSabrAudio(audioResource))
             ) {
                 existing.updateMetadata(audioResource, audioQuality)
                 sourceFile.delete()
@@ -248,7 +272,12 @@ object DirectPlaybackCache {
 
     @Synchronized
     private fun findComplete(resource: PlaybackResource): Capture? {
-        val exact = find(resource)?.takeIf { it.isComplete && it.matchesSession(resource.playbackTrackingSessionFingerprint) }
+        val exact =
+            find(resource)?.takeIf {
+                it.isComplete &&
+                    it.matchesSession(resource.playbackTrackingSessionFingerprint) &&
+                    (!resource.isSabr || it.matchesSabrAudio(resource))
+            }
         if (exact != null) return exact
         if (!resource.isSabr) return null
         return captures.values.lastOrNull { candidate ->
@@ -361,7 +390,10 @@ object DirectPlaybackCache {
         }
 
         @Synchronized
-        internal fun matchesSabrAudio(other: PlaybackResource): Boolean = resource?.hasSameSabrAudio(other) == true
+        internal fun matchesSabrAudio(other: PlaybackResource): Boolean {
+            val stored = resource ?: return false
+            return stored.hasSameSabrAudio(other) || stored.copy(contentLengthBytes = size).hasSameSabrAudio(other)
+        }
 
         @Synchronized
         internal fun snapshotResource(): PlaybackResource? =
@@ -834,10 +866,10 @@ class CapturedPlaybackStream internal constructor(
         if (n <= 0L) return 0L
         synchronized(ioLock) {
             val old = position
-            val target = (old + n).coerceAtMost(mediaSize)
-            position = target
+            val step = minOf(n, (mediaSize - old).coerceAtLeast(0L))
+            position = old + step
             reachedEof = false
-            return target - old
+            return step
         }
     }
 

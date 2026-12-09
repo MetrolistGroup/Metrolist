@@ -37,6 +37,7 @@ object PlaybackPreCache {
                 budgetBytes = budgetBytes,
                 prefetch = true,
                 audioQuality = audioQuality,
+                currentBudgetBytes = currentBudgetBytes,
             ) ?: return false
         val stream =
             try {
@@ -87,6 +88,8 @@ object PlaybackPreCache {
         if (effectiveBudget < 1024L) return false
         val expectedSize = resource.contentLengthBytes
         if (expectedSize != null && expectedSize > effectiveBudget) return false
+        val maxStagingBytes = DirectPlaybackCache.prepareStagingBudget(expectedSize, effectiveBudget)
+        if (maxStagingBytes < 1024L || (expectedSize != null && expectedSize > maxStagingBytes)) return false
         DirectPlaybackCache.reconcileDirectory(directory)
         directory.mkdirs()
         val tempFile =
@@ -96,7 +99,7 @@ object PlaybackPreCache {
                 return false
             }
         return try {
-            downloadSabrAudio(resource, tempFile, maxBytes = minOf(effectiveBudget, 512L * 1024 * 1024))
+            downloadSabrAudio(resource, tempFile, maxBytes = minOf(maxStagingBytes, 512L * 1024 * 1024))
             currentCoroutineContext().ensureActive()
             DirectPlaybackCache.adoptComplete(
                 resource = resource,

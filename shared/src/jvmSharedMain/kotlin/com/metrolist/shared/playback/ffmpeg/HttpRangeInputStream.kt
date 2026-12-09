@@ -606,6 +606,9 @@ class HttpRangeInputStream(
                     failure = e
                     throw e
                 }
+                if (e is HttpRangeProtocolException) {
+                    break
+                }
                 if (attempt < MAX_TRANSIENT_RETRIES && !closed) {
                     try {
                         val backoffMs = (TRANSIENT_RETRY_BASE_DELAY_MS shl attempt).coerceAtMost(TRANSIENT_RETRY_MAX_DELAY_MS)

@@ -508,6 +508,7 @@ object SongCacheManager {
             if (!sessionCachingAllowed()) return false
             val targetSongId = resource.musicVideoId ?: resource.videoId
             if (DownloadManager.isDownloaded(targetSongId) || cachedEntry(targetSongId) != null) return true
+            if (DirectPlaybackCache.hasComplete(resource)) return true
             val budget = sessionCaptureBudget()
             if (budget < 1024L) return false
             val size = resource.contentLengthBytes

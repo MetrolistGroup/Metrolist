@@ -421,6 +421,7 @@ class AudioCacheManager(
                     ?: return false
             val targetSongId = cacheResource.musicVideoId ?: cacheResource.videoId
             if (isDownloaded(targetSongId) || isCached(targetSongId)) return true
+            if (DirectPlaybackCache.hasComplete(cacheResource)) return true
             val incoming = cacheResource.contentLengthBytes
             if (incoming != null) {
                 if (incoming > budget) return false
