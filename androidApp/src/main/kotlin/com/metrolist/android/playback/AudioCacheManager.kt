@@ -988,7 +988,7 @@ class AudioCacheManager(
                                 promoteCache ||
                                     canReuseCachedAudio(resource, format?.itag, format?.mimeType, format?.codecs, existing.fileSize)
                             ) &&
-                            audioSize(existing.filePath) == existing.fileSize
+                            audioSize(existing.filePath, readSpanProbe = true) == existing.fileSize
                     check(reuseCache || !promoteCache) { "Cached audio is no longer complete" }
                     val downloadedMimeType =
                         if (reuseCache) {

@@ -259,7 +259,7 @@ fun PlayerMenu(
             if (songId == null) {
                 false
             } else {
-                audioCacheManager.isDownloaded(songId)
+                audioCacheManager.isDownloaded(songId, readSpanProbe = true)
             }
     }
 
