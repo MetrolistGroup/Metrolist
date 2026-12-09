@@ -82,6 +82,7 @@ import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
+import com.metrolist.shared.utils.normalizeForSearchWithSourceRanges
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -297,26 +298,17 @@ private fun highlightSearchMatches(
 ): AnnotatedString {
     val match = query.normalizeForSearch().trim()
     if (match.isEmpty()) return AnnotatedString(text)
-    val folded = StringBuilder(text.length)
-    val indexMap = ArrayList<Int>(text.length)
-    for (i in text.indices) {
-        val ch = text[i]
-        val normalized = if (ch.code < 128) ch.lowercaseChar().toString() else ch.toString().normalizeForSearch()
-        for (nc in normalized) {
-            folded.append(nc)
-            indexMap.add(i)
-        }
-    }
-    val foldedText = folded.toString()
+    val normalized = text.normalizeForSearchWithSourceRanges()
+    val foldedText = normalized.text
+    if (foldedText.isEmpty()) return AnnotatedString(text)
     return buildAnnotatedString {
         var currentIndex = 0
         var foldedIndex = 0
         while (foldedIndex < foldedText.length) {
             val matchIndex = foldedText.indexOf(match, startIndex = foldedIndex)
             if (matchIndex < 0) break
-            val origStart = indexMap[matchIndex]
-            var origEnd = indexMap[matchIndex + match.length - 1] + 1
-            while (origEnd < text.length && text[origEnd].category == CharCategory.NON_SPACING_MARK) origEnd++
+            val origStart = normalized.sourceStarts[matchIndex]
+            val origEnd = normalized.sourceEnds[matchIndex + match.length - 1]
             if (origStart >= currentIndex) {
                 append(text.substring(currentIndex, origStart))
                 withStyle(
