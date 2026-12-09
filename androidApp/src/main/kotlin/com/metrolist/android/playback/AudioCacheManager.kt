@@ -756,7 +756,7 @@ class AudioCacheManager(
                 ?: download?.bytesDownloaded?.takeIf { download.state == Download.STATE_COMPLETED && it > 0 }
                 ?: return
         val audio = entry.completeAudio(length) ?: return
-        audio.verify()
+        audio.verify(readSpanProbe = true)
         val kind =
             if (entry.downloadCache || download?.state == Download.STATE_COMPLETED || song.song.isDownloaded) KIND_DOWNLOAD else KIND_CACHE
         val existing = database.dao().cachedAudio(songId)?.takeIf { audioAvailable(it.filePath) }

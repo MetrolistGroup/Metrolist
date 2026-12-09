@@ -199,14 +199,16 @@ internal data class LegacyAudioFile(
 ) {
     val size: Long get() = spans.sumOf { it.length }
 
-    fun verify() {
+    fun verify(readSpanProbe: Boolean = false) {
         check(spans.isNotEmpty()) { "Legacy audio was removed" }
         spans.forEach { span ->
             val file = File(span.path)
             if (!file.isFile) throw FileNotFoundException(span.path)
             check(span.offset >= 0 && span.length > 0 && span.offset <= span.fileLength - span.length) { "Invalid legacy audio span" }
             if (file.length() != span.fileLength) throw IOException("Legacy audio span length changed")
-            file.inputStream().use { check(it.read() >= 0) { "Legacy audio span is empty" } }
+            if (readSpanProbe) {
+                file.inputStream().use { check(it.read() >= 0) { "Legacy audio span is empty" } }
+            }
         }
     }
 
@@ -224,7 +226,7 @@ internal data class LegacyAudioFile(
     }
 
     fun copyTo(target: File) {
-        verify()
+        verify(readSpanProbe = true)
         target.outputStream().use { output ->
             spans.forEach { span ->
                 RandomAccessFile(span.path, "r").use { input ->
