@@ -10,6 +10,7 @@ import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.headlessDisplaySizes
 import com.sun.jna.Library
 import com.sun.jna.Native
+import com.sun.jna.Pointer
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -65,6 +66,16 @@ object WaylandScale {
             overwrite: Int,
         ): Int
     }
+
+    @Suppress("FunctionName")
+    interface Gtk : Library {
+        fun gtk_init_check(
+            argc: Pointer?,
+            argv: Pointer?,
+        ): Int
+    }
+
+    private val gtk: Gtk by lazy { Native.load("gtk-3", Gtk::class.java) }
 
     fun detectAndApply() {
         if (applied) return
@@ -133,21 +144,66 @@ object WaylandScale {
         if (properties.getProperty("metrolist.useWayland") == "false") return false
         if (properties.getProperty("metrolist.useWakefield") == "false") return false
         if (environment["METROLIST_USE_WAYLAND"] == "0" || environment["METROLIST_USE_WAKEFIELD"] == "0") return false
-        if (!waylandDisplayAvailable) return false
+        return waylandDisplayAvailable
+    }
 
-        val explicitlyRequested =
-            properties.getProperty("metrolist.useWayland") == "true" ||
-                properties.getProperty("metrolist.useWakefield") == "true" ||
-                environment["METROLIST_USE_WAYLAND"] == "1" ||
-                environment["METROLIST_USE_WAKEFIELD"] == "1"
-        return explicitlyRequested || environment["DISPLAY"].isNullOrBlank()
+    @Volatile private var gdkBackendOverridden = false
+
+    @Volatile private var originalGdkBackend: String? = null
+
+    internal fun restoreRelaunchEnvironment(
+        environment: MutableMap<String, String>,
+        resetWaylandFallback: Boolean,
+    ) {
+        environment.remove("METROLIST_WAYLAND_SUPERVISOR_PID")
+        environment.remove("METROLIST_WAYLAND_ATTEMPT_FILE")
+        if (resetWaylandFallback) {
+            environment.remove("METROLIST_WAYLAND_FALLBACK")?.let { original ->
+                if (original.isEmpty()) environment.remove("METROLIST_USE_WAYLAND") else environment["METROLIST_USE_WAYLAND"] = original
+            }
+        }
+        if (!gdkBackendOverridden) return
+        val original = originalGdkBackend
+        if (original == null) environment.remove("GDK_BACKEND") else environment["GDK_BACKEND"] = original
+    }
+
+    fun stopLauncherRecovery() {
+        if (!hasLauncherSupervisor()) return
+        runCatching { System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).writeText("") } }
+            .onFailure { System.err.println("[WaylandScale] Could not stop launcher recovery: ${it.javaClass.simpleName}") }
+    }
+
+    fun hasLauncherSupervisor(): Boolean {
+        val supervisorPid = System.getenv("METROLIST_WAYLAND_SUPERVISOR_PID")?.toLongOrNull() ?: return false
+        return ProcessHandle
+            .current()
+            .parent()
+            .orElse(null)
+            ?.pid() == supervisorPid
     }
 
     fun configureNativeWaylandBackend(): Boolean {
+        if (nativeWaylandActive) return true
         if (!shouldUseNativeWayland()) return false
+        nativeWaylandActive = true
         // Keep AWT headless so accidental Swing/AWT lookups never attempt an X11 connection.
         System.setProperty("java.awt.headless", "true")
-        nativeWaylandActive = true
+        if (hasLauncherSupervisor()) {
+            System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).writeText("1") }
+        }
+        if (System.getenv("GDK_BACKEND") != "wayland") {
+            val previous = System.getenv("GDK_BACKEND")
+            check((Native.load("c", LibC::class.java) as LibC).setenv("GDK_BACKEND", "wayland", 1) == 0) {
+                "Failed to select the Wayland GTK backend"
+            }
+            originalGdkBackend = previous
+            gdkBackendOverridden = true
+            updateJavaEnv("GDK_BACKEND", "wayland")
+        }
+        // Tao aborts on GTK initialization failure, so check it before entering its native loop.
+        check(gtk.gtk_init_check(null, null) != 0) {
+            "Failed to initialize GTK on Wayland"
+        }
         // Headless AWT cannot measure displays, so the automatic video cap reads the compositor's monitors.
         // shortcut: KDE reports no per-monitor sizes here, so it keeps the 2160p default; read GdkMonitor if that matters.
         // Probes spawn compositor commands, so they run on their own thread and callers read the last result.

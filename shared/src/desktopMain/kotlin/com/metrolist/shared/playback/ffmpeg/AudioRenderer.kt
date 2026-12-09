@@ -13,10 +13,10 @@ import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import java.util.ArrayDeque
 import javax.sound.sampled.AudioFormat
-import javax.sound.sampled.FloatControl
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.SourceDataLine
-import kotlin.math.log10
+import kotlin.math.abs
+import kotlin.math.exp
 
 private data class RenderedAudioChunk(
     val data: ByteArray,
@@ -59,14 +59,14 @@ class AudioRenderer internal constructor(
             is Number -> initialDevice.toString()
             else -> null
         }
-    private var masterGainControl: FloatControl? = null
     private val lineBufferSize = (0.15 * audioFormat.sampleRate * audioFormat.frameSize).toInt()
 
     @Volatile
-    private var hardwareVolumeApplied = false
-
-    @Volatile
     private var volume = 1.0f
+
+    // Gain reaches written PCM through a 10 ms one-pole ramp, so stepped volume and crossfade updates do not click.
+    private var appliedVolume = 1.0f
+    private val volumeSmoothing = 1f - exp(-1.0 / (0.01 * sampleRate)).toFloat()
 
     @Volatile
     var normalizationGain = 1f
@@ -120,7 +120,6 @@ class AudioRenderer internal constructor(
     init {
         line = createOutputLine(start = true)
         isPlaying = true
-        updateMasterGainControl()
     }
 
     fun writePcmData(
@@ -242,10 +241,9 @@ class AudioRenderer internal constructor(
                             positionSpeed = outputSpeed
                         }
                         // Scale only the span the line accepts now; waits and partial writes must not rescale the chunk.
-                        val currentVol = if (volume == 0f || !hardwareVolumeApplied) volume else 1f
                         val boost = normalizationGain
-                        val scaled = currentVol != 1f || boost > 1f
-                        val outputData = if (scaled) applyVolume(data, offset, writableBytes, currentVol, boost) else data
+                        val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
+                        val outputData = if (scaled) applyVolume(data, offset, writableBytes, boost) else data
                         try {
                             line.write(outputData, if (scaled) 0 else offset, writableBytes)
                         } catch (error: Exception) {
@@ -338,7 +336,6 @@ class AudioRenderer internal constructor(
         line = replacement
         lineFrameOffset = playedFrame - replacement.longFramePosition
         lastValidOutputFrame = playedFrame
-        updateMasterGainControl()
         replayOutputChunks =
             pendingOutputChunks.mapIndexed { index, chunk ->
                 if (index == 0 && pendingOutputChunkOffset > 0) chunk.copyOfRange(pendingOutputChunkOffset, chunk.size) else chunk.copyOf()
@@ -401,10 +398,9 @@ class AudioRenderer internal constructor(
             }
         val writableBytes = minOf(chunk.size - replayOutputChunkOffset, availableBytes) / audioFormat.frameSize * audioFormat.frameSize
         if (writableBytes <= 0) return 0
-        val currentVol = if (volume == 0f || !hardwareVolumeApplied) volume else 1f
         val boost = normalizationGain
-        val scaled = currentVol != 1f || boost > 1f
-        val outputData = if (scaled) applyVolume(chunk, replayOutputChunkOffset, writableBytes, currentVol, boost) else chunk
+        val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
+        val outputData = if (scaled) applyVolume(chunk, replayOutputChunkOffset, writableBytes, boost) else chunk
         val writtenBytes =
             try {
                 line.write(outputData, if (scaled) 0 else replayOutputChunkOffset, writableBytes)
@@ -433,32 +429,6 @@ class AudioRenderer internal constructor(
             lastValidOutputFrame = maxOf(lastValidOutputFrame, lineFrameOffset + line.longFramePosition)
         }
         return lastValidOutputFrame
-    }
-
-    private fun updateMasterGainControl() {
-        synchronized(safeLock) {
-            masterGainControl = line.masterGainControl
-            hardwareVolumeApplied = false
-            setHardwareVolume()
-        }
-    }
-
-    private fun setHardwareVolume() {
-        synchronized(safeLock) {
-            masterGainControl?.let { control ->
-                try {
-                    if (volume <= 0.0001f) {
-                        control.value = control.minimum
-                    } else {
-                        val dB = (20.0f * log10(volume)).coerceIn(control.minimum, control.maximum)
-                        control.value = dB
-                    }
-                    hardwareVolumeApplied = true
-                } catch (_: Exception) {
-                    val _ = runCatching { control.value = 0f.coerceIn(control.minimum, control.maximum) }
-                }
-            }
-        }
     }
 
     private var equalizerSamples = ShortArray(0)
@@ -496,16 +466,22 @@ class AudioRenderer internal constructor(
         data: ByteArray,
         offset: Int,
         length: Int,
-        volume: Float,
         boost: Float,
     ): ByteArray {
         if (volumeBuffer.size < length) {
             volumeBuffer = ByteArray(length)
         }
         val result = volumeBuffer
+        val target = volume
+        val frameSize = audioFormat.frameSize
+        var gain = appliedVolume
         var byteIdx = 0
         val len = length - 1
         while (byteIdx < len) {
+            if (gain != target && byteIdx % frameSize == 0) {
+                gain += (target - gain) * volumeSmoothing
+                if (abs(target - gain) < 0.0001f) gain = target
+            }
             val low = data[offset + byteIdx].toInt() and 0xFF
             val high = data[offset + byteIdx + 1].toInt()
             val sample = (high shl 8) or low
@@ -514,12 +490,13 @@ class AudioRenderer internal constructor(
                     normalizationBoostPcm16(
                         sample.toShort(),
                         boost,
-                    ) * volume
+                    ) * gain
                 ).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
             result[byteIdx] = (scaled and 0xFF).toByte()
             result[byteIdx + 1] = ((scaled shr 8) and 0xFF).toByte()
             byteIdx += 2
         }
+        appliedVolume = gain
         return result
     }
 
@@ -733,12 +710,19 @@ class AudioRenderer internal constructor(
         synchronized(safeLock) {
             if (closed) return
             this.volume = clampedVol
-            hardwareVolumeApplied = false
-            setHardwareVolume()
+            // Start a stream at its first requested gain instead of ramping from full volume.
+            if (writtenFrameCount == 0L) appliedVolume = clampedVol
         }
     }
 
     fun getVolume(): Float = this.volume
+
+    /** Audio already accepted by the output but not yet played, which still carries the gain it was written with. */
+    fun queuedOutputMs(): Long =
+        synchronized(safeLock) {
+            if (closed || !line.isOpen) return 0L
+            (writtenFrameCount - currentOutputFrame()).coerceAtLeast(0L) * 1_000L / sampleRate
+        }
 
     fun isPlaying(): Boolean = isPlaying && hasWrittenAudio
 

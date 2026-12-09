@@ -3,6 +3,8 @@ package com.metrolist.shared.ui.utils
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.asImageBitmap
 import coil3.Image
 import coil3.request.ImageRequest
@@ -22,6 +24,9 @@ actual fun Image.toImageBitmap(): ImageBitmap {
 }
 
 internal actual fun ImageBitmap.markPixelsImmutable() = Unit
+
+// Android filters bitmap shaders through the paint, which Compose draws with FilterQuality.Low.
+internal actual fun ImageBitmap.filteredImageShader(): Shader = ImageShader(this)
 
 internal actual fun pixelsToImageBitmap(
     pixels: IntArray,

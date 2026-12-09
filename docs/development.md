@@ -189,7 +189,7 @@ Android video preload promotion updates video mode before publishing the new son
 
 ### iOS playback
 
-iOS playback uses AVPlayer time observers and KVO for readiness, rate, buffering and output-volume changes. Progress samples run every 100 ms of media time while the mobile UI is resumed and every second otherwise; paused or stalled players need no polling loop. Media-time boundaries trigger preparation, silence skips, crossfade entry and corrected endings independently of that cadence. Only active gain ramps get fine updates (20 ms for crossfade, 100 ms for end-of-song sleep fades), without publishing progress to the UI. Volume and sleep-timer gain changes read the native position to keep crossfade progress between samples. Sync, seeks and persistence read the native position on demand. The `playbackObservation` cinterop protocol exposes the Objective-C KVO callback to Kotlin; observers belong to each player or item and are removed on replacement or release.
+iOS playback uses AVPlayer time observers and KVO for readiness, rate, buffering and output-volume changes. Progress samples run every 250 ms of media time while the mobile UI is resumed and every 5 seconds otherwise; paused players remove their periodic observer, and stalled players need no polling loop. Media-time boundaries trigger preparation, silence skips, crossfade entry and corrected endings independently of that cadence. Only active gain ramps get fine updates (20 ms for crossfade, 500 ms for end-of-song sleep fades), without publishing progress to the UI. Volume and sleep-timer gain changes read the native position to keep crossfade progress between samples. Sync, seeks and persistence read the native position on demand. The `playbackObservation` cinterop protocol exposes the Objective-C KVO callback to Kotlin; observers belong to each player or item and are removed on replacement or release.
 
 iOS screen privacy covers app content while the app is inactive and during screen recording or mirroring. It cannot prevent ordinary screenshots.
 
@@ -237,7 +237,7 @@ The YouTube playlists folder reads saved remote playlists without a network requ
 
 Android voice playlist requests skip unavailable or blocked songs and page until a playable occurrence is found or the cursor ends, keeping duplicates and the unfiltered cursor.
 
-System media controls place Like beside Previous and Repeat beside Next. Repeat cycles off, all and one. Shuffle follows Repeat in overflow and Android Auto actions.
+The Android media session offers standard Previous by default. Enable **Replace Previous with Like** in Settings > Player and audio > Misc to request Like in the main row and Previous as the first extra action. Previous uses the standard player command when the host displays the extra action. Hosts that use only the legacy skip flags can omit Previous while Like occupies that slot. Repeat cycles off, all and one. Shuffle follows Repeat in overflow and Android Auto actions.
 
 Verify Android Auto changes on a head unit or the Desktop Head Unit.
 

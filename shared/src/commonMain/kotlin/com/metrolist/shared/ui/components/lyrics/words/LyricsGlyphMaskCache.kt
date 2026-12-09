@@ -7,17 +7,17 @@ package com.metrolist.shared.ui.components.lyrics.words
 
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositeShader
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
-import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.LinearGradientShader
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import com.metrolist.shared.ui.utils.filteredImageShader
 import com.metrolist.shared.ui.utils.markPixelsImmutable
 import com.metrolist.shared.utils.isDesktop
 import kotlin.math.ceil
@@ -112,8 +113,6 @@ internal class ClusterMaskCache(
     private val white = SolidColor(Color.White)
     private val maskConfig = if (isDesktop) ImageBitmapConfig.Argb8888 else ImageBitmapConfig.Alpha8
 
-    val layerPaint = Paint()
-
     private val glowBitmaps = arrayOfNulls<ImageBitmap>(count)
     private val glowScales = FloatArray(count)
     private val glowFill = SolidColor(Color.White.copy(alpha = 0f))
@@ -178,34 +177,6 @@ internal class ClusterMaskCache(
     val pastTint = TintFilterCache()
     val unlitTint = TintFilterCache()
     val inactiveTint = TintFilterCache()
-
-    private var bandLit = Color.Unspecified
-    private var bandUnlit = Color.Unspecified
-    private var bandDx = Float.NaN
-    private var bandBrushCached: Brush? = null
-
-    fun bandBrush(
-        lit: Color,
-        unlit: Color,
-        dx: Float,
-    ): Brush {
-        val cached = bandBrushCached
-        if (cached != null && lit == bandLit && unlit == bandUnlit && dx == bandDx) return cached
-        return Brush
-            .linearGradient(
-                0.0f to lit,
-                0.1f to lit,
-                0.9f to unlit,
-                1.0f to unlit,
-                start = Offset.Zero,
-                end = Offset(dx, 0f),
-            ).also {
-                bandBrushCached = it
-                bandLit = lit
-                bandUnlit = unlit
-                bandDx = dx
-            }
-    }
 
     suspend fun prewarmSliced(
         count: Int,
@@ -429,31 +400,37 @@ internal fun DrawScope.drawMaskBand(
     maskScale: Float,
     padPx: Float,
     wipe: WipeResult,
-    brush: Brush,
-    layerPaint: Paint,
+    lit: Color,
+    unlit: Color,
+) = drawMaskGradient(mask, maskScale, padPx, wipe.bandStart, wipe.bandEnd, listOf(lit, lit, unlit, unlit), BAND_STOPS)
+
+private val BAND_STOPS = listOf(0f, 0.1f, 0.9f, 1f)
+
+// Masks the gradient in one shader. saveLayer + BlendMode.SrcIn drew the band as a solid box on Direct3D.
+internal fun DrawScope.drawMaskGradient(
+    mask: ImageBitmap,
+    maskScale: Float,
+    padPx: Float,
+    startX: Float,
+    endX: Float,
+    colors: List<Color>,
+    stops: List<Float>? = null,
+    alpha: Float = 1f,
 ) {
     val inv = 1f / maskScale
     val padM = padPx * maskScale
-    val w = mask.width.toFloat()
-    val h = mask.height.toFloat()
-    val bandX = wipe.bandStart * maskScale + padM
+    val gradient =
+        LinearGradientShader(
+            from = Offset(startX * maskScale + padM, 0f),
+            to = Offset(endX * maskScale + padM, 0f),
+            colors = colors,
+            colorStops = stops,
+        )
+    val shader = CompositeShader(dst = mask.filteredImageShader(), src = gradient, blendMode = BlendMode.SrcIn)
     withTransform({
         scale(inv, inv, Offset.Zero)
         translate(-padM, -padM)
     }) {
-        val canvas = drawContext.canvas
-        canvas.saveLayer(Rect(0f, 0f, w, h), layerPaint)
-        drawImage(
-            image = mask,
-            srcOffset = IntOffset.Zero,
-            srcSize = IntSize(mask.width, mask.height),
-            dstOffset = IntOffset.Zero,
-            dstSize = IntSize(mask.width, mask.height),
-            filterQuality = FilterQuality.Low,
-        )
-        withTransform({ translate(bandX, 0f) }) {
-            drawRect(brush = brush, topLeft = Offset(-bandX, 0f), size = Size(w, h), blendMode = BlendMode.SrcIn)
-        }
-        canvas.restore()
+        drawRect(brush = ShaderBrush(shader), size = Size(mask.width.toFloat(), mask.height.toFloat()), alpha = alpha)
     }
 }

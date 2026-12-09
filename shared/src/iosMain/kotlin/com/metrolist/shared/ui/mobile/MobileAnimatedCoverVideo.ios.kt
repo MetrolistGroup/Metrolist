@@ -14,6 +14,7 @@ import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
 import com.metrolist.shared.playback.IosAnimatedCoverPlayer
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import platform.CoreGraphics.CGRectMake
@@ -62,25 +63,38 @@ internal actual fun MobileAnimatedCoverVideo(
             currentOnReadyChanged?.invoke(false)
         }
     }
+    var wasReady by remember(cover) { mutableStateOf(cover.ready) }
     LaunchedEffect(cover, playing, foreground) {
         cover.setPlaying(playing && foreground)
-    }
-    LaunchedEffect(cover) {
-        val started = TimeSource.Monotonic.markNow()
-        var wasReady = false
-        while (isActive) {
-            if (cover.hasFailed(started.elapsedNow().inWholeMilliseconds)) {
-                cover.close()
-                currentOnReadyChanged?.invoke(false)
-                currentOnError?.invoke()
-                break
+        if (!foreground) return@LaunchedEffect
+        val statusChanges = Channel<Unit>(Channel.CONFLATED)
+        val stopObserving = cover.observeStatusChanges(this) { statusChanges.trySend(Unit) }
+        try {
+            val started = TimeSource.Monotonic.markNow()
+            while (isActive) {
+                if (cover.hasFailed(started.elapsedNow().inWholeMilliseconds)) {
+                    cover.close()
+                    if (wasReady) {
+                        wasReady = false
+                        currentOnReadyChanged?.invoke(false)
+                    }
+                    currentOnError?.invoke()
+                    break
+                }
+                val ready = cover.ready
+                if (ready != wasReady) {
+                    wasReady = ready
+                    currentOnReadyChanged?.invoke(ready)
+                }
+                if (!playing && wasReady) {
+                    statusChanges.receive()
+                } else {
+                    delay(if (wasReady) 500L else 150L)
+                }
             }
-            val ready = cover.ready
-            if (ready != wasReady) {
-                wasReady = ready
-                currentOnReadyChanged?.invoke(ready)
-            }
-            delay(100)
+        } finally {
+            stopObserving()
+            statusChanges.close()
         }
     }
     key(cover) {

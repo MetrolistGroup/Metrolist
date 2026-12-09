@@ -180,6 +180,20 @@
       }
     },
     {
+      "type": "com.metrolist.desktop.utils.WaylandScale$Gtk",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.utils.WaylandScale$Gtk"
+        ]
+      }
+    },
+    {
       "type": {
         "proxy": [
           "com.metrolist.desktop.utils.NativeMemoryTrimmer$LinuxAllocator"

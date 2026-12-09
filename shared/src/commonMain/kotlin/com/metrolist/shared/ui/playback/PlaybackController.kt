@@ -67,12 +67,15 @@ data class PlaybackUiState(
 interface PlaybackController {
     val state: StateFlow<PlaybackUiState>
     val presentationState: Flow<PlaybackUiState> get() = state
+    val positionFlow: StateFlow<Long>? get() = null
+    val bufferedPositionFlow: StateFlow<Long>? get() = null
     val wrappedSoundtrackAllowed: Flow<Boolean> get() = flowOf(false)
     val playbackVolume: StateFlow<Float>? get() = null
     val playbackCommandGeneration: Long get() = 0L
     val playbackCommands: Flow<Long> get() = flowOf(0L)
-    val listState: Flow<PlaybackListState> get() = state.listStates()
+    val listState: Flow<PlaybackListState> get() = presentationState.listStates()
     val canSkipNext: Boolean get() = state.value.canSkipNext()
+    val canSkipNextFlow: Flow<Boolean>? get() = null
     val canSkipPrevious: Boolean get() = state.value.canSkipPrevious
     val supportsVideoPlayback: Boolean get() = true
     val supportsCasting: Boolean get() = true

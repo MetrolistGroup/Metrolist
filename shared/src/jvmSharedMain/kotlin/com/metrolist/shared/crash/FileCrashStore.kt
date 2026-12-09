@@ -9,26 +9,32 @@ class FileCrashStore(
 ) : CrashStore {
     private val json = Json { ignoreUnknownKeys = true }
 
-    override fun save(report: CrashReport) =
-        locked {
-            require(report.id.matches(Regex("[0-9]+-[0-9]+")))
-            val destination = File(directory, "${report.id}.json")
-            val temporary = File(directory, "${report.id}.tmp")
-            try {
-                temporary.outputStream().use { stream ->
-                    stream.write(json.encodeToString(report.redacted()).toByteArray())
-                    stream.fd.sync()
-                }
-                check(temporary.renameTo(destination)) { "Could not publish crash report" }
-                reports().drop(50).forEach { File(directory, "${it.id}.json").delete() }
+    override fun save(report: CrashReport) = save(report, markPending = true)
+
+    fun save(
+        report: CrashReport,
+        markPending: Boolean,
+    ) = locked {
+        require(report.id.matches(Regex("[0-9]+-[0-9]+")))
+        val destination = File(directory, "${report.id}.json")
+        val temporary = File(directory, "${report.id}.tmp")
+        try {
+            temporary.outputStream().use { stream ->
+                stream.write(json.encodeToString(report.redacted()).toByteArray())
+                stream.fd.sync()
+            }
+            check(temporary.renameTo(destination)) { "Could not publish crash report" }
+            reports().drop(50).forEach { File(directory, "${it.id}.json").delete() }
+            if (markPending) {
                 val marker = File(directory, "pending.tmp")
                 marker.writeText(report.id)
                 check(marker.renameTo(File(directory, "pending")))
-            } finally {
-                temporary.delete()
             }
-            Unit
+        } finally {
+            temporary.delete()
         }
+        Unit
+    }
 
     override fun list(): List<CrashReport> = locked { reports() }
 

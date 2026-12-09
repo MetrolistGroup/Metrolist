@@ -64,6 +64,7 @@ import com.metrolist.desktop.utils.readPlaylistCover
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.PlaylistSongAlreadyPresentException
+import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.api.playlistSuggestions
 import com.metrolist.shared.db.isHistoryPlaylistId
@@ -105,6 +106,7 @@ import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
@@ -161,7 +163,7 @@ fun PlaylistScreen(
         }
     val currentSongs = PlaylistAlbumState.playlistData.playlistSongs()
     val songs = remember(currentSongs) { currentSongs }
-    val suggestions = PlaylistAlbumState.playlistData.playlistSuggestions()
+    val inlineSuggestions = PlaylistAlbumState.playlistData.playlistSuggestions()
     val sorting =
         Settings.shared.playlistSongSorting(
             "playlist:${playlistInfo?.id.orEmpty()}",
@@ -171,6 +173,22 @@ fun PlaylistScreen(
     val sortMode = sorting.sort
     val sortDirection = sorting.direction
     val isEditable = playlistInfo.isUserCreatedPlaylist() && !PlaylistAlbumState.playlistHasMore
+    var remoteSuggestions by remember(playlistInfo?.id) { mutableStateOf<YouTubeRepository.PlaylistSuggestions?>(null) }
+    val loadRemoteSuggestions = !Settings.shared.hidePlaylistRecommendations && isEditable
+    val blockedVersion by BlockedContent.version.collectAsState()
+    // The repository drops blocked songs while fetching, so unblocking needs a new fetch to bring them back.
+    LaunchedEffect(playlistInfo?.id, loadRemoteSuggestions, blockedVersion) {
+        if (loadRemoteSuggestions) {
+            PlaylistAlbumState.getPlaylistSuggestions()?.let { remoteSuggestions = it }
+        }
+    }
+    val suggestions =
+        remember(remoteSuggestions, inlineSuggestions, songs, blockedVersion) {
+            val songIds = songs.mapTo(hashSetOf()) { it.id }
+            BlockedContent.filterSongs(
+                (remoteSuggestions?.songs.orEmpty() + inlineSuggestions).filterNot { it.id in songIds }.distinctBy { it.id },
+            )
+        }
     val reorderMode = sortMode.isReordering(Settings.shared.playlistEditLock, isEditable)
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val selection = rememberSelectionState(playlistInfo?.id)

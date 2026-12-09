@@ -1,6 +1,6 @@
 package com.metrolist.shared.playback
 
-internal fun iosPlaybackSampleIntervalMs(uiObserving: Boolean): Long = if (uiObserving) 100L else 1_000L
+internal fun iosPlaybackSampleIntervalMs(uiObserving: Boolean): Long = if (uiObserving) 250L else 5_000L
 
 internal fun nextIosPlaybackBoundaryMs(
     positionMs: Long,

@@ -71,17 +71,20 @@ internal class IosPlaybackObservation(
     private var fadeIntervalMs: Long? = null
 
     fun update(
-        intervalMs: Long,
+        intervalMs: Long?,
         boundaryMs: Long?,
         fadeIntervalMs: Long?,
     ) {
         if (this.intervalMs != intervalMs) {
             periodicToken?.let(player::removeTimeObserver)
+            periodicToken = null
             this.intervalMs = intervalMs
-            periodicToken =
-                player.addPeriodicTimeObserverForInterval(CMTimeMakeWithSeconds(intervalMs / 1000.0, 1000), null) {
-                    if (active) onSample()
-                }
+            if (intervalMs != null) {
+                periodicToken =
+                    player.addPeriodicTimeObserverForInterval(CMTimeMakeWithSeconds(intervalMs / 1000.0, 1000), null) {
+                        if (active) onSample()
+                    }
+            }
         }
         if (this.boundaryMs != boundaryMs) {
             boundaryToken?.let(player::removeTimeObserver)

@@ -6,6 +6,7 @@
 package com.metrolist.shared.equalizer
 
 import com.metrolist.shared.network.createHttpClient
+import com.metrolist.shared.utils.normalizeForSearch
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
@@ -78,13 +79,13 @@ fun searchAutoEqModels(
     models: List<AutoEqModel>,
     query: String,
 ): List<AutoEqModel> {
-    val needle = query.trim().lowercase()
+    val needle = query.trim().normalizeForSearch()
     if (needle.isEmpty()) return models
     val words = needle.split(Regex("\\s+"))
     return models
-        .filter { model -> model.name.lowercase().let { name -> words.all(name::contains) } }
+        .filter { model -> model.name.normalizeForSearch().let { name -> words.all(name::contains) } }
         .sortedBy { model ->
-            val name = model.name.lowercase()
+            val name = model.name.normalizeForSearch()
             when {
                 name == needle -> 0
                 name.startsWith(needle) -> 1
