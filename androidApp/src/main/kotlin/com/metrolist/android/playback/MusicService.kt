@@ -666,7 +666,9 @@ class MusicService :
                 audioCacheManager = audioCacheManager,
                 musicVideoResolver = musicVideoResolver,
                 queue = queueCoordinator,
-                fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
+                fetchPlaybackResource = { song, wantVideo, readSpanProbe ->
+                    fetchPlaybackResource(song, wantVideo, readSpanProbe).resource
+                },
                 episodeResumePosition = { song, duration ->
                     withContext(Dispatchers.IO) { PodcastLibrary.resumePosition(database, song, durationMs = duration) }
                 },
@@ -690,7 +692,9 @@ class MusicService :
                 musicVideoResolver = musicVideoResolver,
                 streamResolver = streamResolver,
                 withPlaybackLoading = { block -> withQueueLoading(isPlaybackLoading = true, block = block) },
-                fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
+                fetchPlaybackResource = { song, wantVideo, readSpanProbe ->
+                    fetchPlaybackResource(song, wantVideo, readSpanProbe).resource
+                },
                 onError = ::showPlaybackErrorToast,
                 isDownloaded = audioCacheManager::isDownloaded,
             )
@@ -747,7 +751,9 @@ class MusicService :
                 history = listeningHistory,
                 repeatMode = _repeatMode,
                 shuffleModeEnabled = _shuffleModeEnabled,
-                fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
+                fetchPlaybackResource = { song, wantVideo, readSpanProbe ->
+                    fetchPlaybackResource(song, wantVideo, readSpanProbe).resource
+                },
                 isCasting = { castManager.state.value.status != CastConnectionStatus.DISCONNECTED },
                 onSave = ::savePlaybackState,
                 onQueueCleared = ::clearPersistedPlaybackState,
@@ -3319,12 +3325,13 @@ class MusicService :
     private suspend fun fetchPlaybackResource(
         song: SongItem,
         wantVideo: Boolean = song.isVideoSong,
+        readSpanProbe: Boolean = false,
     ): PlaybackFetchResult =
         withContext(Dispatchers.IO) {
             val connected = PlaybackNetworkStateStore.current.connected
             // Video mode stays on across songs, but a plain song has no video of its own, so its saved file wins.
             val skipSavedAudio = wantVideo && connected && (song.isVideoSong || song.isPodcast)
-            cachedAudioResource(skipSavedAudio) { audioCacheManager.getCachedPlaybackResource(song) }
+            cachedAudioResource(skipSavedAudio) { audioCacheManager.getCachedPlaybackResource(song, readSpanProbe = readSpanProbe) }
                 ?.let { return@withContext PlaybackFetchResult(resource = it) }
             if (!connected && !song.isLocal && !song.id.startsWith("local_")) return@withContext PlaybackFetchResult()
             val hints = song.toAndroidContentHints(wantVideo = wantVideo)

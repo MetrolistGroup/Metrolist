@@ -48,7 +48,7 @@ internal class AndroidQueueTransitions(
     private val audioCacheManager: AudioCacheManager,
     private val musicVideoResolver: MusicVideoResolver,
     private val queue: AndroidQueueCoordinator,
-    private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
+    private val fetchPlaybackResource: suspend (SongItem, Boolean, Boolean) -> PlaybackResource?,
     private val onPreloadFailure: suspend (PlaybackResource, SongItem, Boolean, Throwable) -> Unit,
     private val onAdvance: suspend () -> Unit,
     private val episodeResumePosition: suspend (SongItem, Long) -> Long,
@@ -302,11 +302,11 @@ internal class AndroidQueueTransitions(
                     )
                 var playbackSong = selection.song
                 var playbackPositionMs = selection.positionMs
-                var resource = selection.cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo)
+                var resource = selection.cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
                 if (resource == null && playbackSong.id != nextSong.id) {
                     playbackSong = sourceSong
                     playbackPositionMs = 0L
-                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo)
+                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
                 }
                 if (resource == null || !isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
                     return@launch
@@ -331,7 +331,7 @@ internal class AndroidQueueTransitions(
                 if (token == null && playbackSong.id != nextSong.id) {
                     playbackSong = sourceSong
                     playbackPositionMs = 0L
-                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo) ?: return@launch
+                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false) ?: return@launch
                     token =
                         withContext(Dispatchers.IO) {
                             player.prepareNextTrack(
@@ -611,7 +611,7 @@ internal class AndroidQueueTransitions(
                                     deferredSabrCacheSongs.remove(song.id)
                                     null
                                 } else {
-                                    fetchPlaybackResource(song, false).also { if (it == null) cacheRetryPolicy.failed(song.id) }
+                                    fetchPlaybackResource(song, false, true).also { if (it == null) cacheRetryPolicy.failed(song.id) }
                                 }
                             },
                             store = { resource ->
