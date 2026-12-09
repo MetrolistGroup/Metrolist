@@ -186,6 +186,8 @@ object WaylandScale {
         if (nativeWaylandActive) return true
         if (!shouldUseNativeWayland()) return false
         nativeWaylandActive = true
+        // Keep AWT headless so accidental Swing/AWT lookups never attempt an X11 connection.
+        System.setProperty("java.awt.headless", "true")
         if (hasLauncherSupervisor()) {
             System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).writeText("1") }
         }
@@ -202,8 +204,6 @@ object WaylandScale {
         check(gtk.gtk_init_check(null, null) != 0) {
             "Failed to initialize GTK on Wayland"
         }
-        // Keep AWT headless so accidental Swing/AWT lookups never attempt an X11 connection.
-        System.setProperty("java.awt.headless", "true")
         // Headless AWT cannot measure displays, so the automatic video cap reads the compositor's monitors.
         // shortcut: KDE reports no per-monitor sizes here, so it keeps the 2160p default; read GdkMonitor if that matters.
         // Probes spawn compositor commands, so they run on their own thread and callers read the last result.

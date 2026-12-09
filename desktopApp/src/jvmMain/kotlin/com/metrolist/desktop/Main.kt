@@ -757,6 +757,7 @@ private fun DesktopWindowScope.ThemeWindowBackground(color: Color) {
 }
 
 private val isShuttingDown = AtomicBoolean(false)
+private val shutdownRecoveryLock = Any()
 
 // Swing's main dispatcher initializes AWT, so create it only after display scale setup.
 private val applicationScope by lazy { CoroutineScope(Dispatchers.Main + SupervisorJob()) }
@@ -827,8 +828,10 @@ private fun configureLinuxWindowIdentity() {
 }
 
 private fun shutdownApp(onComplete: () -> Unit) {
-    if (!isShuttingDown.compareAndSet(false, true)) return
-    WaylandScale.stopLauncherRecovery()
+    synchronized(shutdownRecoveryLock) {
+        if (!isShuttingDown.compareAndSet(false, true)) return
+        WaylandScale.stopLauncherRecovery()
+    }
     shutdownScope.launch {
         try {
             val _ = runCatching { DiscordRpcManager.destroy() }
@@ -917,45 +920,47 @@ fun main() {
 private val waylandFallbackAttempted = AtomicBoolean(false)
 
 private fun retryWithXWayland(error: Throwable) {
-    if (!OsUtil.isLinux || !WaylandScale.isNativeWaylandActive() || isShuttingDown.get()) return
-    val hasX11Display =
-        !System.getenv("DISPLAY").isNullOrBlank() ||
-            System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
-    if (!hasX11Display || !waylandFallbackAttempted.compareAndSet(false, true)) return
-    System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.javaClass.simpleName}")
-    val recordedWaylandAttempt = System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).length() > 0 } == true
-    if (WaylandScale.hasLauncherSupervisor() && recordedWaylandAttempt) {
-        // Let the launcher keep ownership of the replacement process and terminal signals.
-        DesktopCrashRecovery.saveRecoveredFailure(error)
-        Runtime.getRuntime().halt(1)
-    }
-    val result =
-        runCatching {
-            val builder = ProcessBuilder(desktopRestartCommand()).prepareDesktopRelaunch(resetWaylandFallback = false)
-            builder.environment()["METROLIST_WAYLAND_FALLBACK"] = builder.environment()["METROLIST_USE_WAYLAND"].orEmpty()
-            builder.environment()["METROLIST_USE_WAYLAND"] = "0"
-            builder.environment()["GDK_BACKEND"] = "x11"
-            DesktopSingleInstance.release()
-            builder.inheritIO().start()
+    synchronized(shutdownRecoveryLock) {
+        if (!OsUtil.isLinux || !WaylandScale.isNativeWaylandActive() || isShuttingDown.get()) return
+        val hasX11Display =
+            !System.getenv("DISPLAY").isNullOrBlank() ||
+                System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
+        if (!hasX11Display || !waylandFallbackAttempted.compareAndSet(false, true)) return
+        System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.javaClass.simpleName}")
+        val recordedWaylandAttempt = System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).length() > 0 } == true
+        if (WaylandScale.hasLauncherSupervisor() && recordedWaylandAttempt) {
+            // Let the launcher keep ownership of the replacement process and terminal signals.
+            DesktopCrashRecovery.saveRecoveredFailure(error)
+            Runtime.getRuntime().halt(1)
         }
-    if (result.isSuccess) {
-        DesktopCrashRecovery.saveRecoveredFailure(error)
-        Runtime.getRuntime().halt(0)
+        val result =
+            runCatching {
+                val builder = ProcessBuilder(desktopRestartCommand()).prepareDesktopRelaunch(resetWaylandFallback = false)
+                builder.environment()["METROLIST_WAYLAND_FALLBACK"] = builder.environment()["METROLIST_USE_WAYLAND"].orEmpty()
+                builder.environment()["METROLIST_USE_WAYLAND"] = "0"
+                builder.environment()["GDK_BACKEND"] = "x11"
+                DesktopSingleInstance.release()
+                builder.inheritIO().start()
+            }
+        if (result.isSuccess) {
+            DesktopCrashRecovery.saveRecoveredFailure(error)
+            Runtime.getRuntime().halt(0)
+        }
+        System.err.println("[Main] XWayland retry failed: ${result.exceptionOrNull()?.javaClass?.simpleName}")
     }
-    System.err.println("[Main] XWayland retry failed: ${result.exceptionOrNull()?.javaClass?.simpleName}")
 }
 
 fun main(args: Array<String>) {
     try {
+        val recoveryIndex = args.indexOf(DesktopCrashRecovery.ARGUMENT)
+        val pendingReport = if (recoveryIndex < 0) runCatching { DesktopCrashRecovery.store.pendingReportId() }.getOrNull() else null
+        if (recoveryIndex < 0 && pendingReport == null) DesktopCrashRecovery.install(::retryWithXWayland)
         // Xlib must enter thread-safe mode before AWT can initialize it on Linux/X11.
         if (OsUtil.isLinux && !WaylandScale.configureNativeWaylandBackend()) initializeLinuxX11Threading()
         // The JDK reads this once when its default proxy selector initializes.
         if (OsUtil.isWindows) System.getProperties().putIfAbsent("java.net.useSystemProxies", "true")
         val _ = runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
         startup.trace("main")
-        val recoveryIndex = args.indexOf(DesktopCrashRecovery.ARGUMENT)
-        val pendingReport = if (recoveryIndex < 0) runCatching { DesktopCrashRecovery.store.pendingReportId() }.getOrNull() else null
-        var installCrashHandler = true
         if (recoveryIndex >= 0 || pendingReport != null) {
             val reportId = pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }
             if (!OsUtil.isLinux || !WaylandScale.configureNativeWaylandBackend()) {
@@ -967,9 +972,7 @@ fun main(args: Array<String>) {
             // pending until the screen appears, so a crash during startup shows it again on the next launch.
             recoveryReportId = reportId
             UiState.showCrashLogs = true
-            installCrashHandler = false
         }
-        if (installCrashHandler) DesktopCrashRecovery.install(::retryWithXWayland)
         configureDesktopJvmErrorFile()
         NativeMemoryTrimmer.limitArenasByReexec()
         runDesktopApp(args)
