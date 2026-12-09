@@ -27,6 +27,7 @@ import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.extensions.reversed
+import com.metrolist.shared.utils.containsNormalized
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -58,6 +59,25 @@ data class SongPlayTime(
     val id: String,
     val totalPlayTime: Long,
 )
+
+data class SongSearchRow(
+    val id: String,
+    val title: String,
+    val customTitle: String?,
+    val customArtist: String?,
+    val albumName: String?,
+    val artistNames: String?,
+)
+
+fun SongSearchRow.matchesNormalizedMetadata(normalizedQuery: String): Boolean =
+    customArtist?.containsNormalized(normalizedQuery) == true ||
+        albumName?.containsNormalized(normalizedQuery) == true ||
+        artistNames?.split('\u001F')?.any { it.containsNormalized(normalizedQuery) } == true
+
+fun SongSearchRow.matchesNormalizedQuery(normalizedQuery: String): Boolean =
+    title.containsNormalized(normalizedQuery) ||
+        customTitle?.containsNormalized(normalizedQuery) == true ||
+        matchesNormalizedMetadata(normalizedQuery)
 
 private const val SQLITE_MAX_BIND_PARAMETERS = 999
 
@@ -346,6 +366,53 @@ interface SongDao {
     @Transaction
     @Query("SELECT * FROM song")
     fun allSongs(): Flow<List<Song>>
+
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist, song.albumName,
+            (SELECT GROUP_CONCAT(a.name, char(31)) FROM song_artist_map sam JOIN artist a ON a.id = sam.artistId WHERE sam.songId = song.id) AS artistNames
+        FROM song
+        WHERE song.isLocal = 1
+        ORDER BY song.rowid
+        """,
+    )
+    suspend fun localSongSearchRows(): List<SongSearchRow>
+
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist, song.albumName,
+            (SELECT GROUP_CONCAT(a.name, char(31)) FROM song_artist_map sam JOIN artist a ON a.id = sam.artistId WHERE sam.songId = song.id) AS artistNames
+        FROM song
+        WHERE song.id IN (:songIds)
+        ORDER BY song.rowid
+        """,
+    )
+    suspend fun songSearchRowsByIdsChunk(songIds: List<String>): List<SongSearchRow>
+
+    suspend fun songSearchRowsByIds(songIds: List<String>): List<SongSearchRow> =
+        songIds.distinct().chunked(SQLITE_MAX_BIND_PARAMETERS).flatMap { songSearchRowsByIdsChunk(it) }
+
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist, song.albumName,
+            (SELECT GROUP_CONCAT(a.name, char(31)) FROM song_artist_map sam JOIN artist a ON a.id = sam.artistId WHERE sam.songId = song.id) AS artistNames
+        FROM song
+        WHERE song.isLocal = 1 OR song.isDownloaded = 1 OR song.isCached = 1
+        ORDER BY song.rowid
+        """,
+    )
+    suspend fun offlineSongSearchRows(): List<SongSearchRow>
+
+    @Query(
+        """
+        SELECT song.id, song.title, song.customTitle, song.customArtist, song.albumName,
+            (SELECT GROUP_CONCAT(a.name, char(31)) FROM song_artist_map sam JOIN artist a ON a.id = sam.artistId WHERE sam.songId = song.id) AS artistNames
+        FROM song
+        WHERE song.inLibrary IS NOT NULL
+        ORDER BY COALESCE(song.customTitle, song.title), song.id
+        """,
+    )
+    suspend fun librarySongSearchRows(): List<SongSearchRow>
 
     @Transaction
     @Query(
