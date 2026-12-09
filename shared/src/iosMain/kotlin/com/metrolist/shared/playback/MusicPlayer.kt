@@ -230,6 +230,7 @@ class MusicPlayer internal constructor(
             field = value
         }
     private var preparedPlayback: PreparedPlayback? = null
+    private var fadingOut: FadingOutPlayback? = null
     private var crossfadeStartMs: Long? = null
     private var crossfadeEndMs: Long? = null
     private var crossfadeAwaitingIncoming = false
@@ -356,6 +357,26 @@ class MusicPlayer internal constructor(
             observations = emptyList()
             positionObserver?.let(player::removeTimeObserver)
             positionObserver = null
+        }
+    }
+
+    private class FadingOutPlayback(
+        val player: AVPlayer,
+        val capture: IosPlaybackCapture?,
+        val startMs: Long,
+        val endMs: Long,
+        val audioTapInstalled: Boolean,
+        val audioTapGain: MutableStateFlow<Float>,
+        val outgoing: Pair<Long, SongItem>,
+        val incoming: Pair<Long, SongItem>,
+        val reporter: YouTubePlaybackReporter,
+        val resource: PlaybackResource?,
+    ) {
+        var timeObserver: Any? = null
+
+        fun positionMs(): Long {
+            val seconds = CMTimeGetSeconds(player.currentTime())
+            return if (seconds.isFinite() && seconds >= 0.0) (seconds * 1000).toLong() else endMs
         }
     }
 
@@ -668,6 +689,7 @@ class MusicPlayer internal constructor(
                         wantsPlayback = wantsPlayback,
                         playbackSpeed = _playbackSpeed.value,
                     )
+                    fadingOut?.let(::sampleFadeOut)
                 }
                 sleepTimerProgress.tryEmit(_currentPosition.value to _duration.value)
                 updatePlaybackObservation()
@@ -882,6 +904,7 @@ class MusicPlayer internal constructor(
             }
 
         if (!preservePlaybackInstance) {
+            finishFadeOut()
             silenceAnalysisJob?.cancel()
             silenceAnalysisJob = null
             silenceMapSongId = null
@@ -1372,8 +1395,11 @@ class MusicPlayer internal constructor(
             playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb)
         audioTapGain.value = currentNormalizationGain.coerceAtLeast(1f)
         preparedPlayback?.audioTapGain?.value = nextNormalizationGain.coerceAtLeast(1f)
+        val fading = fadingOut
         val progress =
-            if (crossfadeStartMs != null && crossfadeEndMs != null) {
+            if (fading != null) {
+                playbackCrossfadeProgress(fading.startMs, fading.endMs, fading.positionMs())
+            } else if (crossfadeStartMs != null && crossfadeEndMs != null) {
                 playbackCrossfadeProgress(crossfadeStartMs!!, crossfadeEndMs!!, positionMs)
             } else {
                 0f
@@ -1383,9 +1409,21 @@ class MusicPlayer internal constructor(
             playbackOutputGain(
                 _volume.value,
                 sleepTimerGain,
-                outgoingGain,
+                if (fading != null) incomingGain else outgoingGain,
                 if (audioTapInstalled) currentNormalizationGain.coerceAtMost(1f) else currentNormalizationGain,
             )
+        if (fading != null) {
+            val tailNormalizationGain =
+                playbackNormalizationGain(fading.resource?.loudnessDb, normalizationEnabled, level, fading.resource?.perceptualLoudnessDb)
+            fading.audioTapGain.value = tailNormalizationGain.coerceAtLeast(1f)
+            fading.player.volume =
+                playbackOutputGain(
+                    _volume.value,
+                    sleepTimerGain,
+                    outgoingGain,
+                    if (fading.audioTapInstalled) tailNormalizationGain.coerceAtMost(1f) else tailNormalizationGain,
+                )
+        }
         val incomingNormalizationGain =
             if (preparedPlayback?.audioTapInstalled ==
                 true
@@ -1571,6 +1609,7 @@ class MusicPlayer internal constructor(
     }
 
     private fun cancelActiveCrossfade() {
+        finishFadeOut()
         val prepared = preparedPlayback ?: return
         if (crossfadeStartMs == null && !crossfadeAwaitingIncoming) return
         cancelCrossfadeReporting(prepared)
@@ -1589,6 +1628,7 @@ class MusicPlayer internal constructor(
     }
 
     private fun cancelPreparedPlayback() {
+        finishFadeOut()
         preparedPlayback?.let { prepared ->
             prepared.closeObservations()
             cancelCrossfadeReporting(prepared)
@@ -1657,7 +1697,7 @@ class MusicPlayer internal constructor(
             fadeIntervalMs =
                 when {
                     !wantsPlayback || isPositionSeekPending || isResourceReloadSeekPending -> null
-                    crossfadeStartMs != null -> 20L
+                    crossfadeStartMs != null || fadingOut != null -> 20L
                     sleepFadeStart != null && positionMs >= sleepFadeStart -> 500L
                     else -> null
                 },
@@ -1670,6 +1710,7 @@ class MusicPlayer internal constructor(
         val previousPlayer = player
         val wasCrossfading = crossfadeStartMs != null
         if (wasCrossfading) updatePreparedPlayback(positionMs, playbackEndMs())
+        updateFadeOut()
         if (stopAfterSongFade) {
             sleepTimerProgress.tryEmit(positionMs to _duration.value)
         }
@@ -1760,13 +1801,20 @@ class MusicPlayer internal constructor(
             val progress = playbackCrossfadeProgress(startMs, endMs, positionMs)
             applyPlaybackVolume(positionMs)
             if (progress > 0f && prepared.player.timeControlStatus == AVPlayerTimeControlStatusPlaying) {
+                finishFadeOut()
                 beginCrossfadeReporting(prepared)
+                // The incoming song becomes current while it is audible; the outgoing one only fades out.
+                finishPreparedPlaybackTransition(requireIncomingPlaying = true, fadeOutgoing = true)
+                return
             }
             if (progress >= 1f) finishPreparedPlaybackTransition(requireIncomingPlaying = true)
         }
     }
 
-    private fun finishPreparedPlaybackTransition(requireIncomingPlaying: Boolean = false): Boolean {
+    private fun finishPreparedPlaybackTransition(
+        requireIncomingPlaying: Boolean = false,
+        fadeOutgoing: Boolean = false,
+    ): Boolean {
         val prepared = preparedPlayback ?: return false
         if (prepared.item.status != AVPlayerItemStatusReadyToPlay ||
             (requireIncomingPlaying && prepared.player.timeControlStatus != AVPlayerTimeControlStatusPlaying)
@@ -1788,6 +1836,11 @@ class MusicPlayer internal constructor(
         val outgoingInstance = crossfadeOutgoingInstance
         val incomingInstance = crossfadeIncomingInstance
         val transitionedSong = queue.skipTo(prepared.queueIndex) ?: return false
+        val fadeStartMs = crossfadeStartMs
+        val fadeEndMs = crossfadeEndMs
+        val outgoingReporter = playbackReporter
+        val keepOutgoingTail =
+            fadeOutgoing && fadeStartMs != null && fadeEndMs != null && outgoingInstance != null && incomingInstance != null
         if (incomingInstance == null) {
             completedPlaybackInstanceEvents.tryEmit(playbackInstanceId)
             playbackReporter.onPlaybackEnded(playbackInstanceId, _currentPosition.value)
@@ -1803,13 +1856,36 @@ class MusicPlayer internal constructor(
                 wantsPlayback = wantsPlayback,
                 playbackSpeed = _playbackSpeed.value,
             )
-            playbackReporter.onPlaybackEnded(outgoing.first, _currentPosition.value)
+            // A fading tail keeps reporting the outgoing song until it stops.
+            if (!keepOutgoingTail) playbackReporter.onPlaybackEnded(outgoing.first, _currentPosition.value)
             playbackReporter = incomingReporter
             crossfadePlaybackReporter = null
         }
         cleanupItemObservers()
-        oldPlayer.pause()
-        oldPlayer.replaceCurrentItemWithPlayerItem(null)
+        if (keepOutgoingTail) {
+            // The tail keeps its own reference so replacing the current capture does not stop its stream.
+            playbackCapture?.let { it.users++ }
+            fadingOut =
+                FadingOutPlayback(
+                    player = oldPlayer,
+                    capture = playbackCapture,
+                    startMs = requireNotNull(fadeStartMs),
+                    endMs = requireNotNull(fadeEndMs),
+                    audioTapInstalled = audioTapInstalled,
+                    audioTapGain = audioTapGain,
+                    outgoing = requireNotNull(outgoingInstance),
+                    incoming = requireNotNull(incomingInstance),
+                    reporter = outgoingReporter,
+                    resource = _currentPlaybackResource.value,
+                ).also { fading ->
+                    // The tail runs on its own clock so it still finishes if the incoming player stalls.
+                    fading.timeObserver =
+                        oldPlayer.addPeriodicTimeObserverForInterval(CMTimeMakeWithSeconds(0.02, 1000), null) { updateFadeOut() }
+                }
+        } else {
+            oldPlayer.pause()
+            oldPlayer.replaceCurrentItemWithPlayerItem(null)
+        }
         val incomingWasPlaying = crossfadeStartMs != null
         player = prepared.player
         if (playbackCapture === prepared.capture) playbackCache?.release(prepared.capture) else playbackCapture = prepared.capture
@@ -1828,12 +1904,15 @@ class MusicPlayer internal constructor(
         metadataDurationSeconds = transitionedSong.duration?.takeIf { it > 0L } ?: prepared.resource.durationSeconds?.takeIf { it > 0L }
         if (incomingInstance != null) {
             playbackInstanceId = incomingInstance.first
-            crossfadeOutgoingInstance = null
-            crossfadeIncomingInstance = null
-            crossfadeReportingEvents.tryEmit(IosPlaybackOverlapEvent.Finished(outgoingInstance ?: incomingInstance, incomingInstance))
             playbackInstanceFlow.value = incomingInstance.first to transitionedSong
-            crossfadeReportingActiveFlow.value = false
-            crossfadeCacheInstanceFlow.value = null
+            val fading = fadingOut
+            if (fading == null) {
+                completeCrossfadeReporting()
+            } else {
+                // The incoming player is current now; the overlap stays open on the tail until it stops.
+                crossfadeOutgoingInstance = null
+                crossfadeIncomingInstance = null
+            }
         } else {
             playbackInstanceId = ++nextPlaybackInstanceId
             playbackInstanceFlow.value = playbackInstanceId to transitionedSong
@@ -1868,6 +1947,57 @@ class MusicPlayer internal constructor(
         if (isSameSongOccurrence && incomingInstance == null) transitionRequestsFlow.tryEmit(transitionedSong)
         ensureAudioTapIfNeeded()
         return true
+    }
+
+    private fun completeCrossfadeReporting() {
+        val incoming = crossfadeIncomingInstance ?: return
+        completeCrossfadeReporting(crossfadeOutgoingInstance ?: incoming, incoming)
+    }
+
+    private fun completeCrossfadeReporting(
+        outgoing: Pair<Long, SongItem>,
+        incoming: Pair<Long, SongItem>,
+    ) {
+        crossfadeOutgoingInstance = null
+        crossfadeIncomingInstance = null
+        crossfadeReportingEvents.tryEmit(IosPlaybackOverlapEvent.Finished(outgoing, incoming))
+        crossfadeReportingActiveFlow.value = false
+        crossfadeCacheInstanceFlow.value = null
+    }
+
+    private fun updateFadeOut() {
+        val fading = fadingOut ?: return
+        if (fading.player.timeControlStatus != AVPlayerTimeControlStatusPlaying ||
+            playbackCrossfadeProgress(fading.startMs, fading.endMs, fading.positionMs()) >= 1f
+        ) {
+            finishFadeOut()
+        } else {
+            applyPlaybackVolume()
+        }
+    }
+
+    private fun sampleFadeOut(fading: FadingOutPlayback) {
+        fading.reporter.onPlaybackSample(
+            playbackInstanceId = fading.outgoing.first,
+            resource = fading.resource,
+            positionMs = fading.positionMs(),
+            isRendering = fading.player.timeControlStatus == AVPlayerTimeControlStatusPlaying,
+            wantsPlayback = wantsPlayback,
+            playbackSpeed = _playbackSpeed.value,
+        )
+    }
+
+    private fun finishFadeOut() {
+        val fading = fadingOut ?: return
+        fadingOut = null
+        fading.timeObserver?.let(fading.player::removeTimeObserver)
+        sampleFadeOut(fading)
+        fading.reporter.onPlaybackEnded(fading.outgoing.first, fading.positionMs())
+        fading.player.pause()
+        fading.player.replaceCurrentItemWithPlayerItem(null)
+        playbackCache?.release(fading.capture)
+        completeCrossfadeReporting(fading.outgoing, fading.incoming)
+        applyPlaybackVolume()
     }
 
     internal fun analyzeSilenceFromCache(
@@ -1942,8 +2072,10 @@ class MusicPlayer internal constructor(
         val algorithm = audioTimePitchAlgorithm(clamped)
         player.currentItem?.audioTimePitchAlgorithm = algorithm
         preparedPlayback?.item?.audioTimePitchAlgorithm = algorithm
+        fadingOut?.player?.currentItem?.audioTimePitchAlgorithm = algorithm
         if (_isPlaying.value && !isResourceReloadSeekPending) player.rate = clamped
         if (crossfadeStartMs != null) preparedPlayback?.player?.rate = clamped
+        fadingOut?.player?.rate = clamped
         updateNowPlayingInfo()
     }
 
@@ -2252,6 +2384,8 @@ class MusicPlayer internal constructor(
                 if (finishPreparedPlaybackTransition(requireIncomingPlaying = crossfadeWasPending)) return
             }
         if (crossfadeWasPending) cancelPreparedPlayback()
+        // The incoming song can end before the outgoing tail does, so silence the tail before reporting the stop.
+        finishFadeOut()
         resourceReloadFallback = null
         didEmitEof = true
         val endedPlaybackInstanceId = playbackInstanceId
