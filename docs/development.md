@@ -497,7 +497,11 @@ Tidal single-track URL imports read the requested track from the embed page's me
 
 Android Spotify and Apple Music library imports open the destination picker for one playlist. Multiple playlists import sequentially through the foreground service into separate playlists with their source names and covers. The app creates synced playlists when signed into YouTube Music and local playlists otherwise. A failed playlist does not stop the rest. The final failure report includes completed counts and failed playlist names.
 
-Last.fm and ListenBrainz login dialogs link to account registration; ListenBrainz also links to its token page.
+Integrations has one Scrobbling page. Its Service selector shows the account, switch and now-playing setting for Last.fm, ListenBrainz, Sonosphere or teal.fm. Each service keeps its own switch, so plays can go to several at once; the timing sliders apply to all of them. Each login dialog links to account registration, and the token-based services also link to their token or app password page.
+
+Sonosphere uses its ListenBrainz-compatible API at `https://sonosphere.fm/1` with a token from Sonosphere's Settings, Applications page.
+
+teal.fm reads plays from the user's own AT Protocol repository. The dialog takes a handle or DID and an app password, resolves the handle through `public.api.bsky.app` and the DID document (`plc.directory` or `did:web`) to the account's PDS, and checks the password with `com.atproto.server.createSession`. The app password is stored with the other scrobbling secrets; the access token stays in memory and is renewed with another `createSession` when it expires. Each scrobble is written with `putRecord` as an `fm.teal.feed.play` record whose key is a TID derived from the play's start time, so a retried submission rewrites the same record instead of adding a duplicate. The DID and PDS are kept with the account's credential, so a queued play is never sent with another account's password. Now playing replaces the `fm.teal.actor.status/self` record with an expiry at the end of the track's remaining playback, and resuming after a pause sends it again.
 
 The ListenBrainz dialog takes an optional server URL for ListenBrainz-compatible servers such as Koito. Enter the API root that ends before `/submit-listens`, for example `https://koito.example/apis/listenbrainz/1`. The dialog validates the token against that server and saves the URL only after it connects; an empty field uses `https://api.listenbrainz.org/1`.
 
