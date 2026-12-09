@@ -118,10 +118,12 @@ object TealFm {
     ): Result<Unit> =
         catchingApi {
             // Status writes replace one record, so run them in call order and drop any a newer call or song change superseded.
+            // Fix the deadline before waiting so time spent queued counts against it.
+            val expiry = Clock.System.now() + (remainingSeconds?.takeIf { it > 0L }?.seconds ?: 10.minutes)
             val generation = statusMutex.withLock { ++statusGeneration }
             statusMutex.withLock {
                 if (generation != statusGeneration || !isCurrent()) return@withLock
-                writeStatus(httpClient, session, appPassword, artist, track, album, duration, remainingSeconds)
+                writeStatus(httpClient, session, appPassword, artist, track, album, duration, expiry)
             }
         }
 
@@ -133,10 +135,9 @@ object TealFm {
         track: String,
         album: String?,
         duration: Long?,
-        remainingSeconds: Long?,
+        expiry: Instant,
     ) {
         val now = Clock.System.now()
-        val expiry = now + (remainingSeconds?.takeIf { it > 0L }?.seconds ?: 10.minutes)
         writeRecord(
             httpClient,
             session,
