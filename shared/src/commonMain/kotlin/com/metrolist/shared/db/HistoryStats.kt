@@ -348,15 +348,23 @@ private fun artistStatistics(
 ): List<HistoryArtistStatistic> {
     val metadata = artistMetadata.groupBy { it.songId }
     return groups
-        .flatMap { group -> group.credits(metadata).distinctBy { it.id }.map { it to group } }
-        .groupBy { it.first.id }
-        .map { (id, plays) ->
+        .flatMapIndexed { index, group -> group.credits(metadata).distinctBy { it.id }.map { Triple(it, group, index) } }
+        .groupBy {
+            it.first.name
+                .trim()
+                .lowercase()
+        }.map { (_, plays) ->
+            // Count each group once when multiple artist IDs share the same displayed name.
+            val creditedGroups = plays.distinctBy { it.third }.map { it.second }
             HistoryArtistStatistic(
                 plays.first().first.name,
-                plays.sumOf { it.second.playCount },
-                plays.sumOf { it.second.playTimeMs },
-                plays.firstNotNullOfOrNull { it.first.thumbnailUrl } ?: plays.first().second.thumbnailUrl,
-                id.takeUnless { it.startsWith("history-artist:") || it.startsWith("LA") },
+                creditedGroups.sumOf { it.playCount },
+                creditedGroups.sumOf { it.playTimeMs },
+                plays.firstNotNullOfOrNull { it.first.thumbnailUrl?.takeIf(String::isNotBlank) }
+                    ?: plays.firstNotNullOfOrNull { it.second.thumbnailUrl?.takeIf(String::isNotBlank) },
+                plays.firstNotNullOfOrNull {
+                    it.first.id.takeUnless { id -> id.isBlank() || id.startsWith("history-artist:") || id.startsWith("LA") }
+                },
             )
         }.sortedByDescending { it.playCount }
 }
@@ -365,35 +373,31 @@ private fun albumStatistics(
     groups: List<HistoryStatGroup>,
     credits: Map<String, List<String>>,
     catalogArtistIds: Boolean,
-): List<HistoryAlbumStatistic> {
-    return groups
+): List<HistoryAlbumStatistic> =
+    groups
         .filter { !it.album.isNullOrBlank() }
-        .groupBy { it.albumId to it.album.takeIf { _ -> it.albumId == null } }
-        .values
-        .flatMap { albumGroups ->
-            if (albumGroups.first().albumId != null) return@flatMap listOf(albumGroups)
-            val leads = albumGroups.map { it.names(credits).firstOrNull() ?: it.artists }.toSet()
-            val aliases =
-                leads.associateWith { lead ->
-                    var end = lead.indexOf(", ")
-                    while (end >= 0 && lead.substring(0, end) !in leads) end = lead.indexOf(", ", end + 2)
-                    if (end >= 0) lead.substring(0, end) else lead
-                }
-            albumGroups.groupBy { aliases.getValue(it.names(credits).firstOrNull() ?: it.artists) }.values
-        }.map { plays ->
+        .groupBy {
+            it.album
+                .orEmpty()
+                .trim()
+                .lowercase() to it.names(credits).joinToString(", ") { name -> name.lowercase() }
+        }.values
+        .map { plays ->
             val latest = plays.first()
             HistoryAlbumStatistic(
                 requireNotNull(latest.album),
                 if (catalogArtistIds) latest.names(credits).joinToString(", ") else latest.artists,
-                latest.thumbnailUrl,
+                plays.firstNotNullOfOrNull { it.thumbnailUrl?.takeIf(String::isNotBlank) },
                 plays.sumOf { it.playCount },
                 plays.sumOf { it.playTimeMs },
                 // Foreign backups can carry release IDs that aren't YouTube browse IDs.
-                id = latest.albumId?.takeIf { it.isAlbumBrowseId() || it.startsWith("FEmusic_library_privately_owned_release") },
+                id =
+                    plays.firstNotNullOfOrNull { group ->
+                        group.albumId?.takeIf { it.isAlbumBrowseId() || it.startsWith("FEmusic_library_privately_owned_release") }
+                    },
                 artistNames = latest.names(credits),
             )
         }.sortedByDescending { it.playCount }
-}
 
 // YouTube's date groups and legacy imports without measured playback do not establish an hour or a day.
 private const val PRECISE_TIME_FILTER = "AND e.remoteDateLabel IS NULL AND (e.source != 'YOUTUBE' OR e.playTimeKnown = 1)"
@@ -780,31 +784,8 @@ suspend fun MusicDatabase.mobileHistoryStatisticsSnapshot(
                     }.sortedByDescending { it.playTimeMs }
             val artists = artistStatistics(groups, metadata.values.flatten()).sortedByDescending { it.playTimeMs }
             val albums =
-                groups
-                    .filter { it.albumId != null || !it.album.isNullOrBlank() }
-                    .groupBy { group ->
-                        Triple(
-                            group.albumId,
-                            group.album.takeIf { group.albumId == null },
-                            group.credits(metadata).firstOrNull()?.id.takeIf {
-                                group.albumId ==
-                                    null
-                            },
-                        )
-                    }.mapNotNull { (_, plays) ->
-                        val latest = plays.first()
-                        latest.album?.let { name ->
-                            HistoryAlbumStatistic(
-                                name,
-                                plays.flatMap { it.credits(metadata) }.distinctBy { it.id }.joinToString(", ") { it.name },
-                                latest.thumbnailUrl,
-                                plays.sumOf { it.playCount },
-                                plays.sumOf { it.playTimeMs },
-                                latest.albumId,
-                                artistNames = plays.flatMap { it.credits(metadata) }.distinctBy { it.id }.map { it.name },
-                            )
-                        }
-                    }.sortedByDescending { it.playTimeMs }
+                albumStatistics(groups, metadata.mapValues { (_, credits) -> credits.map { it.name } }, catalogArtistIds = true)
+                    .sortedByDescending { it.playTimeMs }
             HistoryStatisticsSnapshot(
                 songs,
                 artists,
