@@ -10,6 +10,7 @@ import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.headlessDisplaySizes
 import com.sun.jna.Library
 import com.sun.jna.Native
+import com.sun.jna.Pointer
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -66,15 +67,18 @@ object WaylandScale {
         ): Int
     }
 
+    @Suppress("FunctionName")
+    interface Gtk : Library {
+        fun gtk_init_check(
+            argc: Pointer?,
+            argv: Pointer?,
+        ): Int
+    }
+
     fun detectAndApply() {
         if (applied) return
 
-        if (hasWaylandDisplay() && isGnome() && !Settings.shared.gnomeWaylandBackendDefaultApplied) {
-            Settings.shared.useNativeWaylandBackend = true
-            Settings.shared.gnomeWaylandBackendDefaultApplied = true
-        }
-
-        if (configureNativeWaylandBackend(Settings.shared.useNativeWaylandBackend)) {
+        if (configureNativeWaylandBackend()) {
             applied = true
             log("Applied native Wayland backend (Tao)")
             return
@@ -130,26 +134,15 @@ object WaylandScale {
         return defaultSocketExists(File(runtimeDir, "wayland-0"))
     }
 
-    private fun isGnome(environment: Map<String, String> = System.getenv()): Boolean =
-        environment["XDG_CURRENT_DESKTOP"].orEmpty().split(':').any { it.equals("GNOME", ignoreCase = true) }
-
     internal fun shouldUseNativeWayland(
         environment: Map<String, String> = System.getenv(),
         properties: Properties = System.getProperties(),
         waylandDisplayAvailable: Boolean = hasWaylandDisplay(environment),
-        useNativeWaylandSetting: Boolean = false,
     ): Boolean {
         if (properties.getProperty("metrolist.useWayland") == "false") return false
         if (properties.getProperty("metrolist.useWakefield") == "false") return false
         if (environment["METROLIST_USE_WAYLAND"] == "0" || environment["METROLIST_USE_WAKEFIELD"] == "0") return false
-        if (!waylandDisplayAvailable) return false
-
-        val explicitlyRequested =
-            properties.getProperty("metrolist.useWayland") == "true" ||
-                properties.getProperty("metrolist.useWakefield") == "true" ||
-                environment["METROLIST_USE_WAYLAND"] == "1" ||
-                environment["METROLIST_USE_WAKEFIELD"] == "1"
-        return explicitlyRequested || useNativeWaylandSetting || environment["DISPLAY"].isNullOrBlank()
+        return waylandDisplayAvailable
     }
 
     @Volatile private var gdkBackendOverridden = false
@@ -162,23 +155,25 @@ object WaylandScale {
         if (original == null) environment.remove("GDK_BACKEND") else environment["GDK_BACKEND"] = original
     }
 
-    fun configureNativeWaylandBackend(useNativeWaylandSetting: Boolean = false): Boolean {
-        if (!shouldUseNativeWayland(useNativeWaylandSetting = useNativeWaylandSetting)) return false
+    fun configureNativeWaylandBackend(): Boolean {
+        if (nativeWaylandActive) return true
+        if (!shouldUseNativeWayland()) return false
+        nativeWaylandActive = true
         if (System.getenv("GDK_BACKEND") != "wayland") {
-            runCatching {
-                val previous = System.getenv("GDK_BACKEND")
-                if ((Native.load("c", LibC::class.java) as LibC).setenv("GDK_BACKEND", "wayland", 1) == 0) {
-                    if (!gdkBackendOverridden) {
-                        originalGdkBackend = previous
-                        gdkBackendOverridden = true
-                    }
-                    updateJavaEnv("GDK_BACKEND", "wayland")
-                }
-            }.onFailure { log("Failed to set native GDK_BACKEND: ${it.message}") }
+            val previous = System.getenv("GDK_BACKEND")
+            check((Native.load("c", LibC::class.java) as LibC).setenv("GDK_BACKEND", "wayland", 1) == 0) {
+                "Failed to select the Wayland GTK backend"
+            }
+            originalGdkBackend = previous
+            gdkBackendOverridden = true
+            updateJavaEnv("GDK_BACKEND", "wayland")
+        }
+        // Tao aborts on GTK initialization failure, so check it before entering its native loop.
+        check((Native.load("gtk-3", Gtk::class.java) as Gtk).gtk_init_check(null, null) != 0) {
+            "Failed to initialize GTK on Wayland"
         }
         // Keep AWT headless so accidental Swing/AWT lookups never attempt an X11 connection.
         System.setProperty("java.awt.headless", "true")
-        nativeWaylandActive = true
         // Headless AWT cannot measure displays, so the automatic video cap reads the compositor's monitors.
         // shortcut: KDE reports no per-monitor sizes here, so it keeps the 2160p default; read GdkMonitor if that matters.
         // Probes spawn compositor commands, so they run on their own thread and callers read the last result.

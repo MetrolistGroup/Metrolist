@@ -84,4 +84,29 @@ if [ -n "$XCURSOR_SIZE" ]; then
 fi
 
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+# Keep a startup marker so native aborts before the first frame can retry through XWayland.
+if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
+    [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ] &&
+    { [ -n "${DISPLAY:-}" ] || [ -f "${XDG_RUNTIME_DIR:-}/x11-display" ]; }; then
+    marker="$(mktemp "${TMPDIR:-/tmp}/metrolist-wayland.XXXXXX")" || exec "$DIR/../lib/native/Metrolist" "$@"
+    export METROLIST_WAYLAND_STARTUP_MARKER="$marker"
+    trap 'rm -f -- "$marker"' EXIT
+    "$DIR/../lib/native/Metrolist" "$@" &
+    child=$!
+    trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 143' TERM
+    trap 'kill -INT "$child" 2>/dev/null; wait "$child"; exit 130' INT
+    trap 'kill -HUP "$child" 2>/dev/null; wait "$child"; exit 129' HUP
+    wait "$child"
+    status=$?
+    case "$status" in 129|130|137|143) exit "$status" ;; esac
+    if [ "$status" -ne 0 ] && [ -f "$marker" ]; then
+        printf '%s\n' 'Metrolist Wayland startup failed, retrying with XWayland' >&2
+        export METROLIST_USE_WAYLAND=0 GDK_BACKEND=x11
+        unset METROLIST_WAYLAND_STARTUP_MARKER
+        rm -f -- "$marker"
+        trap - EXIT TERM INT HUP
+        exec "$DIR/../lib/native/Metrolist" "$@"
+    fi
+    exit "$status"
+fi
 exec "$DIR/../lib/native/Metrolist" "$@"

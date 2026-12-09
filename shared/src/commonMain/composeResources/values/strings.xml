@@ -3765,10 +3765,6 @@
     <string name="settings_disable_wayland_fix">Disable Wayland scale fix</string>
     <!-- Translators: Supporting text beneath the disable wayland fix option in the settings. -->
     <string name="settings_disable_wayland_fix_description">Turn off automatic scaling detection for Wayland sessions. Requires a restart.</string>
-    <!-- Translators: Option or section label for using the native Wayland backend on Linux desktop. -->
-    <string name="settings_use_native_wayland">Use native Wayland backend</string>
-    <!-- Translators: Supporting text beneath the native Wayland backend option in the settings. -->
-    <string name="settings_use_native_wayland_description">Render directly on Wayland instead of XWayland. Requires a restart.</string>
     <!-- Translators: Option or section label for crop album art in the settings. -->
     <string name="settings_crop_album_art">Crop album art</string>
     <!-- Translators: Supporting text beneath the crop album art option in the settings. -->

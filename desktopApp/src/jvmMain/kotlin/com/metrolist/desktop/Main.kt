@@ -157,9 +157,11 @@ import com.metrolist.desktop.utils.allowMainQueueInAwtRunLoop
 import com.metrolist.desktop.utils.configureDesktopJvmErrorFile
 import com.metrolist.desktop.utils.configureLinuxWebKitRenderer
 import com.metrolist.desktop.utils.desktopRenderApiOverride
+import com.metrolist.desktop.utils.desktopRestartCommand
 import com.metrolist.desktop.utils.isDesktopPlatformSupported
 import com.metrolist.desktop.utils.isOmarchy
 import com.metrolist.desktop.utils.openStopOmarchy
+import com.metrolist.desktop.utils.prepareDesktopRelaunch
 import com.metrolist.desktop.window.DesktopContentVisibility
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
@@ -911,36 +913,61 @@ fun main() {
     main(emptyArray())
 }
 
-fun main(args: Array<String>) {
-    // Xlib must enter thread-safe mode before AWT can initialize it on Linux/X11.
-    if (OsUtil.isLinux && !WaylandScale.shouldUseNativeWayland()) initializeLinuxX11Threading()
-    // The JDK reads this once when its default proxy selector initializes.
-    if (OsUtil.isWindows) System.getProperties().putIfAbsent("java.net.useSystemProxies", "true")
-    val _ = runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
-    startup.trace("main")
-    val recoveryIndex = args.indexOf(DesktopCrashRecovery.ARGUMENT)
-    val pendingReport = if (recoveryIndex < 0) runCatching { DesktopCrashRecovery.store.pendingReportId() }.getOrNull() else null
-    var installCrashHandler = true
-    if (recoveryIndex >= 0 || pendingReport != null) {
-        val reportId = pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }
-        if (!OsUtil.isLinux || !WaylandScale.configureNativeWaylandBackend()) {
-            DesktopCrashRecovery.show(reportId)
-            return
+private val waylandFallbackAttempted = AtomicBoolean(false)
+
+private fun retryWaylandStartup(error: Throwable) {
+    if (!OsUtil.isLinux || !WaylandScale.isNativeWaylandActive() || startup.firstFrame.isCompleted) return
+    val hasX11Display =
+        !System.getenv("DISPLAY").isNullOrBlank() ||
+            System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
+    if (!hasX11Display || !waylandFallbackAttempted.compareAndSet(false, true)) return
+    val result =
+        runCatching {
+            val builder = ProcessBuilder(desktopRestartCommand()).prepareDesktopRelaunch()
+            builder.environment()["METROLIST_USE_WAYLAND"] = "0"
+            builder.environment()["GDK_BACKEND"] = "x11"
+            DesktopSingleInstance.release()
+            builder.inheritIO().start()
         }
-        // Swing cannot open a window under native Wayland, so the app starts with its crash log screen open.
-        // Without the crash handler a second crash exits instead of relaunching in a loop. The report stays
-        // pending until the screen appears, so a crash during startup shows it again on the next launch.
-        recoveryReportId = reportId
-        UiState.showCrashLogs = true
-        installCrashHandler = false
+    if (result.isSuccess) {
+        System.err.println("[Main] Wayland startup failed, retrying with XWayland: ${error.message}")
+        Runtime.getRuntime().halt(0)
     }
-    if (installCrashHandler) DesktopCrashRecovery.install()
+    System.err.println("[Main] XWayland retry failed: ${result.exceptionOrNull()?.message}")
+}
+
+fun main(args: Array<String>) {
     try {
+        // Xlib must enter thread-safe mode before AWT can initialize it on Linux/X11.
+        if (OsUtil.isLinux && !WaylandScale.configureNativeWaylandBackend()) initializeLinuxX11Threading()
+        // The JDK reads this once when its default proxy selector initializes.
+        if (OsUtil.isWindows) System.getProperties().putIfAbsent("java.net.useSystemProxies", "true")
+        val _ = runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
+        startup.trace("main")
+        val recoveryIndex = args.indexOf(DesktopCrashRecovery.ARGUMENT)
+        val pendingReport = if (recoveryIndex < 0) runCatching { DesktopCrashRecovery.store.pendingReportId() }.getOrNull() else null
+        var installCrashHandler = true
+        if (recoveryIndex >= 0 || pendingReport != null) {
+            val reportId = pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }
+            if (!OsUtil.isLinux || !WaylandScale.configureNativeWaylandBackend()) {
+                DesktopCrashRecovery.show(reportId)
+                return
+            }
+            // Swing cannot open a window under native Wayland, so the app starts with its crash log screen open.
+            // Without the crash handler a second crash exits instead of relaunching in a loop. The report stays
+            // pending until the screen appears, so a crash during startup shows it again on the next launch.
+            recoveryReportId = reportId
+            UiState.showCrashLogs = true
+            installCrashHandler = false
+        }
+        if (installCrashHandler) DesktopCrashRecovery.install(::retryWaylandStartup)
         configureDesktopJvmErrorFile()
         NativeMemoryTrimmer.limitArenasByReexec()
         runDesktopApp(args)
     } catch (error: Throwable) {
-        Thread.getDefaultUncaughtExceptionHandler()?.uncaughtException(Thread.currentThread(), error)
+        retryWaylandStartup(error)
+        val handler = Thread.getDefaultUncaughtExceptionHandler() ?: throw error
+        handler.uncaughtException(Thread.currentThread(), error)
     }
 }
 

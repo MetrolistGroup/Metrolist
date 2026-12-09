@@ -7,6 +7,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.lang.management.ManagementFactory
+import java.nio.file.Files
+import java.nio.file.Path
 
 internal class DesktopStartup {
     val firstFrame = CompletableDeferred<Unit>()
@@ -31,9 +33,15 @@ internal class DesktopStartup {
     }
 
     fun frameDrawn(backendReady: Boolean) {
-        if (backendReady) firstFrame.complete(Unit)
-        val frame = if (backendReady) appFrame else firstFrame
-        if (frame.complete(Unit)) trace(if (backendReady) "app-frame" else "shell-frame")
+        val firstFrameDrawn = firstFrame.complete(Unit)
+        if (firstFrameDrawn) {
+            System.getenv("METROLIST_WAYLAND_STARTUP_MARKER")?.let { marker ->
+                runCatching { Files.deleteIfExists(Path.of(marker)) }
+                    .onFailure { System.err.println("[Startup] Could not clear Wayland startup marker: ${it.message}") }
+            }
+        }
+        if (backendReady && appFrame.complete(Unit)) trace("app-frame")
+        if (!backendReady && firstFrameDrawn) trace("shell-frame")
     }
 
     fun trace(stage: String) {

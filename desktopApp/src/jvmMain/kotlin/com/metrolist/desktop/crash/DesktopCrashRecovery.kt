@@ -61,7 +61,7 @@ object DesktopCrashRecovery {
 
     private val shareScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    fun install() {
+    fun install(onStartupFailure: (Throwable) -> Unit) {
         val fallback =
             Thread.getDefaultUncaughtExceptionHandler() ?: Thread.UncaughtExceptionHandler { _, error ->
                 System.err.println(redactCrashReport(error.stackTraceToString()))
@@ -69,6 +69,7 @@ object DesktopCrashRecovery {
             }
         Thread.setDefaultUncaughtExceptionHandler(
             FatalCrashHandler(fallback) { thread, error ->
+                onStartupFailure(error)
                 val report =
                     CrashReport.create(
                         BuildConfig.APP_VERSION,
