@@ -1115,7 +1115,16 @@ class LyricsRepository(
                                 val aiWords = aiResult.romanizedWordsPerLine?.getOrNull(translationIndex)
                                 val baseEntry =
                                     if (refreshAiTranslation && translationStyle == "Romanized" && !romanized.isNullOrBlank()) {
-                                        entry.copy(romanizedText = null, romanizedWords = null)
+                                        val preservedBackgroundWords =
+                                            if (entry.words != null) {
+                                                entry.romanizedWords
+                                                    ?.map { word ->
+                                                        if (entry.isBackground || word.isBackground) word else word.copy(text = "")
+                                                    }?.takeIf { words -> words.any { it.text.isNotBlank() } }
+                                            } else {
+                                                null
+                                            }
+                                        entry.copy(romanizedText = null, romanizedWords = preservedBackgroundWords)
                                     } else {
                                         entry
                                     }
