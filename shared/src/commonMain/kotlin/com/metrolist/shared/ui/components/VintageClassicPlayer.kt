@@ -520,7 +520,7 @@ fun VintageAudioVideoModeSwitcher(
         if (adaptive) {
             Color.White
         } else if (lightSolidBackground) {
-            Color.White
+            Color.Black
         } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.White
         } else {
@@ -530,7 +530,7 @@ fun VintageAudioVideoModeSwitcher(
         if (adaptive) {
             Color.Black
         } else if (lightSolidBackground) {
-            Color.Black
+            Color.White
         } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.Black
         } else {
