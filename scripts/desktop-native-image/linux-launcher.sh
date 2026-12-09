@@ -93,7 +93,7 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     export METROLIST_WAYLAND_SUPERVISOR_PID="$$"
     export METROLIST_WAYLAND_ATTEMPT_FILE="$attempt_file"
     trap 'rm -f -- "$attempt_file"' EXIT
-    "$DIR/../lib/native/Metrolist" "$@" &
+    env --default-signal=INT "$DIR/../lib/native/Metrolist" "$@" &
     child=$!
     trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 143' TERM
     trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 130' INT

@@ -75,6 +75,8 @@ object WaylandScale {
         ): Int
     }
 
+    private val gtk: Gtk by lazy { Native.load("gtk-3", Gtk::class.java) }
+
     fun detectAndApply() {
         if (applied) return
 
@@ -197,7 +199,7 @@ object WaylandScale {
             updateJavaEnv("GDK_BACKEND", "wayland")
         }
         // Tao aborts on GTK initialization failure, so check it before entering its native loop.
-        check((Native.load("gtk-3", Gtk::class.java) as Gtk).gtk_init_check(null, null) != 0) {
+        check(gtk.gtk_init_check(null, null) != 0) {
             "Failed to initialize GTK on Wayland"
         }
         // Keep AWT headless so accidental Swing/AWT lookups never attempt an X11 connection.
