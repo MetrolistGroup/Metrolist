@@ -305,7 +305,7 @@ class AudioCacheManager(
             candidates
                 .chunked(900)
                 .flatMap { database.dao().cachedAudioCandidates(it, KIND_DOWNLOAD) }
-                .filter { downloadAvailable(it.filePath) }
+                .filter { downloadAvailable(it.filePath, readSpanProbe = true) }
                 .mapTo(mutableSetOf()) { it.songId }
         }
 
@@ -954,7 +954,7 @@ class AudioCacheManager(
     ) {
         val existing = database.dao().cachedAudio(song.id)
         if (existing?.kind == kind &&
-            (if (kind == KIND_DOWNLOAD) downloadAvailable(existing.filePath) else audioAvailable(existing.filePath))
+            (if (kind == KIND_DOWNLOAD) downloadAvailable(existing.filePath, readSpanProbe = true) else audioAvailable(existing.filePath))
         ) {
             if (kind == KIND_DOWNLOAD) {
                 val url = existing.thumbnailUrl ?: song.thumbnail
