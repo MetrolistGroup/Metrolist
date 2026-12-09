@@ -518,9 +518,9 @@ fun VintageAudioVideoModeSwitcher(
             Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
     val selectedColor =
         if (adaptive) {
-            adaptivePlayerControlContentColor()
+            Color.White
         } else if (lightSolidBackground) {
-            Color.Black
+            Color.White
         } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.White
         } else {
@@ -528,9 +528,9 @@ fun VintageAudioVideoModeSwitcher(
         }
     val selectedIconColor =
         if (adaptive) {
-            if (adaptiveBackdropIsDark()) Color.Black else Color.White
+            Color.Black
         } else if (lightSolidBackground) {
-            Color.White
+            Color.Black
         } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.Black
         } else {
