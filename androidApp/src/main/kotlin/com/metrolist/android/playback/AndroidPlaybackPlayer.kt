@@ -218,6 +218,13 @@ interface AndroidPlaybackPlayer {
 
     fun clearVideoSurface(surface: Any? = null)
 
+    fun reconcileVideoSurfaceState() {}
+
+    fun updateCommittedSongMetadata(
+        expectedPlaybackInstanceId: Long,
+        song: SongItem,
+    ) {}
+
     fun getVideoSize(): VideoSize
 
     fun addPlayerListener(listener: Player.Listener)
