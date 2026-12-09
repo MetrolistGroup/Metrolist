@@ -29,6 +29,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.storage.IosPlaybackCache
 import com.metrolist.shared.storage.IosPlaybackCapture
 import com.metrolist.shared.ui.playback.preferredPlaybackDurationMs
+import com.metrolist.shared.ui.settings.iosAppResourceEnvironment
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.normalizePlaybackTempo
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -467,13 +468,19 @@ class MusicPlayer internal constructor(
         configureRemoteCommands()
 
         scope.launch {
-            combine(_currentSong, SongLikeState.likedSongIdsForDisplay) { song, likedIds -> song != null && song.id in likedIds }
+            combine(
+                _currentSong,
+                SongLikeState.likedSongIdsForDisplay,
+                snapshotFlow { Settings.shared.appLanguage },
+            ) { song, likedIds, language -> (song != null && song.id in likedIds) to language }
                 .distinctUntilChanged()
-                .collect { liked ->
+                .collect { (liked, _) ->
+                    val environment = iosAppResourceEnvironment()
                     val likeCommand = MPRemoteCommandCenter.sharedCommandCenter().likeCommand
                     likeCommand.active = liked
-                    likeCommand.localizedTitle = getString(if (liked) Res.string.menu_unlove_song else Res.string.menu_love_song)
-                    likeCommand.localizedShortTitle = getString(if (liked) Res.string.unlike else Res.string.action_like)
+                    likeCommand.localizedTitle =
+                        getString(environment, if (liked) Res.string.menu_unlove_song else Res.string.menu_love_song)
+                    likeCommand.localizedShortTitle = getString(environment, if (liked) Res.string.unlike else Res.string.action_like)
                 }
         }
         scope.launch {
