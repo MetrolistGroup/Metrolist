@@ -1220,7 +1220,8 @@ internal class AutomotiveMediaLibrary(
                 val exactNameSongs = artistSongsFromVoiceResults(voiceSongs, request.searchQuery)
                 if (hasPlayableSongs(exactNameSongs)) return AutomotiveVoiceQueue(exactNameSongs)
             }
-            localArtist?.let { artist ->
+            val artistCandidates = listOfNotNull(localArtist, exactArtist, exactLibraryArtist).distinctBy { it.id }
+            artistCandidates.forEach { artist ->
                 val songs =
                     collectionChildren(AutomotiveMediaIds.artist(artist.id), Int.MAX_VALUE, false)
                         .mapNotNull(::cachedOrTaggedSong)

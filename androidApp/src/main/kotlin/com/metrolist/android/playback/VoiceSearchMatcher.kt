@@ -218,7 +218,10 @@ internal object VoiceSearchMatcher {
         if (query.isBlank()) return false
         val unique = songs.distinctBy { it.id }
         if (unique.isEmpty()) return false
-        val matches = unique.count { song -> song.artists.any { artistMatchesQuery(it.name, query) } }
+        val matches =
+            unique.count { song ->
+                (song.artists + song.canonicalArtists.orEmpty()).any { artistMatchesQuery(it.name, query) }
+            }
         return matches.toDouble() / unique.size >= ARTIST_QUERY_MIN_RATIO
     }
 
