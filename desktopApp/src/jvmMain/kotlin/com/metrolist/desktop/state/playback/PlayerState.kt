@@ -3725,6 +3725,7 @@ object PlayerState {
         positionMs: Long = 0L,
         resource: PlaybackResource? = null,
         canCommit: () -> Boolean = { true },
+        onLoaded: suspend () -> Unit = {},
     ): Boolean {
         return when (
             castPlayback.replaceTrack(song, positionMs, startPlaying, resource) {
@@ -3747,6 +3748,7 @@ object PlayerState {
                 pendingResumePosition = null
                 isPlaybackResolving = false
                 playbackTransitions.finish(generation)
+                onLoaded()
                 true
             }
         }
@@ -3897,7 +3899,16 @@ object PlayerState {
                     )
                 if (decision.action == PlaybackQueueAction.REPLAY_CURRENT) {
                     val replaySong = decision.song ?: return@launch
-                    if (playCastTrack(replaySong, generation, startPlaying)) return@launch
+                    // The song ID does not change on a replay, so the song observer cannot close the previous play.
+                    if (playCastTrack(
+                            replaySong,
+                            generation,
+                            startPlaying,
+                            onLoaded = { finalizeHistory(nextSong = replaySong) },
+                        )
+                    ) {
+                        return@launch
+                    }
                     val resource = withContext(Dispatchers.IO) { fetchSelectedPlaybackResource(replaySong, generation) }
                     if (resource != null && isCurrentPlaybackTransition(generation)) {
                         withContext(Dispatchers.IO) {

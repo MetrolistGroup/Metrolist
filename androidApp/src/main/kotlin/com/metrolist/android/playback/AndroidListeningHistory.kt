@@ -36,6 +36,7 @@ internal class AndroidListeningHistory(
     private var tailSong: SongItem? = null
     private var tailClock: ListeningHistoryClock? = null
     private var listeningIsPlaying: Boolean = false
+    private var continuedRequestId: Long? = null
 
     private val reportingEnabledState = MutableStateFlow(true)
     val reportingEnabled = reportingEnabledState.asStateFlow()
@@ -72,11 +73,21 @@ internal class AndroidListeningHistory(
             snapshotFlow { Settings.shared.pauseListenHistory }.collect(::onHistoryPausedChanged)
         }
         scope.launch {
-            observeAndroidScrobbles(player, castState, ::onPlaybackState)
+            observeAndroidScrobbles(
+                player,
+                castState,
+                continuesPlayback = { it != null && it == continuedRequestId },
+                onState = ::onPlaybackState,
+            )
         }
         scope.launch {
             player.fadingOutSongId.collect(::onFadingOutSongChanged)
         }
+    }
+
+    // A route change that reissues the current song keeps its session, so one play is not recorded twice.
+    fun continueSessionOnRequest(requestId: Long) {
+        continuedRequestId = requestId
     }
 
     @Synchronized
