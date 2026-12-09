@@ -31,6 +31,7 @@ import kotlin.time.Duration.Companion.milliseconds
 object DirectPlaybackCache {
     private const val MAX_CAPTURES = 8
     private const val MAX_CAPTURE_BYTES = 512L * 1024 * 1024
+    private const val UNKNOWN_SIZE_STAGING_HEADROOM_BYTES = 16L * 1024 * 1024
     private const val FETCH_RANGE_TRANSIENT_RETRIES = 2
 
     private data class Key(
@@ -154,8 +155,19 @@ object DirectPlaybackCache {
             val remaining = budgetBytes - captures.values.sumOf { it.size }
             return minOf(remaining.coerceAtLeast(0L), MAX_CAPTURE_BYTES)
         }
-        val attachedBytes = captures.values.filter { it.isAttached() }.sumOf { it.size }
-        return minOf((budgetBytes - attachedBytes).coerceAtLeast(0L), MAX_CAPTURE_BYTES)
+        val targetHeadroom = minOf(cappedBudget, UNKNOWN_SIZE_STAGING_HEADROOM_BYTES)
+        if (!evictForIncoming(targetHeadroom, budgetBytes)) {
+            while (captures.size >= MAX_CAPTURES) {
+                val oldest =
+                    captures.entries.firstOrNull { !it.value.isAttached() && !it.value.isComplete }
+                        ?: captures.entries.firstOrNull { !it.value.isAttached() }
+                        ?: break
+                captures.remove(oldest.key)
+                oldest.value.discard()
+            }
+        }
+        val remaining = budgetBytes - captures.values.sumOf { it.size }
+        return minOf(remaining.coerceAtLeast(0L), MAX_CAPTURE_BYTES)
     }
 
     /** Adopts a validated complete audio file (such as a pre-cached SABR stream) into the session capture cache. */

@@ -533,7 +533,7 @@ class HttpRangeInputStream(
                                     val bytes = source.buffer.readByteArray()
                                     bodyDurationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - bodyStart)
                                     if (bytes.isEmpty() || (responseSize >= 0L && bytes.size.toLong() != responseSize)) {
-                                        throw HttpRangeProtocolException("Direct media response is truncated")
+                                        throw HttpRangeProtocolException("Direct media response is truncated", retryable = true)
                                     }
                                     val verifiedTotal = total ?: bytes.size.toLong().takeIf { response.code == 200 }
                                     verifiedTotal?.let { mediaSize = it }
@@ -606,7 +606,7 @@ class HttpRangeInputStream(
                     failure = e
                     throw e
                 }
-                if (e is HttpRangeProtocolException) {
+                if (e is HttpRangeProtocolException && !e.retryable) {
                     break
                 }
                 if (attempt < MAX_TRANSIENT_RETRIES && !closed) {
@@ -704,4 +704,5 @@ internal class HttpMediaStatusException(
 
 private class HttpRangeProtocolException(
     message: String,
+    val retryable: Boolean = false,
 ) : IOException(message)

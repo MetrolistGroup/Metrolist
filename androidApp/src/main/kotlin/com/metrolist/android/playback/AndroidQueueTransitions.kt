@@ -5,6 +5,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.media3.common.Player
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
+import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.model.SongItem
@@ -68,6 +69,14 @@ internal class AndroidQueueTransitions(
         val cacheSize: Int,
         val wholeSong: Boolean,
         val clientMode: String,
+        val audioQuality: String,
+    )
+
+    private data class ForwardPreCacheSettings(
+        val cacheSize: Int,
+        val wholeSong: Boolean,
+        val clientMode: String,
+        val audioQuality: String,
     )
 
     private var nextTrackPreloadJob: Job? = null
@@ -259,24 +268,31 @@ internal class AndroidQueueTransitions(
                     cacheSize = Settings.shared.maxSongCacheSize,
                     wholeSong = Settings.shared.cacheWholeSongWhilePlaying,
                     clientMode = Settings.shared.devtoolsPlaybackClient,
+                    audioQuality = Settings.shared.audioQuality,
                 )
             }.combine(
                 snapshotFlow {
-                    Triple(
-                        Settings.shared.maxSongCacheSize,
-                        Settings.shared.cacheWholeSongWhilePlaying,
-                        Settings.shared.devtoolsPlaybackClient,
+                    ForwardPreCacheSettings(
+                        cacheSize = Settings.shared.maxSongCacheSize,
+                        wholeSong = Settings.shared.cacheWholeSongWhilePlaying,
+                        clientMode = Settings.shared.devtoolsPlaybackClient,
+                        audioQuality = Settings.shared.audioQuality,
                     )
                 },
-            ) { key, (cacheSize, wholeSong, clientMode) ->
-                key.copy(cacheSize = cacheSize, wholeSong = wholeSong, clientMode = clientMode)
+            ) { key, settings ->
+                key.copy(
+                    cacheSize = settings.cacheSize,
+                    wholeSong = settings.wholeSong,
+                    clientMode = settings.clientMode,
+                    audioQuality = settings.audioQuality,
+                )
             }.distinctUntilChanged()
                 .collect { key ->
                     if (key.upcomingIds.isEmpty()) {
                         preCacheJob?.cancel()
                         preCacheJob = null
                     } else {
-                        scheduleForwardPreCache(key.sessionId, key.instanceId, nextTrackPreloadResource)
+                        scheduleForwardPreCache(key.sessionId, key.instanceId, nextTrackPreloadResource, key.audioQuality)
                     }
                 }
         }
@@ -429,6 +445,7 @@ internal class AndroidQueueTransitions(
         sessionId: Long,
         expectedInstanceId: Long,
         preloadedNextResource: PlaybackResource?,
+        audioQualitySetting: String = Settings.shared.audioQuality,
     ) {
         preCacheJob?.cancel()
         preCacheJob = null
@@ -448,11 +465,20 @@ internal class AndroidQueueTransitions(
                 maxCount = PLAYBACK_FORWARD_PRE_CACHE_COUNT,
             )
         if (upcoming.isEmpty()) return
-        val quality = playbackAudioQuality()
+        val quality =
+            try {
+                AudioQuality.valueOf(audioQualitySetting)
+            } catch (_: IllegalArgumentException) {
+                AudioQuality.AUTO
+            }
         preCacheJob =
             scope.launch(Dispatchers.IO) {
                 for ((index, candidate) in upcoming.withIndex()) {
-                    if (sessionId != queue.queueSessionId || player.currentPlaybackInstanceId != expectedInstanceId) return@launch
+                    if (sessionId != queue.queueSessionId || player.currentPlaybackInstanceId != expectedInstanceId ||
+                        Settings.shared.audioQuality != audioQualitySetting
+                    ) {
+                        return@launch
+                    }
                     if (!PlaybackNetworkStateStore.current.connected || Settings.shared.maxSongCacheSize == 0) return@launch
                     if (BlockedContent.isBlocked(candidate) || audioCacheManager.isDownloaded(candidate.id) ||
                         audioCacheManager.isCached(candidate.id)
@@ -467,7 +493,11 @@ internal class AndroidQueueTransitions(
                         } else {
                             fetchPlaybackResource(candidate, false)
                         } ?: continue
-                    if (sessionId != queue.queueSessionId || player.currentPlaybackInstanceId != expectedInstanceId) return@launch
+                    if (sessionId != queue.queueSessionId || player.currentPlaybackInstanceId != expectedInstanceId ||
+                        Settings.shared.audioQuality != audioQualitySetting
+                    ) {
+                        return@launch
+                    }
                     val allowSabr = candidate.id !in activeSabrCacheIds() && resource.videoId !in activeSabrCacheIds()
                     audioCacheManager.prefetchPlayback(resource, allowSabr = allowSabr, audioQuality = quality)
                 }
@@ -484,10 +514,6 @@ internal class AndroidQueueTransitions(
         }
 
     fun cancelNextTrackPreload(resetAttempt: Boolean = true) {
-        if (resetAttempt) {
-            preCacheJob?.cancel()
-            preCacheJob = null
-        }
         nextTrackPreloadJob?.cancel()
         nextTrackPreloadJob = null
         nextTrackPreloadToken = null
