@@ -943,8 +943,11 @@ internal class AutomotiveMediaLibrary(
                                     storedLikedById[song.id]
                                         ?.toSongItem()
                                         ?.let { stored ->
+                                            val storedDuration = stored.duration?.takeIf { it > 0L }
+                                            val likedDuration = song.duration?.takeIf { it > 0L }
                                             SongMetadataState.apply(
                                                 stored.copy(
+                                                    duration = storedDuration ?: likedDuration,
                                                     isExplicit = stored.isExplicit || song.isExplicit,
                                                     isUnavailable = song.isUnavailable,
                                                     musicVideoType = song.musicVideoType ?: stored.musicVideoType,
@@ -968,8 +971,10 @@ internal class AutomotiveMediaLibrary(
                                 }
                         val localSongs = songsCustomMetadata + likedSongs + searchSongs
                         val localCandidates =
-                            filterSongs(mergeDuplicateSongMetadata(localSongs))
-                                .distinctBy { it.id }
+                            playableSongs(
+                                filterSongs(mergeDuplicateSongMetadata(localSongs))
+                                    .distinctBy { it.id },
+                            )
                         rankExactMatches(qTrim, localCandidates)
                     }
                 val remote =
@@ -980,8 +985,10 @@ internal class AutomotiveMediaLibrary(
                 val page = remote.await()
                 val combinedSongs = local.await() + page?.items.orEmpty().filterIsInstance<SongItem>()
                 val combinedCandidates =
-                    filterSongs(mergeDuplicateSongMetadata(combinedSongs))
-                        .distinctBy { it.id }
+                    playableSongs(
+                        filterSongs(mergeDuplicateSongMetadata(combinedSongs))
+                            .distinctBy { it.id },
+                    )
                 val combined = rankExactMatches(query.trim(), combinedCandidates)
                 combined to (page?.onlineSearchFailed == false)
             }
@@ -1384,7 +1391,12 @@ internal class AutomotiveMediaLibrary(
         matchedArtist: ArtistItem? = null,
     ): List<SongItem> =
         songs.filter { song ->
-            val artists = if (matchedArtist == null) song.artists else canonicalCredits(song)
+            val artists =
+                if (matchedArtist == null) {
+                    song.artists + song.canonicalArtists.orEmpty()
+                } else {
+                    canonicalCredits(song)
+                }
             artists.any { artist ->
                 when {
                     matchedArtist == null -> {
