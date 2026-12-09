@@ -289,10 +289,13 @@ class AudioCacheManager(
     private val cacheGeneration = AtomicLong()
     internal val sabrPlaybackCache = SabrPlaybackCache()
 
-    suspend fun isDownloaded(songId: String): Boolean =
+    suspend fun isDownloaded(
+        songId: String,
+        readSpanProbe: Boolean = false,
+    ): Boolean =
         withContext(Dispatchers.IO) {
             val entry = database.dao().cachedAudio(songId) ?: return@withContext false
-            entry.kind == KIND_DOWNLOAD && downloadAvailable(entry.filePath)
+            entry.kind == KIND_DOWNLOAD && downloadAvailable(entry.filePath, readSpanProbe = readSpanProbe)
         }
 
     suspend fun downloadedIds(songIds: Collection<String>): Set<String> =
@@ -759,7 +762,7 @@ class AudioCacheManager(
         audio.verify(readSpanProbe = true)
         val kind =
             if (entry.downloadCache || download?.state == Download.STATE_COMPLETED || song.song.isDownloaded) KIND_DOWNLOAD else KIND_CACHE
-        val existing = database.dao().cachedAudio(songId)?.takeIf { audioAvailable(it.filePath) }
+        val existing = database.dao().cachedAudio(songId)?.takeIf { audioAvailable(it.filePath, readSpanProbe = true) }
         if (existing != null && (existing.kind == KIND_DOWNLOAD || kind == KIND_CACHE)) {
             // A receipt prevents a removed or replaced v14 entry from resurrecting these legacy bytes.
             if (existing.filePath != manifest.path) LegacyAudioFile(emptyList()).write(manifest)
@@ -1641,11 +1644,12 @@ class AudioCacheManager(
     private fun audioSize(
         path: String,
         throwOnError: Boolean = false,
+        readSpanProbe: Boolean = false,
     ): Long =
         runCatching {
             val legacy = LegacyAudioFile.fromPath(context, path)
             if (legacy != null) {
-                LegacyAudioFile.read(legacy).also { it.verify() }.size
+                LegacyAudioFile.read(legacy).also { it.verify(readSpanProbe = readSpanProbe) }.size
             } else if (isContentUri(path)) {
                 context.contentResolver.openAssetFileDescriptor(path.toUri(), "r")?.use { descriptor ->
                     descriptor.length.takeIf { it >= 0L } ?: descriptor.parcelFileDescriptor.statSize
@@ -1655,9 +1659,12 @@ class AudioCacheManager(
             }
         }.getOrElse { if (throwOnError) throw it else -1L }
 
-    private fun audioAvailable(path: String): Boolean =
+    private fun audioAvailable(
+        path: String,
+        readSpanProbe: Boolean = false,
+    ): Boolean =
         runCatching {
-            val size = audioSize(path, throwOnError = true)
+            val size = audioSize(path, throwOnError = true, readSpanProbe = readSpanProbe)
             if (size >= 0L) return@runCatching size >= MIN_AUDIO_BYTES
             if (!isContentUri(path)) return@runCatching false
             context.contentResolver.openInputStream(path.toUri())?.use { input ->
@@ -1672,7 +1679,10 @@ class AudioCacheManager(
             } == true
         }.getOrDefault(false)
 
-    private fun downloadAvailable(path: String): Boolean = audioAvailable(path) && (isContentUri(path) || File(path).canRead())
+    private fun downloadAvailable(
+        path: String,
+        readSpanProbe: Boolean = false,
+    ): Boolean = audioAvailable(path, readSpanProbe = readSpanProbe) && (isContentUri(path) || File(path).canRead())
 
     // Keep unreadable files indexed so restored permissions or remounted storage can recover them.
     private fun audioMissing(path: String): Boolean {
