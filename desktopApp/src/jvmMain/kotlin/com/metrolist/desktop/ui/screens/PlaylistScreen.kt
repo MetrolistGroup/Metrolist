@@ -175,12 +175,13 @@ fun PlaylistScreen(
     val isEditable = playlistInfo.isUserCreatedPlaylist() && !PlaylistAlbumState.playlistHasMore
     var remoteSuggestions by remember(playlistInfo?.id) { mutableStateOf<YouTubeRepository.PlaylistSuggestions?>(null) }
     val loadRemoteSuggestions = !Settings.shared.hidePlaylistRecommendations && isEditable
-    LaunchedEffect(playlistInfo?.id, loadRemoteSuggestions) {
-        if (loadRemoteSuggestions && remoteSuggestions == null) {
-            remoteSuggestions = PlaylistAlbumState.getPlaylistSuggestions()
+    val blockedVersion by BlockedContent.version.collectAsState()
+    // The repository drops blocked songs while fetching, so unblocking needs a new fetch to bring them back.
+    LaunchedEffect(playlistInfo?.id, loadRemoteSuggestions, blockedVersion) {
+        if (loadRemoteSuggestions) {
+            PlaylistAlbumState.getPlaylistSuggestions()?.let { remoteSuggestions = it }
         }
     }
-    val blockedVersion by BlockedContent.version.collectAsState()
     val suggestions =
         remember(remoteSuggestions, inlineSuggestions, songs, blockedVersion) {
             val songIds = songs.mapTo(hashSetOf()) { it.id }
