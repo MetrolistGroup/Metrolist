@@ -886,6 +886,9 @@ internal class AutomotiveMediaLibrary(
                                             customArtist = candidate.customArtist,
                                         )
                                     val title = item.customTitle?.takeIf(String::isNotBlank) ?: item.title
+                                    val displayedArtists =
+                                        item.customArtist?.takeIf(String::isNotBlank)?.let(::listOf)
+                                            ?: item.artists.map { it.name }
                                     val artists = item.artists.map { it.name } + listOfNotNull(item.customArtist)
                                     val exactTitleMatch = VoiceSearchMatcher.exactNameMatch(title, trimmed)
                                     val exactArtistMatch =
@@ -897,7 +900,7 @@ internal class AutomotiveMediaLibrary(
                                         item.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, trimmed) } == true ||
                                             item.artists.any { VoiceSearchMatcher.artistMatchesQuery(it.name, trimmed) }
                                     val compoundMatch =
-                                        VoiceSearchMatcher.matchesExactTitleAndArtist(trimmed, title, artists)
+                                        VoiceSearchMatcher.matchesExactTitleAndArtist(trimmed, title, displayedArtists)
                                     val matched =
                                         compoundMatch ||
                                             item.matchesSongQuery(trimmed) ||
