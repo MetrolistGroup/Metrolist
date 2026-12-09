@@ -809,6 +809,7 @@ fun PlayerScreen(
     onPlayPauseFocusRequested: () -> Unit = {},
     onLyricsVisibleChange: (Boolean) -> Unit = {},
     isScreenVisible: Boolean = true,
+    supportsLandscapeLyricsExpansion: Boolean = false,
 ) {
     val isPlayerContentVisible by remember(bottomSheetState) {
         derivedStateOf { bottomSheetState.value > bottomSheetState.collapsedBound && !bottomSheetState.isCollapsed }
@@ -1104,6 +1105,11 @@ fun PlayerScreen(
     val showVideoSurface =
         shouldPresentMusicVideo && !uiState.isLyricsVisible &&
             currentSong?.id == uiState.currentSong?.id
+    val prepareVideoSurface =
+        !showVideoSurface &&
+            playerContentState.isVisible &&
+            !uiState.isLyricsVisible &&
+            ((isVideoModeResolving && !isVideoModeActive) || shouldPresentMusicVideo)
 
     val isCanvasBackdropVisible =
         usesCanvasThumbnail &&
@@ -1295,8 +1301,12 @@ fun PlayerScreen(
                 }
             }
 
-            LaunchedEffect(useLandscapeLayout, uiState.isLyricsExpanded) {
-                if (useLandscapeLayout && uiState.isLyricsExpanded) {
+            val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
+            val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
+            val canExpandLandscapeLyrics = supportsLandscapeLyricsExpansion && !landscapeQueueVisible
+            val landscapeLyricsExpanded = controlsBesideArtwork && canExpandLandscapeLyrics && lyricsFullscreen
+            LaunchedEffect(useLandscapeLayout, canExpandLandscapeLyrics, uiState.isLyricsExpanded) {
+                if (useLandscapeLayout && !canExpandLandscapeLyrics && uiState.isLyricsExpanded) {
                     viewModel.setLyricsExpanded(false)
                 }
             }
@@ -1323,8 +1333,6 @@ fun PlayerScreen(
             val queueHandlesBack by remember(queueSheetState, useLandscapeLayout) {
                 derivedStateOf { !useLandscapeLayout && queueSheetState.progress > 0.2f }
             }
-            val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
-            val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
             // Phone landscape has no room above the controls, so cast and the audio/video switch move into the player menu.
             val landscapeMenuActions =
                 if (useLandscapeLayout && !isTv && !landscapeQueueVisible) {
@@ -1377,7 +1385,7 @@ fun PlayerScreen(
                 isVideoModeResolving &&
                     showVideoButton &&
                     !isFullscreen &&
-                    (useLandscapeLayout || (!uiState.isLyricsVisible && !playerActionsAtBottom)) &&
+                    ((useLandscapeLayout && !landscapeLyricsExpanded) || (!uiState.isLyricsVisible && !playerActionsAtBottom)) &&
                     !canvasMinimalUi
             val artworkCrossfade = if (contentActive) platform.artworkCrossfade(currentSong?.id) else PlayerArtworkCrossfade()
             val crossfadeNextArtworkUrl = artworkCrossfade.nextArtworkUrl
@@ -1730,6 +1738,7 @@ fun PlayerScreen(
                                     playerType = playerType,
                                     playPauseFocusRequester = playPauseFocusRequester,
                                     showVideoSurface = showVideoSurface,
+                                    prepareVideoSurface = prepareVideoSurface,
                                     onOpenCast = openCastDialog,
                                     onClose = onClose,
                                     castState = castState,
@@ -1744,6 +1753,7 @@ fun PlayerScreen(
                                     viewModel = viewModel,
                                     artworkOverlay = artworkOverlay,
                                     onToggleFullscreen = onToggleFullscreen,
+                                    canExpandLyrics = canExpandLandscapeLyrics,
                                     showLyricsOffsetEditor = showLyricsOffsetEditor,
                                     onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
                                     onDoneLyricsOffset = { showLyricsOffsetEditor = false },
@@ -1778,6 +1788,7 @@ fun PlayerScreen(
                                     playerType = playerType,
                                     playPauseFocusRequester = playPauseFocusRequester,
                                     showVideoSurface = showVideoSurface,
+                                    prepareVideoSurface = prepareVideoSurface,
                                     castState = castState,
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
@@ -2371,23 +2382,8 @@ fun PlayerScreen(
                                                         )
                                                     },
                                                 ) {
-                                                    if (showVideoSurface) {
-                                                        platform.MusicVideoSurface(
-                                                            cornerRadius = 0.dp,
-                                                            fillContainer = true,
-                                                            showControls = true,
-                                                            useSurfaceView = false,
-                                                            onFullscreenClick = onToggleFullscreen,
-                                                            onPiPClick = {
-                                                                platform.enterPictureInPicture(
-                                                                    isPlaying = isPlaying,
-                                                                    hasVideo = true,
-                                                                )
-                                                            },
-                                                            modifier =
-                                                                Modifier.requiredWidthIn(max = windowWidth),
-                                                        )
-                                                    } else if (
+                                                    if (
+                                                        !showVideoSurface &&
                                                         !usesFullscreenThumbnail &&
                                                         !usesCanvasThumbnail &&
                                                         !artworkBesideTitle &&
@@ -2425,6 +2421,24 @@ fun PlayerScreen(
                                                                 if (!uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
                                                             }
                                                         }
+                                                    }
+                                                    if (showVideoSurface || prepareVideoSurface) {
+                                                        platform.MusicVideoSurface(
+                                                            cornerRadius = 0.dp,
+                                                            fillContainer = true,
+                                                            showControls = showVideoSurface,
+                                                            useSurfaceView = false,
+                                                            showPlaceholder = showVideoSurface,
+                                                            onFullscreenClick = onToggleFullscreen,
+                                                            onPiPClick = {
+                                                                platform.enterPictureInPicture(
+                                                                    isPlaying = isPlaying,
+                                                                    hasVideo = true,
+                                                                )
+                                                            },
+                                                            modifier =
+                                                                Modifier.requiredWidthIn(max = windowWidth),
+                                                        )
                                                     }
                                                 }
 
@@ -3090,7 +3104,8 @@ fun PlayerScreen(
                         )
                     }
 
-                    val hasVisibleControlsLoadingIndicator = controlsVisible && !canvasMinimalUi && !isListenTogetherGuest
+                    val hasVisibleControlsLoadingIndicator =
+                        controlsVisible && !landscapeLyricsExpanded && !canvasMinimalUi && !isListenTogetherGuest
                     if (
                         contentActive &&
                         shouldShowPlayerLoadingScreen(

@@ -1975,6 +1975,7 @@ fun MetrolistApp(
                             val playerLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
                             PlayerScreen(
                                 isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
+                                supportsLandscapeLyricsExpansion = !usesDirectionalNavigation,
                                 viewModel = playerViewModel,
                                 bottomSheetState = playerBottomSheetState,
                                 requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
@@ -2853,7 +2854,7 @@ fun getEntryProvider(
             SettingsIntegrationsScreen(
                 onNavigateBack = { navigator.goBack() },
                 onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.LAST_FM,
+                initialPage = SettingsPageId.SCROBBLING,
             )
         }
 
@@ -2861,7 +2862,7 @@ fun getEntryProvider(
             SettingsIntegrationsScreen(
                 onNavigateBack = { navigator.goBack() },
                 onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.LISTEN_BRAINZ,
+                initialPage = SettingsPageId.SCROBBLING,
             )
         }
 

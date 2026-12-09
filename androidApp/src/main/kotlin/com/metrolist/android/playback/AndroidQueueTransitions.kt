@@ -226,7 +226,7 @@ internal class AndroidQueueTransitions(
                 }
         }
 
-        // Fetches the rest of the current stream once it plays, so the song reaches the cache before it ends.
+        // Fetches the rest of the current stream once playback passes 1/3 of the song, so skipped tracks are not cached needlessly.
         scope.launch {
             combine(
                 snapshotFlow { Settings.shared.cacheWholeSongWhilePlaying },
@@ -236,8 +236,19 @@ internal class AndroidQueueTransitions(
                 .distinctUntilChanged()
                 .collectLatest { resource ->
                     if (resource == null) return@collectLatest
-                    // Waiting for playback keeps the extra requests from slowing the start of the song.
-                    player.isPlaying.first { it }
+                    combine(
+                        player.isPlaying,
+                        player.currentPosition,
+                        player.duration,
+                    ) { isPlaying, positionMs, durationMs ->
+                        val thresholdMs =
+                            if (durationMs > 0L) {
+                                durationMs / 3L
+                            } else {
+                                (Settings.shared.historyDuration * 1_000L).toLong()
+                            }
+                        isPlaying && positionMs >= thresholdMs
+                    }.first { it }
                     withContext(Dispatchers.IO) { DirectPlaybackCache.complete(resource) }
                 }
         }
@@ -289,7 +300,6 @@ internal class AndroidQueueTransitions(
                         positionMs = 0L,
                         wantVideo = wantNextVideo,
                         cachedAudio = cachedAudio,
-                        sourceIsDownloaded = cachedAudio != null && audioCacheManager.isDownloaded(sourceSong.id),
                         allowCounterpartLookup =
                             canSwapToAudioCounterpart(
                                 videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,

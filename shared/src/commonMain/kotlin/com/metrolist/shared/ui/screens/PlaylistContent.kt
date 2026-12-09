@@ -291,7 +291,8 @@ fun PlaylistContent(
 
     Box(modifier.fillMaxSize()) {
         // The header row shows its own title, so the top bar hides the collapsed one beside it.
-        var twoPane by remember { mutableStateOf(false) }
+        // Null until the content is measured, so the first frame of a two-pane layout cannot show the collapsed title.
+        var twoPane by remember { mutableStateOf<Boolean?>(null) }
         val hingeSplit = rememberHingeSplitState()
         CollectionHeaderNavigation(
             if (isSearchOpen) toggleSearch else onBackClick,
@@ -300,7 +301,7 @@ fun PlaylistContent(
                 Box(Modifier.fillMaxWidth()) {
                     AnimatedVisibility(
                         visible =
-                            !twoPane && showCollapsedTitle && !isSearchOpen &&
+                            twoPane == false && showCollapsedTitle && !isSearchOpen &&
                                 !selectionActive &&
                                 loadingHeader == null,
                         enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),

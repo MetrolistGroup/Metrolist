@@ -2,6 +2,7 @@ package com.metrolist.shared.scrobble
 
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.api.listenbrainz.ListenBrainz
+import com.metrolist.shared.api.teal.TealSession
 import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,6 +14,8 @@ data class ScrobbleAccount(
     val provider: ScrobbleProvider,
     val account: String,
     val credential: String,
+    /** The teal.fm repository the credential belongs to, kept together so a queued play never mixes accounts. */
+    val tealSession: TealSession? = null,
 )
 
 object ScrobbleSessions {
@@ -24,6 +27,12 @@ object ScrobbleSessions {
     private val _listenBrainzAccount = MutableStateFlow<ScrobbleAccount?>(loadListenBrainzAccount())
     val listenBrainzAccount: StateFlow<ScrobbleAccount?> = _listenBrainzAccount.asStateFlow()
 
+    private val _sonosphereAccount = MutableStateFlow<ScrobbleAccount?>(loadSonosphereAccount())
+    val sonosphereAccount: StateFlow<ScrobbleAccount?> = _sonosphereAccount.asStateFlow()
+
+    private val _tealAccount = MutableStateFlow<ScrobbleAccount?>(loadTealAccount())
+    val tealAccount: StateFlow<ScrobbleAccount?> = _tealAccount.asStateFlow()
+
     private val _showLastFmExpiredNotice = MutableStateFlow<Boolean>(Settings.shared.lastFmSessionExpired)
     val showLastFmExpiredNotice: StateFlow<Boolean> = _showLastFmExpiredNotice.asStateFlow()
 
@@ -34,12 +43,16 @@ object ScrobbleSessions {
         when (provider) {
             ScrobbleProvider.LAST_FM -> _lastFmAccount.value
             ScrobbleProvider.LISTEN_BRAINZ -> _listenBrainzAccount.value
+            ScrobbleProvider.SONOSPHERE -> _sonosphereAccount.value
+            ScrobbleProvider.TEAL -> _tealAccount.value
         }
 
     fun restorePersistedAccounts() {
         _lastFmAccount.value = loadLastFmAccount()
         LastFM.sessionKey = _lastFmAccount.value?.credential
         _listenBrainzAccount.value = loadListenBrainzAccount()
+        _sonosphereAccount.value = loadSonosphereAccount()
+        _tealAccount.value = loadTealAccount()
         _showLastFmExpiredNotice.value = Settings.shared.lastFmSessionExpired
     }
 
@@ -97,6 +110,32 @@ object ScrobbleSessions {
         _listenBrainzAccount.value = ScrobbleAccount(ScrobbleProvider.LISTEN_BRAINZ, account, credential)
     }
 
+    suspend fun connectSonosphere(
+        account: String,
+        credential: String,
+    ) = mutex.withLock {
+        require(account.isNotBlank() && credential.isNotBlank())
+        PendingScrobbleStore.clear(ScrobbleProvider.SONOSPHERE)
+        Settings.shared.sonosphereUsername = account
+        Settings.shared.sonosphereToken = credential
+        Settings.shared.sonosphereEnabled = true
+        _sonosphereAccount.value = ScrobbleAccount(ScrobbleProvider.SONOSPHERE, account, credential)
+    }
+
+    suspend fun connectTeal(
+        session: TealSession,
+        appPassword: String,
+    ) = mutex.withLock {
+        require(session.handle.isNotBlank() && appPassword.isNotBlank())
+        PendingScrobbleStore.clear(ScrobbleProvider.TEAL)
+        Settings.shared.tealDid = session.did
+        Settings.shared.tealPdsUrl = session.pdsUrl
+        Settings.shared.tealHandle = session.handle
+        Settings.shared.tealAppPassword = appPassword
+        Settings.shared.tealEnabled = true
+        _tealAccount.value = ScrobbleAccount(ScrobbleProvider.TEAL, session.handle, appPassword, session)
+    }
+
     suspend fun disconnect(
         provider: ScrobbleProvider,
         expectedCredential: String? = null,
@@ -120,6 +159,20 @@ object ScrobbleSessions {
                     Settings.shared.listenBrainzToken = ""
                     Settings.shared.listenBrainzUsername = ""
                 }
+
+                ScrobbleProvider.SONOSPHERE -> {
+                    _sonosphereAccount.value = null
+                    Settings.shared.sonosphereToken = ""
+                    Settings.shared.sonosphereUsername = ""
+                }
+
+                ScrobbleProvider.TEAL -> {
+                    _tealAccount.value = null
+                    Settings.shared.tealAppPassword = ""
+                    Settings.shared.tealHandle = ""
+                    Settings.shared.tealDid = ""
+                    Settings.shared.tealPdsUrl = ""
+                }
             }
             PendingScrobbleStore.clear(provider)
             true
@@ -132,6 +185,31 @@ object ScrobbleSessions {
             null
         } else {
             ScrobbleAccount(ScrobbleProvider.LAST_FM, account, credential)
+        }
+    }
+
+    private fun loadSonosphereAccount(): ScrobbleAccount? {
+        val credential = Settings.shared.sonosphereToken
+        val account = Settings.shared.sonosphereUsername
+        return if (credential.isBlank() || account.isBlank()) {
+            null
+        } else {
+            ScrobbleAccount(ScrobbleProvider.SONOSPHERE, account, credential)
+        }
+    }
+
+    private fun loadTealAccount(): ScrobbleAccount? {
+        val credential = Settings.shared.tealAppPassword
+        val account = Settings.shared.tealHandle
+        return if (credential.isBlank() || account.isBlank() || Settings.shared.tealDid.isBlank() || Settings.shared.tealPdsUrl.isBlank()) {
+            null
+        } else {
+            ScrobbleAccount(
+                ScrobbleProvider.TEAL,
+                account,
+                credential,
+                TealSession(Settings.shared.tealDid, account, Settings.shared.tealPdsUrl),
+            )
         }
     }
 

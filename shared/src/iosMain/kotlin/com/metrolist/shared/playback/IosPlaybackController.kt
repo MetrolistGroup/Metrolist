@@ -1391,10 +1391,11 @@ internal class IosPlaybackController(
                         if (resolvedVideo.videoId == song.id) {
                             song
                         } else {
-                            withContext(videoPlaybackDispatcher) {
-                                videoSongLookup?.invoke(resolvedVideo.videoId)
-                                    ?: repository().getSongMetadata(resolvedVideo.videoId)
-                            }
+                            resolvedVideo.targetSong
+                                ?: withContext(videoPlaybackDispatcher) {
+                                    videoSongLookup?.invoke(resolvedVideo.videoId)
+                                        ?: repository().getSongMetadata(resolvedVideo.videoId)
+                                }
                         } ?: return@launch
                     val hints =
                         videoSong.toContentHints(wantVideo = true).withIosAudioCapabilities(
