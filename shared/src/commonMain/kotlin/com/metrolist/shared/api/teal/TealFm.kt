@@ -204,6 +204,10 @@ object TealFm {
                 return
             }
         }
+        // Send the password only to the PDS the DID names now; if the account moved, the saved endpoint is stale.
+        if (resolvePds(httpClient, session.did) != session.pdsUrl) {
+            throw ScrobbleApiException("teal.fm account moved to another server", ScrobbleFailureDisposition.AUTHENTICATION)
+        }
         val token = createSession(httpClient, session.pdsUrl, session.did, appPassword).accessJwt()
         tokenMutex.withLock { cachedToken = key to token }
         postRecord(httpClient, "${session.pdsUrl}/xrpc/$method", body, token).requireSuccess()
