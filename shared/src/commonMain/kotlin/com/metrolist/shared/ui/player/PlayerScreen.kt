@@ -1102,7 +1102,6 @@ fun PlayerScreen(
         }
     val useRoundedRectPlayButton = Settings.shared.useRoundedRectPlayButton
     val playPauseFocusRequester = remember { FocusRequester() }
-    val lyricsFullscreen = uiState.isLyricsVisible && uiState.isLyricsExpanded
     val showControlsInFullscreen = !Settings.shared.lyricsHideStatusBarInFullscreen
     val controlsVisible = !uiState.isLyricsExpanded || showControlsInFullscreen
     var wasLyricsOffsetEditorOpen by remember { mutableStateOf(false) }
@@ -1326,7 +1325,8 @@ fun PlayerScreen(
             val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
             val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
             val canExpandLandscapeLyrics = supportsLandscapeLyricsExpansion && !landscapeQueueVisible
-            val landscapeLyricsExpanded = controlsBesideArtwork && canExpandLandscapeLyrics && lyricsFullscreen
+            val landscapeLyricsExpanded =
+                controlsBesideArtwork && canExpandLandscapeLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
             LaunchedEffect(useLandscapeLayout, canExpandLandscapeLyrics, uiState.isLyricsExpanded) {
                 if (useLandscapeLayout && !canExpandLandscapeLyrics && uiState.isLyricsExpanded) {
                     viewModel.setLyricsExpanded(false)
@@ -1430,6 +1430,37 @@ fun PlayerScreen(
                     fadeOut(animationSpec = canvasEffectsSpec)
             val playerControlsTransition =
                 updateTransition(uiState.isLyricsExpanded to canvasMinimalUi, label = "playerControls")
+            // Entering or leaving fullscreen lyrics uses the slower motion specs so the controls and the queue sheet
+            // ease away together instead of snapping.
+            val lyricsToggleRunning =
+                playerControlsTransition.currentState.first != playerControlsTransition.targetState.first
+            val lyricsSpatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntSize>()
+            val lyricsSlideSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
+            val lyricsEffectsSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
+            val lyricsControlsEnter =
+                if (lyricsToggleRunning) {
+                    expandVertically(animationSpec = lyricsSpatialSpec) + fadeIn(animationSpec = lyricsEffectsSpec)
+                } else {
+                    canvasControlsEnter
+                }
+            val lyricsControlsExit =
+                if (lyricsToggleRunning) {
+                    shrinkVertically(animationSpec = lyricsSpatialSpec) + fadeOut(animationSpec = lyricsEffectsSpec)
+                } else {
+                    canvasControlsExit
+                }
+            val lyricsSheetEnter =
+                if (lyricsToggleRunning) {
+                    fadeIn(lyricsEffectsSpec) + slideInVertically(lyricsSlideSpec) { it }
+                } else {
+                    fadeIn(canvasEffectsSpec) + slideInVertically(canvasSlideSpec) { it }
+                }
+            val lyricsSheetExit =
+                if (lyricsToggleRunning) {
+                    fadeOut(lyricsEffectsSpec) + slideOutVertically(lyricsSlideSpec) { it }
+                } else {
+                    fadeOut(canvasEffectsSpec) + slideOutVertically(canvasSlideSpec) { it }
+                }
 
             var playerRootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             var playerRootHeightPx by remember { mutableFloatStateOf(0f) }
@@ -2752,8 +2783,8 @@ fun PlayerScreen(
 
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, _) -> !expanded || showControlsInFullscreen },
-                                    enter = canvasControlsEnter,
-                                    exit = canvasControlsExit,
+                                    enter = lyricsControlsEnter,
+                                    exit = lyricsControlsExit,
                                 ) {
                                     Column {
                                         Spacer(modifier = Modifier.height(12.dp))
@@ -2778,8 +2809,8 @@ fun PlayerScreen(
                                     visible = { (expanded, minimalUi) ->
                                         (!expanded || showControlsInFullscreen) && !minimalUi
                                     },
-                                    enter = canvasControlsEnter,
-                                    exit = canvasControlsExit,
+                                    enter = lyricsControlsEnter,
+                                    exit = lyricsControlsExit,
                                 ) {
                                     Column {
                                         if (!isListenTogetherGuest) {
@@ -2931,9 +2962,9 @@ fun PlayerScreen(
                                 }
 
                                 playerControlsTransition.AnimatedVisibility(
-                                    visible = { (_, minimalUi) -> !minimalUi && !lyricsFullscreen },
-                                    enter = canvasControlsEnter,
-                                    exit = canvasControlsExit,
+                                    visible = { (expanded, minimalUi) -> !minimalUi && !(uiState.isLyricsVisible && expanded) },
+                                    enter = lyricsControlsEnter,
+                                    exit = lyricsControlsExit,
                                 ) {
                                     Spacer(
                                         modifier =
@@ -2947,8 +2978,8 @@ fun PlayerScreen(
                                         expanded && playerType == PlayerType.CLASSIC && controlsVisible &&
                                             !minimalUi
                                     },
-                                    enter = canvasControlsEnter,
-                                    exit = canvasControlsExit,
+                                    enter = lyricsControlsEnter,
+                                    exit = lyricsControlsExit,
                                 ) {
                                     Spacer(modifier = Modifier.height(24.dp))
                                 }
@@ -2958,13 +2989,9 @@ fun PlayerScreen(
 
                     if (!useLandscapeLayout) {
                         playerControlsTransition.AnimatedVisibility(
-                            visible = { (_, minimalUi) -> !minimalUi && !lyricsFullscreen },
-                            enter =
-                                fadeIn(canvasEffectsSpec) +
-                                    slideInVertically(canvasSlideSpec) { it },
-                            exit =
-                                fadeOut(canvasEffectsSpec) +
-                                    slideOutVertically(canvasSlideSpec) { it },
+                            visible = { (expanded, minimalUi) -> !minimalUi && !(uiState.isLyricsVisible && expanded) },
+                            enter = lyricsSheetEnter,
+                            exit = lyricsSheetExit,
                         ) {
                             BottomSheet(
                                 state = queueSheetState,
