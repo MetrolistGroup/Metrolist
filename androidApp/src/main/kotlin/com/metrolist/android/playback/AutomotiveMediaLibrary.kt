@@ -1006,7 +1006,8 @@ internal class AutomotiveMediaLibrary(
                                         strongTitleMatch(trimmed, song.title, song.artists.map { it.name })
                                 }
                         val localSongs = songsCustomMetadata + likedSongs + searchSongs
-                        filterSongs(mergeDuplicateSongMetadata(localSongs)).distinctBy { it.id } to rawCustomCandidates
+                        val localMerged = mergeDuplicateSongMetadata(localSongs)
+                        filterSongs(localMerged).distinctBy { it.id } to (rawCustomCandidates to localMerged)
                     }
                 val remote =
                     async {
@@ -1014,13 +1015,14 @@ internal class AutomotiveMediaLibrary(
                         repository.searchFiltered(trimmed, SearchFilter.SONG, applyContentFilters = false)
                     }
                 val page = remote.await()
-                val (localFiltered, rawCustomCandidates) = local.await()
+                val (localFiltered, customCacheData) = local.await()
+                val (rawCustomCandidates, localMerged) = customCacheData
                 val combinedSongs = localFiltered + page?.items.orEmpty().filterIsInstance<SongItem>()
                 val playableCandidates =
                     filterSongs(mergeDuplicateSongMetadata(combinedSongs))
                         .distinctBy { it.id }
                 val combinedCandidates =
-                    filterSongs(mergeDuplicateSongMetadata(combinedSongs + rawCustomCandidates))
+                    filterSongs(mergeDuplicateSongMetadata(combinedSongs + localMerged + rawCustomCandidates))
                         .distinctBy { it.id }
                 val combined = rankExactMatches(query.trim(), playableSongs(playableCandidates))
                 Triple(combined, combinedCandidates, page?.onlineSearchFailed == false)
