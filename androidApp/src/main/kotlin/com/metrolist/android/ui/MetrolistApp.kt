@@ -1724,7 +1724,7 @@ fun MetrolistApp(
                                                                 onSearchResultsVisible = { searchResultsVisible = it },
                                                                 onSearchInApp = { query ->
                                                                     pendingSearchQuery = query
-                                                                    navigator.navigate(Screen.Search)
+                                                                    navigator.navigateToRoot(Screen.Search)
                                                                 },
                                                             )
                                                         }
