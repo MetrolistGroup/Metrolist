@@ -319,10 +319,13 @@ class AudioCacheManager(
                 .mapTo(mutableSetOf()) { it.songId }
         }
 
-    suspend fun isCached(songId: String): Boolean =
+    suspend fun isCached(
+        songId: String,
+        readSpanProbe: Boolean = false,
+    ): Boolean =
         withContext(Dispatchers.IO) {
             val entry = database.dao().cachedAudio(songId) ?: return@withContext false
-            audioAvailable(entry.filePath)
+            audioAvailable(entry.filePath, readSpanProbe = readSpanProbe)
         }
 
     suspend fun getCachedPlaybackResource(

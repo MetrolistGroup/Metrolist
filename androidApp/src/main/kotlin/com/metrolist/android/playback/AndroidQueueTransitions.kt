@@ -581,7 +581,7 @@ internal class AndroidQueueTransitions(
                 targets = targets.filter { cacheRetryPolicy.canAttempt(it.id) },
                 isCurrent = { sessionId == queue.queueSessionId },
                 isCached = { id ->
-                    audioCacheManager.isCached(id).also { cached ->
+                    audioCacheManager.isCached(id, readSpanProbe = true).also { cached ->
                         if (cached) {
                             audioCacheManager.sabrPlaybackCache.discard(id)
                             deferredSabrCacheSongs.remove(id)
