@@ -385,7 +385,7 @@
     <string name="appearance_enable_haptic_feedback_description">Вибрирует при нажатии кнопок и взаимодействиях</string>
     <string name="appearance_auto_playlists">Автоматические плейлисты</string>
     <string name="appearance_show_liked_playlist">Плейлист «Понравившиеся»</string>
-    <string name="appearance_show_downloaded_playlist">Плейлист «Скачанные»</string>
+    <string name="appearance_show_downloaded_playlist">Плейлист «Скачано»</string>
     <string name="appearance_show_top_playlist">Плейлист «Топ»</string>
     <string name="appearance_show_uploaded_playlist">Плейлист «Загружено»</string>
     <string name="appearance_show_cached_playlist">Плейлист «Кэшированно»</string>
@@ -2918,4 +2918,6 @@
     <string name="listen_together_insecure_server_title">Использовать незашифрованное соединение?</string>
     <string name="listen_together_insecure_server_message">Те, кто может отслеживать или изменять трафик в этой сети, смогут присоединиться к вашей комнате от вашего имени и управлять воспроизведением. Используйте этот сервер только в сети, которой доверяете.</string>
     <string name="recognition_listening_internal_hint">Слушаем звук устройства</string>
+    <string name="replace_system_previous_with_like">Заменить «Предыдущий» на «Нравится»</string>
+    <string name="replace_system_previous_with_like_desc">Поместить кнопку «Нравится» в основные элементы управления мультимедиа Android. Кнопка «Предыдущий» перейдёт в дополнительные действия и может быть скрыта на некоторых устройствах.</string>
 </resources>
