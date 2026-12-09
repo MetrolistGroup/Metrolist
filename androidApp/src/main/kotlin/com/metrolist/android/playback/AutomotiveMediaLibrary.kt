@@ -886,9 +886,6 @@ internal class AutomotiveMediaLibrary(
                                             customArtist = candidate.customArtist,
                                         )
                                     val title = item.customTitle?.takeIf(String::isNotBlank) ?: item.title
-                                    val displayedArtists =
-                                        item.customArtist?.takeIf(String::isNotBlank)?.let(::listOf)
-                                            ?: item.artists.map { it.name }
                                     val artists = item.artists.map { it.name } + listOfNotNull(item.customArtist)
                                     val exactTitleMatch =
                                         VoiceSearchMatcher.exactNameMatch(title, trimmed) ||
@@ -902,7 +899,9 @@ internal class AutomotiveMediaLibrary(
                                         item.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, trimmed) } == true ||
                                             item.artists.any { VoiceSearchMatcher.artistMatchesQuery(it.name, trimmed) }
                                     val compoundMatch =
-                                        VoiceSearchMatcher.matchesExactTitleAndArtist(trimmed, title, displayedArtists)
+                                        listOf(title, item.title).any {
+                                            VoiceSearchMatcher.matchesExactTitleAndArtist(trimmed, it, artists)
+                                        }
                                     val matched =
                                         compoundMatch ||
                                             item.matchesSongQuery(trimmed) ||
@@ -978,6 +977,7 @@ internal class AutomotiveMediaLibrary(
                             dao
                                 .getSongsByIds(likedSource.map { it.id })
                                 .associateBy { it.id }
+                        val likedExplicitIds = likedSource.filter { it.isExplicit }.mapTo(hashSetOf()) { it.id }
                         val likedSongs =
                             likedSource
                                 .map { song ->
@@ -1004,13 +1004,17 @@ internal class AutomotiveMediaLibrary(
                                     val fuzzyAliasMatch =
                                         song.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, trimmed) } == true
                                     val fuzzyArtistMatch =
-                                        song.artists.any { VoiceSearchMatcher.artistMatchesQuery(it.name, trimmed) }
+                                        (song.artists + song.canonicalArtists.orEmpty())
+                                            .any { VoiceSearchMatcher.artistMatchesQuery(it.name, trimmed) }
                                     exactMatch ||
                                         fuzzyAliasMatch ||
                                         fuzzyArtistMatch ||
                                         strongTitleMatch(trimmed, song.title, song.artists.map { it.name })
                                 }
-                        val localSongs = songsCustomMetadata + likedSongs + searchSongs
+                        val localSongs =
+                            songsCustomMetadata.map { song ->
+                                if (song.id in likedExplicitIds && !song.isExplicit) song.copy(isExplicit = true) else song
+                            } + likedSongs + searchSongs
                         val localMerged = mergeDuplicateSongMetadata(localSongs)
                         filterSongs(localMerged).distinctBy { it.id } to (rawCustomCandidates to localMerged)
                     }
@@ -1926,7 +1930,11 @@ internal class AutomotiveMediaLibrary(
         val videoTypes = mutableMapOf<String, String>()
         val videoRanks = mutableMapOf<String, Int>()
         val durations = mutableMapOf<String, Long>()
+        val albums = mutableMapOf<String, AlbumTiny>()
         songs.forEach { song ->
+            song.album?.let { album ->
+                if (albums[song.id]?.name.isNullOrBlank()) albums[song.id] = album
+            }
             song.duration?.takeIf { it > 0L }?.let { durations.putIfAbsent(song.id, it) }
             val musicVideoType = song.musicVideoType ?: return@forEach
             val rank =
@@ -1945,10 +1953,13 @@ internal class AutomotiveMediaLibrary(
             val isExplicit = song.isExplicit || song.id in explicitSongIds
             val musicVideoType = videoTypes[song.id] ?: song.musicVideoType
             val duration = song.duration?.takeIf { it > 0L } ?: durations[song.id] ?: song.duration
-            if (isExplicit == song.isExplicit && musicVideoType == song.musicVideoType && duration == song.duration) {
+            val album = if (song.album?.name.isNullOrBlank()) albums[song.id] ?: song.album else song.album
+            if (isExplicit == song.isExplicit && musicVideoType == song.musicVideoType && duration == song.duration &&
+                album == song.album
+            ) {
                 song
             } else {
-                song.copy(isExplicit = isExplicit, musicVideoType = musicVideoType, duration = duration)
+                song.copy(isExplicit = isExplicit, musicVideoType = musicVideoType, duration = duration, album = album)
             }
         }
     }
@@ -2022,7 +2033,7 @@ internal class AutomotiveMediaLibrary(
     ): List<SongItem> {
         val (artistTitleMatches, rest) =
             candidates.partition { candidate ->
-                val artistNames = candidate.artists.map { it.name }
+                val artistNames = candidate.artists.map { it.name } + candidate.canonicalArtists.orEmpty().map { it.name }
                 listOfNotNull(candidate.title, candidate.canonicalTitle)
                     .filter(String::isNotBlank)
                     .distinct()

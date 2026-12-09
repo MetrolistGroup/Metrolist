@@ -44,6 +44,12 @@ internal data class VoiceSearchRequest(
                         is AlbumItem -> candidate.artists.map { it.name }
                         else -> emptyList()
                     }
+                val displayedArtists =
+                    when (candidate) {
+                        is SongItem -> candidate.artists.map { it.name }
+                        is AlbumItem -> candidate.artists.map { it.name }
+                        else -> emptyList()
+                    }
                 val correctType =
                     when (focus) {
                         VoiceSearchFocus.ANY -> {
@@ -92,9 +98,14 @@ internal data class VoiceSearchRequest(
                             titles.any { VoiceSearchMatcher.matchesExactTitleAndArtist(searchQuery, it, artists) }
                         }
                 val score =
-                    titles.maxOfOrNull { candidateTitle ->
-                        VoiceSearchMatcher.score(matchQuery, candidateTitle, artists, stripBrackets = candidate is SongItem)
-                    } ?: 0.0
+                    maxOf(
+                        titles.maxOfOrNull { candidateTitle ->
+                            VoiceSearchMatcher.score(matchQuery, candidateTitle, displayedArtists, stripBrackets = candidate is SongItem)
+                        } ?: 0.0,
+                        titles.maxOfOrNull { candidateTitle ->
+                            VoiceSearchMatcher.score(matchQuery, candidateTitle, artists, stripBrackets = candidate is SongItem)
+                        } ?: 0.0,
+                    )
                 Triple(candidate, exactTitleAndArtist, score)
             }.filter { (_, exactTitleAndArtist, score) ->
                 exactTitleAndArtist || score >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
