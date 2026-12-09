@@ -477,12 +477,20 @@ private class WheelPickerState(
         val gen = ++generation
         pendingTarget = null
         scope.launch {
+            var remainingVelocity = velocityItemsPerSec
             if (abs(velocityItemsPerSec) > 2.5f) {
                 val decayResult = animatable.animateDecay(velocityItemsPerSec, decay)
                 if (generation != gen || decayResult.endReason != AnimationEndReason.Finished) return@launch
+                remainingVelocity = decayResult.endState.velocity
             }
             if (generation == gen) {
-                settleTo(gen, (animatable.value + animatable.velocity * 0.08f).roundToInt(), stiffness = 320f, dampingRatio = 0.86f)
+                settleTo(
+                    gen = gen,
+                    index = (animatable.value + remainingVelocity * 0.08f).roundToInt(),
+                    stiffness = 320f,
+                    dampingRatio = 0.86f,
+                    initialVelocity = remainingVelocity,
+                )
             }
         }
     }
@@ -662,10 +670,11 @@ private fun DurationField(
                     }.focusable(interactionSource = focusInteractionSource)
                     .pointerInput(state, itemHeightPx) {
                         detectTapGestures { tapOffset ->
-                            val deltaFromCenter = tapOffset.y - size.height / 2f
-                            when {
-                                deltaFromCenter < -itemHeightPx * 0.45f -> state.stepBy(-1)
-                                deltaFromCenter > itemHeightPx * 0.45f -> state.stepBy(1)
+                            val tappedIndex =
+                                (state.animatable.value + (tapOffset.y - size.height / 2f) / (itemHeightPx * 0.92f))
+                                    .roundToInt()
+                            if (tappedIndex != state.animatable.value.roundToInt() || state.animatable.isRunning) {
+                                state.animateTo(tappedIndex, stiffness = 420f, initialVelocity = 0f)
                             }
                         }
                     },
