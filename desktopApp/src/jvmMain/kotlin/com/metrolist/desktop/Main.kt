@@ -828,6 +828,7 @@ private fun configureLinuxWindowIdentity() {
 
 private fun shutdownApp(onComplete: () -> Unit) {
     if (!isShuttingDown.compareAndSet(false, true)) return
+    WaylandScale.stopLauncherRecovery()
     shutdownScope.launch {
         try {
             val _ = runCatching { DiscordRpcManager.destroy() }

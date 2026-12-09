@@ -165,6 +165,12 @@ object WaylandScale {
         if (original == null) environment.remove("GDK_BACKEND") else environment["GDK_BACKEND"] = original
     }
 
+    fun stopLauncherRecovery() {
+        if (!hasLauncherSupervisor()) return
+        runCatching { System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).writeText("") } }
+            .onFailure { System.err.println("[WaylandScale] Could not stop launcher recovery: ${it.javaClass.simpleName}") }
+    }
+
     fun hasLauncherSupervisor(): Boolean {
         val supervisorPid = System.getenv("METROLIST_WAYLAND_SUPERVISOR_PID")?.toLongOrNull() ?: return false
         return ProcessHandle
