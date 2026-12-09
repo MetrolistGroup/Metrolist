@@ -1339,7 +1339,10 @@ private fun runDesktopApp(args: Array<String>) {
                                 }
                             }
                             if (settings.deviceConnectEnabled) {
-                                applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
+                                applicationScope.launch(Dispatchers.Default) {
+                                    DesktopDeviceConnect.manager.restoreIfEnabled(Unit)
+                                    DesktopDeviceConnect.manager.refreshPairingState()
+                                }
                             }
                             if (!isLinux) break
                             retryDelayMs = 1_000L
@@ -1353,10 +1356,8 @@ private fun runDesktopApp(args: Array<String>) {
                 }
             }
         }
-        if (settings.deviceConnectEnabled) {
-            applicationScope.launch(Dispatchers.Default) {
-                if (!settings.credentialsPending) DesktopDeviceConnect.manager.restoreIfEnabled(Unit)
-            }
+        if (settings.deviceConnectEnabled && (!settings.credentialsPending || isLinux)) {
+            applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
         }
 
         backendReady = true
