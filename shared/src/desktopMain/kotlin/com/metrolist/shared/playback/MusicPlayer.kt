@@ -41,6 +41,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -152,6 +153,21 @@ class MusicPlayer(
 
     private var audioPlayer: AudioPlayer
     private var nextPlayer: AudioPlayer? = null
+
+    // The previous main player while it fades out under the promoted incoming track.
+    private class FadingOutPlayer(
+        val player: AudioPlayer,
+        val reporter: YouTubePlaybackReporter?,
+        val instanceId: Long,
+        val resource: PlaybackResource?,
+        val startPositionMs: Long,
+        val fadeDurationMs: Long,
+    ) {
+        var gain = 1f
+        var job: Job? = null
+    }
+
+    private var fadingOut: FadingOutPlayer? = null
 
     // Renewal candidates waiting to take over; pause() and resume() stop and pre-start their output under playerLock.
     private val warmingCandidates = mutableSetOf<AudioPlayer>()
@@ -619,6 +635,7 @@ class MusicPlayer(
         shouldCommit: () -> Boolean = { true },
     ): Boolean {
         if (!shouldCommit()) return false
+        finishFadingOut()
         cancelNext()
         val (playbackPlayer, playbackInstanceId) =
             replacePrimaryPlayer(song.id, resource = null, expectedPendingTransitionId, startPaused) ?: return false
@@ -653,6 +670,7 @@ class MusicPlayer(
         shouldCommit: () -> Boolean = { true },
     ): Boolean {
         if (!shouldCommit()) return false
+        finishFadingOut()
         cancelNext()
         val (playbackPlayer, playbackInstanceId) =
             replacePrimaryPlayer(resource.videoId, resource, expectedPendingTransitionId, startPaused) ?: return false
@@ -1164,6 +1182,7 @@ class MusicPlayer(
         )
         synchronized(playerLock) {
             if (pendingPlaybackIntent != null) pendingPlaybackIntent = false
+            finishFadingOut()
             audioPlayer.pause()
             if (isCrossfading) nextPlayer?.pause() else nextPlayer?.setOutputWarm(false)
             warmingCandidates.forEach { it.setOutputWarm(false) }
@@ -1194,6 +1213,7 @@ class MusicPlayer(
 
     private fun stopPlayback(replacementSong: SongItem?): Long {
         controllerClock = null
+        finishFadingOut()
         cancelNext()
         var stoppedPlayback: Pair<Long, Long>? = null
         var pendingTransitionId = 0L
@@ -1232,6 +1252,7 @@ class MusicPlayer(
             clientName = currentPlaybackResource.value?.clientName,
             profileId = currentPlaybackResource.value?.profileId,
         )
+        finishFadingOut()
         val (playbackPlayer, playbackInstanceId) =
             synchronized(playerLock) {
                 recoveryReportingFloor = null
@@ -1309,6 +1330,10 @@ class MusicPlayer(
         nextPlayer?.setNormalizationGain(nextPlaybackResource.normalizationGain())
         audioPlayer.setVolume(outputGain(_currentPlaybackResource.value, transitionGain))
         nextPlayer?.setVolume(outputGain(nextPlaybackResource, nextTransitionGain))
+        fadingOut?.let { tail ->
+            tail.player.setNormalizationGain(tail.resource.normalizationGain())
+            tail.player.setVolume(outputGain(tail.resource, tail.gain))
+        }
     }
 
     fun setAudioOutputEnabled(enabled: Boolean) {
@@ -1317,6 +1342,7 @@ class MusicPlayer(
             audioOutputEnabled = enabled
             audioPlayer.setAudioOutputEnabled(enabled)
             nextPlayer?.setAudioOutputEnabled(enabled)
+            fadingOut?.player?.setAudioOutputEnabled(enabled)
         }
     }
 
@@ -1327,6 +1353,7 @@ class MusicPlayer(
         synchronized(playerLock) {
             audioPlayer.setPlaybackPitch(pitch)
             nextPlayer?.setPlaybackPitch(pitch)
+            fadingOut?.player?.setPlaybackPitch(pitch)
             _playbackPitch.value = pitch
         }
     }
@@ -1336,6 +1363,7 @@ class MusicPlayer(
         synchronized(playerLock) {
             audioPlayer.setPlaybackSpeed(speed)
             nextPlayer?.setPlaybackSpeed(speed)
+            fadingOut?.player?.setPlaybackSpeed(speed)
             _playbackSpeed.value = speed
             sampleChanges.trySend(Unit)
         }
@@ -1456,6 +1484,8 @@ class MusicPlayer(
     }
 
     fun setPreferredDevice(device: Any?) {
+        // A device switch reopens output streams, so the tail stops instead of moving with it.
+        finishFadingOut()
         synchronized(playerLock) {
             preferredDevice = device
             audioPlayer.setPreferredDevice(device)
@@ -1647,11 +1677,15 @@ class MusicPlayer(
         resource: PlaybackResource? = null,
         initialTransitionGain: Float = 1f,
         startPlaying: Boolean? = null,
+        fadeOutDurationMs: Long? = null,
         beforeResume: () -> Unit = {},
     ): Boolean {
+        finishFadingOut()
         var stoppedPlayback: Pair<Long, Long>? = null
+        var tail: FadingOutPlayer? = null
         var previousPlayer: AudioPlayer? = null
         var previousReporter: YouTubePlaybackReporter? = null
+        var previousResource: PlaybackResource? = null
         var resumePromotedPlayer = false
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
@@ -1669,6 +1703,7 @@ class MusicPlayer(
             stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to audioPlayer.getCurrentPosition() }
             previousPlayer = audioPlayer
             previousReporter = playbackReporter
+            previousResource = _currentPlaybackResource.value
 
             next.setAudioOutputEnabled(audioOutputEnabled)
             next.setPreferredDevice(preferredDevice)
@@ -1698,11 +1733,31 @@ class MusicPlayer(
             _currentPosition.value = next.getCurrentPosition()
             _bufferedPosition.value = next.getBufferedPositionMs()
             _duration.value = next.getDuration()
-            previousPlayer.closeAsync()
+            val outgoing = previousPlayer
+            if (fadeOutDurationMs != null && fadeOutDurationMs > 0L && outgoing.isPlaying()) {
+                tail =
+                    FadingOutPlayer(
+                        player = outgoing,
+                        reporter = previousReporter,
+                        instanceId = stoppedPlayback?.first ?: 0L,
+                        resource = previousResource,
+                        startPositionMs = outgoing.getCurrentPosition(),
+                        fadeDurationMs = fadeOutDurationMs,
+                    )
+                fadingOut = tail
+                applyPlaybackGains()
+            } else {
+                outgoing.closeAsync()
+            }
             if (resumePromotedPlayer) next.resume() else next.setOutputWarm(false)
             _isPlaying.value = resumePromotedPlayer || next.isPlaying()
         }
-        isCrossfading = initialTransitionGain < 1f
+        isCrossfading = initialTransitionGain < 1f && tail == null
+        val fading = tail
+        if (fading != null) {
+            fading.job = scope.launch { runFadeOut(fading) }
+            return true
+        }
         stoppedPlayback?.let { (instanceId, positionMs) ->
             previousReporter?.let { reporter ->
                 reporter.onPlaybackStopped(instanceId, positionMs)
@@ -1710,6 +1765,62 @@ class MusicPlayer(
             }
         }
         return true
+    }
+
+    // Runs on the outgoing player's own clock so the fade still completes if the promoted player stalls.
+    private suspend fun runFadeOut(tail: FadingOutPlayer) {
+        var lastPositionMs = tail.startPositionMs
+        var elapsedMs = 0.0
+        while (currentCoroutineContext().isActive) {
+            val progress =
+                synchronized(playerLock) {
+                    if (fadingOut !== tail) return
+                    val positionMs = tail.player.getCurrentPosition()
+                    if (tail.player.isPlaying()) {
+                        elapsedMs +=
+                            (positionMs - lastPositionMs).coerceAtLeast(0L) / _playbackSpeed.value.toDouble()
+                    }
+                    lastPositionMs = positionMs
+                    val progress = (elapsedMs / tail.fadeDurationMs).toFloat().coerceIn(0f, 1f)
+                    val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress)
+                    tail.gain = outgoingGain
+                    transitionGain = incomingGain
+                    applyPlaybackGains()
+                    tail.reporter?.onPlaybackSample(
+                        playbackInstanceId = tail.instanceId,
+                        resource = tail.resource,
+                        positionMs = positionMs,
+                        isRendering = tail.player.isPlaying(),
+                        wantsPlayback = tail.player.wantsPlayback,
+                        playbackSpeed = _playbackSpeed.value,
+                    )
+                    progress
+                }
+            if (progress >= 1f) break
+            delay(FADE_OUT_FRAME_MS)
+        }
+        // Gains apply when PCM is queued, so the muted tail stays open until its queued audio has played.
+        delay(tail.player.queuedOutputMs().coerceIn(0L, 1_000L))
+        finishFadingOut(tail)
+    }
+
+    private fun finishFadingOut(expected: FadingOutPlayer? = null) {
+        val tail =
+            synchronized(playerLock) {
+                val tail = fadingOut ?: return
+                if (expected != null && tail !== expected) return
+                fadingOut = null
+                transitionGain = 1f
+                applyPlaybackGains()
+                tail
+            }
+        // The fade job finishes its own tail, so only an external stop cancels it.
+        if (expected == null) tail.job?.cancel()
+        tail.reporter?.let { reporter ->
+            if (tail.instanceId > 0L) reporter.onPlaybackStopped(tail.instanceId, tail.player.getCurrentPosition())
+            retirePlaybackReporter(reporter)
+        }
+        tail.player.closeAsync()
     }
 
     fun swapToPreloadedQueueNext(
@@ -1965,9 +2076,16 @@ class MusicPlayer(
                         synchronized(playerLock) {
                             when (completedPlayer) {
                                 audioPlayer -> {
+                                    // The promoted track can end before the outgoing tail does.
+                                    finishFadingOut()
                                     currentPlaybackInstanceId
                                         .takeIf { it > 0L && primaryVideoId != null }
                                         ?.let { Triple(it, playbackReporter, true) }
+                                }
+
+                                fadingOut?.player -> {
+                                    finishFadingOut()
+                                    null
                                 }
 
                                 nextPlayer -> {
@@ -2013,6 +2131,11 @@ class MusicPlayer(
                                             earlyStreamFailureInstanceId == currentPlaybackInstanceId &&
                                                 failedPlayer.failureSource == AudioPlayerFailureSource.STREAM
                                         }?.let { it to currentPlaybackInstanceId }
+                                }
+
+                                fadingOut?.player -> {
+                                    finishFadingOut()
+                                    null
                                 }
 
                                 nextPlayer -> {
@@ -2445,6 +2568,7 @@ class MusicPlayer(
 
     companion object {
         private const val STALL_INDICATOR_MS = 1_000L
+        private const val FADE_OUT_FRAME_MS = 16L
         private const val DEFAULT_HTTP_RANGE_CHUNK_BYTES = 1_048_576L
         private const val HTTP_AUDIO_READ_AHEAD_CHUNK_BYTES = 524_288L
         private const val RELEASE_STATS_TIMEOUT_MS = 1_000L

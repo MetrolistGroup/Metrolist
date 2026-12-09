@@ -250,6 +250,35 @@ internal class DesktopQueueTransitions(
             abortCrossfade()
             return
         }
+        // The incoming song becomes current as soon as it starts; the outgoing player then fades out on its own clock.
+        if (!pendingEof && crossfadeSkip.value == null &&
+            player.swapToNext(
+                token,
+                resource,
+                initialTransitionGain = 0f,
+                startPlaying = player.wantsPlayback,
+                fadeOutDurationMs = fadeDurationMs,
+                beforeResume = {
+                    queue.getNext()
+                    player.setCurrentSong(next)
+                },
+            )
+        ) {
+            preloadToken = null
+            preloadSong = null
+            preloadResource = null
+            targetKey = null
+            targetSongId = null
+            onSongChanged(next, resource, originalSong?.id)
+            player.setNextVolume(0f)
+            player.setCrossfadeSampling(null)
+            isCrossfading = false
+            player.isCrossfading = false
+            originalSong = null
+            originalInstanceId = 0L
+            crossfadeJob = null
+            return
+        }
         val startPosition = player.currentPosition.value
         val clock = DesktopCrossfadeClock(startPosition, fadeDurationMs)
         var progress = 0f
