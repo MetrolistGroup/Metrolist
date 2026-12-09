@@ -788,6 +788,24 @@ object PlaylistAlbumState {
         }
     }
 
+    suspend fun getPlaylistSuggestions(): YouTubeRepository.PlaylistSuggestions? {
+        val id = selectedPlaylistId ?: return null
+        return withContext(Dispatchers.IO) {
+            val remoteId =
+                database.dao().findPlaylistEntity(id)?.browseId
+                    ?: id.takeUnless { it.startsWith("LP") }
+                    ?: return@withContext null
+            try {
+                GlobalYouTubeRepository.instance.getPlaylistSuggestions(remoteId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                YtLogger.e("PlaylistSuggestions", "Playlist suggestions failed type=${error::class.simpleName}")
+                null
+            }
+        }
+    }
+
     fun addSong(
         song: SongItem,
         allowDuplicate: Boolean,
