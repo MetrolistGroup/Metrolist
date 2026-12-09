@@ -915,8 +915,8 @@ internal class AutomotiveMediaLibrary(
                                         ?.let {
                                             it to
                                                 when {
-                                                    exactTitleMatch -> 3
                                                     compoundMatch -> 2
+                                                    exactTitleMatch -> 3
                                                     exactArtistMatch -> 1
                                                     else -> 0
                                                 }
