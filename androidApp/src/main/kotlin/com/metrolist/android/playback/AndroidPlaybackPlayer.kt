@@ -33,6 +33,9 @@ interface AndroidPlaybackPlayer {
     val nextPlaybackPositionMs: Long
     val nextPlaybackDurationMs: Long
     val isNextPlaybackRendering: Boolean
+
+    /** Whether the outgoing player can keep fading out after the incoming one is promoted. */
+    val canFadeOutAfterPromotion: Boolean
     val bufferedPosition: StateFlow<Long>
     val duration: StateFlow<Long>
     val currentPlaybackResource: StateFlow<PlaybackResource?>
@@ -288,6 +291,7 @@ interface AndroidPlaybackPlayer {
         resource: PlaybackResource,
         song: SongItem? = null,
         transitionGain: Float = 1f,
+        fadeOutEndPositionMs: Long? = null,
     ): Boolean
 
     fun cancelNext()

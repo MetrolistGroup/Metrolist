@@ -576,6 +576,29 @@ internal class AndroidQueueTransitions(
                 }
                 val startPositionMs = player.getRealtimePositionMs()
                 var progress = if (crossfadeCompletionGuard.hasConsumedCompletion) 1f else 0f
+                // The incoming song becomes current once it is audible; the outgoing player only fades out.
+                if (player.canFadeOutAfterPromotion &&
+                    expectedInstanceId == player.currentPlaybackInstanceId &&
+                    player.swapToPreloadedQueueNext(
+                        token,
+                        resource,
+                        preloadedQueueSongForPromotion(),
+                        transitionGain = playbackCrossfadeGains(progress).second,
+                        fadeOutEndPositionMs = endPositionMs,
+                    )
+                ) {
+                    crossfadeCompletionGuard.discardConsumedCompletion()
+                    nextTrackPreloadJob = null
+                    nextTrackPreloadToken = null
+                    nextTrackPreloadResource = null
+                    nextTrackPreloadSong = null
+                    nextTrackPreloadSourceSong = null
+                    nextTrackPreloadExpectedInstanceId = 0L
+                    nextTrackPreloadAttempt = null
+                    isCrossfading = false
+                    crossfadeJob = null
+                    return@launch
+                }
                 crossfadeController.start(
                     nextSong = nextSong,
                     outgoingSong = player.currentSong.value,
