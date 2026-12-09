@@ -2,8 +2,10 @@ package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -76,6 +78,14 @@ fun NavigationDestination(
         LocalNavigationRoute provides route,
         LocalAlbumArtworkSource provides (route as? Screen.Album)?.artworkSource,
     ) {
-        Box(Modifier.fillMaxSize().blockInput(!(input?.acceptsInput(settled) ?: settled))) { content() }
+        // Pages are transparent at rest; an opaque page while it animates keeps the other page from showing through
+        // everything but this page's images during the crossfade.
+        val animating = visibility.transition.currentState != visibility.transition.targetState
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(if (animating) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
+                .blockInput(!(input?.acceptsInput(settled) ?: settled)),
+        ) { content() }
     }
 }
