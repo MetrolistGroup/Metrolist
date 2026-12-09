@@ -184,8 +184,31 @@ internal object VoiceSearchMatcher {
         val artistTokens = artistWords.toSet()
         val queryTokens = queryWords.toSet()
         if (artistTokens == queryTokens) return exactNameMatch(artistName, query)
-        return queryTokens.all { q -> artistTokens.any { a -> strictArtistTokenMatch(q, a) } } &&
-            artistTokens.all { a -> queryTokens.any { q -> strictArtistTokenMatch(q, a) } }
+        return matchesDistinctArtistTokens(queryWords, artistWords)
+    }
+
+    private fun matchesDistinctArtistTokens(
+        queryTokens: List<String>,
+        artistTokens: List<String>,
+    ): Boolean {
+        val matchedQueryForArtist = IntArray(artistTokens.size) { -1 }
+
+        fun assign(
+            queryIndex: Int,
+            visited: BooleanArray,
+        ): Boolean {
+            for (artistIndex in artistTokens.indices) {
+                if (visited[artistIndex] || !strictArtistTokenMatch(queryTokens[queryIndex], artistTokens[artistIndex])) continue
+                visited[artistIndex] = true
+                if (matchedQueryForArtist[artistIndex] == -1 || assign(matchedQueryForArtist[artistIndex], visited)) {
+                    matchedQueryForArtist[artistIndex] = queryIndex
+                    return true
+                }
+            }
+            return false
+        }
+
+        return queryTokens.indices.all { queryIndex -> assign(queryIndex, BooleanArray(artistTokens.size)) }
     }
 
     fun matchingArtistAliases(

@@ -828,9 +828,9 @@ internal class AutomotiveMediaLibrary(
                             (!connected || it.remoteSucceeded)
                     }
             }
-        cached?.let { return filterSongs(it.songs) }
+        cached?.let { return rankExactMatches(trimmed, playableSongs(filterSongs(it.songs))) }
 
-        val (songs, remoteSucceeded) =
+        val (songs, cachedCandidates, remoteSucceeded) =
             coroutineScope {
                 val local =
                     async(Dispatchers.Default) {
@@ -933,7 +933,7 @@ internal class AutomotiveMediaLibrary(
                                         if (result.size >= limit) break
                                         val songsById = dao.getSongsByIds(chunk).associateBy { it.id }
                                         result +=
-                                            filterSongs(chunk.mapNotNull { songsById[it]?.toSongItem() })
+                                            playableSongs(filterSongs(chunk.mapNotNull { songsById[it]?.toSongItem() }))
                                                 .take(limit - result.size)
                                     }
                                     return result
@@ -999,12 +999,8 @@ internal class AutomotiveMediaLibrary(
                                         strongTitleMatch(trimmed, song.title, song.artists.map { it.name })
                                 }
                         val localSongs = songsCustomMetadata + likedSongs + searchSongs
-                        val localCandidates =
-                            playableSongs(
-                                filterSongs(mergeDuplicateSongMetadata(localSongs))
-                                    .distinctBy { it.id },
-                            )
-                        rankExactMatches(trimmed, localCandidates)
+                        filterSongs(mergeDuplicateSongMetadata(localSongs))
+                            .distinctBy { it.id }
                     }
                 val remote =
                     async {
@@ -1014,12 +1010,10 @@ internal class AutomotiveMediaLibrary(
                 val page = remote.await()
                 val combinedSongs = local.await() + page?.items.orEmpty().filterIsInstance<SongItem>()
                 val combinedCandidates =
-                    playableSongs(
-                        filterSongs(mergeDuplicateSongMetadata(combinedSongs))
-                            .distinctBy { it.id },
-                    )
-                val combined = rankExactMatches(query.trim(), combinedCandidates)
-                combined to (page?.onlineSearchFailed == false)
+                    filterSongs(mergeDuplicateSongMetadata(combinedSongs))
+                        .distinctBy { it.id }
+                val combined = rankExactMatches(query.trim(), playableSongs(combinedCandidates))
+                Triple(combined, combinedCandidates, page?.onlineSearchFailed == false)
             }
         songs.forEach { song(it) }
         synchronized(searchCacheLock) {
@@ -1027,10 +1021,23 @@ internal class AutomotiveMediaLibrary(
                 if (searchResults.size >= MAX_CACHED_SEARCHES) {
                     searchResults.keys.firstOrNull()?.let(searchResults::remove)
                 }
-                searchResults[key] = CachedSearch(songs, nowMs(), remoteSucceeded, generation)
+                searchResults[key] = CachedSearch(cachedCandidates, nowMs(), remoteSucceeded, generation)
             }
         }
         return songs
+    }
+
+    private fun cachedSearchCandidates(query: String): List<SongItem> {
+        val key = query.trim().lowercase()
+        if (key.isBlank()) return emptyList()
+        return synchronized(searchCacheLock) {
+            val current = searchGeneration
+            searchResults[key]
+                ?.takeIf {
+                    it.generation == current && nowMs() - it.cachedAtMs < SEARCH_CACHE_TTL_MS
+                }?.songs
+                .orEmpty()
+        }
     }
 
     suspend fun resolveSong(mediaItem: MediaItem): SongItem? {
@@ -1237,7 +1244,10 @@ internal class AutomotiveMediaLibrary(
                     ?.let { return AutomotiveVoiceQueue(it) }
                 voiceSongs = searchSongs(request.searchQuery)
             }
-            exactArtist = exactVoiceArtist(voiceSongs, request.searchQuery)
+            val exactArtistSongs =
+                (voiceSongs + cachedSearchCandidates(request.searchQuery))
+                    .distinctBy { it.id }
+            exactArtist = exactVoiceArtist(exactArtistSongs, request.searchQuery)
             val playableExactArtist = exactVoiceArtist(playableSongs(voiceSongs), request.searchQuery)
             val localArtist =
                 exactArtist
@@ -1893,7 +1903,9 @@ internal class AutomotiveMediaLibrary(
         val explicitSongIds = songs.filter { it.isExplicit }.mapTo(hashSetOf()) { it.id }
         val videoTypes = mutableMapOf<String, String>()
         val videoRanks = mutableMapOf<String, Int>()
+        val durations = mutableMapOf<String, Long>()
         songs.forEach { song ->
+            song.duration?.takeIf { it > 0L }?.let { durations.putIfAbsent(song.id, it) }
             val musicVideoType = song.musicVideoType ?: return@forEach
             val rank =
                 when {
@@ -1910,10 +1922,11 @@ internal class AutomotiveMediaLibrary(
         return songs.map { song ->
             val isExplicit = song.isExplicit || song.id in explicitSongIds
             val musicVideoType = videoTypes[song.id] ?: song.musicVideoType
-            if (isExplicit == song.isExplicit && musicVideoType == song.musicVideoType) {
+            val duration = song.duration?.takeIf { it > 0L } ?: durations[song.id] ?: song.duration
+            if (isExplicit == song.isExplicit && musicVideoType == song.musicVideoType && duration == song.duration) {
                 song
             } else {
-                song.copy(isExplicit = isExplicit, musicVideoType = musicVideoType)
+                song.copy(isExplicit = isExplicit, musicVideoType = musicVideoType, duration = duration)
             }
         }
     }
