@@ -31,6 +31,7 @@ sealed interface RecognitionStatus {
     data class Success(
         val result: RecognitionResult,
         val historySaved: Boolean = true,
+        val isResolvingYoutubeMatch: Boolean = false,
     ) : RecognitionStatus
 
     data class NoMatch(

@@ -15,7 +15,10 @@ internal suspend fun completeRecognition(
     publish: (RecognitionStatus.Success) -> Unit,
     enrichmentScope: CoroutineScope,
 ): RecognitionStatus.Success {
-    var success = RecognitionStatus.Success(result)
+    var success = RecognitionStatus.Success(
+        result = result,
+        isResolvingYoutubeMatch = result.youtubeVideoId == null,
+    )
     try {
         save()
     } catch (error: CancellationException) {
@@ -28,14 +31,23 @@ internal suspend fun completeRecognition(
     if (result.youtubeVideoId == null) {
         enrichmentScope.launch {
             try {
-                val videoId = resolve() ?: return@launch
-                val enriched = success.copy(result = result.copy(youtubeVideoId = videoId))
-                publish(enriched)
-                if (success.historySaved) updateVideoId(videoId)
+                val videoId = resolve()
+                if (videoId != null) {
+                    val enriched =
+                        success.copy(
+                            result = result.copy(youtubeVideoId = videoId),
+                            isResolvingYoutubeMatch = false,
+                        )
+                    publish(enriched)
+                    if (success.historySaved) updateVideoId(videoId)
+                } else {
+                    publish(success.copy(isResolvingYoutubeMatch = false))
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 Timber.w(error, "Failed to resolve recognized song playback")
+                publish(success.copy(isResolvingYoutubeMatch = false))
             }
         }
     }

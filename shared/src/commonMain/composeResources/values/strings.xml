@@ -5278,6 +5278,9 @@
     <string name="partial_song_count">≥ %1$s</string>
     <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">Match found</string>
+    <string name="recognition_resolving_youtube">Finding on YouTube Music…</string>
+    <string name="recognition_not_on_youtube">Not available on YouTube Music</string>
+    <string name="search_in_app">Search in Metrolist</string>
     <string name="recognition_listening_hint">Hold your phone near the music</string>
     <string name="recognition_listening_internal_hint">Listening to device audio</string>
     <string name="no_recognized_songs_hint">Songs you identify will show up here.</string>

@@ -168,6 +168,9 @@ import com.metrolist.shared.generated.resources.recognition_history_save_failed
 import com.metrolist.shared.generated.resources.recognition_listening_hint
 import com.metrolist.shared.generated.resources.recognition_listening_internal_hint
 import com.metrolist.shared.generated.resources.recognition_match_found
+import com.metrolist.shared.generated.resources.recognition_not_on_youtube
+import com.metrolist.shared.generated.resources.recognition_resolving_youtube
+import com.metrolist.shared.generated.resources.search_in_app
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_description
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_not_granted
 import com.metrolist.shared.generated.resources.recognition_no_match_message
@@ -221,6 +224,7 @@ import android.provider.Settings as AndroidSettings
 fun RecognitionScreen(
     onNavigateBack: () -> Unit,
     onNavigateToHistory: () -> Unit,
+    onSearchInApp: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val database: MusicDatabase = koinInject()
@@ -463,8 +467,12 @@ fun RecognitionScreen(
                             result = effectiveResult,
                             historySaved = current.historySaved,
                             song = song,
+                            isResolvingYoutubeMatch = current.isResolvingYoutubeMatch,
                             isLiked = isLiked,
                             onPlay = { song?.let { playerConnection?.playSong(it, "") } },
+                            onSearchInApp = {
+                                onSearchInApp("${effectiveResult.title} ${effectiveResult.artist}".trim())
+                            },
                             onRetry = ::startRecognition,
                             onClose = { MusicRecognitionService.reset() },
                             onLike = {
@@ -1127,9 +1135,11 @@ private fun RecognitionSuccessState(
     result: RecognitionResult,
     historySaved: Boolean,
     song: SongItem?,
+    isResolvingYoutubeMatch: Boolean,
     isLiked: Boolean,
     onRetry: () -> Unit,
     onPlay: () -> Unit,
+    onSearchInApp: () -> Unit,
     onClose: () -> Unit,
     onLike: () -> Unit,
     onAddToPlaylist: () -> Unit,
@@ -1207,6 +1217,16 @@ private fun RecognitionSuccessState(
             )
         }
 
+        if (song == null && !isResolvingYoutubeMatch) {
+            Text(
+                text = stringResource(Res.string.recognition_not_on_youtube),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+
         if (!historySaved) {
             Text(
                 text = stringResource(Res.string.recognition_history_save_failed),
@@ -1220,8 +1240,10 @@ private fun RecognitionSuccessState(
 
         RecognitionResultActions(
             song = song,
+            isResolvingYoutubeMatch = isResolvingYoutubeMatch,
             isLiked = isLiked,
             onPlay = onPlay,
+            onSearchInApp = onSearchInApp,
             onLike = onLike,
             onAddToPlaylist = onAddToPlaylist,
             onRetry = onRetry,
@@ -1294,8 +1316,10 @@ private fun ConnectedResultButton(
 @Composable
 private fun RecognitionResultActions(
     song: SongItem?,
+    isResolvingYoutubeMatch: Boolean,
     isLiked: Boolean,
     onPlay: () -> Unit,
+    onSearchInApp: () -> Unit,
     onLike: () -> Unit,
     onAddToPlaylist: () -> Unit,
     onRetry: () -> Unit,
@@ -1326,30 +1350,79 @@ private fun RecognitionResultActions(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val firstGroupCount = if (song != null) 3 else 1
+        val resolvingLabel = stringResource(Res.string.recognition_resolving_youtube)
+        val searchLabel = stringResource(Res.string.search_in_app)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = connectedSpacing,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ConnectedResultButton(
-                onAction = onPlay,
-                enabled = song != null,
-                shapes = connectedShapes(0, firstGroupCount),
-                colors = primaryColors,
-                description = playLabel,
-                modifier = Modifier.weight(1f),
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = playLabel,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            when {
+                song != null -> {
+                    ConnectedResultButton(
+                        onAction = onPlay,
+                        enabled = true,
+                        shapes = connectedShapes(0, firstGroupCount),
+                        colors = primaryColors,
+                        description = playLabel,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            imageVector = MetrolistIcons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = playLabel,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                isResolvingYoutubeMatch -> {
+                    ConnectedResultButton(
+                        onAction = {},
+                        enabled = false,
+                        shapes = connectedShapes(0, firstGroupCount),
+                        colors = primaryColors,
+                        description = resolvingLabel,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = resolvingLabel,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                else -> {
+                    ConnectedResultButton(
+                        onAction = onSearchInApp,
+                        enabled = true,
+                        shapes = connectedShapes(0, firstGroupCount),
+                        colors = primaryColors,
+                        description = searchLabel,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            imageVector = MetrolistIcons.Rounded.Search,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = searchLabel,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
             if (song != null) {
                 val likeLabel = stringResource(if (isLiked) Res.string.liked else Res.string.action_like)
