@@ -90,6 +90,7 @@ internal class AndroidQueueTransitions(
     private var nextTrackPreloadSong: SongItem? = null
     private var nextTrackPreloadSourceSong: SongItem? = null
     private var nextTrackPreloadExpectedInstanceId = 0L
+    private var nextTrackPreloadAudioQuality: String? = null
     private var nextTrackPreloadAttempt: NextTrackPreloadAttempt? = null
     private val nextTrackPreloadInvalidation = MutableStateFlow(0L)
     private var crossfadeJob: Job? = null
@@ -356,6 +357,7 @@ internal class AndroidQueueTransitions(
         if (nextTrackPreloadAttempt == attempt) return
         cancelNextTrackPreload(resetAttempt = false)
         nextTrackPreloadAttempt = attempt
+        val preloadAudioQuality = Settings.shared.audioQuality
         nextTrackPreloadJob =
             scope.launch {
                 if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) return@launch
@@ -438,6 +440,7 @@ internal class AndroidQueueTransitions(
                 nextTrackPreloadSong = playbackSong
                 nextTrackPreloadSourceSong = sourceSong
                 nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
+                nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
             }
     }
 
@@ -487,6 +490,7 @@ internal class AndroidQueueTransitions(
                     }
                     val resource =
                         if (index == 0 && preloadedNextResource != null &&
+                            nextTrackPreloadAudioQuality == audioQualitySetting &&
                             (preloadedNextResource.videoId == candidate.id || nextTrackPreloadToken?.queueSongId == candidate.id)
                         ) {
                             preloadedNextResource
@@ -521,6 +525,7 @@ internal class AndroidQueueTransitions(
         nextTrackPreloadSong = null
         nextTrackPreloadSourceSong = null
         nextTrackPreloadExpectedInstanceId = 0L
+        nextTrackPreloadAudioQuality = null
         if (resetAttempt) {
             nextTrackPreloadAttempt = null
             nextTrackPreloadInvalidation.value++
@@ -815,6 +820,7 @@ internal class AndroidQueueTransitions(
         nextTrackPreloadSong = null
         nextTrackPreloadSourceSong = null
         nextTrackPreloadExpectedInstanceId = 0L
+        nextTrackPreloadAudioQuality = null
         nextTrackPreloadAttempt = null
         if (swapped) crossfadeController.cancel() else player.cancelNext()
         return swapped
