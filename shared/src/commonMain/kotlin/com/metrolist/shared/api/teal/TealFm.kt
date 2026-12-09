@@ -10,14 +10,14 @@ import com.metrolist.shared.api.ScrobbleApiException
 import com.metrolist.shared.api.ScrobbleFailureDisposition
 import com.metrolist.shared.api.parseRetryAfter
 import com.metrolist.shared.api.scrobbleStatusDisposition
+import com.metrolist.shared.network.readTextLimited
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
-import io.ktor.client.request.post
+import io.ktor.client.request.prepareGet
+import io.ktor.client.request.preparePost
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.HttpStatement
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
@@ -54,6 +54,7 @@ object TealFm {
     private const val HANDLE_RESOLVER = "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle"
     private const val PLC_DIRECTORY = "https://plc.directory"
     private const val MAX_STRING_BYTES = 256
+    private const val MAX_RESPONSE_BYTES = 1024 * 1024
     private val json = Json { ignoreUnknownKeys = true }
     private val tokenMutex = Mutex()
     private var cachedToken: Pair<String, String>? = null
@@ -212,8 +213,7 @@ object TealFm {
         httpClient: HttpClient,
         handle: String,
     ): String {
-        val response = httpClient.get(HANDLE_RESOLVER) { parameter("handle", handle) }
-        val body = XrpcResponse(response.status.value, response.bodyAsText(), response.headers).requireSuccess()
+        val body = httpClient.prepareGet(HANDLE_RESOLVER) { parameter("handle", handle) }.readXrpc().requireSuccess()
         return body.string("did")?.takeIf { it.startsWith("did:") }
             ?: throw ScrobbleApiException("teal.fm handle did not resolve", ScrobbleFailureDisposition.PERMANENT)
     }
@@ -228,8 +228,7 @@ object TealFm {
                 did.startsWith("did:web:") -> "https://${did.removePrefix("did:web:")}/.well-known/did.json"
                 else -> throw ScrobbleApiException("Unsupported DID method", ScrobbleFailureDisposition.PERMANENT)
             }
-        val response = httpClient.get(documentUrl)
-        val document = XrpcResponse(response.status.value, response.bodyAsText(), response.headers).requireSuccess()
+        val document = httpClient.prepareGet(documentUrl).readXrpc().requireSuccess()
         val endpoint =
             document["service"]
                 ?.jsonArray
@@ -249,9 +248,9 @@ object TealFm {
         pdsUrl: String,
         did: String,
         appPassword: String,
-    ): JsonObject {
-        val response =
-            httpClient.post("$pdsUrl/xrpc/com.atproto.server.createSession") {
+    ): JsonObject =
+        httpClient
+            .preparePost("$pdsUrl/xrpc/com.atproto.server.createSession") {
                 header(HttpHeaders.ContentType, ContentType.Application.Json)
                 setBody(
                     buildJsonObject {
@@ -259,31 +258,32 @@ object TealFm {
                         put("password", appPassword)
                     }.toString(),
                 )
-            }
-        return XrpcResponse(response.status.value, response.bodyAsText(), response.headers).requireSuccess()
-    }
+            }.readXrpc()
+            .requireSuccess()
 
     private suspend fun postRecord(
         httpClient: HttpClient,
         url: String,
         body: JsonObject,
         token: String,
-    ): XrpcResponse {
-        val response: HttpResponse =
-            httpClient.post(url) {
+    ): XrpcResponse =
+        httpClient
+            .preparePost(url) {
                 header(HttpHeaders.Authorization, "Bearer $token")
                 header(HttpHeaders.ContentType, ContentType.Application.Json)
                 setBody(body.toString())
-            }
-        return XrpcResponse(response.status.value, response.bodyAsText(), response.headers)
-    }
+            }.readXrpc()
+
+    // The resolver and PDS are chosen by the account, so cap what they can make the app buffer.
+    private suspend fun HttpStatement.readXrpc(): XrpcResponse =
+        readTextLimited(MAX_RESPONSE_BYTES).let { XrpcResponse(it.status.value, it.body, it.headers) }
 
     private class XrpcResponse(
         val status: Int,
-        text: String,
+        text: String?,
         val headers: Headers,
     ) {
-        val body: JsonObject? = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull()
+        val body: JsonObject? = text?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
 
         fun isExpiredToken(): Boolean = status == 401 || (status == 400 && body?.string("error") == "ExpiredToken")
 
