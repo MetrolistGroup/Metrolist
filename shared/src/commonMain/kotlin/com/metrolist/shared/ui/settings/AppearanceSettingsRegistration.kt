@@ -704,7 +704,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) {
                     val type = PlayerType.valueOf(it)
                     settings.playerType = type
-                    if (type == PlayerType.CLASSIC) settings.monochromePlayerControls = true
                 }
                 // The desktop player has its own layout.
                 if (host.platform != SettingsPlatform.DESKTOP) {

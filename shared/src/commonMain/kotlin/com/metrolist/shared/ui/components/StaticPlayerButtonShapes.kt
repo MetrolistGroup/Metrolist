@@ -69,9 +69,11 @@ fun PlayerGroupToggleButton(
         colors =
             ToggleButtonDefaults.colors(
                 containerColor = playerInactiveControlContainerColor(),
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                checkedContainerColor = MaterialTheme.colorScheme.secondary,
-                checkedContentColor = MaterialTheme.colorScheme.onSecondary,
+                contentColor = playerControlContentColor(),
+                checkedContainerColor =
+                    if (usesAdaptiveMonochromePlayerControls()) playerAccentContainerColor() else MaterialTheme.colorScheme.secondary,
+                checkedContentColor =
+                    if (usesAdaptiveMonochromePlayerControls()) playerOnAccentContentColor() else MaterialTheme.colorScheme.onSecondary,
             ),
         contentPadding = contentPadding,
         interactionSource = interactionSource,

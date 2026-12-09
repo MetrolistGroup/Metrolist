@@ -174,10 +174,15 @@ import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionSt
 import com.metrolist.shared.ui.components.lyrics.resolveLyricsTextColor
 import com.metrolist.shared.ui.components.nextArtworkUrl
 import com.metrolist.shared.ui.components.playbackMarquee
+import com.metrolist.shared.ui.components.playerAccentContainerColor
+import com.metrolist.shared.ui.components.playerAccentContentColor
 import com.metrolist.shared.ui.components.playerControlBlend
+import com.metrolist.shared.ui.components.playerControlContentColor
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
+import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
 import com.metrolist.shared.ui.components.rememberTrackMarquee
+import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -593,7 +598,7 @@ internal fun TabletPlayerContent(
                                                 hapticManager.perform(HapticEvent.PRESS)
                                                 viewModel.next()
                                             },
-                                            sideButtonColor = MaterialTheme.colorScheme.primary,
+                                            sideButtonColor = playerAccentContentColor(),
                                             modifier = Modifier.fillMaxWidth(),
                                         )
                                     } else {
@@ -851,14 +856,16 @@ private fun LandscapePlayerCastButton(
             IconButtonDefaults.filledIconButtonColors(
                 containerColor =
                     when {
-                        isCasting -> MaterialTheme.colorScheme.primary
+                        isCasting -> playerAccentContainerColor()
                         isClassic -> classicPlayerControlContainerColor()
+                        usesAdaptiveMonochromePlayerControls() -> playerInactiveControlContainerColor()
                         else -> MaterialTheme.colorScheme.surfaceVariant
                     },
                 contentColor =
                     when {
-                        isCasting -> MaterialTheme.colorScheme.onPrimary
+                        isCasting -> playerOnAccentContentColor()
                         isClassic -> classicPlayerControlContentColor()
+                        usesAdaptiveMonochromePlayerControls() -> playerControlContentColor()
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
             ),
@@ -869,7 +876,7 @@ private fun LandscapePlayerCastButton(
                     CircleShape,
                     color =
                         when {
-                            isCasting -> MaterialTheme.colorScheme.onPrimary
+                            isCasting -> playerOnAccentContentColor()
                             isClassic -> classicPlayerControlContentColor()
                             else -> MaterialTheme.colorScheme.primary
                         },
@@ -1005,7 +1012,7 @@ internal fun LandscapePlayerContent(
                 colors =
                     IconButtonDefaults.filledIconButtonColors(
                         containerColor = playerInactiveControlContainerColor(),
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        contentColor = playerControlContentColor(),
                     ),
                 modifier =
                     Modifier
@@ -1056,8 +1063,8 @@ internal fun LandscapePlayerContent(
                             hapticManager.perform(HapticEvent.PRESS)
                             onIsLyricsVisibleChange(!uiState.isLyricsVisible)
                         },
-                        iconColor = MaterialTheme.colorScheme.primary,
-                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        iconColor = playerAccentContentColor(),
+                        labelColor = playerControlContentColor(),
                         horizontalPadding = 0.dp,
                         verticalPadding = if (compactHeight) 0.dp else 12.dp,
                     )
@@ -1606,9 +1613,9 @@ internal fun LandscapePlayerContent(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     onToggleLike()
                                                 },
-                                                contentColor = MaterialTheme.colorScheme.primary,
-                                                buttonColor = MaterialTheme.colorScheme.primary,
-                                                onButtonColor = MaterialTheme.colorScheme.onPrimary,
+                                                contentColor = playerAccentContentColor(),
+                                                buttonColor = playerAccentContainerColor(),
+                                                onButtonColor = playerOnAccentContentColor(),
                                                 modifier = Modifier.fillMaxWidth(),
                                                 buttonSize = primaryControlSize,
                                             )
@@ -1640,7 +1647,7 @@ internal fun LandscapePlayerContent(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     viewModel.next()
                                                 },
-                                                sideButtonColor = MaterialTheme.colorScheme.primary,
+                                                sideButtonColor = playerAccentContentColor(),
                                                 modifier = Modifier.fillMaxWidth(),
                                             )
                                         }
@@ -1708,7 +1715,7 @@ private fun LyricsMenuButton(onShowLyricsMenu: () -> Unit) {
         colors =
             IconButtonDefaults.filledIconButtonColors(
                 containerColor = playerInactiveControlContainerColor(),
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                contentColor = playerControlContentColor(),
             ),
         modifier =
             Modifier
