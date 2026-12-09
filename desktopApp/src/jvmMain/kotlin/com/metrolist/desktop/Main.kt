@@ -915,22 +915,34 @@ fun main() {
 
 private val waylandFallbackAttempted = AtomicBoolean(false)
 
-private fun retryWaylandStartup(error: Throwable) {
-    if (!OsUtil.isLinux || !WaylandScale.isNativeWaylandActive() || startup.firstFrame.isCompleted) return
+private fun retryWithXWayland(error: Throwable) {
+    if (!OsUtil.isLinux || !WaylandScale.isNativeWaylandActive() || isShuttingDown.get()) return
     val hasX11Display =
         !System.getenv("DISPLAY").isNullOrBlank() ||
             System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
     if (!hasX11Display || !waylandFallbackAttempted.compareAndSet(false, true)) return
+    System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.message}")
+    val supervisorPid = System.getenv("METROLIST_WAYLAND_SUPERVISOR_PID")?.toLongOrNull()
+    val parentPid =
+        ProcessHandle
+            .current()
+            .parent()
+            .orElse(null)
+            ?.pid()
+    if (supervisorPid != null && parentPid == supervisorPid) {
+        // Let the launcher keep ownership of the replacement process and terminal signals.
+        Runtime.getRuntime().halt(1)
+    }
     val result =
         runCatching {
-            val builder = ProcessBuilder(desktopRestartCommand()).prepareDesktopRelaunch()
+            val builder = ProcessBuilder(desktopRestartCommand()).prepareDesktopRelaunch(resetWaylandFallback = false)
+            builder.environment()["METROLIST_WAYLAND_FALLBACK"] = builder.environment()["METROLIST_USE_WAYLAND"].orEmpty()
             builder.environment()["METROLIST_USE_WAYLAND"] = "0"
             builder.environment()["GDK_BACKEND"] = "x11"
             DesktopSingleInstance.release()
             builder.inheritIO().start()
         }
     if (result.isSuccess) {
-        System.err.println("[Main] Wayland startup failed, retrying with XWayland: ${error.message}")
         Runtime.getRuntime().halt(0)
     }
     System.err.println("[Main] XWayland retry failed: ${result.exceptionOrNull()?.message}")
@@ -960,12 +972,12 @@ fun main(args: Array<String>) {
             UiState.showCrashLogs = true
             installCrashHandler = false
         }
-        if (installCrashHandler) DesktopCrashRecovery.install(::retryWaylandStartup)
+        if (installCrashHandler) DesktopCrashRecovery.install(::retryWithXWayland)
         configureDesktopJvmErrorFile()
         NativeMemoryTrimmer.limitArenasByReexec()
         runDesktopApp(args)
     } catch (error: Throwable) {
-        retryWaylandStartup(error)
+        retryWithXWayland(error)
         val handler = Thread.getDefaultUncaughtExceptionHandler() ?: throw error
         handler.uncaughtException(Thread.currentThread(), error)
     }

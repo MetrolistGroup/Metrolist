@@ -75,10 +75,10 @@ internal fun macOSAppRelaunchCommand(appCommand: List<String>): List<String> {
 internal fun windowsDelayedRestartCommand(appCommand: List<String>): List<String> =
     listOf("cmd", "/c", "\"ping -n 2 127.0.0.1 >nul & start \"\" ${appCommand.joinToString(" ") { "\"$it\"" }}\"")
 
-internal fun ProcessBuilder.prepareDesktopRelaunch(): ProcessBuilder =
+internal fun ProcessBuilder.prepareDesktopRelaunch(resetWaylandFallback: Boolean = true): ProcessBuilder =
     apply {
         environment().remove("_JPACKAGE_LAUNCHER")
-        WaylandScale.restoreRelaunchEnvironment(environment())
+        WaylandScale.restoreRelaunchEnvironment(environment(), resetWaylandFallback)
         if (System.getProperty("os.name").startsWith("Mac", ignoreCase = true)) {
             val command = command()
             val launcherIndex = command.indexOf("/usr/bin/open")

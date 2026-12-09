@@ -149,7 +149,16 @@ object WaylandScale {
 
     @Volatile private var originalGdkBackend: String? = null
 
-    internal fun restoreRelaunchEnvironment(environment: MutableMap<String, String>) {
+    internal fun restoreRelaunchEnvironment(
+        environment: MutableMap<String, String>,
+        resetWaylandFallback: Boolean,
+    ) {
+        environment.remove("METROLIST_WAYLAND_SUPERVISOR_PID")
+        if (resetWaylandFallback) {
+            environment.remove("METROLIST_WAYLAND_FALLBACK")?.let { original ->
+                if (original.isEmpty()) environment.remove("METROLIST_USE_WAYLAND") else environment["METROLIST_USE_WAYLAND"] = original
+            }
+        }
         if (!gdkBackendOverridden) return
         val original = originalGdkBackend
         if (original == null) environment.remove("GDK_BACKEND") else environment["GDK_BACKEND"] = original
