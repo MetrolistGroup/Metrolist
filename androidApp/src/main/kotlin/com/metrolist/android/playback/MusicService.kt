@@ -236,7 +236,7 @@ internal fun isPlaybackActive(
     castState: StateFlow<CastState>?,
 ): Boolean {
     val cast = castState?.value?.takeIf { it.isConnected } ?: return player.isPlaying.value
-    return cast.forQueueEntry(player.queueState.value)?.isPlaying == true
+    return cast.forQueueEntry(player.queueState.value)?.isActivelyPlaying == true
 }
 
 internal suspend fun observeAndroidScrobbles(
@@ -263,7 +263,7 @@ internal suspend fun observeAndroidScrobbles(
         ) { _, _, _, _, _ -> Unit },
         player.repeatLoopCount.map { Unit },
         player.queuePlaybackRequests.map { Unit },
-        castState?.map { Triple(it.isConnected, it.isPlaying, it.queueEntry?.key) }?.distinctUntilChanged()?.map { } ?: emptyFlow(),
+        castState?.map { Triple(it.isConnected, it.isActivelyPlaying, it.queueEntry?.key) }?.distinctUntilChanged()?.map { } ?: emptyFlow(),
     ).map {
         val queue = player.queueState.value
         val queueKey = queue.entries.getOrNull(queue.currentIndex)?.key

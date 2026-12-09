@@ -2037,7 +2037,7 @@ object PlayerState {
                 }
                 if (castState.isConnected) {
                     isPlaying = castState.isPlaying
-                    history.onPlayingChanged(castState.isPlaying)
+                    history.onPlayingChanged(castState.isActivelyPlaying)
                     playbackPosition.value = castState.positionMs
                     playbackDuration.value = castState.durationMs
                     progress =
@@ -3767,7 +3767,18 @@ object PlayerState {
             if (!isCurrentPlaybackTransition(generation)) return
             pendingResumePosition = song.id to (position ?: 0L)
             handedOff = true
-            if (playCastTrack(song, generation, startPlaying, position ?: 0L, resource)) return
+            // The song observer only closes a play when the song ID changes, so a duplicate queue entry closes it here.
+            if (playCastTrack(
+                    song,
+                    generation,
+                    startPlaying,
+                    position ?: 0L,
+                    resource,
+                    onLoaded = { if (previousSongId == song.id) finalizeHistory(nextSong = song) },
+                )
+            ) {
+                return
+            }
             val localResource =
                 if (resource.isCastTemporaryFile()) {
                     var fallbackFailure: Throwable? = null
@@ -5111,7 +5122,7 @@ object PlayerState {
 
     // The local player stays paused while a Cast receiver plays.
     private fun isPlaybackActive(): Boolean =
-        castManager.state.value.let { cast -> if (cast.isConnected) cast.isPlaying else player.isPlaying.value }
+        castManager.state.value.let { cast -> if (cast.isConnected) cast.isActivelyPlaying else player.isPlaying.value }
 
     private fun isSongBlocked(songId: String): Boolean = BlockedContent.isSongBlocked(songId)
 
