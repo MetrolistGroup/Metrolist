@@ -92,11 +92,11 @@ object TealFm {
                 httpClient,
                 session,
                 appPassword,
-                "com.atproto.repo.createRecord",
+                "com.atproto.repo.putRecord",
                 buildJsonObject {
                     put("repo", session.did)
                     put("collection", PLAY_COLLECTION)
-                    // A key derived from the start time makes a retried submission collide instead of duplicating the play.
+                    // A key derived from the start time makes a retried submission rewrite the same play instead of adding another.
                     put("rkey", tid(playedAt))
                     put("record", playRecord(PLAY_COLLECTION, artist, track, playedAt, album, duration))
                 },
@@ -111,10 +111,11 @@ object TealFm {
         track: String,
         album: String?,
         duration: Long?,
+        remainingSeconds: Long?,
     ): Result<Unit> =
         catchingApi {
             val now = Clock.System.now()
-            val expiry = now + (duration?.takeIf { it > 0L }?.seconds ?: 10.minutes)
+            val expiry = now + (remainingSeconds?.takeIf { it > 0L }?.seconds ?: 10.minutes)
             writeRecord(
                 httpClient,
                 session,

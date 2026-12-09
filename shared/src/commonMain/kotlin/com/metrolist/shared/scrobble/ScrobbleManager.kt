@@ -442,6 +442,7 @@ class ScrobbleManager internal constructor(
                 ?.name
                 .orEmpty()
         val reportingGeneration = reportingGeneration
+        val playedSeconds = totalPlayedMs / 1000
         currentAccounts(nowPlaying = true).forEach { account ->
             scope.launch {
                 if (!canReport(reportingGeneration)) return@launch
@@ -484,7 +485,7 @@ class ScrobbleManager internal constructor(
                         }
 
                         ScrobbleProvider.TEAL -> {
-                            val session = ScrobbleSessions.tealSession(account) ?: return@launch
+                            val session = account.tealSession ?: return@launch
                             TealFm.updateNowPlaying(
                                 GlobalInnerTube.client,
                                 session,
@@ -493,6 +494,7 @@ class ScrobbleManager internal constructor(
                                 song.title,
                                 song.album?.name,
                                 song.duration,
+                                song.duration?.minus(playedSeconds),
                             )
                         }
                     }
@@ -554,7 +556,7 @@ class ScrobbleManager internal constructor(
             }
 
             ScrobbleProvider.TEAL -> {
-                ScrobbleSessions.tealSession(account)?.let { session ->
+                account.tealSession?.let { session ->
                     TealFm.scrobble(GlobalInnerTube.client, session, account.credential, artist, track, timestamp, album, duration)
                 } ?: Result.failure<Unit>(ScrobbleApiException("teal.fm account is incomplete", ScrobbleFailureDisposition.AUTHENTICATION))
             }

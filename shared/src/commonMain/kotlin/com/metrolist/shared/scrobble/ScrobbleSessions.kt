@@ -14,6 +14,8 @@ data class ScrobbleAccount(
     val provider: ScrobbleProvider,
     val account: String,
     val credential: String,
+    /** The teal.fm repository the credential belongs to, kept together so a queued play never mixes accounts. */
+    val tealSession: TealSession? = null,
 )
 
 object ScrobbleSessions {
@@ -44,11 +46,6 @@ object ScrobbleSessions {
             ScrobbleProvider.SONOSPHERE -> _sonosphereAccount.value
             ScrobbleProvider.TEAL -> _tealAccount.value
         }
-
-    /** The teal.fm repository for [account]; null when its DID or PDS was not stored. */
-    fun tealSession(account: ScrobbleAccount): TealSession? =
-        TealSession(Settings.shared.tealDid, account.account, Settings.shared.tealPdsUrl)
-            .takeIf { account.provider == ScrobbleProvider.TEAL && it.did.isNotBlank() && it.pdsUrl.isNotBlank() }
 
     fun restorePersistedAccounts() {
         _lastFmAccount.value = loadLastFmAccount()
@@ -136,7 +133,7 @@ object ScrobbleSessions {
         Settings.shared.tealHandle = session.handle
         Settings.shared.tealAppPassword = appPassword
         Settings.shared.tealEnabled = true
-        _tealAccount.value = ScrobbleAccount(ScrobbleProvider.TEAL, session.handle, appPassword)
+        _tealAccount.value = ScrobbleAccount(ScrobbleProvider.TEAL, session.handle, appPassword, session)
     }
 
     suspend fun disconnect(
@@ -207,7 +204,12 @@ object ScrobbleSessions {
         return if (credential.isBlank() || account.isBlank() || Settings.shared.tealDid.isBlank() || Settings.shared.tealPdsUrl.isBlank()) {
             null
         } else {
-            ScrobbleAccount(ScrobbleProvider.TEAL, account, credential)
+            ScrobbleAccount(
+                ScrobbleProvider.TEAL,
+                account,
+                credential,
+                TealSession(Settings.shared.tealDid, account, Settings.shared.tealPdsUrl),
+            )
         }
     }
 
