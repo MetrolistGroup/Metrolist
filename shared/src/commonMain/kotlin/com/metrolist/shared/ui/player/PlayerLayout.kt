@@ -234,6 +234,7 @@ internal fun TabletPlayerContent(
     playerType: PlayerType = Settings.shared.playerType,
     playPauseFocusRequester: FocusRequester? = null,
     showVideoSurface: Boolean = false,
+    prepareVideoSurface: Boolean = false,
     onOpenCast: () -> Unit,
     onClose: () -> Unit,
     castState: CastState,
@@ -474,7 +475,7 @@ internal fun TabletPlayerContent(
                                             Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
-                                    if (showVideoSurface || (isVideoModeResolving && !isVideoModeActive)) {
+                                    if (showVideoSurface || prepareVideoSurface) {
                                         platform.MusicVideoSurface(
                                             modifier = Modifier.requiredSize(artworkSize),
                                             cornerRadius = PlayerArtworkCornerRadius,
@@ -928,6 +929,7 @@ internal fun LandscapePlayerContent(
     playerType: PlayerType = Settings.shared.playerType,
     playPauseFocusRequester: FocusRequester? = null,
     showVideoSurface: Boolean = false,
+    prepareVideoSurface: Boolean = false,
     castState: CastState = CastState(),
     showVideoButton: Boolean = false,
     isVideoModeActive: Boolean = false,
@@ -1321,7 +1323,7 @@ internal fun LandscapePlayerContent(
                                             Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
-                                    if (showVideoSurface || (isVideoModeResolving && !isVideoModeActive)) {
+                                    if (showVideoSurface || prepareVideoSurface) {
                                         platform.MusicVideoSurface(
                                             modifier = Modifier.requiredSize(artworkSize),
                                             cornerRadius = PlayerArtworkCornerRadius,

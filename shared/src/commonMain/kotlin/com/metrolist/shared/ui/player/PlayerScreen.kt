@@ -1106,11 +1106,9 @@ fun PlayerScreen(
             currentSong?.id == uiState.currentSong?.id
     val prepareVideoSurface =
         !showVideoSurface &&
-            isVideoModeResolving &&
-            !isVideoModeActive &&
             playerContentState.isVisible &&
             !uiState.isLyricsVisible &&
-            currentSong?.id == uiState.currentSong?.id
+            ((isVideoModeResolving && !isVideoModeActive) || shouldPresentMusicVideo)
 
     val isCanvasBackdropVisible =
         usesCanvasThumbnail &&
@@ -1737,6 +1735,7 @@ fun PlayerScreen(
                                     playerType = playerType,
                                     playPauseFocusRequester = playPauseFocusRequester,
                                     showVideoSurface = showVideoSurface,
+                                    prepareVideoSurface = prepareVideoSurface,
                                     onOpenCast = openCastDialog,
                                     onClose = onClose,
                                     castState = castState,
@@ -1785,6 +1784,7 @@ fun PlayerScreen(
                                     playerType = playerType,
                                     playPauseFocusRequester = playPauseFocusRequester,
                                     showVideoSurface = showVideoSurface,
+                                    prepareVideoSurface = prepareVideoSurface,
                                     castState = castState,
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,

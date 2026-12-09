@@ -100,6 +100,7 @@ fun parseAllMusicVideoCounterparts(
     parseSong: (JsonObject) -> SongItem? = { null },
 ): List<MusicVideoCounterpart> {
     val result = mutableListOf<MusicVideoCounterpart>()
+    val seenSources = mutableSetOf<String>()
     for (wrapper in response.findObjects("playlistPanelVideoWrapperRenderer")) {
         val primaryHolder = wrapper["primaryRenderer"] as? JsonObject ?: continue
         val primaryId = primaryHolder.panelVideoId() ?: continue
@@ -109,24 +110,28 @@ fun parseAllMusicVideoCounterparts(
             val counterpartHolder = counterpart["counterpartRenderer"] as? JsonObject ?: continue
             val counterpartId = counterpartHolder.panelVideoId() ?: continue
             if (counterpartId == primaryId) continue
-            val forwardSegments = counterpart.parseSegments(forward = true)
-            val forwardMap = forwardSegments.takeIf { it.isNotEmpty() }?.let(::CounterpartPositionMap)
-            result +=
-                MusicVideoCounterpart(
-                    sourceVideoId = primaryId,
-                    targetVideoId = counterpartId,
-                    targetMusicVideoType = counterpart.findMusicVideoType(),
-                    positionMap = forwardMap,
-                    targetSong = parseSong(counterpartHolder)?.takeIf { it.id == counterpartId },
-                )
-            result +=
-                MusicVideoCounterpart(
-                    sourceVideoId = counterpartId,
-                    targetVideoId = primaryId,
-                    targetMusicVideoType = null,
-                    positionMap = forwardMap?.reversed(),
-                    targetSong = parseSong(primaryHolder)?.takeIf { it.id == primaryId },
-                )
+            if (seenSources.add(primaryId)) {
+                val forwardSegments = counterpart.parseSegments(forward = true)
+                result +=
+                    MusicVideoCounterpart(
+                        sourceVideoId = primaryId,
+                        targetVideoId = counterpartId,
+                        targetMusicVideoType = counterpart.findMusicVideoType(),
+                        positionMap = forwardSegments.takeIf { it.isNotEmpty() }?.let(::CounterpartPositionMap),
+                        targetSong = parseSong(counterpartHolder)?.takeIf { it.id == counterpartId },
+                    )
+            }
+            if (seenSources.add(counterpartId)) {
+                val reverseSegments = counterpart.parseSegments(forward = false)
+                result +=
+                    MusicVideoCounterpart(
+                        sourceVideoId = counterpartId,
+                        targetVideoId = primaryId,
+                        targetMusicVideoType = null,
+                        positionMap = reverseSegments.takeIf { it.isNotEmpty() }?.let(::CounterpartPositionMap),
+                        targetSong = parseSong(primaryHolder)?.takeIf { it.id == primaryId },
+                    )
+            }
         }
     }
     return result

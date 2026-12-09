@@ -88,6 +88,12 @@ class MusicVideoResolver(
     private val songLookup: suspend (String) -> SongItem? = { videoId ->
         GlobalYouTubeRepository.instance.getSongMetadata(videoId)
     },
+    private val onClearCounterpartCache: () -> Unit = {
+        GlobalYouTubeRepository.instance.clearCounterpartCache()
+    },
+    private val onEvictCounterpartCache: (String) -> Unit = { videoId ->
+        GlobalYouTubeRepository.instance.evictCounterpartCache(videoId)
+    },
     private val settings: Settings = Settings.shared,
     private val clock: Clock = Clock.System,
 ) {
@@ -191,11 +197,12 @@ class MusicVideoResolver(
         }
         val albumId = song.album?.id ?: songLookup(song.id)?.album?.id
         if (albumId != null) {
-            lookupAlbumVideo(song, albumId)?.takeIf { it != song.id }?.let { mvId ->
+            lookupAlbumVideo(song, albumId)?.takeIf { it.id != song.id }?.let { match ->
                 val result =
                     MusicVideoResult.Found(
-                        videoId = mvId,
+                        videoId = match.id,
                         source = CounterpartResolutionSource.ALBUM_RELEASE,
+                        targetSong = match,
                     )
                 cacheResult(song, result, generation)
                 return result
@@ -211,7 +218,7 @@ class MusicVideoResolver(
     private suspend fun lookupAlbumVideo(
         song: SongItem,
         albumId: String,
-    ): String? {
+    ): SongItem? {
         val albumPage =
             try {
                 albumLookup(albumId)
@@ -254,7 +261,7 @@ class MusicVideoResolver(
 
         if (match != null && match.id != song.id) {
             YtLogger.d(TAG, "resolved official music video from album release")
-            return match.id
+            return match
         }
         return null
     }
@@ -400,6 +407,7 @@ class MusicVideoResolver(
     }
 
     suspend fun evictMapping(song: SongItem) {
+        onEvictCounterpartCache(song.id)
         cacheMutex.withLock {
             cacheGeneration++
             cache.entries.removeAll { it.key == buildCacheKey(song) || it.value.videoId == song.id }
@@ -424,6 +432,7 @@ class MusicVideoResolver(
     }
 
     suspend fun clearCache() {
+        onClearCounterpartCache()
         cacheMutex.withLock {
             cacheGeneration++
             cache.clear()
@@ -452,7 +461,7 @@ class MusicVideoResolver(
         if (officialPage.onlineSearchFailed) return MusicVideoResult.Error
         val officialMatch = MusicVideoMatcher.findBestMatch(item, officialPage.items)
         if (officialMatch != null && isOfficialVideoType(officialMatch.musicVideoType)) {
-            return MusicVideoResult.Found(officialMatch.id)
+            return MusicVideoResult.Found(officialMatch.id, targetSong = officialMatch)
         }
 
         val widePage =
@@ -468,14 +477,14 @@ class MusicVideoResolver(
         val wideMatch = MusicVideoMatcher.findBestMatch(item, widePage.items)
 
         if (wideMatch != null && isOfficialVideoType(wideMatch.musicVideoType)) {
-            return MusicVideoResult.Found(wideMatch.id)
+            return MusicVideoResult.Found(wideMatch.id, targetSong = wideMatch)
         }
 
         val bestMatch =
             officialMatch?.takeIf { acceptsMusicVideoType(it.musicVideoType) }
                 ?: wideMatch?.takeIf { acceptsMusicVideoType(it.musicVideoType) }
 
-        return bestMatch?.let { MusicVideoResult.Found(it.id) } ?: MusicVideoResult.NotFound
+        return bestMatch?.let { MusicVideoResult.Found(it.id, targetSong = it) } ?: MusicVideoResult.NotFound
     }
 
     private suspend fun lookupAuthoritative(

@@ -85,6 +85,7 @@ internal class AndroidVideoModeController(
     private val _isVideoViewerVisible = MutableStateFlow(Settings.shared.videoViewerVisible)
     val isVideoViewerVisible: StateFlow<Boolean> = _isVideoViewerVisible.asStateFlow()
     private var videoModeJob: Job? = null
+    private var metadataUpdateJob: Job? = null
     private var videoModeGeneration = 0L
     private var videoModeSongId: String? = null
     private var videoModePositionMap: CounterpartPositionMap? = null
@@ -297,6 +298,8 @@ internal class AndroidVideoModeController(
         videoModeSongId = sourceSong.id
 
         videoModeJob?.cancel()
+        metadataUpdateJob?.cancel()
+        metadataUpdateJob = null
         _isVideoModeResolving.value = true
         Timber.tag(MUSIC_VIDEO_TAG).d(
             "mode request generation=%d sourceVideoId=%s wantVideo=%s sourceIsVideo=%s instance=%d queueRequest=%d positionMs=%d playing=%s playWhenReady=%s",
@@ -326,10 +329,11 @@ internal class AndroidVideoModeController(
         )
         videoModeJob =
             scope.launch(Dispatchers.Main.immediate, start = CoroutineStart.UNDISPATCHED) {
+                var metadataDeferred: Deferred<SongItem?>? = null
+                var handedOffMetadataDeferred = false
                 try {
                     var playbackSong = sourceSong
                     var positionMap: CounterpartPositionMap? = null
-                    var metadataDeferred: Deferred<SongItem?>? = null
                     val originalAudio = originalAudioForVideo(sourceSong.id, videoModeSongId, videoModeOriginalAudioSong)
                     if (wantVideo && !sourceSong.isVideoSong && !isPodcastEpisode) {
                         when (val result = musicVideoResolver.resolveMusicVideo(sourceSong)) {
@@ -344,19 +348,24 @@ internal class AndroidVideoModeController(
                                 )
                                 playbackSong =
                                     result.targetSong
-                                        ?: sourceSong
-                                            .copy(
-                                                id = result.videoId,
-                                                musicVideoType = MUSIC_VIDEO_TYPE_OMV,
-                                                endpointParams = null,
-                                            ).also {
-                                                // Overlap counterpart metadata with stream extraction instead of blocking video start.
-                                                metadataDeferred =
-                                                    async(Dispatchers.IO) {
-                                                        runCatching { GlobalYouTubeRepository.instance.getSongMetadata(result.videoId) }
-                                                            .getOrNull()
-                                                    }
-                                            }
+                                        ?: SongItem(
+                                            id = result.videoId,
+                                            title = sourceSong.title,
+                                            thumbnail = sourceSong.thumbnail,
+                                            artists = sourceSong.artists,
+                                            album = null,
+                                            duration = sourceSong.duration,
+                                            isExplicit = sourceSong.isExplicit,
+                                            musicVideoType = MUSIC_VIDEO_TYPE_OMV,
+                                            queueSourceTitle = sourceSong.queueSourceTitle,
+                                        ).also {
+                                            // Overlap counterpart metadata with stream extraction instead of blocking video start.
+                                            metadataDeferred =
+                                                scope.async(Dispatchers.IO) {
+                                                    runCatching { GlobalYouTubeRepository.instance.getSongMetadata(result.videoId) }
+                                                        .getOrNull()
+                                                }
+                                        }
                                 positionMap = result.positionMap
                             }
 
@@ -487,8 +496,8 @@ internal class AndroidVideoModeController(
                     @OptIn(ExperimentalCoroutinesApi::class)
                     val resolvedMetadata =
                         metadataDeferred?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()
-                    metadataDeferred?.cancel()
                     if (resolvedMetadata != null) {
+                        handedOffMetadataDeferred = true
                         playbackSong =
                             resolvedMetadata.copy(
                                 originalQueueItemId = sourceSong.originalQueueItemId ?: sourceSong.id,
@@ -613,6 +622,32 @@ internal class AndroidVideoModeController(
                         }
                     _isVideoModeActive.value = wantVideo
                     setVideoViewerVisible(wantVideo)
+                    val pendingMetadata = metadataDeferred
+                    if (pendingMetadata != null && !handedOffMetadataDeferred) {
+                        handedOffMetadataDeferred = true
+                        val committedInstanceId = player.currentPlaybackInstanceId
+                        val committedOriginId = sourceSong.originalQueueItemId ?: sourceSong.id
+                        val committedOccurrenceId = sourceSong.playlistOccurrenceIdentity()
+                        val committedVideoId = playbackSong.id
+                        metadataUpdateJob?.cancel()
+                        metadataUpdateJob =
+                            scope.launch(Dispatchers.Main.immediate) {
+                                try {
+                                    val resolved = pendingMetadata.await() ?: return@launch
+                                    if (generation != videoModeGeneration || resolved.id != committedVideoId) return@launch
+                                    player.updateCommittedSongMetadata(
+                                        expectedPlaybackInstanceId = committedInstanceId,
+                                        song =
+                                            resolved.copy(
+                                                originalQueueItemId = committedOriginId,
+                                                playlistOccurrenceId = committedOccurrenceId,
+                                            ),
+                                    )
+                                } finally {
+                                    pendingMetadata.cancel()
+                                }
+                            }
+                    }
                     PlaybackEventLog.info(
                         PlaybackEventKind.PLAYER,
                         "Android video mode committed.",
@@ -662,7 +697,11 @@ internal class AndroidVideoModeController(
                         )
                     }
                 } finally {
-                    if (generation == videoModeGeneration) _isVideoModeResolving.value = false
+                    if (!handedOffMetadataDeferred) metadataDeferred?.cancel()
+                    if (generation == videoModeGeneration) {
+                        _isVideoModeResolving.value = false
+                        player.reconcileVideoSurfaceState()
+                    }
                     Timber.tag(MUSIC_VIDEO_TAG).d(
                         "mode finished generation=%d currentGeneration=%d resolving=%s",
                         generation,
@@ -697,6 +736,8 @@ internal class AndroidVideoModeController(
         videoModeGeneration++
         videoModeJob?.cancel()
         videoModeJob = null
+        metadataUpdateJob?.cancel()
+        metadataUpdateJob = null
         videoModeSongId = null
         videoModePositionMap = null
         videoModeOriginalAudioSong = null

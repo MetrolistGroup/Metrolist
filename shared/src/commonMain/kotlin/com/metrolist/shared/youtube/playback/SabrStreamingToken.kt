@@ -24,10 +24,8 @@ internal fun sabrStreamingTokenSupplier(
     if (kinds.none { it in provider.capabilities.providers }) return null
     val session = innerTube.sessionSnapshot()
     val mintMutex = Mutex()
-    var cachedToken: ByteArray? = null
     return supplier@{
         mintMutex.withLock {
-            cachedToken?.let { return@supplier it }
             if (innerTube.sessionSnapshot().generation != session.generation || kinds.none { it in provider.capabilities.providers }) {
                 return@supplier null
             }
@@ -41,7 +39,10 @@ internal fun sabrStreamingTokenSupplier(
                 innerTube.sessionSnapshot().generation == session.generation ||
                     (session.visitorData.isNullOrBlank() && innerTube.sessionSnapshotWithVisitorData(session, visitor) != null)
             if (!isCurrent()) return@supplier null
-            val result = provider.getPoToken(bootstrap.videoId, visitor, session.cookie.takeIf { manifest.request.cookies })
+            val cookie = session.cookie.takeIf { manifest.request.cookies }
+            val result =
+                provider.peekCachedPoToken(bootstrap.videoId, visitor, cookie)
+                    ?: provider.getPoToken(bootstrap.videoId, visitor, cookie)
             if (!isCurrent() || result?.visitorData != visitor) return@supplier null
             val token = result.streamingDataToken
             if (token.isBlank() || token.length > 21848) return@supplier null
@@ -49,7 +50,6 @@ internal fun sabrStreamingTokenSupplier(
             Base64
                 .decode(standard.padEnd(standard.length + (4 - standard.length % 4) % 4, '='))
                 .takeIf { it.isNotEmpty() && it.size <= 16 * 1024 }
-                ?.also { cachedToken = it }
         }
     }
 }

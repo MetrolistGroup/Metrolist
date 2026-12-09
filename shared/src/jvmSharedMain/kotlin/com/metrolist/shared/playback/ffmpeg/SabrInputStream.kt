@@ -234,6 +234,19 @@ class SabrInputStream(
         synchronized(stateLock) {
             startIfNeeded(position)
             var availableEnd = cachedEndAt(position)
+            if (
+                availableEnd == null &&
+                receivedMedia &&
+                !closed &&
+                !producerSuspended &&
+                failure == null &&
+                producerInitialPlayerTimeMs > 0L &&
+                cachedRanges.any { it.first > position }
+            ) {
+                // Sequential container probes past the init segment need bytes before a nonzero startup offset.
+                startProducer(0L)
+                availableEnd = cachedEndAt(position)
+            }
             var readDeadlineNanos =
                 if (receivedMedia) {
                     System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(readTimeoutMs)
@@ -309,6 +322,10 @@ class SabrInputStream(
             }
             if (position < (mediaSize ?: Long.MAX_VALUE) && !isFullyCached()) {
                 val uncached = cachedEndAt(position) == null
+                // Opening byte 0 before the init segment arrives is the initial container probe, not a seek to 0.
+                if (position == 0L && uncached && !receivedMedia && producerInitialPlayerTimeMs > 0L && producer?.isActive == true) {
+                    return position
+                }
                 val targetTimeMs =
                     synchronized(playbackPositionLock) {
                         if (position == 0L && uncached) 0L else (playbackPositionMs - seekPrerollMs).coerceAtLeast(0L)

@@ -43,6 +43,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.Url
+import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
@@ -1025,6 +1026,7 @@ class DefaultStreamResolver(
 
         // Keep the queue audio ID as the resource identity even when extracting its music-video counterpart.
         val resourceSessionFingerprint = playbackSessionFingerprint()
+        val attestationReported = atomic(false)
         val resource =
             stream.toPlaybackResource(videoId, sourceSong?.duration, confirmedLive = false, hints.isLive != false).copy(
                 counterpartSource = counterpartSource,
@@ -1033,16 +1035,18 @@ class DefaultStreamResolver(
                 onSabrAttestationPending =
                     if (stream.sabrBootstrap != null) {
                         {
-                            resolverScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                                if (playbackSessionFingerprint() == resourceSessionFingerprint) {
-                                    reportPlaybackFailure(
-                                        videoId,
-                                        stream.clientName,
-                                        null,
-                                        stream.profileId,
-                                        hints,
-                                        PlaybackFailureCategory.SABR_ATTESTATION,
-                                    )
+                            if (attestationReported.compareAndSet(false, true)) {
+                                resolverScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                                    if (playbackSessionFingerprint() == resourceSessionFingerprint) {
+                                        reportPlaybackFailure(
+                                            videoId,
+                                            stream.clientName,
+                                            null,
+                                            stream.profileId,
+                                            hints,
+                                            PlaybackFailureCategory.SABR_ATTESTATION,
+                                        )
+                                    }
                                 }
                             }
                         }

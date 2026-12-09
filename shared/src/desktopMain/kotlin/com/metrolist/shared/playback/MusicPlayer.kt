@@ -2391,7 +2391,6 @@ class MusicPlayer(
                 )
             },
             seekPrerollMs = SabrInputStream.VIDEO_SEEK_PREROLL_MS,
-            initialPlayerTimeMs = currentPlaybackPositionMs(),
         )
     }
 
