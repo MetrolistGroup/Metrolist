@@ -1638,25 +1638,8 @@ class ExoPlaybackPlayer(
     }
 
     private var activeVideoSurface: Any? = null
-    private var pendingSurfaceCleanupJob: Job? = null
 
-    private fun expectsVideoSurface(): Boolean =
-        activeVideoSurface != null || isVideoTransitionPending() || pendingSurfaceCleanupJob?.isActive == true
-
-    private fun schedulePendingSurfaceCleanupIfNeeded(hasVideo: Boolean) {
-        pendingSurfaceCleanupJob?.cancel()
-        pendingSurfaceCleanupJob = null
-        if (!hasVideo || activeVideoSurface != null || !isVideoTransitionPending()) return
-        val expectedInstance = currentInstance
-        pendingSurfaceCleanupJob =
-            scope.launch {
-                delay(2_000L.milliseconds)
-                if (activeVideoSurface == null && !isVideoTransitionPending() && currentInstance == expectedInstance) {
-                    updateVideoProducer(activeVideoSource, false)
-                    setVideoTrackEnabled(exo, false)
-                }
-            }
-    }
+    private fun expectsVideoSurface(): Boolean = activeVideoSurface != null || isVideoTransitionPending()
 
     override fun setVideoSurface(surface: Any?) {
         Timber.tag(MUSIC_VIDEO_TAG).d(
@@ -1667,10 +1650,6 @@ class ExoPlaybackPlayer(
             surfaceName(activeVideoSurface),
             surfaceName(surface),
         )
-        if (surface != null) {
-            pendingSurfaceCleanupJob?.cancel()
-            pendingSurfaceCleanupJob = null
-        }
         activeVideoSurface = surface
         recordPlaybackState("Android playback surface changed.")
         updateVideoProducer(activeVideoSource, surface != null)
@@ -1704,8 +1683,6 @@ class ExoPlaybackPlayer(
     }
 
     override fun reconcileVideoSurfaceState() {
-        pendingSurfaceCleanupJob?.cancel()
-        pendingSurfaceCleanupJob = null
         if (activeVideoSurface == null && !isVideoTransitionPending() && currentResource?.hasVideo == true) {
             updateVideoProducer(activeVideoSource, false)
             setVideoTrackEnabled(exo, false)
@@ -3180,7 +3157,10 @@ class ExoPlaybackPlayer(
                         },
                     )
                 } else {
-                    if (shouldAwaitQueueReplacementReadiness(prepareInBackground, replaceCurrentQueueItem)) {
+                    if (
+                        shouldAwaitQueueReplacementReadiness(prepareInBackground, replaceCurrentQueueItem) ||
+                        (replaceInForeground && previousInstance > 0L)
+                    ) {
                         val preparation =
                             try {
                                 speculativeQueueReplacementPreparation = true
@@ -3278,7 +3258,6 @@ class ExoPlaybackPlayer(
                 _currentPlaybackResource.value = preparedResource
                 _loadError.value = null
                 currentInstance = instanceCounter.incrementAndGet()
-                schedulePendingSurfaceCleanupIfNeeded(preparedResource.hasVideo)
                 liveSessionStartElapsedRealtimeMs =
                     if (preparedResource.isLive && candidate.playWhenReady) {
                         SystemClock.elapsedRealtime()

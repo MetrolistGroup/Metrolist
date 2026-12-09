@@ -80,6 +80,7 @@ class SabrInputStream(
     private var producer: Job? = null
     private var producerSuspended = false
     private var producerInitialPlayerTimeMs = 0L
+    private var awaitingInitialMidSongProbe = false
     private var startupDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(startupTimeoutMs)
 
     init {
@@ -88,7 +89,10 @@ class SabrInputStream(
         require(startupTimeoutMs > 0L) { "SABR startup timeout must be positive" }
         require(readTimeoutMs > 0L) { "SABR read timeout must be positive" }
         require(seekPrerollMs >= 0L) { "SABR seek preroll must not be negative" }
-        if (startImmediately) startProducer((playbackPositionMs - seekPrerollMs).coerceAtLeast(0L))
+        if (startImmediately) {
+            val initialStartMs = (playbackPositionMs - seekPrerollMs).coerceAtLeast(0L)
+            startProducer(initialStartMs, isInitialMidSongStart = initialStartMs > 0L)
+        }
     }
 
     fun shareCachedDataFrom(source: SabrInputStream) {
@@ -144,7 +148,10 @@ class SabrInputStream(
         startProducer(if (position == 0L && prefixEnd == null) 0L else maxOf(target, cachedChunkEndTimes[prefixEnd] ?: 0L))
     }
 
-    private fun startProducer(initialPlayerTimeMs: Long) {
+    private fun startProducer(
+        initialPlayerTimeMs: Long,
+        isInitialMidSongStart: Boolean = false,
+    ) {
         val generation =
             synchronized(stateLock) {
                 synchronized(cacheCommitLock) {
@@ -152,6 +159,7 @@ class SabrInputStream(
                     failure = null
                     completed = false
                     producerInitialPlayerTimeMs = initialPlayerTimeMs
+                    awaitingInitialMidSongProbe = isInitialMidSongStart && initialPlayerTimeMs > 0L
                     if (!receivedMedia) {
                         startupDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(startupTimeoutMs)
                     }
@@ -234,18 +242,8 @@ class SabrInputStream(
         synchronized(stateLock) {
             startIfNeeded(position)
             var availableEnd = cachedEndAt(position)
-            if (
-                availableEnd == null &&
-                receivedMedia &&
-                !closed &&
-                !producerSuspended &&
-                failure == null &&
-                producerInitialPlayerTimeMs > 0L &&
-                cachedRanges.any { it.first > position }
-            ) {
-                // Sequential container probes past the init segment need bytes before a nonzero startup offset.
-                startProducer(0L)
-                availableEnd = cachedEndAt(position)
+            if (awaitingInitialMidSongProbe && availableEnd != null && position > (cachedEndAt(0L) ?: 0L)) {
+                awaitingInitialMidSongProbe = false
             }
             var readDeadlineNanos =
                 if (receivedMedia) {
@@ -254,6 +252,19 @@ class SabrInputStream(
                     startupDeadlineNanos
                 }
             while (!closed && failure == null && !completed && availableEnd == null) {
+                if (
+                    awaitingInitialMidSongProbe &&
+                    receivedMedia &&
+                    !producerSuspended &&
+                    producerInitialPlayerTimeMs > 0L &&
+                    cachedRanges.any { it.first > position }
+                ) {
+                    // Sequential container probes past the init segment need bytes before a nonzero startup offset.
+                    startProducer(0L)
+                    readDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(readTimeoutMs)
+                    availableEnd = cachedEndAt(position)
+                    continue
+                }
                 try {
                     if (producerSuspended) {
                         stateLock.wait()
