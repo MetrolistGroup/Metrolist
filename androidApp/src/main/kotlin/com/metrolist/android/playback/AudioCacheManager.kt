@@ -440,7 +440,7 @@ class AudioCacheManager(
         }
         if (removedAtInstance != null) manuallyRemovedCacheSongs.remove(targetSong.id, removedAtInstance)
         val existing = database.dao().cachedAudio(targetSong.id)
-        if (existing != null && audioAvailable(existing.filePath)) return@withContext
+        if (existing != null && audioAvailable(existing.filePath, readSpanProbe = true)) return@withContext
 
         synchronized(activeDownloads) {
             if (!activeDownloads.add(targetSong.id)) return@withContext
@@ -954,7 +954,7 @@ class AudioCacheManager(
     ) {
         val existing = database.dao().cachedAudio(song.id)
         if (existing?.kind == kind &&
-            (if (kind == KIND_DOWNLOAD) downloadAvailable(existing.filePath, readSpanProbe = true) else audioAvailable(existing.filePath))
+            (if (kind == KIND_DOWNLOAD) downloadAvailable(existing.filePath, readSpanProbe = true) else audioAvailable(existing.filePath, readSpanProbe = true))
         ) {
             if (kind == KIND_DOWNLOAD) {
                 val url = existing.thumbnailUrl ?: song.thumbnail
@@ -963,7 +963,7 @@ class AudioCacheManager(
             }
             return
         }
-        if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && audioAvailable(existing.filePath)) return
+        if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && audioAvailable(existing.filePath, readSpanProbe = true)) return
 
         val cacheDir = audioDirectory(kind)
         val safeId = song.id.replace(Regex("[^A-Za-z0-9._-]"), "_")
