@@ -245,20 +245,22 @@ class SabrInputStream(
             if (awaitingInitialMidSongProbe && availableEnd != null && position > (cachedEndAt(0L) ?: 0L)) {
                 awaitingInitialMidSongProbe = false
             }
+
+            fun canRestartInitialMidSongProbe(): Boolean =
+                awaitingInitialMidSongProbe &&
+                    receivedMedia &&
+                    !producerSuspended &&
+                    producerInitialPlayerTimeMs > 0L &&
+                    cachedRanges.any { it.first > position }
+
             var readDeadlineNanos =
                 if (receivedMedia) {
                     System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(readTimeoutMs)
                 } else {
                     startupDeadlineNanos
                 }
-            while (!closed && failure == null && !completed && availableEnd == null) {
-                if (
-                    awaitingInitialMidSongProbe &&
-                    receivedMedia &&
-                    !producerSuspended &&
-                    producerInitialPlayerTimeMs > 0L &&
-                    cachedRanges.any { it.first > position }
-                ) {
+            while (!closed && failure == null && availableEnd == null && (!completed || canRestartInitialMidSongProbe())) {
+                if (canRestartInitialMidSongProbe()) {
                     // Sequential container probes past the init segment need bytes before a nonzero startup offset.
                     startProducer(0L)
                     readDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(readTimeoutMs)
