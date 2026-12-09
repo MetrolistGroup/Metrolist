@@ -331,12 +331,13 @@ class AudioCacheManager(
     suspend fun getCachedPlaybackResource(
         song: SongItem,
         touch: Boolean = true,
+        readSpanProbe: Boolean = false,
     ): PlaybackResource? =
         withContext(Dispatchers.IO) {
             val songId = song.id
             val entry = database.dao().cachedAudio(songId) ?: return@withContext null
-            val fileSize = audioSize(entry.filePath)
-            if (!audioAvailable(entry.filePath)) {
+            val fileSize = audioSize(entry.filePath, readSpanProbe = readSpanProbe)
+            if (!audioAvailable(entry.filePath, readSpanProbe = readSpanProbe)) {
                 if (!audioMissing(entry.filePath)) return@withContext null
                 storageLock.song(songId) {
                     val current = database.dao().cachedAudio(songId)
