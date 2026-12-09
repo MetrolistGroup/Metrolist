@@ -2732,8 +2732,6 @@
     <string name="recently_played">Nedávno přehráno</string>
     <string name="search_online_short">Online</string>
     <string name="lyrics_search_online_query">%1$s %2$s text</string>
-    <string name="cache_whole_song_while_playing">Uložit celou skladbu do mezipaměti při přehrávání</string>
-    <string name="cache_whole_song_while_playing_desc">Stáhne zbytek streamované skladby najednou místo postupného načítání. Spotřebovává více dat.</string>
     <string name="appearance_swipe_song_gesture_queue">Gesto přejetí po skladbě ve frontě</string>
     <string name="appearance_swipe_song_gesture_queue_description">Přejetím po skladbě k počátečnímu okraji ji odeberete z fronty, i když je zamčená</string>
     <string name="legacy_recovery_export_title">Exportovat starou knihovnu</string>
