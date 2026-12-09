@@ -309,13 +309,16 @@ class AudioCacheManager(
                 .mapTo(mutableSetOf()) { it.songId }
         }
 
-    suspend fun cachedSongIds(candidates: Set<String>? = null): Set<String> =
+    suspend fun cachedSongIds(
+        candidates: Set<String>? = null,
+        readSpanProbe: Boolean = false,
+    ): Set<String> =
         withContext(Dispatchers.IO) {
             database
                 .dao()
                 .cachedAudio()
                 .first()
-                .filter { (candidates == null || it.songId in candidates) && audioAvailable(it.filePath) }
+                .filter { (candidates == null || it.songId in candidates) && audioAvailable(it.filePath, readSpanProbe = readSpanProbe) }
                 .mapTo(mutableSetOf()) { it.songId }
         }
 
