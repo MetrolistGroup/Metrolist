@@ -245,7 +245,7 @@ internal class AndroidQueueTransitions(
                             if (durationMs > 0L) {
                                 durationMs / 3L
                             } else {
-                                Settings.shared.historyDuration * 1_000L
+                                (Settings.shared.historyDuration * 1_000L).toLong()
                             }
                         isPlaying && positionMs >= thresholdMs
                     }.first { it }
