@@ -57,6 +57,8 @@ object TealFm {
     private val json = Json { ignoreUnknownKeys = true }
     private val tokenMutex = Mutex()
     private var cachedToken: Pair<String, String>? = null
+    private val statusMutex = Mutex()
+    private var statusGeneration = 0L
 
     /** Resolves [identifier] (a handle or DID) to its PDS and checks the app password there. */
     suspend fun login(
@@ -114,29 +116,47 @@ object TealFm {
         remainingSeconds: Long?,
     ): Result<Unit> =
         catchingApi {
-            val now = Clock.System.now()
-            val expiry = now + (remainingSeconds?.takeIf { it > 0L }?.seconds ?: 10.minutes)
-            writeRecord(
-                httpClient,
-                session,
-                appPassword,
-                "com.atproto.repo.putRecord",
-                buildJsonObject {
-                    put("repo", session.did)
-                    put("collection", STATUS_COLLECTION)
-                    put("rkey", "self")
-                    put(
-                        "record",
-                        buildJsonObject {
-                            put("\$type", STATUS_COLLECTION)
-                            put("time", now.toString())
-                            put("expiry", expiry.toString())
-                            put("item", playRecord(null, artist, track, now, album, duration))
-                        },
-                    )
-                },
-            )
+            // Status writes replace one record, so run them in call order and drop any a newer call superseded.
+            val generation = statusMutex.withLock { ++statusGeneration }
+            statusMutex.withLock {
+                if (generation != statusGeneration) return@withLock
+                writeStatus(httpClient, session, appPassword, artist, track, album, duration, remainingSeconds)
+            }
         }
+
+    private suspend fun writeStatus(
+        httpClient: HttpClient,
+        session: TealSession,
+        appPassword: String,
+        artist: String,
+        track: String,
+        album: String?,
+        duration: Long?,
+        remainingSeconds: Long?,
+    ) {
+        val now = Clock.System.now()
+        val expiry = now + (remainingSeconds?.takeIf { it > 0L }?.seconds ?: 10.minutes)
+        writeRecord(
+            httpClient,
+            session,
+            appPassword,
+            "com.atproto.repo.putRecord",
+            buildJsonObject {
+                put("repo", session.did)
+                put("collection", STATUS_COLLECTION)
+                put("rkey", "self")
+                put(
+                    "record",
+                    buildJsonObject {
+                        put("\$type", STATUS_COLLECTION)
+                        put("time", now.toString())
+                        put("expiry", expiry.toString())
+                        put("item", playRecord(null, artist, track, now, album, duration))
+                    },
+                )
+            },
+        )
+    }
 
     private fun playRecord(
         type: String?,
