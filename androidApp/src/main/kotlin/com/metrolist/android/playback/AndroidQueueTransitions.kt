@@ -485,8 +485,9 @@ internal class AndroidQueueTransitions(
                         return@launch
                     }
                     if (!PlaybackNetworkStateStore.current.connected || Settings.shared.maxSongCacheSize == 0) return@launch
-                    if (BlockedContent.isBlocked(candidate) || audioCacheManager.isDownloaded(candidate.id) ||
-                        audioCacheManager.isCached(candidate.id)
+                    if (BlockedContent.isBlocked(candidate) ||
+                        audioCacheManager.isDownloaded(candidate.id, readSpanProbe = true) ||
+                        audioCacheManager.isCached(candidate.id, readSpanProbe = true)
                     ) {
                         continue
                     }
@@ -497,7 +498,7 @@ internal class AndroidQueueTransitions(
                         ) {
                             preloadedNextResource
                         } else {
-                            fetchPlaybackResource(candidate, false)
+                            fetchPlaybackResource(candidate, false, true)
                         } ?: continue
                     if (sessionId != queue.queueSessionId || player.currentPlaybackInstanceId != expectedInstanceId ||
                         Settings.shared.audioQuality != audioQualitySetting

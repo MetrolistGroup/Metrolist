@@ -430,7 +430,7 @@ class AudioCacheManager(
                 cacheableAudioResource(resource)?.takeIf { it.isDirectFile || (complete && allowSabr && it.isSabr) }
                     ?: return false
             val targetSongId = cacheResource.musicVideoId ?: cacheResource.videoId
-            if (isDownloaded(targetSongId) || isCached(targetSongId)) return true
+            if (isDownloaded(targetSongId, readSpanProbe = true) || isCached(targetSongId, readSpanProbe = true)) return true
             if (DirectPlaybackCache.hasComplete(cacheResource)) return true
             val incoming = cacheResource.contentLengthBytes
             if (incoming != null) {

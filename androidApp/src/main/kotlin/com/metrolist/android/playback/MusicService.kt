@@ -695,10 +695,7 @@ class MusicService :
                 scope = serviceScope,
                 musicVideoResolver = musicVideoResolver,
                 streamResolver = streamResolver,
-                withPlaybackLoading = { block -> withQueueLoading(isPlaybackLoading = true, block = block) },
-                fetchPlaybackResource = { song, wantVideo, readSpanProbe ->
-                    fetchPlaybackResource(song, wantVideo, readSpanProbe).resource
-                },
+                fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
                 onError = ::showPlaybackErrorToast,
                 hasCachedAudio = audioCacheManager::hasCachedAudio,
             )
@@ -755,9 +752,7 @@ class MusicService :
                 history = listeningHistory,
                 repeatMode = _repeatMode,
                 shuffleModeEnabled = _shuffleModeEnabled,
-                fetchPlaybackResource = { song, wantVideo, readSpanProbe ->
-                    fetchPlaybackResource(song, wantVideo, readSpanProbe).resource
-                },
+                fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
                 isCasting = { castManager.state.value.status != CastConnectionStatus.DISCONNECTED },
                 onSave = ::savePlaybackState,
                 onQueueCleared = ::clearPersistedPlaybackState,
