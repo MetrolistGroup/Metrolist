@@ -237,7 +237,7 @@ The YouTube playlists folder reads saved remote playlists without a network requ
 
 Android voice playlist requests skip unavailable or blocked songs and page until a playable occurrence is found or the cursor ends, keeping duplicates and the unfiltered cursor.
 
-System media controls place Like beside Previous and Repeat beside Next. Repeat cycles off, all and one. Shuffle follows Repeat in overflow and Android Auto actions.
+The Android media session offers standard Previous by default. Enable **Replace Previous with Like** in Settings > Player and audio > Misc to request Like in the main row and Previous as the first extra action. Previous uses the standard player command when the host displays the extra action. Hosts that use only the legacy skip flags can omit Previous while Like occupies that slot. Repeat cycles off, all and one. Shuffle follows Repeat in overflow and Android Auto actions.
 
 Verify Android Auto changes on a head unit or the Desktop Head Unit.
 
