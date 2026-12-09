@@ -34,6 +34,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Properties
 import java.util.concurrent.CountDownLatch
@@ -1151,35 +1152,90 @@ class LinuxCredentialRecoveryTest {
     }
 
     @Test
-    fun accountIdentityResolvesFallbackCredentialsAndPairsWhilePending() {
-        val root = createTempDirectory("metrolist-pending-fallback-identity").toFile()
+    fun fallbackCredentialsDeferPairingAndPreserveKeyringGrantsUntilRecovery() {
+        val root = createTempDirectory("metrolist-pending-fallback-grants").toFile()
         try {
+            val seedSettings = Settings(MapSettings())
+            seedSettings.innerTubeCookie = "SAPISID=stored"
+            seedSettings.dataSyncId = "personal-user"
+            Settings.replaceSharedForTest(seedSettings)
+            val storedIdentity = AccountIdentity.snapshot()
+            DevicePairStore(seedSettings).save(
+                peerDeviceId = "peer-existing",
+                peerDeviceName = "Existing Phone",
+                peerModel = "Pixel",
+                identity = storedIdentity,
+                secret = ByteArray(32) { 7 },
+            )
+            val storedPairsJson = seedSettings.deviceConnectPairedDevices
+            val keyringPayload =
+                Properties().apply {
+                    setProperty("innerTubeCookie", "SAPISID=stored")
+                    setProperty("dataSyncId", "personal-user")
+                    setProperty("deviceConnectPairedDevices", storedPairsJson)
+                }
+            val payloadOut = ByteArrayOutputStream()
+            keyringPayload.store(payloadOut, null)
+
             val secretsFile =
                 File(root, "secrets.properties").apply {
-                    writeText("innerTubeCookie=SAPISID=fallback\ndataSyncId=fallback-user\n")
+                    writeText("innerTubeCookie=SAPISID=stored\ndataSyncId=personal-user\n")
                 }
-            val service = Service().apply { failure = "absent" }
+            val service =
+                Service().apply {
+                    failure = "locked"
+                    payload = payloadOut.toString(Charsets.UTF_8)
+                }
             val store = service.store(secretsFile)
             val backing = DesktopFileSettings(File(root, "settings.properties"), migratedProperties(), store)
             val settings = Settings(backing)
             Settings.replaceSharedForTest(settings)
 
             assertTrue(settings.credentialsPending)
-            val identity = AccountIdentity.snapshot()
-            assertTrue(identity.resolved)
-            assertFalse(identity.anonymous)
-            assertEquals(AccountIdentity.accountFingerprint("fallback-user"), identity.fingerprint)
+            val pendingIdentity = AccountIdentity.snapshot()
+            assertFalse(pendingIdentity.resolved)
+            assertFalse(pendingIdentity.anonymous)
 
             val pairStore = DevicePairStore(settings)
-            pairStore.save(
-                peerDeviceId = "peer-fallback",
-                peerDeviceName = "Phone",
-                peerModel = "Pixel",
-                identity = identity,
-                secret = ByteArray(32) { 2 },
-            )
+            assertFailsWith<IllegalArgumentException> {
+                pairStore.save(
+                    peerDeviceId = "peer-while-pending",
+                    peerDeviceName = "Phone",
+                    peerModel = "Pixel",
+                    identity = pendingIdentity,
+                    secret = ByteArray(32) { 2 },
+                )
+            }
+            assertFailsWith<IllegalStateException> {
+                pairStore.save(
+                    peerDeviceId = "peer-while-pending",
+                    peerDeviceName = "Phone",
+                    peerModel = "Pixel",
+                    identity = storedIdentity,
+                    secret = ByteArray(32) { 2 },
+                )
+            }
 
-            assertEquals(listOf("peer-fallback"), pairStore.pairsFor(identity).map { it.peerDeviceId })
+            service.failure = null
+            assertEquals(true, backing.recoverSecrets(settings::finishPendingSecretMigrations))
+            settings.refreshStoredValues()
+
+            assertFalse(settings.credentialsPending)
+            val recoveredIdentity = AccountIdentity.snapshot()
+            assertTrue(recoveredIdentity.resolved)
+            assertEquals(listOf("peer-existing"), pairStore.pairsFor(recoveredIdentity).map { it.peerDeviceId })
+
+            pairStore.save(
+                peerDeviceId = "peer-after-recovery",
+                peerDeviceName = "Tablet",
+                peerModel = "Pixel Tablet",
+                identity = recoveredIdentity,
+                secret = ByteArray(32) { 3 },
+            )
+            assertEquals(
+                setOf("peer-existing", "peer-after-recovery"),
+                pairStore.pairsFor(recoveredIdentity).map { it.peerDeviceId }.toSet(),
+            )
         } finally {
             Settings.replaceSharedForTest(null)
             root.deleteRecursively()

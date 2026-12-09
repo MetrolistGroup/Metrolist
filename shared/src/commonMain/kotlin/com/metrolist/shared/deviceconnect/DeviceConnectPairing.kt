@@ -334,10 +334,12 @@ internal class DevicePairStore(
 
     private fun readForAuthorization(): List<StoredDevicePair> = readStoredPairs()?.pairs.orEmpty()
 
-    private fun readForWrite(): List<StoredDevicePair> =
-        checkNotNull(readStoredPairs()?.takeIf { stored -> stored.pairs.all { it.toDevicePair() != null } }) {
+    private fun readForWrite(): List<StoredDevicePair> {
+        check(!settings.credentialsPending) { "pair grant store is pending credential recovery" }
+        return checkNotNull(readStoredPairs()?.takeIf { stored -> stored.pairs.all { it.toDevicePair() != null } }) {
             "pair grant store is invalid"
         }.pairs
+    }
 
     private fun readStoredPairs(): StoredDevicePairs? {
         val raw = settings.deviceConnectPairedDevices
