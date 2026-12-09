@@ -366,7 +366,13 @@ class MusicPlayer internal constructor(
         val startMs: Long,
         val endMs: Long,
         val normalizationGain: Float,
+        val outgoing: Pair<Long, SongItem>,
+        val incoming: Pair<Long, SongItem>,
+        val reporter: YouTubePlaybackReporter,
+        val resource: PlaybackResource?,
     ) {
+        var timeObserver: Any? = null
+
         fun positionMs(): Long {
             val seconds = CMTimeGetSeconds(player.currentTime())
             return if (seconds.isFinite() && seconds >= 0.0) (seconds * 1000).toLong() else endMs
@@ -682,6 +688,7 @@ class MusicPlayer internal constructor(
                         wantsPlayback = wantsPlayback,
                         playbackSpeed = _playbackSpeed.value,
                     )
+                    fadingOut?.let(::sampleFadeOut)
                 }
                 sleepTimerProgress.tryEmit(_currentPosition.value to _duration.value)
                 updatePlaybackObservation()
@@ -1819,6 +1826,11 @@ class MusicPlayer internal constructor(
         val outgoingInstance = crossfadeOutgoingInstance
         val incomingInstance = crossfadeIncomingInstance
         val transitionedSong = queue.skipTo(prepared.queueIndex) ?: return false
+        val fadeStartMs = crossfadeStartMs
+        val fadeEndMs = crossfadeEndMs
+        val outgoingReporter = playbackReporter
+        val keepOutgoingTail =
+            fadeOutgoing && fadeStartMs != null && fadeEndMs != null && outgoingInstance != null && incomingInstance != null
         if (incomingInstance == null) {
             completedPlaybackInstanceEvents.tryEmit(playbackInstanceId)
             playbackReporter.onPlaybackEnded(playbackInstanceId, _currentPosition.value)
@@ -1834,14 +1846,13 @@ class MusicPlayer internal constructor(
                 wantsPlayback = wantsPlayback,
                 playbackSpeed = _playbackSpeed.value,
             )
-            playbackReporter.onPlaybackEnded(outgoing.first, _currentPosition.value)
+            // A fading tail keeps reporting the outgoing song until it stops.
+            if (!keepOutgoingTail) playbackReporter.onPlaybackEnded(outgoing.first, _currentPosition.value)
             playbackReporter = incomingReporter
             crossfadePlaybackReporter = null
         }
         cleanupItemObservers()
-        val fadeStartMs = crossfadeStartMs
-        val fadeEndMs = crossfadeEndMs
-        if (fadeOutgoing && fadeStartMs != null && fadeEndMs != null) {
+        if (keepOutgoingTail) {
             val normalization =
                 _currentPlaybackResource.value.let { resource ->
                     playbackNormalizationGain(
@@ -1857,10 +1868,18 @@ class MusicPlayer internal constructor(
                 FadingOutPlayback(
                     player = oldPlayer,
                     capture = playbackCapture,
-                    startMs = fadeStartMs,
-                    endMs = fadeEndMs,
+                    startMs = requireNotNull(fadeStartMs),
+                    endMs = requireNotNull(fadeEndMs),
                     normalizationGain = if (audioTapInstalled) normalization.coerceAtMost(1f) else normalization,
-                )
+                    outgoing = requireNotNull(outgoingInstance),
+                    incoming = requireNotNull(incomingInstance),
+                    reporter = outgoingReporter,
+                    resource = _currentPlaybackResource.value,
+                ).also { fading ->
+                    // The tail runs on its own clock so it still finishes if the incoming player stalls.
+                    fading.timeObserver =
+                        oldPlayer.addPeriodicTimeObserverForInterval(CMTimeMakeWithSeconds(0.02, 1000), null) { updateFadeOut() }
+                }
         } else {
             oldPlayer.pause()
             oldPlayer.replaceCurrentItemWithPlayerItem(null)
@@ -1884,7 +1903,14 @@ class MusicPlayer internal constructor(
         if (incomingInstance != null) {
             playbackInstanceId = incomingInstance.first
             playbackInstanceFlow.value = incomingInstance.first to transitionedSong
-            if (fadingOut == null) completeCrossfadeReporting()
+            val fading = fadingOut
+            if (fading == null) {
+                completeCrossfadeReporting()
+            } else {
+                // The incoming player is current now; the overlap stays open on the tail until it stops.
+                crossfadeOutgoingInstance = null
+                crossfadeIncomingInstance = null
+            }
         } else {
             playbackInstanceId = ++nextPlaybackInstanceId
             playbackInstanceFlow.value = playbackInstanceId to transitionedSong
@@ -1923,7 +1949,13 @@ class MusicPlayer internal constructor(
 
     private fun completeCrossfadeReporting() {
         val incoming = crossfadeIncomingInstance ?: return
-        val outgoing = crossfadeOutgoingInstance ?: incoming
+        completeCrossfadeReporting(crossfadeOutgoingInstance ?: incoming, incoming)
+    }
+
+    private fun completeCrossfadeReporting(
+        outgoing: Pair<Long, SongItem>,
+        incoming: Pair<Long, SongItem>,
+    ) {
         crossfadeOutgoingInstance = null
         crossfadeIncomingInstance = null
         crossfadeReportingEvents.tryEmit(IosPlaybackOverlapEvent.Finished(outgoing, incoming))
@@ -1942,13 +1974,27 @@ class MusicPlayer internal constructor(
         }
     }
 
+    private fun sampleFadeOut(fading: FadingOutPlayback) {
+        fading.reporter.onPlaybackSample(
+            playbackInstanceId = fading.outgoing.first,
+            resource = fading.resource,
+            positionMs = fading.positionMs(),
+            isRendering = fading.player.timeControlStatus == AVPlayerTimeControlStatusPlaying,
+            wantsPlayback = wantsPlayback,
+            playbackSpeed = _playbackSpeed.value,
+        )
+    }
+
     private fun finishFadeOut() {
         val fading = fadingOut ?: return
         fadingOut = null
+        fading.timeObserver?.let(fading.player::removeTimeObserver)
+        sampleFadeOut(fading)
+        fading.reporter.onPlaybackEnded(fading.outgoing.first, fading.positionMs())
         fading.player.pause()
         fading.player.replaceCurrentItemWithPlayerItem(null)
         playbackCache?.release(fading.capture)
-        completeCrossfadeReporting()
+        completeCrossfadeReporting(fading.outgoing, fading.incoming)
         applyPlaybackVolume()
     }
 
