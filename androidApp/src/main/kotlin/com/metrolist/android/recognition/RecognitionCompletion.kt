@@ -30,23 +30,32 @@ internal suspend fun completeRecognition(
     publish(success)
     if (result.youtubeVideoId == null) {
         enrichmentScope.launch {
-            try {
-                val videoId = resolve()
-                if (videoId != null) {
-                    val enriched =
-                        success.copy(
-                            result = result.copy(youtubeVideoId = videoId),
-                            isResolvingYoutubeMatch = false,
-                        )
-                    publish(enriched)
-                    if (success.historySaved) updateVideoId(videoId)
-                } else {
-                    publish(success.copy(isResolvingYoutubeMatch = false))
+            val videoId =
+                try {
+                    resolve()
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Timber.w(error, "Failed to resolve recognized song playback")
+                    null
                 }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Timber.w(error, "Failed to resolve recognized song playback")
+            if (videoId != null) {
+                val enriched =
+                    success.copy(
+                        result = result.copy(youtubeVideoId = videoId),
+                        isResolvingYoutubeMatch = false,
+                    )
+                publish(enriched)
+                if (success.historySaved) {
+                    try {
+                        updateVideoId(videoId)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        Timber.w(error, "Failed to update recognized song video ID in history")
+                    }
+                }
+            } else {
                 publish(success.copy(isResolvingYoutubeMatch = false))
             }
         }
