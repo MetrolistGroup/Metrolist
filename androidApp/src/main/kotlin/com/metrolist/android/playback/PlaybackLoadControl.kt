@@ -24,8 +24,8 @@ internal fun playbackTargetBufferBytes(hasVideo: Boolean): Int =
     }
 
 internal fun createPlaybackLoadControl(
-    bufferForPlaybackMs: Int = 2_000,
-    bufferForPlaybackAfterRebufferMs: Int = 5_000,
+    bufferForPlaybackMs: Int = 750,
+    bufferForPlaybackAfterRebufferMs: Int = 2_000,
 ): DefaultLoadControl = PlaybackLoadControl(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs)
 
 private class PlaybackLoadControl(
