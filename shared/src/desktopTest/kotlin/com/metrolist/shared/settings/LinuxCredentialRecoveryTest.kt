@@ -1246,6 +1246,6 @@ class LinuxCredentialRecoveryTest {
         Properties().apply {
             setProperty("desktopLegacySecretCleanupV2", "true")
             setProperty("desktopLegacyPreferencesMigrated", "true")
-            setProperty("desktopAutoCacheDefaultDisabledV1", "true")
+            setProperty("desktopAutoCacheDefaultEnabledV1", "true")
         }
 }
