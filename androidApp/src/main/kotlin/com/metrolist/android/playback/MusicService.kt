@@ -670,7 +670,9 @@ class MusicService :
                 audioCacheManager = audioCacheManager,
                 musicVideoResolver = musicVideoResolver,
                 queue = queueCoordinator,
-                fetchPlaybackResource = { song, wantVideo -> fetchPlaybackResource(song, wantVideo).resource },
+                fetchPlaybackResource = { song, wantVideo, readSpanProbe ->
+                    fetchPlaybackResource(song, wantVideo, readSpanProbe).resource
+                },
                 episodeResumePosition = { song, duration ->
                     withContext(Dispatchers.IO) { PodcastLibrary.resumePosition(database, song, durationMs = duration) }
                 },
@@ -2462,7 +2464,7 @@ class MusicService :
             if (stagedShouldCommit != null) return false
             if (!PlaybackNetworkStateStore.current.connected) {
                 if (!playbackSong.isLocal && !playbackSong.id.startsWith("local_") &&
-                    audioCacheManager.getCachedPlaybackResource(playbackSong, touch = false) == null
+                    audioCacheManager.getCachedPlaybackResource(playbackSong, touch = false, readSpanProbe = true) == null
                 ) {
                     skipUnavailableOfflineSong(sessionId, request)
                 } else {
@@ -2536,7 +2538,7 @@ class MusicService :
         sessionId: Long,
         request: QueuePlaybackRequest,
     ) {
-        val available = audioCacheManager.cachedSongIds(player.songQueue.value.mapTo(mutableSetOf()) { it.id })
+        val available = audioCacheManager.cachedSongIds(player.songQueue.value.mapTo(mutableSetOf()) { it.id }, readSpanProbe = true)
         // Read the queue after the lookup suspends, so a queue move meanwhile cannot shift the chosen index.
         val songs = player.songQueue.value
         val currentIndex = player.currentMediaItemIndex.value
@@ -3325,12 +3327,13 @@ class MusicService :
     private suspend fun fetchPlaybackResource(
         song: SongItem,
         wantVideo: Boolean = song.isVideoSong,
+        readSpanProbe: Boolean = false,
     ): PlaybackFetchResult =
         withContext(Dispatchers.IO) {
             val connected = PlaybackNetworkStateStore.current.connected
             // Video mode stays on across songs, but a plain song has no video of its own, so its saved file wins.
             val skipSavedAudio = wantVideo && connected && (song.isVideoSong || song.isPodcast)
-            cachedAudioResource(skipSavedAudio) { audioCacheManager.getCachedPlaybackResource(song) }
+            cachedAudioResource(skipSavedAudio) { audioCacheManager.getCachedPlaybackResource(song, readSpanProbe = readSpanProbe) }
                 ?.let { return@withContext PlaybackFetchResult(resource = it) }
             if (
                 Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||

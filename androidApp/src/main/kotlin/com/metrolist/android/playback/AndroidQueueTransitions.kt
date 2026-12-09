@@ -52,7 +52,7 @@ internal class AndroidQueueTransitions(
     private val audioCacheManager: AudioCacheManager,
     private val musicVideoResolver: MusicVideoResolver,
     private val queue: AndroidQueueCoordinator,
-    private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
+    private val fetchPlaybackResource: suspend (SongItem, Boolean, Boolean) -> PlaybackResource?,
     private val onPreloadFailure: suspend (PlaybackResource, SongItem, Boolean, Throwable) -> Unit,
     private val onAdvance: suspend () -> Unit,
     private val episodeResumePosition: suspend (SongItem, Long) -> Long,
@@ -385,11 +385,11 @@ internal class AndroidQueueTransitions(
                     )
                 var playbackSong = selection.song
                 var playbackPositionMs = selection.positionMs
-                var resource = selection.cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo)
+                var resource = selection.cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
                 if (resource == null && playbackSong.id != nextSong.id) {
                     playbackSong = sourceSong
                     playbackPositionMs = 0L
-                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo)
+                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
                 }
                 if (resource == null || !isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
                     return@launch
@@ -414,7 +414,7 @@ internal class AndroidQueueTransitions(
                 if (token == null && playbackSong.id != nextSong.id) {
                     playbackSong = sourceSong
                     playbackPositionMs = 0L
-                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo) ?: return@launch
+                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false) ?: return@launch
                     token =
                         withContext(Dispatchers.IO) {
                             player.prepareNextTrack(
@@ -485,8 +485,9 @@ internal class AndroidQueueTransitions(
                         return@launch
                     }
                     if (!PlaybackNetworkStateStore.current.connected || Settings.shared.maxSongCacheSize == 0) return@launch
-                    if (BlockedContent.isBlocked(candidate) || audioCacheManager.isDownloaded(candidate.id) ||
-                        audioCacheManager.isCached(candidate.id)
+                    if (BlockedContent.isBlocked(candidate) ||
+                        audioCacheManager.isDownloaded(candidate.id, readSpanProbe = true) ||
+                        audioCacheManager.isCached(candidate.id, readSpanProbe = true)
                     ) {
                         continue
                     }
@@ -497,7 +498,7 @@ internal class AndroidQueueTransitions(
                         ) {
                             preloadedNextResource
                         } else {
-                            fetchPlaybackResource(candidate, false)
+                            fetchPlaybackResource(candidate, false, true)
                         } ?: continue
                     if (sessionId != queue.queueSessionId || player.currentPlaybackInstanceId != expectedInstanceId ||
                         Settings.shared.audioQuality != audioQualitySetting
@@ -725,7 +726,7 @@ internal class AndroidQueueTransitions(
                 targets = targets.filter { cacheRetryPolicy.canAttempt(it.id) },
                 isCurrent = { sessionId == queue.queueSessionId },
                 isCached = { id ->
-                    audioCacheManager.isCached(id).also { cached ->
+                    audioCacheManager.isCached(id, readSpanProbe = true).also { cached ->
                         if (cached) {
                             audioCacheManager.sabrPlaybackCache.discard(id)
                             deferredSabrCacheSongs.remove(id)
@@ -755,7 +756,7 @@ internal class AndroidQueueTransitions(
                                     deferredSabrCacheSongs.remove(song.id)
                                     null
                                 } else {
-                                    fetchPlaybackResource(song, false).also { if (it == null) cacheRetryPolicy.failed(song.id) }
+                                    fetchPlaybackResource(song, false, true).also { if (it == null) cacheRetryPolicy.failed(song.id) }
                                 }
                             },
                             store = { resource ->
@@ -765,7 +766,7 @@ internal class AndroidQueueTransitions(
                                     playbackInstanceId = player.currentPlaybackInstanceId,
                                     isCurrentSong = song.id == player.currentSong.value?.id,
                                 )
-                                audioCacheManager.isCached(resource.musicVideoId ?: song.id).also { cached ->
+                                audioCacheManager.isCached(resource.musicVideoId ?: song.id, readSpanProbe = true).also { cached ->
                                     if (cached) {
                                         pendingAutomaticCacheSongs.remove(song.id)
                                         cacheRetryPolicy.succeeded(song.id)
