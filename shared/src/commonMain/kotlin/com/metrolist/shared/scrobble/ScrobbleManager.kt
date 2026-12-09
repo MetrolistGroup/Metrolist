@@ -503,7 +503,11 @@ class ScrobbleManager internal constructor(
                                 song.album?.name,
                                 song.duration,
                                 song.duration?.minus(playedSeconds),
-                                isCurrent = { canReport(reportingGeneration) && generation == songGeneration },
+                                isCurrent = {
+                                    canReport(reportingGeneration) &&
+                                        generation == songGeneration &&
+                                        account in currentAccounts(nowPlaying = true)
+                                },
                             )
                         }
                     }
