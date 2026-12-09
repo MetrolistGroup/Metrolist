@@ -1575,7 +1575,12 @@ class ListenTogetherManager(
                     }
                     val key = if (error.code == "queue_too_large") ListenTogetherText.QUEUE_TOO_LARGE else ListenTogetherText.SERVER_ERROR
                     emitFailure(key, error.message)
-                    if (failedRoomRequest || !hasPersistedSession) disconnectIfIdle()
+                    if (failedRoomRequest || !hasPersistedSession) {
+                        disconnectIfIdle()
+                    } else if (!_roomAuthenticated.value) {
+                        socket?.cancel()
+                        connectJob?.cancel()
+                    }
                 }
             }
 

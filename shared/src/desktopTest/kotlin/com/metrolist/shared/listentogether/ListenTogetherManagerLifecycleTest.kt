@@ -2080,8 +2080,7 @@ class ListenTogetherManagerLifecycleTest {
                             if (alwaysPending) continue
                             if (rateLimitFirstReconnect && reconnectRequests.value == 1) {
                                 session.sendProtocol(codec, MessageTypes.ERROR, ErrorPayload("rate_limited", "Too many messages"))
-                                session.close()
-                                break
+                                continue
                             }
                             val accepted =
                                 resumableSession.compareAndSet(true, false) &&
