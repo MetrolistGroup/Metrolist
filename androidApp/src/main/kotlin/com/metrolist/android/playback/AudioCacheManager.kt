@@ -425,9 +425,8 @@ class AudioCacheManager(
         return try {
             val budget = currentPlaybackCaptureBudget()
             if (budget < 1024L) return false
-            val complete = Settings.shared.cacheWholeSongWhilePlaying
             val cacheResource =
-                cacheableAudioResource(resource)?.takeIf { it.isDirectFile || (complete && allowSabr && it.isSabr) }
+                cacheableAudioResource(resource)?.takeIf { it.isDirectFile || (allowSabr && it.isSabr) }
                     ?: return false
             val targetSongId = cacheResource.musicVideoId ?: cacheResource.videoId
             if (isDownloaded(targetSongId, readSpanProbe = true) || isCached(targetSongId, readSpanProbe = true)) return true
@@ -441,9 +440,9 @@ class AudioCacheManager(
                 resource = cacheResource,
                 directory = playbackCaptureDirectory(context),
                 budgetBytes = budget,
-                complete = complete,
+                complete = true,
                 audioQuality = audioQuality,
-                allowSabr = complete && allowSabr,
+                allowSabr = allowSabr,
                 currentBudgetBytes = ::currentPlaybackCaptureBudget,
             )
         } catch (cancelled: CancellationException) {

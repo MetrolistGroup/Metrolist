@@ -123,7 +123,7 @@ class CredentialPersistenceTest {
                 Properties().apply {
                     setProperty("desktopLegacySecretCleanupV2", "true")
                     setProperty("desktopLegacyPreferencesMigrated", "true")
-                    setProperty("desktopAutoCacheDefaultDisabledV1", "true")
+                    setProperty("desktopAutoCacheDefaultEnabledV1", "true")
                     setProperty("lastfmSession", "legacy")
                 }
             val backing = DesktopFileSettings(File(directory, "settings.properties"), public, store)

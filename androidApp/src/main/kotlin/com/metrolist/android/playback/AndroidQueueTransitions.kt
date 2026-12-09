@@ -67,14 +67,12 @@ internal class AndroidQueueTransitions(
         val instanceId: Long,
         val upcomingIds: List<String>,
         val cacheSize: Int,
-        val wholeSong: Boolean,
         val clientMode: String,
         val audioQuality: String,
     )
 
     private data class ForwardPreCacheSettings(
         val cacheSize: Int,
-        val wholeSong: Boolean,
         val clientMode: String,
         val audioQuality: String,
     )
@@ -267,7 +265,6 @@ internal class AndroidQueueTransitions(
                     instanceId = player.currentPlaybackInstanceId,
                     upcomingIds = upcomingIds,
                     cacheSize = Settings.shared.maxSongCacheSize,
-                    wholeSong = Settings.shared.cacheWholeSongWhilePlaying,
                     clientMode = Settings.shared.devtoolsPlaybackClient,
                     audioQuality = Settings.shared.audioQuality,
                 )
@@ -275,7 +272,6 @@ internal class AndroidQueueTransitions(
                 snapshotFlow {
                     ForwardPreCacheSettings(
                         cacheSize = Settings.shared.maxSongCacheSize,
-                        wholeSong = Settings.shared.cacheWholeSongWhilePlaying,
                         clientMode = Settings.shared.devtoolsPlaybackClient,
                         audioQuality = Settings.shared.audioQuality,
                     )
@@ -283,7 +279,6 @@ internal class AndroidQueueTransitions(
             ) { key, settings ->
                 key.copy(
                     cacheSize = settings.cacheSize,
-                    wholeSong = settings.wholeSong,
                     clientMode = settings.clientMode,
                     audioQuality = settings.audioQuality,
                 )
@@ -301,10 +296,9 @@ internal class AndroidQueueTransitions(
         // Fetches the rest of the current stream once playback passes 1/3 of the song, so skipped tracks are not cached needlessly.
         scope.launch {
             combine(
-                snapshotFlow { Settings.shared.cacheWholeSongWhilePlaying },
                 player.currentPlaybackResource,
                 PlaybackNetworkStateStore.state.map { it.connected },
-            ) { enabled, resource, connected -> cacheableAudioResource(resource)?.takeIf { enabled && connected && it.isDirectFile } }
+            ) { resource, connected -> cacheableAudioResource(resource)?.takeIf { connected && it.isDirectFile } }
                 .distinctUntilChanged()
                 .collectLatest { resource ->
                     if (resource == null) return@collectLatest
