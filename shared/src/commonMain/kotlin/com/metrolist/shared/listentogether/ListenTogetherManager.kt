@@ -1559,6 +1559,7 @@ class ListenTogetherManager(
                     session?.cancel()
                     connectJob?.cancel()
                 } else {
+                    val failedRoomRequest = hasPendingRoomRequest
                     if (
                         error.code == "user_not_found" ||
                         error.code == "session_not_found" ||
@@ -1574,7 +1575,7 @@ class ListenTogetherManager(
                     }
                     val key = if (error.code == "queue_too_large") ListenTogetherText.QUEUE_TOO_LARGE else ListenTogetherText.SERVER_ERROR
                     emitFailure(key, error.message)
-                    disconnectIfIdle()
+                    if (failedRoomRequest || !hasPersistedSession) disconnectIfIdle()
                 }
             }
 

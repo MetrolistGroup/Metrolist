@@ -1585,9 +1585,9 @@ class ListenTogetherManagerLifecycleTest {
         }
 
     @Test
-    fun `restored session clears persisted state after fifteen server rejections`() =
+    fun `restored session retries rate limits and clears persisted state after repeated rejections`() =
         runBlocking {
-            val server = HandoffTestServer()
+            val server = HandoffTestServer(rateLimitFirstReconnect = true)
             val client = loopbackClient(server.port())
             val callerScope = CoroutineScope(coroutineContext + SupervisorJob())
             val oldManager = handoffManager(callerScope, client, sessionPersistenceEnabled = true)
@@ -1993,6 +1993,7 @@ class ListenTogetherManagerLifecycleTest {
         private val alwaysPending: Boolean = false,
         private val closeOnJoin: Boolean = false,
         private val capabilitiesGate: CompletableDeferred<Unit>? = null,
+        private val rateLimitFirstReconnect: Boolean = false,
         private val receiveSuggestion: (suspend (SuggestionReceivedPayload) -> Unit)? = null,
         private val dropFirstSuggestionAck: Boolean = false,
     ) {
@@ -2077,6 +2078,11 @@ class ListenTogetherManagerLifecycleTest {
                         MessageTypes.RECONNECT -> {
                             reconnectRequests.value += 1
                             if (alwaysPending) continue
+                            if (rateLimitFirstReconnect && reconnectRequests.value == 1) {
+                                session.sendProtocol(codec, MessageTypes.ERROR, ErrorPayload("rate_limited", "Too many messages"))
+                                session.close()
+                                break
+                            }
                             val accepted =
                                 resumableSession.compareAndSet(true, false) &&
                                     activeSession.compareAndSet(false, true)
