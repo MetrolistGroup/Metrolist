@@ -131,7 +131,7 @@ import java.io.IOException
 import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.minutes
 import com.metrolist.shared.generated.resources.Res as SharedRes
 import com.metrolist.shared.generated.resources.shuffle as sharedShuffle
 import com.metrolist.shared.generated.resources.start_radio as sharedStartRadio
@@ -156,7 +156,7 @@ internal suspend fun releaseIdleTokenProvider(
             .distinctUntilChanged()
             .collectLatest { active ->
                 if (!active) {
-                    delay(60.seconds)
+                    delay(6.minutes)
                     tokenProvider.close()
                 }
             }
