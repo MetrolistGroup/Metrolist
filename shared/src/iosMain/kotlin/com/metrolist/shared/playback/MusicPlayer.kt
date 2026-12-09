@@ -365,7 +365,8 @@ class MusicPlayer internal constructor(
         val capture: IosPlaybackCapture?,
         val startMs: Long,
         val endMs: Long,
-        val normalizationGain: Float,
+        val audioTapInstalled: Boolean,
+        val audioTapGain: MutableStateFlow<Float>,
         val outgoing: Pair<Long, SongItem>,
         val incoming: Pair<Long, SongItem>,
         val reporter: YouTubePlaybackReporter,
@@ -1412,7 +1413,16 @@ class MusicPlayer internal constructor(
                 if (audioTapInstalled) currentNormalizationGain.coerceAtMost(1f) else currentNormalizationGain,
             )
         if (fading != null) {
-            fading.player.volume = playbackOutputGain(_volume.value, sleepTimerGain, outgoingGain, fading.normalizationGain)
+            val tailNormalizationGain =
+                playbackNormalizationGain(fading.resource?.loudnessDb, normalizationEnabled, level, fading.resource?.perceptualLoudnessDb)
+            fading.audioTapGain.value = tailNormalizationGain.coerceAtLeast(1f)
+            fading.player.volume =
+                playbackOutputGain(
+                    _volume.value,
+                    sleepTimerGain,
+                    outgoingGain,
+                    if (fading.audioTapInstalled) tailNormalizationGain.coerceAtMost(1f) else tailNormalizationGain,
+                )
         }
         val incomingNormalizationGain =
             if (preparedPlayback?.audioTapInstalled ==
@@ -1853,15 +1863,6 @@ class MusicPlayer internal constructor(
         }
         cleanupItemObservers()
         if (keepOutgoingTail) {
-            val normalization =
-                _currentPlaybackResource.value.let { resource ->
-                    playbackNormalizationGain(
-                        resource?.loudnessDb,
-                        Settings.shared.audioNormalization,
-                        Settings.shared.loudnessLevel,
-                        resource?.perceptualLoudnessDb,
-                    )
-                }
             // The tail keeps its own reference so replacing the current capture does not stop its stream.
             playbackCapture?.let { it.users++ }
             fadingOut =
@@ -1870,7 +1871,8 @@ class MusicPlayer internal constructor(
                     capture = playbackCapture,
                     startMs = requireNotNull(fadeStartMs),
                     endMs = requireNotNull(fadeEndMs),
-                    normalizationGain = if (audioTapInstalled) normalization.coerceAtMost(1f) else normalization,
+                    audioTapInstalled = audioTapInstalled,
+                    audioTapGain = audioTapGain,
                     outgoing = requireNotNull(outgoingInstance),
                     incoming = requireNotNull(incomingInstance),
                     reporter = outgoingReporter,
@@ -2070,6 +2072,7 @@ class MusicPlayer internal constructor(
         val algorithm = audioTimePitchAlgorithm(clamped)
         player.currentItem?.audioTimePitchAlgorithm = algorithm
         preparedPlayback?.item?.audioTimePitchAlgorithm = algorithm
+        fadingOut?.player?.currentItem?.audioTimePitchAlgorithm = algorithm
         if (_isPlaying.value && !isResourceReloadSeekPending) player.rate = clamped
         if (crossfadeStartMs != null) preparedPlayback?.player?.rate = clamped
         fadingOut?.player?.rate = clamped
@@ -2381,6 +2384,8 @@ class MusicPlayer internal constructor(
                 if (finishPreparedPlaybackTransition(requireIncomingPlaying = crossfadeWasPending)) return
             }
         if (crossfadeWasPending) cancelPreparedPlayback()
+        // The incoming song can end before the outgoing tail does, so silence the tail before reporting the stop.
+        finishFadeOut()
         resourceReloadFallback = null
         didEmitEof = true
         val endedPlaybackInstanceId = playbackInstanceId
