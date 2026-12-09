@@ -177,14 +177,7 @@ fun PlaylistScreen(
     val loadRemoteSuggestions = !Settings.shared.hidePlaylistRecommendations && isEditable
     LaunchedEffect(playlistInfo?.id, loadRemoteSuggestions) {
         if (loadRemoteSuggestions && remoteSuggestions == null) {
-            remoteSuggestions =
-                try {
-                    PlaylistAlbumState.getPlaylistSuggestions()
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    null
-                }
+            remoteSuggestions = PlaylistAlbumState.getPlaylistSuggestions()
         }
     }
     val blockedVersion by BlockedContent.version.collectAsState()

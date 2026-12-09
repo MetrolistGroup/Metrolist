@@ -795,7 +795,14 @@ object PlaylistAlbumState {
                 database.dao().findPlaylistEntity(id)?.browseId
                     ?: id.takeUnless { it.startsWith("LP") }
                     ?: return@withContext null
-            GlobalYouTubeRepository.instance.getPlaylistSuggestions(remoteId)
+            try {
+                GlobalYouTubeRepository.instance.getPlaylistSuggestions(remoteId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                YtLogger.e("PlaylistSuggestions", "Playlist suggestions failed type=${error::class.simpleName}")
+                null
+            }
         }
     }
 
