@@ -2864,4 +2864,6 @@
     <string name="android_auto_templates_desc">Mostra le sezioni della schermata iniziale e la schermata di riproduzione completa in Android Auto. Disattiva questa opzione per utilizzare il browser multimediale standard. Ricollega il telefono per applicare le modifiche.</string>
     <string name="android_auto_templates">Schermi per auto orientati alla guida</string>
     <string name="recognition_listening_internal_hint">Ascolto dell'audio del dispositivo</string>
+    <string name="replace_system_previous_with_like_desc">Metti Mi piace tra i controlli multimediali principali di Android. Il pulsante Precedente passa alle azioni extra e potrebbe essere nascosto su alcuni dispositivi.</string>
+    <string name="replace_system_previous_with_like">Sostituisci Precedente con Mi piace</string>
 </resources>
