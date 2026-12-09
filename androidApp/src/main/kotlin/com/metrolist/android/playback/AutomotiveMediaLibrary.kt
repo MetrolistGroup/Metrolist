@@ -921,20 +921,27 @@ internal class AutomotiveMediaLibrary(
                         val compoundCustomIds = matchingCustom.filter { it.second == 2 }.map { it.first }
                         val exactArtistCustomIds = matchingCustom.filter { it.second == 1 }.map { it.first }
                         val otherCustomIds = matchingCustom.filter { it.second == 0 }.map { it.first }
+                        val rawCustomCandidates = mutableListOf<SongItem>()
+                        val rawCustomCandidateIds = hashSetOf<String>()
                         val songsCustomMetadata =
                             buildList {
                                 suspend fun resolvePlayable(
                                     ids: List<String>,
                                     limit: Int,
                                 ): List<SongItem> {
-                                    if (ids.isEmpty() || limit <= 0 || size >= SEARCH_LIMIT) return emptyList()
+                                    if (ids.isEmpty()) return emptyList()
                                     val result = mutableListOf<SongItem>()
                                     for (chunk in ids.chunked(SEARCH_LIMIT)) {
-                                        if (result.size >= limit) break
                                         val songsById = dao.getSongsByIds(chunk).associateBy { it.id }
-                                        result +=
-                                            playableSongs(filterSongs(chunk.mapNotNull { songsById[it]?.toSongItem() }))
-                                                .take(limit - result.size)
+                                        val filtered = filterSongs(chunk.mapNotNull { songsById[it]?.toSongItem() })
+                                        filtered.forEach { song ->
+                                            if (rawCustomCandidateIds.add(song.id)) rawCustomCandidates += song
+                                        }
+                                        if (result.size < limit && size < SEARCH_LIMIT) {
+                                            result +=
+                                                playableSongs(filtered)
+                                                    .take((limit - result.size).coerceAtMost(SEARCH_LIMIT - size))
+                                        }
                                     }
                                     return result
                                 }
@@ -999,8 +1006,7 @@ internal class AutomotiveMediaLibrary(
                                         strongTitleMatch(trimmed, song.title, song.artists.map { it.name })
                                 }
                         val localSongs = songsCustomMetadata + likedSongs + searchSongs
-                        filterSongs(mergeDuplicateSongMetadata(localSongs))
-                            .distinctBy { it.id }
+                        filterSongs(mergeDuplicateSongMetadata(localSongs)).distinctBy { it.id } to rawCustomCandidates
                     }
                 val remote =
                     async {
@@ -1008,11 +1014,15 @@ internal class AutomotiveMediaLibrary(
                         repository.searchFiltered(trimmed, SearchFilter.SONG, applyContentFilters = false)
                     }
                 val page = remote.await()
-                val combinedSongs = local.await() + page?.items.orEmpty().filterIsInstance<SongItem>()
-                val combinedCandidates =
+                val (localFiltered, rawCustomCandidates) = local.await()
+                val combinedSongs = localFiltered + page?.items.orEmpty().filterIsInstance<SongItem>()
+                val playableCandidates =
                     filterSongs(mergeDuplicateSongMetadata(combinedSongs))
                         .distinctBy { it.id }
-                val combined = rankExactMatches(query.trim(), playableSongs(combinedCandidates))
+                val combinedCandidates =
+                    filterSongs(mergeDuplicateSongMetadata(combinedSongs + rawCustomCandidates))
+                        .distinctBy { it.id }
+                val combined = rankExactMatches(query.trim(), playableSongs(playableCandidates))
                 Triple(combined, combinedCandidates, page?.onlineSearchFailed == false)
             }
         songs.forEach { song(it) }
