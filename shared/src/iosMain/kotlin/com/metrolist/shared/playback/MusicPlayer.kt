@@ -14,15 +14,22 @@ import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.isEnabled
 import com.metrolist.shared.equalizer.AudioSpectrumMeter
 import com.metrolist.shared.equalizer.EqualizerProfiles
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.action_like
+import com.metrolist.shared.generated.resources.menu_love_song
+import com.metrolist.shared.generated.resources.menu_unlove_song
+import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.storage.IosPlaybackCache
 import com.metrolist.shared.storage.IosPlaybackCapture
 import com.metrolist.shared.ui.playback.preferredPlaybackDurationMs
+import com.metrolist.shared.ui.settings.iosAppResourceEnvironment
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.normalizePlaybackTempo
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -70,6 +77,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okio.ByteString.Companion.encodeUtf8
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.impl.use
@@ -459,6 +467,22 @@ class MusicPlayer internal constructor(
         observeAudioSessionNotifications()
         configureRemoteCommands()
 
+        scope.launch {
+            combine(
+                _currentSong,
+                SongLikeState.likedSongIdsForDisplay,
+                snapshotFlow { Settings.shared.appLanguage },
+            ) { song, likedIds, language -> (song != null && song.id in likedIds) to language }
+                .distinctUntilChanged()
+                .collect { (liked, _) ->
+                    val environment = iosAppResourceEnvironment()
+                    val likeCommand = MPRemoteCommandCenter.sharedCommandCenter().likeCommand
+                    likeCommand.active = liked
+                    likeCommand.localizedTitle =
+                        getString(environment, if (liked) Res.string.menu_unlove_song else Res.string.menu_love_song)
+                    likeCommand.localizedShortTitle = getString(environment, if (liked) Res.string.unlike else Res.string.action_like)
+                }
+        }
         scope.launch {
             snapshotFlow { Settings.shared.audioNormalization to Settings.shared.loudnessLevel }.distinctUntilChanged().collect {
                 applyPlaybackVolume()
@@ -2281,6 +2305,11 @@ class MusicPlayer internal constructor(
                 pendingInterruptionRecovery = false
                 if (onRemotePlay?.invoke() != true) resume()
             }
+            MPRemoteCommandHandlerStatusSuccess
+        }
+        register(center.likeCommand) {
+            val song = _currentSong.value ?: return@register MPRemoteCommandHandlerStatusCommandFailed
+            SongLikeState.toggleLike(song)
             MPRemoteCommandHandlerStatusSuccess
         }
         register(center.nextTrackCommand) { handleRemoteSkip(next = true) }

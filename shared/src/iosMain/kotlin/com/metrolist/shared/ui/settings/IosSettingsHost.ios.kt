@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.unit.LayoutDirection
 import com.metrolist.shared.settings.Settings
@@ -32,6 +33,7 @@ import org.jetbrains.compose.resources.LocalComposeEnvironment
 import org.jetbrains.compose.resources.RegionQualifier
 import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.ScriptQualifier
+import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import platform.Foundation.NSLocale
 import platform.Foundation.NSLocaleLanguageDirectionRightToLeft
 import platform.Foundation.NSNotificationCenter
@@ -62,21 +64,7 @@ actual fun IosAppearanceProvider(content: @Composable () -> Unit) {
         } else {
             LayoutDirection.Ltr
         }
-    val resourceEnvironment =
-        remember(languageTag, baseEnvironment) {
-            if (languageTag.isBlank()) {
-                null
-            } else {
-                val locale = Locale(languageTag)
-                ResourceEnvironment(
-                    LanguageQualifier(locale.language),
-                    ScriptQualifier(locale.script),
-                    RegionQualifier(localeRegionQualifier(languageTag)),
-                    baseEnvironment.theme,
-                    baseEnvironment.density,
-                )
-            }
-        }
+    val resourceEnvironment = remember(languageTag, baseEnvironment) { appLanguageResourceEnvironment(languageTag, baseEnvironment) }
     val composeEnvironment =
         remember(resourceEnvironment) {
             resourceEnvironment?.let(::FixedComposeEnvironment) ?: DefaultComposeEnvironment
@@ -226,6 +214,30 @@ actual fun rememberIosLogExportAction(
             IosNativeFiles.shareTextFile(controller, "metrolist-diagnostics.txt", content)
         },
     )
+}
+
+@OptIn(ExperimentalResourceApi::class, InternalResourceApi::class)
+private fun appLanguageResourceEnvironment(
+    languageTag: String,
+    base: ResourceEnvironment,
+): ResourceEnvironment? {
+    if (languageTag.isBlank()) return null
+    val locale = Locale(languageTag)
+    return ResourceEnvironment(
+        LanguageQualifier(locale.language),
+        ScriptQualifier(locale.script),
+        RegionQualifier(localeRegionQualifier(languageTag)),
+        base.theme,
+        base.density,
+    )
+}
+
+// Resources for text shown outside Compose, such as system media controls, in the selected app language.
+@OptIn(ExperimentalResourceApi::class)
+internal fun iosAppResourceEnvironment(): ResourceEnvironment {
+    val system = getSystemResourceEnvironment()
+    val languageTag = resolveAppLanguageTag(Settings.shared.appLanguage, LocaleList.current.map(Locale::toLanguageTag))
+    return appLanguageResourceEnvironment(languageTag, system) ?: system
 }
 
 actual fun applyIosAppLanguage(language: String) {
