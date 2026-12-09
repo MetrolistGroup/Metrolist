@@ -105,7 +105,7 @@ class DefaultStreamResolver(
         private const val CACHE_EXPIRY_SAFETY_WINDOW_MS = 10_000L
         private const val MAX_RESOURCE_CACHE_ENTRIES = 64
         private const val DEFAULT_RESOLVE_TIMEOUT_MS = 55_000L
-        private const val DIRECT_AUDIO_TIMEOUT_MS = 10_000L
+        private const val DIRECT_AUDIO_TIMEOUT_MS = 5_000L
 
         private const val PREFERRED_CLIENT_TIMEOUT_MS = 20_000L
         private val CUTOFF_PROFILES = setOf("VISIONOS_0_1__nopo", "VISIONOS_SABR__nopo")
@@ -1379,7 +1379,7 @@ private fun readProtoVarint(
 
 private fun PlaybackNetworkState.cacheScope(): String = "$scope:${if (connected) "validated" else "offline"}"
 
-internal fun InnerTube.SessionSnapshot.playbackSessionIdentityFingerprint(): String {
+fun InnerTube.SessionSnapshot.playbackSessionIdentityFingerprint(): String {
     val values =
         listOf(
             cookie.orEmpty(),

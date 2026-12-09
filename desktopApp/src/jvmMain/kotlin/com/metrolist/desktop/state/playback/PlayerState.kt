@@ -68,6 +68,7 @@ import com.metrolist.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
+import com.metrolist.shared.playback.PLAYBACK_FORWARD_PRE_CACHE_COUNT
 import com.metrolist.shared.playback.PLAYBACK_PRE_CACHE_DELAY_MS
 import com.metrolist.shared.playback.PlaybackErrorContext
 import com.metrolist.shared.playback.PlaybackFailure
@@ -84,6 +85,7 @@ import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.VideoFrame
 import com.metrolist.shared.playback.VideoPlayerStats
 import com.metrolist.shared.playback.enqueueOrStartQueue
+import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.hasSameStructure
@@ -116,6 +118,7 @@ import com.metrolist.shared.youtube.playback.WebPoTokenHealth
 import com.metrolist.shared.youtube.playback.formatPlaybackLogDetails
 import com.metrolist.shared.youtube.playback.matchingLiveState
 import com.metrolist.shared.youtube.playback.playbackErrorResource
+import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import com.metrolist.shared.youtube.playback.throwableDiagnostics
 import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import kotlinx.coroutines.CancellationException
@@ -464,9 +467,11 @@ object PlayerState {
 
     private data class PlaybackPreCacheSelection(
         val currentSongId: String?,
-        val nextSongId: String?,
+        val upcomingSongIds: List<String>,
         val reached: Boolean,
+        val connected: Boolean,
         val enabled: Boolean,
+        val audioQuality: String,
     )
 
     private val playbackTransitions = DesktopPlaybackTransitions(scope)
@@ -786,7 +791,11 @@ object PlayerState {
             }
         }
 
-    val player = MusicPlayer(playbackCacheCapture = SongCacheManager::capturePlayback)
+    val player =
+        MusicPlayer(
+            playbackCacheCapture = SongCacheManager::capturePlayback,
+            playbackCompleteStream = SongCacheManager::openCapturedPlayback,
+        )
     val queue = MusicQueue()
     internal val playbackConnected = MutableStateFlow(true)
     internal val desiredPlayback = MutableStateFlow(false)
@@ -1362,8 +1371,7 @@ object PlayerState {
             snapshotFlow { Settings.shared.songCacheEnabled }.distinctUntilChanged().collect { enabled ->
                 if (!enabled) {
                     automaticCacheJob?.cancel()
-                    preCacheJob?.cancel()
-                    withContext(Dispatchers.IO) { SongCacheManager.cancelPendingCache() }
+                    withContext(Dispatchers.IO) { SongCacheManager.cancelPendingCache(clearSessionCaptures = false) }
                 }
             }
         }
@@ -2161,37 +2169,119 @@ object PlayerState {
                 }
             }
         }
+        // Complete the active direct capture early so a mid-song network outage cannot interrupt playback.
         scope.launch {
             combine(
-                player.currentPosition,
+                player.currentPlaybackResource,
+                PlaybackNetworkStateStore.state.map { it.connected },
+            ) { resource, connected ->
+                resource?.takeIf {
+                    connected && it.isDirectFile && !it.isMuxedProgressive && it.clientName != "local" &&
+                        SongCacheManager.getMaxCacheSizeMB() != 0L &&
+                        (
+                            Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
+                                Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID
+                        )
+                }
+            }.distinctUntilChanged().collectLatest { resource ->
+                if (resource == null) return@collectLatest
+                combine(player.isPlaying, player.currentPosition, player.duration) { playing, pos, dur ->
+                    val thresholdMs = if (dur > 0L) minOf(5_000L, dur / 3L) else 5_000L
+                    playing && pos >= thresholdMs
+                }.first { it }
+                withContext(Dispatchers.IO) { DirectPlaybackCache.complete(resource) }
+            }
+        }
+        scope.launch {
+            combine(
+                combine(player.currentPosition, player.isPlaying) { pos, playing -> pos to playing },
                 player.currentSong,
                 queue.state,
-                snapshotFlow { automaticCachingEnabled() },
-            ) { position, song, state, enabled ->
+                PlaybackNetworkStateStore.state.map { it.connected },
+                snapshotFlow {
+                    Triple(
+                        repeatMode,
+                        Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
+                            Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID,
+                        Settings.shared.audioQuality,
+                    )
+                },
+            ) { (position, playing), song, state, connected, (mode, autoClient, audioQualitySetting) ->
+                val upcomingIds =
+                    if (mode == RepeatMode.ONE || state.entries.isEmpty() || state.currentIndex !in state.entries.indices) {
+                        emptyList()
+                    } else {
+                        buildList(PLAYBACK_FORWARD_PRE_CACHE_COUNT) {
+                            for (offset in 1..PLAYBACK_FORWARD_PRE_CACHE_COUNT) {
+                                val rawIndex = state.currentIndex + offset
+                                val index =
+                                    when {
+                                        rawIndex < state.entries.size -> rawIndex
+                                        mode == RepeatMode.ALL && state.entries.size > 1 -> rawIndex % state.entries.size
+                                        else -> continue
+                                    }
+                                val candidate = state.entries[index].song
+                                if (candidate.id != song?.id && !candidate.isLocal && !candidate.id.startsWith("local_") &&
+                                    !isSongBlocked(candidate) && candidate.id !in this
+                                ) {
+                                    add(candidate.id)
+                                }
+                            }
+                        }
+                    }
                 PlaybackPreCacheSelection(
                     currentSongId = song?.id,
-                    nextSongId =
-                        state.entries
-                            .getOrNull(state.currentIndex + 1)
-                            ?.song
-                            ?.id,
-                    reached = position >= PLAYBACK_PRE_CACHE_DELAY_MS,
-                    enabled = enabled,
+                    upcomingSongIds = upcomingIds,
+                    reached = playing && position >= PLAYBACK_PRE_CACHE_DELAY_MS,
+                    connected = connected,
+                    enabled = autoClient && SongCacheManager.getMaxCacheSizeMB() != 0L,
+                    audioQuality = audioQualitySetting,
                 )
             }.distinctUntilChanged().collectLatest { selection ->
                 preCacheJob?.cancel()
                 preCacheJob = null
-                val next = queue.peekNext()?.takeIf { it.id == selection.nextSongId }
-                if (!selection.reached || !selection.enabled || next == null ||
-                    next.id == selection.currentSongId || repeatMode == RepeatMode.ONE
-                ) {
+                if (!selection.reached || !selection.connected || !selection.enabled || selection.upcomingSongIds.isEmpty()) {
                     return@collectLatest
                 }
+                val quality =
+                    try {
+                        AudioQuality.valueOf(selection.audioQuality)
+                    } catch (_: Exception) {
+                        AudioQuality.AUTO
+                    }
                 preCacheJob =
                     scope.launch {
-                        val resource = fetchPlaybackResource(next) ?: return@launch
-                        if (currentTrack?.id != selection.currentSongId || queue.peekNext()?.id != next.id) return@launch
-                        withContext(Dispatchers.IO) { SongCacheManager.prefetchPlayback(resource) }
+                        dependenciesReady.await()
+                        sessionReady.await()
+                        val sessionFingerprint = GlobalYouTube.innerTube.sessionSnapshot().playbackSessionIdentityFingerprint()
+                        for (songId in selection.upcomingSongIds) {
+                            if (currentTrack?.id != selection.currentSongId || Settings.shared.audioQuality != selection.audioQuality) {
+                                return@launch
+                            }
+                            val target = queue.items.value.firstOrNull { it.id == songId } ?: continue
+                            if (target.isLocal || target.id.startsWith("local_") || isSongBlocked(target)) continue
+                            if (DownloadManager.isDownloaded(target.id) || SongCacheManager.isSongCached(target.id) ||
+                                SongCacheManager.getSessionPreCachedResource(target.id, quality, sessionFingerprint) != null
+                            ) {
+                                continue
+                            }
+                            val resource =
+                                withContext(Dispatchers.IO) {
+                                    fetchPlaybackResource(
+                                        target.id,
+                                        target.toContentHints().copy(wantVideo = false),
+                                        showError = false,
+                                        song = target,
+                                    )
+                                } ?: continue
+                            if (currentTrack?.id != selection.currentSongId || Settings.shared.audioQuality != selection.audioQuality) {
+                                return@launch
+                            }
+                            val allowSabr = !player.shouldDeferSabrCache(target.id, completedCachePlaybackInstanceId.value)
+                            withContext(Dispatchers.IO) {
+                                SongCacheManager.prefetchPlayback(resource, allowSabr = allowSabr, audioQuality = quality)
+                            }
+                        }
                     }
             }
         }
@@ -2309,6 +2399,12 @@ object PlayerState {
             }
         }
         restoration.start(scope) { restorePersistedPlayback() }
+        scope.launch(Dispatchers.IO) {
+            dependenciesReady.await()
+            sessionReady.await()
+            PlaybackNetworkStateStore.state.first { it.connected }
+            GlobalYouTubeRepository.streamResolver?.prewarm()
+        }
         scope.launch {
             restoration.await()
             syncSession.setPlaying(player.wantsPlayback)
@@ -3042,12 +3138,29 @@ object PlayerState {
             showError = showError,
             storedAudio = {
                 withContext(Dispatchers.IO) {
+                    val wantVideo =
+                        shouldRequestDesktopVideo(
+                            showVideoViewer = UiState.showVideoViewer,
+                            showVideoFullscreen = UiState.showVideoFullscreen,
+                            isVideoSong = song.isVideoSong,
+                            synchronizedPlayback = keepsCanonicalMedia(),
+                            videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
+                        )
                     DownloadManager.getLocalPlaybackResource(song.id, song)
                         ?: try {
                             SongCacheManager.getCachedPlaybackResource(song.id, song)
                         } catch (error: CancellationException) {
                             throw error
                         } catch (_: Exception) {
+                            null
+                        }
+                        ?: if (!wantVideo || !PlaybackNetworkStateStore.current.connected) {
+                            SongCacheManager.getSessionPreCachedResource(
+                                song.id,
+                                playbackAudioQuality(),
+                                GlobalYouTube.innerTube.sessionSnapshot().playbackSessionIdentityFingerprint(),
+                            )
+                        } else {
                             null
                         }
                 }

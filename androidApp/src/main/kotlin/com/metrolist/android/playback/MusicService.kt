@@ -77,6 +77,7 @@ import com.metrolist.android.widget.sampleWidgetProgress
 import com.metrolist.android.widget.shouldSampleWidgetProgress
 import com.metrolist.android.widget.widgetScreenInteractive
 import com.metrolist.innertubex.extraction.TokenProvider
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
@@ -143,6 +144,7 @@ import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
+import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.PodcastPlaybackProgress
@@ -157,6 +159,7 @@ import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.StreamResolver
 import com.metrolist.shared.youtube.playback.matchingLiveState
 import com.metrolist.shared.youtube.playback.playbackErrorResource
+import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -175,6 +178,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
@@ -1415,6 +1419,10 @@ class MusicService :
         }
         serviceScope.launch {
             releaseIdleTokenProvider(player.wantsPlaybackState, isPlaybackLoading, tokenProvider)
+        }
+        serviceScope.launch(Dispatchers.IO) {
+            PlaybackNetworkStateStore.state.first { it.connected }
+            streamResolver.prewarm()
         }
         serviceScope.launch {
             observeAndroidScrobbles(player) { song, playing, newPlayback ->
@@ -3324,6 +3332,15 @@ class MusicService :
             val skipSavedAudio = wantVideo && connected && (song.isVideoSong || song.isPodcast)
             cachedAudioResource(skipSavedAudio) { audioCacheManager.getCachedPlaybackResource(song) }
                 ?.let { return@withContext PlaybackFetchResult(resource = it) }
+            if (
+                Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
+                Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID
+            ) {
+                val sessionFingerprint = GlobalYouTube.innerTube.sessionSnapshot().playbackSessionIdentityFingerprint()
+                cachedAudioResource(skipSavedAudio) {
+                    audioCacheManager.getSessionPreCachedResource(song, playbackAudioQuality(), sessionFingerprint)
+                }?.let { return@withContext PlaybackFetchResult(resource = it) }
+            }
             if (!connected && !song.isLocal && !song.id.startsWith("local_")) return@withContext PlaybackFetchResult()
             val hints = song.toAndroidContentHints(wantVideo = wantVideo)
             Timber.tag(MUSIC_VIDEO_TAG).d(

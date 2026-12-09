@@ -24,6 +24,7 @@ import coil3.decode.BlackholeDecoder
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
@@ -176,7 +177,7 @@ internal fun cacheableAudioResource(
     resource?.takeIf {
         (it.isDirectFile || it.isSabr) && !it.isMuxedProgressive && it.profileId != CACHED_AUDIO_PROFILE_ID &&
             !it.url.startsWith("file:") &&
-            (it.expiresAt?.let { expiry -> expiry > now + 60.seconds } != false)
+            (DirectPlaybackCache.hasComplete(it) || it.expiresAt?.let { expiry -> expiry > now + 60.seconds } != false)
     }
 
 internal fun playbackCaptureDirectory(context: Context): File = File(context.cacheDir, "playback-tee")
@@ -391,21 +392,55 @@ class AudioCacheManager(
             allowPlaybackTrackingFallback = !song.isLocal && !song.isUploaded && !song.isPodcast && !song.id.startsWith("local_"),
         ).withCachedFormat(database.dao().format(song.id).first())
 
-    suspend fun prefetchPlayback(resource: PlaybackResource) {
-        try {
-            if (Settings.shared.maxSongCacheSize == 0) return
-            val cacheResource = cacheableAudioResource(resource)?.takeIf { it.isDirectFile } ?: return
-            if (isCached(cacheResource.musicVideoId ?: cacheResource.videoId)) return
-            val configured = Settings.shared.maxSongCacheSize.toLong() * 1024L * 1024L
-            val budget = if (configured < 0L) MAX_AUDIO_BYTES else minOf(MAX_AUDIO_BYTES, configured)
-            val incoming = cacheResource.contentLengthBytes ?: return
-            if (incoming > budget) return
-            evictIfNeeded(incoming, incoming)
-            PlaybackPreCache.prefetch(cacheResource, playbackCaptureDirectory(context), budget)
+    fun getSessionPreCachedResource(
+        song: SongItem,
+        audioQuality: AudioQuality? = playbackAudioQuality(),
+        sessionFingerprint: String? = null,
+    ): PlaybackResource? {
+        if (Settings.shared.maxSongCacheSize == 0) return null
+        return DirectPlaybackCache.completeResource(song.id, audioQuality, sessionFingerprint)
+    }
+
+    private fun currentPlaybackCaptureBudget(): Long {
+        if (Settings.shared.maxSongCacheSize == 0) return 0L
+        val configured = Settings.shared.maxSongCacheSize.toLong() * 1024L * 1024L
+        return if (configured < 0L) MAX_AUDIO_BYTES else minOf(MAX_AUDIO_BYTES, configured)
+    }
+
+    suspend fun prefetchPlayback(
+        resource: PlaybackResource,
+        allowSabr: Boolean = false,
+        audioQuality: AudioQuality? = playbackAudioQuality(),
+    ): Boolean {
+        return try {
+            val budget = currentPlaybackCaptureBudget()
+            if (budget < 1024L) return false
+            val complete = Settings.shared.cacheWholeSongWhilePlaying
+            val cacheResource =
+                cacheableAudioResource(resource)?.takeIf { it.isDirectFile || (complete && allowSabr && it.isSabr) }
+                    ?: return false
+            val targetSongId = cacheResource.musicVideoId ?: cacheResource.videoId
+            if (isDownloaded(targetSongId) || isCached(targetSongId)) return true
+            if (DirectPlaybackCache.hasComplete(cacheResource)) return true
+            val incoming = cacheResource.contentLengthBytes
+            if (incoming != null) {
+                if (incoming > budget) return false
+                evictIfNeeded(incoming, incoming)
+            }
+            PlaybackPreCache.prefetch(
+                resource = cacheResource,
+                directory = playbackCaptureDirectory(context),
+                budgetBytes = budget,
+                complete = complete,
+                audioQuality = audioQuality,
+                allowSabr = complete && allowSabr,
+                currentBudgetBytes = ::currentPlaybackCaptureBudget,
+            )
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (e: Exception) {
             Timber.tag(TAG).w(e, "Playback pre-cache failed")
+            false
         }
     }
 
@@ -423,7 +458,8 @@ class AudioCacheManager(
         val cacheResource = if (sabrCapture != null) resource else cacheableAudioResource(resource)
         if (cacheResource == null) return@withContext
         val allowSabrDownload = sabrCandidate?.canDownload(Settings.shared.historyDuration) == true
-        if (cacheResource.isSabr && sabrCapture == null && !allowSabrDownload) return@withContext
+        val hasDirectCapture = DirectPlaybackCache.hasComplete(cacheResource)
+        if (cacheResource.isSabr && sabrCapture == null && !hasDirectCapture && !allowSabrDownload) return@withContext
         val mvId = cacheResource.musicVideoId
         val targetSong =
             if (mvId != null && mvId != song.id) {
@@ -1001,7 +1037,9 @@ class AudioCacheManager(
                         } else if (sabrCapture?.copyTo(tempFile) == true) {
                             checkNotNull(resource.sabrBootstrap).mimeType.substringBefore(';')
                         } else if (copyPlaybackCapture(kind, resource, tempFile, control, onProgress)) {
-                            resource.mimeType?.substringBefore(';') ?: "application/octet-stream"
+                            resource.mimeType?.substringBefore(';')
+                                ?: resource.sabrBootstrap?.mimeType?.substringBefore(';')
+                                ?: "application/octet-stream"
                         } else if (resource.isDirectFile && resource.contentLengthBytes != null && kind == KIND_CACHE) {
                             error("Playback capture is incomplete")
                         } else if (resource.isSabr) {
