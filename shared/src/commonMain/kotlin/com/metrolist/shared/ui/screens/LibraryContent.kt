@@ -534,11 +534,26 @@ fun LibraryContent(
                         }
                         if (!isLoading && error) {
                             item(key = "library_error", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
-                                Column(Modifier.fillMaxWidth().padding(24.dp)) {
-                                    Text(stringResource(Res.string.library_load_failed), color = MaterialTheme.colorScheme.error)
-                                    onRetry?.let { retry ->
-                                        TextButton(onClick = retry, shapes = ButtonDefaults.shapes()) {
-                                            Text(stringResource(Res.string.try_again))
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    shape = MaterialTheme.shapes.extraLarge,
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                ) {
+                                    Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
+                                        Text(stringResource(Res.string.library_load_failed))
+                                        onRetry?.let { retry ->
+                                            TextButton(
+                                                onClick = retry,
+                                                modifier = Modifier.align(Alignment.End),
+                                                shapes = ButtonDefaults.shapes(),
+                                                colors =
+                                                    ButtonDefaults.textButtonColors(
+                                                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                                    ),
+                                            ) {
+                                                Text(stringResource(Res.string.try_again))
+                                            }
                                         }
                                     }
                                 }
