@@ -968,12 +968,13 @@ class AudioCacheManager(
                     audioAvailable(existing.filePath, readSpanProbe = true)
                 }
             if (available) {
-            if (kind == KIND_DOWNLOAD) {
-                val url = existing.thumbnailUrl ?: song.thumbnail
-                if (url != existing.thumbnailUrl) database.dao().upsert(existing.copy(thumbnailUrl = url))
-                downloadedArtwork.retain(url)
+                if (kind == KIND_DOWNLOAD) {
+                    val url = existing.thumbnailUrl ?: song.thumbnail
+                    if (url != existing.thumbnailUrl) database.dao().upsert(existing.copy(thumbnailUrl = url))
+                    downloadedArtwork.retain(url)
+                }
+                return
             }
-            return
         }
         if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && audioAvailable(existing.filePath, readSpanProbe = true)) return
 
