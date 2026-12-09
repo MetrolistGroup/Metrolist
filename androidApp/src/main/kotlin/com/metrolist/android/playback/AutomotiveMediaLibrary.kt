@@ -2015,15 +2015,16 @@ internal class AutomotiveMediaLibrary(
     ): List<SongItem> {
         val (artistTitleMatches, rest) =
             candidates.partition { candidate ->
-                VoiceSearchMatcher.matchesExactTitleAndArtist(
-                    query,
-                    candidate.title,
-                    candidate.artists.map { it.name },
-                )
+                val artistNames = candidate.artists.map { it.name }
+                listOfNotNull(candidate.title, candidate.canonicalTitle)
+                    .filter(String::isNotBlank)
+                    .distinct()
+                    .any { VoiceSearchMatcher.matchesExactTitleAndArtist(query, it, artistNames) }
             }
         val (exactTitles, otherTitles) =
             rest.partition { candidate ->
-                VoiceSearchMatcher.exactNameMatch(candidate.title, query)
+                VoiceSearchMatcher.exactNameMatch(candidate.title, query) ||
+                    candidate.canonicalTitle?.let { VoiceSearchMatcher.exactNameMatch(it, query) } == true
             }
         val (exactArtistMatches, otherMatches) =
             otherTitles.partition { candidate ->
@@ -2035,17 +2036,38 @@ internal class AutomotiveMediaLibrary(
                             VoiceSearchMatcher.exactNameMatch(artist.displayName, query)
                     }
             }
+        val strongestTitleMatch =
+            otherMatches
+                .map { candidate ->
+                    val artistNames = candidate.artists.map { it.name }
+                    val score =
+                        listOfNotNull(candidate.title, candidate.canonicalTitle)
+                            .filter(String::isNotBlank)
+                            .distinct()
+                            .maxOfOrNull { VoiceSearchMatcher.score(query, it, artistNames, stripBrackets = true) }
+                            ?: 0.0
+                    candidate to score
+                }.filter { (_, score) -> score >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD }
+                .maxByOrNull { (_, score) -> score }
+                ?.first
         // Reserve one slot per non-empty title category so exact artist matches
-        // cannot starve compound or full-title matches.
+        // cannot starve compound, full-title, or strong title matches.
         val compoundReserve = if (artistTitleMatches.isEmpty()) 0 else 1
         val fullTitleReserve = if (exactTitles.isEmpty()) 0 else 1
+        val strongTitleReserve = if (strongestTitleMatch == null) 0 else 1
         val aliasSlots =
-            exactArtistMatches.size.coerceAtMost(SEARCH_LIMIT - (compoundReserve + fullTitleReserve))
-        val titleSlots = SEARCH_LIMIT - aliasSlots
+            exactArtistMatches.size.coerceAtMost(SEARCH_LIMIT - (compoundReserve + fullTitleReserve + strongTitleReserve))
+        val titleSlots = SEARCH_LIMIT - aliasSlots - strongTitleReserve
         val titles = artistTitleMatches.take(titleSlots - fullTitleReserve)
         val fullTitles = exactTitles.take(titleSlots - titles.size)
         val aliases = exactArtistMatches.take(aliasSlots)
-        return (titles + fullTitles + aliases + otherMatches).take(SEARCH_LIMIT)
+        val remainingOther =
+            if (strongestTitleMatch != null) {
+                otherMatches.filterNot { it.id == strongestTitleMatch.id }
+            } else {
+                otherMatches
+            }
+        return (titles + fullTitles + listOfNotNull(strongestTitleMatch) + aliases + remainingOther).take(SEARCH_LIMIT)
     }
 
     private fun cacheMediaItem(item: MediaItem) =

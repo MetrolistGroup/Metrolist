@@ -78,15 +78,23 @@ internal data class VoiceSearchRequest(
                 ) {
                     return@mapNotNull null
                 }
+                val titles =
+                    when (candidate) {
+                        is SongItem -> listOfNotNull(candidate.title, candidate.canonicalTitle).filter(String::isNotBlank).distinct()
+                        else -> listOf(candidate.title)
+                    }
                 val exactTitleAndArtist =
                     candidate is SongItem &&
                         if (focus == VoiceSearchFocus.SONG && title.isNotBlank()) {
-                            VoiceSearchMatcher.exactNameMatch(candidate.title, title) &&
+                            titles.any { VoiceSearchMatcher.exactNameMatch(it, title) } &&
                                 artists.any { VoiceSearchMatcher.exactNameMatch(it, artist) }
                         } else {
-                            VoiceSearchMatcher.matchesExactTitleAndArtist(searchQuery, candidate.title, artists)
+                            titles.any { VoiceSearchMatcher.matchesExactTitleAndArtist(searchQuery, it, artists) }
                         }
-                val score = VoiceSearchMatcher.score(matchQuery, candidate.title, artists, stripBrackets = candidate is SongItem)
+                val score =
+                    titles.maxOfOrNull { candidateTitle ->
+                        VoiceSearchMatcher.score(matchQuery, candidateTitle, artists, stripBrackets = candidate is SongItem)
+                    } ?: 0.0
                 Triple(candidate, exactTitleAndArtist, score)
             }.filter { (_, exactTitleAndArtist, score) ->
                 exactTitleAndArtist || score >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
