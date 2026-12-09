@@ -449,7 +449,7 @@ class ListenTogetherManager(
 
     fun connect() {
         if (!Settings.shared.listenTogetherEnabled || !playbackParticipationAllowed || closed || connectJob?.isActive == true ||
-            socket != null
+            socket != null || (!hasPendingRoomRequest && !hasPersistedSession && !_isInRoom.value)
         ) {
             return
         }
@@ -591,6 +591,14 @@ class ListenTogetherManager(
     fun cancelJoinRequest() {
         synchronized(participationLock) {
             if (!_joinRequestPending.value || _isInRoom.value) return
+            clearRoomRequest()
+            disconnectIfIdle()
+        }
+    }
+
+    private fun disconnectIfIdle() {
+        synchronized(participationLock) {
+            if (_isInRoom.value || hasPendingRoomRequest) return
             val session = socket
             val connection = connectJob
             ++connectionGeneration
@@ -600,7 +608,6 @@ class ListenTogetherManager(
             reconnectJob = null
             pingJob?.cancel()
             pingJob = null
-            clearRoomRequest()
             reconnectAttempts = 0
             _connectionState.value = ListenTogetherConnectionState.DISCONNECTED
             session?.cancel()
@@ -813,7 +820,6 @@ class ListenTogetherManager(
         if (!isAllowedListenTogetherServerUrl(normalized)) return
         synchronized(participationLock) {
             if (closed || normalized == _serverUrl.value) return
-            val reconnect = socket != null || connectJob?.isActive == true || hasActiveOrPendingRoom
             val session = socket
             val connection = connectJob
             ++connectionGeneration
@@ -831,7 +837,6 @@ class ListenTogetherManager(
             Settings.shared.listenTogetherServerUrl = normalized
             session?.cancel()
             connection?.cancel()
-            if (reconnect) connect()
         }
     }
 
@@ -1435,6 +1440,7 @@ class ListenTogetherManager(
             MessageTypes.JOIN_REJECTED -> {
                 if (claimRoomRequest()) {
                     emitFailure(ListenTogetherText.JOIN_REJECTED, (payload as? JoinRejectedPayload)?.reason)
+                    disconnectIfIdle()
                 }
             }
 
@@ -1553,6 +1559,7 @@ class ListenTogetherManager(
                     session?.cancel()
                     connectJob?.cancel()
                 } else {
+                    val failedRoomRequest = hasPendingRoomRequest
                     if (
                         error.code == "user_not_found" ||
                         error.code == "session_not_found" ||
@@ -1568,6 +1575,12 @@ class ListenTogetherManager(
                     }
                     val key = if (error.code == "queue_too_large") ListenTogetherText.QUEUE_TOO_LARGE else ListenTogetherText.SERVER_ERROR
                     emitFailure(key, error.message)
+                    if (failedRoomRequest || !hasPersistedSession) {
+                        disconnectIfIdle()
+                    } else if (!_roomAuthenticated.value) {
+                        socket?.cancel()
+                        connectJob?.cancel()
+                    }
                 }
             }
 
@@ -2483,6 +2496,7 @@ class ListenTogetherManager(
             }
         }
         if (clearSession && sessionPersistenceEnabled) Settings.shared.listenTogetherDesktopSession = ""
+        if (clearSession) disconnectIfIdle()
     }
 
     private fun clearRoomRequest() {
