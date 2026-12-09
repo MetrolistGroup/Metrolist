@@ -977,7 +977,7 @@ object DownloadManager {
                                 }
                                 "audio/mp4"
                             }
-                        runCatching { Files.deleteIfExists(sourceFile.toPath()) }
+                        val _ = runCatching { Files.deleteIfExists(sourceFile.toPath()) }
 
                         database?.let { db -> db.withDatabaseTransaction { db.dao().upsertHistorySong(song) } }
                         val entry =

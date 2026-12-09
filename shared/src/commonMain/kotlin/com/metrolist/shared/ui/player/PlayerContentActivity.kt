@@ -25,7 +25,7 @@ internal fun resolvePlayerContentState(
     return PlayerContentState(visible, settled, settled && isScreenVisible, visible && isScreenVisible)
 }
 
-internal val LocalPlayerPositionActive = compositionLocalOf { true }
+val LocalPlayerPositionActive = compositionLocalOf { true }
 internal val LocalPlayerContentActive = compositionLocalOf { true }
 internal val LocalPlayerBackgroundAnimating = compositionLocalOf { true }
 

@@ -47,6 +47,7 @@ import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
@@ -173,6 +174,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
@@ -206,6 +208,7 @@ internal suspend fun observeAndroidScrobbles(
     var previousInstance = player.currentPlaybackInstanceId
     var previousQueueKey = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
     var previousQueueIndex = player.queueState.value.currentIndex
+    var previousRepeatLoopCount = player.repeatLoopCount.value
     var previousRequestId =
         player.queuePlaybackRequests.replayCache
             .lastOrNull()
@@ -218,6 +221,7 @@ internal suspend fun observeAndroidScrobbles(
             player.playbackInstanceId,
             player.duration,
         ) { _, _, _, _, _ -> Unit },
+        player.repeatLoopCount.map { Unit },
         player.queuePlaybackRequests.map { Unit },
     ).map {
         val queue = player.queueState.value
@@ -240,9 +244,15 @@ internal suspend fun observeAndroidScrobbles(
         .collect { (songAndPlaying, queueAndInstance, requestId) ->
             val (song, playing) = songAndPlaying
             val (queueKey, queueIndex, instance) = queueAndInstance
+            val repeatLoopCount = player.repeatLoopCount.value
+            val repeatLoopChanged = repeatLoopCount != previousRepeatLoopCount
             val queueOccurrenceChanged = queueIndex != previousQueueIndex && queueKey != previousQueueKey
-            val newPlayback = requestId != previousRequestId || (queueOccurrenceChanged && instance != previousInstance)
+            val newPlayback =
+                repeatLoopChanged ||
+                    requestId != previousRequestId ||
+                    (queueOccurrenceChanged && instance != previousInstance)
             onState(song, playing, newPlayback)
+            previousRepeatLoopCount = repeatLoopCount
             // Queue and instance flows may arrive in either order; retain the old occurrence until both change.
             if (!queueOccurrenceChanged || newPlayback) {
                 if (queueKey != previousQueueKey || queueIndex != previousQueueIndex || requestId != previousRequestId) {
@@ -275,7 +285,8 @@ class MusicService :
 
         internal val running = MutableStateFlow(false)
 
-        // Android Auto's templated playback screen reads controls and metadata from this session token.
+        // Car App 1.9 still requires a MediaSessionCompat token for templated playback controls.
+        @Suppress("DEPRECATION")
         internal val compatSessionToken = MutableStateFlow<MediaSessionCompat.Token?>(null)
 
         @Volatile
@@ -589,6 +600,13 @@ class MusicService :
         setupNotificationChannel()
         // An idle session with a restored queue but no current song renders as a blank "is running" card.
         setShowNotificationForIdlePlayer(SHOW_NOTIFICATION_FOR_IDLE_PLAYER_NEVER)
+        setListener(
+            object : MediaSessionService.Listener {
+                override fun onForegroundServiceStartNotAllowedException() {
+                    PlaybackEventLog.warn(PlaybackEventKind.PLAYER, "Android playback foreground start was not allowed.")
+                }
+            },
+        )
 
         mediaNotificationProvider =
             PromotedMediaNotificationProvider(
@@ -743,6 +761,7 @@ class MusicService :
                         player,
                         pausePlayback = { media3Player?.pause() },
                         hasRemotePlaybackRoute = { castManager.state.value.isConnected || AndroidDeviceConnect.manager.remote.isFollowing },
+                        isFadeOutEnabled = { sleepTimerController.state.value.fadeOut },
                     ) {
                         transitions.cancelAndroidCrossfade()
                         transitions.cancelNextTrackPreload()
@@ -791,6 +810,8 @@ class MusicService :
                 if (state.isAtLeast(Lifecycle.State.STARTED)) {
                     taskRemoved.value = false
                     pendingBluetoothResume?.let(::resumeOnBluetoothConnect)
+                    // A foreground start while visible gains while-in-use capability, which Android 17 needs for background audio.
+                    if (player.wantsPlayback) triggerNotificationUpdate()
                 }
             }
         }
@@ -1318,11 +1339,14 @@ class MusicService :
                             .build(),
                     ),
                 ).setSessionActivity(sessionActivityPendingIntent)
-                .setMediaButtonPreferences(
-                    ImmutableList.of(createLikeButton(), createRepeatButton(), createShuffleButton()),
-                ).build()
+                .setMediaButtonPreferences(createMediaButtonPreferences(Settings.shared.replaceSystemPreviousWithLike))
+                .build()
                 .also(::addSession)
-                .also { session -> compatSessionToken.value = MediaSessionCompat.Token.fromToken(session.platformToken) }
+                .also { session ->
+                    @Suppress("DEPRECATION")
+                    val token = MediaSessionCompat.Token.fromToken(session.platformToken)
+                    compatSessionToken.value = token
+                }
 
         serviceScope.launch {
             (application as App).startup.await()
@@ -1333,21 +1357,22 @@ class MusicService :
         serviceScope.launch {
             (application as App).startup.await()
             val startRadioLabel = getString(SharedRes.string.sharedStartRadio)
-            combine(player.currentSong, SongLikeState.likedSongsFlow, _repeatMode, _shuffleModeEnabled) { song, _, repeatMode, shuffle ->
-                listOf(song?.id, song?.id?.let(SongLikeState::isLiked), repeatMode, shuffle)
-            }.distinctUntilChanged().collect {
-                mediaSession?.setMediaButtonPreferences(
-                    ImmutableList.copyOf(
-                        listOf(
-                            createLikeButton(),
-                            createRepeatButton(),
-                            createShuffleButton(),
-                            createRadioButton(startRadioLabel),
-                            createAddToPlaylistButton(),
-                        ),
-                    ),
-                )
-            }
+            combine(
+                player.currentSong,
+                SongLikeState.likedSongsFlow,
+                _repeatMode,
+                _shuffleModeEnabled,
+                AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
+            ) { song, _, repeatMode, shuffle, guestLocked ->
+                listOf(song?.id, song?.id?.let(SongLikeState::isLiked), repeatMode, shuffle, guestLocked)
+            }.combine(snapshotFlow { Settings.shared.replaceSystemPreviousWithLike }) { state, likeFirst ->
+                state to likeFirst
+            }.distinctUntilChanged()
+                .collect { (_, likeFirst) ->
+                    mediaSession?.setMediaButtonPreferences(
+                        createMediaButtonPreferences(likeFirst, createRadioButton(startRadioLabel), createAddToPlaylistButton()),
+                    )
+                }
         }
     }
 
@@ -1362,11 +1387,14 @@ class MusicService :
             ) { _, _, _, _, _ -> Unit }.collect { AndroidDeviceConnect.manager.remote.localStateChanged() }
         }
         serviceScope.launch {
-            merge(
-                player.currentSong.map { Unit },
-                player.currentPosition.map { Unit },
-                player.isPlaying.map { Unit },
-            ).collect { updatePodcastProgress() }
+            player.currentSong.collectLatest { song ->
+                updatePodcastProgress()
+                if (song?.isPodcast != true) return@collectLatest
+                merge(
+                    player.currentPosition.map { Unit },
+                    player.isPlaying.map { Unit },
+                ).collect { updatePodcastProgress() }
+            }
         }
         serviceScope.launch {
             observeSponsorBlockSkipping(
@@ -1536,6 +1564,27 @@ class MusicService :
             }
         }
         transitions.observe(sleepTimerController)
+        serviceScope.launch {
+            combine(
+                _repeatMode,
+                sleepTimerController.state.map { it.stopAfterCurrentSong }.distinctUntilChanged(),
+                AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
+                AndroidDeviceConnect.manager.remote.state
+                    .map { it.sessionId != null }
+                    .distinctUntilChanged(),
+            ) { mode, stopAfterCurrent, guestLocked, deviceConnectActive ->
+                mode == Player.REPEAT_MODE_ONE && !stopAfterCurrent && !guestLocked && !deviceConnectActive
+            }.distinctUntilChanged().collect { repeatOne ->
+                player.setRepeatOne(repeatOne)
+            }
+        }
+        serviceScope.launch {
+            player.repeatLoopCount.drop(1).collect {
+                flushPodcastProgress()
+                savePlaybackState()
+                if (Settings.shared.enableDiscordIntegration) syncDiscordState()
+            }
+        }
         queueCoordinator.observeAutoLoadMore()
         serviceScope.launch {
             combine(
@@ -2528,15 +2577,42 @@ class MusicService :
                     )
             )
 
-    private fun createLikeButton(): CommandButton {
+    private fun createMediaButtonPreferences(
+        likeFirst: Boolean,
+        vararg extraButtons: CommandButton,
+    ): ImmutableList<CommandButton> {
+        val likeButton = createLikeButton(likeFirst)
+        return ImmutableList.copyOf(
+            buildList {
+                add(likeButton)
+                if (likeFirst && likeButton.isEnabled && media3Player?.isCommandAvailable(Player.COMMAND_SEEK_TO_PREVIOUS) == true) {
+                    add(
+                        CommandButton
+                            .Builder(CommandButton.ICON_PREVIOUS)
+                            .setCustomIconResId(R.drawable.ic_notification_skip_previous)
+                            .setDisplayName(getString(R.string.previous))
+                            .setPlayerCommand(Player.COMMAND_SEEK_TO_PREVIOUS)
+                            .setSlots(CommandButton.SLOT_OVERFLOW)
+                            .build(),
+                    )
+                }
+                add(createRepeatButton())
+                add(createShuffleButton())
+                addAll(extraButtons)
+            },
+        )
+    }
+
+    private fun createLikeButton(likeFirst: Boolean): CommandButton {
         val song = player.currentSong.value
         val isLiked = song?.id?.let(SongLikeState::isLiked) == true
+        val slot = if (likeFirst) CommandButton.SLOT_BACK else CommandButton.SLOT_BACK_SECONDARY
         return CommandButton
             .Builder(if (isLiked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
             .setCustomIconResId(if (isLiked) R.drawable.ic_notification_heart else R.drawable.ic_notification_heart_outline)
             .setDisplayName(getString(if (isLiked) R.string.remove_from_favorites else R.string.add_to_favorites))
             .setSessionCommand(MediaSessionConstants.CommandToggleLike)
-            .setSlots(CommandButton.SLOT_BACK_SECONDARY, CommandButton.SLOT_OVERFLOW)
+            .setSlots(slot, CommandButton.SLOT_OVERFLOW)
             .setEnabled(song != null)
             .build()
     }
@@ -3901,7 +3977,7 @@ class MusicService :
                 if (!isForPlayback) {
                     playbackRestoreJob.join()
                     val state = player.queueState.value
-                    state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
+                    val _ = state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
                     return@future MediaSession.MediaItemsWithStartPosition(
                         state.entries.map(::automotiveQueueItem),
                         state.currentIndex,

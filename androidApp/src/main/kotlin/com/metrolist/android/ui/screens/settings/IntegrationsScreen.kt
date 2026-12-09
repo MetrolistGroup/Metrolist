@@ -89,7 +89,7 @@ fun IntegrationsScreen(
                 },
                 deviceConnect = rememberDeviceConnectSettingsHost(),
                 onOpenListenTogether = onNavigateToListenTogether,
-                onOpenUrl = { url -> runCatching { context.openDiscordUrl(url) } },
+                onOpenUrl = { url -> val _ = runCatching { context.openDiscordUrl(url) } },
                 onCopyText = { label, text -> context.copyToClipboard(label, text, copiedMessage) },
                 onMessage = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() },
                 carLightsSettings = carLightsSettings(),

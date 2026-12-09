@@ -30,7 +30,7 @@ object PendingPlaylistAdds {
         scope.launch { PlaybackNetworkStateStore.state.collect { if (it.connected) wake.trySend(Unit) } }
         scope.launch {
             while (true) {
-                runCatching { sync(database, GlobalYouTubeRepository.instance) }
+                val _ = runCatching { sync(database, GlobalYouTubeRepository.instance) }
                 withTimeoutOrNull(5.minutes) { wake.receive() }
             }
         }

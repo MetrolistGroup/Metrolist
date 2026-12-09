@@ -157,7 +157,9 @@ import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.isDesktop
+import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.viewmodels.LibraryPresentation
 import com.metrolist.shared.viewmodels.LibraryPresentationInput
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -387,11 +389,11 @@ fun LibraryContent(
         }
     val searchedAutoPlaylists =
         remember(visibleAutoPlaylists, searchQuery) {
-            if (searchQuery.isBlank()) {
+            val term = searchQuery.trim().normalizeForSearch()
+            if (term.isEmpty()) {
                 visibleAutoPlaylists
             } else {
-                val term = searchQuery.trim()
-                visibleAutoPlaylists.filter { it.title.contains(term, ignoreCase = true) }
+                visibleAutoPlaylists.filter { it.title.containsNormalized(term) }
             }
         }
 

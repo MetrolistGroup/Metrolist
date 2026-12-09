@@ -606,7 +606,7 @@ private fun migrateLegacyPreferences(
 
         for (node in legacyNodes) {
             for (alias in legacySecretAliases.values.flatten()) {
-                runCatching { node.remove(alias) }
+                val _ = runCatching { node.remove(alias) }
             }
             run { node.flush() }
         }

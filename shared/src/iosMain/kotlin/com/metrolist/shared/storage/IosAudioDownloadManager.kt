@@ -32,6 +32,8 @@ import com.metrolist.shared.youtube.playback.withCachedFormat
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.HttpTimeout
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -43,6 +45,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
@@ -95,6 +98,8 @@ class IosAudioDownloadManager(
     internal val storageMutex = Mutex()
     private val songStorageLocks = List(32) { Mutex() }
     private val activeTemporaryPaths = mutableSetOf<String>()
+    private val verifiedMp4PathsLock = SynchronizedObject()
+    private val verifiedMp4Paths = mutableSetOf<String>()
     private val storageUsageRefreshes = Channel<Unit>(Channel.CONFLATED)
     private val mutableStorageUsage = MutableStateFlow<IosStorageUsage?>(null)
     val storageUsageUpdates = mutableStorageUsage.asStateFlow()
@@ -145,8 +150,8 @@ class IosAudioDownloadManager(
         started = true
         managerScope.launch {
             try {
+                withContext(Dispatchers.IO) { ensureDirectories() }
                 playbackCache.initialize()
-                reconcileStorage()
                 queueMutex.withLock {
                     downloadQueue = IosDownloadQueue(Settings.shared.downloadQueueJson)
                     persistQueueLocked()
@@ -183,7 +188,17 @@ class IosAudioDownloadManager(
                 DownloadedPlaylists.observe(managerScope, database) { id, songs ->
                     enqueueAll(songs, preserveBlockedRequests = true, trackedPlaylistId = id)
                 }
-                syncTrackedPlaylists()
+                managerScope.launch(Dispatchers.IO) {
+                    delay(STARTUP_MAINTENANCE_DELAY_MS)
+                    runCatching { reconcileStorage() }.onFailure { error ->
+                        if (error is CancellationException) throw error
+                        Logger.w("IosAudioDownloadManager", "Deferred storage reconciliation failed", error)
+                    }
+                    runCatching { syncTrackedPlaylists() }.onFailure { error ->
+                        if (error is CancellationException) throw error
+                        Logger.w("IosAudioDownloadManager", "Deferred tracked playlist sync failed", error)
+                    }
+                }
             } catch (error: CancellationException) {
                 ready.completeExceptionally(error)
                 throw error
@@ -275,7 +290,7 @@ class IosAudioDownloadManager(
         failedResourceUrl: String,
     ) {
         ready.await()
-        withContext(Dispatchers.Default) {
+        withContext(Dispatchers.IO) {
             storageMutex.withLock {
                 val entry = database.dao().cachedAudio(songId) ?: return@withLock
                 val failedPath = NSURL.URLWithString(failedResourceUrl)?.path ?: return@withLock
@@ -314,7 +329,7 @@ class IosAudioDownloadManager(
                 activeTransfers[songId]?.also { it.cancel() }
             }
         active?.join()
-        return withContext(Dispatchers.Default) {
+        return withContext(Dispatchers.IO) {
             storageMutex.withLock {
                 val entry = database.dao().cachedAudio(songId)?.takeIf { it.kind == KIND_DOWNLOAD } ?: return@withLock false
                 removeStoredAudio(entry)
@@ -336,7 +351,7 @@ class IosAudioDownloadManager(
                 activeTransfers.values.toList().also { jobs -> jobs.forEach { it.cancel() } }
             }
         active.forEach { it.join() }
-        withContext(Dispatchers.Default) {
+        withContext(Dispatchers.IO) {
             storageMutex.withLock {
                 val entries = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD)
                 var removed = true
@@ -351,7 +366,7 @@ class IosAudioDownloadManager(
     suspend fun clearCache() {
         ready.await()
         playbackCache.invalidate()
-        withContext(Dispatchers.Default) {
+        withContext(Dispatchers.IO) {
             storageMutex.withLock {
                 cacheGeneration++
                 val entries = database.dao().cachedAudioByLastAccessed(KIND_CACHE)
@@ -366,7 +381,7 @@ class IosAudioDownloadManager(
 
     suspend fun isDownloaded(songId: String): Boolean {
         ready.await()
-        return withContext(Dispatchers.Default) {
+        return withContext(Dispatchers.IO) {
             val entry = database.dao().cachedAudio(songId) ?: return@withContext false
             canUseDownloadedAudio(entry, isValidAudio(entry.filePath, KIND_DOWNLOAD))
         }
@@ -377,11 +392,14 @@ class IosAudioDownloadManager(
         allowOpusRemux: Boolean = true,
     ): PlaybackResource? {
         ready.await()
-        return withContext(Dispatchers.Default) {
+        return withContext(Dispatchers.IO) {
             storageMutex.withLock {
-                val entry = database.dao().cachedAudio(song.id) ?: return@withLock null
-                if (isQuarantinedDownload(entry)) return@withLock null
-                if (!isValidAudio(entry.filePath, entry.kind)) {
+                val rawEntry = database.dao().cachedAudio(song.id) ?: return@withLock null
+                if (isQuarantinedDownload(rawEntry)) return@withLock null
+                val entry = rebaseEntryIfNeeded(rawEntry)
+                val expectedDirectory = if (entry.kind == KIND_DOWNLOAD) downloadsDirectory else cacheDirectory
+                val size = if (isManagedPath(entry.filePath, expectedDirectory)) audioSize(entry.filePath) else 0L
+                if (size < MINIMUM_AUDIO_BYTES) {
                     removeStoredAudio(entry)
                     return@withLock null
                 }
@@ -389,9 +407,15 @@ class IosAudioDownloadManager(
                     if (entry.kind == KIND_CACHE) removeStoredAudio(entry)
                     return@withLock null
                 }
-                clearFragmentedMp4Durations(entry.filePath)
+                if (synchronized(verifiedMp4PathsLock) { entry.filePath !in verifiedMp4Paths }) {
+                    if (entry.mimeType == null || entry.mimeType.startsWith("audio/mp4", ignoreCase = true) ||
+                        entry.filePath.endsWith(".m4a", ignoreCase = true)
+                    ) {
+                        clearFragmentedMp4Durations(entry.filePath)
+                    }
+                    synchronized(verifiedMp4PathsLock) { verifiedMp4Paths += entry.filePath }
+                }
                 val dao = database.dao()
-                val size = audioSize(entry.filePath)
                 val format = dao.format(song.id).first()
                 dao.updateCachedAudioLastAccessed(song.id, now())
                 PlaybackResource(
@@ -431,7 +455,7 @@ class IosAudioDownloadManager(
         ready.await()
         if (!Settings.shared.songCacheEnabled || Settings.shared.maxSongCacheSize == 0 || song.id.isBlank()) return
         val alreadyStored =
-            withContext(Dispatchers.Default) {
+            withContext(Dispatchers.IO) {
                 database.dao().cachedAudio(song.id)?.let { entry ->
                     (entry.kind == KIND_DOWNLOAD && (isQuarantinedDownload(entry) || isValidAudio(entry.filePath, KIND_DOWNLOAD))) ||
                         (entry.kind == KIND_CACHE && isValidAudio(entry.filePath, KIND_CACHE))
@@ -459,7 +483,7 @@ class IosAudioDownloadManager(
 
     suspend fun storageUsage(): IosStorageUsage {
         ready.await()
-        return withContext(Dispatchers.Default) {
+        return withContext(Dispatchers.IO) {
             storageMutex.withLock { refreshStorageUsageLocked() }
         }
     }
@@ -476,25 +500,41 @@ class IosAudioDownloadManager(
     }
 
     suspend fun reconcileStorage(): Unit =
-        withContext(Dispatchers.Default) {
+        withContext(Dispatchers.IO) {
             storageMutex.withLock {
                 ensureDirectories()
                 listOf(downloadsDirectory, cacheDirectory).forEach(::removePartialFiles)
+                var downloadBytes = 0L
+                val retainedCacheEntries = mutableListOf<Pair<CachedAudioEntity, Long>>()
                 listOf(KIND_DOWNLOAD, KIND_CACHE).forEach { kind ->
                     val directory = if (kind == KIND_DOWNLOAD) downloadsDirectory else cacheDirectory
-                    database.dao().cachedAudioByLastAccessed(kind).forEach { entry ->
-                        rebasedAudioPath(entry.filePath, directory)
-                            ?.takeIf { fileManager.fileExistsAtPath(it) }
-                            ?.let { database.dao().upsert(entry.copy(filePath = it)) }
-                    }
-                    val entries = database.dao().cachedAudioByLastAccessed(kind)
-                    entries.forEach { entry ->
-                        if (!shouldRetainAudioFile(entry, isValidAudio(entry.filePath, kind))) {
+                    val knownPaths = mutableSetOf<String>()
+                    database.dao().cachedAudioByLastAccessed(kind).forEach { original ->
+                        val rebasedPath =
+                            if (!fileManager.fileExistsAtPath(original.filePath)) {
+                                rebasedAudioPath(original.filePath, directory)?.takeIf { fileManager.fileExistsAtPath(it) }
+                            } else {
+                                null
+                            }
+                        val entry =
+                            if (rebasedPath != null) {
+                                original.copy(filePath = rebasedPath).also { database.dao().upsert(it) }
+                            } else {
+                                original
+                            }
+                        val size = if (isManagedPath(entry.filePath, directory)) audioSize(entry.filePath) else 0L
+                        val valid = size >= MINIMUM_AUDIO_BYTES
+                        if (!shouldRetainAudioFile(entry, valid)) {
                             removeStoredAudio(entry)
+                        } else {
+                            knownPaths += entry.filePath
+                            if (kind == KIND_DOWNLOAD) {
+                                downloadBytes += size
+                            } else {
+                                retainedCacheEntries += entry to size
+                            }
                         }
                     }
-                    val knownPaths =
-                        database.dao().cachedAudioByLastAccessed(kind).mapTo(mutableSetOf()) { it.filePath }
                     fileManager
                         .contentsOfDirectoryAtPath(directory, error = null)
                         ?.filterIsInstance<String>()
@@ -502,8 +542,13 @@ class IosAudioDownloadManager(
                         ?.filterNot { it in knownPaths || it in activeTemporaryPaths }
                         ?.forEach(::deleteManagedFile)
                 }
-                evictCacheLocked()
-                refreshStorageUsageLocked()
+                val cacheBytes = evictCacheLocked(cachedEntries = retainedCacheEntries)
+                mutableStorageUsage.value =
+                    IosStorageUsage(
+                        cacheBytes = totalAudioSize(listOf(cacheBytes, directorySize(playbackCache.directory))),
+                        downloadBytes = downloadBytes,
+                        freeBytes = availableSpace(downloadsDirectory),
+                    )
             }
         }
 
@@ -517,12 +562,16 @@ class IosAudioDownloadManager(
         val (generation, observed) = queueMutex.withLock { enqueueGeneration to downloadQueue.snapshot() }
         val candidateIds = candidates.mapTo(mutableSetOf(), SongItem::id)
         val downloaded =
-            withContext(Dispatchers.Default) {
-                database
-                    .dao()
-                    .cachedAudioByLastAccessed(KIND_DOWNLOAD)
-                    .filter { it.songId in candidateIds && canUseDownloadedAudio(it, isValidAudio(it.filePath, KIND_DOWNLOAD)) }
-                    .mapTo(mutableSetOf()) { it.songId }
+            withContext(Dispatchers.IO) {
+                storageMutex.withLock {
+                    database
+                        .dao()
+                        .cachedAudioByLastAccessed(KIND_DOWNLOAD)
+                        .filter { it.songId in candidateIds }
+                        .map { rebaseEntryIfNeeded(it) }
+                        .filter { canUseDownloadedAudio(it, isValidAudio(it.filePath, KIND_DOWNLOAD)) }
+                        .mapTo(mutableSetOf()) { it.songId }
+                }
             }
         return queueMutex.withLock {
             if (generation != enqueueGeneration ||
@@ -675,7 +724,7 @@ class IosAudioDownloadManager(
         cacheMayPublish: () -> Boolean = { true },
         metadataTransaction: suspend (suspend () -> Unit) -> Unit = { database.withDatabaseTransaction(it) },
         transfer: suspend (PlaybackResource, String) -> Pair<String?, Long> = ::streamToFile,
-    ) = withContext(Dispatchers.Default) {
+    ) = withContext(Dispatchers.IO) {
         songStorageLocks[(song.id.hashCode() and Int.MAX_VALUE) % songStorageLocks.size].withLock songLock@{
             val id = safeAudioFileId(song.id)
             val unique = NSUUID.UUID().UUIDString
@@ -688,7 +737,7 @@ class IosAudioDownloadManager(
                 require(resource.isDirectFile && !resource.isSabr) { "Resolved audio is not a downloadable file" }
                 require(resource.url.startsWith("https://", ignoreCase = true)) { "Audio resource must use HTTPS" }
                 ensureDirectories()
-                previous = database.dao().cachedAudio(song.id)
+                previous = database.dao().cachedAudio(song.id)?.let { rebaseEntryIfNeeded(it) }
                 generation = cacheGeneration
                 if (kind == KIND_CACHE && !cacheMayPublish()) return@songLock
                 if (previous?.kind == kind && isValidAudio(previous.filePath, kind) &&
@@ -758,6 +807,7 @@ class IosAudioDownloadManager(
                     check(
                         fileManager.moveItemAtPath(temporaryPath, toPath = publishedPath, error = null),
                     ) { "Could not publish audio file" }
+                    synchronized(verifiedMp4PathsLock) { verifiedMp4Paths += publishedPath }
                     if (kind == KIND_DOWNLOAD) excludeFromBackup(publishedPath)
                     val currentTime = now()
                     replaceAudioAfterCommit(previous?.filePath, {
@@ -921,7 +971,7 @@ class IosAudioDownloadManager(
         }
     }
 
-    private suspend fun evictCache() = withContext(Dispatchers.Default) { storageMutex.withLock { evictCacheLocked() } }
+    private suspend fun evictCache() = withContext(Dispatchers.IO) { storageMutex.withLock { evictCacheLocked() } }
 
     private fun checkCacheBudget(bytes: Long) {
         val configuredBytes = Settings.shared.maxSongCacheSize.toLong() * BYTES_PER_MEGABYTE
@@ -931,8 +981,10 @@ class IosAudioDownloadManager(
     private suspend fun evictCacheLocked(
         reservedBytes: Long = 0L,
         completedTemporaryBytes: Long = 0L,
-    ) {
-        var used = totalAudioSize(database.dao().cachedAudioByLastAccessed(KIND_CACHE).map { audioSize(it.filePath) })
+        cachedEntries: List<Pair<CachedAudioEntity, Long>>? = null,
+    ): Long {
+        val entries = cachedEntries ?: database.dao().cachedAudioByLastAccessed(KIND_CACHE).map { it to audioSize(it.filePath) }
+        var used = totalAudioSize(entries.map { it.second })
         val maxBytes =
             audioCacheBudget(
                 Settings.shared.maxSongCacheSize.toLong() * BYTES_PER_MEGABYTE,
@@ -941,12 +993,12 @@ class IosAudioDownloadManager(
                 STORAGE_RESERVE_BYTES,
                 completedTemporaryBytes = completedTemporaryBytes,
             )
-        for (entry in database.dao().cachedAudioByLastAccessed(KIND_CACHE)) {
+        for ((entry, size) in entries) {
             if (used + reservedBytes <= maxBytes) break
-            val size = audioSize(entry.filePath)
             if (removeStoredAudio(entry)) used = (used - size).coerceAtLeast(0L)
         }
         check(reservedBytes == 0L || used + reservedBytes <= maxBytes) { "Insufficient space for audio cache" }
+        return used
     }
 
     private fun updateRequestLocked(
@@ -1036,8 +1088,21 @@ class IosAudioDownloadManager(
             }
         }
 
+    private suspend fun rebaseEntryIfNeeded(entry: CachedAudioEntity): CachedAudioEntity {
+        val expectedDirectory = if (entry.kind == KIND_DOWNLOAD) downloadsDirectory else cacheDirectory
+        if (fileManager.fileExistsAtPath(entry.filePath)) return entry
+        val rebased = rebasedAudioPath(entry.filePath, expectedDirectory)
+        if (rebased != null && fileManager.fileExistsAtPath(rebased)) {
+            val updated = entry.copy(filePath = rebased)
+            database.dao().upsert(updated)
+            return updated
+        }
+        return entry
+    }
+
     private fun deleteManagedFile(path: String): Boolean {
         try {
+            synchronized(verifiedMp4PathsLock) { verifiedMp4Paths.remove(path) }
             if (!fileManager.fileExistsAtPath(path)) return true
             val removed =
                 (isManagedPath(path, downloadsDirectory) || isManagedPath(path, cacheDirectory)) &&
@@ -1090,6 +1155,7 @@ class IosAudioDownloadManager(
     }
 
     companion object {
+        private const val STARTUP_MAINTENANCE_DELAY_MS = 1_500L
         private const val MAXIMUM_CACHE_FILE_BYTES = 512L * 1024 * 1024
         private const val STORAGE_RESERVE_BYTES = 16L * 1024L * 1024L
         private const val BYTES_PER_MEGABYTE = 1_048_576L

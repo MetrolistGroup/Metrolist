@@ -308,7 +308,7 @@ object QuickFontManager {
         val directory = fontDirectory(context, font)
         val backup = backupDirectory(context, font)
         if (!directory.exists() && backup.exists()) {
-            runCatching { replaceAtomically(backup, directory) }
+            val _ = runCatching { replaceAtomically(backup, directory) }
         }
         if (directory.exists()) backup.deleteRecursively()
     }

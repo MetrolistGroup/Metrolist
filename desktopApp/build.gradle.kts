@@ -152,7 +152,6 @@ tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
             "wrywebview-" to "$jnaPlatform/",
             "nucleus." to "nucleus/native/${jnaPlatform.replace("x86-64", "x64")}/",
             "share-jvm" to "nucleus/native/${jnaPlatform.replace("x86-64", "x64")}/",
-            "ComposeNativeTray-jvm" to "composetray/native/${jnaPlatform.replace("x86-64", "x64")}/",
         )
     val outputFiles = outputs.files
     // doLast must not read script-level values; the configuration cache cannot store the script object.
@@ -322,14 +321,14 @@ kotlin {
 
                 implementation(libs.darkmodedetector)
 
-                implementation(libs.composenativetray)
+                implementation(libs.nucleus.tray)
                 implementation(libs.sharesheet)
                 implementation(libs.windowstaskbar)
                 implementation(libs.taskbarprogress)
                 implementation(libs.mediacontrols)
                 // KMP's dependency handler takes exclusions only with string notation.
                 implementation(
-                    libs.decorated.window.tao
+                    libs.nucleus.window.runtime
                         .get()
                         .toString(),
                 ) {

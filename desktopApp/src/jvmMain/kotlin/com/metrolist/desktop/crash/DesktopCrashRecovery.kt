@@ -213,7 +213,7 @@ object DesktopCrashRecovery {
         if (WaylandScale.isNativeWaylandActive()) {
             // Swing is headless under native Wayland, so save through the file portal.
             shareScope.launch {
-                runCatching { saveDesktopFile(label(Res.string.crash_share_title), "metrolist-crash", "txt")?.writeText(report) }
+                val _ = runCatching { saveDesktopFile(label(Res.string.crash_share_title), "metrolist-crash", "txt")?.writeText(report) }
             }
             return
         }

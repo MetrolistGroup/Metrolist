@@ -360,6 +360,7 @@ import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
 import com.metrolist.shared.ui.navigation.isNavigationBar
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.navigation.predictiveBackExit
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.navigation.toEntries
@@ -443,7 +444,7 @@ fun MetrolistApp(
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            runCatching { UploadNotificationState.refreshOnAppOpen(GlobalYouTubeRepository.instance) }
+            val _ = runCatching { UploadNotificationState.refreshOnAppOpen(GlobalYouTubeRepository.instance) }
         }
     }
 
@@ -862,7 +863,7 @@ fun MetrolistApp(
         LaunchedEffect(usesDirectionalNavigation, useNavigationRail, shouldShowNavigationBar) {
             if (usesDirectionalNavigation && useNavigationRail && shouldShowNavigationBar) {
                 withFrameNanos { }
-                runCatching { selectedRailFocusRequester.requestFocus() }
+                val _ = runCatching { selectedRailFocusRequester.requestFocus() }
             }
         }
 
@@ -1788,6 +1789,8 @@ fun MetrolistApp(
                                                             val backInProgress =
                                                                 backState.transitionState is NavigationEventTransitionState.InProgress
                                                             SideEffect {
+                                                                navigationState.containers.backState =
+                                                                    backState.takeIf { navigationMotion.enabled }
                                                                 if (backInProgress) {
                                                                     input.beginBack()
                                                                 } else {
@@ -1842,18 +1845,7 @@ fun MetrolistApp(
                                                                     )
                                                                 },
                                                                 predictivePopTransitionSpec = {
-                                                                    val source =
-                                                                        targetState.entries.lastOrNull()?.metadata?.get(
-                                                                            NAVIGATION_ROUTE_METADATA_KEY,
-                                                                        ) as? Screen
-                                                                    val destination =
-                                                                        initialState.entries.lastOrNull()?.metadata?.get(
-                                                                            NAVIGATION_ROUTE_METADATA_KEY,
-                                                                        ) as? Screen
-                                                                    navigationMotion.predictiveBackTransition(
-                                                                        navigationState.containers.pagePattern(source, destination),
-                                                                        navigationState.containers.pageOrigin(destination),
-                                                                    )
+                                                                    navigationMotion.predictiveBackTransition()
                                                                 },
                                                             )
                                                         }
@@ -1938,6 +1930,7 @@ fun MetrolistApp(
                                 if (shouldRenderMiniPlayer) {
                                     MiniPlayer(
                                         useDesktopLayout = useDesktopMiniPlayer,
+                                        isVisible = !immersiveContent.value && !playerBottomSheetState.isDismissed,
                                         onExpand = {
                                             focusManager.clearFocus(force = true)
                                             keyboardController?.hide()
@@ -1992,7 +1985,7 @@ fun MetrolistApp(
                                     if (usesDirectionalNavigation) {
                                         coroutineScope.launch {
                                             delay(250.milliseconds)
-                                            runCatching { miniPlayerFocusRequester.requestFocus() }
+                                            val _ = runCatching { miniPlayerFocusRequester.requestFocus() }
                                         }
                                     }
                                 },
@@ -2943,6 +2936,8 @@ fun getEntryProvider(
         entry<Screen.Statistics>(metadata = navTabMetadata) {
             StatsScreen(
                 onNavigateBack = { navigator.goBack() },
+                onOpenAlbum = { navigator.navigateFrom(Screen.Statistics, Screen.Album(it)) },
+                onOpenArtist = { navigator.navigateFrom(Screen.Statistics, Screen.Artist(it)) },
                 onOpenDetail = {
                     detail,
                     period,
@@ -2965,6 +2960,8 @@ fun getEntryProvider(
                 dateRange = detail.dateRange,
                 mode = detail.mode,
                 onNavigateBack = { navigator.goBack() },
+                onOpenAlbum = { navigator.navigateFrom(detail, Screen.Album(it)) },
+                onOpenArtist = { navigator.navigateFrom(detail, Screen.Artist(it)) },
             )
         }
 
@@ -3000,7 +2997,12 @@ fun getEntryProvider(
                     requestInitialFocus = !route.isVisibleNavigationScreen(),
                     hasFocusableContent = route != Screen.EasterEgg,
                 ) {
-                    NavigationDestination(route as Screen, LocalNavAnimatedContentScope.current) { entry.Content() }
+                    val visibility = LocalNavAnimatedContentScope.current
+                    NavigationDestination(
+                        route as Screen,
+                        visibility,
+                        Modifier.predictiveBackExit(visibility, LocalNavigationContainerState.current?.backState),
+                    ) { entry.Content() }
                 }
             }
         }

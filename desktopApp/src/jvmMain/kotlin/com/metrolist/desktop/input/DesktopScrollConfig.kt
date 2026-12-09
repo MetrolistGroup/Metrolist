@@ -19,7 +19,7 @@ internal fun desktopScrollConfig(): ProvidedValue<*> {
     return LocalScrollConfig provides config
 }
 
-// Foundation's internal config in 1.13.0-rc01 treats every Windows wheel event as non-precise.
+// Foundation's internal config in 1.13.0 treats every Windows wheel event as non-precise.
 internal class PreciseWheelScrollConfig(
     private val platformConfig: ScrollConfig,
 ) : ScrollConfig by platformConfig {

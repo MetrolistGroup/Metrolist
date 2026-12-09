@@ -170,11 +170,71 @@ def verify_linux_dependencies(native, upstream, platform, work):
 
 
 def verify_jni(config, platform, work, jar):
+    https_args = []
+    if platform.startswith('linux'):
+        keystore = work / 'https-probe.p12'
+        certificate = work / 'https-probe.pem'
+        keystore.unlink(missing_ok=True)
+        run('keytool', '-genkeypair', '-alias', 'localhost', '-keyalg', 'RSA', '-storetype', 'PKCS12',
+            '-keystore', keystore, '-storepass', 'changeit', '-keypass', 'changeit',
+            '-dname', 'CN=localhost', '-ext', 'SAN=ip:127.0.0.1', '-validity', '2', '-noprompt')
+        run('keytool', '-exportcert', '-alias', 'localhost', '-keystore', keystore,
+            '-storepass', 'changeit', '-rfc', '-file', certificate)
+        https_args = [keystore, certificate, ROOT / 'shared/src/desktopTest/resources/ffmpeg/aac-140.m4a']
     probe = work / 'FfmpegProbe.java'
     probe.write_text('''
+import com.sun.net.httpserver.HttpsConfigurator;
+import com.sun.net.httpserver.HttpsServer;
+import java.net.InetSocketAddress;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.KeyStore;
+import java.util.Arrays;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
 import org.bytedeco.javacpp.Loader;
+import org.bytedeco.ffmpeg.avformat.AVIOContext;
+import org.bytedeco.ffmpeg.avutil.AVDictionary;
 import org.bytedeco.ffmpeg.global.*;
 public class FfmpegProbe {
+    private static void httpsSmoke(String keystore, String certificate, String fixture) throws Exception {
+        KeyStore keys = KeyStore.getInstance("PKCS12");
+        try (var input = Files.newInputStream(Path.of(keystore))) {
+            keys.load(input, "changeit".toCharArray());
+        }
+        KeyManagerFactory managers = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+        managers.init(keys, "changeit".toCharArray());
+        SSLContext tls = SSLContext.getInstance("TLS");
+        tls.init(managers.getKeyManagers(), null, null);
+        byte[] expected = Files.readAllBytes(Path.of(fixture));
+        HttpsServer server = HttpsServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.setHttpsConfigurator(new HttpsConfigurator(tls));
+        server.createContext("/audio.m4a", exchange -> {
+            try (exchange) {
+                exchange.sendResponseHeaders(200, expected.length);
+                exchange.getResponseBody().write(expected);
+            }
+        });
+        AVIOContext input = new AVIOContext(null);
+        AVDictionary options = new AVDictionary(null);
+        try {
+            server.start();
+            avutil.av_dict_set(options, "tls_verify", "1", 0);
+            avutil.av_dict_set(options, "ca_file", certificate, 0);
+            avutil.av_dict_set(options, "rw_timeout", "5000000", 0);
+            String url = "https://127.0.0.1:" + server.getAddress().getPort() + "/audio.m4a";
+            int result = avformat.avio_open2(input, url, avformat.AVIO_FLAG_READ, null, options);
+            if (result < 0) throw new AssertionError("FFmpeg HTTPS open failed: " + result);
+            byte[] actual = new byte[expected.length];
+            if (avformat.avio_read(input, actual, actual.length) != actual.length || !Arrays.equals(expected, actual))
+                throw new AssertionError("FFmpeg HTTPS media bytes differ");
+        } finally {
+            if (!input.isNull()) avformat.avio_closep(input);
+            avutil.av_dict_free(options);
+            server.stop(0);
+        }
+        System.out.println("FFmpeg HTTPS media read with certificate verification passed");
+    }
     public static void main(String[] args) throws Exception {
         for (String library : new String[]{"avutil", "swresample", "avcodec", "avformat", "swscale", "avfilter", "avdevice"})
             Loader.load(Class.forName("org.bytedeco.ffmpeg.global." + library));
@@ -191,14 +251,16 @@ public class FfmpegProbe {
         for (String muxer : new String[]{"ogg", "ipod"})
             if (avformat.av_guess_format(muxer, null, null) == null)
                 throw new AssertionError("Missing muxer " + muxer);
+        if (args.length == 4) httpsSmoke(args[1], args[2], args[3]);
         System.out.println("FFmpeg JNI, decoders, download muxers, AAC encoder and audio filters passed");
     }
 }
 ''')
     classpath = os.pathsep.join([str(jar)] + [str(download(config['jars'][name], work / 'downloads'))
                                             for name in ('ffmpeg-java', 'javacpp-java')])
-    run('java', f'-Dorg.bytedeco.javacpp.platform={platform}', f'-Dorg.bytedeco.javacpp.cachedir={work / "javacpp-cache"}',
-        '-cp', classpath, probe, config['version'])
+    run('java', '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow',
+        f'-Dorg.bytedeco.javacpp.platform={platform}', f'-Dorg.bytedeco.javacpp.cachedir={work / "javacpp-cache"}',
+        '-cp', classpath, probe, config['version'], *https_args)
 
 
 def windows_arm64_jni(config, install, native, downloads):
@@ -255,7 +317,7 @@ needs_exe_wrapper = false
             '-DZLIB_BUILD_SHARED=OFF', '-DZLIB_BUILD_TESTING=OFF',
             f'-DCMAKE_INSTALL_PREFIX={install}', '-DCMAKE_INSTALL_LIBDIR=lib', env=env)
         run('cmake', '--build', work / 'zlib-build', '--target', 'install', '--parallel', '2', env=env)
-        shutil.copy2(install / 'lib/zs.lib', install / 'lib/zlib.lib')
+        shutil.copy2(install / 'lib/libzs.lib', install / 'lib/zlib.lib')
     else:
         zlib_env = dict(env, CFLAGS='-O2 -fPIC')
         run(BASH, 'configure', '--static', f'--prefix={install}', cwd=zlib, env=zlib_env)
@@ -388,7 +450,10 @@ def main():
     args = parser.parse_args()
     if args.action == 'check':
         config = json.loads(CONFIG.read_text())
-        assert config['preset'].split('-')[0] == config['version']
+        # Permit the reviewed 8.1.4 patch update while retaining the preset's library ABI.
+        assert config['preset'].split('-')[0] == config['version'] or (
+            config['preset'] == '8.1.2-1.5.14' and config['version'] == '8.1.4'
+        ), 'FFmpeg source version requires a compatible JavaCPP preset'
         for pin in (*config['sources'].values(), *config['jars'].values()):
             assert pin['url'].startswith('https://') and re.fullmatch('[0-9a-f]{64}', pin['sha256']), pin
         assert '--disable-everything' in config['configure']

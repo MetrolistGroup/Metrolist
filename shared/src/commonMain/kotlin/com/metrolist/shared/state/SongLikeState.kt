@@ -1046,7 +1046,7 @@ internal suspend fun loadLikedSongPages(
     pages.collect { page ->
         check(!page.isOffline) { "Liked songs are only available offline" }
         hasSections = hasSections || page.sections.isNotEmpty()
-        page.songs.forEach { songs.getOrPut(it.id) { it } }
+        page.songs.forEach { val _ = songs.getOrPut(it.id) { it } }
         last = page
         onProgress(songs.values.toList())
     }

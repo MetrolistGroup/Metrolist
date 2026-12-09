@@ -82,6 +82,7 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.DesktopDensityProvider
 import com.metrolist.desktop.ui.theme.MetrolistTheme
 import com.metrolist.desktop.utils.ComposeTrayManager
+import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.WindowDragHandle
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.WindowVisibility
@@ -148,11 +149,18 @@ fun MiniplayerWindow() {
         alwaysOnTop = true,
     ) {
         val windowDensity = LocalDensity.current.density
+        val frame = awtFrame
+        val correctHyprlandFrame =
+            frame != null && OsUtil.isLinux && WaylandScale.isWayland() &&
+                !Settings.shared.disableWaylandScaleFix && WaylandScale.isHyprland()
         MetrolistTheme {
-            DesktopDensityProvider {
-                val scale = LocalDensity.current.density / windowDensity
-                LaunchedEffect(windowSize, scale) {
-                    windowState.size = DpSize(windowSize.width * scale, windowSize.height * scale)
+            DesktopDensityProvider(useWindowOriginForScale = correctHyprlandFrame) {
+                val scale = LocalDensity.current.density
+                val awtTransform = if (correctHyprlandFrame) frame?.graphicsConfiguration?.defaultTransform else null
+                val scaleX = scale / (awtTransform?.scaleX?.toFloat() ?: windowDensity)
+                val scaleY = scale / (awtTransform?.scaleY?.toFloat() ?: windowDensity)
+                LaunchedEffect(windowSize, scaleX, scaleY) {
+                    windowState.size = DpSize(windowSize.width * scaleX, windowSize.height * scaleY)
                 }
                 WindowVisibility(this@DesktopWindow, windowState) {
                     val composeFrameScope = asComposeFrameWindowScope()

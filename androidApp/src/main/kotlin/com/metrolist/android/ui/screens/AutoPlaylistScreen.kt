@@ -410,7 +410,7 @@ fun AutoPlaylistScreen(
                 val pending = uncommittedCachedOrder.order
                 uncommittedCachedOrder.order = null
                 if (pending != null) {
-                    latestPersistCachedOrder(pending)
+                    val _ = latestPersistCachedOrder(pending)
                 }
             }
         }

@@ -10,11 +10,15 @@ import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 
+private const val AUDIO_BURST_TARGET_BYTES = 4 * 1024 * 1024
+private const val AUDIO_BURST_MAX_BUFFER_US = 180_000_000L
+private const val AUDIO_BURST_REFILL_DURATION_US = 20_000_000L
+
 internal fun playbackTargetBufferBytes(hasVideo: Boolean): Int =
     if (hasVideo) {
         DefaultLoadControl.DEFAULT_VIDEO_BUFFER_SIZE_FOR_LOCAL_PLAYBACK + DefaultLoadControl.DEFAULT_AUDIO_BUFFER_SIZE
     } else {
-        2 * 1024 * 1024
+        AUDIO_BURST_TARGET_BYTES
     }
 
 internal fun createPlaybackLoadControl(bufferForPlaybackMs: Int = 2_000): DefaultLoadControl = PlaybackLoadControl(bufferForPlaybackMs)
@@ -53,14 +57,16 @@ private class PlaybackLoadControl(
         trackSelections: Array<out ExoTrackSelection?>,
     ) {
         val windowIndex = parameters.timeline.getPeriodByUid(parameters.mediaPeriodId.periodUid, Timeline.Period()).windowIndex
-        val scheme =
+        val uri =
             parameters.timeline
                 .getWindow(windowIndex, Timeline.Window())
                 .mediaItem.localConfiguration
                 ?.uri
-                ?.scheme
+        val isNetworkAudioUri =
+            uri?.scheme in listOf("http", "https") ||
+                (uri?.scheme == "metrolist" && uri.host == "sabr")
         usesAudioBursts =
-            scheme in listOf("http", "https") &&
+            isNetworkAudioUri &&
             trackSelections.any { it?.trackGroup?.type == C.TRACK_TYPE_AUDIO } &&
             trackSelections.none { it?.trackGroup?.type == C.TRACK_TYPE_VIDEO }
         loadingAudioBurst = false
@@ -72,11 +78,11 @@ private class PlaybackLoadControl(
         val byteBudgetReached = getAllocator(parameters.playerId).totalBytesAllocated >= playbackTargetBufferBytes(false)
         val refillDurationUs =
             Util
-                .getMediaDurationForPlayoutDuration(20_000_000L, parameters.playbackSpeed.coerceAtLeast(1f))
-                .coerceAtMost(90_000_000L)
+                .getMediaDurationForPlayoutDuration(AUDIO_BURST_REFILL_DURATION_US, parameters.playbackSpeed.coerceAtLeast(1f))
+                .coerceAtMost(AUDIO_BURST_MAX_BUFFER_US)
         loadingAudioBurst =
             when {
-                byteBudgetReached || parameters.bufferedDurationUs >= 90_000_000L -> false
+                byteBudgetReached || parameters.bufferedDurationUs >= AUDIO_BURST_MAX_BUFFER_US -> false
                 parameters.bufferedDurationUs < refillDurationUs -> true
                 else -> loadingAudioBurst
             }

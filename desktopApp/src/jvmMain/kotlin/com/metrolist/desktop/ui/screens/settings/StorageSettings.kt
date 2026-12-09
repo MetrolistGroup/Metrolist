@@ -88,6 +88,8 @@ import com.metrolist.shared.ui.settings.StorageUsageRow
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -526,8 +528,15 @@ private fun DesktopStorageSection(
     keywords: List<String>,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val query = LocalSettingsSearchQuery.current.trim().lowercase()
-    if (query.isEmpty() || title.lowercase().contains(query) || keywords.any { it.contains(query) || query.contains(it) }) {
+    val query = LocalSettingsSearchQuery.current.trim().normalizeForSearch()
+    if (
+        query.isEmpty() ||
+        title.containsNormalized(query) ||
+        keywords.any { keyword ->
+            val normalizedKeyword = keyword.normalizeForSearch()
+            normalizedKeyword.contains(query) || query.contains(normalizedKeyword)
+        }
+    ) {
         StorageSection(title, content)
     }
 }

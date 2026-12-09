@@ -29,6 +29,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -48,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -114,22 +117,60 @@ data class PlayerControlAction(
 
 @Composable
 internal fun playerInactiveControlContainerColor(): Color {
-    val darkTheme = Settings.shared.getCurrentThemeIsDark()
+    val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
 }
 
 /**
+ * Container color the classic player shares between its audio/video switcher and the cast, collapse and other
+ * top-bar buttons. Light app themes draw a black scrim so the controls read over artwork; dark ones reuse the
+ * translucent inactive control container.
+ */
+@Composable
+internal fun classicPlayerControlContainerColor(): Color =
+    when {
+        Settings.shared.monochromePlayerControls && isLightPlayerAppTheme() -> {
+            Color.Black.copy(alpha = 0.5f)
+        }
+
+        Settings.shared.monochromePlayerControls && MaterialTheme.colorScheme.surface.luminance() < 0.5f -> {
+            playerInactiveControlContainerColor()
+        }
+
+        Settings.shared.monochromePlayerControls -> {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        }
+
+        else -> {
+            playerInactiveControlContainerColor()
+        }
+    }
+
+/** Content color paired with [classicPlayerControlContainerColor]. */
+@Composable
+internal fun classicPlayerControlContentColor(): Color =
+    if (Settings.shared.monochromePlayerControls) {
+        if (isLightPlayerAppTheme()) Color.White else MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+
+/**
  * Replaces the theme accents with white (dark backdrop) or black (light backdrop) when monochrome player controls are on.
- * [darkBackdrop] defaults to the app theme; pass it when the player draws its own backdrop.
+ * [darkBackdrop] defaults to the effective color scheme; pass it when the player draws its own backdrop.
  * [values] are provided to [content] so callers that already provide locals avoid another nesting level.
  */
 @Composable
 fun PlayerControlColors(
     vararg values: ProvidedValue<*>,
-    darkBackdrop: Boolean = Settings.shared.getCurrentThemeIsDark(),
+    darkBackdrop: Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f,
+    colorScheme: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
-    if (!Settings.shared.monochromePlayerControls) return CompositionLocalProvider(*values, content = content)
+    val baseColorScheme = colorScheme ?: MaterialTheme.colorScheme
+    if (!Settings.shared.monochromePlayerControls && colorScheme == null) {
+        return CompositionLocalProvider(*values, content = content)
+    }
 
     val accent = if (darkBackdrop) Color.White else Color.Black
     val onAccent = if (darkBackdrop) Color.Black else Color.White
@@ -137,17 +178,29 @@ fun PlayerControlColors(
     val container = accent.copy(alpha = 0.16f).compositeOver(onAccent)
     MaterialTheme(
         colorScheme =
-            MaterialTheme.colorScheme.copy(
-                primary = accent,
-                onPrimary = onAccent,
-                secondary = accent,
-                onSecondary = onAccent,
-                primaryContainer = container,
-                onPrimaryContainer = accent,
-                secondaryContainer = container,
-                onSecondaryContainer = accent,
-            ),
+            if (Settings.shared.monochromePlayerControls) {
+                baseColorScheme.copy(
+                    primary = accent,
+                    onPrimary = onAccent,
+                    secondary = accent,
+                    onSecondary = onAccent,
+                    primaryContainer = container,
+                    onPrimaryContainer = accent,
+                    secondaryContainer = container,
+                    onSecondaryContainer = accent,
+                )
+            } else {
+                baseColorScheme
+            },
     ) { CompositionLocalProvider(*values, content = content) }
+}
+
+val LocalPlayerAppColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+
+@Composable
+internal fun isLightPlayerAppTheme(): Boolean {
+    val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
+    return appColorScheme.surface.luminance() >= 0.5f
 }
 
 internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }
@@ -155,7 +208,7 @@ internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null
 @Composable
 fun Modifier.playerControlBlend(): Modifier {
     val playerBackground = Settings.shared.playerBackgroundStyle
-    val darkTheme = Settings.shared.getCurrentThemeIsDark()
+    val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val blendMode = LocalPlayerControlBlendMode.current
     return graphicsLayer {
         this.blendMode =

@@ -398,9 +398,10 @@ private fun FullscreenControlsOverlay(
     LaunchedEffect(isTv, visible, canControlPlayback) {
         if (isTv) {
             withFrameNanos { }
-            runCatching {
-                if (visible && canControlPlayback) playPauseFocusRequester.requestFocus() else videoFocusRequester.requestFocus()
-            }
+            val _ =
+                runCatching {
+                    if (visible && canControlPlayback) playPauseFocusRequester.requestFocus() else videoFocusRequester.requestFocus()
+                }
         }
     }
 

@@ -551,7 +551,7 @@ private fun WindowsHelperContent(
     }
 
     LaunchedEffect(Unit) {
-        launchHelper()
+        val _ = launchHelper()
     }
 
     val statusText =
@@ -576,7 +576,7 @@ private fun WindowsHelperContent(
         Spacer(Modifier.height(32.dp))
 
         if (!isRunning) {
-            Button(onClick = { launchHelper() }, shapes = ButtonDefaults.shapes()) {
+            Button(onClick = { val _ = launchHelper() }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(Res.string.start_login_process))
             }
         } else {

@@ -1,7 +1,7 @@
 package com.metrolist.android.playback
 
 import com.metrolist.shared.model.SongItem
-import java.text.Normalizer
+import com.metrolist.shared.utils.normalizeForSearch
 
 internal object VoiceSearchMatcher {
     const val STRONG_MATCH_THRESHOLD = 0.60
@@ -95,8 +95,7 @@ internal object VoiceSearchMatcher {
         }
     }
 
-    // Keep decomposed accents from being split off as punctuation.
-    private fun normalizedLowercase(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC).lowercase()
+    private fun normalizedLowercase(text: String): String = text.normalizeForSearch()
 
     private val WHITESPACE_REGEX = Regex("\\s+")
 

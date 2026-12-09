@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.settingsRowContainerColor
 import com.metrolist.shared.ui.utils.segmentedGroupShape
+import com.metrolist.shared.utils.normalizeForSearch
 
 @Composable
 fun Material3SettingsGroup(
@@ -56,12 +57,13 @@ fun Material3SettingsGroup(
     items: List<Material3SettingsItem>,
     horizontalPadding: Dp = 16.dp,
 ) {
-    val searchQuery = LocalSettingsSearchQuery.current.lowercase()
+    val searchQuery = LocalSettingsSearchQuery.current.trim().normalizeForSearch()
 
     if (searchQuery.isNotEmpty() && searchKeywords.isNotEmpty()) {
         val matches =
             searchKeywords.any { keyword ->
-                keyword.lowercase().contains(searchQuery) || searchQuery.contains(keyword.lowercase())
+                val normalizedKeyword = keyword.normalizeForSearch()
+                normalizedKeyword.contains(searchQuery) || searchQuery.contains(normalizedKeyword)
             }
         if (!matches) return
     }

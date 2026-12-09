@@ -261,7 +261,7 @@ class IosBackupRestoreManager(
             } catch (error: Exception) {
                 Result.failure(error)
             } finally {
-                runCatching { fs.deleteRecursively(staging, mustExist = false) }
+                val _ = runCatching { fs.deleteRecursively(staging, mustExist = false) }
             }
         }
 

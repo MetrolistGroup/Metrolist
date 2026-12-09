@@ -34,7 +34,7 @@ object IosCrashRecovery : CrashStore {
     fun install() {
         handling = hasPendingReport
         setUnhandledExceptionHook { error ->
-            runCatching { record(error) }
+            val _ = runCatching { record(error) }
             terminateWithUnhandledException(error)
         }
     }
@@ -87,7 +87,7 @@ object IosCrashRecovery : CrashStore {
         locked {
             fs.createDirectories(directory)
             val files = fs.list(directory).filter { it.name.endsWith(".json") }
-            files.forEach { json.decodeFromString<CrashReport>(fs.read(it) { readUtf8() }) }
+            files.forEach { val _ = json.decodeFromString<CrashReport>(fs.read(it) { readUtf8() }) }
             files.size
         }
 

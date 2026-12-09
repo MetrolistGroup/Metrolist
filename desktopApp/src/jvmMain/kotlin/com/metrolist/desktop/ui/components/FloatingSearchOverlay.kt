@@ -99,6 +99,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.viewmodels.SearchPresentation
 import com.metrolist.shared.viewmodels.searchPresentation
 import kotlinx.coroutines.flow.drop
@@ -135,12 +137,13 @@ fun FloatingSearchOverlay(
 
     val historyToDisplay =
         remember(query, items) {
-            if (query.isEmpty()) {
+            val normalizedQuery = query.normalizeForSearch()
+            if (normalizedQuery.isEmpty()) {
                 items.take(5)
             } else {
                 items
                     .filter {
-                        it.contains(query, ignoreCase = true) && it.lowercase() != query.lowercase()
+                        it.containsNormalized(normalizedQuery) && it.normalizeForSearch() != normalizedQuery
                     }.take(3)
             }
         }

@@ -5,14 +5,13 @@ package com.metrolist.desktop.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,11 +46,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.ListenTogetherState
@@ -84,6 +88,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.blockInput
+import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -183,82 +189,79 @@ private fun WidePlayerLayout(
     toggleWindowFullscreen: () -> Unit,
 ) {
     val lyricsOpen = UiState.showLyricsDrawer
+    val progress by animateFloatAsState(
+        targetValue = if (lyricsOpen) 1f else 0f,
+        animationSpec = if (rememberNavigationMotion().enabled) tween(420, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)) else snap(),
+        label = "wideLyricsProgress",
+    )
     val playerMenu = rememberCursorContextMenuState()
     val dialogs = remember { PlayerDialogState() }
     val textColor = playerContentColor()
+    val ratio = playerArtworkRatio(currentTrack)
 
-    BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().cursorContextMenu(playerMenu),
-    ) {
+    BoxWithConstraints(Modifier.fillMaxSize().cursorContextMenu(playerMenu)) {
         val horizontalPadding = (maxWidth * 0.08f).coerceIn(32.dp, 160.dp)
         val paneGap = (maxWidth * 0.05f).coerceIn(32.dp, 96.dp)
-        val controls: @Composable () -> Unit = {
-            WidePlayerControls(currentTrack, isPlaying, textColor, playerMenu, dialogs, toggleWindowFullscreen)
-        }
-        Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = horizontalPadding, vertical = 72.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Lyrics open on the left, the artwork and controls moving to the right, as in the phone landscape player.
-            AnimatedVisibility(
-                visible = lyricsOpen,
-                enter = fadeIn(tween(300, delayMillis = 90)) + expandHorizontally(tween(400)),
-                exit = fadeOut(tween(150)) + shrinkHorizontally(tween(300)),
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            ) {
-                Row {
-                    Box(Modifier.weight(1f).fillMaxHeight()) { LyricsSection(textSizeMultiplier = 1.3f) }
-                    Spacer(Modifier.width(paneGap))
-                }
-            }
 
-            Column(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                BoxWithConstraints(
-                    modifier = Modifier.weight(1f, fill = false),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val ratio = playerArtworkRatio(currentTrack)
-                    val artworkWidth = minOf(maxWidth, maxHeight * ratio, 720.dp * ratio)
-                    val artworkHeight by animateDpAsState(
-                        targetValue = artworkWidth / ratio,
-                        animationSpec = tween(400, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
-                        label = "wideArtworkHeight",
-                    )
-                    FullscreenArtwork(
-                        currentTrack = currentTrack,
-                        modifier = Modifier.size(width = artworkHeight * ratio, height = artworkHeight),
-                    ) {
-                        if (!lyricsOpen) {
-                            ActiveLyricsLine(
-                                overArtwork = true,
-                                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-                            )
-                        }
+        Layout(
+            modifier = Modifier.fillMaxSize().padding(horizontal = horizontalPadding, vertical = 72.dp),
+            content = {
+                FullscreenArtwork(currentTrack = currentTrack, modifier = Modifier.fillMaxSize()) {
+                    if (progress < 1f) {
+                        ActiveLyricsLine(
+                            overArtwork = true,
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .graphicsLayer { alpha = (1f - progress * 2.5f).coerceIn(0f, 1f) },
+                        )
                     }
                 }
-                AnimatedVisibility(
-                    visible = lyricsOpen,
-                    enter = fadeIn(tween(300, delayMillis = 90)) + expandVertically(tween(400)),
-                    exit = fadeOut(tween(150)) + shrinkVertically(tween(300)),
-                ) {
-                    Box(Modifier.widthIn(max = 640.dp).padding(top = 24.dp)) { controls() }
+                Box(Modifier.widthIn(max = 640.dp).verticalScrollWithDrag(rememberScrollState())) {
+                    WidePlayerControls(currentTrack, isPlaying, textColor, playerMenu, dialogs, toggleWindowFullscreen)
                 }
-            }
+                if (lyricsOpen || progress > 0.001f) {
+                    Box(Modifier.fillMaxSize().blockInput(!lyricsOpen || progress < 1f)) { LyricsSection(textSizeMultiplier = 1.3f) }
+                }
+            },
+        ) { measurables, constraints ->
+            val h = constraints.maxHeight
+            val gapPx = paneGap.roundToPx()
+            val paneW = ((constraints.maxWidth - gapPx) / 2).coerceAtLeast(0)
+            val maxArtW = (720.dp * ratio).roundToPx()
+            val controlsGap = 24.dp.roundToPx()
+            val liftT = (progress / 0.55f).coerceIn(0f, 1f)
+            val horizontalT = ((progress - 0.55f) / 0.45f).coerceIn(0f, 1f)
 
-            AnimatedVisibility(
-                visible = !lyricsOpen,
-                enter = fadeIn(tween(300, delayMillis = 90)) + expandHorizontally(tween(400)),
-                exit = fadeOut(tween(150)) + shrinkHorizontally(tween(300)),
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(Modifier.width(paneGap))
-                    Box(Modifier.widthIn(max = 640.dp).verticalScrollWithDrag(rememberScrollState())) { controls() }
+            val controls = measurables[1].measure(Constraints(maxWidth = minOf(paneW, 640.dp.roundToPx()), maxHeight = h))
+            val closedW = minOf(paneW, (h * ratio).toInt(), maxArtW).coerceAtLeast(0)
+            val openW = minOf(paneW, ((h - controls.height - controlsGap).coerceAtLeast(0) * ratio).toInt(), maxArtW).coerceAtLeast(0)
+            val artW = lerp(closedW.toFloat(), openW.toFloat(), liftT).toInt().coerceAtLeast(0)
+            val artH = (artW / ratio).toInt().coerceAtLeast(0)
+            val openH = (openW / ratio).toInt().coerceAtLeast(0)
+            val artwork = measurables[0].measure(Constraints.fixed(artW, artH))
+            val lyrics = measurables.getOrNull(2)?.measure(Constraints.fixed(paneW, h))
+
+            layout(constraints.maxWidth, h) {
+                val dirSign = if (layoutDirection == LayoutDirection.Rtl) 1f else -1f
+                val leftCenter = paneW / 2f
+                val rightCenter = paneW + gapPx + paneW / 2f
+                val openTop = ((h - (openH + controlsGap + controls.height)) / 2f).coerceAtLeast(0f)
+                val closedControlsY = ((h - controls.height) / 2f).coerceAtLeast(0f)
+
+                lyrics?.placeRelativeWithLayer(0, 0) {
+                    alpha = progress
+                    translationX = dirSign * paneW * 0.14f * (1f - progress)
                 }
+                artwork.placeRelative(
+                    x = (lerp(leftCenter, rightCenter, horizontalT) - artW / 2f).toInt(),
+                    y = lerp((h - artH) / 2f, openTop, liftT).toInt(),
+                )
+                controls.placeRelative(
+                    x = (rightCenter - controls.width / 2f).toInt(),
+                    y = lerp(closedControlsY, openTop + openH + controlsGap, liftT).toInt(),
+                )
             }
         }
     }

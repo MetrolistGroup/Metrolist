@@ -3,10 +3,11 @@ package com.metrolist.android.ui.components
 import android.graphics.Bitmap
 
 internal class CanvasFrameSampler(
-    private val intervalMs: Long = 0L,
+    private val intervalMs: Long = 100L,
     private val maxSide: Int = 48,
 ) {
     private var lastSampleMs: Long? = null
+    private var pixelBuffer = IntArray(0)
 
     fun reset() {
         lastSampleMs = null
@@ -31,9 +32,10 @@ internal class CanvasFrameSampler(
         val h = bitmap.height
         if (w <= 0 || h < 6) return 1f
 
-        val pixels = IntArray(w * h)
-        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
-        return detectLetterboxZoom(pixels, w, h)
+        val required = w * h
+        if (pixelBuffer.size < required) pixelBuffer = IntArray(required)
+        bitmap.getPixels(pixelBuffer, 0, w, 0, 0, w, h)
+        return detectLetterboxZoom(pixelBuffer, w, h)
     }
 
     internal fun detectLetterboxZoom(

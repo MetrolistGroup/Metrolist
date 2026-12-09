@@ -65,7 +65,7 @@ class AndroidMdnsCastDiscovery(
             this.onError = onError
             this.onDeviceFound = onDeviceFound
             this.onDeviceLost = onDeviceLost
-            runCatching { multicastLock?.acquire() }
+            val _ = runCatching { multicastLock?.acquire() }
             discover(FCAST_TYPE, CastProtocol.FCAST)
             discover(GOOGLE_CAST_TYPE, CastProtocol.GOOGLE_CAST)
         }

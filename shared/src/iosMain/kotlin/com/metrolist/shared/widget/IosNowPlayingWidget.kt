@@ -1,5 +1,6 @@
 package com.metrolist.shared.widget
 
+import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.now_playing
@@ -8,12 +9,14 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.widget_description
 import com.metrolist.shared.playback.IosPlaybackController
 import com.metrolist.shared.playback.MusicPlayer
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.playback.PlaybackUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -99,15 +102,23 @@ object IosNowPlayingWidget {
                         previous = getString(Res.string.previous),
                     )
                 var written: WidgetSnapshot? = null
-                // Polled rather than collected: guest lock and skip availability change without a state emission.
-                while (isActive) {
-                    val snapshot = controller.state.value.toSnapshot(controller, labels)
+                combine(
+                    controller.presentationState,
+                    controller.guestLockedFlow,
+                    SongMetadataState.revision,
+                    combine(player.playbackCommands, player.automaticSeeks) { command, autoSeek -> command to autoSeek },
+                    combine(
+                        player.currentPosition.map { it > 3_000L }.distinctUntilChanged(),
+                        snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
+                    ) { canRestart, autoLoad -> canRestart to autoLoad },
+                ) { presentation, _, _, _, _ ->
+                    presentation.toSnapshot(controller, labels)
+                }.collect { snapshot ->
                     if (written?.let(snapshot::matches) != true) {
                         defaults.setObject(Json.encodeToString(snapshot), forKey = SNAPSHOT_KEY)
                         written = snapshot
                         reloader?.reloadTimelines()
                     }
-                    delay(1_000L)
                 }
             }
     }
@@ -136,7 +147,7 @@ private fun PlaybackUiState.toSnapshot(
         title = song?.title?.takeIf(String::isNotBlank),
         artists = song?.artists?.joinToString { it.name }?.takeIf(String::isNotBlank),
         isPlaying = isPlaying,
-        positionMs = positionMs.coerceAtLeast(0L),
+        positionMs = controller.currentPositionMs().coerceAtLeast(0L),
         durationMs = durationMs.takeIf { it > 0L } ?: song?.duration?.times(1_000L) ?: 0L,
         rate = if (isPlaying && !isLoading) playbackSpeed else 0f,
         updatedAtMs = Clock.System.now().toEpochMilliseconds(),

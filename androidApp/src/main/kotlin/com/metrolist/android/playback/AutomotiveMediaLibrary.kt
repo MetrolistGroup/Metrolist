@@ -15,6 +15,7 @@ import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.daos.matchesNormalizedMetadata
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.PlaylistEntity
@@ -50,6 +51,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.libraryArtwork
+import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -372,7 +374,7 @@ internal class AutomotiveMediaLibrary(
 
     suspend fun refreshLikedSongs() {
         if (!signedOutLocalLibrary && isNetworkConnected()) {
-            refreshLikes()
+            val _ = refreshLikes()
         }
     }
 
@@ -810,8 +812,11 @@ internal class AutomotiveMediaLibrary(
 
     suspend fun searchSongs(query: String): List<SongItem> {
         invalidateChangedLikeQueues()
-        val key = query.trim().lowercase()
+        val trimmed = query.trim()
+        val key = trimmed.lowercase()
         if (key.isBlank()) return emptyList()
+        val normalized = trimmed.normalizeForSearch().trim()
+        if (normalized.isEmpty()) return emptyList()
         val connected = isNetworkConnected()
         val (generation, cached) =
             synchronized(searchCacheLock) {
@@ -828,14 +833,38 @@ internal class AutomotiveMediaLibrary(
         val (songs, remoteSucceeded) =
             coroutineScope {
                 val local =
-                    async {
-                        val qTrim = query.trim()
+                    async(Dispatchers.Default) {
                         val dao = database.dao()
+                        val exactTitleIds = ArrayList<String>(SEARCH_LIMIT)
+                        val titleIds = ArrayList<String>(SEARCH_LIMIT)
+                        val metadataIds = ArrayList<String>(SEARCH_LIMIT)
+                        for (row in dao.librarySongSearchRows()) {
+                            val normalizedTitle = row.title.normalizeForSearch()
+                            val normalizedCustomTitle = row.customTitle?.normalizeForSearch()
+                            when {
+                                normalizedTitle == normalized || normalizedCustomTitle == normalized -> {
+                                    if (exactTitleIds.size < SEARCH_LIMIT) exactTitleIds.add(row.id)
+                                }
+
+                                normalizedTitle.contains(normalized) || normalizedCustomTitle?.contains(normalized) == true -> {
+                                    if (exactTitleIds.size + titleIds.size < SEARCH_LIMIT) titleIds.add(row.id)
+                                }
+
+                                exactTitleIds.size + titleIds.size + metadataIds.size < SEARCH_LIMIT &&
+                                    row.matchesNormalizedMetadata(normalized) -> {
+                                    metadataIds.add(row.id)
+                                }
+                            }
+                            if (exactTitleIds.size >= SEARCH_LIMIT) break
+                        }
+                        val matchedIds = (exactTitleIds + titleIds + metadataIds).take(SEARCH_LIMIT)
                         val searchSongs =
-                            dao
-                                .searchSongs(qTrim, SEARCH_LIMIT)
-                                .first()
-                                .map { it.toSongItem() }
+                            if (matchedIds.isEmpty()) {
+                                emptyList()
+                            } else {
+                                val byId = dao.getSongsByIds(matchedIds).associateBy { it.id }
+                                matchedIds.mapNotNull { byId[it]?.toSongItem() }
+                            }
                         val matchingCustom =
                             dao
                                 .customMetadataCandidates()
@@ -858,24 +887,24 @@ internal class AutomotiveMediaLibrary(
                                         )
                                     val title = item.customTitle?.takeIf(String::isNotBlank) ?: item.title
                                     val artists = item.artists.map { it.name } + listOfNotNull(item.customArtist)
-                                    val exactTitleMatch = VoiceSearchMatcher.exactNameMatch(title, qTrim)
+                                    val exactTitleMatch = VoiceSearchMatcher.exactNameMatch(title, trimmed)
                                     val exactArtistMatch =
-                                        artists.any { VoiceSearchMatcher.exactNameMatch(it, qTrim) } ||
+                                        artists.any { VoiceSearchMatcher.exactNameMatch(it, trimmed) } ||
                                             item.artists.any {
-                                                VoiceSearchMatcher.exactNameMatch(it.displayName, qTrim)
+                                                VoiceSearchMatcher.exactNameMatch(it.displayName, trimmed)
                                             }
                                     val fuzzyArtistMatch =
-                                        item.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, qTrim) } == true ||
-                                            item.artists.any { VoiceSearchMatcher.artistMatchesQuery(it.name, qTrim) }
+                                        item.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, trimmed) } == true ||
+                                            item.artists.any { VoiceSearchMatcher.artistMatchesQuery(it.name, trimmed) }
                                     val compoundMatch =
-                                        VoiceSearchMatcher.matchesExactTitleAndArtist(qTrim, title, artists)
+                                        VoiceSearchMatcher.matchesExactTitleAndArtist(trimmed, title, artists)
                                     val matched =
                                         compoundMatch ||
-                                            item.matchesSongQuery(qTrim) ||
+                                            item.matchesSongQuery(trimmed) ||
                                             exactTitleMatch ||
                                             exactArtistMatch ||
                                             fuzzyArtistMatch ||
-                                            strongTitleMatch(qTrim, title, artists)
+                                            strongTitleMatch(trimmed, title, artists)
                                     id
                                         .takeIf { matched }
                                         ?.let {
@@ -957,17 +986,17 @@ internal class AutomotiveMediaLibrary(
                                         ?: SongMetadataState.apply(song)
                                 }.filter { song ->
                                     val exactMatch =
-                                        song.matchesSongQuery(qTrim) ||
-                                            VoiceSearchMatcher.exactNameMatch(song.title, qTrim) ||
-                                            song.customArtist?.let { VoiceSearchMatcher.exactNameMatch(it, qTrim) } == true
+                                        song.matchesSongQuery(trimmed) ||
+                                            VoiceSearchMatcher.exactNameMatch(song.title, trimmed) ||
+                                            song.customArtist?.let { VoiceSearchMatcher.exactNameMatch(it, trimmed) } == true
                                     val fuzzyAliasMatch =
-                                        song.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, qTrim) } == true
+                                        song.customArtist?.let { VoiceSearchMatcher.artistMatchesQuery(it, trimmed) } == true
                                     val fuzzyArtistMatch =
-                                        song.artists.any { VoiceSearchMatcher.artistMatchesQuery(it.name, qTrim) }
+                                        song.artists.any { VoiceSearchMatcher.artistMatchesQuery(it.name, trimmed) }
                                     exactMatch ||
                                         fuzzyAliasMatch ||
                                         fuzzyArtistMatch ||
-                                        strongTitleMatch(qTrim, song.title, song.artists.map { it.name })
+                                        strongTitleMatch(trimmed, song.title, song.artists.map { it.name })
                                 }
                         val localSongs = songsCustomMetadata + likedSongs + searchSongs
                         val localCandidates =
@@ -975,12 +1004,12 @@ internal class AutomotiveMediaLibrary(
                                 filterSongs(mergeDuplicateSongMetadata(localSongs))
                                     .distinctBy { it.id },
                             )
-                        rankExactMatches(qTrim, localCandidates)
+                        rankExactMatches(trimmed, localCandidates)
                     }
                 val remote =
                     async {
                         if (!connected) return@async null
-                        repository.searchFiltered(query.trim(), SearchFilter.SONG, applyContentFilters = false)
+                        repository.searchFiltered(trimmed, SearchFilter.SONG, applyContentFilters = false)
                     }
                 val page = remote.await()
                 val combinedSongs = local.await() + page?.items.orEmpty().filterIsInstance<SongItem>()
