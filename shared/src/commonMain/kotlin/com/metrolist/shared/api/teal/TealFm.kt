@@ -114,12 +114,13 @@ object TealFm {
         album: String?,
         duration: Long?,
         remainingSeconds: Long?,
+        isCurrent: () -> Boolean,
     ): Result<Unit> =
         catchingApi {
-            // Status writes replace one record, so run them in call order and drop any a newer call superseded.
+            // Status writes replace one record, so run them in call order and drop any a newer call or song change superseded.
             val generation = statusMutex.withLock { ++statusGeneration }
             statusMutex.withLock {
-                if (generation != statusGeneration) return@withLock
+                if (generation != statusGeneration || !isCurrent()) return@withLock
                 writeStatus(httpClient, session, appPassword, artist, track, album, duration, remainingSeconds)
             }
         }

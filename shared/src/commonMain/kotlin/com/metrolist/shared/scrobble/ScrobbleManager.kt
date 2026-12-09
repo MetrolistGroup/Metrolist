@@ -449,6 +449,7 @@ class ScrobbleManager internal constructor(
                 ?.name
                 .orEmpty()
         val reportingGeneration = reportingGeneration
+        val generation = songGeneration
         val playedSeconds = totalPlayedMs / 1000
         currentAccounts(nowPlaying = true).filter { onlyProvider == null || it.provider == onlyProvider }.forEach { account ->
             scope.launch {
@@ -502,6 +503,7 @@ class ScrobbleManager internal constructor(
                                 song.album?.name,
                                 song.duration,
                                 song.duration?.minus(playedSeconds),
+                                isCurrent = { canReport(reportingGeneration) && generation == songGeneration },
                             )
                         }
                     }
