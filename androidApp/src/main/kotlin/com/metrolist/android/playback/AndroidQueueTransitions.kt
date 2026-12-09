@@ -289,7 +289,6 @@ internal class AndroidQueueTransitions(
                         positionMs = 0L,
                         wantVideo = wantNextVideo,
                         cachedAudio = cachedAudio,
-                        sourceIsDownloaded = cachedAudio != null && audioCacheManager.isDownloaded(sourceSong.id),
                         allowCounterpartLookup =
                             canSwapToAudioCounterpart(
                                 videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,

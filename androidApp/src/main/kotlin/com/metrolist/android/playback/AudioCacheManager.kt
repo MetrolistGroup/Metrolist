@@ -295,6 +295,12 @@ class AudioCacheManager(
             entry.kind == KIND_DOWNLOAD && downloadAvailable(entry.filePath)
         }
 
+    suspend fun hasCachedAudio(songId: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val entry = database.dao().cachedAudio(songId) ?: return@withContext false
+            downloadAvailable(entry.filePath)
+        }
+
     suspend fun downloadedIds(songIds: Collection<String>): Set<String> =
         withContext(Dispatchers.IO) {
             val candidates = songIds.toSet()

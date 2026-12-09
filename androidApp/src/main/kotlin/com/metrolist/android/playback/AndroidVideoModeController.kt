@@ -61,7 +61,7 @@ internal class AndroidVideoModeController(
     private val withPlaybackLoading: suspend (suspend () -> PlaybackResource?) -> PlaybackResource?,
     private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
     private val onError: (String) -> Unit,
-    private val isDownloaded: suspend (String) -> Boolean,
+    private val hasCachedAudio: suspend (String) -> Boolean,
 ) {
     companion object {
         private const val MUSIC_VIDEO_TAG = "MusicVideo"
@@ -373,7 +373,7 @@ internal class AndroidVideoModeController(
                             Settings.shared.musicVideoPlaybackEnabled,
                         )
                     ) {
-                        if (!isDownloaded(sourceSong.id)) {
+                        if (!hasCachedAudio(sourceSong.id)) {
                             when (val result = musicVideoResolver.resolveMusicTrack(sourceSong)) {
                                 is MusicTrackResult.Found -> {
                                     Timber.tag(MUSIC_VIDEO_TAG).d(
