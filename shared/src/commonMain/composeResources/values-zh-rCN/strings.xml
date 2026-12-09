@@ -1717,7 +1717,7 @@
     <string name="discord_open_browser_again">再次打开</string>
     <string name="change_folder">更改文件夹</string>
     <string name="webview_cleanup_failed">无法移除 WebView 登录配置文件。</string>
-    <string name="import_provider_file"></string>
-    <string name="import_provider_amazon_desc"></string>
-    <string name="import_provider_tidal_desc"></string>
+    <string name="import_provider_file">文件或文本</string>
+    <string name="import_provider_amazon_desc">连接您的账号或粘贴 Amazon Music 链接</string>
+    <string name="import_provider_tidal_desc">连接您的账号或粘贴 Tidal 链接</string>
 </resources>
