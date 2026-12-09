@@ -21,10 +21,14 @@ internal fun playbackTargetBufferBytes(hasVideo: Boolean): Int =
         AUDIO_BURST_TARGET_BYTES
     }
 
-internal fun createPlaybackLoadControl(bufferForPlaybackMs: Int = 2_000): DefaultLoadControl = PlaybackLoadControl(bufferForPlaybackMs)
+internal fun createPlaybackLoadControl(
+    bufferForPlaybackMs: Int = 750,
+    bufferForPlaybackAfterRebufferMs: Int = 2_000,
+): DefaultLoadControl = PlaybackLoadControl(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs)
 
 private class PlaybackLoadControl(
     bufferForPlaybackMs: Int,
+    bufferForPlaybackAfterRebufferMs: Int,
 ) : DefaultLoadControl(
         DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE),
         10_000,
@@ -32,7 +36,7 @@ private class PlaybackLoadControl(
         20_000,
         20_000,
         bufferForPlaybackMs,
-        bufferForPlaybackMs,
+        bufferForPlaybackAfterRebufferMs,
         5_000,
         5_000,
         C.LENGTH_UNSET,
