@@ -393,6 +393,9 @@ private class WheelPickerState(
     private var pendingTarget by mutableStateOf<Int?>(null)
     private var generation = 0
     private var settlingFromOpposingGen = -1
+    private var settlingFromOpposingDir = 0
+    var requestVersion = 0
+        private set
     val selectedOption: Int by derivedStateOf { wrapOption(pendingTarget ?: animatable.value.roundToInt()) }
 
     fun wrapOption(index: Int): Int = ((index % itemCount) + itemCount) % itemCount
@@ -409,14 +412,20 @@ private class WheelPickerState(
         scope.launch(start = CoroutineStart.UNDISPATCHED) { animatable.snapTo(animatable.value + deltaItems) }
     }
 
-    fun isOpposing(delta: Float): Boolean =
-        animatable.velocity * delta < -0.1f ||
-            ((pendingTarget?.toFloat() ?: animatable.targetValue) - animatable.value) * delta < -0.05f
+    fun isOpposing(delta: Float): Boolean {
+        if (delta == 0f) return false
+        val velocity = animatable.velocity
+        val remaining = (pendingTarget?.toFloat() ?: animatable.targetValue) - animatable.value
+        return (abs(velocity) > 0.1f && (velocity > 0f) != (delta > 0f)) ||
+            (abs(remaining) > 0.05f && (remaining > 0f) != (delta > 0f))
+    }
 
     fun stopOpposing(delta: Float) {
-        if (!isOpposing(delta) || generation == settlingFromOpposingGen) return
+        val dir = if (delta > 0f) 1 else -1
+        if (!isOpposing(delta) || (generation == settlingFromOpposingGen && dir == settlingFromOpposingDir)) return
         val gen = ++generation
         settlingFromOpposingGen = gen
+        settlingFromOpposingDir = dir
         val target = animatable.value.roundToInt()
         pendingTarget = target
         scope.launch { settleTo(gen, target, stiffness = 420f, dampingRatio = 0.88f, initialVelocity = 0f) }
@@ -429,6 +438,7 @@ private class WheelPickerState(
         dampingRatio: Float,
         initialVelocity: Float = animatable.velocity,
     ) {
+        if (generation != gen) return
         pendingTarget = index
         val result =
             animatable.animateTo(
@@ -477,6 +487,7 @@ private class WheelPickerState(
         val gen = ++generation
         pendingTarget = null
         scope.launch {
+            if (generation != gen) return@launch
             var remainingVelocity = velocityItemsPerSec
             if (abs(velocityItemsPerSec) > 2.5f) {
                 val decayResult = animatable.animateDecay(velocityItemsPerSec, decay)
@@ -496,6 +507,7 @@ private class WheelPickerState(
     }
 
     fun requestOption(option: Int) {
+        requestVersion++
         val current = animatable.value.roundToInt()
         var delta = wrapOption(option) - wrapOption(current)
         if (delta > itemCount / 2) delta -= itemCount
@@ -554,8 +566,10 @@ private fun DurationField(
                     val velocityTracker = VelocityTracker()
                     val decay = exponentialDecay<Float>(frictionMultiplier = 1.6f, absVelocityThreshold = 2.5f)
                     var lastDragMark: TimeMark? = null
+                    var dragRequestVersion = -1
                     detectVerticalDragGestures(
                         onDragStart = {
+                            dragRequestVersion = state.requestVersion
                             state.stop()
                             focusManager.clearFocus()
                             velocityTracker.resetTracking()
@@ -564,9 +578,12 @@ private fun DurationField(
                         onDragCancel = {
                             velocityTracker.resetTracking()
                             lastDragMark = null
-                            state.stepBy(0)
+                            if (dragRequestVersion == state.requestVersion) {
+                                state.stepBy(0)
+                            }
                         },
                         onVerticalDrag = { change, dragAmount ->
+                            if (dragRequestVersion != state.requestVersion) return@detectVerticalDragGestures
                             change.consume()
                             if (lastDragMark == null) {
                                 velocityTracker.addPosition(change.previousUptimeMillis, change.previousPosition)
@@ -580,7 +597,9 @@ private fun DurationField(
                             val velocityY = if (isRecent) velocityTracker.calculateVelocity().y else 0f
                             velocityTracker.resetTracking()
                             lastDragMark = null
-                            state.fling((-velocityY / itemHeightPx).coerceIn(-65f, 65f), decay)
+                            if (dragRequestVersion == state.requestVersion) {
+                                state.fling((-velocityY / itemHeightPx).coerceIn(-65f, 65f), decay)
+                            }
                         },
                     )
                 }.pointerInput(state) {
