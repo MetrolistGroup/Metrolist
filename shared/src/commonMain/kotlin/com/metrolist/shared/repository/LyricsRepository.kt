@@ -202,20 +202,43 @@ private fun mergeRomanizedWords(
     generated: List<WordTimestamp>,
 ): List<WordTimestamp> {
     val existing = entry.romanizedWords ?: return generated
-    if (existing.size > generated.size) {
-        return if (hasCompleteRomanizedWords(entry)) existing else generated
+    if (existing.size > generated.size && hasCompleteRomanizedWords(entry)) {
+        return existing
     }
     val isAlignedPrefix =
-        existing.indices.all { index ->
-            val source = entry.words?.getOrNull(index) ?: return@all false
-            existing[index].isBackground == source.isBackground &&
-                existing[index].startTime >= source.startTime &&
-                existing[index].endTime <= source.endTime
+        existing.size <= generated.size &&
+            existing.indices.all { index ->
+                val source = entry.words?.getOrNull(index) ?: return@all false
+                existing[index].isBackground == source.isBackground &&
+                    existing[index].startTime >= source.startTime &&
+                    existing[index].endTime <= source.endTime
+            }
+    if (isAlignedPrefix) {
+        return generated.mapIndexed { index, word ->
+            existing.getOrNull(index)?.takeIf { it.text.isNotBlank() } ?: word
         }
-    if (!isAlignedPrefix) return generated
-    return generated.mapIndexed { index, word ->
-        existing.getOrNull(index)?.takeIf { it.text.isNotBlank() } ?: word
     }
+    val preservedBackground = existing.filter { it.isBackground && it.text.isNotBlank() }
+    if (preservedBackground.isEmpty()) return generated
+    val generatedMain = generated.filterNot(WordTimestamp::isBackground)
+    val uncoveredGeneratedBackground =
+        generated.filter { word ->
+            word.isBackground &&
+                preservedBackground.none { preserved ->
+                    if (
+                        word.isLineTimed ||
+                        preserved.isLineTimed ||
+                        word.endTime <= word.startTime ||
+                        preserved.endTime <= preserved.startTime
+                    ) {
+                        preserved.startTime == word.startTime && preserved.endTime == word.endTime
+                    } else {
+                        preserved.startTime < word.endTime && preserved.endTime > word.startTime
+                    }
+                }
+        }
+    return (generatedMain + preservedBackground + uncoveredGeneratedBackground)
+        .sortedWith(compareBy(WordTimestamp::startTime, WordTimestamp::endTime, WordTimestamp::isBackground))
 }
 
 internal fun romanizationDetectionText(entries: List<LyricsEntry>): String =
