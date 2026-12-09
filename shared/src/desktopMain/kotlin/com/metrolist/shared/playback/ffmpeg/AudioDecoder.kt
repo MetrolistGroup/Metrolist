@@ -26,6 +26,8 @@ class AudioDecoder private constructor(
     ) : this(
         FFmpegFrameGrabber(path).apply {
             if (path.startsWith("http://") || path.startsWith("https://")) {
+                options["probesize"] = "262144"
+                options["analyzeduration"] = "500000"
                 options["reconnect"] = "1"
                 options["reconnect_streamed"] = "1"
                 options["reconnect_delay_max"] = "5"
@@ -50,7 +52,14 @@ class AudioDecoder private constructor(
         inputStream: InputStream,
         maximumSize: Int,
         copySamples: (Buffer?) -> ByteArray? = ::copyPcmSamples,
-    ) : this(FFmpegFrameGrabber(inputStream, maximumSize), inputStream, copySamples)
+    ) : this(
+        FFmpegFrameGrabber(inputStream, maximumSize).apply {
+            options["probesize"] = "262144"
+            options["analyzeduration"] = "500000"
+        },
+        inputStream,
+        copySamples,
+    )
 
     init {
         try {

@@ -5,11 +5,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.media3.common.Player
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
+import com.metrolist.shared.playback.PLAYBACK_FORWARD_PRE_CACHE_COUNT
 import com.metrolist.shared.playback.PlaybackCrossfadeController
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
 import com.metrolist.shared.playback.SleepTimerController
@@ -215,13 +217,7 @@ internal class AndroidQueueTransitions(
                         cancelSongCache()
                     } else {
                         scheduleQueuePreCache(queue.queueSessionId)
-                        nextTrackPreloadResource?.let { resource ->
-                            preCacheJob?.cancel()
-                            preCacheJob =
-                                scope.launch(Dispatchers.IO) {
-                                    audioCacheManager.prefetchPlayback(resource)
-                                }
-                        }
+                        scheduleForwardPreCache(queue.queueSessionId, player.currentPlaybackInstanceId, nextTrackPreloadResource)
                     }
                 }
         }
@@ -367,11 +363,56 @@ internal class AndroidQueueTransitions(
                 nextTrackPreloadSong = playbackSong
                 nextTrackPreloadSourceSong = sourceSong
                 nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
-                preCacheJob?.cancel()
-                preCacheJob =
-                    scope.launch(Dispatchers.IO) {
-                        audioCacheManager.prefetchPlayback(resource)
+                scheduleForwardPreCache(sessionId, trigger.currentPlaybackInstanceId, resource)
+            }
+    }
+
+    private fun scheduleForwardPreCache(
+        sessionId: Long,
+        expectedInstanceId: Long,
+        preloadedNextResource: PlaybackResource?,
+    ) {
+        preCacheJob?.cancel()
+        preCacheJob = null
+        if (Settings.shared.maxSongCacheSize == 0 || !PlaybackNetworkStateStore.current.connected) return
+        if (Settings.shared.devtoolsPlaybackClient != PlaybackClientCatalog.AUTOMATIC_ID &&
+            Settings.shared.devtoolsPlaybackClient != PlaybackClientCatalog.SABR_FIRST_ID
+        ) {
+            return
+        }
+        if (AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        val upcoming =
+            upcomingPreCacheSongs(
+                queue = player.songQueue.value,
+                currentIndex = player.currentMediaItemIndex.value,
+                repeatMode = queue.repeatMode.value,
+                hasMore = queue.playlistPage?.hasMore == true,
+                maxCount = PLAYBACK_FORWARD_PRE_CACHE_COUNT,
+            )
+        if (upcoming.isEmpty()) return
+        val quality = playbackAudioQuality()
+        preCacheJob =
+            scope.launch(Dispatchers.IO) {
+                for ((index, candidate) in upcoming.withIndex()) {
+                    if (sessionId != queue.queueSessionId || player.currentPlaybackInstanceId != expectedInstanceId) return@launch
+                    if (!PlaybackNetworkStateStore.current.connected || Settings.shared.maxSongCacheSize == 0) return@launch
+                    if (BlockedContent.isBlocked(candidate) || audioCacheManager.isDownloaded(candidate.id) ||
+                        audioCacheManager.isCached(candidate.id)
+                    ) {
+                        continue
                     }
+                    val resource =
+                        if (index == 0 && preloadedNextResource != null &&
+                            (preloadedNextResource.videoId == candidate.id || nextTrackPreloadToken?.queueSongId == candidate.id)
+                        ) {
+                            preloadedNextResource
+                        } else {
+                            fetchPlaybackResource(candidate, false)
+                        } ?: continue
+                    if (sessionId != queue.queueSessionId || player.currentPlaybackInstanceId != expectedInstanceId) return@launch
+                    val allowSabr = candidate.id !in activeSabrCacheIds() && resource.videoId !in activeSabrCacheIds()
+                    audioCacheManager.prefetchPlayback(resource, allowSabr = allowSabr, audioQuality = quality)
+                }
             }
     }
 

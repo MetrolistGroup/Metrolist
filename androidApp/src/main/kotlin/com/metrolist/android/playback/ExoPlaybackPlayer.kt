@@ -50,6 +50,7 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.util.EventLogger
 import com.metrolist.android.BuildConfig
 import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
+import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
 import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
@@ -3996,8 +3997,22 @@ private fun buildAudioMediaSource(
     deferStart: Boolean = false,
     initialPositionMs: Long = 0L,
 ): MediaSource {
+    val captured =
+        if (Settings.shared.maxSongCacheSize != 0 &&
+            (
+                Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
+                    Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID
+            )
+        ) {
+            DirectPlaybackCache.openComplete(resource)
+        } else {
+            null
+        }
     val factory: DataSource.Factory =
-        if (resource.isSabr) {
+        if (captured != null) {
+            captured.also(onAudioSourceOpened)
+            DataSource.Factory { SeekableMediaDataSource(captured) }
+        } else if (resource.isSabr) {
             val bootstrap = resource.sabrBootstrap ?: error("Missing SABR audio bootstrap")
             val source =
                 SabrInputStream(
@@ -4026,9 +4041,15 @@ private fun buildAudioMediaSource(
         } else {
             buildDirectDataSourceFactory(context, resource, false, onResponseStatus, onAudioSourceOpened)
         }
+    val mediaUri =
+        when {
+            captured != null -> "metrolist://captured/${resource.videoId}"
+            resource.isSabr -> "metrolist://sabr/${resource.videoId}"
+            else -> resource.url
+        }
     return buildStreamingMediaSource(
         factory,
-        if (resource.isSabr) "metrolist://sabr/${resource.videoId}" else resource.url,
+        mediaUri,
         resource.mimeType,
         keepBufferDuringNetworkRecovery = true,
         tag = resource,
@@ -4185,6 +4206,7 @@ private fun buildDirectDataSourceFactory(
                 requestHeaders = resource.headers,
                 mediaSize = size,
                 chunkSize = directMediaChunkSize(resource, video),
+                prefetchAhead = !video,
                 targetRequestDurationMs = if (video) null else 10_000L,
                 cacheCapture =
                     if (!video && Settings.shared.maxSongCacheSize != 0) {
@@ -4192,6 +4214,7 @@ private fun buildDirectDataSourceFactory(
                             resource,
                             playbackCaptureDirectory(context),
                             playbackCaptureBudgetBytes(Settings.shared.maxSongCacheSize),
+                            audioQuality = playbackAudioQuality(),
                         )
                     } else {
                         null

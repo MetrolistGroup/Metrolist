@@ -49,6 +49,9 @@ private const val DEFAULT_ESTIMATED_MEDIA_SIZE = 100_000_000L
 private const val MAX_CONCURRENT_CHUNK_REQUESTS = 3
 private const val MAX_CACHED_CHUNKS = 4
 private const val MAX_URL_RENEWALS = 2
+private const val MAX_TRANSIENT_RETRIES = 4
+private const val TRANSIENT_RETRY_BASE_DELAY_MS = 200L
+private const val TRANSIENT_RETRY_MAX_DELAY_MS = 2_000L
 
 internal val directMediaHttpClient =
     sharedOkHttpClient
@@ -454,8 +457,15 @@ class HttpRangeInputStream(
             "Chunk #$reqNum START: range=$start-$end expected=$expected timeout=${timeoutMs}ms",
         )
 
-        for (attempt in 0..1) {
+        for (attempt in 0..MAX_TRANSIENT_RETRIES) {
             if (closed) break
+            if (attempt > 0) {
+                cacheCapture?.read(start, expected)?.let { bytes ->
+                    Logger.d("HttpRange", "Chunk #$reqNum LOCAL (retry): range=$start-$end size=${bytes.size}")
+                    failure = null
+                    return bytes
+                }
+            }
             val request = mediaRequest
             val requestUrl = request.url
             val headersForRequest = request.headers
@@ -596,9 +606,10 @@ class HttpRangeInputStream(
                     failure = e
                     throw e
                 }
-                if (attempt < 1 && !closed) {
+                if (attempt < MAX_TRANSIENT_RETRIES && !closed) {
                     try {
-                        delay(((attempt + 1) * 200L).milliseconds)
+                        val backoffMs = (TRANSIENT_RETRY_BASE_DELAY_MS shl attempt).coerceAtMost(TRANSIENT_RETRY_MAX_DELAY_MS)
+                        delay(backoffMs.milliseconds)
                     } catch (_: CancellationException) {
                         break
                     }
