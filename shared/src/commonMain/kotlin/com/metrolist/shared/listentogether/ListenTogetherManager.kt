@@ -598,7 +598,7 @@ class ListenTogetherManager(
 
     private fun disconnectIfIdle() {
         synchronized(participationLock) {
-            if (_isInRoom.value || hasPendingRoomRequest || hasPersistedSession) return
+            if (_isInRoom.value || hasPendingRoomRequest) return
             val session = socket
             val connection = connectJob
             ++connectionGeneration

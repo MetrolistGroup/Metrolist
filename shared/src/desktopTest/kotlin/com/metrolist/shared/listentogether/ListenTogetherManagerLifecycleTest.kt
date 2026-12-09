@@ -1631,6 +1631,10 @@ class ListenTogetherManagerLifecycleTest {
         runBlocking {
             val server = HandoffTestServer()
             val client = loopbackClient(server.port())
+            val offline = AtomicBoolean(false)
+            client.requestPipeline.intercept(HttpRequestPipeline.Before) {
+                check(!offline.get()) { "Offline" }
+            }
             val callerScope = CoroutineScope(coroutineContext + SupervisorJob())
             val oldManager = handoffManager(callerScope, client, sessionPersistenceEnabled = true)
             var restoredManager: ListenTogetherManager? = null
@@ -1640,8 +1644,9 @@ class ListenTogetherManagerLifecycleTest {
                 withTimeout(8_000L.milliseconds) { oldManager.isInRoom.first { it } }
                 val persistedSession = Settings.shared.listenTogetherDesktopSession
                 assertTrue(persistedSession.isNotBlank())
+                offline.set(true)
                 oldManager.close()
-                server.stop()
+                withTimeout(5_000L.milliseconds) { server.transportDisconnects.first { it == 1 } }
 
                 val restored =
                     handoffManager(
@@ -1663,6 +1668,13 @@ class ListenTogetherManagerLifecycleTest {
                 }
 
                 assertTrue(restored.hasPersistedSession)
+                assertEquals(persistedSession, Settings.shared.listenTogetherDesktopSession)
+
+                offline.set(false)
+                assertTrue(restored.joinRoom("OTHER123", "Listener"))
+                withTimeout(5_000L.milliseconds) { restored.joinRequestSubmitted.first { it } }
+                restored.cancelJoinRequest()
+                withTimeout(5_000L.milliseconds) { server.transportDisconnects.first { it == 2 } }
                 assertEquals(persistedSession, Settings.shared.listenTogetherDesktopSession)
             } finally {
                 oldManager.close()
