@@ -543,7 +543,7 @@ private fun DesktopWindowScope.AppContent(
                         TextButton(
                             onClick = {
                                 ScrobbleSessions.dismissLastFmExpiredNotice()
-                                UiState.integrationsInitialPage = SettingsPageId.LAST_FM
+                                UiState.integrationsInitialPage = SettingsPageId.SCROBBLING
                                 UiState.showIntegrationsSettings = true
                             },
                             shapes = ButtonDefaults.shapes(),

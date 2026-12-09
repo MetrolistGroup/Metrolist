@@ -245,6 +245,7 @@ class AndroidPlayerPlatform(
         useSurfaceView: Boolean,
         onFullscreenClick: (() -> Unit)?,
         onPiPClick: (() -> Unit)?,
+        showPlaceholder: Boolean,
     ) {
         val isConnected by playerConnection.isConnected.collectAsState()
         val song by playerConnection.currentSong.collectAsState()
@@ -257,6 +258,7 @@ class AndroidPlayerPlatform(
             cropVideoToFill = false,
             useSurfaceView = useSurfaceView,
             showControls = showControls,
+            showPlaceholder = showPlaceholder,
             onFullscreenClick = onFullscreenClick,
             onPiPClick = onPiPClick.takeIf { supportsPictureInPicture },
         )
@@ -461,7 +463,7 @@ class AndroidPlayerPlatform(
                 currentSong.let { song -> viewModel.refreshEditedLyrics(song.id) }
             },
             onNewAiTranslation = {
-                viewModel.setManualLyricsTranslation(true)
+                viewModel.setManualLyricsTranslation(enabled = true, skipTranslationCache = true)
             },
         )
     }

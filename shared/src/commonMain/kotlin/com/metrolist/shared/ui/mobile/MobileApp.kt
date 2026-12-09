@@ -1462,8 +1462,7 @@ fun MobileApp(
                                                         SettingsPageId.BACKUP_RESTORE,
                                                         SettingsPageId.ABOUT,
                                                         SettingsPageId.DISCORD,
-                                                        SettingsPageId.LAST_FM,
-                                                        SettingsPageId.LISTEN_BRAINZ,
+                                                        SettingsPageId.SCROBBLING,
                                                     ),
                                                 )
                                                 if (Settings.shared.devtoolsUnlocked) {
@@ -1983,7 +1982,7 @@ fun MobileApp(
                         TextButton(
                             onClick = {
                                 ScrobbleSessions.dismissLastFmExpiredNotice()
-                                open(MobileRoute.Settings(initialPage = SettingsPageId.LAST_FM))
+                                open(MobileRoute.Settings(initialPage = SettingsPageId.SCROBBLING))
                             },
                             shapes = ButtonDefaults.shapes(),
                         ) {
