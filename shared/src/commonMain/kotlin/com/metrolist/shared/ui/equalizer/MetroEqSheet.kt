@@ -58,7 +58,6 @@ fun MetroEqSheet(
             onBack = { showTempoPitch = false },
             isPop = !showTempoPitch,
             modifier = Modifier.heightIn(max = 800.dp).fillMaxHeight(0.9f),
-            pageColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) { tempoPitch ->
             Column(Modifier.fillMaxSize()) {
                 Row(
