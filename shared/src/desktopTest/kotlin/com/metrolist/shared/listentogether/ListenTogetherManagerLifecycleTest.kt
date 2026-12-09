@@ -1492,11 +1492,8 @@ class ListenTogetherManagerLifecycleTest {
                 assertTrue(manager.isInRoom.value)
 
                 manager.setServerUrl(newUrl)
-                withTimeout(5_000L.milliseconds) {
-                    newServer.connections.first { it == 1 }
-                    manager.connectionState.first { it == ListenTogetherConnectionState.CONNECTED }
-                    oldServer.sessionDisconnects.first { it == 1 }
-                }
+                withTimeout(5_000L.milliseconds) { oldServer.sessionDisconnects.first { it == 1 } }
+                assertEquals(0, newServer.connections.value)
                 assertFalse(manager.hasActiveOrPendingRoom)
                 assertFalse(manager.hasPersistedSession)
                 assertNull(manager.roomState.value)
@@ -1534,10 +1531,7 @@ class ListenTogetherManagerLifecycleTest {
                 assertTrue(manager.joinRequestPending.value)
 
                 manager.setServerUrl("wss://127.0.0.1:${newServer.port()}/ws")
-                withTimeout(5_000L.milliseconds) {
-                    newServer.connections.first { it == 1 }
-                    manager.connectionState.first { it == ListenTogetherConnectionState.CONNECTED }
-                }
+                assertEquals(0, newServer.connections.value)
                 assertFalse(manager.hasActiveOrPendingRoom)
                 assertFalse(manager.joinRequestPending.value)
                 assertFalse(manager.joinRequestSubmitted.value)
@@ -1572,14 +1566,11 @@ class ListenTogetherManagerLifecycleTest {
                 assertEquals(ListenTogetherConnectionState.CONNECTING, manager.connectionState.value)
 
                 manager.setServerUrl("wss://127.0.0.1:${newServer.port()}/ws")
-                withTimeout(5_000L.milliseconds) {
-                    newServer.connections.first { it == 1 }
-                    manager.connectionState.first { it == ListenTogetherConnectionState.CONNECTED }
-                }
+                assertEquals(0, newServer.connections.value)
                 capabilitiesGate.complete(Unit)
                 withTimeout(5_000L.milliseconds) { oldServer.transportDisconnects.first { it == 1 } }
                 assertFalse(manager.hasActiveOrPendingRoom)
-                assertEquals(ListenTogetherConnectionState.CONNECTED, manager.connectionState.value)
+                assertEquals(ListenTogetherConnectionState.DISCONNECTED, manager.connectionState.value)
                 assertTrue(manager.createRoom("Listener"))
                 withTimeout(5_000L.milliseconds) { manager.isInRoom.first { it } }
                 assertEquals(0, newServer.reconnectRequests.value)
@@ -1840,6 +1831,7 @@ class ListenTogetherManagerLifecycleTest {
         runBlocking {
             val codec = MessageCodec()
             val requests = MutableStateFlow(0)
+            val disconnects = Channel<Unit>(Channel.UNLIMITED)
             val firstRequest = CompletableDeferred<JoinRoomPayload>()
             val rejectRequest = CompletableDeferred<Unit>()
             val server =
@@ -1847,35 +1839,39 @@ class ListenTogetherManagerLifecycleTest {
                     install(ServerWebSockets)
                     routing {
                         webSocket("/ws") {
-                            for (frame in incoming) {
-                                if (frame !is Frame.Binary) continue
-                                val (type, payload) = codec.decode(frame.data)
-                                when (type) {
-                                    MessageTypes.CLIENT_CAPABILITIES -> {
-                                        send(
-                                            Frame.Binary(
-                                                true,
-                                                codec.encode(
-                                                    MessageTypes.SERVER_CAPABILITIES,
-                                                    ServerCapabilities(true, false, "test"),
-                                                ),
-                                            ),
-                                        )
-                                    }
-
-                                    MessageTypes.JOIN_ROOM -> {
-                                        if ((++requests.value) == 1) {
-                                            firstRequest.complete(codec.decodePayload(type, payload) as JoinRoomPayload)
-                                            rejectRequest.await()
+                            try {
+                                for (frame in incoming) {
+                                    if (frame !is Frame.Binary) continue
+                                    val (type, payload) = codec.decode(frame.data)
+                                    when (type) {
+                                        MessageTypes.CLIENT_CAPABILITIES -> {
                                             send(
                                                 Frame.Binary(
                                                     true,
-                                                    codec.encode(MessageTypes.JOIN_REJECTED, JoinRejectedPayload("rejected")),
+                                                    codec.encode(
+                                                        MessageTypes.SERVER_CAPABILITIES,
+                                                        ServerCapabilities(true, false, "test"),
+                                                    ),
                                                 ),
                                             )
                                         }
+
+                                        MessageTypes.JOIN_ROOM -> {
+                                            if ((++requests.value) == 1) {
+                                                firstRequest.complete(codec.decodePayload(type, payload) as JoinRoomPayload)
+                                                rejectRequest.await()
+                                                send(
+                                                    Frame.Binary(
+                                                        true,
+                                                        codec.encode(MessageTypes.JOIN_REJECTED, JoinRejectedPayload("rejected")),
+                                                    ),
+                                                )
+                                            }
+                                        }
                                     }
                                 }
+                            } finally {
+                                disconnects.trySend(Unit)
                             }
                         }
                     }
@@ -1923,6 +1919,7 @@ class ListenTogetherManagerLifecycleTest {
                 withTimeout(5_000L.milliseconds) {
                     manager.joinRequestPending.first { !it }
                 }
+                withTimeout(5_000L.milliseconds) { disconnects.receive() }
                 assertFalse(manager.hasActiveOrPendingRoom)
                 assertFalse(manager.joinRequestPending.value)
                 withTimeout(5_000L.milliseconds) { manager.roomRequestPending.first { !it } }
