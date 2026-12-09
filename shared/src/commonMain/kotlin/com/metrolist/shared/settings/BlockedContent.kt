@@ -280,6 +280,7 @@ data class SongBlockSnapshot internal constructor(
         if (song.isUnavailable) return false
         return song.id in songIds ||
             song.artists.any { it.isBlockedBy(artistIds, artistNames) } ||
+            song.canonicalArtists.orEmpty().any { it.isBlockedBy(artistIds, artistNames) } ||
             (!explicitOnly && hideExplicit && song.isExplicit) ||
             (explicitOnly && !song.isExplicit) ||
             (hideVideoSongs && song.isVideoSong) ||

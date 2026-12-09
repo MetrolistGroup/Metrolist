@@ -68,8 +68,10 @@ internal data class VoiceSearchRequest(
                         }
                     }
                 if (!correctType) return@mapNotNull null
+                val structuredArtists =
+                    artists + (candidate as? SongItem)?.canonicalArtists.orEmpty().map { it.name }
                 if (artist.isNotBlank() && focus in listOf(VoiceSearchFocus.SONG, VoiceSearchFocus.ALBUM) &&
-                    artists.none { VoiceSearchMatcher.score(artist, it) >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD }
+                    structuredArtists.none { VoiceSearchMatcher.score(artist, it) >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD }
                 ) {
                     return@mapNotNull null
                 }

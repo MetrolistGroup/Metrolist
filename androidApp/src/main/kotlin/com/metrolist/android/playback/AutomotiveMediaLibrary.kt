@@ -890,7 +890,9 @@ internal class AutomotiveMediaLibrary(
                                         item.customArtist?.takeIf(String::isNotBlank)?.let(::listOf)
                                             ?: item.artists.map { it.name }
                                     val artists = item.artists.map { it.name } + listOfNotNull(item.customArtist)
-                                    val exactTitleMatch = VoiceSearchMatcher.exactNameMatch(title, trimmed)
+                                    val exactTitleMatch =
+                                        VoiceSearchMatcher.exactNameMatch(title, trimmed) ||
+                                            VoiceSearchMatcher.exactNameMatch(item.title, trimmed)
                                     val exactArtistMatch =
                                         artists.any { VoiceSearchMatcher.exactNameMatch(it, trimmed) } ||
                                             item.artists.any {
@@ -1148,7 +1150,12 @@ internal class AutomotiveMediaLibrary(
             voiceSongs = filterSongs(localSongs + searchedSongs).distinctBy { it.id }
             val playableVoiceSongs = playableSongs(voiceSongs)
             val hasExactTitle =
-                playableVoiceSongs.any { VoiceSearchMatcher.exactNameMatch(it.title, request.searchQuery) }
+                playableVoiceSongs.any {
+                    VoiceSearchMatcher.exactNameMatch(it.title, request.searchQuery) ||
+                        it.canonicalTitle?.let { canonicalTitle ->
+                            VoiceSearchMatcher.exactNameMatch(canonicalTitle, request.searchQuery)
+                        } == true
+                }
             if (request.focus == VoiceSearchFocus.ANY) {
                 val relevant =
                     (
