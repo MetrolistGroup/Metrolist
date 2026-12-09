@@ -960,9 +960,14 @@ class AudioCacheManager(
         promoteCache: Boolean = false,
     ) {
         val existing = database.dao().cachedAudio(song.id)
-        if (existing?.kind == kind &&
-            (if (kind == KIND_DOWNLOAD) downloadAvailable(existing.filePath, readSpanProbe = true) else audioAvailable(existing.filePath, readSpanProbe = true))
-        ) {
+        if (existing?.kind == kind) {
+            val available =
+                if (kind == KIND_DOWNLOAD) {
+                    downloadAvailable(existing.filePath, readSpanProbe = true)
+                } else {
+                    audioAvailable(existing.filePath, readSpanProbe = true)
+                }
+            if (available) {
             if (kind == KIND_DOWNLOAD) {
                 val url = existing.thumbnailUrl ?: song.thumbnail
                 if (url != existing.thumbnailUrl) database.dao().upsert(existing.copy(thumbnailUrl = url))
