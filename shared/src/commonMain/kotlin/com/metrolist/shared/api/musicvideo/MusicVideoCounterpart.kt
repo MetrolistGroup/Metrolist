@@ -1,5 +1,6 @@
 package com.metrolist.shared.api.musicvideo
 
+import com.metrolist.shared.model.SongItem
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -52,6 +53,7 @@ data class MusicVideoCounterpart(
     val targetVideoId: String,
     val targetMusicVideoType: String? = null,
     val positionMap: CounterpartPositionMap?,
+    val targetSong: SongItem? = null,
 )
 
 enum class CounterpartResolutionSource(
@@ -65,33 +67,73 @@ enum class CounterpartResolutionSource(
 fun parseMusicVideoCounterpart(
     response: JsonObject,
     sourceVideoId: String,
+    parseSong: (JsonObject) -> SongItem? = { null },
 ): MusicVideoCounterpart? {
     for (wrapper in response.findObjects("playlistPanelVideoWrapperRenderer")) {
-        val primaryId = wrapper.rendererVideoId("primaryRenderer") ?: continue
+        val primaryHolder = wrapper["primaryRenderer"] as? JsonObject ?: continue
+        val primaryId = primaryHolder.panelVideoId() ?: continue
         val counterparts = wrapper["counterpart"] as? JsonArray ?: continue
         for (entry in counterparts) {
             val counterpart = entry as? JsonObject ?: continue
-            val counterpartId = counterpart.rendererVideoId("counterpartRenderer") ?: continue
+            val counterpartHolder = counterpart["counterpartRenderer"] as? JsonObject ?: continue
+            val counterpartId = counterpartHolder.panelVideoId() ?: continue
             val forward = sourceVideoId == primaryId
             if (!forward && sourceVideoId != counterpartId) continue
             val targetId = if (forward) counterpartId else primaryId
             if (targetId == sourceVideoId) continue
             val segments = counterpart.parseSegments(forward)
+            val targetHolder = if (forward) counterpartHolder else primaryHolder
             return MusicVideoCounterpart(
                 sourceVideoId = sourceVideoId,
                 targetVideoId = targetId,
                 targetMusicVideoType = if (forward) counterpart.findMusicVideoType() else null,
                 positionMap = segments.takeIf { it.isNotEmpty() }?.let(::CounterpartPositionMap),
+                targetSong = parseSong(targetHolder)?.takeIf { it.id == targetId },
             )
         }
     }
     return null
 }
 
-private fun JsonObject.rendererVideoId(key: String): String? =
-    (this[key] as? JsonObject)
-        ?.get("playlistPanelVideoRenderer")
-        ?.jsonObject
+fun parseAllMusicVideoCounterparts(
+    response: JsonObject,
+    parseSong: (JsonObject) -> SongItem? = { null },
+): List<MusicVideoCounterpart> {
+    val result = mutableListOf<MusicVideoCounterpart>()
+    for (wrapper in response.findObjects("playlistPanelVideoWrapperRenderer")) {
+        val primaryHolder = wrapper["primaryRenderer"] as? JsonObject ?: continue
+        val primaryId = primaryHolder.panelVideoId() ?: continue
+        val counterparts = wrapper["counterpart"] as? JsonArray ?: continue
+        for (entry in counterparts) {
+            val counterpart = entry as? JsonObject ?: continue
+            val counterpartHolder = counterpart["counterpartRenderer"] as? JsonObject ?: continue
+            val counterpartId = counterpartHolder.panelVideoId() ?: continue
+            if (counterpartId == primaryId) continue
+            val forwardSegments = counterpart.parseSegments(forward = true)
+            val forwardMap = forwardSegments.takeIf { it.isNotEmpty() }?.let(::CounterpartPositionMap)
+            result +=
+                MusicVideoCounterpart(
+                    sourceVideoId = primaryId,
+                    targetVideoId = counterpartId,
+                    targetMusicVideoType = counterpart.findMusicVideoType(),
+                    positionMap = forwardMap,
+                    targetSong = parseSong(counterpartHolder)?.takeIf { it.id == counterpartId },
+                )
+            result +=
+                MusicVideoCounterpart(
+                    sourceVideoId = counterpartId,
+                    targetVideoId = primaryId,
+                    targetMusicVideoType = null,
+                    positionMap = forwardMap?.reversed(),
+                    targetSong = parseSong(primaryHolder)?.takeIf { it.id == primaryId },
+                )
+        }
+    }
+    return result
+}
+
+private fun JsonObject.panelVideoId(): String? =
+    (this["playlistPanelVideoRenderer"] as? JsonObject)
         ?.get("videoId")
         ?.jsonPrimitive
         ?.contentOrNull

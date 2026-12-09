@@ -16,6 +16,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.music_track_unavailable
 import com.metrolist.shared.generated.resources.music_video_not_found
 import com.metrolist.shared.generated.resources.music_video_unavailable
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
@@ -37,7 +38,12 @@ import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,7 +64,6 @@ internal class AndroidVideoModeController(
     private val scope: CoroutineScope,
     private val musicVideoResolver: MusicVideoResolver,
     private val streamResolver: StreamResolver,
-    private val withPlaybackLoading: suspend (suspend () -> PlaybackResource?) -> PlaybackResource?,
     private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
     private val onError: (String) -> Unit,
     private val hasCachedAudio: suspend (String) -> Boolean,
@@ -320,23 +325,38 @@ internal class AndroidVideoModeController(
                 ),
         )
         videoModeJob =
-            scope.launch {
+            scope.launch(Dispatchers.Main.immediate, start = CoroutineStart.UNDISPATCHED) {
                 try {
                     var playbackSong = sourceSong
                     var positionMap: CounterpartPositionMap? = null
+                    var metadataDeferred: Deferred<SongItem?>? = null
                     val originalAudio = originalAudioForVideo(sourceSong.id, videoModeSongId, videoModeOriginalAudioSong)
                     if (wantVideo && !sourceSong.isVideoSong && !isPodcastEpisode) {
                         when (val result = musicVideoResolver.resolveMusicVideo(sourceSong)) {
                             is MusicVideoResult.Found -> {
                                 Timber.tag(MUSIC_VIDEO_TAG).d(
-                                    "counterpart video found generation=%d sourceVideoId=%s targetVideoId=%s mappedPosition=%s",
+                                    "counterpart video found generation=%d sourceVideoId=%s targetVideoId=%s mappedPosition=%s hasSong=%s",
                                     generation,
                                     sourceSong.id,
                                     result.videoId,
                                     result.positionMap != null,
+                                    result.targetSong != null,
                                 )
-                                playbackSong = GlobalYouTubeRepository.instance.getSongMetadata(result.videoId)
-                                    ?: throw IOException(getString(Res.string.music_video_unavailable))
+                                playbackSong =
+                                    result.targetSong
+                                        ?: sourceSong
+                                            .copy(
+                                                id = result.videoId,
+                                                musicVideoType = MUSIC_VIDEO_TYPE_OMV,
+                                                endpointParams = null,
+                                            ).also {
+                                                // Overlap counterpart metadata with stream extraction instead of blocking video start.
+                                                metadataDeferred =
+                                                    async(Dispatchers.IO) {
+                                                        runCatching { GlobalYouTubeRepository.instance.getSongMetadata(result.videoId) }
+                                                            .getOrNull()
+                                                    }
+                                            }
                                 positionMap = result.positionMap
                             }
 
@@ -402,6 +422,9 @@ internal class AndroidVideoModeController(
                     }
 
                     if (!isCurrentVideoModeTarget(target, generation)) return@launch
+                    if (playbackSong.id != sourceSong.id && sync.isActive) {
+                        metadataDeferred?.await()?.let { resolved -> playbackSong = resolved }
+                    }
                     if (playbackSong.id != sourceSong.id) {
                         playbackSong =
                             playbackSong.copy(
@@ -430,8 +453,7 @@ internal class AndroidVideoModeController(
                             (playbackSong.id == sourceSong.id || (!sync.isActive && !AndroidListenTogetherManager.isGuestPlaybackLocked))
 
                     if (!canCommit()) return@launch
-                    val result =
-                        withPlaybackLoading { fetchPlaybackResource(playbackSong, wantVideo) }
+                    val result = fetchPlaybackResource(playbackSong, wantVideo)
                     if (!canCommit()) {
                         Timber.tag(MUSIC_VIDEO_TAG).d(
                             "mode result discarded generation=%d targetVideoId=%s reason=stale_target",
@@ -461,6 +483,20 @@ internal class AndroidVideoModeController(
                         return@launch
                     }
                     var resource: PlaybackResource = result
+
+                    @OptIn(ExperimentalCoroutinesApi::class)
+                    val resolvedMetadata =
+                        metadataDeferred?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()
+                    metadataDeferred?.cancel()
+                    if (resolvedMetadata != null) {
+                        playbackSong =
+                            resolvedMetadata.copy(
+                                originalQueueItemId = sourceSong.originalQueueItemId ?: sourceSong.id,
+                                playlistOccurrenceId = sourceSong.playlistOccurrenceIdentity(),
+                            )
+                    } else if (playbackSong.id != sourceSong.id && resource.durationSeconds != null) {
+                        playbackSong = playbackSong.copy(duration = resource.durationSeconds)
+                    }
                     val transitionPositionMap = positionMap.takeUnless { wantVideo && wasVideoModeActive }
 
                     fun targetPositionFor(sourcePositionMs: Long): Long {
@@ -502,6 +538,7 @@ internal class AndroidVideoModeController(
                                 onPrepareFailure = { prepareFailure = it },
                                 replaceCurrentQueueItem = playbackSong.id != sourceSong.id,
                                 positionMsProvider = { targetPositionFor(player.getRealtimePositionMs()) },
+                                replaceInForeground = wantVideo,
                             )
                         if (committed || !canCommit()) break
                         val failure = prepareFailure ?: break

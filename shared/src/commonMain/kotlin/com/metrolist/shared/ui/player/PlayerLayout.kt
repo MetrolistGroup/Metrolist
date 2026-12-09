@@ -457,17 +457,7 @@ internal fun TabletPlayerContent(
                                         )
                                     },
                                 ) {
-                                    if (showVideoSurface) {
-                                        platform.MusicVideoSurface(
-                                            modifier = Modifier.requiredSize(artworkSize),
-                                            cornerRadius = PlayerArtworkCornerRadius,
-                                            fillContainer = true,
-                                            showControls = true,
-                                            useSurfaceView = false,
-                                            onFullscreenClick = onToggleFullscreen,
-                                            onPiPClick = { platform.enterPictureInPicture(isPlaying = isPlaying, hasVideo = true) },
-                                        )
-                                    } else {
+                                    if (!showVideoSurface) {
                                         CrossfadeArtwork(
                                             animate = LocalPlayerContentActive.current,
                                             currentUrl = requireNotNull(currentSong?.displayThumbnail),
@@ -482,6 +472,18 @@ internal fun TabletPlayerContent(
                                         )
                                         artworkOverlay(
                                             Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                        )
+                                    }
+                                    if (showVideoSurface || (isVideoModeResolving && !isVideoModeActive)) {
+                                        platform.MusicVideoSurface(
+                                            modifier = Modifier.requiredSize(artworkSize),
+                                            cornerRadius = PlayerArtworkCornerRadius,
+                                            fillContainer = true,
+                                            showControls = showVideoSurface,
+                                            useSurfaceView = false,
+                                            showPlaceholder = showVideoSurface,
+                                            onFullscreenClick = onToggleFullscreen,
+                                            onPiPClick = { platform.enterPictureInPicture(isPlaying = isPlaying, hasVideo = true) },
                                         )
                                     }
                                 }
@@ -1302,17 +1304,7 @@ internal fun LandscapePlayerContent(
                                         )
                                     },
                                 ) {
-                                    if (showVideoSurface) {
-                                        platform.MusicVideoSurface(
-                                            modifier = Modifier.requiredSize(artworkSize),
-                                            cornerRadius = PlayerArtworkCornerRadius,
-                                            fillContainer = true,
-                                            showControls = true,
-                                            useSurfaceView = false,
-                                            onFullscreenClick = onToggleFullscreen,
-                                            onPiPClick = { platform.enterPictureInPicture(isPlaying = isPlaying, hasVideo = true) },
-                                        )
-                                    } else if (!usesFullscreenThumbnail && !usesCanvasThumbnail) {
+                                    if (!showVideoSurface && !usesFullscreenThumbnail && !usesCanvasThumbnail) {
                                         CrossfadeArtwork(
                                             animate = LocalPlayerContentActive.current,
                                             currentUrl = requireNotNull(currentSong?.displayThumbnail),
@@ -1327,6 +1319,18 @@ internal fun LandscapePlayerContent(
                                         )
                                         artworkOverlay(
                                             Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                        )
+                                    }
+                                    if (showVideoSurface || (isVideoModeResolving && !isVideoModeActive)) {
+                                        platform.MusicVideoSurface(
+                                            modifier = Modifier.requiredSize(artworkSize),
+                                            cornerRadius = PlayerArtworkCornerRadius,
+                                            fillContainer = true,
+                                            showControls = showVideoSurface,
+                                            useSurfaceView = false,
+                                            showPlaceholder = showVideoSurface,
+                                            onFullscreenClick = onToggleFullscreen,
+                                            onPiPClick = { platform.enterPictureInPicture(isPlaying = isPlaying, hasVideo = true) },
                                         )
                                     }
                                 }

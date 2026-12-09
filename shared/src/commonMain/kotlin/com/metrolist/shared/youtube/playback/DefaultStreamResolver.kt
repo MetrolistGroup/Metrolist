@@ -104,7 +104,6 @@ class DefaultStreamResolver(
         private const val CACHE_EXPIRY_SAFETY_WINDOW_MS = 10_000L
         private const val MAX_RESOURCE_CACHE_ENTRIES = 64
         private const val DEFAULT_RESOLVE_TIMEOUT_MS = 55_000L
-        private const val VIDEO_TOKEN_TIMEOUT_MS = 10_000L
         private const val DIRECT_AUDIO_TIMEOUT_MS = 10_000L
 
         private const val PREFERRED_CLIENT_TIMEOUT_MS = 20_000L
@@ -1212,26 +1211,18 @@ class DefaultStreamResolver(
             null
         }
 
-    private suspend fun ExtractedStream.toPlaybackResource(
+    private fun ExtractedStream.toPlaybackResource(
         videoId: String,
         sourceDurationSeconds: Long?,
         confirmedLive: Boolean,
         allowLiveHls: Boolean,
     ): PlaybackResource {
-        val tokenSupplier = sabrBootstrap?.let { sabrStreamingTokenSupplier(it, profileId, innerTube, tokenProvider) }
-        // SABR video has no late-token supplier, so attach its token before either stream starts.
-        val videoToken =
-            sabrVideoBootstrap?.takeIf { it.poToken == null }?.let {
-                sabrBootstrap?.poToken ?: try {
-                    withTimeoutOrNull(VIDEO_TOKEN_TIMEOUT_MS) { tokenSupplier?.invoke() }
-                } catch (error: Exception) {
-                    currentCoroutineContext().ensureActive()
-                    YtLogger.w(TAG, "Optional SABR video token mint failed type=${error::class.simpleName}")
-                    null
-                }
-            }
-        val audioBootstrap = sabrBootstrap?.let { it.copy(poToken = it.poToken ?: videoToken) }
-        val videoBootstrap = sabrVideoBootstrap?.let { it.copy(poToken = it.poToken ?: videoToken) }
+        val audioBootstrap = sabrBootstrap
+        val videoBootstrap = sabrVideoBootstrap?.let { it.copy(poToken = it.poToken ?: audioBootstrap?.poToken) }
+        val tokenSupplier =
+            (audioBootstrap ?: videoBootstrap)
+                ?.takeIf { audioBootstrap?.poToken == null || videoBootstrap?.poToken == null }
+                ?.let { sabrStreamingTokenSupplier(it, profileId, innerTube, tokenProvider) }
         val durationSeconds = finiteDurationSeconds ?: sourceDurationSeconds?.takeIf { it > 0L }
         val isHls =
             mimeType.orEmpty().contains("mpegurl", ignoreCase = true) ||
@@ -1273,7 +1264,7 @@ class DefaultStreamResolver(
             videoItag = videoItag,
             videoContentLengthBytes = videoContentLengthBytes,
             sabrBootstrap = audioBootstrap,
-            sabrTokenSupplier = tokenSupplier.takeIf { audioBootstrap?.poToken == null },
+            sabrTokenSupplier = tokenSupplier,
             sabrVideoBootstrap = videoBootstrap,
             availableVideoHeights = availableVideoHeights,
         )

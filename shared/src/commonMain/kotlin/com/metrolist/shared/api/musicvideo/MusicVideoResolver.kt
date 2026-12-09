@@ -54,6 +54,7 @@ sealed interface MusicVideoResult {
         val videoId: String,
         val positionMap: CounterpartPositionMap? = null,
         val source: CounterpartResolutionSource = CounterpartResolutionSource.HEURISTIC,
+        val targetSong: SongItem? = null,
     ) : MusicVideoResult
 
     data object NotFound : MusicVideoResult
@@ -98,6 +99,7 @@ class MusicVideoResolver(
 
     private val cache = mutableMapOf<String, CacheEntry>()
     private val authoritativeCache = mutableMapOf<String, Pair<Long, MusicVideoCounterpart>>()
+    private val resolvedSongs = LinkedHashMap<String, SongItem>()
 
     private data class TrackLookupKey(
         val videoId: String,
@@ -181,6 +183,7 @@ class MusicVideoResolver(
                         videoId = counterpart.targetVideoId,
                         positionMap = counterpart.positionMap,
                         source = CounterpartResolutionSource.AUTHORITATIVE,
+                        targetSong = counterpart.targetSong,
                     )
                 cacheResult(song, result, generation)
                 return result
@@ -359,14 +362,15 @@ class MusicVideoResolver(
             val type = counterpart.targetMusicVideoType
             if (counterpart.targetVideoId != video.id && acceptsMusicTrackType(type)) {
                 val song =
-                    try {
-                        songLookup(counterpart.targetVideoId)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        YtLogger.w(TAG, "counterpart track metadata failed type=${e::class.simpleName ?: "unknown"}")
-                        null
-                    }
+                    counterpart.targetSong?.takeIf { it.id == counterpart.targetVideoId }
+                        ?: try {
+                            songLookup(counterpart.targetVideoId)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            YtLogger.w(TAG, "counterpart track metadata failed type=${e::class.simpleName ?: "unknown"}")
+                            null
+                        }
                 if (song == null) lookupFailed = true
                 if (song != null && song.id == counterpart.targetVideoId && MusicVideoMatcher.hasSameAudioVariant(video, song)) {
                     return MusicTrackResult.Found(
@@ -400,6 +404,7 @@ class MusicVideoResolver(
             cacheGeneration++
             cache.entries.removeAll { it.key == buildCacheKey(song) || it.value.videoId == song.id }
             authoritativeCache.remove(song.id)
+            resolvedSongs.remove(song.id)
             trackCache.entries.removeAll {
                 it.key.videoId == song.id || (it.value.second as? MusicTrackResult.Found)?.song?.id == song.id
             }
@@ -423,6 +428,7 @@ class MusicVideoResolver(
             cacheGeneration++
             cache.clear()
             authoritativeCache.clear()
+            resolvedSongs.clear()
             trackCache.clear()
             trackInFlight.values.forEach { it.complete(MusicTrackResult.Error) }
             trackInFlight.clear()
@@ -516,17 +522,27 @@ class MusicVideoResolver(
                     cachedAtMs = clock.nowMs(),
                     positionMap = found?.positionMap,
                 )
+            found?.targetSong?.let { song ->
+                resolvedSongs.remove(song.id)
+                resolvedSongs[song.id] = song
+                while (resolvedSongs.size > CACHE_MAX_ENTRIES) {
+                    resolvedSongs.remove(resolvedSongs.keys.first())
+                }
+            }
             evictExpiredAndOversizedLocked()
         }
         saveCacheToDisk()
     }
 
     private suspend fun cachedMusicVideoResult(item: SongItem): MusicVideoResult? {
-        val cached =
-            cacheMutex.withLock { cache[buildCacheKey(item)]?.takeIf { !isExpired(it) } }
-                ?: return null
+        val (cached, cachedSong) =
+            cacheMutex.withLock {
+                val entry = cache[buildCacheKey(item)]?.takeIf { !isExpired(it) } ?: return null
+                entry to entry.videoId?.let(resolvedSongs::get)
+            }
         YtLogger.d(TAG, "media link lookup cache hit")
-        return cached.videoId?.let { MusicVideoResult.Found(it, cached.positionMap) } ?: MusicVideoResult.NotFound
+        return cached.videoId?.let { MusicVideoResult.Found(it, cached.positionMap, targetSong = cachedSong) }
+            ?: MusicVideoResult.NotFound
     }
 
     private fun isExpired(entry: CacheEntry): Boolean {

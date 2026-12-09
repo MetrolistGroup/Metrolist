@@ -69,6 +69,7 @@ interface PlayerPlatform {
         useSurfaceView: Boolean,
         onFullscreenClick: (() -> Unit)?,
         onPiPClick: (() -> Unit)?,
+        showPlaceholder: Boolean = true,
     )
 
     @Composable

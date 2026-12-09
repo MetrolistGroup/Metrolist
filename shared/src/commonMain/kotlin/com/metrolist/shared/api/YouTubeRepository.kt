@@ -36,6 +36,7 @@ import com.metrolist.shared.api.YouTubeResponseParser.sectionListRenderer
 import com.metrolist.shared.api.YouTubeResponseParser.textContent
 import com.metrolist.shared.api.YouTubeResponseParser.uploadShelfObjects
 import com.metrolist.shared.api.musicvideo.MusicVideoCounterpart
+import com.metrolist.shared.api.musicvideo.parseAllMusicVideoCounterparts
 import com.metrolist.shared.api.musicvideo.parseMusicVideoCounterpart
 import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.auth.YouTubeSyncState
@@ -2675,6 +2676,35 @@ class YouTubeRepository(
 
     private val nextRequestsLock = SynchronizedObject()
     private val nextRequests = mutableMapOf<NextRequestKey, CompletableDeferred<JsonObject>>()
+    private val counterpartCacheLock = SynchronizedObject()
+    private val counterpartCache = LinkedHashMap<Pair<Long, String>, MusicVideoCounterpart>()
+
+    private fun cacheCounterpartsFromNext(
+        sessionGeneration: Long,
+        body: JsonObject,
+    ) {
+        val counterparts = parseAllMusicVideoCounterparts(body, ::parsePlaylistPanelItem)
+        if (counterparts.isEmpty()) return
+        synchronized(counterpartCacheLock) {
+            counterpartCache.keys.removeAll { it.first != sessionGeneration }
+            for (counterpart in counterparts) {
+                val key = sessionGeneration to counterpart.sourceVideoId
+                counterpartCache.remove(key)
+                counterpartCache[key] = counterpart
+            }
+            while (counterpartCache.size > 128) {
+                counterpartCache.remove(counterpartCache.keys.first())
+            }
+        }
+    }
+
+    private fun cachedCounterpart(
+        sessionGeneration: Long,
+        videoId: String,
+    ): MusicVideoCounterpart? =
+        synchronized(counterpartCacheLock) {
+            counterpartCache[sessionGeneration to videoId]
+        }
 
     private suspend fun nextResponse(
         videoId: String? = null,
@@ -2715,6 +2745,7 @@ class YouTubeRepository(
                 if (session.useLoginForBrowse && innerTube.hasSapCookieAuth(session)) {
                     reconcileSongVotes(body, voteRevision)
                 }
+                cacheCounterpartsFromNext(session.generation, body)
                 return body.also(request::complete)
             } catch (error: Throwable) {
                 request.completeExceptionally(error)
@@ -2782,8 +2813,12 @@ class YouTubeRepository(
         videoId: String,
         params: String? = null,
     ): MusicVideoCounterpart? {
-        val response = nextResponse(videoId = videoId, params = params)
-        return parseMusicVideoCounterpart(response, videoId).also { counterpart ->
+        val session = innerTube.sessionSnapshot()
+        if (params == null) {
+            cachedCounterpart(session.generation, videoId)?.let { return it }
+        }
+        val response = nextResponse(videoId = videoId, params = params, session = session)
+        return parseMusicVideoCounterpart(response, videoId, ::parsePlaylistPanelItem).also { counterpart ->
             if (counterpart == null) {
                 YtLogger.d(TAG, "No authoritative music video counterpart in /next response")
             }

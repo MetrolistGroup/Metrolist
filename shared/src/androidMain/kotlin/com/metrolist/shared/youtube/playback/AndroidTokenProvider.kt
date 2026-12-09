@@ -20,6 +20,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 
 class AndroidTokenProvider(
     context: Context,
@@ -33,7 +34,7 @@ class AndroidTokenProvider(
     private val mutex = Mutex()
     private val mintScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val pendingMints = mutableMapOf<MintKey, Deferred<PoTokenResult?>>()
-    private val resultCache = mutableMapOf<String, CachedResult>()
+    private val resultCache = ConcurrentHashMap<String, CachedResult>()
     private val remote by lazy { RemotePoTokenMinter(context) }
     private var minterVisitorData: String? = null
     private var minterCookie: String? = null
@@ -51,6 +52,12 @@ class AndroidTokenProvider(
             }
         }
     }
+
+    override fun peekCachedPoToken(
+        videoId: String,
+        visitorData: String,
+        cookie: String?,
+    ): PoTokenResult? = cachedResult(videoId, visitorData, cookie)
 
     override suspend fun getPoToken(
         videoId: String,

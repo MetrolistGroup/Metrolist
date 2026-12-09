@@ -47,6 +47,7 @@ class SabrInputStream(
     private val readTimeoutMs: Long = DEFAULT_READ_TIMEOUT_MS,
     private val seekPrerollMs: Long = DEFAULT_SEEK_PREROLL_MS,
     startImmediately: Boolean = true,
+    initialPlayerTimeMs: Long = 0L,
     tempDirectory: File = File(checkNotNull(System.getProperty("java.io.tmpdir")) { "JVM temporary directory is unavailable" }),
 ) : InputStream(),
     SeekableMediaInput,
@@ -59,7 +60,7 @@ class SabrInputStream(
     private val cacheFile get() = backing.data
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private var playbackPositionMs = 0L
+    private var playbackPositionMs = initialPlayerTimeMs.coerceAtLeast(0L)
     private var playbackSeekInProgress = false
 
     @Volatile
@@ -87,7 +88,7 @@ class SabrInputStream(
         require(startupTimeoutMs > 0L) { "SABR startup timeout must be positive" }
         require(readTimeoutMs > 0L) { "SABR read timeout must be positive" }
         require(seekPrerollMs >= 0L) { "SABR seek preroll must not be negative" }
-        if (startImmediately) startProducer(0L)
+        if (startImmediately) startProducer((playbackPositionMs - seekPrerollMs).coerceAtLeast(0L))
     }
 
     fun shareCachedDataFrom(source: SabrInputStream) {
@@ -553,6 +554,7 @@ class SabrInputStream(
 
     companion object {
         const val DEFAULT_SEEK_PREROLL_MS = 10_000L
+        const val VIDEO_SEEK_PREROLL_MS = 0L
         private const val SEEK_RESTART_THRESHOLD_MS = 15_000L
         private const val DEFAULT_STARTUP_TIMEOUT_MS = 15_000L
         private const val EARLY_END_TOLERANCE_MS = 2_000L

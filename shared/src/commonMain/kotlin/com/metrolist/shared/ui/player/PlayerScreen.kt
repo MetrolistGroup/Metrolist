@@ -1104,6 +1104,13 @@ fun PlayerScreen(
     val showVideoSurface =
         shouldPresentMusicVideo && !uiState.isLyricsVisible &&
             currentSong?.id == uiState.currentSong?.id
+    val prepareVideoSurface =
+        !showVideoSurface &&
+            isVideoModeResolving &&
+            !isVideoModeActive &&
+            playerContentState.isVisible &&
+            !uiState.isLyricsVisible &&
+            currentSong?.id == uiState.currentSong?.id
 
     val isCanvasBackdropVisible =
         usesCanvasThumbnail &&
@@ -2371,23 +2378,8 @@ fun PlayerScreen(
                                                         )
                                                     },
                                                 ) {
-                                                    if (showVideoSurface) {
-                                                        platform.MusicVideoSurface(
-                                                            cornerRadius = 0.dp,
-                                                            fillContainer = true,
-                                                            showControls = true,
-                                                            useSurfaceView = false,
-                                                            onFullscreenClick = onToggleFullscreen,
-                                                            onPiPClick = {
-                                                                platform.enterPictureInPicture(
-                                                                    isPlaying = isPlaying,
-                                                                    hasVideo = true,
-                                                                )
-                                                            },
-                                                            modifier =
-                                                                Modifier.requiredWidthIn(max = windowWidth),
-                                                        )
-                                                    } else if (
+                                                    if (
+                                                        !showVideoSurface &&
                                                         !usesFullscreenThumbnail &&
                                                         !usesCanvasThumbnail &&
                                                         !artworkBesideTitle &&
@@ -2425,6 +2417,24 @@ fun PlayerScreen(
                                                                 if (!uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
                                                             }
                                                         }
+                                                    }
+                                                    if (showVideoSurface || prepareVideoSurface) {
+                                                        platform.MusicVideoSurface(
+                                                            cornerRadius = 0.dp,
+                                                            fillContainer = true,
+                                                            showControls = showVideoSurface,
+                                                            useSurfaceView = false,
+                                                            showPlaceholder = showVideoSurface,
+                                                            onFullscreenClick = onToggleFullscreen,
+                                                            onPiPClick = {
+                                                                platform.enterPictureInPicture(
+                                                                    isPlaying = isPlaying,
+                                                                    hasVideo = true,
+                                                                )
+                                                            },
+                                                            modifier =
+                                                                Modifier.requiredWidthIn(max = windowWidth),
+                                                        )
                                                     }
                                                 }
 

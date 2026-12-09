@@ -51,7 +51,6 @@ import androidx.media3.exoplayer.util.EventLogger
 import com.metrolist.android.BuildConfig
 import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
-import com.metrolist.innertubex.sabr.SabrVideoStream
 import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
 import com.metrolist.shared.deviceconnect.DeviceConnectControllerClock
@@ -97,6 +96,7 @@ import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.matchingLiveState
 import com.metrolist.shared.youtube.playback.sabrAudioPlaybackChunks
+import com.metrolist.shared.youtube.playback.sabrVideoPlaybackChunks
 import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import com.metrolist.shared.youtube.playback.withClientPlaybackNonce
 import io.ktor.client.HttpClient
@@ -297,7 +297,8 @@ internal fun shouldEnableVideoTrack(
 internal fun shouldEnableVideoTrackAfterWarmup(
     hasVideo: Boolean,
     hasSurface: Boolean,
-): Boolean = hasVideo && hasSurface
+    keepVideoTrackForTransition: Boolean = false,
+): Boolean = hasVideo && (hasSurface || keepVideoTrackForTransition)
 
 internal enum class AndroidPlaybackPlayerRole(
     val handlesAudioFocus: Boolean,
@@ -409,7 +410,8 @@ class ExoPlaybackPlayer(
     private val a2dpMonitor = BluetoothA2dpMonitor(this.context) { maybeRecoverAudioOutput(a2dpStateChanged = true) }
 
     private fun createPlayer(
-        bufferForPlaybackMs: Int = 2_000,
+        bufferForPlaybackMs: Int = 500,
+        bufferForPlaybackAfterRebufferMs: Int = 2_000,
         role: AndroidPlaybackPlayerRole = AndroidPlaybackPlayerRole.PRIMARY,
         audioSessionId: Int = sharedAudioSessionId,
     ): ExoPlayer {
@@ -443,7 +445,7 @@ class ExoPlaybackPlayer(
         return ExoPlayer
             .Builder(context)
             .setRenderersFactory(silence.renderersFactory)
-            .setLoadControl(createPlaybackLoadControl(bufferForPlaybackMs))
+            .setLoadControl(createPlaybackLoadControl(bufferForPlaybackMs, bufferForPlaybackAfterRebufferMs))
             .setAudioAttributes(playbackAudioAttributes, handleAudioFocus)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
@@ -831,7 +833,7 @@ class ExoPlaybackPlayer(
                 recordPlaybackState("Android playback state changed.")
                 if (state == Player.STATE_READY) {
                     activeVideoSourcePrepared = true
-                    updateVideoProducer(activeVideoSource, activeVideoSurface != null)
+                    updateVideoProducer(activeVideoSource, expectsVideoSurface())
                 }
                 Timber.tag(MUSIC_VIDEO_TAG).d(
                     "state changed player=%s instance=%d videoId=%s state=%s playWhenReady=%s loading=%s positionMs=%d bufferedMs=%d",
@@ -1633,6 +1635,25 @@ class ExoPlaybackPlayer(
     }
 
     private var activeVideoSurface: Any? = null
+    private var pendingSurfaceCleanupJob: Job? = null
+
+    private fun expectsVideoSurface(): Boolean =
+        activeVideoSurface != null || isVideoTransitionPending() || pendingSurfaceCleanupJob?.isActive == true
+
+    private fun schedulePendingSurfaceCleanupIfNeeded(hasVideo: Boolean) {
+        pendingSurfaceCleanupJob?.cancel()
+        pendingSurfaceCleanupJob = null
+        if (!hasVideo || activeVideoSurface != null || !isVideoTransitionPending()) return
+        val expectedInstance = currentInstance
+        pendingSurfaceCleanupJob =
+            scope.launch {
+                delay(2_000L.milliseconds)
+                if (activeVideoSurface == null && !isVideoTransitionPending() && currentInstance == expectedInstance) {
+                    updateVideoProducer(activeVideoSource, false)
+                    setVideoTrackEnabled(exo, false)
+                }
+            }
+    }
 
     override fun setVideoSurface(surface: Any?) {
         Timber.tag(MUSIC_VIDEO_TAG).d(
@@ -1643,6 +1664,10 @@ class ExoPlaybackPlayer(
             surfaceName(activeVideoSurface),
             surfaceName(surface),
         )
+        if (surface != null) {
+            pendingSurfaceCleanupJob?.cancel()
+            pendingSurfaceCleanupJob = null
+        }
         activeVideoSurface = surface
         recordPlaybackState("Android playback surface changed.")
         updateVideoProducer(activeVideoSource, surface != null)
@@ -2575,14 +2600,18 @@ class ExoPlaybackPlayer(
             SabrInputStream(
                 mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
                 streamFactory = { initial, position ->
-                    SabrVideoStream(
+                    sabrVideoPlaybackChunks(
                         httpClient = GlobalYouTube.client,
                         bootstrap = bootstrap,
                         playbackPositionMs = position,
                         initialPlayerTimeMs = initial,
                         logger = MetrolistInnerTubeLogger,
-                    ).chunks()
+                        tokenSupplier = resource.sabrTokenSupplier,
+                        onAttestationPending = resource.onSabrAttestationPending,
+                    )
                 },
+                seekPrerollMs = SabrInputStream.VIDEO_SEEK_PREROLL_MS,
+                initialPlayerTimeMs = getRealtimePositionMs(),
                 tempDirectory = context.cacheDir,
             ).also { activeVideoSource = it }
         }
@@ -2732,6 +2761,7 @@ class ExoPlaybackPlayer(
                         onAudioSourceOpened = { source -> nextAudioSource = source },
                         onVideoSourceOpened = { source -> nextVideoSource = source },
                         deferAudioStart = cachedAudioSource != null,
+                        initialPositionMs = initialTargetPosition,
                     )
                 } catch (error: Exception) {
                     for (source in listOfNotNull(nextAudioSource, nextVideoSource)) {
@@ -2788,6 +2818,7 @@ class ExoPlaybackPlayer(
                 if (prepareInBackground) {
                     createPlayer(
                         bufferForPlaybackMs = SWITCH_READY_BUFFER_MS.toInt(),
+                        bufferForPlaybackAfterRebufferMs = SWITCH_READY_BUFFER_MS.toInt(),
                         role = AndroidPlaybackPlayerRole.SECONDARY,
                         audioSessionId = if (freshAudioSession) Util.generateAudioSessionId(context) else sharedAudioSessionId,
                     )
@@ -2799,7 +2830,7 @@ class ExoPlaybackPlayer(
                 candidate,
                 shouldEnableVideoTrack(
                     hasVideo = preparedResource.hasVideo,
-                    preserveWarmTrack = prepareInBackground,
+                    preserveWarmTrack = prepareInBackground || isVideoTransitionPending(),
                     hasSurface = activeVideoSurface != null,
                 ),
             )
@@ -2943,7 +2974,7 @@ class ExoPlaybackPlayer(
                                                     setPlaybackParameters(candidate, currentTempoPitch())
                                                 }
                                             }
-                                            delay(50L.milliseconds)
+                                            delay(15L.milliseconds)
                                         }
                                         MediaPreparationResult.Ready
                                     }
@@ -3055,10 +3086,18 @@ class ExoPlaybackPlayer(
                             currentResource = preparedResource
                             activeAudioSource = nextAudioSource
                             activeVideoSource = nextVideoSource
-                            updateVideoProducer(activeVideoSource, activeVideoSurface != null)
+                            val keepVideoTrack = isVideoTransitionPending()
+                            updateVideoProducer(activeVideoSource, surface != null || (preparedResource.hasVideo && keepVideoTrack))
                             sourceCommitted = true
                             attachPlayerListeners(candidate)
-                            setVideoTrackEnabled(candidate, shouldEnableVideoTrackAfterWarmup(preparedResource.hasVideo, surface != null))
+                            setVideoTrackEnabled(
+                                candidate,
+                                shouldEnableVideoTrackAfterWarmup(
+                                    preparedResource.hasVideo,
+                                    surface != null,
+                                    keepVideoTrackForTransition = keepVideoTrack,
+                                ),
+                            )
                             applyVideoSurface(candidate, surface)
                             candidate.setAudioAttributes(playbackAudioAttributes, appMayTakeAudioFocus(context))
                             applyPlaybackGains()
@@ -3127,7 +3166,10 @@ class ExoPlaybackPlayer(
                     }
                     activeAudioSource = nextAudioSource
                     activeVideoSource = nextVideoSource
-                    updateVideoProducer(activeVideoSource, activeVideoSurface != null)
+                    updateVideoProducer(
+                        activeVideoSource,
+                        activeVideoSurface != null || (preparedResource.hasVideo && isVideoTransitionPending()),
+                    )
                     sourceCommitted = true
                 }
                 val currentQueueSong = queue.currentSong()?.let(SongMetadataState::apply)
@@ -3160,6 +3202,7 @@ class ExoPlaybackPlayer(
                 _currentPlaybackResource.value = preparedResource
                 _loadError.value = null
                 currentInstance = instanceCounter.incrementAndGet()
+                schedulePendingSurfaceCleanupIfNeeded(preparedResource.hasVideo)
                 liveSessionStartElapsedRealtimeMs =
                     if (preparedResource.isLive && candidate.playWhenReady) {
                         SystemClock.elapsedRealtime()
@@ -3253,6 +3296,7 @@ class ExoPlaybackPlayer(
         onAudioSourceOpened: (SeekableMediaSource) -> Unit = {},
         onVideoSourceOpened: (SeekableMediaSource) -> Unit = {},
         deferAudioStart: Boolean = false,
+        initialPositionMs: Long = 0L,
     ) = buildMediaSource(
         context = context,
         resource = resource,
@@ -3260,6 +3304,7 @@ class ExoPlaybackPlayer(
         onAudioSourceOpened = onAudioSourceOpened,
         onVideoSourceOpened = onVideoSourceOpened,
         deferAudioStart = deferAudioStart,
+        initialPositionMs = initialPositionMs,
     )
 
     private fun request(
@@ -3892,6 +3937,7 @@ private fun buildAudioMediaSource(
     onResponseStatus: (Int) -> Unit = {},
     onAudioSourceOpened: (SeekableMediaSource) -> Unit = {},
     deferStart: Boolean = false,
+    initialPositionMs: Long = 0L,
 ): MediaSource {
     val factory: DataSource.Factory =
         if (resource.isSabr) {
@@ -3917,6 +3963,7 @@ private fun buildAudioMediaSource(
                     },
                     tempDirectory = context.cacheDir,
                     startImmediately = !deferStart,
+                    initialPlayerTimeMs = initialPositionMs,
                 ).also(onAudioSourceOpened)
             DataSource.Factory { SeekableMediaDataSource(source) }
         } else {
@@ -3938,8 +3985,9 @@ internal fun buildVideoMediaSource(
     httpClient: HttpClient,
     onResponseStatus: (Int) -> Unit = {},
     onVideoSourceOpened: (SeekableMediaSource) -> Unit = {},
-    sabrSeekPrerollMs: Long = SabrInputStream.DEFAULT_SEEK_PREROLL_MS,
+    sabrSeekPrerollMs: Long = SabrInputStream.VIDEO_SEEK_PREROLL_MS,
     cacheDataSource: ((DataSource.Factory) -> DataSource.Factory)? = null,
+    initialPositionMs: Long = 0L,
 ): MediaSource? {
     val factory =
         buildVideoDataSourceFactory(
@@ -3950,6 +3998,7 @@ internal fun buildVideoMediaSource(
             onVideoSourceOpened,
             sabrSeekPrerollMs,
             deferStart = cacheDataSource != null,
+            initialPositionMs = initialPositionMs,
         ) ?: return null
     val videoUri = if (resource.hasSabrVideo) "metrolist://sabr-video/${resource.videoId}" else resource.videoUrl ?: return null
     val mimeType = resource.videoMimeType ?: resource.mimeType.takeIf { resource.videoUrl == resource.url }
@@ -3963,8 +4012,9 @@ internal fun buildVideoDataSourceFactory(
     httpClient: HttpClient,
     onResponseStatus: (Int) -> Unit = {},
     onVideoSourceOpened: (SeekableMediaSource) -> Unit = {},
-    sabrSeekPrerollMs: Long = SabrInputStream.DEFAULT_SEEK_PREROLL_MS,
+    sabrSeekPrerollMs: Long = SabrInputStream.VIDEO_SEEK_PREROLL_MS,
     deferStart: Boolean = false,
+    initialPositionMs: Long = 0L,
 ): DataSource.Factory? {
     if (!resource.hasVideo) return null
     return if (resource.hasSabrVideo) {
@@ -3973,20 +4023,24 @@ internal fun buildVideoDataSourceFactory(
             SabrInputStream(
                 mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
                 streamFactory = { initial, position ->
-                    SabrVideoStream(
+                    sabrVideoPlaybackChunks(
                         httpClient = httpClient,
                         bootstrap = bootstrap,
                         playbackPositionMs = position,
                         onResponse = { diagnostics ->
+                            diagnostics.httpStatus?.let(onResponseStatus)
                             PlaybackBandwidthMeter.recordSample(diagnostics.responseBytes, diagnostics.networkReadMs)
                         },
                         initialPlayerTimeMs = initial,
                         logger = MetrolistInnerTubeLogger,
-                    ).chunks()
+                        tokenSupplier = resource.sabrTokenSupplier,
+                        onAttestationPending = resource.onSabrAttestationPending,
+                    )
                 },
                 tempDirectory = context.cacheDir,
                 seekPrerollMs = sabrSeekPrerollMs,
                 startImmediately = !deferStart,
+                initialPlayerTimeMs = initialPositionMs,
             ).also(onVideoSourceOpened)
         DataSource.Factory { SeekableMediaDataSource(source) }
     } else if (resource.hasDirectVideo) {
@@ -4106,13 +4160,30 @@ internal fun buildMediaSource(
     onAudioSourceOpened: (SeekableMediaSource) -> Unit = {},
     onVideoSourceOpened: (SeekableMediaSource) -> Unit = {},
     deferAudioStart: Boolean = false,
+    initialPositionMs: Long = 0L,
 ): MediaSource {
-    val audioSource = buildAudioMediaSource(context, resource, httpClient, onResponseStatus, onAudioSourceOpened, deferAudioStart)
+    val audioSource =
+        buildAudioMediaSource(
+            context,
+            resource,
+            httpClient,
+            onResponseStatus,
+            onAudioSourceOpened,
+            deferAudioStart,
+            initialPositionMs,
+        )
     val videoSource =
         if (resource.videoUrl == resource.url) {
             null
         } else {
-            buildVideoMediaSource(context, resource, httpClient, onResponseStatus, onVideoSourceOpened)
+            buildVideoMediaSource(
+                context,
+                resource,
+                httpClient,
+                onResponseStatus,
+                onVideoSourceOpened,
+                initialPositionMs = initialPositionMs,
+            )
         }
     Timber.tag(MUSIC_VIDEO_TAG).d(
         "media source built videoId=%s merged=%s audioMime=%s videoMime=%s videoItag=%s size=%sx%s",

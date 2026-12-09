@@ -10,7 +10,7 @@ Room guests and Device Connect followers do not change the host queue after a lo
 
 Android and desktop begin bounded SABR recovery when the producer fails, while buffered audio can still play. Replacements warm up muted and follow the current position before handoff. SABR can continue with pending attestation while media arrives within InnerTubeX's protection retry limits. A terminal attestation failure excludes that profile through the same recovery policy.
 
-When a SABR video bootstrap has no token, resolution reuses its audio token or waits up to ten seconds for one before player preparation and attaches it to both bootstraps. If minting times out or fails, resolution returns the extracted stream with its audio late-token path intact. Video cannot attach a token after its stream has started.
+When a SABR video bootstrap has no token, it reuses its audio token if present or starts immediately and attaches a late token from the shared supplier while streaming, matching SABR audio. If attestation still fails after a token is supplied, the recovery policy handles the failure.
 
 Android's token service returns its Binder before creating a WebView. Attestation refresh can unbind and recreate the service without terminating its process during a replacement binding. WebViews are destroyed when their sessions close; Android reclaims the idle Chromium process. The application event log distinguishes binding and mint-reply timeouts and reports the failed mint stage without token or account data.
 

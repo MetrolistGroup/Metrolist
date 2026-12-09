@@ -8,6 +8,7 @@ import com.metrolist.innertubex.sabr.SabrChunk
 import com.metrolist.innertubex.sabr.SabrFailureKind
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.innertubex.sabr.SabrResponseDiagnostics
+import com.metrolist.innertubex.sabr.SabrVideoStream
 import io.ktor.client.HttpClient
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.delay
@@ -35,6 +36,43 @@ fun sabrAudioPlaybackChunks(
                 httpClient = httpClient,
                 bootstrap = bootstrap,
                 maxRequestsWithoutProgress = MAX_NO_PROGRESS_REQUESTS,
+                playbackPositionMs = playbackPositionMs,
+                onResponse = onResponse,
+                requestRetryDelay = requestRetryDelay,
+                initialPlayerTimeMs = initialPlayerTimeMs,
+                logger = logger,
+                tokenSupplier =
+                    tokenSupplier?.let { supplier ->
+                        { supplier()?.also { if (it.isNotEmpty() && it.size <= 16 * 1024) tokenAvailable.value = true } }
+                    },
+            ).chunks()
+                .catch { error ->
+                    if (tokenAvailable.value && error is SabrProtocolException && error.kind == SabrFailureKind.ATTESTATION_REQUIRED) {
+                        onAttestationPending?.invoke()
+                    }
+                    throw error
+                },
+        )
+    }
+
+@OptIn(ExperimentalSabrApi::class)
+fun sabrVideoPlaybackChunks(
+    httpClient: HttpClient,
+    bootstrap: SabrBootstrap,
+    playbackPositionMs: (() -> Long)?,
+    initialPlayerTimeMs: Long,
+    onResponse: ((SabrResponseDiagnostics) -> Unit)? = null,
+    requestRetryDelay: suspend (Long) -> Unit = { delay(it) },
+    logger: InnerTubeLogger = InnerTubeLogger.NONE,
+    tokenSupplier: (suspend () -> ByteArray?)? = null,
+    onAttestationPending: (() -> Unit)? = null,
+): Flow<SabrChunk> =
+    flow {
+        val tokenAvailable = atomic(bootstrap.poToken?.isNotEmpty() == true)
+        emitAll(
+            SabrVideoStream(
+                httpClient = httpClient,
+                bootstrap = bootstrap,
                 playbackPositionMs = playbackPositionMs,
                 onResponse = onResponse,
                 requestRetryDelay = requestRetryDelay,
