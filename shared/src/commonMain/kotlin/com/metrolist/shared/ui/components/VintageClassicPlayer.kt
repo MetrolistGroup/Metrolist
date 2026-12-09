@@ -488,13 +488,15 @@ fun VintageAudioVideoModeSwitcher(
     onSongClick: () -> Unit,
     onVideoClick: () -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color? = null,
+    contentColor: Color? = null,
 ) {
     val capsuleShape = RoundedCornerShape(50)
     val isLightAppTheme = isLightPlayerAppTheme()
     val monochromeControls = Settings.shared.monochromePlayerControls
     val adaptive = usesAdaptiveMonochromePlayerControls()
     val trackColor =
-        if (adaptive) {
+        containerColor ?: if (adaptive) {
             adaptivePlayerControlContainerColor()
         } else if (darkBackdrop) {
             MaterialTheme.colorScheme.secondaryContainer
@@ -502,7 +504,7 @@ fun VintageAudioVideoModeSwitcher(
             classicPlayerControlContainerColor()
         }
     val iconColor =
-        if (adaptive) {
+        contentColor ?: if (adaptive) {
             adaptivePlayerControlContentColor()
         } else if (darkBackdrop) {
             MaterialTheme.colorScheme.onSecondaryContainer

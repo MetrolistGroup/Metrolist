@@ -1064,7 +1064,7 @@ internal fun LandscapePlayerContent(
                             onIsLyricsVisibleChange(!uiState.isLyricsVisible)
                         },
                         iconColor = playerAccentContentColor(),
-                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        labelColor = playerControlContentColor(),
                         horizontalPadding = 0.dp,
                         verticalPadding = if (compactHeight) 0.dp else 12.dp,
                     )

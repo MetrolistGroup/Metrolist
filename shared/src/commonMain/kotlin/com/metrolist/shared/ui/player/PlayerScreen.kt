@@ -1069,14 +1069,28 @@ fun PlayerScreen(
     LaunchedEffect(currentSong?.appleMusicAnimatedCoverUrl) {
         canvasLayers.failed = canvasLayers.failed.filterNot { it.first == CanvasContentSource.APPLE_MUSIC.name }.toSet()
     }
+    // Show video throughout visible sheet motion so reopening does not briefly expose static artwork.
+    val shouldPresentMusicVideo =
+        shouldShowMusicVideoSurface(
+            isVideoModeActive = isVideoModeActive,
+            isVideoViewerVisible = isVideoViewerVisible,
+            hasVideo = videoPlaybackResource?.hasVideo == true,
+            presentationAllowed = playerContentState.isVisible,
+        )
+    val showVideoSurface =
+        shouldPresentMusicVideo && !uiState.isLyricsVisible &&
+            currentSong?.id == uiState.currentSong?.id
+    val isCanvasBackdropVisible =
+        usesCanvasThumbnail &&
+            !bottomSheetState.isCollapsed &&
+            !showVideoSurface &&
+            !uiState.isLyricsVisible
     val playerBackground = Settings.shared.playerBackgroundStyle
     val playerAppColorScheme = MaterialTheme.colorScheme
-    // Blur, liquid, gradients, animated covers and canvas draw artwork behind the controls; solid does not.
     val usesArtworkBackdrop =
         playerBackground != PlayerBackgroundStyle.SOLID ||
-            usesFullscreenThumbnail ||
-            usesCanvasThumbnail ||
-            animatedCoverReady
+            isCanvasBackdropVisible ||
+            (usesFullscreenThumbnail && currentSong?.displayThumbnail != null && !uiState.isLyricsVisible)
     val usesAdaptiveControls = Settings.shared.monochromePlayerControls && usesArtworkBackdrop
     val backdropIsDark = remember { mutableStateOf(true) }
     val usesDarkBackdropPalette = !Settings.shared.getCurrentThemeIsDark() && usesArtworkBackdrop
@@ -1109,28 +1123,12 @@ fun PlayerScreen(
 
     val gradientColors = if (currentSong?.displayThumbnail != null) uiState.gradientColors else emptyList()
 
-    // Show video throughout visible sheet motion so reopening does not briefly expose static artwork.
-    val shouldPresentMusicVideo =
-        shouldShowMusicVideoSurface(
-            isVideoModeActive = isVideoModeActive,
-            isVideoViewerVisible = isVideoViewerVisible,
-            hasVideo = videoPlaybackResource?.hasVideo == true,
-            presentationAllowed = playerContentState.isVisible,
-        )
-    val showVideoSurface =
-        shouldPresentMusicVideo && !uiState.isLyricsVisible &&
-            currentSong?.id == uiState.currentSong?.id
     val prepareVideoSurface =
         !showVideoSurface &&
             playerContentState.isVisible &&
             !uiState.isLyricsVisible &&
             ((isVideoModeResolving && !isVideoModeActive) || shouldPresentMusicVideo)
 
-    val isCanvasBackdropVisible =
-        usesCanvasThumbnail &&
-            !bottomSheetState.isCollapsed &&
-            !showVideoSurface &&
-            !uiState.isLyricsVisible
     val textBackgroundColor by animateColorAsState(
         targetValue =
             if (
@@ -1903,6 +1901,35 @@ fun PlayerScreen(
                                                     val isResolvingToVideo = isVideoResolving && !isVideoActive
                                                     val isResolvingToSong = isVideoResolving && isVideoActive
 
+                                                    val useLightClassicActionColors =
+                                                        playerType == PlayerType.CLASSIC &&
+                                                            Settings.shared.monochromePlayerControls &&
+                                                            isLightPlayerAppTheme() &&
+                                                            !usesDarkBackdropPalette
+                                                    // Metadata contrast does not describe the artwork behind the top buttons.
+                                                    val protectTopActionContrast =
+                                                        staticFullscreenArtwork && usesAdaptiveMonochromePlayerControls()
+                                                    val topActionContainerColor =
+                                                        if (protectTopActionContrast) {
+                                                            MaterialTheme.colorScheme.secondaryContainer
+                                                        } else if (usesAdaptiveMonochromePlayerControls()) {
+                                                            adaptivePlayerControlContainerColor()
+                                                        } else if (playerType == PlayerType.CLASSIC) {
+                                                            classicPlayerControlContainerColor()
+                                                        } else {
+                                                            playerInactiveControlContainerColor()
+                                                        }
+                                                    val topActionContentColor =
+                                                        if (protectTopActionContrast) {
+                                                            MaterialTheme.colorScheme.onSecondaryContainer
+                                                        } else if (usesAdaptiveMonochromePlayerControls()) {
+                                                            adaptivePlayerControlContentColor()
+                                                        } else if (playerType == PlayerType.CLASSIC) {
+                                                            classicPlayerControlContentColor()
+                                                        } else {
+                                                            playerControlContentColor()
+                                                        }
+
                                                     if (showVideoButton && playerType == PlayerType.CLASSIC) {
                                                         VintageAudioVideoModeSwitcher(
                                                             songDescription = songText,
@@ -1910,6 +1937,8 @@ fun PlayerScreen(
                                                             isVideoActive = isVideoActive,
                                                             isResolving = isVideoResolving,
                                                             darkBackdrop = usesDarkBackdropPalette,
+                                                            containerColor = topActionContainerColor.takeIf { protectTopActionContrast },
+                                                            contentColor = topActionContentColor.takeIf { protectTopActionContrast },
                                                             onSongClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
                                                                 playerConnection?.setVideoMode(false)
@@ -1948,13 +1977,13 @@ fun PlayerScreen(
                                                                         contentPadding = PaddingValues(0.dp),
                                                                         colors =
                                                                             ToggleButtonDefaults.colors(
-                                                                                containerColor = playerInactiveControlContainerColor(),
+                                                                                containerColor = topActionContainerColor,
                                                                                 contentColor =
-                                                                                    playerControlContentColor(),
+                                                                                topActionContentColor,
                                                                                 checkedContainerColor = MaterialTheme.colorScheme.primary,
                                                                                 checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                                                                                 disabledContainerColor =
-                                                                                    playerInactiveControlContainerColor(),
+                                                                                topActionContainerColor,
                                                                                 disabledContentColor =
                                                                                     MaterialTheme.colorScheme.onSecondaryContainer,
                                                                             ),
@@ -2032,13 +2061,13 @@ fun PlayerScreen(
                                                                         contentPadding = PaddingValues(0.dp),
                                                                         colors =
                                                                             ToggleButtonDefaults.colors(
-                                                                                containerColor = playerInactiveControlContainerColor(),
+                                                                                containerColor = topActionContainerColor,
                                                                                 contentColor =
-                                                                                    playerControlContentColor(),
+                                                                                topActionContentColor,
                                                                                 checkedContainerColor = MaterialTheme.colorScheme.primary,
                                                                                 checkedContentColor = MaterialTheme.colorScheme.onPrimary,
                                                                                 disabledContainerColor =
-                                                                                    playerInactiveControlContainerColor(),
+                                                                                topActionContainerColor,
                                                                                 disabledContentColor =
                                                                                     MaterialTheme.colorScheme.onSecondaryContainer,
                                                                             ),
@@ -2133,28 +2162,6 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    val useLightClassicActionColors =
-                                                        playerType == PlayerType.CLASSIC &&
-                                                            Settings.shared.monochromePlayerControls &&
-                                                            isLightPlayerAppTheme() &&
-                                                            !usesDarkBackdropPalette
-                                                    // Classic top buttons share the audio/video switcher's container.
-                                                    val topActionContainerColor =
-                                                        if (usesAdaptiveMonochromePlayerControls()) {
-                                                            adaptivePlayerControlContainerColor()
-                                                        } else if (playerType == PlayerType.CLASSIC) {
-                                                            classicPlayerControlContainerColor()
-                                                        } else {
-                                                            playerInactiveControlContainerColor()
-                                                        }
-                                                    val topActionContentColor =
-                                                        if (usesAdaptiveMonochromePlayerControls()) {
-                                                            adaptivePlayerControlContentColor()
-                                                        } else if (playerType == PlayerType.CLASSIC) {
-                                                            classicPlayerControlContentColor()
-                                                        } else {
-                                                            playerControlContentColor()
-                                                        }
                                                     FilledIconButton(
                                                         onClick = {
                                                             hapticManager.perform(HapticEvent.PRESS)
@@ -2202,20 +2209,16 @@ fun PlayerScreen(
                                                                 colors =
                                                                     IconButtonDefaults.filledIconButtonColors(
                                                                         containerColor =
-                                                                            if (playerType == PlayerType.CLASSIC) {
-                                                                                topActionContainerColor
-                                                                            } else if (castState.isConnected) {
+                                                                            if (playerType != PlayerType.CLASSIC && castState.isConnected) {
                                                                                 playerAccentContainerColor()
                                                                             } else {
-                                                                                playerInactiveControlContainerColor()
+                                                                                topActionContainerColor
                                                                             },
                                                                         contentColor =
-                                                                            if (playerType == PlayerType.CLASSIC) {
-                                                                                topActionContentColor
-                                                                            } else if (castState.isConnected) {
+                                                                            if (playerType != PlayerType.CLASSIC && castState.isConnected) {
                                                                                 playerOnAccentContentColor()
                                                                             } else {
-                                                                                playerControlContentColor()
+                                                                                topActionContentColor
                                                                             },
                                                                     ),
                                                                 modifier =
@@ -2756,13 +2759,9 @@ fun PlayerScreen(
                                             canSeek = !isListenTogetherGuest,
                                             isCasting = castState.isConnected,
                                             songId = currentSong?.id,
-                                            // Only monochrome Modern controls use the contrast-checked artwork colour;
-                                            // otherwise the seek bar keeps the regular Material You primary.
                                             progressColor =
                                                 metadataColor.takeIf {
-                                                    Settings.shared.monochromePlayerControls &&
-                                                        currentArtworkContrast != null &&
-                                                        playerType == PlayerType.MODERN
+                                                    currentArtworkContrast != null && playerType == PlayerType.MODERN
                                                 },
                                             isLive = uiState.isLive || playbackResource?.isLive == true,
                                         )
@@ -2825,6 +2824,25 @@ fun PlayerScreen(
                                                             hapticManager.toggle(!isLiked)
                                                             toggleDisplayedLike()
                                                         },
+                                                        favoriteContentColor =
+                                                            favoriteColor.takeIf {
+                                                                currentArtworkContrast?.favoriteColor != null
+                                                            },
+                                                        favoriteModifier =
+                                                            Modifier
+                                                                .background(
+                                                                    if (currentArtworkContrast != null) {
+                                                                        favoriteScrimColor
+                                                                    } else {
+                                                                        Color.Transparent
+                                                                    },
+                                                                    CircleShape,
+                                                                ).onGloballyPositioned { coordinates ->
+                                                                    playerRootCoordinates?.let { root ->
+                                                                        fullscreenFavoriteBounds =
+                                                                            root.localBoundingBoxOf(coordinates, clipBounds = false)
+                                                                    }
+                                                                },
                                                         contentColor = playerAccentContentColor(),
                                                         buttonColor = playerAccentContainerColor(),
                                                         onButtonColor = playerOnAccentContentColor(),
@@ -2998,7 +3016,7 @@ fun PlayerScreen(
                                                     viewModel.setLyricsVisible(!uiState.isLyricsVisible)
                                                 },
                                                 iconColor = playerAccentContentColor(),
-                                                labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                labelColor = playerControlContentColor(),
                                                 modifier = Modifier.padding(bottom = navigationBarBottomPadding),
                                             )
                                         } else {
