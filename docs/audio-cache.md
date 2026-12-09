@@ -34,7 +34,7 @@ Desktop saves pending song requests before starting transfers. On restart, inter
 
 If the desktop queue JSON is malformed, the app preserves it as a unique `download-queue-unreadable-*.json` file beside the queue and logs the filename before starting a fresh queue. Failed reads or failed preservation still block queue changes.
 
-Android song-mode playback, preloading and returning from video mode keep the selected recording when its downloaded audio is available. Streamed video audio in the playback cache can still resolve a studio counterpart online, with the cache retained as a fallback.
+Android song-mode playback, preloading and returning from video mode keep the selected recording when its cached or downloaded audio is available, skipping the online counterpart lookup so cached playback starts immediately. Users can still switch between Video and Song mode manually.
 
 Android and desktop downloaded collections can filter by a library playlist before search and sorting. Selection, playback and removal operate on visible results. Playlist download state uses stored membership, including entries the user has not opened in the current session.
 
