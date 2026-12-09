@@ -1911,13 +1911,17 @@ fun PlayerScreen(
                                                         staticFullscreenArtwork && usesAdaptiveMonochromePlayerControls()
                                                     val topActionContainerColor =
                                                         if (protectTopActionContrast) {
-                                                            MaterialTheme.colorScheme.secondaryContainer
+                                                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f)
                                                         } else if (usesAdaptiveMonochromePlayerControls()) {
                                                             adaptivePlayerControlContainerColor()
-                                                        } else if (playerType == PlayerType.CLASSIC) {
-                                                            classicPlayerControlContainerColor()
-                                                        } else {
+                                                        } else if (Settings.shared.monochromePlayerControls &&
+                                                            playerBackground == PlayerBackgroundStyle.SOLID
+                                                        ) {
                                                             playerInactiveControlContainerColor()
+                                                        } else if (playerType == PlayerType.CLASSIC) {
+                                                            classicPlayerControlContainerColor().copy(alpha = 0.8f)
+                                                        } else {
+                                                            playerInactiveControlContainerColor().copy(alpha = 0.8f)
                                                         }
                                                     val topActionContentColor =
                                                         if (protectTopActionContrast) {
@@ -1937,8 +1941,8 @@ fun PlayerScreen(
                                                             isVideoActive = isVideoActive,
                                                             isResolving = isVideoResolving,
                                                             darkBackdrop = usesDarkBackdropPalette,
-                                                            containerColor = topActionContainerColor.takeIf { protectTopActionContrast },
-                                                            contentColor = topActionContentColor.takeIf { protectTopActionContrast },
+                                                            containerColor = topActionContainerColor,
+                                                            contentColor = topActionContentColor,
                                                             onSongClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
                                                                 playerConnection?.setVideoMode(false)
@@ -2210,7 +2214,9 @@ fun PlayerScreen(
                                                                     IconButtonDefaults.filledIconButtonColors(
                                                                         containerColor =
                                                                             if (playerType != PlayerType.CLASSIC && castState.isConnected) {
-                                                                                playerAccentContainerColor()
+                                                                                playerAccentContainerColor().copy(
+                                                                                    alpha = topActionContainerColor.alpha,
+                                                                                )
                                                                             } else {
                                                                                 topActionContainerColor
                                                                             },
@@ -2825,8 +2831,12 @@ fun PlayerScreen(
                                                             toggleDisplayedLike()
                                                         },
                                                         favoriteContentColor =
-                                                            favoriteColor.takeIf {
+                                                            if (usesAdaptiveMonochromePlayerControls() &&
                                                                 currentArtworkContrast?.favoriteColor != null
+                                                            ) {
+                                                                favoriteColor
+                                                            } else {
+                                                                null
                                                             },
                                                         favoriteModifier =
                                                             Modifier
