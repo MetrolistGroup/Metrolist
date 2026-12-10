@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
+import com.metrolist.shared.listentogether.ListenTogetherInvitation
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.ui.listentogether.ListenTogetherBlockedUsersScreen
 import com.metrolist.shared.ui.listentogether.ListenTogetherLogsScreen
@@ -23,8 +24,10 @@ internal fun MobileListenTogetherScreen(
     onCopyText: (String, String) -> Unit,
     onShareText: ((String) -> Unit)?,
     onMessage: (String) -> Unit,
+    onScanInvitationFromCamera: (() -> Unit)? = null,
+    onImportInvitationImage: (() -> Unit)? = null,
     bottomInset: Dp,
-    initialRoomCode: String? = null,
+    initialInvitation: ListenTogetherInvitation? = null,
     initialSettings: Boolean = false,
     initialBlockedUsers: Boolean = false,
 ) {
@@ -34,7 +37,7 @@ internal fun MobileListenTogetherScreen(
             initialSettings -> ListenTogetherPage.SETTINGS
             else -> ListenTogetherPage.ROOM
         }
-    var page by remember(manager, initialRoomCode, initialSettings, initialBlockedUsers) { mutableStateOf(rootPage) }
+    var page by remember(manager, initialInvitation, initialSettings, initialBlockedUsers) { mutableStateOf(rootPage) }
     val back = {
         when {
             initialBlockedUsers && page == ListenTogetherPage.BLOCKED_USERS -> onBack()
@@ -52,8 +55,10 @@ internal fun MobileListenTogetherScreen(
                 onNavigateToSettings = { page = ListenTogetherPage.SETTINGS },
                 onCopyText = onCopyText,
                 onEventMessage = { message, _ -> onMessage(message) },
+                onScanInvitationFromCamera = onScanInvitationFromCamera,
+                onImportInvitationImage = onImportInvitationImage,
                 bottomInset = bottomInset,
-                initialRoomCode = initialRoomCode,
+                initialInvitation = initialInvitation,
             )
         }
 

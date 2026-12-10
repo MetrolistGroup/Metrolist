@@ -17,6 +17,8 @@ import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.window.runOnDesktopUiThread
 import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.metrolist.shared.listentogether.ListenTogetherInvitation
+import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import com.metrolist.shared.utils.isListenTogetherUrl
@@ -119,10 +121,18 @@ object DesktopUrlHandler {
         ComposeTrayManager.showWindow()
         if (parseDiscordLoginCallback(url) != null && DesktopDiscordLogin.flow.handleCallback(url)) return
 
+        val invitation = parseListenTogetherInvitation(url)
+        if (invitation != null) {
+            if (!Settings.shared.listenTogetherEnabled) return
+            DesktopNavigation.openListenTogetherInvitation(invitation)
+            return
+        }
         val roomCode = extractListenTogetherRoomCode(url)
         if (roomCode != null) {
             if (!Settings.shared.listenTogetherEnabled) return
-            DesktopNavigation.openListenTogetherInvitation(roomCode) { ListenTogetherState.listenTogetherManager.joinRoom(it) }
+            DesktopNavigation.openListenTogetherInvitation(
+                ListenTogetherInvitation(roomCode = roomCode),
+            )
             return
         }
 

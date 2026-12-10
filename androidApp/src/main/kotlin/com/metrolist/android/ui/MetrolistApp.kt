@@ -297,6 +297,7 @@ import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
+import com.metrolist.shared.listentogether.ListenTogetherInvitation
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.SearchFilter
@@ -585,7 +586,7 @@ fun MetrolistApp(
             )
         }
         var pendingSearchQuery by remember { mutableStateOf<String?>(null) }
-        var pendingRoomCode by rememberSaveable { mutableStateOf<String?>(null) }
+        var pendingInvitation by remember { mutableStateOf<ListenTogetherInvitation?>(null) }
         var continuePlaybackPromptHandled by rememberSaveable { mutableStateOf(false) }
         var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
 
@@ -1252,7 +1253,7 @@ fun MetrolistApp(
                             }
 
                             IncomingDestination.ListenTogetherRoom -> {
-                                pendingRoomCode = null
+                                pendingInvitation = null
                                 navigator.navigate(Screen.ListenTogether)
                             }
 
@@ -1335,7 +1336,7 @@ fun MetrolistApp(
                             }
 
                             is IncomingDestination.ListenTogether -> {
-                                pendingRoomCode = destination.roomCode
+                                pendingInvitation = destination.invitation
                                 pendingOpenPlayer = false
                                 if (hasMedia) playerBottomSheetState.collapseSoft()
                                 navigator.navigate(Screen.ListenTogether)
@@ -1752,7 +1753,7 @@ fun MetrolistApp(
                                                                 coroutineScope,
                                                                 { pendingSearchQuery },
                                                                 { pendingSearchQuery = null },
-                                                                { pendingRoomCode },
+                                                                { pendingInvitation },
                                                                 floatingActionsBottomInset,
                                                                 homeScrollToTopEvents,
                                                                 libraryScrollToTopEvents,
@@ -2401,7 +2402,7 @@ sealed class IncomingDestination {
     ) : IncomingDestination()
 
     data class ListenTogether(
-        val roomCode: String,
+        val invitation: ListenTogetherInvitation,
     ) : IncomingDestination()
 
     data class PlayVideo(
@@ -2497,7 +2498,11 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
     parseYouTubePodcastId(rawUri)?.let { return IncomingDestination.Podcast(it) }
     parseListenTogetherInvitation(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
-    extractListenTogetherRoomCode(rawUri)?.let { return IncomingDestination.ListenTogether(it) }
+    extractListenTogetherRoomCode(rawUri)?.let {
+        return IncomingDestination.ListenTogether(
+            ListenTogetherInvitation(roomCode = it),
+        )
+    }
     when (val parsed = parseYouTubeUrl(rawUri)) {
         is YouTubeUrlParser.ParsedUrl.Video -> {
             return IncomingDestination.PlayVideo(parsed.id, null, parseYouTubeStartPositionMs(rawUri))
@@ -2595,7 +2600,7 @@ fun getEntryProvider(
     // Getters: nav3 keeps a retained entry's content across provider changes, so entries must read the current value.
     pendingSearchQuery: () -> String?,
     onSearchQueryConsumed: () -> Unit,
-    pendingRoomCode: () -> String?,
+    pendingInvitation: () -> ListenTogetherInvitation?,
     floatingActionsBottomInset: State<Dp>,
     homeScrollToTopEvents: SharedFlow<Long>,
     libraryScrollToTopEvents: SharedFlow<Long>,
@@ -2887,7 +2892,7 @@ fun getEntryProvider(
 
         entry<Screen.ListenTogether>(metadata = navTabMetadata) {
             ListenTogetherScreen(
-                initialRoomCode = pendingRoomCode(),
+                initialInvitation = pendingInvitation(),
                 onNavigateBack = { navigator.goBack() },
                 onNavigateToSettings = { navigator.navigate(Screen.ListenTogetherSettings) },
             )

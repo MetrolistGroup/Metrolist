@@ -80,6 +80,8 @@
     </array>
     <key>NSMicrophoneUsageDescription</key>
     <string>Metrolist uses the microphone to recognize music playing nearby.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Metrolist uses the camera to scan Listen Together invitation QR codes.</string>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsArbitraryLoads</key>

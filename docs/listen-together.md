@@ -67,7 +67,17 @@ Room invitations use `https://metrolist.cc/listen?code=<code>` or `https://metro
 
 Android video start positions are read from the normalized media target, including timestamps inside Metrolist `/open?url=` wrappers. A wrapper-level timestamp does not override the target. Direct Metrolist `/watch` links retain `#t=` fragments.
 
-Android and iOS validate eight-character room codes in HTTPS invitations and `metrolist://listen-together/<code>`. Android also accepts shared text. Active-room changes require confirmation; dismissing keeps the current room. Invitations prefill the join form.
+Invitation links support both legacy room-only forms and the QR format:
+
+- Legacy: `https://metrolist.cc/listen?code=<code>`, `https://metrolist.cc/party?r=<code>`, `metrolist://listen-together/<code>`.
+- QR invitation: `https://metrolist.cc/listen?server=<percent-encoded ws/wss URL>&code=<optional 8-char code>&maintainer=<optional name>&creator=<optional name>`.
+
+QR `maintainer` and `creator` names are display hints only and must be treated as unverified. Duplicate `server`/`code`/`maintainer`/`creator` parameters or invalid values are rejected. Server-only invitations include `server` without `code`; after the server consent prompt they stop without room join.
+When an invitation server uses unencrypted `ws://`, the same explicit LAN warning used in server settings must be accepted before saving or selecting that server.
+
+Android and iOS validate room codes in HTTPS invitations and `metrolist://listen-together/<code>`. Android also accepts shared text. Active-room and server changes from invitations require confirmation; dismissing keeps the current room and server.
+
+Android, iOS and desktop provide in-app QR camera scanning for invitations, and desktop can import a QR image file. Camera permission denial, unavailable cameras, cancellation and invalid QR payloads are surfaced with explicit errors instead of silent failure.
 
 Packaged Windows launches register `metrolist://` per user and forward URLs to an existing instance. Both `metrolist://listen?code=ABCDEFGH` and `metrolist://listen-together/ABCDEFGH` reach the invitation handler. Development runs do not register. Relaunch after moving a portable directory to update its path. Installer registration and uninstall cleanup need companion MetrolistManager support.
 

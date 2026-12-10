@@ -177,6 +177,8 @@ private final class SentryConsentObserver: NSObject, @unchecked Sendable {
 
 private struct AppHostView: View {
     @State private var statusBarHidden = false
+    @State private var showListenTogetherScanner = false
+    private let listenTogetherScanNotification = Notification.Name("com.metrolist.listenTogetherScanQr")
 
     var body: some View {
         ComposeView()
@@ -192,6 +194,155 @@ private struct AppHostView: View {
                 guard let url = activity.webpageURL else { return }
                 MainViewControllerKt.handleOpenUrl(url: url.absoluteString)
             }
+            .onReceive(NotificationCenter.default.publisher(for: listenTogetherScanNotification)) { _ in
+                showListenTogetherScanner = true
+            }
+            .sheet(isPresented: $showListenTogetherScanner) {
+                ListenTogetherQrScannerSheet(onScanned: { value in
+                    showListenTogetherScanner = false
+                    MainViewControllerKt.handleOpenUrl(url: value)
+                }, onDismiss: { showListenTogetherScanner = false })
+            }
+    }
+}
+
+private struct ListenTogetherQrScannerSheet: View {
+    let onScanned: (String) -> Void
+    let onDismiss: () -> Void
+    @State private var errorMessage: String?
+
+    var body: some View {
+        NavigationStack {
+            ListenTogetherQrScannerView(
+                onScanned: onScanned,
+                onDismiss: onDismiss,
+                onError: { message in
+                    errorMessage = message
+                }
+            )
+                .navigationTitle("Scan QR code")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel", action: onDismiss)
+                    }
+                }
+                .alert("Scanner error", isPresented: Binding(
+                    get: { errorMessage != nil },
+                    set: { showing in if !showing { errorMessage = nil } }
+                )) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(errorMessage ?? "")
+                }
+        }
+    }
+}
+
+private struct ListenTogetherQrScannerView: UIViewControllerRepresentable {
+    let onScanned: (String) -> Void
+    let onDismiss: () -> Void
+    let onError: (String) -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onScanned: onScanned, onDismiss: onDismiss, onError: onError)
+    }
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        let controller = UIViewController()
+        context.coordinator.configure(on: controller)
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+
+    static func dismantleUIViewController(_ uiViewController: UIViewController, coordinator: Coordinator) {
+        coordinator.stopSession()
+    }
+
+    final class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
+        private let onScanned: (String) -> Void
+        private let onDismiss: () -> Void
+        private let onError: (String) -> Void
+        private var session: AVCaptureSession?
+        private var previewLayer: AVCaptureVideoPreviewLayer?
+        private var didFinish = false
+
+        init(onScanned: @escaping (String) -> Void, onDismiss: @escaping () -> Void, onError: @escaping (String) -> Void) {
+            self.onScanned = onScanned
+            self.onDismiss = onDismiss
+            self.onError = onError
+        }
+
+        func configure(on controller: UIViewController) {
+            switch AVCaptureDevice.authorizationStatus(for: .video) {
+            case .authorized:
+                startSession(on: controller)
+            case .notDetermined:
+                AVCaptureDevice.requestAccess(for: .video) { granted in
+                    DispatchQueue.main.async {
+                        if granted {
+                            self.startSession(on: controller)
+                        } else {
+                            self.onError("Camera permission was denied.")
+                        }
+                    }
+                }
+            default:
+                onError("Camera permission is required to scan Listen Together invitations.")
+            }
+        }
+
+        private func startSession(on controller: UIViewController) {
+            DispatchQueue.global(qos: .userInitiated).async {
+                let session = AVCaptureSession()
+                guard let device = AVCaptureDevice.default(for: .video),
+                      let input = try? AVCaptureDeviceInput(device: device),
+                      session.canAddInput(input) else {
+                    DispatchQueue.main.async {
+                        self.onError("No camera is available for QR scanning.")
+                    }
+                    return
+                }
+                session.addInput(input)
+                let output = AVCaptureMetadataOutput()
+                guard session.canAddOutput(output) else {
+                    DispatchQueue.main.async {
+                        self.onError("Could not start camera scanning.")
+                    }
+                    return
+                }
+                session.addOutput(output)
+                output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
+                output.metadataObjectTypes = [.qr]
+                DispatchQueue.main.async {
+                    let preview = AVCaptureVideoPreviewLayer(session: session)
+                    preview.videoGravity = .resizeAspectFill
+                    preview.frame = controller.view.layer.bounds
+                    controller.view.layer.addSublayer(preview)
+                    self.previewLayer = preview
+                    self.session = session
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        session.startRunning()
+                    }
+                }
+            }
+        }
+
+        func stopSession() {
+            session?.stopRunning()
+            session = nil
+            previewLayer?.removeFromSuperlayer()
+            previewLayer = nil
+        }
+
+        func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
+            guard !didFinish else { return }
+            let value = metadataObjects.compactMap { ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }.first
+            guard let value else { return }
+            didFinish = true
+            stopSession()
+            onScanned(value)
+        }
     }
 }
 

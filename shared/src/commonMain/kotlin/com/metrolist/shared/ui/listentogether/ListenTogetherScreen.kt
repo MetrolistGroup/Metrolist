@@ -170,7 +170,17 @@ import com.metrolist.shared.generated.resources.listen_together_how_it_works_bul
 import com.metrolist.shared.generated.resources.listen_together_insecure_server_message
 import com.metrolist.shared.generated.resources.listen_together_insecure_server_title
 import com.metrolist.shared.generated.resources.listen_together_invalid_server_url
+import com.metrolist.shared.generated.resources.listen_together_invitation_add_server
+import com.metrolist.shared.generated.resources.listen_together_invitation_creator_label
+import com.metrolist.shared.generated.resources.listen_together_invitation_join_prompt_message
 import com.metrolist.shared.generated.resources.listen_together_invitation_leave_message
+import com.metrolist.shared.generated.resources.listen_together_invitation_maintainer_label
+import com.metrolist.shared.generated.resources.listen_together_invitation_qr_title
+import com.metrolist.shared.generated.resources.listen_together_invitation_server_prompt_message
+import com.metrolist.shared.generated.resources.listen_together_invitation_server_prompt_title
+import com.metrolist.shared.generated.resources.listen_together_invitation_unverified_name
+import com.metrolist.shared.generated.resources.listen_together_invitation_unknown_creator
+import com.metrolist.shared.generated.resources.listen_together_invitation_unknown_maintainer
 import com.metrolist.shared.generated.resources.listen_together_join_tab
 import com.metrolist.shared.generated.resources.listen_together_leave
 import com.metrolist.shared.generated.resources.listen_together_lobby_code
@@ -205,6 +215,8 @@ import com.metrolist.shared.generated.resources.listen_together_server_name
 import com.metrolist.shared.generated.resources.listen_together_server_url
 import com.metrolist.shared.generated.resources.listen_together_servers
 import com.metrolist.shared.generated.resources.listen_together_settings_description
+import com.metrolist.shared.generated.resources.listen_together_import_qr_image
+import com.metrolist.shared.generated.resources.listen_together_scan_qr
 import com.metrolist.shared.generated.resources.listen_together_share_logs
 import com.metrolist.shared.generated.resources.listen_together_submitting_join
 import com.metrolist.shared.generated.resources.listen_together_suggest_tracks_to_host
@@ -244,6 +256,7 @@ import com.metrolist.shared.generated.resources.username
 import com.metrolist.shared.generated.resources.username_to_block
 import com.metrolist.shared.listentogether.ListenTogetherConnectionState
 import com.metrolist.shared.listentogether.ListenTogetherEvent
+import com.metrolist.shared.listentogether.ListenTogetherInvitation
 import com.metrolist.shared.listentogether.ListenTogetherJoinRequest
 import com.metrolist.shared.listentogether.ListenTogetherLogEntry
 import com.metrolist.shared.listentogether.ListenTogetherManager
@@ -251,6 +264,7 @@ import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.listentogether.ListenTogetherServer
 import com.metrolist.shared.listentogether.ListenTogetherSuggestion
 import com.metrolist.shared.listentogether.ListenTogetherText
+import com.metrolist.shared.listentogether.createListenTogetherInvitation
 import com.metrolist.shared.listentogether.listenTogetherControls
 import com.metrolist.shared.listentogether.network.RejectionReasons
 import com.metrolist.shared.listentogether.network.RoomState
@@ -281,6 +295,7 @@ import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.ShareUrls
+import io.github.goquati.qr.QrCode
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -297,9 +312,11 @@ fun ListenTogetherScreen(
     onNavigateToSettings: () -> Unit,
     onCopyText: (label: String, text: String) -> Unit,
     onEventMessage: (message: String, isFailure: Boolean) -> Unit = { _, _ -> },
+    onScanInvitationFromCamera: (() -> Unit)? = null,
+    onImportInvitationImage: (() -> Unit)? = null,
     bottomInset: Dp = 0.dp,
     onDebugUpload: (() -> Unit)? = null,
-    initialRoomCode: String? = null,
+    initialInvitation: ListenTogetherInvitation? = null,
 ) {
     if (!Settings.shared.listenTogetherEnabled) {
         LaunchedEffect(Unit) { onNavigateBack?.invoke() }
@@ -322,8 +339,10 @@ fun ListenTogetherScreen(
     val pendingJoinRequests by manager.pendingJoinRequests.collectAsState()
     val pendingSuggestions by manager.pendingSuggestions.collectAsState()
     val pendingQueueImport by manager.pendingQueueImport.collectAsState()
-    var roomCode by remember(manager, initialRoomCode) { mutableStateOf(initialRoomCode.orEmpty()) }
-    var invitationHandled by remember(manager, initialRoomCode) { mutableStateOf(false) }
+    val servers by manager.servers.collectAsState()
+    val invitedRoomCode = initialInvitation?.roomCode
+    var roomCode by remember(manager, invitedRoomCode) { mutableStateOf(invitedRoomCode.orEmpty()) }
+    var invitationHandled by remember(manager, initialInvitation) { mutableStateOf(false) }
     var usernameError by remember { mutableStateOf<String?>(null) }
     var roomCodeError by remember { mutableStateOf<String?>(null) }
     val usernameRequired = stringResource(Res.string.listen_together_username_required)
@@ -348,7 +367,7 @@ fun ListenTogetherScreen(
         ListenTogetherCreateJoinScreen(
             username = username,
             roomCode = roomCode,
-            initialJoinMode = !initialRoomCode.isNullOrBlank(),
+            initialJoinMode = invitedRoomCode != null,
             connectionState = connectionState,
             joinRequestPending = joinRequestPending,
             joinRequestSubmitted = joinRequestSubmitted,
@@ -381,28 +400,99 @@ fun ListenTogetherScreen(
             },
             onNavigateBack = onNavigateBack,
             onNavigateToSettings = onNavigateToSettings,
+            onScanInvitationFromCamera = onScanInvitationFromCamera,
+            onImportInvitationImage = onImportInvitationImage,
             bottomInset = bottomInset,
             onDebugUpload = onDebugUpload,
         )
     }
 
+    val invitation = initialInvitation
     val currentRoomCode = roomState?.roomCode
-    if (
-        isInRoom && currentRoomCode != null && !initialRoomCode.isNullOrBlank() &&
-        !initialRoomCode.equals(currentRoomCode, ignoreCase = true) && !invitationHandled
+    val invitationRoomCode = invitation?.roomCode
+    val invitationServerUrl = invitation?.serverUrl
+    val serverAlreadySaved = invitationServerUrl?.let { target -> servers.any { it.url == target } } == true
+    val mustPromptServer = invitationServerUrl != null && !serverAlreadySaved
+    val mustPromptRoom = invitationRoomCode != null
+    val roomChangeRequested = invitationRoomCode != null && (!isInRoom || !invitationRoomCode.equals(currentRoomCode, ignoreCase = true))
+    val serverChangeRequested = invitationServerUrl != null && invitationServerUrl != serverUrl
+    val requiresLeaveConfirmation = isInRoom && (roomChangeRequested || serverChangeRequested)
+    val requiresUnencryptedServerWarning =
+        invitationServerUrl?.startsWith("ws://", ignoreCase = true) == true &&
+            (mustPromptServer || serverChangeRequested)
+    var leaveConfirmed by remember(manager, invitation) { mutableStateOf(false) }
+    var serverAccepted by remember(manager, invitation) { mutableStateOf(!mustPromptServer) }
+    var roomAccepted by remember(manager, invitation) { mutableStateOf(!mustPromptRoom) }
+    var roomDeclined by remember(manager, invitation) { mutableStateOf(false) }
+    var unencryptedServerAccepted by remember(manager, invitation) { mutableStateOf(!requiresUnencryptedServerWarning) }
+    var invitationApplying by remember(manager, invitation) { mutableStateOf(false) }
+    val invitationMaintainerLabel =
+        invitation?.maintainerName?.let { stringResource(Res.string.listen_together_invitation_unverified_name, it) }
+    val invitationCreatorLabel =
+        invitation?.creatorName?.let { stringResource(Res.string.listen_together_invitation_unverified_name, it) }
+
+    fun applyInvitationServerSelection() {
+        val target = invitationServerUrl ?: return
+        if (servers.none { it.url == target }) {
+            manager.addCustomServer(target)
+        } else if (serverUrl != target) {
+            manager.setServerUrl(target)
+        }
+    }
+
+    LaunchedEffect(
+        invitationHandled,
+        invitation,
+        leaveConfirmed,
+        serverAccepted,
+        roomAccepted,
+        roomDeclined,
+        unencryptedServerAccepted,
+        isInRoom,
     ) {
+        if (invitationHandled || invitation == null || invitationApplying) return@LaunchedEffect
+        val leaveOk = !requiresLeaveConfirmation || leaveConfirmed
+        if (!leaveOk) return@LaunchedEffect
+        if (mustPromptServer && !serverAccepted) {
+            return@LaunchedEffect
+        }
+        if (requiresUnencryptedServerWarning && serverAccepted && !unencryptedServerAccepted) {
+            return@LaunchedEffect
+        }
+        val roomDecisionReady = !mustPromptRoom || roomAccepted || roomDeclined
+        if (!roomDecisionReady) return@LaunchedEffect
+
+        invitationApplying = true
+        if (requiresLeaveConfirmation && isInRoom) {
+            manager.leaveRoom()
+        }
+        if (serverAccepted) {
+            applyInvitationServerSelection()
+        }
+        if (roomAccepted && invitationRoomCode != null) {
+            manager.joinRoom(invitationRoomCode)
+            roomCode = invitationRoomCode
+        }
+        invitationHandled = true
+        invitationApplying = false
+    }
+
+    if (!invitationHandled && invitation != null && requiresLeaveConfirmation && !leaveConfirmed) {
         AlertDialog(
             onDismissRequest = { invitationHandled = true },
             title = { Text(stringResource(Res.string.join_room)) },
             text = {
-                Text(stringResource(Res.string.listen_together_invitation_leave_message, currentRoomCode, initialRoomCode))
+                Text(
+                    stringResource(
+                        Res.string.listen_together_invitation_leave_message,
+                        currentRoomCode.orEmpty(),
+                        invitationRoomCode ?: stringResource(Res.string.listen_together_server),
+                    ),
+                )
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
-                        invitationHandled = true
-                        manager.leaveRoom()
-                    },
+                    onClick = { leaveConfirmed = true },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(Res.string.listen_together_leave)) }
             },
@@ -410,6 +500,74 @@ fun ListenTogetherScreen(
                 TextButton(onClick = { invitationHandled = true }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.cancel))
                 }
+            },
+        )
+    } else if (!invitationHandled && invitation != null && mustPromptServer && !serverAccepted) {
+        AlertDialog(
+            onDismissRequest = { invitationHandled = true },
+            title = { Text(stringResource(Res.string.listen_together_invitation_server_prompt_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        Res.string.listen_together_invitation_server_prompt_message,
+                        invitationServerUrl ?: "",
+                        invitationMaintainerLabel ?: stringResource(Res.string.listen_together_invitation_unknown_maintainer),
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { serverAccepted = true }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.listen_together_invitation_add_server))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { invitationHandled = true }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
+        )
+    } else if (!invitationHandled && invitation != null && requiresUnencryptedServerWarning && serverAccepted && !unencryptedServerAccepted) {
+        AlertDialog(
+            onDismissRequest = { invitationHandled = true },
+            title = { Text(stringResource(Res.string.listen_together_insecure_server_title)) },
+            text = { Text(stringResource(Res.string.listen_together_insecure_server_message)) },
+            confirmButton = {
+                TextButton(onClick = { unencryptedServerAccepted = true }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.connect))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { invitationHandled = true }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
+        )
+    } else if (
+        !invitationHandled && invitation != null && mustPromptRoom && !roomAccepted && !roomDeclined &&
+        (!mustPromptServer || serverAccepted)
+    ) {
+        AlertDialog(
+            onDismissRequest = { roomDeclined = true },
+            title = { Text(stringResource(Res.string.join_room)) },
+            text = {
+                Text(
+                    stringResource(
+                        Res.string.listen_together_invitation_join_prompt_message,
+                        invitationRoomCode ?: "",
+                        invitationCreatorLabel ?: stringResource(Res.string.listen_together_invitation_unknown_creator),
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { roomAccepted = true }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.join_room))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { roomDeclined = true },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(Res.string.cancel)) }
             },
         )
     } else if (isInRoom && pendingQueueImport != null) {
@@ -937,6 +1095,8 @@ private fun ListenTogetherCreateJoinScreen(
     onJoinRoom: () -> Unit,
     onNavigateBack: (() -> Unit)?,
     onNavigateToSettings: () -> Unit,
+    onScanInvitationFromCamera: (() -> Unit)?,
+    onImportInvitationImage: (() -> Unit)?,
     bottomInset: Dp,
     onDebugUpload: (() -> Unit)?,
 ) {
@@ -1027,6 +1187,37 @@ private fun ListenTogetherCreateJoinScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(Res.string.join_room))
+                        }
+                    }
+                    if (onScanInvitationFromCamera != null || onImportInvitationImage != null) {
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                onScanInvitationFromCamera?.let { scan ->
+                                    ExpressiveOutlinedButton(
+                                        onClick = scan,
+                                        enabled = enabled,
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Icon(MetrolistIcons.Outlined.AudioCapture, contentDescription = null)
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(stringResource(Res.string.listen_together_scan_qr))
+                                    }
+                                }
+                                onImportInvitationImage?.let { import ->
+                                    ExpressiveOutlinedButton(
+                                        onClick = import,
+                                        enabled = enabled,
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Icon(MetrolistIcons.Outlined.Image, contentDescription = null)
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(stringResource(Res.string.listen_together_import_qr_image))
+                                    }
+                                }
+                            }
                         }
                     }
                 } else {
@@ -1552,6 +1743,21 @@ private fun ListenTogetherRoomScreen(
     val copyCodeLabel = stringResource(Res.string.listen_together_copy_code)
     val hostLabel = stringResource(Res.string.listen_together_host)
     val users = roomState.users.ifEmpty { listOf(UserInfo(roomState.hostId, hostLabel, true)) }
+    val currentServerUrl by manager.serverUrl.collectAsState()
+    val servers by manager.servers.collectAsState()
+    val selectedServer = servers.firstOrNull { it.url == currentServerUrl }
+    val hostUser = roomState.users.firstOrNull { it.userId == roomState.hostId }
+    val invitationUrl =
+        remember(currentServerUrl, roomState.roomCode, selectedServer, hostUser) {
+            runCatching {
+                createListenTogetherInvitation(
+                    serverUrl = currentServerUrl,
+                    roomCode = roomState.roomCode,
+                    maintainerName = selectedServer?.operator,
+                    creatorName = hostUser?.username,
+                )
+            }.getOrNull()
+        }
     val status =
         when (connectionState) {
             ListenTogetherConnectionState.CONNECTING -> stringResource(Res.string.scrobble_connecting)
@@ -1636,6 +1842,17 @@ private fun ListenTogetherRoomScreen(
                         roomCode = roomState.roomCode,
                         onCopyCode = { onCopyText(copyCodeLabel, roomState.roomCode) },
                     )
+                }
+                if (invitationUrl != null) {
+                    item {
+                        RoomInvitationQrCard(
+                            invitationUrl = invitationUrl,
+                            serverUrl = currentServerUrl,
+                            maintainerName = selectedServer?.operator,
+                            creatorName = hostUser?.username,
+                            onCopyInvitation = { onCopyText(copyLinkLabel, invitationUrl) },
+                        )
+                    }
                 }
             }
             val peopleItems: LazyListScope.() -> Unit = {
@@ -1983,6 +2200,85 @@ private fun RoomCodeCard(
             )
             ExpressiveOutlinedButton(onClick = onCopyCode) {
                 Text(stringResource(Res.string.listen_together_copy_code))
+            }
+        }
+
+        @Composable
+        private fun RoomInvitationQrCard(
+            invitationUrl: String,
+            serverUrl: String,
+            maintainerName: String?,
+            creatorName: String?,
+            onCopyInvitation: () -> Unit,
+        ) {
+            val qr =
+                remember(invitationUrl) {
+                    runCatching { QrCode.encodeText(invitationUrl, QrCode.Ecc.MEDIUM) }.getOrNull()
+                }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        stringResource(Res.string.listen_together_invitation_qr_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    if (qr != null) {
+                        Canvas(
+                            modifier =
+                                Modifier
+                                    .size(220.dp)
+                                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                                    .padding(10.dp),
+                        ) {
+                            val moduleSize = size.minDimension / qr.size
+                            for (y in 0 until qr.size) {
+                                for (x in 0 until qr.size) {
+                                    if (qr[x, y]) {
+                                        drawRect(
+                                            color = Color.Black,
+                                            topLeft = androidx.compose.ui.geometry.Offset(x * moduleSize, y * moduleSize),
+                                            size = androidx.compose.ui.geometry.Size(moduleSize, moduleSize),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        text = "${stringResource(Res.string.listen_together_server_url)}: $serverUrl",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    maintainerName?.takeIf(String::isNotBlank)?.let {
+                        Text(
+                            text = stringResource(Res.string.listen_together_invitation_maintainer_label, it),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    creatorName?.takeIf(String::isNotBlank)?.let {
+                        Text(
+                            text = stringResource(Res.string.listen_together_invitation_creator_label, it),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    ExpressiveOutlinedButton(onClick = onCopyInvitation) {
+                        Text(stringResource(Res.string.listen_together_copy_link))
+                    }
+                }
             }
         }
     }

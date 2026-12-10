@@ -168,12 +168,20 @@ import kotlin.time.Clock
 import kotlin.time.TimeSource
 
 private const val MAX_PLAYLIST_IMPORT_BYTES = 16L * 1024L * 1024L
+private const val LISTEN_TOGETHER_QR_SCAN_NOTIFICATION = "com.metrolist.listenTogetherScanQr"
 
 private val oauthCallbackUrlChannel = Channel<String>(Channel.BUFFERED)
 private val oauthCallbackUrls = oauthCallbackUrlChannel.receiveAsFlow()
 
 fun handleOpenUrl(url: String) {
     oauthCallbackUrlChannel.trySend(url)
+}
+
+fun requestListenTogetherQrScan() {
+    NSNotificationCenter.defaultCenter.postNotificationName(
+        name = LISTEN_TOGETHER_QR_SCAN_NOTIFICATION,
+        `object` = null,
+    )
 }
 
 @Composable
@@ -696,6 +704,7 @@ private fun MetrolistIOSContent() {
                         }
                     },
                     formatHistoryMonth = { formatHistoryMonth(it) },
+                    onListenTogetherScanInvitationFromCamera = ::requestListenTogetherQrScan,
                     oauthCallbackUrls = oauthCallbackUrls,
                     loginContent = { switching, onBack, onComplete, onTokenLogin ->
                         IosLoginScreen(switching, onBack, onComplete, onTokenLogin)

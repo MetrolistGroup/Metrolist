@@ -491,6 +491,7 @@ dependencies {
     implementation(libs.ktor.client.websockets)
     implementation(libs.okhttp)
     implementation(libs.splashscreen)
+    implementation(libs.zxing.android.embedded)
 
     releaseImplementation(libs.sentry.android.ndk)
 

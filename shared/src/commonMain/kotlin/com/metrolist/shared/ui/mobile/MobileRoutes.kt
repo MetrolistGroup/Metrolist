@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.mobile
 
+import com.metrolist.shared.listentogether.ListenTogetherInvitation
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
@@ -38,7 +39,7 @@ internal sealed interface MobileRoute {
     data object Integrations : MobileRoute
 
     data class ListenTogether(
-        val initialRoomCode: String? = null,
+        val initialInvitation: ListenTogetherInvitation? = null,
         val initialBlockedUsers: Boolean = false,
     ) : MobileRoute
 
@@ -170,12 +171,14 @@ private val partyCodePattern = Regex("^[A-Za-z0-9_-]{1,64}$")
 
 private fun listenTogetherInvitation(code: String?): MobileDeepLink? =
     code?.takeIf(listenTogetherRoomCode::matches)?.let {
-        MobileDeepLink.Destination(MobileRoute.ListenTogether(it.uppercase()))
+        MobileDeepLink.Destination(
+            MobileRoute.ListenTogether(ListenTogetherInvitation(roomCode = it.uppercase())),
+        )
     }
 
 private fun partyInvitation(code: String?): MobileDeepLink? =
     code?.takeIf(partyCodePattern::matches)?.let {
-        MobileDeepLink.Destination(MobileRoute.ListenTogether(it.uppercase()))
+        MobileDeepLink.Destination(MobileRoute.ListenTogether(ListenTogetherInvitation(roomCode = it.uppercase())))
     }
 
 internal fun resolveMobilePodcastBrowseLink(value: String): MobileRoute.Podcast? {

@@ -1,6 +1,8 @@
 package com.metrolist.shared.utils
 
 import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.metrolist.shared.listentogether.ListenTogetherInvitation
+import com.metrolist.shared.listentogether.createListenTogetherInvitation
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.mobile.resolveMobileDeepLink
@@ -9,6 +11,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -177,6 +180,67 @@ class YouTubeUrlParsingTest {
         assertTrue(isListenTogetherUrl("metrolist://party?r=listentogetherid"))
         assertNull(extractListenTogetherRoomCode("https://example.com/party?r=listentogetherid"))
         assertNull(extractListenTogetherRoomCode("not a url"))
+    }
+
+    @Test
+    fun parsesServerBackedListenTogetherInvitations() {
+        val parsed =
+            parseListenTogetherInvitation(
+                "https://metrolist.cc/listen?server=wss%3A%2F%2Fmetroserverx.meowery.eu%2Fws&code=room1234&maintainer=Nyx&creator=Host",
+            )
+        assertEquals(
+            ListenTogetherInvitation(
+                serverUrl = "wss://metroserverx.meowery.eu/ws",
+                roomCode = "ROOM1234",
+                maintainerName = "Nyx",
+                creatorName = "Host",
+            ),
+            parsed,
+        )
+    }
+
+    @Test
+    fun rejectsInvalidOrAmbiguousServerBackedInvitations() {
+        assertNull(parseListenTogetherInvitation("https://metrolist.cc/listen?server=ws%3A%2F%2Fexample.com%2Fws&code=ROOM1234"))
+        assertNull(
+            parseListenTogetherInvitation(
+                "https://metrolist.cc/listen?server=wss%3A%2F%2Fmetroserverx.meowery.eu%2Fws&server=wss%3A%2F%2Fother.example%2Fws&code=ROOM1234",
+            ),
+        )
+        assertNull(parseListenTogetherInvitation("https://metrolist.cc/listen?server=wss%3A%2F%2Fmetroserverx.meowery.eu%2Fws&code=bad-code"))
+    }
+
+    @Test
+    fun buildsServerBackedListenTogetherInvitations() {
+        val invitation =
+            createListenTogetherInvitation(
+                serverUrl = "wss://metroserverx.meowery.eu/ws",
+                roomCode = "room1234",
+                maintainerName = "The Meowery",
+                creatorName = "Host User",
+            )
+        assertEquals(
+            "https://metrolist.cc/listen?server=wss%3A%2F%2Fmetroserverx.meowery.eu%2Fws&code=ROOM1234&maintainer=The%20Meowery&creator=Host%20User",
+            invitation,
+        )
+    }
+
+    @Test
+    fun invitationEncodingPreservesUnicodeAndRejectsInvalidRoomCodes() {
+        val invitation =
+            createListenTogetherInvitation(
+                serverUrl = "wss://metroserverx.meowery.eu/ws",
+                roomCode = "ROOM1234",
+                maintainerName = "Emoji \uD83E\uDD8A",
+            )
+        val parsed = requireNotNull(parseListenTogetherInvitation(invitation))
+        assertEquals("Emoji \uD83E\uDD8A", parsed.maintainerName)
+        assertFailsWith<IllegalArgumentException> {
+            createListenTogetherInvitation(
+                serverUrl = "wss://metroserverx.meowery.eu/ws",
+                roomCode = "ROOM-1234",
+            )
+        }
     }
 
     @Test
