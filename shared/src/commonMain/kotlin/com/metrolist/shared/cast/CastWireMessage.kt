@@ -5,6 +5,7 @@ internal data class CastWireMessage(
     val destinationId: String,
     val namespace: String,
     val payload: String,
+    val binaryPayload: ByteArray? = null,
 )
 
 internal fun encodeCastWireMessage(message: CastWireMessage): ByteArray {
@@ -13,8 +14,13 @@ internal fun encodeCastWireMessage(message: CastWireMessage): ByteArray {
     writeStringField(output, 2, message.sourceId)
     writeStringField(output, 3, message.destinationId)
     writeStringField(output, 4, message.namespace)
-    writeVarintField(output, 5, 0)
-    writeStringField(output, 6, message.payload)
+    require(message.binaryPayload == null || message.payload.isEmpty())
+    writeVarintField(output, 5, if (message.binaryPayload == null) 0 else 1)
+    if (message.binaryPayload == null) {
+        writeStringField(output, 6, message.payload)
+    } else {
+        writeBytesField(output, 7, message.binaryPayload)
+    }
     return output.toByteArray()
 }
 
@@ -24,24 +30,29 @@ internal fun decodeCastWireMessage(bytes: ByteArray): CastWireMessage {
     var destinationId = ""
     var namespace = ""
     var payload = ""
+    var payloadType = 0L
+    var binaryPayload: ByteArray? = null
     while (input.available() > 0) {
         val tag = readVarint(input).toInt()
         val field = tag ushr 3
         val wireType = tag and 7
         when {
             wireType == 0 -> {
-                readVarint(input)
+                val value = readVarint(input)
+                if (field == 5) payloadType = value
             }
 
             wireType == 2 -> {
                 val length = readVarint(input).toInt()
                 require(length in 0..MAX_CAST_MESSAGE_SIZE && length <= input.available())
-                val value = input.readUpTo(length).decodeToString()
+                val bytes = input.readUpTo(length)
+                val value = if (field == 7) "" else bytes.decodeToString()
                 when (field) {
                     2 -> sourceId = value
                     3 -> destinationId = value
                     4 -> namespace = value
                     6 -> payload = value
+                    7 -> binaryPayload = bytes
                 }
             }
 
@@ -50,7 +61,9 @@ internal fun decodeCastWireMessage(bytes: ByteArray): CastWireMessage {
             }
         }
     }
-    return CastWireMessage(sourceId, destinationId, namespace, payload)
+    require(payloadType == 0L || payloadType == 1L)
+    require(if (payloadType == 1L) binaryPayload != null && payload.isEmpty() else binaryPayload == null)
+    return CastWireMessage(sourceId, destinationId, namespace, payload, binaryPayload)
 }
 
 private fun writeVarintField(
@@ -68,6 +81,14 @@ private fun writeStringField(
     value: String,
 ) {
     val bytes = value.encodeToByteArray()
+    writeBytesField(output, field, bytes)
+}
+
+private fun writeBytesField(
+    output: CastByteWriter,
+    field: Int,
+    bytes: ByteArray,
+) {
     writeVarint(output, ((field shl 3) or 2).toLong())
     writeVarint(output, bytes.size.toLong())
     output.write(bytes)

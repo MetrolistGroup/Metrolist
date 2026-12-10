@@ -7,17 +7,22 @@ import Shared
 final class IosCastNetworkHost: NSObject, IosCastNetworkProvider {
     func open(host: String, port: Int32, tls: Bool, connectTimeoutMs: Int32, readTimeoutMs: Int32) -> (any IosCastConnection)? {
         guard isCastAddress(host), let port = NWEndpoint.Port(rawValue: UInt16(exactly: port) ?? 0), port.rawValue > 0 else { return nil }
+        let certificate = CastPeerCertificate()
         let parameters: NWParameters
         if tls {
             let options = NWProtocolTLS.Options()
-            // Cast receivers advertise self-signed certificates. Never use this policy for internet HTTP.
-            sec_protocol_options_set_verify_block(options.securityProtocolOptions, { _, _, complete in complete(true) }, .global())
+            // DeviceAuth verifies this live channel certificate before any Cast application messages.
+            sec_protocol_options_set_verify_block(options.securityProtocolOptions, { _, trust, complete in
+                let peerTrust = sec_trust_copy_ref(trust).takeRetainedValue()
+                guard let peer = SecTrustGetCertificateAtIndex(peerTrust, 0) else { complete(false); return }
+                complete(certificate.capture(SecCertificateCopyData(peer) as Data))
+            }, .global())
             parameters = NWParameters(tls: options, tcp: NWProtocolTCP.Options())
         } else {
             parameters = .tcp
         }
         parameters.requiredInterfaceType = .wifi
-        let socket = CastConnection(NWConnection(host: NWEndpoint.Host(host), port: port, using: parameters), timeout: Double(readTimeoutMs) / 1000)
+        let socket = CastConnection(NWConnection(host: NWEndpoint.Host(host), port: port, using: parameters), timeout: Double(readTimeoutMs) / 1000, certificate: tls ? certificate : nil)
         return socket.start(timeout: Double(connectTimeoutMs) / 1000) ? socket : nil
     }
 
@@ -105,6 +110,20 @@ private final class CastListener: NSObject, IosCastHandle {
     func close() { listener.stateUpdateHandler = nil; listener.newConnectionHandler = nil; listener.cancel() }
 }
 
+private final class CastPeerCertificate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var certificate: Data?
+
+    func capture(_ value: Data) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard !value.isEmpty, value.count <= 16 * 1024, certificate == nil || certificate == value else { return false }
+        certificate = value
+        return true
+    }
+
+    func read() -> Data? { lock.lock(); defer { lock.unlock() }; return certificate }
+}
+
 private final class CastConnection: NSObject, IosCastConnection, @unchecked Sendable {
     let connection: NWConnection
     let condition = NSCondition()
@@ -113,6 +132,8 @@ private final class CastConnection: NSObject, IosCastConnection, @unchecked Send
     private var receiveEnded = false
     private var ended = false
     private var failed = false
+    private var deadline: Date?
+    private let certificate: CastPeerCertificate?
     private let queue = DispatchQueue(label: "com.metrolist.cast.socket")
 
     private final class SendResult: @unchecked Sendable {
@@ -120,7 +141,17 @@ private final class CastConnection: NSObject, IosCastConnection, @unchecked Send
         var succeeded = false
     }
 
-    init(_ connection: NWConnection, timeout: TimeInterval) { self.connection = connection; self.timeout = timeout }
+    init(_ connection: NWConnection, timeout: TimeInterval, certificate: CastPeerCertificate? = nil) {
+        self.connection = connection; self.timeout = timeout; self.certificate = certificate
+    }
+
+    func peerCertificate() -> Data? { certificate?.read() }
+
+    func setDeadline(timeoutMs: Int32) {
+        condition.lock()
+        deadline = timeoutMs > 0 ? Date(timeIntervalSinceNow: Double(timeoutMs) / 1000) : nil
+        condition.broadcast(); condition.unlock()
+    }
 
     func start(timeout: TimeInterval) -> Bool {
         let ready = DispatchSemaphore(value: 0)
@@ -158,7 +189,8 @@ private final class CastConnection: NSObject, IosCastConnection, @unchecked Send
     func read(count: Int32) -> Data? {
         guard count > 0 else { return Data() }
         condition.lock(); defer { condition.unlock() }
-        let deadline = Date(timeIntervalSinceNow: timeout)
+        let deadline = min(self.deadline ?? .distantFuture, Date(timeIntervalSinceNow: timeout))
+        guard deadline > Date() else { return nil }
         while buffer.isEmpty && !receiveEnded && !ended {
             guard condition.wait(until: deadline) else { return nil }
         }
@@ -170,14 +202,17 @@ private final class CastConnection: NSObject, IosCastConnection, @unchecked Send
 
     func write(data: Data) -> Bool {
         let result = SendResult()
-        condition.lock(); let closed = ended; condition.unlock()
-        guard !closed else { return false }
+        condition.lock()
+        let closed = ended
+        let waitTimeout = min(timeout, deadline?.timeIntervalSinceNow ?? timeout)
+        condition.unlock()
+        guard !closed, waitTimeout > 0 else { return false }
         connection.send(content: data, completion: .contentProcessed { [weak self] error in
             if error != nil { self?.finish(failed: true) }
             result.succeeded = error == nil
             result.completion.signal()
         })
-        guard result.completion.wait(timeout: .now() + timeout) == .success else { close(); return false }
+        guard result.completion.wait(timeout: .now() + waitTimeout) == .success else { close(); return false }
         return result.succeeded
     }
 

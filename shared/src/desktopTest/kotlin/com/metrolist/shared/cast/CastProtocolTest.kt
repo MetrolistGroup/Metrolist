@@ -564,6 +564,27 @@ class CastProtocolTest {
     }
 
     @Test
+    fun castDeviceAuthChallengeMatchesTheOpenScreenWireSchema() {
+        // Reduced cast_channel.proto challenge with nonce 00..0f, PKCS#1 v1.5 and SHA-256.
+        val fixture =
+            (
+                "0800120873656e6465722d301a0a72656365697665722d30222875726e3a782d636173743a636f6d2e676f6f676c652e" +
+                    "636173742e74702e6465766963656175746828013a180a1608011210000102030405060708090a0b0c0d0e0f1801"
+            ).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        val message = decodeCastWireMessage(fixture)
+        assertEquals("sender-0", message.sourceId)
+        assertEquals("receiver-0", message.destinationId)
+        assertEquals(CAST_AUTH_NAMESPACE, message.namespace)
+        assertEquals(castAuthChallenge(ByteArray(16) { it.toByte() }).toList(), message.binaryPayload?.toList())
+        assertEquals(fixture.toList(), encodeCastWireMessage(message).toList())
+        assertFails { decodeCastWireMessage(fixture.copyOf(fixture.size - 1)) }
+        assertFails { decodeCastAuthPayload(fixture) } // A challenge is not a receiver reply.
+        assertFails { decodeCastAuthResponse(byteArrayOf(26, 2, 8, 0), ByteArray(16)) } // DeviceAuthMessage.error.
+        assertFails { CastAuthProto(byteArrayOf(18, -1, -1, -1, -1, 15)) }
+        assertFails { CastAuthProto(ByteArray(MAX_CAST_AUTH_SIZE + 1)) }
+    }
+
+    @Test
     fun googleCastLoadKeepsObservedReceiverVolume() {
         val loaded =
             CastSessionState(volume = 0.35f, mediaGeneration = 4L)

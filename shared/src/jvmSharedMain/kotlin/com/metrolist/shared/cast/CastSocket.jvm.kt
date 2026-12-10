@@ -8,6 +8,9 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
 
+// Keep the existing JVM receiver trust policy; iOS requires DeviceAuth before application messages.
+internal actual fun authenticateCastReceiver(socket: CastSocket): CastReceiverPolicy = CastReceiverPolicy.UNRESTRICTED
+
 internal actual fun openCastSocket(
     host: String,
     port: Int,

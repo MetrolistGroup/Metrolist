@@ -11,6 +11,10 @@ import platform.Foundation.NSData
 import platform.Foundation.create
 
 interface IosCastConnection {
+    fun peerCertificate(): NSData?
+
+    fun setDeadline(timeoutMs: Int)
+
     fun read(count: Int): NSData?
 
     fun write(data: NSData): Boolean
@@ -61,7 +65,7 @@ internal fun ByteArray.castData(): NSData = if (isEmpty()) NSData() else usePinn
 internal fun NSData.castBytes(): ByteArray = bytes?.readBytes(length.toInt()) ?: ByteArray(0)
 
 internal class IosCastSocket(
-    private val connection: IosCastConnection,
+    internal val connection: IosCastConnection,
 ) : CastSocket {
     override fun read(count: Int): ByteArray = checkNotNull(connection.read(count)) { "Cast socket read failed" }.castBytes()
 

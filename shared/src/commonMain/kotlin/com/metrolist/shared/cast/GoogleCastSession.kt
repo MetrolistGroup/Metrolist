@@ -93,6 +93,8 @@ internal class GoogleCastSession(
     private val json = Json { ignoreUnknownKeys = true }
     private val sourceId = "sender-${Random.nextInt().toUInt()}"
     private val requestIds = atomic(0)
+    private val receiverAuthenticated = atomic(false)
+    private var receiverPolicy = CastReceiverPolicy.UNRESTRICTED
     private val messageSequences = atomic(0L)
     private val messages = MutableSharedFlow<Pair<Long, CastWireMessage>>(replay = 16, extraBufferCapacity = 32)
     private val _state = MutableStateFlow(CastSessionState())
@@ -153,6 +155,8 @@ internal class GoogleCastSession(
         }
         synchronized(stateLock) {
             check(!closed)
+            check(receiverAuthenticated.value)
+            check(receiverPolicy != CastReceiverPolicy.AUDIO_ONLY || media.resource.mimeType?.startsWith("audio/") == true)
             loading = true
             _state.value =
                 _state.value
@@ -310,6 +314,17 @@ internal class GoogleCastSession(
             input = connected
             output = connected
         }
+        try {
+            val policy = authenticateCastReceiver(connected)
+            synchronized(stateLock) {
+                check(!closed)
+                receiverPolicy = policy
+                receiverAuthenticated.value = true
+            }
+        } catch (error: Throwable) {
+            close()
+            throw error
+        }
     }
 
     private suspend fun request(
@@ -386,6 +401,7 @@ internal class GoogleCastSession(
         payload: String,
     ) {
         if (closed) return
+        check(receiverAuthenticated.value)
         val bytes = encodeCastWireMessage(CastWireMessage(sourceId, destinationId, namespace, payload))
         require(bytes.size <= MAX_CAST_MESSAGE_SIZE)
         synchronized(writeLock) {
@@ -546,6 +562,7 @@ internal class GoogleCastSession(
         synchronized(stateLock) {
             if (closed) return@synchronized
             closed = true
+            receiverAuthenticated.value = false
             pollingJob?.cancel()
             heartbeatJob?.cancel()
             readerJob?.cancel()
