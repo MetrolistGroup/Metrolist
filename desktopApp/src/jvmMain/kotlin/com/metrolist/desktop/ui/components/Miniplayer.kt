@@ -107,6 +107,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ArtistSubtitle
 import com.metrolist.shared.ui.components.MetadataLink
 import com.metrolist.shared.ui.components.playbackMarquee
+import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import com.metrolist.shared.utils.OsUtil
@@ -775,15 +776,19 @@ private fun MiniplayerProgress(
             }
         }
     }
+    val metroTransitionState = remember { MetroProgressTransitionState() }
+    val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
     if (isLive) {
         LiveProgressBar(
             modifier = modifier,
             color = colorScheme.primary,
-            songId = PlayerState.currentTrack?.id,
+            songId = currentOccurrenceId,
+            metroTransitionState = metroTransitionState,
         )
     } else {
         PlayerSlider(
-            songId = PlayerState.currentTrack?.id,
+            songId = currentOccurrenceId,
+            metroTransitionState = metroTransitionState,
             value = if (isDragging || pendingSeekTargetMs != null) sliderValue else sampledProgress.coerceIn(0f, 1f),
             valueProvider = {
                 when {

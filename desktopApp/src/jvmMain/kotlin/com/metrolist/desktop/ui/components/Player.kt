@@ -131,6 +131,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
+import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.SongDetailsContent
@@ -363,6 +364,7 @@ fun PlayerSlider(
     valueProvider: () -> Float = { value },
     bufferedValueProvider: () -> Float = { bufferedValue },
     songId: String? = null,
+    metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
 ) {
     PlaybackProgressSlider(
         value = value,
@@ -384,6 +386,7 @@ fun PlayerSlider(
             ),
         bufferedFraction = bufferedValueProvider(),
         modifier = modifier,
+        metroTransitionState = metroTransitionState,
         songId = songId,
     )
 }
@@ -393,7 +396,8 @@ fun LiveProgressBar(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
     style: SliderStyle = Settings.shared.sliderStyle,
-    songId: String? = PlayerState.currentTrack?.id,
+    songId: String? = PlayerState.currentTrackOccurrenceId,
+    metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
 ) {
     PlayerSlider(
         value = 1f,
@@ -408,6 +412,7 @@ fun LiveProgressBar(
         showThumb = false,
         modifier = modifier,
         songId = songId,
+        metroTransitionState = metroTransitionState,
     )
 }
 
@@ -422,7 +427,8 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
 
     val isLive = playerIsLiveStream()
-    val currentSongId = PlayerState.currentTrack?.id
+    val currentSongId = PlayerState.currentTrackOccurrenceId
+    val metroTransitionState = remember { MetroProgressTransitionState() }
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     val smoothPosition = rememberPlayerProgressPosition(playerDuration, sliderWidthPx, isLive)
     // Read the initial slider value without subscribing this row to position samples.
@@ -474,6 +480,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                 modifier = Modifier.weight(1f),
                 color = colorScheme.primary,
                 songId = currentSongId,
+                metroTransitionState = metroTransitionState,
             )
             PlayerProgressTime(
                 positionProvider = displayPosition,
@@ -493,6 +500,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
             PlayerSlider(
                 value = if (isDragging || pendingSeekTargetMs != null) sliderValue else sampledProgress.coerceIn(0f, maxProgress),
                 songId = currentSongId,
+                metroTransitionState = metroTransitionState,
                 valueProvider = {
                     when {
                         isDragging || pendingSeekTargetMs != null -> sliderValue

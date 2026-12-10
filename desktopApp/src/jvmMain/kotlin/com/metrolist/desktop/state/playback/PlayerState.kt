@@ -808,6 +808,8 @@ object PlayerState {
     private val localQueueRemovalPlaybackIntents = mutableListOf<Pair<WeakReference<QueueRemoval>, Boolean>>()
     var currentTrack: SongItem? by mutableStateOf(null)
         private set
+    var currentTrackOccurrenceId: String? by mutableStateOf(null)
+        private set
     private val artwork = DesktopAnimatedArtwork(scope)
     val animatedCoverSongId: String? get() = artwork.animatedCoverSongId
     val animatedCoverUrl: String? get() = artwork.animatedCoverUrl
@@ -1376,6 +1378,15 @@ object PlayerState {
                 }
         }
         currentTrack = nextTrack
+        currentTrackOccurrenceId =
+            nextTrack?.let { track ->
+                queue.state.value
+                    .let { state -> state.entries.getOrNull(state.currentIndex) }
+                    ?.takeIf { it.song.id == track.id }
+                    ?.key
+                    ?.toString()
+                    ?: track.id
+            }
         if (nextTrack == null) DiscordRpcManager.clear()
         artworkPreview = artworkPreview.forTrack(currentTrack?.id, currentArtworkUrl)
         artwork.updateTrack(currentTrack, startArtworkFetch)
@@ -3977,7 +3988,6 @@ object PlayerState {
             queue.state.value.let { desktopPreviousQueueIndex(it.currentIndex, it.entries.lastIndex, repeatMode, isLive) }
         if (!fromListenTogether) {
             if ((isLive || currentPos <= 3_000L) && previousIndex != null) {
-                MetroEasterEggState.markBackwardSkip()
                 _playbackReplacementGeneration.incrementAndGet()
             }
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
@@ -4006,6 +4016,7 @@ object PlayerState {
                     val resource = fetchSelectedPlaybackResourceOnIo(previous, generation)
                     if (resource != null) {
                         if (isCurrentPlaybackTransition(generation)) {
+                            MetroEasterEggState.markBackwardSkip()
                             playQueueTrack(previous, resource, generation, startPlaying)
                         } else {
                             resource.discardCastTemporaryFile()
