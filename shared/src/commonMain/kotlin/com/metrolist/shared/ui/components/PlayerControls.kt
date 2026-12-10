@@ -10,12 +10,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -26,17 +28,22 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -49,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -62,6 +70,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -409,7 +418,7 @@ fun PlayerPrimaryControls(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        FilledTonalButton(
+        PlayerPrimaryControlButton(
             onClick = { onSkipPrevious?.invoke() },
             enabled = onSkipPrevious != null,
             shapes = ButtonDefaults.shapes(shape = sideShape),
@@ -440,7 +449,7 @@ fun PlayerPrimaryControls(
 
         Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
 
-        FilledTonalButton(
+        PlayerPrimaryControlButton(
             onClick = {
                 haptics.toggle(!isPlaying)
                 onTogglePlay()
@@ -557,7 +566,7 @@ fun PlayerPrimaryControls(
 
         Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
 
-        FilledTonalButton(
+        PlayerPrimaryControlButton(
             onClick = { onSkipNext?.invoke() },
             enabled = onSkipNext != null,
             shapes = ButtonDefaults.shapes(shape = sideShape),
@@ -584,6 +593,51 @@ fun PlayerPrimaryControls(
                     .playerControlBlend(),
         ) {
             Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Suppress("DEPRECATION")
+@Composable
+private fun PlayerPrimaryControlButton(
+    onClick: () -> Unit,
+    shapes: ButtonShapes,
+    interactionSource: MutableInteractionSource,
+    colors: ButtonColors,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val configuration = LocalRippleConfiguration.current
+    val rippleAlpha = configuration?.rippleAlpha ?: RippleDefaults.RippleAlpha
+    val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
+    val rippleColor = rememberUpdatedState(configuration?.color?.takeOrElse { contentColor } ?: contentColor)
+    val indication = remember(rippleAlpha.pressedAlpha) { PlayerControlRipple(rippleColor, rippleAlpha.pressedAlpha) }
+    CompositionLocalProvider(LocalRippleConfiguration provides null) {
+        FilledTonalButton(
+            onClick = onClick,
+            shapes = shapes,
+            interactionSource = interactionSource,
+            colors = colors,
+            contentPadding = contentPadding,
+            modifier = modifier,
+            enabled = enabled,
+        ) {
+            // Keep Material hover and focus feedback inside the animated surface clip.
+            CompositionLocalProvider(LocalRippleConfiguration provides configuration) {
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .indication(interactionSource, ripple(focusRingShape = shapes.shape, enablePressIndication = false))
+                            .then(if (configuration != null) Modifier.indication(interactionSource, indication) else Modifier),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = content,
+                )
+            }
         }
     }
 }

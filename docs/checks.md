@@ -57,6 +57,8 @@ For Android lookahead crashes, repeat portrait/landscape rotation, background/re
 
 For desktop startup and miniplayer changes, test a fresh profile through onboarding and relaunch an already-onboarded profile with the miniplayer hidden. Toggle the miniplayer from the tray, close and reopen it, switch focus mode, and hide/show the main window while the miniplayer remains responsive. Repeat on JVM and native builds; each window must provide its own theme after its window composition is established.
 
+On Android, desktop and iOS, press and hold Previous, Play/Pause and Next in the full player, compact player and fullscreen video controls. The ripple must reach the entire button as its width and corners animate, including presses near either edge. Check quick taps, repeated presses, dragging outside to cancel, disabled skip controls and keyboard activation. Repeat at narrow widths, with labels hidden, large fonts, RTL and system animations disabled. Hover and keyboard focus feedback must remain visible.
+
 ### Collections and pages
 
 On Android, desktop and iOS, open Library > Tracks with an individually saved song, a liked-only song and songs saved only in local and bookmarked remote playlists. Include an unopened remote playlist and duplicate songs across these sources. Each song must appear once after sync, including with no downloads. Cache or play an unrelated song and open an unsaved remote playlist; neither source must add tracks. Like and unlike songs, save and unsave playlists, and add or remove playlist songs while Library is open. A song must remain while any library source contains it. Repeat offline with stored playlist contents, search, sorting and playback from the displayed list.
