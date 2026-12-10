@@ -237,17 +237,16 @@ class MetrolistWidgetManager(
 
                 if (pixelWidgetMap.isNotEmpty()) {
                     pixelWidgetMap.forEach { (variant, ids) ->
-                        val views =
-                            buildPixelWidgetRemoteViews(
-                                context = context,
-                                variant = variant,
-                                state = lastWidgetState,
-                                controls = controls,
-                                albumArt = albumArt,
-                                fallbackArt = fallbackAppIcon,
-                                schemes = schemes,
-                            )
                         ids.forEach { widgetId ->
+                            val views =
+                                createPixelRemoteViewsForSize(
+                                    options = appWidgetManager.getAppWidgetOptions(widgetId),
+                                    variant = variant,
+                                    state = lastWidgetState,
+                                    controls = controls,
+                                    albumArt = albumArt,
+                                    schemes = schemes,
+                                )
                             if (safeUpdateAppWidget(appWidgetManager, widgetId, views) && variant.supportsProgress && duration > 0) {
                                 pixelProgressBuckets[widgetId] = currentPosition.coerceAtLeast(0L) / 1000L
                             }
@@ -256,6 +255,28 @@ class MetrolistWidgetManager(
                 }
             }
         }
+
+    private fun createPixelRemoteViewsForSize(
+        options: Bundle,
+        variant: PixelWidgetVariant,
+        state: WidgetState,
+        controls: WidgetControls,
+        albumArt: Bitmap?,
+        schemes: WidgetColorSchemes,
+    ): RemoteViews =
+        remoteViewsForSizes(options) { width, height ->
+            buildPixelWidgetRemoteViews(
+                context = context,
+                variant = variant,
+                state = state,
+                controls = controls,
+                albumArt = albumArt,
+                fallbackArt = fallbackAppIcon,
+                schemes = schemes,
+                widthDp = width,
+                heightDp = height,
+            )
+        }.create()
 
     private suspend fun updatePixelProgressWidgets(
         manager: AppWidgetManager,
@@ -280,17 +301,17 @@ class MetrolistWidgetManager(
                     bucket < prev || bucket - prev >= minStep
                 }
             if (staleIds.isNotEmpty()) {
-                val views =
-                    buildPixelWidgetRemoteViews(
-                        context = context,
-                        variant = variant,
-                        state = lastWidgetState.copy(duration = duration, currentPosition = position),
-                        controls = lastControls,
-                        albumArt = albumArt,
-                        fallbackArt = fallbackAppIcon,
-                        schemes = schemes,
-                    )
+                val updatedState = lastWidgetState.copy(duration = duration, currentPosition = position)
                 staleIds.forEach { widgetId ->
+                    val views =
+                        createPixelRemoteViewsForSize(
+                            options = manager.getAppWidgetOptions(widgetId),
+                            variant = variant,
+                            state = updatedState,
+                            controls = lastControls,
+                            albumArt = albumArt,
+                            schemes = schemes,
+                        )
                     if (safeUpdateAppWidget(manager, widgetId, views)) {
                         pixelProgressBuckets[widgetId] = bucket
                     }
@@ -309,17 +330,16 @@ class MetrolistWidgetManager(
             val state = idleWidgetState()
             val albumArt = getCachedAlbumArt(state.artworkUri)
             val schemes = resolveSchemesForArtwork(albumArt)
-            val views =
-                buildPixelWidgetRemoteViews(
-                    context = context,
-                    variant = variant,
-                    state = state,
-                    controls = WidgetControls(),
-                    albumArt = albumArt,
-                    fallbackArt = fallbackAppIcon,
-                    schemes = schemes,
-                )
             appWidgetIds.forEach { widgetId ->
+                val views =
+                    createPixelRemoteViewsForSize(
+                        options = manager.getAppWidgetOptions(widgetId),
+                        variant = variant,
+                        state = state,
+                        controls = WidgetControls(),
+                        albumArt = albumArt,
+                        schemes = schemes,
+                    )
                 safeUpdateAppWidget(manager, widgetId, views)
             }
         }

@@ -21,54 +21,33 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="8dp">
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp">
 
-        <!-- Title & Artist -->
-        <LinearLayout
+        <!-- Title · Artist -->
+        <TextView
+            android:id="@+id/widget_song_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="4dp">
-
-            <TextView
-                android:id="@+id/widget_song_title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="@string/not_playing"
-                android:textColor="#FFFFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widget_artist_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLength="16"
-                android:maxLines="1"
-                android:text="@string/tap_to_play"
-                android:textColor="#CCFFFFFF"
-                android:textSize="10sp" />
-        </LinearLayout>
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingHorizontal="4dp"
+            android:text="@string/not_playing"
+            android:textColor="#FFFFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold" />
 
         <!-- Translucent Pill Dock (3 Controls) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="36dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="28dp"
+            android:layout_marginTop="2dp"
             android:background="@drawable/widget_pixel_dock_bg"
             android:gravity="center"
             android:layoutDirection="ltr"
             android:orientation="horizontal"
-            android:paddingHorizontal="8dp">
+            android:paddingHorizontal="6dp">
 
             <FrameLayout
                 android:id="@+id/widget_prev_container"
@@ -81,8 +60,8 @@
 
                 <ImageView
                     android:id="@+id/widget_prev"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_skip_previous"
@@ -91,8 +70,8 @@
 
             <FrameLayout
                 android:id="@+id/widget_play_pause_container"
-                android:layout_width="34dp"
-                android:layout_height="28dp"
+                android:layout_width="30dp"
+                android:layout_height="24dp"
                 android:clickable="true"
                 android:contentDescription="@string/play_pause"
                 android:focusable="true">
@@ -108,8 +87,8 @@
 
                 <ImageView
                     android:id="@+id/widget_play_pause"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_play"
@@ -127,8 +106,8 @@
 
                 <ImageView
                     android:id="@+id/widget_next"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_skip_next"

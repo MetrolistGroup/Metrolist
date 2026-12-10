@@ -36,6 +36,8 @@ internal fun buildPixelWidgetRemoteViews(
     albumArt: Bitmap?,
     fallbackArt: Bitmap,
     schemes: WidgetColorSchemes,
+    widthDp: Int = 0,
+    heightDp: Int = 0,
 ): RemoteViews {
     val currentScheme = schemes.current(context)
     val progressFraction =
@@ -48,6 +50,12 @@ internal fun buildPixelWidgetRemoteViews(
     val playIconRes = if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play
     val playBgRes = if (playing) R.drawable.widget_pixel_squircle_bg else R.drawable.widget_circle_bg
     val playLabel = context.getString(if (playing) R.string.pause else R.string.play)
+    val combinedTitleArtist =
+        if (state.artist.isNotBlank()) {
+            context.getString(R.string.widget_pixel_title_artist, state.title, state.artist)
+        } else {
+            state.title
+        }
 
     return when (variant) {
         PixelWidgetVariant.VINYL_1X1 -> {
@@ -110,13 +118,14 @@ internal fun buildPixelWidgetRemoteViews(
 
         PixelWidgetVariant.FULL_BLEED_2X2 -> {
             val views = RemoteViews(context.packageName, R.layout.widget_pixel_fullbleed_2x2)
+            val (cardWidth, cardHeight) = scaledCardDimensions(widthDp, heightDp, defaultWidthPx = 360, defaultHeightPx = 360)
             val cardBitmap =
                 renderFullBleedCardBitmap(
                     albumArt = albumArt,
                     fallbackBgColor = currentScheme.surfaceContainerHigh.toArgb(),
-                    widthPx = 360,
-                    heightPx = 360,
-                    cornerRadiusPx = 56f,
+                    widthPx = cardWidth,
+                    heightPx = cardHeight,
+                    cornerRadiusPx = minOf(cardWidth, cardHeight) * 0.15f,
                     topScrimAlpha = 36,
                     bottomScrimAlpha = 215,
                 )
@@ -149,25 +158,18 @@ internal fun buildPixelWidgetRemoteViews(
 
         PixelWidgetVariant.BLEND_2X1 -> {
             val views = RemoteViews(context.packageName, R.layout.widget_pixel_blend_2x1)
+            val (cardWidth, cardHeight) = scaledCardDimensions(widthDp, heightDp, defaultWidthPx = 380, defaultHeightPx = 180)
             val blendedBitmap =
                 renderBlendedWideBitmap(
                     albumArt = albumArt,
                     surfaceColor = widgetSurfaceRole(currentScheme).toArgb(),
-                    widthPx = 380,
-                    heightPx = 180,
-                    cornerRadiusPx = 48f,
+                    widthPx = cardWidth,
+                    heightPx = cardHeight,
+                    cornerRadiusPx = minOf(cardWidth, cardHeight) * 0.26f,
                 )
             views.setImageViewBitmap(R.id.pixel_blend_artwork, blendedBitmap)
-            views.setTextViewText(R.id.widget_song_title, state.title)
-            val artistPrefix =
-                if (state.artist.isNotBlank()) {
-                    context.getString(R.string.widget_pixel_artist_prefix, state.artist)
-                } else {
-                    ""
-                }
-            views.setTextViewText(R.id.widget_artist_name, artistPrefix)
+            views.setTextViewText(R.id.widget_song_title, combinedTitleArtist)
             views.setWidgetTextColor(context, R.id.widget_song_title, schemes) { it.onSurface }
-            views.setWidgetTextColor(context, R.id.widget_artist_name, schemes) { it.onSurfaceVariant }
             views.setImageViewResource(R.id.widget_play_background, playBgRes)
             views.setImageViewResource(R.id.widget_play_pause, playIconRes)
             views.setWidgetTint(context, R.id.widget_prev_background, schemes) { it.secondaryContainer }
@@ -183,19 +185,19 @@ internal fun buildPixelWidgetRemoteViews(
 
         PixelWidgetVariant.DOCK_2X1 -> {
             val views = RemoteViews(context.packageName, R.layout.widget_pixel_dock_2x1)
+            val (cardWidth, cardHeight) = scaledCardDimensions(widthDp, heightDp, defaultWidthPx = 380, defaultHeightPx = 180)
             val cardBitmap =
                 renderFullBleedCardBitmap(
                     albumArt = albumArt,
                     fallbackBgColor = currentScheme.surfaceContainerHigh.toArgb(),
-                    widthPx = 380,
-                    heightPx = 180,
-                    cornerRadiusPx = 48f,
+                    widthPx = cardWidth,
+                    heightPx = cardHeight,
+                    cornerRadiusPx = minOf(cardWidth, cardHeight) * 0.26f,
                     topScrimAlpha = 88,
                     bottomScrimAlpha = 180,
                 )
             views.setImageViewBitmap(R.id.pixel_dock_artwork, cardBitmap)
-            views.setTextViewText(R.id.widget_song_title, state.title)
-            views.setTextViewText(R.id.widget_artist_name, state.artist)
+            views.setTextViewText(R.id.widget_song_title, combinedTitleArtist)
             views.setImageViewResource(R.id.widget_play_pause, playIconRes)
             views.setWidgetTint(context, R.id.widget_play_background, schemes) { it.primary }
             views.setWidgetTint(context, R.id.widget_play_pause, schemes) { it.onPrimary }
@@ -268,24 +270,19 @@ internal fun buildPixelWidgetRemoteViews(
 
         PixelWidgetVariant.LARGE_CONTROLS_2X1 -> {
             val views = RemoteViews(context.packageName, R.layout.widget_pixel_large_controls_2x1)
+            val (cardWidth, cardHeight) = scaledCardDimensions(widthDp, heightDp, defaultWidthPx = 380, defaultHeightPx = 180)
             val cardBitmap =
                 renderFullBleedCardBitmap(
                     albumArt = albumArt,
                     fallbackBgColor = currentScheme.surfaceContainerHigh.toArgb(),
-                    widthPx = 380,
-                    heightPx = 180,
-                    cornerRadiusPx = 48f,
+                    widthPx = cardWidth,
+                    heightPx = cardHeight,
+                    cornerRadiusPx = minOf(cardWidth, cardHeight) * 0.26f,
                     topScrimAlpha = 115,
                     bottomScrimAlpha = 165,
                 )
             views.setImageViewBitmap(R.id.pixel_large_controls_artwork, cardBitmap)
-            val headerText =
-                if (state.artist.isNotBlank()) {
-                    context.getString(R.string.widget_pixel_title_artist, state.title, state.artist)
-                } else {
-                    state.title
-                }
-            views.setTextViewText(R.id.widget_song_title, headerText)
+            views.setTextViewText(R.id.widget_song_title, combinedTitleArtist)
             views.setImageViewResource(R.id.widget_play_background, playBgRes)
             views.setImageViewResource(R.id.widget_play_pause, playIconRes)
             views.setWidgetTint(context, R.id.widget_play_background, schemes) { it.primary }
@@ -489,6 +486,20 @@ internal fun renderBlendedWideBitmap(
         artLayer.recycle()
     }
     return output
+}
+
+private fun scaledCardDimensions(
+    widthDp: Int,
+    heightDp: Int,
+    defaultWidthPx: Int,
+    defaultHeightPx: Int,
+): Pair<Int, Int> {
+    if (widthDp <= 0 || heightDp <= 0) return defaultWidthPx to defaultHeightPx
+    val maxDim = 420f
+    val scale = minOf(maxDim / maxOf(widthDp, heightDp), 2.5f)
+    val w = (widthDp * scale).toInt().coerceIn(120, 420)
+    val h = (heightDp * scale).toInt().coerceIn(80, 420)
+    return w to h
 }
 
 private fun createCenterCropShader(

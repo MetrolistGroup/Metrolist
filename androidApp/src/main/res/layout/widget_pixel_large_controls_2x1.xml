@@ -21,8 +21,8 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="6dp">
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="4dp">
 
         <!-- Centered Compact Title · Artist -->
         <TextView
@@ -35,22 +35,22 @@
             android:maxLines="1"
             android:text="@string/not_playing"
             android:textColor="#F2FFFFFF"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
 
-        <!-- 3 Large Ergonomic Controls -->
+        <!-- 3 Ergonomic Controls -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="2dp"
             android:gravity="center"
             android:layoutDirection="ltr"
             android:orientation="horizontal">
 
             <FrameLayout
                 android:id="@+id/widget_prev_container"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="30dp"
+                android:layout_height="28dp"
                 android:background="@drawable/widget_pixel_btn_glass_bg"
                 android:clickable="true"
                 android:contentDescription="@string/previous"
@@ -58,8 +58,8 @@
 
                 <ImageView
                     android:id="@+id/widget_prev"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_skip_previous"
@@ -68,9 +68,9 @@
 
             <FrameLayout
                 android:id="@+id/widget_play_pause_container"
-                android:layout_width="48dp"
-                android:layout_height="38dp"
-                android:layout_marginHorizontal="10dp"
+                android:layout_width="36dp"
+                android:layout_height="28dp"
+                android:layout_marginHorizontal="6dp"
                 android:clickable="true"
                 android:contentDescription="@string/play_pause"
                 android:focusable="true">
@@ -86,8 +86,8 @@
 
                 <ImageView
                     android:id="@+id/widget_play_pause"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_play"
@@ -96,8 +96,8 @@
 
             <FrameLayout
                 android:id="@+id/widget_next_container"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="30dp"
+                android:layout_height="28dp"
                 android:background="@drawable/widget_pixel_btn_glass_bg"
                 android:clickable="true"
                 android:contentDescription="@string/next"
@@ -105,8 +105,8 @@
 
                 <ImageView
                     android:id="@+id/widget_next"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_skip_next"

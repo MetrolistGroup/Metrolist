@@ -23,14 +23,14 @@
         android:gravity="center_vertical"
         android:layoutDirection="ltr"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="12dp">
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
 
         <!-- Left Mini Vinyl + Progress Ring -->
         <ImageView
             android:id="@+id/pixel_vinyl_art"
-            android:layout_width="54dp"
-            android:layout_height="54dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:contentDescription="@string/album_art"
             android:scaleType="fitCenter"
             android:src="@drawable/widget_turntable_default_art" />
@@ -39,7 +39,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:gravity="center_horizontal"
             android:orientation="vertical">
@@ -60,14 +60,14 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:gravity="center"
                 android:orientation="horizontal">
 
                 <FrameLayout
                     android:id="@+id/widget_prev_container"
                     android:layout_width="0dp"
-                    android:layout_height="32dp"
+                    android:layout_height="28dp"
                     android:layout_weight="1"
                     android:clickable="true"
                     android:contentDescription="@string/previous"
@@ -75,8 +75,8 @@
 
                     <ImageView
                         android:id="@+id/widget_prev"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_widget_skip_previous"
@@ -85,8 +85,8 @@
 
                 <FrameLayout
                     android:id="@+id/widget_play_pause_container"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
                     android:clickable="true"
                     android:contentDescription="@string/play_pause"
                     android:focusable="true">
@@ -102,8 +102,8 @@
 
                     <ImageView
                         android:id="@+id/widget_play_pause"
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_widget_play"
@@ -113,7 +113,7 @@
                 <FrameLayout
                     android:id="@+id/widget_next_container"
                     android:layout_width="0dp"
-                    android:layout_height="32dp"
+                    android:layout_height="28dp"
                     android:layout_weight="1"
                     android:clickable="true"
                     android:contentDescription="@string/next"
@@ -121,8 +121,8 @@
 
                     <ImageView
                         android:id="@+id/widget_next"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_widget_skip_next"

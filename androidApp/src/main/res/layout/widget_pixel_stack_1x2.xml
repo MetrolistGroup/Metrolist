@@ -21,13 +21,13 @@
         android:layout_height="match_parent"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:padding="6dp">
 
         <!-- Top Rounded Album Art -->
         <ImageView
             android:id="@+id/pixel_stack_artwork"
-            android:layout_width="54dp"
-            android:layout_height="54dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:contentDescription="@string/album_art"
             android:scaleType="centerCrop"
             android:src="@drawable/widget_turntable_default_art" />
@@ -40,8 +40,8 @@
 
             <FrameLayout
                 android:id="@+id/widget_play_pause_container"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_gravity="center"
                 android:clickable="true"
                 android:contentDescription="@string/play_pause"
@@ -58,8 +58,8 @@
 
                 <ImageView
                     android:id="@+id/widget_play_pause"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_play"
@@ -70,7 +70,7 @@
         <!-- Bottom Row: Like + Next -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="32dp"
+            android:layout_height="24dp"
             android:gravity="center"
             android:layoutDirection="ltr"
             android:orientation="horizontal">
