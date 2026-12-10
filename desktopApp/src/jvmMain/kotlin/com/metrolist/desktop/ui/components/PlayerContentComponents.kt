@@ -216,6 +216,7 @@ fun PlayerTrackHeader(
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
     artistStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
+    actions: (@Composable () -> Unit)? = null,
 ) {
     val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
     val metadataColor by animateColorAsState(fullscreenTextColor ?: textColor, label = "PlayerMetadataColor")
@@ -272,18 +273,22 @@ fun PlayerTrackHeader(
         }
 
         Spacer(Modifier.width(16.dp))
-        PlayerLikeShareButtons(
-            isLiked = currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true,
-            onLikeClick = { currentTrack?.let { PlayerState.toggleLike(it) } },
-            onShareClick = {
-                currentTrack?.let { track ->
-                    AppState.copyToClipboard(ShareUrls.song(track.id))
-                }
-            },
-            groupHeight = 40.dp,
-            buttonWidth = 48.dp,
-            iconSize = 20.dp,
-        )
+        if (actions != null) {
+            actions()
+        } else {
+            PlayerLikeShareButtons(
+                isLiked = currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true,
+                onLikeClick = { currentTrack?.let { PlayerState.toggleLike(it) } },
+                onShareClick = {
+                    currentTrack?.let { track ->
+                        AppState.copyToClipboard(ShareUrls.song(track.id))
+                    }
+                },
+                groupHeight = 40.dp,
+                buttonWidth = 48.dp,
+                iconSize = 20.dp,
+            )
+        }
     }
 }
 
@@ -291,26 +296,31 @@ fun PlayerTrackHeader(
 fun PlayerMoreMenu(
     playerMenu: CursorContextMenuState,
     dialogs: PlayerDialogState,
+    content: (@Composable () -> Unit)? = null,
 ) {
     Box {
-        val moreDescription = stringResource(Res.string.more_options)
-        PlayerGroupToggleButton(
-            checked = playerMenu.expanded,
-            onCheckedChange = { playerMenu.openAnchored() },
-            leading = true,
-            trailing = true,
-            height = 40.dp,
-            modifier =
-                Modifier
-                    .width(48.dp)
-                    .semantics { contentDescription = moreDescription }
-                    .navigationPopupSource(),
-        ) {
-            Icon(
-                MetrolistIcons.Default.MoreVert,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
+        if (content != null) {
+            content()
+        } else {
+            val moreDescription = stringResource(Res.string.more_options)
+            PlayerGroupToggleButton(
+                checked = playerMenu.expanded,
+                onCheckedChange = { playerMenu.openAnchored() },
+                leading = true,
+                trailing = true,
+                height = 40.dp,
+                modifier =
+                    Modifier
+                        .width(48.dp)
+                        .semantics { contentDescription = moreDescription }
+                        .navigationPopupSource(),
+            ) {
+                Icon(
+                    MetrolistIcons.Default.MoreVert,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
 
         PlayerMenuPanel(
@@ -342,9 +352,9 @@ fun PlayerTransportControls(
     modifier: Modifier = Modifier,
     showLabels: Boolean = true,
 ) {
-    if (Settings.shared.playerType == PlayerType.VINTAGE ||
-        Settings.shared.playerType == PlayerType.CLASSIC
-    ) {
+    if (Settings.shared.playerType == PlayerType.CLASSIC) {
+        ClassicPlayerTransportControls(isPlaying, buttonHeight, modifier)
+    } else if (Settings.shared.playerType == PlayerType.VINTAGE) {
         VintagePlayerControls(
             text =
                 VintagePlayerControlsText(
@@ -412,20 +422,22 @@ fun PlayerSecondaryButtons(
         }
     val isCasting by castConnection.collectAsState(PlayerState.castManager.state.value.isConnected)
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
+    val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
     DesktopPlayerConnectedButtonGroup(
         modifier = modifier,
-        sectioned = sectioned,
+        sectioned = sectioned && !isClassic,
         touchTarget = 40.dp,
         onShuffleClick = if (!isListenTogetherGuest) ({ PlayerState.toggleShuffle() }) else null,
         isShuffled = PlayerState.shuffleEnabled,
-        onRepeatClick = if (!isListenTogetherGuest) ({ PlayerState.cycleRepeatMode() }) else null,
+        onRepeatClick = if (!isListenTogetherGuest && !isClassic) ({ PlayerState.cycleRepeatMode() }) else null,
         repeatMode = PlayerState.repeatMode,
         volume = PlayerState.volume,
         onVolumeChange = { PlayerState.setVolumeLevel(it) },
-        onQueueClick = UiState::togglePersistentPlayerDrawer,
-        onLyricsClick = {
-            LyricsState.toggleLyricsDrawer()
-        },
+        onQueueClick = if (!isClassic) UiState::togglePersistentPlayerDrawer else null,
+        onLyricsClick =
+            {
+                LyricsState.toggleLyricsDrawer()
+            }.takeUnless { isClassic },
         isLyricsActive = UiState.showLyricsDrawer,
         isQueueActive = UiState.showPersistentPlayerDrawer,
         onVideoClick =
@@ -463,6 +475,7 @@ fun PlayerCoreContent(
     val playerMenu = rememberCursorContextMenuState()
     val dialogs = remember { PlayerDialogState() }
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
+    val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
     val artworkRatio = playerArtworkRatio(currentTrack)
 
     var targetArtworkHeight by remember { mutableStateOf<Dp?>(null) }
@@ -480,14 +493,26 @@ fun PlayerCoreContent(
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.widthIn(max = 650.dp * scale).fillMaxWidth(),
+            modifier =
+                Modifier
+                    .widthIn(max = (650.dp * scale).coerceAtLeast(if (isClassic) 320.dp else 0.dp))
+                    .fillMaxWidth(),
         ) {
             ActiveLyricsLine(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
 
-            Spacer(Modifier.height(54.dp * scale))
+            Spacer(Modifier.height((if (isClassic) 24.dp else 54.dp) * scale))
 
             val textColor = playerContentColor()
-            PlayerTrackHeader(currentTrack, textColor)
+            PlayerTrackHeader(
+                currentTrack,
+                textColor,
+                actions =
+                    if (isClassic && !isListenTogetherGuest) {
+                        { ClassicPlayerHeaderActions(playerMenu, dialogs) }
+                    } else {
+                        null
+                    },
+            )
 
             Spacer(Modifier.height(8.dp * scale))
 
@@ -503,12 +528,17 @@ fun PlayerCoreContent(
                     PlayerTransportControls(
                         isPlaying = isPlaying,
                         buttonHeight = (65.dp * scale).coerceAtLeast(52.dp),
-                        modifier = Modifier.width(298.dp * scale.coerceAtLeast(0.8f)),
+                        modifier =
+                            if (isClassic) {
+                                Modifier.fillMaxWidth()
+                            } else {
+                                Modifier.width(298.dp * scale.coerceAtLeast(0.8f))
+                            },
                     )
                 }
             }
 
-            Spacer(Modifier.height(42.dp * scale))
+            Spacer(Modifier.height((if (isClassic) 20.dp else 42.dp) * scale))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -516,8 +546,9 @@ fun PlayerCoreContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlayerSecondaryButtons(dialogs, toggleWindowFullscreen, Modifier.weight(1f))
-                PlayerMoreMenu(playerMenu, dialogs)
+                if (!isClassic || isListenTogetherGuest) PlayerMoreMenu(playerMenu, dialogs)
             }
+            if (isClassic) ClassicPlayerBottomBar(dialogs)
         }
     }
     Layout(
