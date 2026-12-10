@@ -259,15 +259,29 @@ class ScrobbleManager internal constructor(
         val generation: Long,
         var settled: Boolean,
         var inFlight: Boolean,
-    )
+        // The fading-out player's running total of audio played, read at detachment and before submission.
+        val played: () -> Long,
+    ) {
+        private var lastPlayedMs = played()
+
+        fun drainPlayed() {
+            val totalMs = played()
+            playedMs += (totalMs - lastPlayedMs).coerceAtLeast(0L)
+            lastPlayedMs = maxOf(lastPlayedMs, totalMs)
+        }
+    }
 
     private var fadingOut: FadingOutScrobble? = null
 
     /**
      * Moves [songId]'s session aside while it fades out, so its remaining audible time can still count. The
      * session leaves the current slot, so starting the next song cannot stop and submit it a second time.
+     * [playedMs] is the fading-out player's running total of audio played; only its later increase is added.
      */
-    fun detachFadingOutSession(songId: String) {
+    fun detachFadingOutSession(
+        songId: String,
+        playedMs: () -> Long,
+    ) {
         val song = currentSong?.takeIf { it.id == songId } ?: return
         finishFadingOutSession()
         updatePlayedTime()
@@ -280,6 +294,7 @@ class ScrobbleManager internal constructor(
                 generation = songGeneration,
                 settled = isScrobbled || hasInheritedScrobblePending,
                 inFlight = isScrobbleInFlight,
+                played = playedMs,
             )
         songGeneration++
         scrobbleJob?.cancel()
@@ -288,14 +303,11 @@ class ScrobbleManager internal constructor(
         lastUpdateMs = null
     }
 
-    /** Adds audio the fading-out song actually played, as measured by its player. */
-    fun addFadingOutPlayedMs(playedMs: Long) {
-        fadingOut?.let { it.playedMs += playedMs.coerceAtLeast(0L) }
-    }
-
     /** Ends the detached session and scrobbles it if its time, including the fade-out, reaches the threshold. */
     fun finishFadingOutSession() {
         val tail = fadingOut ?: return
+        // Read up to this moment, so a tail cut short by a handoff or pause keeps its last unsampled interval.
+        tail.drainPlayed()
         fadingOut = null
         // An enqueue still running keeps its own result, as it would if the song had stopped normally.
         if (tail.inFlight) return

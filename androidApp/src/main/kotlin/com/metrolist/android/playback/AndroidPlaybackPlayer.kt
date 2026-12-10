@@ -41,10 +41,13 @@ interface AndroidPlaybackPlayer {
     val fadingOutSongId: StateFlow<String?>
 
     /**
-     * Running total of audio the fading-out players have actually played. Only its increases are meaningful;
-     * buffering and silence-skip seeks never advance it.
+     * Reads how much audio [songId]'s fading-out player has actually played since promotion, or null when that
+     * song is not the current tail. Buffering and silence-skip seeks never advance it. Call this on the main
+     * thread; the returned reading itself is safe from any thread, so callers can read it at the exact boundary
+     * they need.
      */
-    val fadingOutPlayedMs: StateFlow<Long>
+    fun fadingOutPlayedSampler(songId: String): (() -> Long)?
+
     val bufferedPosition: StateFlow<Long>
     val duration: StateFlow<Long>
     val currentPlaybackResource: StateFlow<PlaybackResource?>

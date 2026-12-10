@@ -1621,19 +1621,12 @@ class MusicService :
                 // A repeated song fading into itself is a new occurrence, so its outgoing session is detached too.
                 player.fadingOutSongId.value
                     ?.takeIf { it != song?.id || newPlayback }
-                    ?.let(scrobbleManager::detachFadingOutSession)
+                    ?.let { id -> player.fadingOutPlayedSampler(id)?.let { scrobbleManager.detachFadingOutSession(id, it) } }
                 scrobbleManager.onPlayerStateChanged(playing, song, newPlayback)
             }
         }
         serviceScope.launch {
             player.fadingOutSongId.collect { if (it == null) scrobbleManager.finishFadingOutSession() }
-        }
-        serviceScope.launch {
-            var lastPlayedMs = player.fadingOutPlayedMs.value
-            player.fadingOutPlayedMs.collect { totalMs ->
-                scrobbleManager.addFadingOutPlayedMs(totalMs - lastPlayedMs)
-                lastPlayedMs = totalMs
-            }
         }
         serviceScope.launch {
             player.isPlaying.collectLatest { isPlaying ->
