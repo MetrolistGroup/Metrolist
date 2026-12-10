@@ -13,7 +13,6 @@ class DeviceConnectPitchCodecTest {
     @Test
     fun pitchSurvivesCommandsSnapshotsTransfersAndScalarUpdates() {
         val command = DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = 0.75f)
-        val linkedSpeed = DcPlaybackCommand(DcPlaybackAction.SPEED, speed = 1.25f, pitch = 1.25f)
         val snapshot =
             DcPlaybackSnapshot(
                 "session",
@@ -25,7 +24,6 @@ class DeviceConnectPitchCodecTest {
         val messages =
             listOf(
                 DcSyncMessage(DcSyncMessageType.COMMAND, command = command),
-                DcSyncMessage(DcSyncMessageType.COMMAND, command = linkedSpeed),
                 DcSyncMessage(DcSyncMessageType.STATE, snapshot = snapshot),
                 DcSyncMessage(DcSyncMessageType.TRANSFER, snapshot = snapshot),
                 DcSyncMessage(
@@ -39,15 +37,6 @@ class DeviceConnectPitchCodecTest {
         for (message in messages) {
             assertEquals(message, DcJson.decodeFromString<DcSyncMessage>(DcJson.encodeToString(message)))
         }
-        val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(linkedSpeed))
-        val changed = reduceDcPlayback(DcLocalPlaybackState(pitch = 0.75f), received)!!.playback
-        assertEquals(1.25f, changed.speed)
-        assertEquals(1.25f, changed.pitch)
-        assertNull(reduceDcPlayback(changed, received.copy(pitch = 0f)))
-        assertNull(reduceDcPlayback(changed, received.copy(speed = 0f)))
-        val unsupported = reduceDcPlayback(DcLocalPlaybackState(), received)!!.playback
-        assertEquals(1.25f, unsupported.speed)
-        assertNull(unsupported.pitch)
     }
 
     @Test

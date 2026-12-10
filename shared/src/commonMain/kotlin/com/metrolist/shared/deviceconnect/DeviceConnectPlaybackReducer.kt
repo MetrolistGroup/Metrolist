@@ -104,12 +104,8 @@ internal fun reduceDcPlayback(
             }
 
             DcPlaybackAction.SPEED -> {
-                if (!command.speed.isFinite() || command.speed !in 0.5f..2f ||
-                    command.pitch?.let { !it.isFinite() || it !in 0.5f..2f } == true
-                ) {
-                    return null
-                }
-                state.copy(speed = command.speed, pitch = command.pitch?.takeIf { state.pitch != null } ?: state.pitch)
+                if (!command.speed.isFinite() || command.speed !in 0.5f..2f) return null
+                state.copy(speed = command.speed)
             }
 
             DcPlaybackAction.PITCH -> {

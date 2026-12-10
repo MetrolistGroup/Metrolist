@@ -2054,7 +2054,10 @@ internal class IosPlaybackController(
             normalized.takeIf {
                 Settings.shared.varispeed && (remote?.isFollowing != true || remote?.targetSupportsPlaybackPitch == true)
             }
-        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.SPEED, speed = normalized, pitch = linkedPitch))) return
+        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.SPEED, speed = normalized))) {
+            if (linkedPitch != null) interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = linkedPitch))
+            return
+        }
         Settings.shared.playbackSpeed = normalized
         player.setPlaybackSpeed(normalized)
         if (Settings.shared.varispeed) setPlaybackPitch(normalized)

@@ -217,12 +217,7 @@ class DeviceConnectRemote(
                         DcSyncMessage(
                             DcSyncMessageType.COMMAND,
                             sessionId = state.value.sessionId,
-                            command =
-                                if (command.action == DcPlaybackAction.SPEED && target !in pitchPeers) {
-                                    command.copy(pitch = null)
-                                } else {
-                                    command
-                                },
+                            command = command,
                             queueRevision = commandRevision,
                         ),
                     )
