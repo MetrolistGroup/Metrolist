@@ -30,8 +30,10 @@ import com.metrolist.shared.cast.CastConnectionStatus
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.JmDnsCastDiscovery
 import com.metrolist.shared.cast.JvmCastManager
-import com.metrolist.shared.cast.castAudioQuality
+import com.metrolist.shared.cast.discardCastTemporaryFile
 import com.metrolist.shared.cast.forQueueEntry
+import com.metrolist.shared.cast.isCastTemporaryFile
+import com.metrolist.shared.cast.resolveCastResource
 import com.metrolist.shared.cast.shouldHandleCastPlaybackEnd
 import com.metrolist.shared.cast.systemCastNetworkAddresses
 import com.metrolist.shared.db.MusicDatabase
@@ -107,6 +109,7 @@ import com.metrolist.shared.state.PodcastPlaybackProgress
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.JvmPlaybackNetworkMonitor
 import com.metrolist.shared.youtube.playback.PlaybackErrorMessages
@@ -151,11 +154,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import org.koin.core.context.GlobalContext
+import java.io.File
 import java.lang.ref.WeakReference
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -1265,15 +1270,22 @@ object PlayerState {
         canCommit: () -> Boolean = { true },
     ): PlaybackResource? {
         var failure: Throwable? = null
+        val resolved = AtomicReference<PlaybackResource?>(null)
+        var delivered = false
         val resource =
-            if (castManager.state.value.isConnected) {
-                withContext(Dispatchers.Main) {
-                    castPlayback.resolveTrack(song, onFailure = { failure = it }) {
-                        isCurrentPlaybackTransition(generation) && canCommit()
+            try {
+                if (castManager.state.value.isConnected) {
+                    withContext(Dispatchers.Main) {
+                        castPlayback
+                            .resolveTrack(song, onFailure = { failure = it }) {
+                                isCurrentPlaybackTransition(generation) && canCommit()
+                            }?.also(resolved::set)
                     }
-                }
-            } else {
-                fetchPlaybackResource(song, showError = true, onFailure = { failure = it })
+                } else {
+                    fetchPlaybackResource(song, showError = true, onFailure = { failure = it })
+                }.also { delivered = true }
+            } finally {
+                if (!delivered) resolved.get()?.discardCastTemporaryFile()
             }
         if (resource == null) {
             withContext(Dispatchers.Main) {
@@ -1289,6 +1301,22 @@ object PlayerState {
             }
         }
         return resource
+    }
+
+    private suspend fun fetchSelectedPlaybackResourceOnIo(
+        song: SongItem,
+        generation: Long,
+        canCommit: () -> Boolean = { true },
+    ): PlaybackResource? {
+        val resolved = AtomicReference<PlaybackResource?>(null)
+        var delivered = false
+        return try {
+            withContext(Dispatchers.IO) {
+                fetchSelectedPlaybackResource(song, generation, canCommit)?.also(resolved::set)
+            }.also { delivered = true }
+        } finally {
+            if (!delivered) resolved.get()?.discardCastTemporaryFile()
+        }
     }
 
     private fun playbackErrorDetails(
@@ -2889,12 +2917,22 @@ object PlayerState {
     private val castPlayback by lazy {
         DesktopCastPlayback(scope, player, queue, video::stopVideo, castManager, playbackTransitions) { song, castProtocol, onFailure ->
             if (castProtocol != null) {
-                fetchPlaybackResource(
-                    song.id,
-                    song.toContentHints().copy(wantVideo = false),
+                resolveCastResource(
                     song = song,
-                    forceDirect = true,
-                    audioQuality = castAudioQuality(castProtocol),
+                    protocol = castProtocol,
+                    hints = song.toContentHints(wantVideo = false),
+                    audioQuality = playbackAudioQuality(),
+                    workDirectory = File(XdgUtils.getXdgCacheHome(), "metrolist/cast"),
+                    storedResources = {
+                        listOf(
+                            player.currentPlaybackResource.value,
+                            DownloadManager.getLocalPlaybackResource(song.id, song),
+                            runCatching { SongCacheManager.getCachedPlaybackResource(song.id, song) }.getOrNull(),
+                            song.toContentHints(wantVideo = false).takeIf { it.isLocal == true || song.id.startsWith("local_") }?.let {
+                                localPlaybackResource(song.id, it)
+                            },
+                        )
+                    },
                     onFailure = onFailure,
                 )
             } else {
@@ -3653,34 +3691,47 @@ object PlayerState {
         generation: Long,
         startPlaying: Boolean,
     ) {
-        val previousSongId = player.currentSong.value?.id
-        val position = podcastResumePosition(song, (song.duration ?: resource.durationSeconds)?.times(1000L) ?: 0L)
-        if (!isCurrentPlaybackTransition(generation)) return
-        pendingResumePosition = song.id to (position ?: 0L)
-        if (playCastTrack(song, generation, startPlaying, position ?: 0L, resource)) return
-        withContext(Dispatchers.IO) {
-            player.play(
-                song,
-                resource,
-                startPaused = !playbackTransitions.playbackIntent(desiredPlayback.value) || position != null,
-            )
+        var handedOff = false
+        try {
+            val previousSongId = player.currentSong.value?.id
+            val position = podcastResumePosition(song, (song.duration ?: resource.durationSeconds)?.times(1000L) ?: 0L)
+            if (!isCurrentPlaybackTransition(generation)) return
+            pendingResumePosition = song.id to (position ?: 0L)
+            handedOff = true
+            if (playCastTrack(song, generation, startPlaying, position ?: 0L, resource)) return
+            val localResource =
+                if (resource.isCastTemporaryFile()) {
+                    withContext(Dispatchers.IO) { fetchPlaybackResource(song, showError = true) } ?: return
+                } else {
+                    resource
+                }
+            if (!isCurrentPlaybackTransition(generation)) return
+            withContext(Dispatchers.IO) {
+                player.play(
+                    song,
+                    localResource,
+                    startPaused = !playbackTransitions.playbackIntent(desiredPlayback.value) || position != null,
+                )
+            }
+            if (!isCurrentPlaybackTransition(generation)) return
+            if (completeDesktopPlaybackResume(
+                    positionMs = pendingResumePosition?.second,
+                    prepared = player.playbackReady,
+                    currentTransition = true,
+                    desiredPlaying = { playbackTransitions.playbackIntent(desiredPlayback.value) },
+                    seek = { if (it > 0L || position != null) player.seekTo(it) },
+                    setPlaying = player::setPlaying,
+                )
+            ) {
+                pendingResumePosition = null
+            }
+            if (previousSongId == song.id && externalReportingEnabled) {
+                scrobbleManager.onPlayerStateChanged(startPlaying, song, newPlayback = true)
+            }
+            onTrackPlaybackStarted(song, localResource, generation)
+        } finally {
+            if (!handedOff) resource.discardCastTemporaryFile()
         }
-        if (!isCurrentPlaybackTransition(generation)) return
-        if (completeDesktopPlaybackResume(
-                positionMs = pendingResumePosition?.second,
-                prepared = player.playbackReady,
-                currentTransition = true,
-                desiredPlaying = { playbackTransitions.playbackIntent(desiredPlayback.value) },
-                seek = { if (it > 0L || position != null) player.seekTo(it) },
-                setPlaying = player::setPlaying,
-            )
-        ) {
-            pendingResumePosition = null
-        }
-        if (previousSongId == song.id && externalReportingEnabled) {
-            scrobbleManager.onPlayerStateChanged(startPlaying, song, newPlayback = true)
-        }
-        onTrackPlaybackStarted(song, resource, generation)
     }
 
     private fun attachBackgroundVideoResource(
@@ -3788,7 +3839,11 @@ object PlayerState {
                 if (decision.action == PlaybackQueueAction.PLAY_NEXT && decision.song != null) {
                     var resolveFailure: Throwable? = null
                     val next =
-                        resolveNextQueueOccurrence(queue, { isCurrentPlaybackTransition(generation) }) { target ->
+                        resolveNextQueueOccurrence(
+                            queue,
+                            { isCurrentPlaybackTransition(generation) },
+                            onDiscard = { it.discardCastTemporaryFile() },
+                        ) { target ->
                             val targetKey = queue.state.value.let { it.entries.getOrNull(it.currentIndex + 1)?.key }
                             if (castManager.state.value.isConnected) {
                                 castPlayback.resolveTrack(target, onFailure = { resolveFailure = it }) {
@@ -3833,9 +3888,13 @@ object PlayerState {
                     val first = queue.skipTo(0)
                     queueChanged()
                     if (first != null) {
-                        val resource = withContext(Dispatchers.IO) { fetchSelectedPlaybackResource(first, generation) }
-                        if (resource != null && isCurrentPlaybackTransition(generation)) {
-                            playQueueTrack(first, resource, generation, startPlaying)
+                        val resource = fetchSelectedPlaybackResourceOnIo(first, generation)
+                        if (resource != null) {
+                            if (isCurrentPlaybackTransition(generation)) {
+                                playQueueTrack(first, resource, generation, startPlaying)
+                            } else {
+                                resource.discardCastTemporaryFile()
+                            }
                         }
                     }
                 } else if (decision.action == PlaybackQueueAction.AUTOPLAY) {
@@ -3868,8 +3927,11 @@ object PlayerState {
                 Settings.shared.autoLoadMore && !deviceConnect.isFollowing && !syncSession.finite && !isListenTogetherGuest() &&
                 currentTrack?.id == seed.id && queue.currentItem()?.id == next.id
         if (!canPlay()) return
-        val resource = withContext(Dispatchers.IO) { fetchSelectedPlaybackResource(next, generation) } ?: return
-        if (!canPlay()) return
+        val resource = fetchSelectedPlaybackResourceOnIo(next, generation) ?: return
+        if (!canPlay()) {
+            resource.discardCastTemporaryFile()
+            return
+        }
         playQueueTrack(next, resource, generation, startPlaying)
     }
 
@@ -3907,9 +3969,13 @@ object PlayerState {
             scope.launch {
                 val previous = if (isLive || currentPos <= 3_000L) previousIndex?.let(queue::skipTo) else null
                 if (previous != null) {
-                    val resource = withContext(Dispatchers.IO) { fetchSelectedPlaybackResource(previous, generation) }
-                    if (resource != null && isCurrentPlaybackTransition(generation)) {
-                        playQueueTrack(previous, resource, generation, startPlaying)
+                    val resource = fetchSelectedPlaybackResourceOnIo(previous, generation)
+                    if (resource != null) {
+                        if (isCurrentPlaybackTransition(generation)) {
+                            playQueueTrack(previous, resource, generation, startPlaying)
+                        } else {
+                            resource.discardCastTemporaryFile()
+                        }
                     }
                 } else if (!isLive) {
                     seekToPositionInternal(0)
