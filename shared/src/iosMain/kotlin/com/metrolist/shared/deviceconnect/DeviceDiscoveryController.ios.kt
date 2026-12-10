@@ -68,6 +68,7 @@ actual class DeviceDiscoveryController actual constructor(
     private var onLost: (DiscoveredDevice) -> Unit = {}
     private val devices = mutableMapOf<String, DiscoveredDevice>()
     private val resolvers = mutableMapOf<String, Resolver>()
+    private val pendingServices = linkedMapOf<String, BonjourService>()
     private var registration: NSNetService? = null
     private val registrationDelegate =
         object : NSObject(), NSNetServiceDelegateProtocol {
@@ -170,28 +171,41 @@ actual class DeviceDiscoveryController actual constructor(
         val service = bonjourService(new)
         if (service == null) {
             serviceName(old)?.let(::forget)
+            resolvePendingServices()
             return
         }
         val replacedNames = setOfNotNull(serviceName(old), service.serviceName)
-        val pending = resolvers.keys.count { it !in replacedNames }
+        val pending = pendingServices.keys.count { it !in replacedNames }
+        val resolving = resolvers.keys.count { it !in replacedNames }
         val resolved = devices.keys.count { it !in replacedNames }
-        if (pending >= BONJOUR_MAX_RESOLVERS || pending + resolved >= BONJOUR_MAX_SERVICES) return
+        if (pending + resolving + resolved >= BONJOUR_MAX_SERVICES) return
         replacedNames.forEach(::forget)
-        lateinit var resolver: Resolver
-        resolver =
-            Resolver(service) { device ->
-                if (closed || resolvers[service.serviceName] !== resolver) return@Resolver
-                resolvers.remove(service.serviceName)
-                device?.let {
-                    devices[service.serviceName] = it
-                    onFound(it)
+        pendingServices[service.serviceName] = service
+        resolvePendingServices()
+    }
+
+    private fun resolvePendingServices() {
+        while (!closed && browser != null && resolvers.size < BONJOUR_MAX_RESOLVERS && pendingServices.isNotEmpty()) {
+            val service = pendingServices.values.first()
+            pendingServices.remove(service.serviceName)
+            lateinit var resolver: Resolver
+            resolver =
+                Resolver(service) { device ->
+                    if (closed || resolvers[service.serviceName] !== resolver) return@Resolver
+                    resolvers.remove(service.serviceName)
+                    device?.let {
+                        devices[service.serviceName] = it
+                        onFound(it)
+                    }
+                    resolvePendingServices()
                 }
-            }
-        resolvers[service.serviceName] = resolver
-        resolver.start()
+            resolvers[service.serviceName] = resolver
+            resolver.start()
+        }
     }
 
     private fun forget(serviceName: String) {
+        pendingServices.remove(serviceName)
         resolvers.remove(serviceName)?.stop()
         devices.remove(serviceName)?.let(onLost)
     }
@@ -200,6 +214,7 @@ actual class DeviceDiscoveryController actual constructor(
         withContext(Dispatchers.Main) {
             browser?.let { nw_browser_cancel(it) }
             browser = null
+            pendingServices.clear()
             resolvers.values.forEach { it.stop() }
             resolvers.clear()
             devices.clear()
