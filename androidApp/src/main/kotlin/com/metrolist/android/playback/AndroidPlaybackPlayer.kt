@@ -39,6 +39,9 @@ interface AndroidPlaybackPlayer {
 
     /** The song still fading out under the promoted track, or null when no tail is audible. */
     val fadingOutSongId: StateFlow<String?>
+
+    /** Time the outgoing song rendered during its fade-out: the active tail's so far, or the last one's. */
+    val fadeOutPlayedMs: Long
     val bufferedPosition: StateFlow<Long>
     val duration: StateFlow<Long>
     val currentPlaybackResource: StateFlow<PlaybackResource?>

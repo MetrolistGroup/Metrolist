@@ -684,6 +684,9 @@ class ExoPlaybackPlayer(
         var lastProgressPositionMs = startPositionMs
         var stalledSinceMs: Long? = null
 
+        // Rendered time since promotion; the position does not advance while the tail buffers.
+        var playedMs = 0.0
+
         fun positionMs(): Long = player.currentPosition.coerceAtLeast(0L)
     }
 
@@ -694,6 +697,9 @@ class ExoPlaybackPlayer(
         }
     private val fadingOutSongIdState = MutableStateFlow<String?>(null)
     override val fadingOutSongId: StateFlow<String?> = fadingOutSongIdState.asStateFlow()
+    private var lastFadeOutPlayedMs = 0L
+    override val fadeOutPlayedMs: Long
+        get() = fadingOut?.let { it.playedMs.toLong() } ?: lastFadeOutPlayedMs
     private var requestCounter = 0L
     private var repeatOneEnabled = false
     private val _repeatLoopCount = MutableStateFlow(0L)
@@ -2686,6 +2692,7 @@ class ExoPlaybackPlayer(
             val nowMs = SystemClock.elapsedRealtime()
             val tailPositionMs = tail.positionMs()
             if (tailPositionMs > tail.lastProgressPositionMs) {
+                tail.playedMs += (tailPositionMs - tail.lastProgressPositionMs) / _playbackSpeed.value.toDouble()
                 tail.lastProgressPositionMs = tailPositionMs
                 tail.stalledSinceMs = null
             } else if (tail.stalledSinceMs == null) {
@@ -2722,6 +2729,9 @@ class ExoPlaybackPlayer(
 
     private fun finishFadingOut() {
         val tail = fadingOut ?: return
+        lastFadeOutPlayedMs = tail.playedMs.toLong()
+        // The cache entry was snapshotted at promotion; the fade-out time still counts toward its eligibility.
+        tail.songId?.let { sabrPlaybackCache.addPlayedTime(it, lastFadeOutPlayedMs) }
         fadingOut = null
         tail.job?.cancel()
         if (tail.instanceId > 0L) tail.reporter.onPlaybackStopped(tail.instanceId, tail.positionMs())

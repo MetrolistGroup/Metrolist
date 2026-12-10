@@ -27,11 +27,11 @@ internal class AndroidListeningHistory(
     private var pendingWrite: Job? = null
     private var listeningSongId: String? = null
     private var lastListeningSong: SongItem? = null
-    private var listeningClock = ListeningHistoryClock(nowMs)
+    private val listeningClock = ListeningHistoryClock(nowMs)
 
     // The outgoing song keeps its own session while it fades out under the promoted track.
     private var tailSong: SongItem? = null
-    private var tailClock: ListeningHistoryClock? = null
+    private var tailBaseMs = 0L
     private var listeningIsPlaying: Boolean = false
 
     private val reportingEnabledState = MutableStateFlow(true)
@@ -47,7 +47,6 @@ internal class AndroidListeningHistory(
         reportingEnabledState.value = value
         if (!value) {
             tailSong = null
-            tailClock = null
             listeningSongId = null
             lastListeningSong = null
             listeningClock.reset()
@@ -84,8 +83,8 @@ internal class AndroidListeningHistory(
             val outgoing = lastListeningSong
             if (outgoing != null && tailSong == null && player.fadingOutSongId.value == outgoing.id) {
                 tailSong = outgoing
-                tailClock = listeningClock
-                listeningClock = ListeningHistoryClock(nowMs)
+                tailBaseMs = listeningClock.elapsedMs()
+                listeningClock.reset()
                 listeningIsPlaying = false
             } else {
                 finishSession()
@@ -99,14 +98,13 @@ internal class AndroidListeningHistory(
 
     internal fun onHistoryPausedChanged(paused: Boolean) {
         listeningClock.update(enabled && listeningIsPlaying, paused)
-        tailClock?.setHistoryPaused(paused)
     }
 
     private fun finishTailSession() {
         val song = tailSong ?: return
-        val playTime = tailClock?.elapsedMs() ?: 0L
+        // The tail's time comes from the outgoing player's rendered output, so buffering is not counted.
+        val playTime = tailBaseMs + player.fadeOutPlayedMs
         tailSong = null
-        tailClock = null
         recordIfQualified(song, playTime)
     }
 

@@ -1618,8 +1618,14 @@ class MusicService :
         }
         serviceScope.launch {
             observeAndroidScrobbles(player) { song, playing, newPlayback ->
+                player.fadingOutSongId.value
+                    ?.takeIf { it != song?.id }
+                    ?.let(scrobbleManager::detachFadingOutSession)
                 scrobbleManager.onPlayerStateChanged(playing, song, newPlayback)
             }
+        }
+        serviceScope.launch {
+            player.fadingOutSongId.collect { if (it == null) scrobbleManager.finishFadingOutSession(player.fadeOutPlayedMs) }
         }
         serviceScope.launch {
             player.isPlaying.collectLatest { isPlaying ->

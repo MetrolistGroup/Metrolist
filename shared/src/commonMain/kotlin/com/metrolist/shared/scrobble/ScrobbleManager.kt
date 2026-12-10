@@ -248,6 +248,25 @@ class ScrobbleManager internal constructor(
         lastUpdateMs = null
     }
 
+    // The outgoing song's session while it fades out under the next song.
+    private var fadingOutSession: Pair<SongItem, DcScrobbleSession>? = null
+
+    /** Keeps [songId]'s session aside while it fades out, so its remaining audible time can still count. */
+    fun detachFadingOutSession(songId: String) {
+        val song = currentSong?.takeIf { it.id == songId } ?: return
+        updatePlayedTime()
+        // Submitting now marks an already-qualified session, so the tail cannot scrobble it twice.
+        if (reportingEnabled) checkScrobble()
+        fadingOutSession = session()?.let { song to it }
+    }
+
+    /** Adds the [playedMs] the detached song played during its fade-out and scrobbles it if that qualifies it. */
+    fun finishFadingOutSession(playedMs: Long) {
+        val (song, session) = fadingOutSession ?: return
+        fadingOutSession = null
+        scrobbleSessionIfThresholdReached(song, session.copy(accumulatedPlayedMs = session.accumulatedPlayedMs + playedMs))
+    }
+
     fun onSongStart(song: SongItem?) {
         if (song == null || currentSong?.id == song.id) return
         startPlaybackInstance(song)

@@ -107,6 +107,15 @@ class SabrPlaybackCache internal constructor(
     }
 
     @Synchronized
+    internal fun addPlayedTime(
+        songId: String,
+        playedMs: Long,
+    ) {
+        val candidate = released[songId] ?: return
+        released[songId] = candidate.copy(playedMs = candidate.playedMs + playedMs)
+    }
+
+    @Synchronized
     internal fun discard(songId: String) {
         active?.takeIf { it.songId == songId }?.valid = false
         released.remove(songId)?.capture?.closeAsync()

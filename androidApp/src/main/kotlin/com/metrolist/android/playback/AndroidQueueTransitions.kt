@@ -204,6 +204,14 @@ internal class AndroidQueueTransitions(
         }
 
         scope.launch {
+            var previousFadingOutSongId: String? = null
+            player.fadingOutSongId.collect { songId ->
+                if (songId == null && previousFadingOutSongId != null) scheduleQueuePreCache(queue.queueSessionId)
+                previousFadingOutSongId = songId
+            }
+        }
+
+        scope.launch {
             combine(player.isPlaying, player.currentSong) { playing, song -> playing to song }
                 .distinctUntilChanged()
                 .collect { (playing, _) -> if (playing) scheduleQueuePreCache(queue.queueSessionId) }
@@ -711,6 +719,7 @@ internal class AndroidQueueTransitions(
         queuePreCacheScheduler.cancel()
     }
 
+    // A song still fading out stays deferred until its tail's playback time has been counted.
     private fun activeSabrCacheIds(): Set<String> =
         activeSabrCacheTargets(
             current = player.currentPlaybackResource.value,
@@ -718,7 +727,7 @@ internal class AndroidQueueTransitions(
             playbackState = player.playbackStateFlow.value,
             preloaded = nextTrackPreloadResource,
             preloadedSongId = nextTrackPreloadToken?.queueSongId,
-        )
+        ) + listOfNotNull(player.fadingOutSongId.value)
 
     fun scheduleQueuePreCache(sessionId: Long) {
         if (cacheQueueSessionId != sessionId) {
