@@ -277,6 +277,7 @@ fun FullscreenPlayerView(
                 // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
                 val isWide = maxWidth >= 760.dp && windowSize.width > windowSize.height
                 val artworkIconTint = if (fullscreenArtwork && !isWide) Color.White.copy(alpha = 0.8f) else iconTint
+                val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
                 val artworkUrl = PlayerState.currentArtworkUrl
                 val animatedCoverUrl = PlayerState.animatedCoverUrl
                 var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -284,7 +285,7 @@ fun FullscreenPlayerView(
                 var metadataColor by remember(artworkUrl, animatedCoverUrl, fullscreenArtwork, isWide) {
                     mutableStateOf<Color?>(null)
                 }
-                var hasAnimatedFrame by remember(animatedCoverUrl, fullscreenArtwork) { mutableStateOf(false) }
+                var hasAnimatedFrame by remember(animatedCoverUrl, fullscreenArtwork, isWide) { mutableStateOf(false) }
                 val artworkAnimating = isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled
 
                 if (fullscreenArtwork && artworkUrl != null) {
@@ -313,7 +314,6 @@ fun FullscreenPlayerView(
                                 },
                         )
                         if (isWide || animatedCoverUrl != null) {
-                            val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
                             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                             val fadeHeight = with(LocalDensity.current) { 48.dp.toPx() }
                             Box(
@@ -402,6 +402,15 @@ fun FullscreenPlayerView(
                                         .align(Alignment.TopStart)
                                         .padding(24.dp)
                                         .size(48.dp),
+                                colors =
+                                    IconButtonDefaults.iconButtonColors(
+                                        containerColor =
+                                            if (fullscreenArtwork && artworkUrl != null) {
+                                                controlsBackdrop.copy(alpha = 0.8f)
+                                            } else {
+                                                Color.Transparent
+                                            },
+                                    ),
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
