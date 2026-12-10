@@ -531,6 +531,18 @@ class CastProtocolTest {
     }
 
     @Test
+    fun portableWireCodecReadsAProtobufCastFrameAndRejectsTruncation() {
+        val fixture = byteArrayOf(8, 0, 18, 1, 115, 26, 1, 114, 34, 1, 110, 40, 0, 50, 2, 123, 125)
+        val message = CastWireMessage("s", "r", "n", "{}")
+        assertEquals(message, decodeCastWireMessage(fixture))
+        assertEquals(fixture.toList(), encodeCastWireMessage(message).toList())
+        assertFails { decodeCastWireMessage(fixture.copyOf(fixture.size - 1)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(50, -128)) }
+        assertEquals(256, castFrameSize(byteArrayOf(0, 1, 0, 0), littleEndian = true))
+        assertEquals(256, castFrameSize(byteArrayOf(0, 0, 1, 0), littleEndian = false))
+    }
+
+    @Test
     fun castWireMessageRoundTrips() {
         val expected =
             CastWireMessage(

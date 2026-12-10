@@ -317,6 +317,8 @@ class PlaybackControllerPlayerSession(
 
     override fun cancelSleepTimer() = controller.cancelSleepTimer()
 
+    override val addManualCastDevice: ((String) -> Unit)? get() = controller.addManualCastDevice
+
     override fun startCastDiscovery() = controller.startCastDiscovery()
 
     override fun stopCastDiscovery() = controller.stopCastDiscovery()

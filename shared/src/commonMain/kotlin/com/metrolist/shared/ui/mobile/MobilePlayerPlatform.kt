@@ -22,12 +22,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.lyrics.LyricsUtils
-import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.deviceconnect.DcSyncState
 import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.cast_keep_app_open
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.playback_pitch
 import com.metrolist.shared.generated.resources.playback_speed
@@ -42,7 +42,7 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
-import com.metrolist.shared.ui.components.ConnectedDevicesContent
+import com.metrolist.shared.ui.components.CastDeviceDialog
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.ModalSheetState
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -81,13 +81,14 @@ internal class MobilePlayerPlatform(
     private val touchExplorationEnabled: Boolean,
     private val shareLyrics: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
     private val deviceConnect: DeviceConnectManager? = null,
+    supportsCasting: Boolean,
 ) : PlayerPlatform {
     @Composable
     override fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = shareLyrics(viewModel)
 
     override val supportsPictureInPicture = false
     override val supportsVideoPlayback = true
-    override val supportsCasting: Boolean get() = deviceConnect != null
+    override val supportsCasting = supportsCasting || deviceConnect != null
 
     @Composable
     override fun isListenTogetherGuest(): Boolean {
@@ -417,28 +418,43 @@ internal class MobilePlayerPlatform(
         onDismiss: () -> Unit,
         onNavigateToIntegrations: () -> Unit,
     ) {
-        val manager = deviceConnect ?: return
-        val devices by manager.state.collectAsState()
-        val playback by manager.remote.state.collectAsState()
+        val controller = LocalPlaybackController.current
+        val manager = deviceConnect
+        val playback by controller.presentationState.collectAsState(controller.state.value)
+        val devices = manager?.state?.collectAsState()?.value
+        val sync =
+            manager
+                ?.remote
+                ?.state
+                ?.collectAsState()
+                ?.value ?: DcSyncState()
         val scope = rememberCoroutineScope()
-        LaunchedEffect(manager) { manager.refreshPairingState() }
-        ModalBottomSheet(onDismissRequest = onDismiss, shape = ComponentShapes.BottomSheetShape) {
-            ConnectedDevicesContent(
-                devices = emptyList(),
-                castState = CastState(),
-                onDeviceClick = {},
-                onDisconnectCast = {},
-                onClose = onDismiss,
-                deviceState = devices,
-                syncState = playback,
-                onEnableDeviceConnect = { scope.launch { manager.enable(Unit) } },
-                onTransferTo = manager.remote::transferTo,
-                onOpenIntegrations = {
-                    onDismiss()
-                    onNavigateToIntegrations()
+        LaunchedEffect(manager) { manager?.refreshPairingState() }
+        CastDeviceDialog(
+            devices = playback.castDevices,
+            state = playback.castState,
+            onDismiss = onDismiss,
+            onStartDiscovery = controller::startCastDiscovery,
+            onStopDiscovery = controller::stopCastDiscovery,
+            onDeviceClick = controller::castTo,
+            onDisconnect = controller::disconnectCast,
+            onVolumeChange = controller::setPlaybackVolume,
+            onAddManualDevice = controller.addManualCastDevice,
+            castNotice =
+                if (controller.supportsCasting && controller.castingRequiresForeground && Settings.shared.castEnabled) {
+                    stringResource(Res.string.cast_keep_app_open)
+                } else {
+                    null
                 },
-            )
-        }
+            deviceState = devices,
+            syncState = sync,
+            onEnableDeviceConnect = manager?.let { deviceManager -> { scope.launch { deviceManager.enable(Unit) } } },
+            onTransferTo = { id -> manager?.remote?.transferTo(id) },
+            onOpenIntegrations = {
+                onDismiss()
+                onNavigateToIntegrations()
+            },
+        )
     }
 
     @Composable

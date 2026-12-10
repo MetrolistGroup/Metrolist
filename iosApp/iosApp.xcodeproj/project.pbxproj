@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CA5700000000000000000001 /* IosCastNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA5700000000000000000002 /* IosCastNetwork.swift */; };
 		48D55D6E3B0150F6A3E5DBD2 /* iosApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E06ED7E670B5D21A160DA9E /* iosApp.swift */; };
 		A11B22C33344455566677780 /* PlaybackControlIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6248ACE966564BD7937F290B /* PlaybackControlIntent.swift */; };
 		9FE61069A71042D393E7AA0B /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 9FE61069A71042D393E7AA0C /* Sentry */; };
@@ -44,6 +45,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		CA5700000000000000000002 /* IosCastNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Casting/IosCastNetwork.swift; sourceTree = "<group>"; };
 		C2DBF4EF9D605889B54F6416 /* Metrolist.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Metrolist.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5E06ED7E670B5D21A160DA9E /* iosApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iosApp.swift; sourceTree = "<group>"; };
 		0418C23F19355BB18E625B53 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Configuration/Config.xcconfig; sourceTree = "<group>"; };
@@ -97,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				5E06ED7E670B5D21A160DA9E /* iosApp.swift */,
+				CA5700000000000000000002 /* IosCastNetwork.swift */,
 				9E78821C3D0A46F99CCA1319 /* Recognition */,
 				1E6D6B4964F047A8A6DC43F5 /* Assets.xcassets */,
 				A2402BE361735165BE944747 /* Configuration */,
@@ -271,6 +274,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				48D55D6E3B0150F6A3E5DBD2 /* iosApp.swift in Sources */,
+				CA5700000000000000000001 /* IosCastNetwork.swift in Sources */,
 				7E7FB69B305E4C19AFBB7EE7 /* IosRecognitionManager.swift in Sources */,
 				655E9612DCB443F0B7A804BA /* RecognizeMusicIntent.swift in Sources */,
 				B1C2D3E4F5061728394A5B87 /* MetrolistShortcuts.swift in Sources */,

@@ -23,6 +23,7 @@ struct MetrolistApp: App {
         NSSetUncaughtExceptionHandler { exception in
             IosCrashRecovery.shared.recordNative(message: "\(exception.name.rawValue): \(exception.reason ?? "")\n\(exception.callStackSymbols.joined(separator: "\n"))")
         }
+        IosCastNetwork.shared.register(provider: IosCastNetworkHost())
         configureAppAudioSession()
         IosNowPlayingAnimatedArtworkBridge.shared.register(provider: IosNowPlayingAnimatedArtworkHost())
         IosNowPlayingWidget.shared.register(reloader: WidgetTimelineReloader())
