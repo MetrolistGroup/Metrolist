@@ -72,6 +72,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -453,6 +454,7 @@ fun MobileApp(
     DisposableEffect(detailStates) { onDispose { detailStates.close() } }
     LaunchedEffect(detailStates, routeStack.toList()) { detailStates.retain(routeStack.toList()) }
     var showPlayer by remember { mutableStateOf(false) }
+    var lyricsSettingsOpenId by rememberSaveable { mutableLongStateOf(0L) }
     val libraryNeeded =
         currentRoute == MobileRoute.Library ||
             (currentRoute is MobileRoute.SongCollection && currentRoute.localPlaylistId?.let(::isHistoryPlaylistId) == true)
@@ -602,7 +604,16 @@ fun MobileApp(
         setPlayerVisible(false)
         cancelVideoLookup()
         containers.pendingPopup = null
-        if (routeStack.lastOrNull()?.route != route) routeStack += MobileRouteEntry(route)
+        val currentSettingsEntry = routeStack.lastOrNull()?.takeIf { it.route is MobileRoute.Settings }
+        if (
+            route is MobileRoute.Settings &&
+            route.initialPage == SettingsPageId.LYRICS &&
+            currentSettingsEntry != null
+        ) {
+            currentSettingsEntry.route = route
+        } else if (routeStack.lastOrNull()?.route != route) {
+            routeStack += MobileRouteEntry(route)
+        }
     }
 
     ContentUndoHintsSnackbar(snackbarHostState) { page ->
@@ -2202,7 +2213,13 @@ fun MobileApp(
                                 bottomSheetState = sheetState,
                                 onClose = { setPlayerVisible(false) },
                                 onOpenLyricsSettings = {
-                                    open(MobileRoute.Settings(initialPage = SettingsPageId.LYRICS))
+                                    lyricsSettingsOpenId += 1
+                                    open(
+                                        MobileRoute.Settings(
+                                            initialPage = SettingsPageId.LYRICS,
+                                            launchId = lyricsSettingsOpenId,
+                                        ),
+                                    )
                                 },
                                 onNavigateToListenTogether = {
                                     showPlayer = false

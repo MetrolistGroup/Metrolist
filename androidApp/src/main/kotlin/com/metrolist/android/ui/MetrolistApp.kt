@@ -1127,6 +1127,7 @@ fun MetrolistApp(
                             expandedBound = maxHeight,
                             initialAnchor = DISMISSED_ANCHOR,
                         )
+                    var lyricsSettingsOpenId by rememberSaveable { mutableLongStateOf(0L) }
                     ContentUndoHintsSnackbar(snackbarHostState) { page ->
                         coroutineScope.launch {
                             if (hasMedia) playerBottomSheetState.collapseSoft()
@@ -1991,7 +1992,13 @@ fun MetrolistApp(
                                 onLyricsVisibleChange = { lyricsVisible = it },
                                 onOpenLyricsSettings = {
                                     playerBottomSheetState.collapseSoft()
-                                    navigator.navigate(Screen.SettingsPage(SettingsPageId.LYRICS))
+                                    lyricsSettingsOpenId += 1
+                                    navigator.navigate(
+                                        Screen.SettingsPage(
+                                            page = SettingsPageId.LYRICS,
+                                            launchId = lyricsSettingsOpenId,
+                                        ),
+                                    )
                                 },
                                 onClose = {
                                     playerBottomSheetState.collapseSoft()

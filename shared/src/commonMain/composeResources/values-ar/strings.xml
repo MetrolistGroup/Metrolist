@@ -166,7 +166,6 @@
     <string name="suggested_tracks">ترشيحات</string>
     <string name="playback_notification_channel_name">التشغيل</string>
     <string name="settings">إعدادات</string>
-    <string name="open_lyrics_settings">فتح إعدادات كلمات الأغاني</string>
     <string name="theme_mode">نوع المظهر</string>
     <string name="pure_black">أسود نقي</string>
     <string name="lyrics_provided_by">تم توفير الكلمات بواسطة %1$s</string>
