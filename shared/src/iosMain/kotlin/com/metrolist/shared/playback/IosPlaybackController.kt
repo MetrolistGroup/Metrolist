@@ -299,7 +299,7 @@ internal class IosPlaybackController(
     private var pendingExplicitDeviceRadio = false
     private val canLoadDeviceRecommendations: Boolean
         get() =
-            deviceAudioOutputEnabled && !guestLocked && !inListenTogether &&
+            deviceAudioOutputEnabled && !guestLocked && !inListenTogether && !castOwnsPlayback &&
                 !deviceRecommendationsLocked && (!isFiniteQueue || canAutoLoadMore)
 
     private fun SongItem.isUsableDeviceRecommendation(): Boolean = !isUnavailable && !isLocal && !id.startsWith("local_")
