@@ -1017,9 +1017,8 @@ class DeviceConnectRemote(
                                     rejection == null && shouldCommit()
                                 },
                             )?.forWire()
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
                     } catch (_: Exception) {
+                        currentCoroutineContext().ensureActive()
                         rejection = DcSyncError.UNAVAILABLE
                         null
                     }
