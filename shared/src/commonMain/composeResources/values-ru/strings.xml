@@ -2752,7 +2752,7 @@
     <string name="wrapped_top_artist">Твой главный исполнитель</string>
     <string name="wrapped_top_album">Твой главный альбом</string>
     <string name="wrapped_artist_mix">Твой микс исполнителей</string>
-    <string name="wrapped_minutes_listened">минут прослушивания</string>
+    <string name="wrapped_minutes_listened">мин. прослушано</string>
     <string name="wrapped_home_title">Wrapped %1$s готов</string>
     <string name="wrapped_home_body">Узнай, каким был твой музыкальный год, и поделись итогами.</string>
     <string name="wrapped_home_card_dismissed">Wrapped %1$s можно найти в разделе «Статистика» до 31 декабря.</string>
@@ -2900,7 +2900,7 @@
     <string name="multiline_song_titles">Многострочные названия песен</string>
     <string name="multiline_song_titles_description">Разрешить перенос длинных названий песен в списках (до 3 строк) вместо сокращения</string>
     <string name="wrapped_short">Wrapped</string>
-    <string name="wrapped_peak_hour">Твой час пик</string>
+    <string name="wrapped_peak_hour">Твой пиковый час</string>
     <string name="wrapped_longest_streak">Самая длинная серия</string>
     <string name="wrapped_longest_session">Самая долгая сессия</string>
     <string name="wrapped_biggest_day">Твой рекордный день</string>
@@ -2918,4 +2918,23 @@
     <string name="recognition_listening_internal_hint">Слушаем звук устройства</string>
     <string name="replace_system_previous_with_like">Заменить «Предыдущий» на «Нравится»</string>
     <string name="replace_system_previous_with_like_desc">Поместить кнопку «Нравится» в основные элементы управления мультимедиа Android. Кнопка «Предыдущий» перейдёт в дополнительные действия и может быть скрыта на некоторых устройствах.</string>
+    <string name="download_cancel_all_confirmation">Отменить все скачивания в очереди? Завершённые скачивания будут сохранены.</string>
+    <string name="scrobbling">Скробблинг</string>
+    <string name="scrobble_service">Сервис</string>
+    <string name="scrobble_connected_as">Подключено как %1$s</string>
+    <string name="sonosphere_enable_description">Отправлять прослушанные треки в Sonosphere</string>
+    <string name="sonosphere_now_playing_description">Показывать текущий трек в Sonosphere</string>
+    <string name="sonosphere_connect_token">Подключить по токену Sonosphere</string>
+    <string name="sonosphere_connect_description">Создайте токен на сайте Sonosphere в разделе «Настройки», «Приложения»</string>
+    <string name="sonosphere_connect_title">Подключение Sonosphere</string>
+    <string name="sonosphere_token">Токен</string>
+    <string name="teal_enable_description">Сохранять прослушанные треки в аккаунт Atmosphere для teal.fm</string>
+    <string name="teal_now_playing_description">Показывать текущий трек на teal.fm</string>
+    <string name="teal_connect_account">Подключить аккаунт Atmosphere</string>
+    <string name="teal_connect_description">Войдите с помощью псевдонима и пароля приложения</string>
+    <string name="teal_connect_title">Подключение teal.fm</string>
+    <string name="teal_handle">Псевдоним</string>
+    <string name="teal_app_password">Пароль приложения</string>
+    <string name="teal_public_notice">teal.fm сохраняет прослушивания в вашем аккаунте, где их могут видеть все.</string>
+    <string name="teal_invalid_credentials">Проверьте псевдоним и пароль приложения</string>
 </resources>
