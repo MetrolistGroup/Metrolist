@@ -258,8 +258,8 @@ fun FullscreenPlayerView(
             BoxWithConstraints(
                 modifier = Modifier.fillMaxSize().padding(end = if (dockQueue) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp),
             ) {
-                // The window's minimum width is above the breakpoint, so the shape decides the layout too.
-                val isWide = maxWidth >= 760.dp && maxWidth > maxHeight
+                // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
+                val isWide = maxWidth >= 760.dp && availableWidth > maxHeight
 
                 val content = @Composable {
                     // Non-solid backdrops are dark even in light theme; iconTint already tracks that.
@@ -271,6 +271,7 @@ fun FullscreenPlayerView(
                             isWide = isWide,
                             toggleWindowFullscreen = toggleFullscreen,
                             closeExpandedPlayer = ::closeExpandedPlayer,
+                            iconTint = iconTint,
                         )
                     }
                 }

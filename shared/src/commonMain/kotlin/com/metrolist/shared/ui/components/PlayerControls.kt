@@ -613,7 +613,10 @@ fun PlayerPrimaryControls(
             } else {
                 (minPlayWidth.toPx() * weights.sum() / weights[1]).roundToInt()
             }.coerceAtLeast(0)
-        val widths = weights.map { (space * it / weights.sum()).roundToInt() }
+        val back = (space * weights[0] / weights.sum()).roundToInt()
+        val next = (space * weights[2] / weights.sum()).roundToInt()
+        // The play button takes the rounding remainder so the row never exceeds its width.
+        val widths = listOf(back, space - back - next, next)
         val placeables =
             measurables.mapIndexed { index, measurable ->
                 measurable.measure(Constraints(minWidth = widths[index], maxWidth = widths[index], maxHeight = constraints.maxHeight))
