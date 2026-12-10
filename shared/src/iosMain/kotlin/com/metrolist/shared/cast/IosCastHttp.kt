@@ -10,13 +10,12 @@ import io.ktor.client.request.prepareRequest
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpMethod
-import io.ktor.http.URLBuilder
 import io.ktor.http.Url
-import io.ktor.http.takeFrom
 import io.ktor.utils.io.readAvailable
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.runBlocking
 import platform.Foundation.NSData
+import platform.Foundation.NSURL
 import platform.Foundation.NSXMLParser
 import platform.Foundation.NSXMLParserDelegateProtocol
 import platform.Foundation.NSXMLParserResolveExternalEntitiesNever
@@ -182,9 +181,11 @@ internal fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
     val transport =
         services.firstOrNull { it.text("serviceType")?.contains(":AVTransport:") == true } ?: error("Missing AVTransport service")
     val rendering = services.firstOrNull { it.text("serviceType")?.contains(":RenderingControl:") == true }
+    val base = checkNotNull(NSURL.URLWithString(endpoint.toString()))
 
     fun control(value: String): String {
-        val url = validatedIosCastUrl(URLBuilder(endpoint).apply { takeFrom(value.trim()) }.buildString())
+        val resolved = checkNotNull(NSURL.URLWithString(value.trim(), relativeToURL = base)?.absoluteURL?.absoluteString)
+        val url = validatedIosCastUrl(resolved)
         require(url.host == endpoint.host)
         return url.toString()
     }

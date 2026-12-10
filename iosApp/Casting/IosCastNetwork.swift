@@ -110,9 +110,15 @@ private final class CastConnection: NSObject, IosCastConnection, @unchecked Send
     let condition = NSCondition()
     let timeout: TimeInterval
     private var buffer = Data()
+    private var receiveEnded = false
     private var ended = false
     private var failed = false
     private let queue = DispatchQueue(label: "com.metrolist.cast.socket")
+
+    private final class SendResult: @unchecked Sendable {
+        let completion = DispatchSemaphore(value: 0)
+        var succeeded = false
+    }
 
     init(_ connection: NWConnection, timeout: TimeInterval) { self.connection = connection; self.timeout = timeout }
 
@@ -137,10 +143,12 @@ private final class CastConnection: NSObject, IosCastConnection, @unchecked Send
         connection.receive(minimumIncompleteLength: 1, maximumLength: 64 * 1024) { [weak self] data, _, complete, error in
             guard let self else { return }
             self.condition.lock()
+            guard !self.ended else { self.condition.unlock(); return }
             if let data { self.buffer.append(data) }
             let overflow = self.buffer.count > 1024 * 1024
-            if complete || error != nil || overflow { self.ended = true; self.failed = error != nil || overflow }
-            let again = !self.ended
+            if complete { self.receiveEnded = true }
+            if error != nil || overflow { self.ended = true; self.failed = true }
+            let again = !self.receiveEnded && !self.ended
             self.condition.broadcast(); self.condition.unlock()
             if overflow { self.connection.cancel() }
             if again { self.receive() }
@@ -151,7 +159,7 @@ private final class CastConnection: NSObject, IosCastConnection, @unchecked Send
         guard count > 0 else { return Data() }
         condition.lock(); defer { condition.unlock() }
         let deadline = Date(timeIntervalSinceNow: timeout)
-        while buffer.isEmpty && !ended {
+        while buffer.isEmpty && !receiveEnded && !ended {
             guard condition.wait(until: deadline) else { return nil }
         }
         if failed { return nil }
@@ -161,19 +169,19 @@ private final class CastConnection: NSObject, IosCastConnection, @unchecked Send
     }
 
     func write(data: Data) -> Bool {
-        let completion = DispatchSemaphore(value: 0)
+        let result = SendResult()
         condition.lock(); let closed = ended; condition.unlock()
         guard !closed else { return false }
         connection.send(content: data, completion: .contentProcessed { [weak self] error in
             if error != nil { self?.finish(failed: true) }
-            completion.signal()
+            result.succeeded = error == nil
+            result.completion.signal()
         })
-        guard completion.wait(timeout: .now() + timeout) == .success else { close(); return false }
-        condition.lock(); let ok = !failed; condition.unlock()
-        return ok
+        guard result.completion.wait(timeout: .now() + timeout) == .success else { close(); return false }
+        return result.succeeded
     }
 
-    private func finish(failed: Bool) { condition.lock(); ended = true; self.failed = failed; condition.broadcast(); condition.unlock() }
+    private func finish(failed: Bool) { condition.lock(); ended = true; self.failed = self.failed || failed; condition.broadcast(); condition.unlock() }
     func close() { finish(failed: false); connection.cancel() }
 }
 
@@ -203,23 +211,32 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
     func netServiceBrowser(_ browser: NetServiceBrowser, didFind service: NetService, moreComing: Bool) {
         guard !stopped else { return }
         let id = key(service)
-        services[id]?.stop(); services[id] = service; service.delegate = self; service.resolve(withTimeout: 8)
+        guard services[id] !== service, services[id] != nil || services.count < 128 else { return }
+        removeService(id)
+        services[id] = service; service.delegate = self; service.resolve(withTimeout: 8)
     }
     func netServiceBrowser(_ browser: NetServiceBrowser, didRemove service: NetService, moreComing: Bool) {
-        let id = key(service); services.removeValue(forKey: id)?.stop(); _ = lost(id)
+        removeService(key(service))
+    }
+    private func removeService(_ id: String) {
+        guard let service = services.removeValue(forKey: id) else { return }
+        service.delegate = nil
+        service.stop()
+        _ = lost(id)
     }
     func netServiceBrowser(_ browser: NetServiceBrowser, didNotSearch errorDict: [String: NSNumber]) { _ = error() }
     func netService(_ sender: NetService, didNotResolve errorDict: [String: NSNumber]) {
         let id = key(sender)
-        guard services[id] === sender else { return }
-        services.removeValue(forKey: id)
-        sender.delegate = nil
-        sender.stop()
-        _ = lost(id)
+        guard !stopped, services[id] === sender else { return }
+        removeService(id)
     }
     func netServiceDidResolveAddress(_ sender: NetService) {
-        guard !stopped, services[key(sender)] === sender, (1...65535).contains(sender.port) else { return }
-        let host = sender.addresses?.compactMap { data -> String? in
+        let id = key(sender)
+        guard !stopped, services[id] === sender else { return }
+        var published = false
+        defer { if !published { removeService(id) } }
+        guard (1...65535).contains(sender.port) else { return }
+        let hosts = sender.addresses?.compactMap { data -> String? in
             data.withUnsafeBytes { bytes in
                 guard let address = bytes.baseAddress, bytes.count >= MemoryLayout<sockaddr_in>.size,
                       address.assumingMemoryBound(to: sockaddr.self).pointee.sa_family == AF_INET else { return nil }
@@ -230,17 +247,20 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
             let leftLinkLocal = left.hasPrefix("169.254.")
             let rightLinkLocal = right.hasPrefix("169.254.")
             return leftLinkLocal != rightLinkLocal && !leftLinkLocal
-        }.first
-        guard let host else { return }
+        } ?? []
+        guard var host = hosts.first else { return }
         let txt = sender.txtRecordData().map(NetService.dictionary(fromTXTRecord:)) ?? [:]
         let name = txt["fn"].flatMap { String(data: $0, encoding: .utf8) } ?? sender.name
         var typeOrLocation = sender.type
         if sender.type.hasPrefix("_sonos") {
             guard let location = txt["location"].flatMap({ String(data: $0, encoding: .utf8) }),
-                  let endpoint = URL(string: location), endpoint.scheme == "http", endpoint.host == host else { return }
+                  let endpoint = URL(string: location), endpoint.scheme == "http",
+                  let locationHost = endpoint.host, hosts.contains(locationHost), endpoint.user == nil, endpoint.password == nil else { return }
+            host = locationHost
             typeOrLocation = location
         }
-        _ = found(key(sender), name, host, KotlinInt(int: Int32(sender.port)), typeOrLocation)
+        published = true
+        _ = found(id, name, host, KotlinInt(int: Int32(sender.port)), typeOrLocation)
     }
     private func startSsdp() {
         let fd = Darwin.socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)

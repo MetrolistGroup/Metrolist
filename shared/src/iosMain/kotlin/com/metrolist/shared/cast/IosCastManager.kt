@@ -36,7 +36,10 @@ internal class IosCastManager(
     private var discoveryGeneration = 0L
     private val discovered = mutableMapOf<String, List<CastDevice>>()
     private val lastSeen = mutableMapOf<String, TimeSource.Monotonic.ValueTimeMark>()
-    private val resolving = mutableSetOf<String>()
+    private val serviceRevisions = mutableMapOf<String, Any>()
+
+    // Keep retired requests counted until they finish, including across discovery restarts.
+    private val resolving = mutableSetOf<Any>()
     private val manualDevices = mutableMapOf<String, List<CastDevice>>()
     private val manualResolutions = mutableSetOf<String>()
     private var expiryJob: Job? = null
@@ -134,6 +137,7 @@ internal class IosCastManager(
                     if (token != discoveryGeneration || !isIosCastAddress(host) || port !in 1..65535) return@launch
                     if (id !in lastSeen && lastSeen.size >= 128) return@launch
                     lastSeen[id] = TimeSource.Monotonic.markNow()
+                    val revision = serviceRevisions.getOrPut(id) { Any() }
                     if (type.startsWith("_googlecast") || type.startsWith("_fcast")) {
                         discovered[id] =
                             listOf(
@@ -146,12 +150,12 @@ internal class IosCastManager(
                                 ),
                             )
                         publishDevices()
-                    } else if (resolving.size < 32 && resolving.add(id)) {
+                    } else if (resolving.size < 32 && resolving.add(revision)) {
                         try {
                             val endpoint = validatedIosCastUrl(type)
                             require(endpoint.host == host)
                             val devices = withContext(Dispatchers.IO) { describeDevices(endpoint.toString()) }
-                            if (token == discoveryGeneration) {
+                            if (token == discoveryGeneration && serviceRevisions[id] === revision) {
                                 discovered[id] = devices
                                 publishDevices()
                             }
@@ -160,7 +164,7 @@ internal class IosCastManager(
                         } catch (error: Exception) {
                             Logger.w("IosCastDiscovery", "Renderer description unavailable (${error::class.simpleName})")
                         } finally {
-                            resolving.remove(id)
+                            resolving.remove(revision)
                         }
                     }
                 }
@@ -169,6 +173,7 @@ internal class IosCastManager(
                     if (token == discoveryGeneration) {
                         discovered.remove(id)
                         lastSeen.remove(id)
+                        serviceRevisions.remove(id)
                         publishDevices()
                     }
                 }
@@ -184,6 +189,7 @@ internal class IosCastManager(
                     expired.forEach {
                         discovered.remove(it)
                         lastSeen.remove(it)
+                        serviceRevisions.remove(it)
                     }
                     publishDevices()
                 }
@@ -199,7 +205,7 @@ internal class IosCastManager(
         discovered.clear()
         mutableDevices.value = emptyList()
         lastSeen.clear()
-        resolving.clear()
+        serviceRevisions.clear()
     }
 
     private fun publishDevices() {
@@ -478,14 +484,14 @@ internal class IosCastManager(
     }
 
     suspend fun disconnect(stopRemote: Boolean = true) {
-        reservation++
+        val disconnectReservation = ++reservation
         reservedDevice = null
-        operations.withLock { disconnectLocked(stopRemote) }
+        operations.withLock { disconnectLocked(stopRemote, expectedReservation = disconnectReservation) }
     }
 
     private suspend fun disconnectLocked(
         stopRemote: Boolean,
-        expectedReservation: Long? = null,
+        expectedReservation: Long = reservation,
     ) {
         observation?.cancel()
         observation = null
@@ -493,7 +499,7 @@ internal class IosCastManager(
         val previous = state.value
         closeResources()
         enterForeground()
-        val pending = reservedDevice.takeIf { expectedReservation != null && expectedReservation != reservation }
+        val pending = reservedDevice.takeIf { expectedReservation != reservation }
         mutableState.value =
             previous.copy(
                 status = if (pending == null) CastConnectionStatus.DISCONNECTED else CastConnectionStatus.CONNECTING,

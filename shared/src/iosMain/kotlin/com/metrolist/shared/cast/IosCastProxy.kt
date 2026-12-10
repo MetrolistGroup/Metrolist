@@ -108,11 +108,18 @@ internal class IosCastProxy(
     }
 
     fun replace(media: CastMedia): String {
-        check(!closed.value)
         val stream = Stream(NSUUID.UUID().UUIDString, media)
-        current.value = stream
-        hasMediaRequest.value = false
-        synchronized(lock) { clients.keys.toList().forEach(CastSocket::close) }
+        synchronized(lock) {
+            check(!closed.value)
+            current.value = stream
+            hasMediaRequest.value = false
+            val previous = clients.toMap()
+            clients.clear()
+            previous.forEach { (socket, job) ->
+                socket.close()
+                job.cancel()
+            }
+        }
         return "http://${checkNotNull(local)}:${checkNotNull(port)}/${stream.token}/audio"
     }
 
@@ -165,7 +172,10 @@ internal class IosCastProxy(
             val first = if (method == "GET") read(stream, offset, minOf(range.endInclusive, offset + 262_143)) else null
             socket.write("HTTP/1.1 $status OK\r\nConnection: close\r\n$headers\r\n".encodeToByteArray())
             if (method == "HEAD") return
-            hasMediaRequest.value = true
+            synchronized(lock) {
+                if (current.value !== stream || closed.value) return
+                hasMediaRequest.value = true
+            }
             var chunk = checkNotNull(first)
             while (offset <= range.endInclusive && current.value === stream && !closed.value) {
                 require(chunk.isNotEmpty())
@@ -291,8 +301,8 @@ internal class IosCastProxy(
         closed.value = true
         listener?.close()
         listener = null
-        current.value = null
         synchronized(lock) {
+            current.value = null
             clients.forEach { (socket, job) ->
                 socket.close()
                 job.cancel()
