@@ -89,16 +89,20 @@ actual class DeviceDiscoveryController actual constructor(
             if (closed) return@dispatch_async
             stopRegistration()
             val records =
-                deviceConnectDiscoveryTxtRecords(deviceId, deviceName, deviceType)
-                    .mapValues { (_, value) ->
+                buildMap<Any?, NSData> {
+                    for ((key, value) in deviceConnectDiscoveryTxtRecords(deviceId, deviceName, deviceType)) {
                         val bytes = value.encodeToByteArray()
-                        bytes.usePinned {
-                            NSData.create(
-                                bytes = if (bytes.isEmpty()) null else it.addressOf(0),
-                                length = bytes.size.toULong(),
-                            )
-                        }
+                        put(
+                            key,
+                            bytes.usePinned {
+                                NSData.create(
+                                    bytes = if (bytes.isEmpty()) null else it.addressOf(0),
+                                    length = bytes.size.toULong(),
+                                )
+                            },
+                        )
                     }
+                }
             registration =
                 NSNetService("local.", DeviceConnectManager.SERVICE_TYPE, "Metrolist-$deviceId", port).apply {
                     delegate = registrationDelegate
