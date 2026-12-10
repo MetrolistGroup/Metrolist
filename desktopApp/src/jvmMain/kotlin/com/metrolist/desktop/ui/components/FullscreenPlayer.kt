@@ -356,7 +356,7 @@ fun FullscreenPlayerView(
                                     metadataBounds = root.localBoundingBoxOf(coordinates, clipBounds = false)
                                 }
                             },
-                            darkBackdrop = artworkIconTint.luminance() > 0.5f,
+                            darkBackdrop = (metadataColor ?: artworkIconTint).luminance() > 0.5f,
                         ) {
                             FullscreenContentLayout(
                                 currentTrack = currentTrack,
