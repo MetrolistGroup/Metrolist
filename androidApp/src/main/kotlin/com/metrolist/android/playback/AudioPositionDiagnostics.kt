@@ -69,10 +69,11 @@ internal class AudioPositionDiagnostics {
     ): AudioOutputProvider =
         object : ForwardingAudioOutputProvider(provider) {
             override fun getAudioOutput(config: AudioOutputProvider.OutputConfig): AudioOutput {
+                // Set before creation so an offloaded init failure is still attributed to offload.
+                lastOutputOffloaded = config.isOffload
                 val platformOutput = super.getAudioOutput(config)
                 val track = (platformOutput as? AudioTrackAudioOutput)?.audioTrack ?: return platformOutput
                 audioTrack = track
-                lastOutputOffloaded = config.isOffload
                 val diagnosticOutput =
                     onOutputEvent?.let { DiagnosticAudioOutput(platformOutput, config, it, onOutputSignal = onOutputSignal) }
                         ?: platformOutput
