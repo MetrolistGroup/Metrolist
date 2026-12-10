@@ -6,11 +6,11 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.parseMusicVideoType
 import com.metrolist.shared.network.ExpectedHttpFailureStatusCodes
 import com.metrolist.shared.network.createHttpClient
+import com.metrolist.shared.network.readTextLimited
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
-import io.ktor.client.request.get
 import io.ktor.client.request.parameter
-import io.ktor.client.statement.bodyAsText
+import io.ktor.client.request.prepareGet
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -27,6 +27,8 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 internal val sponsorBlockCategories = setOf("sponsor", "selfpromo", "interaction")
+private const val MAX_RESPONSE_BYTES = 1024 * 1024
+private const val MAX_SEGMENTS_PER_VIDEO = 1000
 
 internal fun canSkipPodcastSegments(
     song: SongItem?,
@@ -44,9 +46,11 @@ internal fun parseSponsorBlockSegments(
     body: String,
     videoId: String,
 ): List<SponsorBlockSegment> {
+    if (body.length > MAX_RESPONSE_BYTES) return emptyList()
     val videos = Json.parseToJsonElement(body) as? JsonArray ?: return emptyList()
     val video = videos.filterIsInstance<JsonObject>().firstOrNull { (it["videoID"] as? JsonPrimitive)?.contentOrNull == videoId }
     val segments = video?.get("segments") as? JsonArray ?: return emptyList()
+    if (segments.size > MAX_SEGMENTS_PER_VIDEO) return emptyList()
     val valid =
         segments
             .mapNotNull { element ->
@@ -112,13 +116,18 @@ class SponsorBlockClient internal constructor(
                             (it.toInt() and 0xff).toString(16).padStart(2, '0')
                         }
                     val response =
-                        httpClient.get("https://sponsor.ajay.app/api/skipSegments/$prefix") {
-                            attributes.put(ExpectedHttpFailureStatusCodes, setOf(HttpStatusCode.NotFound.value))
-                            sponsorBlockCategories.forEach { parameter("category", it) }
-                            parameter("actionType", "skip")
-                            timeout { requestTimeoutMillis = 5_000 }
-                        }
-                    if (response.status == HttpStatusCode.OK) parseSponsorBlockSegments(response.bodyAsText(), videoId) else emptyList()
+                        httpClient
+                            .prepareGet("https://sponsor.ajay.app/api/skipSegments/$prefix") {
+                                attributes.put(ExpectedHttpFailureStatusCodes, setOf(HttpStatusCode.NotFound.value))
+                                sponsorBlockCategories.forEach { parameter("category", it) }
+                                parameter("actionType", "skip")
+                                timeout { requestTimeoutMillis = 5_000 }
+                            }.readTextLimited(MAX_RESPONSE_BYTES)
+                    if (response.status == HttpStatusCode.OK) {
+                        response.body?.let { parseSponsorBlockSegments(it, videoId) }.orEmpty()
+                    } else {
+                        emptyList()
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
