@@ -984,38 +984,45 @@ class DeviceConnectRemote(
                 }
                 var rejection: DcSyncError? = null
                 val extended =
-                    playback
-                        .extendQueue(
-                            shouldCommit = ::shouldCommit,
-                            acceptCandidate = { candidate ->
-                                val staged = candidate.forWire()
-                                val sameSelection =
-                                    staged.queue.currentIndex == selectedIndex &&
-                                        staged.queue.displayedItems
-                                            .getOrNull(selectedIndex)
-                                            ?.id == selectedId
-                                rejection =
-                                    when {
-                                        !validDcPlayback(staged) || !sameSelection -> DcSyncError.INVALID_MESSAGE
+                    try {
+                        playback
+                            .extendQueue(
+                                shouldCommit = ::shouldCommit,
+                                acceptCandidate = { candidate ->
+                                    val staged = candidate.forWire()
+                                    val sameSelection =
+                                        staged.queue.currentIndex == selectedIndex &&
+                                            staged.queue.displayedItems
+                                                .getOrNull(selectedIndex)
+                                                ?.id == selectedId
+                                    rejection =
+                                        when {
+                                            !validDcPlayback(staged) || !sameSelection -> DcSyncError.INVALID_MESSAGE
 
-                                        !staged.isShareableDeviceConnectState() -> DcSyncError.UNSHAREABLE_QUEUE
+                                            !staged.isShareableDeviceConnectState() -> DcSyncError.UNSHAREABLE_QUEUE
 
-                                        !fitsTransport(
-                                            DcSyncMessageType.STATE,
-                                            current.copy(
-                                                revision = current.revision + 1,
-                                                queueRevision = current.queueRevision + 1,
-                                                playback = staged,
-                                                anchorTimeMs = monotonicClockMs(),
-                                                queueStateId = newId(),
-                                            ),
-                                        ) -> DcSyncError.TOO_LARGE
+                                            !fitsTransport(
+                                                DcSyncMessageType.STATE,
+                                                current.copy(
+                                                    revision = current.revision + 1,
+                                                    queueRevision = current.queueRevision + 1,
+                                                    playback = staged,
+                                                    anchorTimeMs = monotonicClockMs(),
+                                                    queueStateId = newId(),
+                                                ),
+                                            ) -> DcSyncError.TOO_LARGE
 
-                                        else -> null
-                                    }
-                                rejection == null && shouldCommit()
-                            },
-                        )?.forWire()
+                                            else -> null
+                                        }
+                                    rejection == null && shouldCommit()
+                                },
+                            )?.forWire()
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        rejection = DcSyncError.UNAVAILABLE
+                        null
+                    }
                 enqueue {
                     val latest = canonical ?: return@enqueue
                     if (generation != advanceGeneration || port !== playback ||
