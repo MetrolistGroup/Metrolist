@@ -174,6 +174,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
@@ -201,6 +202,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import org.koin.android.ext.android.inject
 import org.koin.core.component.KoinComponent
@@ -220,6 +222,7 @@ import com.metrolist.shared.generated.resources.Res as SharedRes
 import com.metrolist.shared.generated.resources.start_radio as sharedStartRadio
 
 private const val QUEUE_RESOLVE_RETRY_DELAY_MS = 350L
+private const val CONTENT_METADATA_TIMEOUT_MS = 2_000L
 private const val MAX_CAST_STAGED_BYTES = 512L * 1024 * 1024
 private const val MIN_CAST_FREE_BYTES = 16L * 1024 * 1024
 
@@ -1259,22 +1262,9 @@ class MusicService :
         }
         if (url.startsWith("content://", ignoreCase = true)) {
             val uri = url.toUri()
-            val mime =
-                resource.mimeType
-                    ?.substringBefore(';')
-                    ?.trim()
-                    ?.takeIf(String::isNotEmpty)
-                    ?: contentResolver
-                        .getType(uri)
-                        ?.substringBefore(';')
-                        ?.trim()
-                        ?.takeIf(String::isNotEmpty)
-                    ?: inferAndroidContentMimeType(uri)
-                    ?: return null
-            if (!resource.copy(mimeType = mime).isPlayableOn(protocol)) return null
-            val temp = createCastTemporaryFile(workDirectory, mime)
             val signal = CancellationSignal()
-            val openInFlight = AtomicBoolean(true)
+            val providerOperationInFlight = AtomicBoolean(true)
+            var temp: File? = null
             return try {
                 coroutineScope {
                     val cancellationWatcher =
@@ -1282,20 +1272,30 @@ class MusicService :
                             try {
                                 awaitCancellation()
                             } finally {
-                                if (openInFlight.get()) signal.cancel()
+                                if (providerOperationInFlight.get()) signal.cancel()
                             }
                         }
                     try {
                         currentCoroutineContext().ensureActive()
+                        val mime =
+                            resource.mimeType
+                                ?.substringBefore(';')
+                                ?.trim()
+                                ?.takeIf(String::isNotEmpty)
+                                ?: resolveAndroidContentMimeType(uri, signal)
+                                ?: return@coroutineScope null
+                        if (!resource.copy(mimeType = mime).isPlayableOn(protocol)) return@coroutineScope null
+                        currentCoroutineContext().ensureActive()
+                        val targetFile = createCastTemporaryFile(workDirectory, mime).also { temp = it }
                         val descriptor =
                             contentResolver.openAssetFileDescriptor(uri, "r", signal) ?: run {
-                                deleteCastTemporaryFile(temp)
+                                deleteCastTemporaryFile(targetFile)
                                 return@coroutineScope null
                             }
                         var written = 0L
                         descriptor.use { afd ->
                             afd.createInputStream().use { source ->
-                                temp.outputStream().buffered().use { output ->
+                                targetFile.outputStream().buffered().use { output ->
                                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                                     while (true) {
                                         currentCoroutineContext().ensureActive()
@@ -1311,37 +1311,59 @@ class MusicService :
                             }
                         }
                         if (written <= 0L) {
-                            deleteCastTemporaryFile(temp)
+                            deleteCastTemporaryFile(targetFile)
                             return@coroutineScope null
                         }
                         resource.copy(
-                            url = temp.absolutePath,
+                            url = targetFile.absolutePath,
                             headers = emptyMap(),
-                            contentLengthBytes = temp.length(),
+                            contentLengthBytes = targetFile.length(),
                             mimeType = mime,
                             clientName = "local",
                             profileId = CAST_TEMPORARY_FILE_PROFILE,
                             useRangeChunks = false,
                         )
                     } finally {
-                        openInFlight.set(false)
+                        providerOperationInFlight.set(false)
                         cancellationWatcher.cancel()
                     }
                 }
             } catch (error: Throwable) {
-                deleteCastTemporaryFile(temp)
+                temp?.let(::deleteCastTemporaryFile)
                 throw error
             }
         }
         return null
     }
 
-    private fun inferAndroidContentMimeType(uri: Uri): String? {
+    private suspend fun resolveAndroidContentMimeType(
+        uri: Uri,
+        signal: CancellationSignal,
+    ): String? {
+        // getType() takes no CancellationSignal; run on serviceScope so a cancelled queue request does not wait on a slow provider.
+        val providerType =
+            withTimeoutOrNull(CONTENT_METADATA_TIMEOUT_MS.milliseconds) {
+                serviceScope
+                    .async(Dispatchers.IO) {
+                        runCatching { contentResolver.getType(uri) }.getOrNull()
+                    }.await()
+            }?.substringBefore(';')
+                ?.trim()
+                ?.takeIf(String::isNotEmpty)
+        return providerType ?: inferAndroidContentMimeType(uri, signal)
+    }
+
+    private fun inferAndroidContentMimeType(
+        uri: Uri,
+        signal: CancellationSignal,
+    ): String? {
         val displayName =
             runCatching {
-                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                    if (cursor.moveToFirst()) cursor.getString(0) else null
-                }
+                contentResolver
+                    .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null, signal)
+                    ?.use { cursor ->
+                        if (cursor.moveToFirst()) cursor.getString(0) else null
+                    }
             }.getOrNull() ?: uri.lastPathSegment ?: return null
         return when (displayName.substringAfterLast('.', "").lowercase()) {
             "m4a", "mp4", "m4b" -> "audio/mp4"

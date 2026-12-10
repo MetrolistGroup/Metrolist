@@ -148,14 +148,18 @@ internal class CastProxyServer(
     private val refreshResource: (CastMedia) -> PlaybackResource? = { null },
     private val retryDelayMillis: Long = 500L,
 ) : Closeable {
+    private data class UpstreamEndpoint(
+        val url: String,
+        val headers: Map<String, String>,
+    )
+
     private class Stream(
         val media: CastMedia,
     ) {
         val localFile: File? = media.resource.castLocalFile()
 
-        @Volatile var upstreamUrl: String? = if (localFile == null) validatedGoogleVideoUrl(media.resource.url) else null
-
-        @Volatile var upstreamHeaders: Map<String, String> = media.resource.headers
+        @Volatile var upstream: UpstreamEndpoint? =
+            if (localFile == null) UpstreamEndpoint(validatedGoogleVideoUrl(media.resource.url), media.resource.headers) else null
 
         @Volatile var refreshCount = 0
         val contentLength =
@@ -372,14 +376,14 @@ internal class CastProxyServer(
         while (position <= range.endInclusive) {
             if (closed || !stream.active) return
             val requestEnd = stream.chunkSize?.let { minOf(range.endInclusive, position + it - 1L) } ?: range.endInclusive
-            val url = requireNotNull(stream.upstreamUrl)
+            val upstream = requireNotNull(stream.upstream)
             val builder =
                 Request
                     .Builder()
-                    .url(url)
+                    .url(upstream.url)
                     .get()
                     .header("Range", "bytes=$position-$requestEnd")
-            stream.upstreamHeaders.forEach { (name, value) ->
+            upstream.headers.forEach { (name, value) ->
                 if (!name.equals("Range", ignoreCase = true)) builder.header(name, value)
             }
             val call = client.newCall(builder.build())
@@ -463,7 +467,7 @@ internal class CastProxyServer(
             }
             failures++
             if (failures > MAX_UPSTREAM_RETRIES) break
-            if (status == 401 || status == 403 || status == 410) refreshUpstream(stream, url)
+            if (status == 401 || status == 403 || status == 410) refreshUpstream(stream, upstream.url)
             if (retryDelayMillis > 0L) Thread.sleep(retryDelayMillis * failures)
         }
         val sink = output
@@ -480,7 +484,7 @@ internal class CastProxyServer(
     ) {
         synchronized(stream) {
             // Another worker already replaced the URL that failed.
-            if (stream.upstreamUrl != failedUrl || stream.refreshCount >= MAX_UPSTREAM_REFRESHES) return
+            if (stream.upstream?.url != failedUrl || stream.refreshCount >= MAX_UPSTREAM_REFRESHES) return
             stream.refreshCount++
             val refreshed =
                 try {
@@ -495,8 +499,7 @@ internal class CastProxyServer(
                 return
             }
             val url = runCatching { validatedGoogleVideoUrl(refreshed.url) }.getOrNull() ?: return
-            stream.upstreamHeaders = refreshed.headers
-            stream.upstreamUrl = url
+            stream.upstream = UpstreamEndpoint(url, refreshed.headers)
             Logger.d("CastProxy", "Stream URL refreshed after an upstream rejection")
         }
     }

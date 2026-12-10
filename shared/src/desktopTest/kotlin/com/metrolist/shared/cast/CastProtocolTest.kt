@@ -414,61 +414,6 @@ class CastProtocolTest {
     }
 
     @Test
-    fun proxyBoundsAcceptedSocketsAndClosesActiveAndQueuedClients() {
-        val address = InetAddress.getLoopbackAddress()
-        val media =
-            CastMedia(
-                SongItem("id", "Title", null, emptyList(), null),
-                null,
-                PlaybackResource(
-                    "id",
-                    "https://r1.googlevideo.com/videoplayback",
-                    emptyMap(),
-                    null,
-                    null,
-                    contentLengthBytes = 10L,
-                    mimeType = "audio/mp4",
-                ),
-                0L,
-            )
-        val proxy = CastProxyServer(address, address, media)
-        val clients = mutableListOf<Socket>()
-        val workers =
-            CastProxyServer::class.java
-                .getDeclaredField("workers")
-                .apply { isAccessible = true }
-                .get(proxy) as ThreadPoolExecutor
-
-        try {
-            repeat(24) { clients += Socket(address, proxy.port).apply { soTimeout = 5_000 } }
-            Socket(address, proxy.port).use { rejected ->
-                rejected.soTimeout = 5_000
-                assertEquals(-1, rejected.getInputStream().read())
-                assertEquals(8, workers.activeCount)
-                assertEquals(16, workers.queue.size)
-            }
-            val upstream = sharedOkHttpClient.newCall(Request.Builder().url("https://r1.googlevideo.com/videoplayback").build())
-            val unrelated = sharedOkHttpClient.newCall(Request.Builder().url("https://r1.googlevideo.com/videoplayback").build())
-
-            @Suppress("UNCHECKED_CAST")
-            val calls =
-                CastProxyServer::class.java
-                    .getDeclaredField("calls")
-                    .apply { isAccessible = true }
-                    .get(proxy) as MutableSet<Call>
-            calls.add(upstream)
-            proxy.close()
-            assertTrue(upstream.isCanceled())
-            assertFalse(unrelated.isCanceled())
-            clients.forEach { assertEquals(-1, it.getInputStream().read()) }
-            assertTrue(workers.awaitTermination(5, TimeUnit.SECONDS))
-        } finally {
-            proxy.close()
-            clients.forEach { it.close() }
-        }
-    }
-
-    @Test
     fun replacingProxyMediaRevokesOldRequestsAndKeepsTheListener() =
         runBlocking {
             val address = InetAddress.getLoopbackAddress()

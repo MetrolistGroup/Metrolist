@@ -1282,7 +1282,12 @@ object PlayerState {
                             }?.also(resolved::set)
                     }
                 } else {
-                    fetchPlaybackResource(song, showError = true, onFailure = { failure = it })
+                    fetchPlaybackResource(
+                        song,
+                        showError = true,
+                        onFailure = { failure = it },
+                        canShowError = { isCurrentPlaybackTransition(generation) && canCommit() },
+                    )
                 }.also { delivered = true }
             } finally {
                 if (!delivered) resolved.get()?.discardCastTemporaryFile()
@@ -3165,6 +3170,7 @@ object PlayerState {
         song: SongItem,
         showError: Boolean = false,
         onFailure: (Throwable) -> Unit = {},
+        canShowError: () -> Boolean = { true },
     ): PlaybackResource? =
         selectDesktopPlaybackResource(
             song = song,
@@ -3204,7 +3210,7 @@ object PlayerState {
                 }
             },
             fetchByHints = { hints, reportError ->
-                fetchPlaybackResource(song.id, hints, reportError, song, onFailure = onFailure)
+                fetchPlaybackResource(song.id, hints, reportError, song, onFailure = onFailure, canShowError = canShowError)
             },
         )
 
@@ -3216,6 +3222,7 @@ object PlayerState {
         forceDirect: Boolean = false,
         audioQuality: AudioQuality? = null,
         onFailure: (Throwable) -> Unit = {},
+        canShowError: () -> Boolean = { true },
     ): PlaybackResource? {
         val isLiveStream = hints.isLive == true || song?.isLive == true
         val playbackHints =
@@ -3233,19 +3240,24 @@ object PlayerState {
         val failure = result.failure
         if (failure != null) onFailure(failure)
         if (showError && failure != null) {
-            withContext(Dispatchers.Main) {
-                showPlaybackFetchError(failure)
+            val shouldShow =
+                withContext(Dispatchers.Main) {
+                    canShowError().also { allowed ->
+                        if (allowed) showPlaybackFetchError(failure)
+                    }
+                }
+            if (shouldShow) {
+                PlaybackErrorReporter.report(
+                    error = failure,
+                    context =
+                        PlaybackErrorContext(
+                            stage = "stream_resolve_direct",
+                            videoId = videoId,
+                            recovered = false,
+                            song = song,
+                        ),
+                )
             }
-            PlaybackErrorReporter.report(
-                error = failure,
-                context =
-                    PlaybackErrorContext(
-                        stage = "stream_resolve_direct",
-                        videoId = videoId,
-                        recovered = false,
-                        song = song,
-                    ),
-            )
         }
         return result.resource
             ?.takeUnless { keepsCanonicalMedia() && (it.musicVideoId ?: it.videoId) != videoId }
