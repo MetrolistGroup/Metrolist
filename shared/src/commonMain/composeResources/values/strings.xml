@@ -2490,6 +2490,8 @@
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Useful for songs mixing several Cyrillic languages</string>
     <!-- Translators: Heading for romanized-lyrics display options. -->
     <string name="lyrics_romanization_display">Display</string>
+    <!-- Translators: Explanatory text under Display on the Romanization settings page. -->
+    <string name="lyrics_romanization_display_description">Romanization uses Latin letters to show how to pronounce lyrics written in other scripts. The words stay in the original language.</string>
     <!-- Translators: Option or section label for lyrics romanization enable in the lyrics romanization settings. -->
     <string name="lyrics_romanization_enable">Lyrics in Latin letters</string>
     <!-- Translators: Supporting text beneath the lyrics romanization enable option in the lyrics romanization settings. -->

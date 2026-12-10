@@ -513,7 +513,11 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
             icon = MetrolistIcons.Outlined.Translate,
             tone = SettingsTone.ROSE,
         ) {
-            group("display", stringResource(Res.string.lyrics_romanization_display)) {
+            group(
+                id = "display",
+                title = stringResource(Res.string.lyrics_romanization_display),
+                description = stringResource(Res.string.lyrics_romanization_display_description),
+            ) {
                 val largerTextChoices =
                     listOf(
                         SettingsChoice("lyrics", stringResource(Res.string.lyrics)),
