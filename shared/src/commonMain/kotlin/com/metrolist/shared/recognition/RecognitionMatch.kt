@@ -107,12 +107,10 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     if (titleScore == 0) return 0
 
     val candidateTitleFeaturedArtists = candidateTitleRaw.extractFeaturedArtists()
-    val candidateArtists =
-        (
-            artists.flatMap { it.name.removeSuffixIgnoreCase(" - Topic").splitArtists() } +
-                candidateTitleFeaturedArtists
-        ).distinct()
-    val candidateArtistsJoined = candidateArtists.joinToString("")
+    val candidateMetadataArtists =
+        artists.flatMap { it.name.removeSuffixIgnoreCase(" - Topic").splitArtists() }.distinct()
+    val candidateArtists = (candidateMetadataArtists + candidateTitleFeaturedArtists).distinct()
+    val candidateArtistsJoined = candidateMetadataArtists.joinToString("")
     val targetArtistsJoined = targetArtists.joinToString("")
 
     val artistScore =
@@ -134,7 +132,7 @@ private val ARTIST_SEPARATOR_REGEX = Regex(
 )
 
 private val TITLE_ANNOTATION_REGEX = Regex(
-    """\s*[\(\[]\s*(?:(?:official|lyrics?|lyric\s+video|audio|video|music\s+video|remaster(?:ed)?|featuring)\b|(?:feat|ft|prod)\b\.?)(?:[^)\]]*?)[\)\]]""",
+    """\s*[\(\[]\s*(?![^)\]]*\b(?:live|remix|acoustic|instrumental|karaoke|cover|demo|sped\s+up|slowed)\b)(?:(?:official|lyrics?|lyric\s+video|audio|video|music\s+video|remaster(?:ed)?|featuring)\b|(?:feat|ft|prod)\b\.?)(?:[^)\]]*?)[\)\]]""",
     RegexOption.IGNORE_CASE,
 )
 
