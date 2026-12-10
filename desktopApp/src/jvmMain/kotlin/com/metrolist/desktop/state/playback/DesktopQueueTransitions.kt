@@ -258,7 +258,8 @@ internal class DesktopQueueTransitions(
             return
         }
         // The incoming song becomes current as soon as it starts; the outgoing player then fades out on its own clock.
-        if (!pendingEof && crossfadeSkip.value == null &&
+        // Podcast SponsorBlock skips follow only the current song, so an outgoing episode keeps the swap at the fade's end.
+        if (!pendingEof && crossfadeSkip.value == null && originalSong?.isPodcast != true &&
             player.swapToNext(
                 token,
                 resource,

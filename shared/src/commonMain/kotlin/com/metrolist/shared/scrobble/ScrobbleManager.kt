@@ -249,22 +249,66 @@ class ScrobbleManager internal constructor(
     }
 
     // The outgoing song's session while it fades out under the next song.
-    private var fadingOutSession: Pair<SongItem, DcScrobbleSession>? = null
+    private class FadingOutScrobble(
+        val song: SongItem,
+        val startedAtTimestamp: Long,
+        var playedMs: Long,
+        var renderingSinceMs: Long?,
+        val settled: Boolean,
+    )
 
-    /** Keeps [songId]'s session aside while it fades out, so its remaining audible time can still count. */
-    fun detachFadingOutSession(songId: String) {
+    private var fadingOut: FadingOutScrobble? = null
+
+    /**
+     * Moves [songId]'s session aside while it fades out, so its remaining audible time can still count. The
+     * session leaves the current slot, so starting the next song cannot stop and submit it a second time.
+     */
+    fun detachFadingOutSession(
+        songId: String,
+        rendering: Boolean,
+    ) {
         val song = currentSong?.takeIf { it.id == songId } ?: return
+        finishFadingOutSession()
         updatePlayedTime()
-        // Submitting now marks an already-qualified session, so the tail cannot scrobble it twice.
         if (reportingEnabled) checkScrobble()
-        fadingOutSession = session()?.let { song to it }
+        fadingOut =
+            FadingOutScrobble(
+                song = song,
+                startedAtTimestamp = songStartedAtTimestamp,
+                playedMs = totalPlayedMs,
+                renderingSinceMs = monotonicClock().takeIf { rendering },
+                settled = isScrobbled || hasInheritedScrobblePending || isScrobbleInFlight,
+            )
+        songGeneration++
+        scrobbleJob?.cancel()
+        scrobbleJob = null
+        currentSong = null
+        lastUpdateMs = null
     }
 
-    /** Adds the [playedMs] the detached song played during its fade-out and scrobbles it if that qualifies it. */
-    fun finishFadingOutSession(playedMs: Long) {
-        val (song, session) = fadingOutSession ?: return
-        fadingOutSession = null
-        scrobbleSessionIfThresholdReached(song, session.copy(accumulatedPlayedMs = session.accumulatedPlayedMs + playedMs))
+    /** Counts the detached session's time only while the fading-out audio is audible. */
+    fun setFadingOutRendering(rendering: Boolean) {
+        val tail = fadingOut ?: return
+        val now = monotonicClock()
+        tail.renderingSinceMs?.let { tail.playedMs += (now - it).coerceAtLeast(0L) }
+        tail.renderingSinceMs = now.takeIf { rendering }
+    }
+
+    /** Ends the detached session and scrobbles it if its time, including the fade-out, reaches the threshold. */
+    fun finishFadingOutSession() {
+        setFadingOutRendering(false)
+        val tail = fadingOut ?: return
+        fadingOut = null
+        scrobbleSessionIfThresholdReached(
+            tail.song,
+            DcScrobbleSession(
+                songId = tail.song.id,
+                startedAtTimestamp = tail.startedAtTimestamp,
+                accumulatedPlayedMs = tail.playedMs,
+                completed = tail.settled,
+                pending = false,
+            ),
+        )
     }
 
     fun onSongStart(song: SongItem?) {
