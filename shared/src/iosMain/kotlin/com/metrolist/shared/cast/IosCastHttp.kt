@@ -183,8 +183,8 @@ internal suspend fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
             .text("URLBase")
             ?.trim()
             ?.takeIf(String::isNotEmpty)
-            ?.let(::validatedIosCastUrl) ?: endpoint
-    require(baseUrl.host == endpoint.host)
+            ?.let { runCatching { validatedIosCastUrl(it) }.getOrNull() }
+            ?.takeIf { it.host == endpoint.host } ?: endpoint
     val base = checkNotNull(NSURL.URLWithString(baseUrl.toString()))
 
     fun control(value: String): String {
