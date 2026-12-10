@@ -498,6 +498,10 @@ class DeviceConnectRemote(
             if (error != null) fail(error)
             return
         }
+        if (isFollowing && pullAfterConfirmation && awaitingPull) {
+            val current = state.value
+            current.targetId?.let { send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = current.sessionId, pause = true)) }
+        }
         endSession(pause = true, error = error)
     }
 

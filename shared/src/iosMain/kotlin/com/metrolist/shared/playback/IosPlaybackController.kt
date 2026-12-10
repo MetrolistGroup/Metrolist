@@ -398,7 +398,11 @@ internal class IosPlaybackController(
                 withContext(Dispatchers.Main) {
                     val wasProvisional = controllerPlaybackProvisional
                     val previous =
-                        if (playback == null && wasProvisional) playbackBeforeController else controllerPlayback.value
+                        if (playback == null && wasProvisional) {
+                            playbackBeforeController ?: controllerPlayback.value?.takeUnless { it.queue.displayedItems.isEmpty() }
+                        } else {
+                            controllerPlayback.value
+                        }
                     if (playback == null && previous != null) {
                         if (!wasProvisional) clearRadioState()
                         val song = previous.queue.displayedItems.getOrNull(previous.queue.currentIndex)
