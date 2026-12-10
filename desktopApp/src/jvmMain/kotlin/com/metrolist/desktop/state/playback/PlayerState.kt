@@ -2082,7 +2082,11 @@ object PlayerState {
             snapshotFlow { Settings.shared.pauseListenHistory }.collect(history::onHistoryPausedChanged)
         }
         scope.launch {
-            player.fadingOutSongId.collect { if (it == null) finalizeHistoryTail() }
+            player.fadingOutSongId.collect {
+                if (it != null) return@collect
+                finalizeHistoryTail()
+                scrobbleManager.finishFadingOutSession(player.fadeOutPlayedMs)
+            }
         }
         scope.launch {
             player.isPlaying.collectLatest {
@@ -2214,7 +2218,12 @@ object PlayerState {
             combine(player.isPlaying, player.currentSong) { playing, song ->
                 playing to song
             }.collectLatest { (playing, song) ->
-                if (externalReportingEnabled) scrobbleManager.onPlayerStateChanged(playing, song)
+                if (externalReportingEnabled) {
+                    player.fadingOutSongId.value
+                        ?.takeIf { it != song?.id }
+                        ?.let(scrobbleManager::detachFadingOutSession)
+                    scrobbleManager.onPlayerStateChanged(playing, song)
+                }
                 if (playing && song != null) {
                     player.currentPlaybackResource.value
                         ?.takeIf { it.videoId == song.id }
@@ -5049,11 +5058,13 @@ object PlayerState {
             pauseHistory = Settings.shared.pauseListenHistory,
             close = close,
             keepAsTail = nextSong != null && player.fadingOutSongId.value?.let { it == history.currentSongId } == true,
+            tailPlayedMs = player.fadeOutPlayedMs,
         )
     }
 
     private suspend fun finalizeHistoryTail() {
         history.finalizeTail(
+            tailPlayedMs = player.fadeOutPlayedMs,
             reportingEnabled = externalReportingEnabled,
             minDurationMs = (Settings.shared.historyDuration * 1000).toLong(),
             pauseHistory = Settings.shared.pauseListenHistory,

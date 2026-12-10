@@ -166,6 +166,9 @@ class MusicPlayer(
     ) {
         var gain = 1f
         var job: Job? = null
+
+        // Output time actually rendered since promotion; buffering does not count.
+        var playedMs = 0.0
     }
 
     private var fadingOut: FadingOutPlayer? = null
@@ -177,6 +180,12 @@ class MusicPlayer(
 
     /** The song still fading out under the promoted track, or null when no tail is audible. */
     val fadingOutSongId: StateFlow<String?> = _fadingOutSongId.asStateFlow()
+
+    private var lastFadeOutPlayedMs = 0.0
+
+    /** Output time the outgoing song played during its fade-out: the active tail's so far, or the last one's. */
+    val fadeOutPlayedMs: Long
+        get() = synchronized(playerLock) { (fadingOut?.playedMs ?: lastFadeOutPlayedMs).toLong() }
 
     /** Whether the current track stopped because it reached its end rather than a user pause. */
     val currentPlaybackReachedEnd: Boolean
@@ -1515,6 +1524,8 @@ class MusicPlayer(
     fun getAudioSessionId(): Int = audioPlayer.getAudioSessionId()
 
     fun release() {
+        // Cancelling the scope would interrupt the fade job before it closes the outgoing player.
+        finishFadingOut()
         var releasedPlayer: AudioPlayer? = null
         val playback =
             synchronized(playerLock) {
@@ -1791,7 +1802,6 @@ class MusicPlayer(
     // Runs on the outgoing player's own clock so the fade still completes if the promoted player stalls.
     private suspend fun runFadeOut(tail: FadingOutPlayer) {
         var lastPositionMs = tail.startPositionMs
-        var elapsedMs = 0.0
         var stalledSinceMs: Long? = null
         while (currentCoroutineContext().isActive) {
             val progress =
@@ -1807,11 +1817,11 @@ class MusicPlayer(
                     // A tail whose stream stops advancing would hold the promoted track at reduced gain.
                     if (stalledSinceMs?.let { nowMs - it >= FADE_OUT_STALL_TIMEOUT_MS } == true) return@synchronized null
                     if (tail.player.isPlaying()) {
-                        elapsedMs +=
+                        tail.playedMs +=
                             (positionMs - lastPositionMs).coerceAtLeast(0L) / _playbackSpeed.value.toDouble()
                     }
                     lastPositionMs = positionMs
-                    val progress = (elapsedMs / tail.fadeDurationMs).toFloat().coerceIn(0f, 1f)
+                    val progress = (tail.playedMs / tail.fadeDurationMs).toFloat().coerceIn(0f, 1f)
                     val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress)
                     tail.gain = outgoingGain
                     transitionGain = incomingGain
@@ -1843,6 +1853,7 @@ class MusicPlayer(
             synchronized(playerLock) {
                 val tail = fadingOut ?: return
                 if (expected != null && tail !== expected) return
+                lastFadeOutPlayedMs = tail.playedMs
                 fadingOut = null
                 transitionGain = 1f
                 applyPlaybackGains()
