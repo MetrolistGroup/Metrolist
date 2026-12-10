@@ -3188,7 +3188,7 @@ internal class IosPlaybackController(
     override fun stopCastDiscovery() = castManager.stopDiscovery()
 
     override fun castTo(device: CastDevice) {
-        if (guestLocked || deviceConnectOwnsPlayback || !Settings.shared.castEnabled || !supportsCasting) return
+        if (guestLocked || deviceConnectRemote?.isActive == true || !Settings.shared.castEnabled || !supportsCasting) return
         if (inListenTogether) {
             castManager.showError(CastError.LISTEN_TOGETHER_ACTIVE)
             return
