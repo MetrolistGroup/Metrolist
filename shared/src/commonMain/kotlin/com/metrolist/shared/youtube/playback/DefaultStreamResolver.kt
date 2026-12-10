@@ -710,6 +710,18 @@ class DefaultStreamResolver(
                 !sourceSong.isLocal &&
                 !sourceSong.isPodcast &&
                 musicVideoResolver != null
+        val uncutVersion =
+            if (!shouldLookupMv && !hints.wantVideo && sourceSong?.isExplicit == true && Settings.shared.uncutRussianAudio) {
+                try {
+                    musicVideoResolver?.findUncutVersion(sourceSong)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            } else {
+                null
+            }
         if (shouldLookupMv) {
             YtLogger.d(TAG, "resolving music video counterpart type=${sourceSong.musicVideoType}")
             val mvResult =
@@ -739,6 +751,9 @@ class DefaultStreamResolver(
                     extractWantVideo = false
                 }
             }
+        } else if (uncutVersion != null) {
+            YtLogger.d(TAG, "playing uncut music video audio")
+            extractVideoId = uncutVersion.id
         } else {
             extractVideoId = videoId
             if (sourceSong?.isVideoSong == true) {
