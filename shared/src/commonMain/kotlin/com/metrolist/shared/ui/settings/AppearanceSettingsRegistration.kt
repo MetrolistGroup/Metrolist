@@ -789,6 +789,17 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     range = 2f..10f,
                     steps = 7,
                 ) { settings.sliderTrackThicknessDp = it.roundToInt().toFloat() }
+                if (settings.metroEasterEggUnlocked) {
+                    switch(
+                        id = "metroEasterEgg",
+                        title = stringResource(Res.string.metro_easter_egg_title),
+                        description = stringResource(Res.string.metro_easter_egg_description),
+                        checked = selectedSliderStyle == SliderStyle.METRO,
+                    ) { enabled ->
+                        settings.sliderStyle = if (enabled) SliderStyle.METRO else SliderStyle.DEFAULT
+                        if (enabled) playMetroHonk()
+                    }
+                }
             }
         }
     }
