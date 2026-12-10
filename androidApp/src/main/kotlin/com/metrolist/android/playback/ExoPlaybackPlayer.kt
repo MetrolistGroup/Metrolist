@@ -684,8 +684,9 @@ class ExoPlaybackPlayer(
         var lastProgressPositionMs = startPositionMs
         var stalledSinceMs: Long? = null
 
-        // Rendered time since promotion; the position does not advance while the tail buffers.
-        var playedMs = 0.0
+        // Wall time the tail spent playing since promotion; buffering and silence-skip seeks add nothing.
+        var playedMs = 0L
+        var lastTickMs: Long? = null
 
         fun positionMs(): Long = player.currentPosition.coerceAtLeast(0L)
     }
@@ -697,9 +698,8 @@ class ExoPlaybackPlayer(
         }
     private val fadingOutSongIdState = MutableStateFlow<String?>(null)
     override val fadingOutSongId: StateFlow<String?> = fadingOutSongIdState.asStateFlow()
-    private var lastFadeOutPlayedMs = 0L
-    override val fadeOutPlayedMs: Long
-        get() = fadingOut?.let { it.playedMs.toLong() } ?: lastFadeOutPlayedMs
+    private val fadingOutRenderingState = MutableStateFlow(false)
+    override val fadingOutRendering: StateFlow<Boolean> = fadingOutRenderingState.asStateFlow()
     private var requestCounter = 0L
     private var repeatOneEnabled = false
     private val _repeatLoopCount = MutableStateFlow(0L)
@@ -2691,8 +2691,11 @@ class ExoPlaybackPlayer(
             val tailStopped = !tail.player.isPlaying && tail.player.playbackState != Player.STATE_BUFFERING
             val nowMs = SystemClock.elapsedRealtime()
             val tailPositionMs = tail.positionMs()
+            val rendering = tail.player.isPlaying
+            if (rendering) tail.lastTickMs?.let { tail.playedMs += (nowMs - it).coerceAtLeast(0L) }
+            tail.lastTickMs = nowMs.takeIf { rendering }
+            fadingOutRenderingState.value = rendering
             if (tailPositionMs > tail.lastProgressPositionMs) {
-                tail.playedMs += (tailPositionMs - tail.lastProgressPositionMs) / _playbackSpeed.value.toDouble()
                 tail.lastProgressPositionMs = tailPositionMs
                 tail.stalledSinceMs = null
             } else if (tail.stalledSinceMs == null) {
@@ -2729,9 +2732,10 @@ class ExoPlaybackPlayer(
 
     private fun finishFadingOut() {
         val tail = fadingOut ?: return
-        lastFadeOutPlayedMs = tail.playedMs.toLong()
+        tail.lastTickMs?.let { tail.playedMs += (SystemClock.elapsedRealtime() - it).coerceAtLeast(0L) }
         // The cache entry was snapshotted at promotion; the fade-out time still counts toward its eligibility.
-        tail.songId?.let { sabrPlaybackCache.addPlayedTime(it, lastFadeOutPlayedMs) }
+        tail.songId?.let { sabrPlaybackCache.addPlayedTime(it, tail.playedMs) }
+        fadingOutRenderingState.value = false
         fadingOut = null
         tail.job?.cancel()
         if (tail.instanceId > 0L) tail.reporter.onPlaybackStopped(tail.instanceId, tail.positionMs())

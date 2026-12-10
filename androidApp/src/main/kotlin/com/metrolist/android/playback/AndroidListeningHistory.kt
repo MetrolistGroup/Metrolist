@@ -27,11 +27,11 @@ internal class AndroidListeningHistory(
     private var pendingWrite: Job? = null
     private var listeningSongId: String? = null
     private var lastListeningSong: SongItem? = null
-    private val listeningClock = ListeningHistoryClock(nowMs)
+    private var listeningClock = ListeningHistoryClock(nowMs)
 
     // The outgoing song keeps its own session while it fades out under the promoted track.
     private var tailSong: SongItem? = null
-    private var tailBaseMs = 0L
+    private var tailClock: ListeningHistoryClock? = null
     private var listeningIsPlaying: Boolean = false
 
     private val reportingEnabledState = MutableStateFlow(true)
@@ -47,6 +47,7 @@ internal class AndroidListeningHistory(
         reportingEnabledState.value = value
         if (!value) {
             tailSong = null
+            tailClock = null
             listeningSongId = null
             lastListeningSong = null
             listeningClock.reset()
@@ -71,6 +72,11 @@ internal class AndroidListeningHistory(
         scope.launch {
             player.fadingOutSongId.collect { songId -> if (songId != tailSong?.id) finishTailSession() }
         }
+        scope.launch {
+            player.fadingOutRendering.collect { rendering ->
+                tailClock?.update(rendering, Settings.shared.pauseListenHistory)
+            }
+        }
     }
 
     internal fun onPlaybackState(
@@ -82,9 +88,10 @@ internal class AndroidListeningHistory(
         if (newPlayback || song?.id != listeningSongId) {
             val outgoing = lastListeningSong
             if (outgoing != null && tailSong == null && player.fadingOutSongId.value == outgoing.id) {
+                // The outgoing clock keeps running from where it is, so no interval is counted twice.
                 tailSong = outgoing
-                tailBaseMs = listeningClock.elapsedMs()
-                listeningClock.reset()
+                tailClock = listeningClock.also { it.update(player.fadingOutRendering.value, Settings.shared.pauseListenHistory) }
+                listeningClock = ListeningHistoryClock(nowMs)
                 listeningIsPlaying = false
             } else {
                 finishSession()
@@ -98,13 +105,14 @@ internal class AndroidListeningHistory(
 
     internal fun onHistoryPausedChanged(paused: Boolean) {
         listeningClock.update(enabled && listeningIsPlaying, paused)
+        tailClock?.setHistoryPaused(paused)
     }
 
     private fun finishTailSession() {
         val song = tailSong ?: return
-        // The tail's time comes from the outgoing player's rendered output, so buffering is not counted.
-        val playTime = tailBaseMs + player.fadeOutPlayedMs
+        val playTime = tailClock?.elapsedMs() ?: 0L
         tailSong = null
+        tailClock = null
         recordIfQualified(song, playTime)
     }
 
