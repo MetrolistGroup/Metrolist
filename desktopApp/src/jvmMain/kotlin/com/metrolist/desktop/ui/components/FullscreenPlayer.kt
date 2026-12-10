@@ -77,6 +77,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
@@ -105,6 +106,7 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LiquidBackground
+import com.metrolist.shared.ui.components.LocalPlayerControlBlendMode
 import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -310,20 +312,30 @@ fun FullscreenPlayerView(
                                     }
                                 },
                         )
-                        if (isWide) {
+                        if (isWide || animatedCoverUrl != null) {
                             val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
                             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                            val fadeHeight = with(LocalDensity.current) { 48.dp.toPx() }
                             Box(
                                 Modifier.matchParentSize().drawBehind {
+                                    val controlsTop = (metadataBounds?.top ?: size.height * 0.5f).coerceIn(0f, size.height)
                                     drawRect(
-                                        Brush.horizontalGradient(
-                                            0f to Color.Transparent,
-                                            0.35f to Color.Transparent,
-                                            0.5f to controlsBackdrop.copy(alpha = 0.8f),
-                                            1f to controlsBackdrop.copy(alpha = 0.8f),
-                                            startX = if (rtl) size.width else 0f,
-                                            endX = if (rtl) 0f else size.width,
-                                        ),
+                                        if (isWide) {
+                                            Brush.horizontalGradient(
+                                                0f to Color.Transparent,
+                                                0.35f to Color.Transparent,
+                                                0.5f to controlsBackdrop.copy(alpha = 0.8f),
+                                                1f to controlsBackdrop.copy(alpha = 0.8f),
+                                                startX = if (rtl) size.width else 0f,
+                                                endX = if (rtl) 0f else size.width,
+                                            )
+                                        } else {
+                                            Brush.verticalGradient(
+                                                colors = listOf(Color.Transparent, controlsBackdrop.copy(alpha = 0.8f)),
+                                                startY = controlsTop - fadeHeight,
+                                                endY = controlsTop,
+                                            )
+                                        },
                                     )
                                 },
                             )
@@ -335,6 +347,7 @@ fun FullscreenPlayerView(
                     val content = @Composable {
                         // Non-solid backdrops are dark even in light theme; iconTint already tracks that.
                         PlayerControlColors(
+                            LocalPlayerControlBlendMode provides BlendMode.SrcOver.takeIf { fullscreenArtwork },
                             LocalFullscreenArtworkTextColor provides metadataColor,
                             LocalFullscreenArtworkIsStacked provides (fullscreenArtwork && !isWide),
                             LocalPlayerMetadataPlaced provides { coordinates ->
