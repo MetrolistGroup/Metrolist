@@ -38,6 +38,7 @@ class PlaybackControllerPlayerSession(
     }
 
     private var pendingRemovals = emptyList<QueueRemoval>()
+    private var controllerOwnsPendingRemovals = false
     private var nextQueueKey = 0L
     private var queuedSongs = emptyList<SongItem>()
     private var queuedEntries = emptyList<MusicQueueEntry>()
@@ -240,7 +241,10 @@ class PlaybackControllerPlayerSession(
                 .mapTo(mutableSetOf()) { it.index }
         if (indices.isEmpty()) return null
         return controller.removeQueueItems(indices)?.also {
-            pendingRemovals = controller.pendingQueueRemovals() ?: (pendingRemovals + it)
+            val controllerRemovals = controller.pendingQueueRemovals()
+            pendingRemovals =
+                controllerRemovals ?: if (controllerOwnsPendingRemovals) listOf(it) else pendingRemovals + it
+            controllerOwnsPendingRemovals = controllerRemovals != null
         }
     }
 

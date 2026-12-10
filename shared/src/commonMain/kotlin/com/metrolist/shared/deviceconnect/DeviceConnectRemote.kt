@@ -217,7 +217,12 @@ class DeviceConnectRemote(
                         DcSyncMessage(
                             DcSyncMessageType.COMMAND,
                             sessionId = state.value.sessionId,
-                            command = command,
+                            command =
+                                if (command.action == DcPlaybackAction.SPEED && target !in pitchPeers) {
+                                    command.copy(pitch = null)
+                                } else {
+                                    command
+                                },
                             queueRevision = commandRevision,
                         ),
                     )
@@ -537,10 +542,16 @@ class DeviceConnectRemote(
             if (snapshot.revision < current.revision || (snapshot.revision == current.revision && applyJob?.isActive == true)) return
         }
         clearPending()
-        val accepted = if (peerId in clockPeers) snapshot else snapshot.copy(playback = snapshot.playback.copy(ready = true))
+        val accepted =
+            if (peerId in clockPeers || snapshot.playback.playbackError != null) {
+                snapshot
+            } else {
+                snapshot.copy(playback = snapshot.playback.copy(ready = true))
+            }
         canonical = accepted
         controllerAnchorMs = monotonicClockMs()
-        _state.value = _state.value.copy(sessionId = snapshot.sessionId, playbackAvailable = port != null, error = null)
+        _state.value =
+            _state.value.copy(sessionId = snapshot.sessionId, playbackAvailable = port != null, error = accepted.playback.playbackError)
         if (pullAfterConfirmation) {
             confirmedPullSessionId = snapshot.sessionId
             if (send(peerId, DcSyncMessage(DcSyncMessageType.PULL, sessionId = snapshot.sessionId))) {
@@ -583,6 +594,8 @@ class DeviceConnectRemote(
                 volume = message.volume,
                 repeatMode = message.repeatMode,
                 ready = message.ready,
+                canExtendQueue = message.canExtendQueue,
+                playbackError = message.playbackError,
                 scrobbleSession = if (clockCapable) message.scrobbleSession else current.playback.scrobbleSession,
                 queue = current.playback.queue.copy(currentIndex = message.index),
             )
@@ -593,6 +606,7 @@ class DeviceConnectRemote(
         val updated = current.copy(revision = message.revision, trackRevision = message.trackRevision, playback = playback)
         canonical = updated
         controllerAnchorMs = monotonicClockMs()
+        if (playback.playbackError != current.playback.playbackError) _state.value = _state.value.copy(error = playback.playbackError)
         applyCanonical(updated)
     }
 
@@ -775,7 +789,13 @@ class DeviceConnectRemote(
                 commandError(sender, DcSyncError.INVALID_MESSAGE)
                 return
             }
-        val playback = if (change.playback.queue === current.playback.queue) change.playback else wireQueueCache.sanitize(change.playback)
+        val changedPlayback =
+            if (change.trackChanged || command.action == DcPlaybackAction.PLAY) {
+                change.playback.copy(playbackError = null)
+            } else {
+                change.playback
+            }
+        val playback = if (changedPlayback.queue === current.playback.queue) changedPlayback else wireQueueCache.sanitize(changedPlayback)
         val queueChanged =
             !sameDcQueue(current.playback.queue, playback.queue) ||
                 current.playback.explicitRadioQueue != playback.explicitRadioQueue ||
@@ -825,6 +845,7 @@ class DeviceConnectRemote(
         }
         if (command.action == DcPlaybackAction.REPLACE_QUEUE && command.explicitRadioQueue) port?.onExplicitRadioRequest()
         canonical = updated
+        if (current.playback.playbackError != playback.playbackError) _state.value = _state.value.copy(error = playback.playbackError)
         publishState()
         if (command.action != DcPlaybackAction.VOLUME) applyCanonical(updated, seek = seek)
         if (queueChanged) broadcastSnapshot() else broadcastUpdate(seek, trackChanged = change.trackChanged)
@@ -839,17 +860,29 @@ class DeviceConnectRemote(
 
     private suspend fun observeLocal(forceTrackChanged: Boolean) {
         val current = canonical ?: return
-        val local = port?.snapshot()?.let(wireQueueCache::sanitize) ?: return
-        val queueChanged = !sameDcQueue(current.playback.queue, local.queue)
-        if (!(if (queueChanged) validDcPlayback(local) else validDcPlaybackScalars(local))) return
+        val observed = port?.snapshot()?.let(wireQueueCache::sanitize) ?: return
+        val queueChanged = !sameDcQueue(current.playback.queue, observed.queue)
+        if (!(if (queueChanged) validDcPlayback(observed) else validDcPlaybackScalars(observed))) return
         val trackChanged =
-            forceTrackChanged || current.playback.queue.currentIndex != local.queue.currentIndex ||
+            forceTrackChanged || current.playback.queue.currentIndex != observed.queue.currentIndex ||
                 current.playback.queue.displayedItems
                     .getOrNull(current.playback.queue.currentIndex)
                     ?.id !=
-                local.queue.displayedItems
-                    .getOrNull(local.queue.currentIndex)
+                observed.queue.displayedItems
+                    .getOrNull(observed.queue.currentIndex)
                     ?.id
+        val local =
+            if (!trackChanged && current.playback.playbackError != null && !observed.ready) {
+                observed.copy(
+                    playing = false,
+                    positionMs = current.playback.positionMs,
+                    speed = current.playback.speed,
+                    pitch = current.playback.pitch,
+                    playbackError = current.playback.playbackError,
+                )
+            } else {
+                observed
+            }
         if ((queueChanged || trackChanged) && !local.isShareableDeviceConnectState()) {
             _state.value = _state.value.copy(error = DcSyncError.UNSHAREABLE_QUEUE)
             applyCanonical(current)
@@ -861,6 +894,7 @@ class DeviceConnectRemote(
                 local.recommendationsLocked != current.playback.recommendationsLocked ||
                 local.title != current.playback.title || local.ready != current.playback.ready || local.volume != current.playback.volume ||
                 local.pitch != current.playback.pitch || playingChanged ||
+                local.canExtendQueue != current.playback.canExtendQueue || local.playbackError != current.playback.playbackError ||
                 (local.durationMs > 0L && local.durationMs != current.playback.durationMs)
         if (!changed) {
             canonical =
@@ -911,6 +945,7 @@ class DeviceConnectRemote(
             return
         }
         canonical = updated
+        if (current.playback.playbackError != playback.playbackError) _state.value = _state.value.copy(error = playback.playbackError)
         publishState()
         port?.acknowledge(updated)
         if (queueChanged || local.title != current.playback.title ||
@@ -936,16 +971,54 @@ class DeviceConnectRemote(
             return false
         }
         if (extendJob?.isActive == true) return true
+        val selectedIndex = current.playback.queue.currentIndex
+        val selectedId =
+            current.playback.queue.displayedItems[selectedIndex]
+                .id
         val generation = advanceGeneration
         extendJob =
             scope.launch {
+                fun shouldCommit(): Boolean {
+                    val latest = canonical
+                    return generation == advanceGeneration && port === playback && latest != null &&
+                        latest.sessionId == current.sessionId &&
+                        latest.queueRevision == current.queueRevision && latest.trackRevision == current.trackRevision &&
+                        latest.playback.playing == current.playback.playing && latest.playback.repeatMode == current.playback.repeatMode
+                }
+                var rejection: DcSyncError? = null
                 val extended =
-                    playback.extendQueue {
-                        val latest = canonical
-                        generation == advanceGeneration && port === playback && latest != null && latest.sessionId == current.sessionId &&
-                            latest.queueRevision == current.queueRevision && latest.trackRevision == current.trackRevision &&
-                            latest.playback.playing == current.playback.playing && latest.playback.repeatMode == current.playback.repeatMode
-                    }
+                    playback
+                        .extendQueue(
+                            shouldCommit = ::shouldCommit,
+                            acceptCandidate = { candidate ->
+                                val staged = candidate.forWire()
+                                val sameSelection =
+                                    staged.queue.currentIndex == selectedIndex &&
+                                        staged.queue.displayedItems
+                                            .getOrNull(selectedIndex)
+                                            ?.id == selectedId
+                                rejection =
+                                    when {
+                                        !validDcPlayback(staged) || !sameSelection -> DcSyncError.INVALID_MESSAGE
+
+                                        !staged.isShareableDeviceConnectState() -> DcSyncError.UNSHAREABLE_QUEUE
+
+                                        !fitsTransport(
+                                            DcSyncMessageType.STATE,
+                                            current.copy(
+                                                revision = current.revision + 1,
+                                                queueRevision = current.queueRevision + 1,
+                                                playback = staged,
+                                                anchorTimeMs = monotonicClockMs(),
+                                                queueStateId = newId(),
+                                            ),
+                                        ) -> DcSyncError.TOO_LARGE
+
+                                        else -> null
+                                    }
+                                rejection == null && shouldCommit()
+                            },
+                        )?.forWire()
                 enqueue {
                     val latest = canonical ?: return@enqueue
                     if (generation != advanceGeneration || port !== playback ||
@@ -964,7 +1037,24 @@ class DeviceConnectRemote(
                     ) {
                         return@enqueue
                     }
-                    if (extended != null) observeLocal(false)
+                    rejection?.let {
+                        commandError(sender, it)
+                        return@enqueue
+                    }
+                    if (extended != null && !sameDcQueue(extended.queue, current.playback.queue)) {
+                        observeLocal(false)
+                        val committed = canonical ?: return@enqueue
+                        if (generation != advanceGeneration || port !== playback ||
+                            committed.sessionId != current.sessionId || committed.trackRevision != current.trackRevision ||
+                            committed.playback.queue.currentIndex != current.playback.queue.currentIndex ||
+                            committed.playback.playing != current.playback.playing ||
+                            committed.playback.repeatMode != current.playback.repeatMode ||
+                            committed.queueRevision <= current.queueRevision ||
+                            !sameDcQueue(committed.playback.queue, extended.queue)
+                        ) {
+                            return@enqueue
+                        }
+                    }
                     handleCommand(sender, command, canonical?.queueRevision ?: return@enqueue, allowExtend = false)
                 }
             }
@@ -1049,11 +1139,39 @@ class DeviceConnectRemote(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    reportError(DcSyncError.UNAVAILABLE)
+                    if (generation != applyGeneration || port !== playback) return@launch
                     val target = state.value.targetId
                     if (isFollowing && target != null) {
+                        reportError(DcSyncError.UNAVAILABLE)
                         delay(APPLY_RETRY_DELAY_MS.milliseconds)
                         if (generation == applyGeneration) enqueue { requestState(target) }
+                    } else {
+                        enqueue {
+                            val current = canonical ?: return@enqueue
+                            if (generation != applyGeneration || port !== playback || isFollowing ||
+                                current.sessionId != snapshot.sessionId || current.trackRevision != snapshot.trackRevision ||
+                                current.playback.queue.currentIndex != snapshot.playback.queue.currentIndex
+                            ) {
+                                return@enqueue
+                            }
+                            val failed =
+                                current.copy(
+                                    revision = current.revision + 1,
+                                    anchorTimeMs = monotonicClockMs(),
+                                    playback =
+                                        current.playback.copy(
+                                            positionMs = targetPosition(current),
+                                            playing = false,
+                                            ready = false,
+                                            playbackError = DcSyncError.UNAVAILABLE,
+                                        ),
+                                )
+                            canonical = failed
+                            _state.value = _state.value.copy(error = DcSyncError.UNAVAILABLE)
+                            publishState()
+                            broadcastUpdate()
+                            playback.setPlaying(false)
+                        }
                     }
                 } finally {
                     if (generation == applyGeneration) {
@@ -1149,6 +1267,8 @@ class DeviceConnectRemote(
                 repeatMode = current.playback.repeatMode,
                 seek = seek,
                 ready = current.playback.ready,
+                canExtendQueue = current.playback.canExtendQueue,
+                playbackError = current.playback.playbackError,
                 scrobbleSession = current.playback.scrobbleSession,
                 queueStateId = current.queueStateId,
             )

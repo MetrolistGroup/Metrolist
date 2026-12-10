@@ -13,17 +13,41 @@ class DeviceConnectPitchCodecTest {
     @Test
     fun pitchSurvivesCommandsSnapshotsTransfersAndScalarUpdates() {
         val command = DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = 0.75f)
-        val snapshot = DcPlaybackSnapshot("session", 1, 1, 1, DcLocalPlaybackState(speed = 1.25f, pitch = 0.75f))
+        val linkedSpeed = DcPlaybackCommand(DcPlaybackAction.SPEED, speed = 1.25f, pitch = 1.25f)
+        val snapshot =
+            DcPlaybackSnapshot(
+                "session",
+                1,
+                1,
+                1,
+                DcLocalPlaybackState(speed = 1.25f, pitch = 0.75f, canExtendQueue = true, playbackError = DcSyncError.UNAVAILABLE),
+            )
         val messages =
             listOf(
                 DcSyncMessage(DcSyncMessageType.COMMAND, command = command),
+                DcSyncMessage(DcSyncMessageType.COMMAND, command = linkedSpeed),
                 DcSyncMessage(DcSyncMessageType.STATE, snapshot = snapshot),
                 DcSyncMessage(DcSyncMessageType.TRANSFER, snapshot = snapshot),
-                DcSyncMessage(DcSyncMessageType.UPDATE, speed = 1.25f, pitch = 0.75f),
+                DcSyncMessage(
+                    DcSyncMessageType.UPDATE,
+                    speed = 1.25f,
+                    pitch = 0.75f,
+                    canExtendQueue = true,
+                    playbackError = DcSyncError.UNAVAILABLE,
+                ),
             )
         for (message in messages) {
             assertEquals(message, DcJson.decodeFromString<DcSyncMessage>(DcJson.encodeToString(message)))
         }
+        val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(linkedSpeed))
+        val changed = reduceDcPlayback(DcLocalPlaybackState(pitch = 0.75f), received)!!.playback
+        assertEquals(1.25f, changed.speed)
+        assertEquals(1.25f, changed.pitch)
+        assertNull(reduceDcPlayback(changed, received.copy(pitch = 0f)))
+        assertNull(reduceDcPlayback(changed, received.copy(speed = 0f)))
+        val unsupported = reduceDcPlayback(DcLocalPlaybackState(), received)!!.playback
+        assertEquals(1.25f, unsupported.speed)
+        assertNull(unsupported.pitch)
     }
 
     @Test
@@ -35,6 +59,12 @@ class DeviceConnectPitchCodecTest {
         assertFalse(info.supportsPlaybackPitch)
         assertNull(DcJson.decodeFromString<DcLocalPlaybackState>("""{"speed":1.25}""").pitch)
         assertNull(DcJson.decodeFromString<DcSyncMessage>("""{"type":"UPDATE","speed":1.25}""").pitch)
+        val legacyState = DcJson.decodeFromString<DcLocalPlaybackState>("""{"ready":false}""")
+        val legacyUpdate = DcJson.decodeFromString<DcSyncMessage>("""{"type":"UPDATE","ready":false}""")
+        assertFalse(legacyState.canExtendQueue)
+        assertFalse(legacyUpdate.canExtendQueue)
+        assertNull(legacyState.playbackError)
+        assertNull(legacyUpdate.playbackError)
         val command = DcJson.decodeFromString<DcPlaybackCommand>("""{"action":"SPEED","speed":1.25}""")
         assertNull(command.pitch)
         assertEquals(0.75f, reduceDcPlayback(DcLocalPlaybackState(pitch = 0.75f), command)!!.playback.pitch)
@@ -42,9 +72,16 @@ class DeviceConnectPitchCodecTest {
 
     @Test
     fun legacyReadersIgnorePitchAndCapabilityFields() {
-        val state = DcLocalPlaybackState(speed = 1.25f, pitch = 0.75f)
+        val state = DcLocalPlaybackState(speed = 1.25f, pitch = 0.75f, canExtendQueue = true, playbackError = DcSyncError.UNAVAILABLE)
         assertEquals(1.25f, DcJson.decodeFromString<LegacyPlayback>(DcJson.encodeToString(state)).speed)
-        val update = DcSyncMessage(DcSyncMessageType.UPDATE, speed = 1.5f, pitch = 0.75f)
+        val update =
+            DcSyncMessage(
+                DcSyncMessageType.UPDATE,
+                speed = 1.5f,
+                pitch = 0.75f,
+                canExtendQueue = true,
+                playbackError = DcSyncError.UNAVAILABLE,
+            )
         assertEquals(1.5f, DcJson.decodeFromString<LegacyPlayback>(DcJson.encodeToString(update)).speed)
         val info = DeviceInfoPayload("new", "New", "desktop", playbackVersion = 4, supportsPlaybackPitch = true)
         assertEquals(4, DcJson.decodeFromString<LegacyDeviceInfo>(DcJson.encodeToString(info)).playbackVersion)
@@ -273,6 +310,14 @@ class DeviceConnectPitchCodecTest {
         assertEquals(-1, restored.playback.queue.currentIndex)
         assertFalse(restored.playback.playing)
         assertFalse(restored.trackChanged)
+        val selected = reduceDcPlayback(removed, DcPlaybackCommand(DcPlaybackAction.SELECT, index = 0))!!.playback
+        val resumedUndo =
+            reduceDcPlayback(selected, DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(restoreUnselected)))!!
+        assertEquals(songs, resumedUndo.playback.queue.displayedItems)
+        assertEquals(0, resumedUndo.playback.queue.currentIndex)
+        assertTrue(resumedUndo.playback.playing)
+        assertEquals(selected.positionMs, resumedUndo.playback.positionMs)
+        assertFalse(resumedUndo.trackChanged)
     }
 
     @Test

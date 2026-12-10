@@ -50,13 +50,17 @@ data class PlaybackUiState(
     val playbackResource: PlaybackResource? = null,
     val playbackPitch: Float = 1f,
     val isPitchProcessingAvailable: Boolean = true,
+    val canExtendQueue: Boolean = false,
 ) {
     val currentPlaybackResource: PlaybackResource?
         get() = playbackResource?.takeIf { it.videoId == currentSong?.id }
 
     fun canSkipNext(allowSuggestions: Boolean = true): Boolean =
         currentQueueIndex in queue.indices &&
-            (currentQueueIndex < queue.lastIndex || repeatMode == RepeatMode.ALL || (allowSuggestions && suggestedTracks.isNotEmpty()))
+            (
+                currentQueueIndex < queue.lastIndex || repeatMode == RepeatMode.ALL || canExtendQueue ||
+                    (allowSuggestions && suggestedTracks.isNotEmpty())
+            )
 
     val canSkipPrevious: Boolean
         get() =

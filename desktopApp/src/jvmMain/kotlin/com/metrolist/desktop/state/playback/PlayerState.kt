@@ -599,6 +599,7 @@ object PlayerState {
                         finite = syncSession.finite,
                         explicitRadioQueue = syncSession.explicitRadioQueue,
                         recommendationsLocked = syncSession.recommendationsLocked,
+                        canExtendQueue = currentTrack?.let(::canLoadRecommendations) == true,
                         scrobbleSession = scrobbleManager.session(),
                     )
                 }
@@ -623,7 +624,7 @@ object PlayerState {
                         beginPlaybackTransition(allowAutomaticCache = false)
                         stopVideo()
                     }
-                    isPlaybackResolving = !playback.ready
+                    isPlaybackResolving = !playback.ready && playback.playbackError == null
                     if (controllerPlayback?.queue != playback.queue) {
                         queue.restore(playback.queue)
                         shuffleEnabled = playback.queue.isShuffled

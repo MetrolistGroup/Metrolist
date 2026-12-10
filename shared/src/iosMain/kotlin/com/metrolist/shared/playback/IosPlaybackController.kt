@@ -213,7 +213,11 @@ internal class IosPlaybackController(
             }
         }
         scope.launch {
-            combine(presentationState, player.readiness) { _, _ -> Unit }.collect { remote.localStateChanged() }
+            combine(
+                presentationState,
+                player.readiness,
+                snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
+            ) { _, _, _ -> Unit }.collect { remote.localStateChanged() }
         }
         scope.launch {
             player.volume.collect { if (controllerPlayback.value == null) deviceVolume.value = it }
@@ -270,6 +274,10 @@ internal class IosPlaybackController(
     private var explicitDeviceRadio = false
     private var deviceRecommendationsLocked = false
     private var pendingExplicitDeviceRadio = false
+    private val canLoadDeviceRecommendations: Boolean
+        get() =
+            deviceAudioOutputEnabled && !guestLocked && !inListenTogether &&
+                !deviceRecommendationsLocked && (!isFiniteQueue || canAutoLoadMore)
     private val deviceConnectPlayback =
         object : DeviceConnectPlaybackPort {
             override fun onExplicitRadioRequest() {
@@ -289,8 +297,11 @@ internal class IosPlaybackController(
                     val preserveEndedIntent =
                         deviceConnectRemote?.isActive == true &&
                             player.readiness.value == PlaybackReadiness.IDLE && pendingPlayback.value == null
+                    val failed = playbackError.value != null
                     val playing =
-                        if (preserveEndedIntent) {
+                        if (failed) {
+                            false
+                        } else if (preserveEndedIntent) {
                             deviceDesiredPlaying
                         } else {
                             (pendingPlayback.value?.startPlaying ?: player.wantsPlayback).also { deviceDesiredPlaying = it }
@@ -304,12 +315,16 @@ internal class IosPlaybackController(
                         durationMs = state.value.durationMs,
                         speed = player.playbackSpeed.value,
                         pitch = player.playbackPitch.value,
-                        ready = pendingPlayback.value == null && player.readiness.value == PlaybackReadiness.READY,
+                        ready = !failed && pendingPlayback.value == null && player.readiness.value == PlaybackReadiness.READY,
                         finite = isFiniteQueue,
                         scrobbleSession = scrobbleManager.session(),
                         volume = player.volume.value,
                         explicitRadioQueue = explicitDeviceRadio,
                         recommendationsLocked = deviceRecommendationsLocked,
+                        canExtendQueue =
+                            canLoadDeviceRecommendations && activeSong?.startsRadio == true &&
+                                suggestedTracks.value.any { !it.isUnavailable && !it.isLocal && !it.id.startsWith("local_") },
+                        playbackError = DcSyncError.UNAVAILABLE.takeIf { failed },
                     )
                 }
 
@@ -477,23 +492,38 @@ internal class IosPlaybackController(
                     if (enteringControllerMode) cancelDeviceLocalPlayback()
                 }
 
-            override suspend fun extendQueue(shouldCommit: () -> Boolean): DcLocalPlaybackState? =
+            override suspend fun extendQueue(
+                shouldCommit: () -> Boolean,
+                acceptCandidate: (DcLocalPlaybackState) -> Boolean,
+            ): DcLocalPlaybackState? =
                 withContext(Dispatchers.Main) {
-                    if (!shouldCommit() || deviceRecommendationsLocked || !deviceAudioOutputEnabled ||
-                        (isFiniteQueue && !canAutoLoadMore)
-                    ) {
-                        return@withContext null
-                    }
-                    val song = activeSong ?: return@withContext null
+                    if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
+                    val song = activeSong?.takeIf { it.startsRadio } ?: return@withContext null
                     if (suggestedTracks.value.isEmpty()) {
-                        if (currentRadioSeedId == null) bootstrapRecommendations(song.id) else continueRadioIfNeeded(song.id)
                         radioJob?.join()
+                        if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
+                        if (suggestedTracks.value.isEmpty()) {
+                            val seedId = currentRadioSeedId ?: song.id
+                            if (radioContinuation == null) {
+                                bootstrapRecommendations(seedId, currentRadioPlaylistId, currentRadioParams)
+                            } else {
+                                continueRadioIfNeeded(seedId)
+                            }
+                            radioJob?.join()
+                        }
                     }
-                    if (!shouldCommit()) return@withContext null
-                    val songs = suggestedTracks.value.take(6)
+                    if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
+                    val songs = suggestedTracks.value.filterNot { it.isUnavailable }.take(6)
                     if (songs.isEmpty()) return@withContext null
-                    suggestedTracks.value = suggestedTracks.value.drop(songs.size)
-                    editQueue { addToQueue(songs, false) }
+                    val queue =
+                        MusicQueue().apply {
+                            restore(connectedQueue())
+                            addToQueue(songs, false)
+                        }
+                    val candidate = snapshot().copy(queue = queue.snapshot())
+                    if (!shouldCommit() || !acceptCandidate(candidate)) return@withContext null
+                    suggestedTracks.value = suggestedTracks.value.filterNot { it in songs }
+                    editQueue { restore(candidate.queue) }
                     snapshot()
                 }
 
@@ -786,7 +816,7 @@ internal class IosPlaybackController(
                     queueTitle = remote.title,
                     isPlaying = remote.playing,
                     durationMs = remote.durationMs,
-                    isLoading = !remote.ready,
+                    isLoading = !remote.ready && remote.playbackError == null,
                     isShuffled = remote.queue.isShuffled,
                     repeatMode = RepeatMode.valueOf(remote.repeatMode.name),
                     playbackSpeed = remote.speed,
@@ -796,7 +826,8 @@ internal class IosPlaybackController(
                     isAudioProcessingAvailable = false,
                     queueChips = emptyList(),
                     suggestedTracks = emptyList(),
-                    error = null,
+                    canExtendQueue = remote.canExtendQueue,
+                    error = remote.playbackError?.let { PlaybackError.STREAM_UNAVAILABLE },
                     isVideoModeActive = false,
                     isVideoResolving = false,
                     videoPlaybackResource = null,
@@ -2015,7 +2046,12 @@ internal class IosPlaybackController(
     override fun setPlaybackSpeed(speed: Float) {
         if (inListenTogether) return
         val normalized = normalizePlaybackTempo(speed) ?: return
-        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.SPEED, speed = normalized))) return
+        val remote = deviceConnectRemote
+        val linkedPitch =
+            normalized.takeIf {
+                Settings.shared.varispeed && (remote?.isFollowing != true || remote?.targetSupportsPlaybackPitch == true)
+            }
+        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.SPEED, speed = normalized, pitch = linkedPitch))) return
         Settings.shared.playbackSpeed = normalized
         player.setPlaybackSpeed(normalized)
         if (Settings.shared.varispeed) setPlaybackPitch(normalized)

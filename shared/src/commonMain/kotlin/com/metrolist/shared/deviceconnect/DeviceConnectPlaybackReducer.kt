@@ -104,8 +104,12 @@ internal fun reduceDcPlayback(
             }
 
             DcPlaybackAction.SPEED -> {
-                if (!command.speed.isFinite() || command.speed !in 0.5f..2f) return null
-                state.copy(speed = command.speed)
+                if (!command.speed.isFinite() || command.speed !in 0.5f..2f ||
+                    command.pitch?.let { !it.isFinite() || it !in 0.5f..2f } == true
+                ) {
+                    return null
+                }
+                state.copy(speed = command.speed, pitch = command.pitch?.takeIf { state.pitch != null } ?: state.pitch)
             }
 
             DcPlaybackAction.PITCH -> {
@@ -299,7 +303,7 @@ internal fun reduceDcPlayback(
 
         DcPlaybackAction.RESTORE_QUEUE -> {
             val restored = command.queue ?: return null
-            if (!validDcPlayback(state.copy(queue = restored)) ||
+            if (!validDcPlayback(state.copy(queue = restored, playing = false)) ||
                 command.indices.any { it !in restored.displayedItems.indices }
             ) {
                 return null
@@ -318,7 +322,9 @@ internal fun reduceDcPlayback(
                 } else {
                     restored.currentIndex
                 }
-            queue.restore(if (command.preserveCurrentTrack) restored.copy(currentIndex = restoredIndex) else restored)
+            val restoredQueue = if (command.preserveCurrentTrack) restored.copy(currentIndex = restoredIndex) else restored
+            if (!validDcPlaybackScalars(state.copy(queue = restoredQueue))) return null
+            queue.restore(restoredQueue)
             if (!command.preserveCurrentTrack && (currentSong != queue.currentItem() || restored.currentIndex in command.indices)) {
                 trackChanged = true
                 next =

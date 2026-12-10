@@ -85,6 +85,8 @@ data class DcLocalPlaybackState(
     val volume: Float = 1f,
     val explicitRadioQueue: Boolean = false,
     val recommendationsLocked: Boolean = false,
+    val canExtendQueue: Boolean = false,
+    val playbackError: DcSyncError? = null,
 )
 
 /** The target device's playback at one instant; [playback] position is valid at [anchorTimeMs] on the target's clock. */
@@ -150,6 +152,12 @@ interface DeviceConnectPlaybackPort {
 
     suspend fun extendQueue(shouldCommit: () -> Boolean): DcLocalPlaybackState? = null
 
+    /** Staging ports must call [acceptCandidate] before consuming suggestions or changing the queue. */
+    suspend fun extendQueue(
+        shouldCommit: () -> Boolean,
+        acceptCandidate: (DcLocalPlaybackState) -> Boolean,
+    ): DcLocalPlaybackState? = extendQueue(shouldCommit)?.takeIf(acceptCandidate)
+
     suspend fun acknowledge(snapshot: DcPlaybackSnapshot) = Unit
 
     fun setExternalReportingEnabled(
@@ -197,4 +205,6 @@ data class DcSyncMessage(
     val pause: Boolean = false,
     val error: DcSyncError? = null,
     val queueStateId: String = "",
+    val canExtendQueue: Boolean = false,
+    val playbackError: DcSyncError? = null,
 )
