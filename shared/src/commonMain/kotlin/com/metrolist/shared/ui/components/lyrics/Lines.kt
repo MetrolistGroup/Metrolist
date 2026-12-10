@@ -679,29 +679,23 @@ internal class LineLookState(
         durationMs: Int,
     ): Float = FastOutSlowInEasing.transform((clockMs / durationMs.coerceAtLeast(1)).coerceIn(0f, 1f))
 
-    private fun mix(
+    // Reads the clock only while this value moves, so draw blocks that use a settled value do not re-record every frame.
+    private fun Segment.mix(
         a: Float,
         b: Float,
-        t: Float,
-    ): Float = a + (b - a) * t
+        durationMs: Int,
+    ): Float = if (a == b) b else a + (b - a) * fraction(clock.value, durationMs)
 
     val alpha: Float
-        get() = segment.let { mix(it.from.alpha, it.to.alpha, fraction(it.clock.value, it.alphaMs)) }
+        get() = segment.run { mix(from.alpha, to.alpha, alphaMs) }
     val translationAlpha: Float
-        get() =
-            segment.let {
-                mix(
-                    it.from.translationAlpha,
-                    it.to.translationAlpha,
-                    fraction(it.clock.value, it.alphaMs),
-                )
-            }
+        get() = segment.run { mix(from.translationAlpha, to.translationAlpha, alphaMs) }
     val focusedAlpha: Float
-        get() = segment.let { mix(it.from.focusedAlpha, it.to.focusedAlpha, fraction(it.clock.value, it.alphaMs)) }
+        get() = segment.run { mix(from.focusedAlpha, to.focusedAlpha, alphaMs) }
     val visibility: Float
-        get() = segment.let { mix(it.from.visibility, it.to.visibility, fraction(it.clock.value, LINE_VISIBILITY_MS)) }
+        get() = segment.run { mix(from.visibility, to.visibility, LINE_VISIBILITY_MS) }
     val scale: Float
-        get() = segment.let { mix(it.from.scale, it.to.scale, fraction(it.clock.value, it.scaleMs)) }
+        get() = segment.run { mix(from.scale, to.scale, scaleMs) }
 
     private fun current(): LineLook = LineLook(alpha, translationAlpha, focusedAlpha, visibility, scale)
 
