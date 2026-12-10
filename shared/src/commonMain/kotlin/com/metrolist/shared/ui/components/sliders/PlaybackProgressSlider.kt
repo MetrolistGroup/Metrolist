@@ -73,6 +73,7 @@ fun PlaybackProgressSlider(
     trackThicknessDp: Float = Settings.shared.sliderTrackThicknessDp,
     valueProvider: () -> Float = { value },
     songId: String? = null,
+    metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -97,8 +98,7 @@ fun PlaybackProgressSlider(
     val focused by interactionSource.collectIsFocusedAsState()
     val isTv = LocalIsTv.current
     val focusColor = MaterialTheme.colorScheme.primary
-    val isMetroEasterEgg = Settings.shared.metroEasterEggActive
-    if (style == SliderStyle.DEFAULT_BUFFERED && !isMetroEasterEgg) {
+    if (style == SliderStyle.DEFAULT_BUFFERED) {
         // The Default slider stays stock, so the buffered part only shows on this separate style.
         val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFraction, colors, enabled) }
         val stockModifier =
@@ -132,7 +132,7 @@ fun PlaybackProgressSlider(
         }
         return
     }
-    if (style == SliderStyle.DEFAULT && !isMetroEasterEgg) {
+    if (style == SliderStyle.DEFAULT) {
         if (!showThumb) {
             Slider(
                 state = sliderState,
@@ -200,90 +200,91 @@ fun PlaybackProgressSlider(
         interactionSource = interactionSource,
         thumb = { Spacer(Modifier.size(0.dp)) },
         track = { state ->
-            if (isMetroEasterEgg) {
-                MetroProgress(
-                    progress = { state.value },
-                    bufferedFraction = bufferedFraction,
-                    color = activeColor,
-                    isDragging = dragging,
-                    animate = motionEnabled,
-                    songId = songId,
-                )
-            } else {
-                when (style) {
-                    SliderStyle.SQUIGGLY -> {
-                        SquigglyProgress(
+            when (style) {
+                SliderStyle.METRO -> {
+                    MetroProgress(
+                        progress = { state.value },
+                        bufferedFraction = bufferedFraction,
+                        color = activeColor,
+                        isDragging = dragging,
+                        animate = motionEnabled,
+                        songId = songId,
+                        transitionState = metroTransitionState,
+                    )
+                }
+
+                SliderStyle.SQUIGGLY -> {
+                    SquigglyProgress(
+                        progress = { state.value },
+                        bufferedFraction = bufferedFraction,
+                        color = activeColor,
+                        isPlaying = isPlaying,
+                        isDragging = dragging,
+                        animate = motionEnabled,
+                        thickness = trackThickness,
+                        showThumb = showThumb,
+                    )
+                }
+
+                SliderStyle.WAVY, SliderStyle.LINEAR_WAVY -> {
+                    // Ported from Metrolist's WavySlider: spring amplitude and 8dp round thumb.
+                    val amplitude by animateFloatAsState(
+                        targetValue = if (isPlaying) 1f else 0f,
+                        animationSpec = if (animate) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
+                        label = "amplitude",
+                    )
+                    val stroke = with(LocalDensity.current) { Stroke(width = trackThickness.toPx(), cap = StrokeCap.Round) }
+                    val thumbRadius = maxOf(8.dp, trackThickness)
+                    val waveHeight =
+                        WavyProgressIndicatorDefaults.LinearContainerHeight *
+                            (trackThickness / MaterialWavyStrokeWidth)
+                    Box(
+                        Modifier.fillMaxWidth().height(maxOf(waveHeight, thumbRadius * 2)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        WavyProgress(
                             progress = { state.value },
                             bufferedFraction = bufferedFraction,
+                            amplitude = amplitude,
                             color = activeColor,
-                            isPlaying = isPlaying,
-                            isDragging = dragging,
-                            animate = motionEnabled,
-                            thickness = trackThickness,
-                            showThumb = showThumb,
+                            trackColor = inactiveColor,
+                            stroke = stroke,
+                            gapSize = WavyProgressIndicatorDefaults.LinearIndicatorTrackGapSize + if (showThumb) thumbRadius else 0.dp,
+                            moving = motionEnabled && isPlaying && !dragging,
+                            thumbRadius = if (showThumb) thumbRadius else 0.dp,
+                            modifier = Modifier.fillMaxWidth(),
                         )
-                    }
-
-                    SliderStyle.WAVY, SliderStyle.LINEAR_WAVY -> {
-                        // Ported from Metrolist's WavySlider: spring amplitude and 8dp round thumb.
-                        val amplitude by animateFloatAsState(
-                            targetValue = if (isPlaying) 1f else 0f,
-                            animationSpec = if (animate) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
-                            label = "amplitude",
-                        )
-                        val stroke = with(LocalDensity.current) { Stroke(width = trackThickness.toPx(), cap = StrokeCap.Round) }
-                        val thumbRadius = maxOf(8.dp, trackThickness)
-                        val waveHeight =
-                            WavyProgressIndicatorDefaults.LinearContainerHeight *
-                                (trackThickness / MaterialWavyStrokeWidth)
-                        Box(
-                            Modifier.fillMaxWidth().height(maxOf(waveHeight, thumbRadius * 2)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            WavyProgress(
-                                progress = { state.value },
-                                bufferedFraction = bufferedFraction,
-                                amplitude = amplitude,
-                                color = activeColor,
-                                trackColor = inactiveColor,
-                                stroke = stroke,
-                                gapSize = WavyProgressIndicatorDefaults.LinearIndicatorTrackGapSize + if (showThumb) thumbRadius else 0.dp,
-                                moving = motionEnabled && isPlaying && !dragging,
-                                thumbRadius = if (showThumb) thumbRadius else 0.dp,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            if (showThumb) {
-                                Canvas(Modifier.fillMaxWidth().height(thumbRadius * 2)) {
-                                    val fraction = if (layoutDirection == LayoutDirection.Rtl) 1f - state.value else state.value
-                                    drawCircle(
-                                        color = if (enabled) colors.thumbColor else colors.disabledThumbColor,
-                                        radius = thumbRadius.toPx(),
-                                        center = Offset(size.width * fraction, center.y),
-                                    )
-                                }
+                        if (showThumb) {
+                            Canvas(Modifier.fillMaxWidth().height(thumbRadius * 2)) {
+                                val fraction = if (layoutDirection == LayoutDirection.Rtl) 1f - state.value else state.value
+                                drawCircle(
+                                    color = if (enabled) colors.thumbColor else colors.disabledThumbColor,
+                                    radius = thumbRadius.toPx(),
+                                    center = Offset(size.width * fraction, center.y),
+                                )
                             }
                         }
                     }
+                }
 
-                    else -> {
-                        Canvas(Modifier.fillMaxWidth().height(trackThickness)) {
-                            val playedX = size.width * state.value
-                            val rawBuffered = bufferedFraction.takeIf { it.isFinite() } ?: state.value
-                            val bufferedX = size.width * rawBuffered.coerceIn(state.value, 1f)
-                            val strokeWidth = trackThickness.toPx()
-                            scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
-                                drawLine(inactiveColor, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth, StrokeCap.Round)
-                                if (bufferedX > playedX) {
-                                    drawLine(
-                                        activeColor.copy(alpha = activeColor.alpha * 0.38f),
-                                        Offset(0f, center.y),
-                                        Offset(bufferedX, center.y),
-                                        strokeWidth,
-                                        StrokeCap.Round,
-                                    )
-                                }
-                                drawLine(activeColor, Offset(0f, center.y), Offset(playedX, center.y), strokeWidth, StrokeCap.Round)
+                else -> {
+                    Canvas(Modifier.fillMaxWidth().height(trackThickness)) {
+                        val playedX = size.width * state.value
+                        val rawBuffered = bufferedFraction.takeIf { it.isFinite() } ?: state.value
+                        val bufferedX = size.width * rawBuffered.coerceIn(state.value, 1f)
+                        val strokeWidth = trackThickness.toPx()
+                        scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
+                            drawLine(inactiveColor, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth, StrokeCap.Round)
+                            if (bufferedX > playedX) {
+                                drawLine(
+                                    activeColor.copy(alpha = activeColor.alpha * 0.38f),
+                                    Offset(0f, center.y),
+                                    Offset(bufferedX, center.y),
+                                    strokeWidth,
+                                    StrokeCap.Round,
+                                )
                             }
+                            drawLine(activeColor, Offset(0f, center.y), Offset(playedX, center.y), strokeWidth, StrokeCap.Round)
                         }
                     }
                 }

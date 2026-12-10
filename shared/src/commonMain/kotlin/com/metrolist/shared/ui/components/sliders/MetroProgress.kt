@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,6 +38,17 @@ import com.metrolist.shared.ui.sound.MetroEasterEggState
 import com.metrolist.shared.ui.sound.MetroSkipDirection
 import org.jetbrains.compose.resources.imageResource
 
+@Stable
+class MetroProgressTransitionState {
+    internal var previousSongId: String? = null
+    internal var currentTrackSongId: String? = null
+    internal var lastSongProgress: Float = 0f
+    internal var isTransitioning by mutableStateOf(false)
+    internal val headFraction = Animatable(0f)
+    internal val alpha = Animatable(1f)
+    internal var trackWidthPx: Float = 0f
+}
+
 @Composable
 internal fun MetroProgress(
     progress: () -> Float,
@@ -46,6 +57,7 @@ internal fun MetroProgress(
     isDragging: Boolean,
     animate: Boolean,
     songId: String? = null,
+    transitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
     modifier: Modifier = Modifier,
 ) {
     val trainBitmap = imageResource(Res.drawable.metro_train)
@@ -59,63 +71,56 @@ internal fun MetroProgress(
     val trainHeightPx = with(density) { trainHeight.toPx() }
     val trainWidthPx = trainHeightPx * 13.0f
 
-    var previousSongId by remember { mutableStateOf<String?>(null) }
-    var currentTrackSongId by remember { mutableStateOf<String?>(null) }
-    var lastSongProgress by remember { mutableFloatStateOf(0f) }
-    var isTransitioning by remember { mutableStateOf(false) }
-    val transitionHeadFraction = remember { Animatable(0f) }
-    val transitionAlpha = remember { Animatable(1f) }
-    var trackWidthPx by remember { mutableFloatStateOf(0f) }
-
     LaunchedEffect(isDragging) {
-        if (isDragging && isTransitioning) {
-            transitionHeadFraction.stop()
-            transitionAlpha.stop()
-            transitionAlpha.snapTo(1f)
-            isTransitioning = false
+        if (isDragging && transitionState.isTransitioning) {
+            transitionState.headFraction.stop()
+            transitionState.alpha.stop()
+            transitionState.alpha.snapTo(1f)
+            transitionState.isTransitioning = false
         }
     }
 
     LaunchedEffect(songId) {
-        val prev = previousSongId
-        previousSongId = songId
+        val prev = transitionState.previousSongId
+        transitionState.previousSongId = songId
         if (prev != null && songId != null && prev != songId && animate && !isDragging) {
             val direction = MetroEasterEggState.consumeSkipDirection()
-            isTransitioning = true
+            transitionState.isTransitioning = true
             try {
                 if (direction == MetroSkipDirection.BACKWARD) {
                     // Going back to a previous track: fade out cleanly in place without shooting forward or moonwalking.
-                    transitionHeadFraction.snapTo(lastSongProgress.coerceIn(0f, 1f))
-                    transitionAlpha.snapTo(1f)
-                    transitionAlpha.animateTo(
+                    transitionState.headFraction.snapTo(transitionState.lastSongProgress.coerceIn(0f, 1f))
+                    transitionState.alpha.snapTo(1f)
+                    transitionState.alpha.animateTo(
                         targetValue = 0f,
                         animationSpec = tween(durationMillis = 200),
                     )
-                    transitionHeadFraction.snapTo(0f)
-                    transitionAlpha.snapTo(1f)
+                    transitionState.headFraction.snapTo(0f)
+                    transitionState.alpha.snapTo(1f)
                 } else {
                     // Track completion or skip forward: continue forward from current position, exit right, start at 0.0f.
+                    val trackWidthPx = transitionState.trackWidthPx
                     val trainWidthFraction = if (trackWidthPx > 0f) trainWidthPx / trackWidthPx else 0.75f
-                    val start = lastSongProgress.coerceIn(0f, 1f)
+                    val start = transitionState.lastSongProgress.coerceIn(0f, 1f)
                     val target = 1.0f + trainWidthFraction
                     val distance = (target - start).coerceAtLeast(0.15f)
                     val duration = (distance * 450f).toInt().coerceIn(280, 650)
 
-                    transitionAlpha.snapTo(1f)
-                    transitionHeadFraction.snapTo(start)
-                    transitionHeadFraction.animateTo(
+                    transitionState.alpha.snapTo(1f)
+                    transitionState.headFraction.snapTo(start)
+                    transitionState.headFraction.animateTo(
                         targetValue = target,
                         animationSpec = tween(durationMillis = duration, easing = FastOutLinearInEasing),
                     )
-                    transitionHeadFraction.snapTo(0f)
+                    transitionState.headFraction.snapTo(0f)
                 }
             } finally {
-                currentTrackSongId = songId
-                lastSongProgress = 0f
-                isTransitioning = false
+                transitionState.currentTrackSongId = songId
+                transitionState.lastSongProgress = 0f
+                transitionState.isTransitioning = false
             }
         } else {
-            currentTrackSongId = songId
+            transitionState.currentTrackSongId = songId
         }
     }
 
@@ -125,20 +130,20 @@ internal fun MetroProgress(
                 .fillMaxWidth()
                 .height(48.dp)
                 .onSizeChanged { size ->
-                    trackWidthPx = size.width.toFloat()
+                    transitionState.trackWidthPx = size.width.toFloat()
                 },
     ) {
         val currentProgress =
-            if (!isDragging && isTransitioning) {
-                transitionHeadFraction.value
+            if (!isDragging && transitionState.isTransitioning) {
+                transitionState.headFraction.value
             } else {
                 val p = progress().coerceIn(0f, 1f)
-                if (songId == currentTrackSongId) {
-                    lastSongProgress = p
+                if (songId == transitionState.currentTrackSongId) {
+                    transitionState.lastSongProgress = p
                 }
                 p
             }
-        val trainAlpha = if (!isDragging && isTransitioning) transitionAlpha.value else 1f
+        val trainAlpha = if (!isDragging && transitionState.isTransitioning) transitionState.alpha.value else 1f
         val isRtl = layoutDirection == LayoutDirection.Rtl
 
         scale(scaleX = if (isRtl) -1f else 1f, scaleY = 1f) {
