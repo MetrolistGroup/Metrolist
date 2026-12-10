@@ -246,10 +246,11 @@ class PlaybackControllerPlayerSession(
 
     override fun discardQueueUndo(removals: List<QueueRemoval>) {
         pendingRemovals = pendingRemovals - removals.toSet()
+        controller.discardQueueUndo(removals)
     }
 
     override fun restoreQueueItems(removals: List<QueueRemoval>) {
-        discardQueueUndo(removals)
+        pendingRemovals = pendingRemovals - removals.toSet()
         controller.restoreQueueItems(removals)
     }
 

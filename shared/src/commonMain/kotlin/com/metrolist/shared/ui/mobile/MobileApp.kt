@@ -365,8 +365,6 @@ fun MobileApp(
     val scope = rememberCoroutineScope()
     val deviceConnectSettingsHost =
         deviceConnectManager?.let { manager ->
-            val deviceState by manager.state.collectAsState()
-            DeviceConnectPairingHost(deviceState, manager::approvePairing, manager::rejectPairing)
             DeviceConnectSettingsHost(
                 state = manager.state,
                 playbackState = manager.remote.state,
@@ -889,6 +887,10 @@ fun MobileApp(
         pureBlack = pureBlack,
         seedFromArtwork = artworkSeedColor != null,
     ) {
+        deviceConnectManager?.let { manager ->
+            val deviceState by manager.state.collectAsState()
+            DeviceConnectPairingHost(deviceState, manager::approvePairing, manager::rejectPairing)
+        }
         NavigationContentProvider(
             LocalNavigationContainerState provides containers,
             LocalPlaybackController provides playbackController,

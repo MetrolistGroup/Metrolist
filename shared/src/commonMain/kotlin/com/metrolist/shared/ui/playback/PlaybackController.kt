@@ -195,6 +195,8 @@ interface PlaybackController {
 
     fun restoreQueueItems(removals: List<QueueRemoval>) = Unit
 
+    fun discardQueueUndo(removals: List<QueueRemoval>) = Unit
+
     fun moveQueueItem(
         from: Int,
         to: Int,

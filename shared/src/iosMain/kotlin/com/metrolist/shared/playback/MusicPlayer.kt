@@ -224,6 +224,7 @@ class MusicPlayer internal constructor(
     internal var onRemotePlay: (() -> Boolean)? = null
     internal var onRemotePause: (() -> Boolean)? = null
     internal var onRemoteTogglePlayPause: (() -> Boolean)? = null
+    internal var isDeviceConnectFollower: () -> Boolean = { false }
     internal var canResumeOnBluetoothConnect: () -> Boolean = { false }
     internal val sabrPreparationFailures = MutableSharedFlow<IosAudioCaptureFailure>(extraBufferCapacity = 8)
     private val playbackCommandEvents = MutableStateFlow(0L)
@@ -854,6 +855,15 @@ class MusicPlayer internal constructor(
                 audioSessionEventGeneration++
                 val userInfo = notification?.userInfo ?: return@addObserverForName
                 val typeNumber = userInfo[AVAudioSessionInterruptionTypeKey] as? NSNumber ?: return@addObserverForName
+                if (isDeviceConnectFollower()) {
+                    when (typeNumber.unsignedLongValue) {
+                        AVAudioSessionInterruptionTypeBegan -> audioSessionInterrupted = true
+                        AVAudioSessionInterruptionTypeEnded -> audioSessionInterrupted = false
+                    }
+                    wasPlayingBeforeInterruption = false
+                    pendingInterruptionRecovery = false
+                    return@addObserverForName
+                }
                 if (typeNumber.unsignedLongValue == AVAudioSessionInterruptionTypeBegan) {
                     audioSessionInterrupted = true
                     val pausedPending = onRemotePause?.invoke() == true
@@ -891,6 +901,11 @@ class MusicPlayer internal constructor(
                 val userInfo = notification?.userInfo ?: return@addObserverForName
                 val reasonNumber = userInfo[AVAudioSessionRouteChangeReasonKey] as? NSNumber ?: return@addObserverForName
                 logAudioSession("iOS audio route changed", reasonNumber.unsignedLongValue.toString())
+                if (isDeviceConnectFollower()) {
+                    wasPlayingBeforeInterruption = false
+                    pendingInterruptionRecovery = false
+                    return@addObserverForName
+                }
                 if (reasonNumber.unsignedLongValue == AVAudioSessionRouteChangeReasonOldDeviceUnavailable) {
                     wasPlayingBeforeInterruption = false
                     pendingInterruptionRecovery = false
@@ -1415,6 +1430,20 @@ class MusicPlayer internal constructor(
         nowPlayingArtworkImage = null
         clearNowPlayingAnimatedArtwork(updateInfo = false)
         MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = null
+    }
+
+    internal fun clearSelection() {
+        stop()
+        metadataDurationSeconds = null
+        publishedDurationMs = -1L
+        _duration.value = 0L
+        _bufferedPosition.value = 0L
+        _isWaitingToPlay.value = false
+        _loadError.value = null
+        audioCaptureFailure = null
+        failedPlaybackCategory = PlaybackFailureCategory.UNKNOWN
+        failedPlaybackWanted = false
+        _currentSong.value = null
     }
 
     fun seekTo(

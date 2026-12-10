@@ -129,9 +129,32 @@ class DeviceConnectPitchCodecTest {
                 assertFalse(next.ready)
             }
         }
-        val advanced = reduceDcPlayback(state, DcPlaybackCommand(DcPlaybackAction.NEXT, startPlaying = false))!!.playback
+        for (startPlaying in listOf(false, true, null)) {
+            for (action in listOf(DcPlaybackAction.NEXT, DcPlaybackAction.PREVIOUS)) {
+                val command = DcPlaybackCommand(action, startPlaying = startPlaying)
+                val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(command))
+                val initial = state.copy(queue = state.queue.copy(currentIndex = if (action == DcPlaybackAction.NEXT) 0 else 1))
+                val selected = reduceDcPlayback(initial, received)!!.playback
+                assertEquals(startPlaying != false, selected.playing)
+                assertEquals(if (action == DcPlaybackAction.NEXT) 1 else 0, selected.queue.currentIndex)
+            }
+        }
+        val advanced = reduceDcPlayback(state, DcJson.decodeFromString<DcPlaybackCommand>("""{"action":"NEXT"}"""))!!.playback
         assertTrue(advanced.playing)
         assertEquals(1, advanced.queue.currentIndex)
+        val previous = DcJson.decodeFromString<DcPlaybackCommand>("""{"action":"PREVIOUS","startPlaying":false}""")
+        val wrapped = reduceDcPlayback(state.copy(positionMs = 1_000L, repeatMode = DcRepeatMode.ALL), previous)!!.playback
+        assertEquals(1, wrapped.queue.currentIndex)
+        assertFalse(wrapped.playing)
+        val restarted =
+            reduceDcPlayback(
+                state.copy(positionMs = 4_000L, playing = true, repeatMode = DcRepeatMode.ALL),
+                previous,
+            )!!.playback
+        assertEquals(0, restarted.queue.currentIndex)
+        assertEquals(0L, restarted.positionMs)
+        assertTrue(restarted.playing)
+        assertTrue(restarted.ready)
         for (playing in listOf(false, true)) {
             for (startPlaying in listOf(false, true)) {
                 val command =
@@ -147,6 +170,67 @@ class DeviceConnectPitchCodecTest {
                 assertEquals(playing, retained.playing)
                 assertTrue(retained.ready)
             }
+        }
+    }
+
+    @Test
+    fun removalUndoPreservesTheLiveOccurrenceAndPlaybackThroughTheWire() {
+        val songs = listOf(seed, seed.copy(id = "removed"), seed, seed.copy(id = "also-removed"))
+        val original =
+            MusicQueueSnapshot(
+                displayedItems = songs,
+                originalItems = listOf(songs[1], seed, songs[3], seed),
+                currentIndex = 0,
+                isShuffled = true,
+                originalIndices = listOf(1, 0, 3, 2),
+            )
+        val command =
+            DcPlaybackCommand(
+                DcPlaybackAction.RESTORE_QUEUE,
+                queue = original,
+                indices = setOf(1, 3),
+                preserveCurrentTrack = true,
+                startPlaying = true,
+            )
+        val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(command))
+        for (playing in listOf(false, true)) {
+            val live =
+                DcLocalPlaybackState(
+                    queue =
+                        MusicQueueSnapshot(
+                            displayedItems = listOf(seed, seed),
+                            originalItems = listOf(seed, seed),
+                            currentIndex = 1,
+                            isShuffled = true,
+                            originalIndices = listOf(0, 1),
+                        ),
+                    positionMs = 4_200L,
+                    durationMs = 9_000L,
+                    playing = playing,
+                    ready = true,
+                )
+            val restored = reduceDcPlayback(live, received)!!
+            assertEquals(songs, restored.playback.queue.displayedItems)
+            assertEquals(original.originalItems, restored.playback.queue.originalItems)
+            assertEquals(original.originalIndices, restored.playback.queue.originalIndices)
+            assertTrue(restored.playback.queue.isShuffled)
+            assertEquals(2, restored.playback.queue.currentIndex)
+            assertEquals(4_200L, restored.playback.positionMs)
+            assertEquals(9_000L, restored.playback.durationMs)
+            assertEquals(playing, restored.playback.playing)
+            assertTrue(restored.playback.ready)
+            assertFalse(restored.trackChanged)
+            val unrelated =
+                live.copy(
+                    queue =
+                        live.queue.copy(
+                            displayedItems = listOf(seed),
+                            originalItems = listOf(seed),
+                            currentIndex = 0,
+                            originalIndices = listOf(0),
+                        ),
+                )
+            assertNull(reduceDcPlayback(unrelated, received))
         }
     }
 

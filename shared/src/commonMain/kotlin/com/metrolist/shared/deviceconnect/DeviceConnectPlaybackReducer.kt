@@ -165,15 +165,23 @@ internal fun reduceDcPlayback(
         DcPlaybackAction.NEXT -> {
             val index = queue.currentIndex.value + 1
             when {
-                index in queue.items.value.indices -> select(index)
-                state.repeatMode == DcRepeatMode.ALL && queue.items.value.isNotEmpty() -> select(0)
+                index in queue.items.value.indices -> select(index, playing = command.startPlaying ?: true)
+                state.repeatMode == DcRepeatMode.ALL && queue.items.value.isNotEmpty() -> select(0, playing = command.startPlaying ?: true)
                 else -> next = next.copy(playing = false)
             }
         }
 
         DcPlaybackAction.PREVIOUS -> {
             if (queue.currentItem() == null) return null
-            if (state.positionMs > 3_000L) next = next.copy(positionMs = 0L) else select((queue.currentIndex.value - 1).coerceAtLeast(0))
+            if (state.positionMs > 3_000L) {
+                next = next.copy(positionMs = 0L)
+            } else {
+                val index = queue.currentIndex.value - 1
+                select(
+                    if (index < 0 && state.repeatMode == DcRepeatMode.ALL) queue.items.value.lastIndex else index.coerceAtLeast(0),
+                    playing = command.startPlaying ?: true,
+                )
+            }
         }
 
         DcPlaybackAction.SELECT -> {
@@ -297,8 +305,22 @@ internal fun reduceDcPlayback(
                 return null
             }
             val currentSong = queue.currentItem()
+            val restoredIndex =
+                if (command.preserveCurrentTrack) {
+                    val remaining = restored.displayedItems.indices.filterNot { it in command.indices }
+                    val expected =
+                        MusicQueue().apply {
+                            restore(restored)
+                            removeAt(command.indices)
+                        }
+                    if (!sameDcQueue(expected.snapshot(), state.queue)) return null
+                    remaining.getOrNull(state.queue.currentIndex) ?: return null
+                } else {
+                    restored.currentIndex
+                }
             queue.restore(restored)
-            if (currentSong != queue.currentItem() || restored.currentIndex in command.indices) {
+            if (command.preserveCurrentTrack) queue.skipTo(restoredIndex)
+            if (!command.preserveCurrentTrack && (currentSong != queue.currentItem() || restored.currentIndex in command.indices)) {
                 trackChanged = true
                 next =
                     next.copy(

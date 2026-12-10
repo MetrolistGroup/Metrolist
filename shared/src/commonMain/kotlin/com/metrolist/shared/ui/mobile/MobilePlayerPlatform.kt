@@ -248,7 +248,17 @@ internal class MobilePlayerPlatform(
             )
         }
         var showSleepTimer by remember { mutableStateOf(false) }
-        if (playerSession != null) {
+        val devicePlayback =
+            deviceConnect
+                ?.remote
+                ?.state
+                ?.collectAsState()
+                ?.value ?: DcSyncState()
+        val canUseSleepTimer = !isGuest && !(devicePlayback.sessionId != null && deviceConnect?.remote?.isFollowing == true)
+        LaunchedEffect(canUseSleepTimer) {
+            if (!canUseSleepTimer) showSleepTimer = false
+        }
+        if (playerSession != null && canUseSleepTimer) {
             PopupVisibility(visible = showSleepTimer) {
                 val timerState by playerSession.sleepTimerState.collectAsState()
                 SleepTimerDialog(
@@ -301,7 +311,7 @@ internal class MobilePlayerPlatform(
                                     showDescription = false,
                                 ),
                                 tempoPitchMenuAction(varispeed = Settings.shared.varispeed) { showTempoPitch = true },
-                                playerSession?.takeUnless { isGuest }?.let {
+                                playerSession?.takeIf { canUseSleepTimer }?.let {
                                     PlayerMenuAction(
                                         icon = MetrolistIcons.Outlined.Bedtime,
                                         title = stringResource(Res.string.sleep_timer),

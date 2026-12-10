@@ -18,8 +18,10 @@ import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.deviceconnect.DcPlaybackSnapshot
 import com.metrolist.shared.deviceconnect.DcRepeatMode
 import com.metrolist.shared.deviceconnect.DcScrobbleSession
+import com.metrolist.shared.deviceconnect.DcSyncError
 import com.metrolist.shared.deviceconnect.DeviceConnectPlaybackPort
 import com.metrolist.shared.deviceconnect.DeviceConnectRemote
+import com.metrolist.shared.deviceconnect.sameDcQueue
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.sponsorblock_skipped
 import com.metrolist.shared.listentogether.ListenTogetherManager
@@ -201,6 +203,7 @@ internal class IosPlaybackController(
 
     internal fun bindDeviceConnect(remote: DeviceConnectRemote) {
         deviceConnectRemote = remote
+        player.isDeviceConnectFollower = { remote.isFollowing }
         deviceDesiredPlaying = player.wantsPlayback
         remote.attach(deviceConnectPlayback)
         scope.launch {
@@ -220,8 +223,10 @@ internal class IosPlaybackController(
     private fun connectedQueue(): MusicQueueSnapshot =
         controllerPlayback.value?.queue ?: pendingPlayback.value?.queueSnapshot ?: player.queueSnapshot()
 
-    private fun interceptDeviceCommand(command: DcPlaybackCommand): Boolean =
-        deviceConnectRemote?.intercept(command, expectedQueue = connectedQueue()) == true
+    private fun interceptDeviceCommand(
+        command: DcPlaybackCommand,
+        expectedQueue: MusicQueueSnapshot = connectedQueue(),
+    ): Boolean = deviceConnectRemote?.intercept(command, expectedQueue = expectedQueue) == true
 
     internal fun bindListenTogether(manager: ListenTogetherManager) {
         listenTogether = manager
@@ -275,6 +280,9 @@ internal class IosPlaybackController(
             override val canStartDefaultPlayback: Boolean
                 get() = !guestLocked && !inListenTogether
 
+            override val canExtendFiniteQueue: Boolean
+                get() = canAutoLoadMore && !deviceRecommendationsLocked
+
             override suspend fun snapshot(): DcLocalPlaybackState =
                 withContext(Dispatchers.Main) {
                     controllerPlayback.value?.let { return@withContext it }
@@ -313,11 +321,12 @@ internal class IosPlaybackController(
                 withContext(Dispatchers.Main) {
                     if (!shouldCommit() || !deviceAudioOutputEnabled || guestLocked || inListenTogether) return@withContext
                     val playback = snapshot.playback
+                    if (deviceConnectRemote?.isActive == true && appliedDeviceSession != snapshot.sessionId) cancelLocalPreloading()
                     deviceDesiredPlaying = playback.playing
                     val song = playback.queue.displayedItems.getOrNull(playback.queue.currentIndex)
                     val trackChanged = appliedDeviceSession != snapshot.sessionId || appliedDeviceTrackRevision != snapshot.trackRevision
                     if (song == null) {
-                        cancelDeviceLocalPlayback()
+                        cancelDeviceLocalPlayback(clearSelection = true)
                         player.editQueue { restore(playback.queue) }
                         queueTitle.value = playback.title
                         savePlaybackState()
@@ -389,10 +398,9 @@ internal class IosPlaybackController(
                 withContext(Dispatchers.Main) {
                     val wasProvisional = controllerPlaybackProvisional
                     val previous =
-                        controllerPlayback.value
-                            ?.takeUnless { controllerPlaybackProvisional && it.queue.displayedItems.isEmpty() }
-                            ?: playbackBeforeController.takeIf { playback == null && controllerPlayback.value != null }
+                        if (playback == null && wasProvisional) playbackBeforeController else controllerPlayback.value
                     if (playback == null && previous != null) {
+                        if (!wasProvisional) clearRadioState()
                         val song = previous.queue.displayedItems.getOrNull(previous.queue.currentIndex)
                         player.editQueue { restore(previous.queue) }
                         pendingPlayback.value =
@@ -413,6 +421,7 @@ internal class IosPlaybackController(
                         isFiniteQueue = previous.finite
                         explicitDeviceRadio = previous.explicitRadioQueue
                         deviceRecommendationsLocked = previous.recommendationsLocked
+                        recommendationsSongsOnly = previous.queue.recommendationsSongsOnly
                     }
                     controllerPlaybackProvisional = playback != null && provisional
                     controllerPlayback.value = playback
@@ -461,7 +470,11 @@ internal class IosPlaybackController(
 
             override suspend fun extendQueue(shouldCommit: () -> Boolean): DcLocalPlaybackState? =
                 withContext(Dispatchers.Main) {
-                    if (!shouldCommit() || deviceRecommendationsLocked || !deviceAudioOutputEnabled) return@withContext null
+                    if (!shouldCommit() || deviceRecommendationsLocked || !deviceAudioOutputEnabled ||
+                        (isFiniteQueue && !canAutoLoadMore)
+                    ) {
+                        return@withContext null
+                    }
                     val song = activeSong ?: return@withContext null
                     if (suggestedTracks.value.isEmpty()) {
                         if (currentRadioSeedId == null) bootstrapRecommendations(song.id) else continueRadioIfNeeded(song.id)
@@ -477,6 +490,7 @@ internal class IosPlaybackController(
 
             override suspend fun acknowledge(snapshot: DcPlaybackSnapshot) {
                 withContext(Dispatchers.Main) {
+                    if (appliedDeviceSession != snapshot.sessionId) cancelLocalPreloading()
                     appliedDeviceSession = snapshot.sessionId
                     appliedDeviceTrackRevision = snapshot.trackRevision
                     deviceDesiredPlaying = snapshot.playback.playing
@@ -496,7 +510,13 @@ internal class IosPlaybackController(
             }
         }
 
-    private fun cancelDeviceLocalPlayback() {
+    private fun cancelLocalPreloading() {
+        preResolveJob?.cancel()
+        preResolveKey = null
+        player.cancelCrossfadeTransition()
+    }
+
+    private fun cancelDeviceLocalPlayback(clearSelection: Boolean = false) {
         ++requestGeneration
         resolveJob?.cancel()
         audioQualityReloadJob?.cancel()
@@ -513,7 +533,7 @@ internal class IosPlaybackController(
         revokePromotedSuggestion()
         pendingPlayback.value = null
         playbackError.value = null
-        player.stop()
+        if (clearSelection) player.clearSelection() else player.stop()
     }
 
     private val podcastProgress =
@@ -1450,7 +1470,12 @@ internal class IosPlaybackController(
         }
         scope.launch {
             player.nextTrackRequests.collect {
-                if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.NEXT))) return@collect
+                if (interceptDeviceCommand(
+                        DcPlaybackCommand(DcPlaybackAction.NEXT, startPlaying = localSongChangeStartsPlayback()),
+                    )
+                ) {
+                    return@collect
+                }
                 if (!guestLocked && !(pendingPlayback.value == null && canApplyListenTogetherPlayback && player.finishCrossfadeForSkip())) {
                     skipToNextFromListenTogether()
                 }
@@ -1458,7 +1483,7 @@ internal class IosPlaybackController(
         }
         scope.launch {
             player.previousTrackRequests.collect {
-                if (!interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.PREVIOUS)) &&
+                if (!interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.PREVIOUS, startPlaying = localSongChangeStartsPlayback())) &&
                     !guestLocked
                 ) {
                     skipToPreviousFromListenTogether()
@@ -1927,7 +1952,7 @@ internal class IosPlaybackController(
 
     override fun skipToNext() {
         if (guestLocked) return
-        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
+        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.NEXT, startPlaying = localSongChangeStartsPlayback()))) return
         if (pendingPlayback.value == null && canApplyListenTogetherPlayback && player.finishCrossfadeForSkip()) return
         skipToNextFromListenTogether(startPlaying = localSongChangeStartsPlayback())
     }
@@ -1949,7 +1974,7 @@ internal class IosPlaybackController(
 
     override fun skipToPrevious() {
         if (guestLocked) return
-        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
+        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.PREVIOUS, startPlaying = localSongChangeStartsPlayback()))) return
         if ((pendingPlayback.value?.startPositionMs ?: player.currentPositionMs()) > 3000L) {
             seekTo(0L)
         } else {
@@ -2223,12 +2248,21 @@ internal class IosPlaybackController(
     }
 
     private data class DeviceQueueUndo(
-        val removal: QueueRemoval,
+        val removals: List<QueueRemoval>,
         val sessionId: String,
         val before: MusicQueueSnapshot,
         val after: MusicQueueSnapshot,
-        val playing: Boolean,
-    )
+        val queueRevision: Long,
+    ) {
+        fun originalRemovalIndices(): Set<Int> {
+            val remaining = before.displayedItems.indices.toMutableList()
+            return buildSet {
+                removals.forEach { removal ->
+                    removal.items.sortedByDescending { it.index }.forEach { add(remaining.removeAt(it.index)) }
+                }
+            }
+        }
+    }
 
     private var deviceQueueUndo: DeviceQueueUndo? = null
 
@@ -2236,14 +2270,30 @@ internal class IosPlaybackController(
         if (guestLocked) return null
         val remote = deviceConnectRemote
         if (remote?.isActive == true) {
+            val sessionId = remote.state.value.sessionId ?: return null
+            val revision = remote.queueRevision ?: return null
             val before = connectedQueue()
             val valid = indices.filterTo(mutableSetOf()) { it in before.displayedItems.indices && it != before.currentIndex }
             if (valid.isEmpty()) return null
             val queue = MusicQueue().apply { restore(before) }
             val removal = queue.removeAt(valid) ?: return null
-            if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.REMOVE, indices = valid))) {
+            if (interceptDeviceCommand(
+                    DcPlaybackCommand(DcPlaybackAction.REMOVE, indices = valid, expectedTrackRevision = remote.trackRevision),
+                    expectedQueue = before,
+                )
+            ) {
+                val batch =
+                    deviceQueueUndo?.takeIf {
+                        it.sessionId == sessionId && it.queueRevision == revision && sameDcQueue(it.after, before)
+                    }
                 deviceQueueUndo =
-                    DeviceQueueUndo(removal, remote.state.value.sessionId ?: return null, before, queue.snapshot(), state.value.isPlaying)
+                    DeviceQueueUndo(
+                        batch?.removals.orEmpty() + removal,
+                        sessionId,
+                        batch?.before ?: before,
+                        queue.snapshot(),
+                        revision + 1L,
+                    )
                 return removal
             }
         }
@@ -2251,15 +2301,31 @@ internal class IosPlaybackController(
         return editQueue { removeAt(indices - currentIndex.value) }
     }
 
+    override fun discardQueueUndo(removals: List<QueueRemoval>) {
+        if (deviceQueueUndo?.removals?.any { pending -> removals.any { it === pending } } == true) deviceQueueUndo = null
+    }
+
     override fun restoreQueueItems(removals: List<QueueRemoval>) {
         if (guestLocked) return
         val undo = deviceQueueUndo
-        if (undo != null && removals.any { it === undo.removal }) {
+        if (undo != null) {
             deviceQueueUndo = null
             val remote = deviceConnectRemote ?: return
+            if (removals.size != undo.removals.size || removals.zip(undo.removals).any { (left, right) -> left !== right } ||
+                remote.state.value.sessionId != undo.sessionId
+            ) {
+                remote.reportError(DcSyncError.STALE_QUEUE)
+                return
+            }
             val _ =
                 remote.intercept(
-                    DcPlaybackCommand(DcPlaybackAction.RESTORE_QUEUE, queue = undo.before, startPlaying = undo.playing),
+                    DcPlaybackCommand(
+                        DcPlaybackAction.RESTORE_QUEUE,
+                        queue = undo.before,
+                        indices = undo.originalRemovalIndices(),
+                        preserveCurrentTrack = true,
+                    ),
+                    expectedQueueRevision = undo.queueRevision,
                     expectedSessionId = undo.sessionId,
                     expectedQueue = undo.after,
                 )
@@ -2955,14 +3021,14 @@ internal class IosPlaybackController(
                 queue =
                     queue.copy(
                         currentIndex = queue.currentIndex.coerceIn(queue.displayedItems.indices),
-                        recommendationsSongsOnly = recommendationsSongsOnly,
+                        recommendationsSongsOnly = remote?.queue?.recommendationsSongsOnly ?: recommendationsSongsOnly,
                     ),
                 positionMs = remote?.positionMs ?: pending?.startPositionMs ?: player.currentPositionMs(),
                 repeatMode = remote?.let { RepeatMode.valueOf(it.repeatMode.name) } ?: repeatMode.value,
-                queueTitle = remote?.title ?: queueTitle.value,
-                radioSeedSongId = currentRadioSeedId,
-                radioPlaylistId = currentRadioPlaylistId,
-                radioParams = currentRadioParams,
+                queueTitle = if (remote != null) remote.title else queueTitle.value,
+                radioSeedSongId = currentRadioSeedId.takeIf { remote == null },
+                radioPlaylistId = currentRadioPlaylistId.takeIf { remote == null },
+                radioParams = currentRadioParams.takeIf { remote == null },
                 radioQueueFinite = remote?.finite ?: isFiniteQueue,
                 wasPlaying =
                     if (remote !=

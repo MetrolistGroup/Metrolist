@@ -122,6 +122,8 @@ interface DeviceConnectPlaybackPort {
 
     val canStartDefaultPlayback: Boolean get() = true
 
+    val canExtendFiniteQueue: Boolean get() = false
+
     suspend fun snapshot(): DcLocalPlaybackState
 
     suspend fun apply(
