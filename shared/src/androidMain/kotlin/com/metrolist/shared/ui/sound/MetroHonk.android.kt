@@ -36,11 +36,15 @@ internal actual fun playMetroHonk() {
                         .setBufferSizeInBytes(pcm.size)
                         .setTransferMode(AudioTrack.MODE_STATIC)
                         .build()
-                track.write(pcm, 0, pcm.size)
-                track.play()
-                Thread.sleep(450L)
-                track.stop()
-                track.release()
+                try {
+                    if (track.write(pcm, 0, pcm.size) > 0) {
+                        track.play()
+                        Thread.sleep(450L)
+                        track.stop()
+                    }
+                } finally {
+                    track.release()
+                }
             }
     }
 }
