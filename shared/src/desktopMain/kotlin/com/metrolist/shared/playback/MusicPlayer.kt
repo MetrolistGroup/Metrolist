@@ -1820,8 +1820,8 @@ class MusicPlayer(
                             (positionMs - lastPositionMs).coerceAtLeast(0L) / _playbackSpeed.value.toDouble()
                     }
                     lastPositionMs = positionMs
-                    _fadingOutRendering.value =
-                        tail.player.isPlaying() && stalledSinceMs?.let { nowMs - it >= FADE_OUT_RENDER_GRACE_MS } != true
+                    // An underrun empties the output queue at once, so stalled time is never counted as listening.
+                    _fadingOutRendering.value = tail.player.isPlaying() && tail.player.queuedOutputMs() > 0L
                     val progress = (tail.fadeElapsedMs / tail.fadeDurationMs).toFloat().coerceIn(0f, 1f)
                     val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress)
                     tail.gain = outgoingGain
@@ -2619,7 +2619,6 @@ class MusicPlayer(
         private const val STALL_INDICATOR_MS = 1_000L
         private const val FADE_OUT_FRAME_MS = 16L
         private const val FADE_OUT_STALL_TIMEOUT_MS = 1_000L
-        private const val FADE_OUT_RENDER_GRACE_MS = 250L
         private const val DEFAULT_HTTP_RANGE_CHUNK_BYTES = 1_048_576L
         private const val HTTP_AUDIO_READ_AHEAD_CHUNK_BYTES = 524_288L
         private const val RELEASE_STATS_TIMEOUT_MS = 1_000L

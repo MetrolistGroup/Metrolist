@@ -127,8 +127,10 @@ import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
@@ -748,6 +750,8 @@ object PlayerState {
 
     suspend fun release() {
         withContext(Dispatchers.Main) {
+            // A fading-out song's scrobble is queued before the scope that would finish it is cancelled.
+            scrobbleManager.finishFadingOutSession()
             runCatching { finalizeHistory(close = true) }.exceptionOrNull()?.let {
                 Logger.e("PlayerState", "Failed to record final listening session", it)
             }
@@ -2088,9 +2092,15 @@ object PlayerState {
         scope.launch {
             player.fadingOutSongId.collect {
                 if (it != null) return@collect
-                // Both finished sessions are taken before the history write suspends.
+                // Both finished sessions are taken at once and the write runs apart, so this collector
+                // never suspends and cannot miss a later completion.
                 scrobbleManager.finishFadingOutSession()
-                history.takeTail()?.let { tail -> recordHistoryTail(tail) }
+                history.takeTail()?.let { tail ->
+                    scope.launch(start = CoroutineStart.ATOMIC) {
+                        recordHistoryTail(tail)
+                        refreshHistory()
+                    }
+                }
             }
         }
         scope.launch {
@@ -5072,15 +5082,17 @@ object PlayerState {
         )
     }
 
-    private suspend fun recordHistoryTail(tail: Pair<SongItem, Long>) {
-        history.recordPreviousSong(
-            song = tail.first,
-            elapsedMs = tail.second,
-            reportingEnabled = externalReportingEnabled,
-            minDurationMs = (Settings.shared.historyDuration * 1000).toLong(),
-            pauseHistory = Settings.shared.pauseListenHistory,
-        )
-    }
+    // The taken tail has no other owner, so shutdown must not cancel its write.
+    private suspend fun recordHistoryTail(tail: Pair<SongItem, Long>) =
+        withContext(NonCancellable) {
+            history.recordPreviousSong(
+                song = tail.first,
+                elapsedMs = tail.second,
+                reportingEnabled = externalReportingEnabled,
+                minDurationMs = (Settings.shared.historyDuration * 1000).toLong(),
+                pauseHistory = Settings.shared.pauseListenHistory,
+            )
+        }
 
     private fun isSongBlocked(songId: String): Boolean = BlockedContent.isSongBlocked(songId)
 
