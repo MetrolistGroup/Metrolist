@@ -121,6 +121,8 @@ import com.metrolist.shared.constants.ModernMiniPlayerBottomSpacing
 import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.isHistoryPlaylistId
+import com.metrolist.shared.deviceconnect.DeviceConnectManager
+import com.metrolist.shared.deviceconnect.DeviceConnectPairingHost
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.account
 import com.metrolist.shared.generated.resources.action_login
@@ -263,6 +265,7 @@ import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.searchScreenText
 import com.metrolist.shared.ui.screens.toHomeSection
+import com.metrolist.shared.ui.settings.DeviceConnectSettingsHost
 import com.metrolist.shared.ui.settings.DevtoolsEnabledSwitch
 import com.metrolist.shared.ui.settings.IntegrationPlaybackState
 import com.metrolist.shared.ui.settings.IosPlayerVisibilityEffect
@@ -347,6 +350,7 @@ fun MobileApp(
     onRemovePlaylistDownloads: suspend (String, List<String>) -> Int,
     iosSettingsPageContent: @Composable (SettingsPageId, onDownloads: () -> Unit) -> Unit,
     formatHistoryMonth: (Long) -> String,
+    deviceConnectManager: DeviceConnectManager? = null,
     oauthCallbackUrls: Flow<String> = emptyFlow(),
     initialSettingsPage: SettingsPageId? = null,
     loginContent: @Composable (
@@ -359,6 +363,24 @@ fun MobileApp(
     var detailsSong by remember { mutableStateOf<SongItem?>(null) }
     val formatFileSize = rememberFileSizeFormatter()
     val scope = rememberCoroutineScope()
+    val deviceConnectSettingsHost =
+        deviceConnectManager?.let { manager ->
+            val deviceState by manager.state.collectAsState()
+            DeviceConnectPairingHost(deviceState, manager::approvePairing, manager::rejectPairing)
+            DeviceConnectSettingsHost(
+                state = manager.state,
+                playbackState = manager.remote.state,
+                onEnabledChange = { enabled ->
+                    if (enabled) scope.launch { manager.enable(Unit) } else manager.disable()
+                },
+                onUpdateName = manager::updateDeviceName,
+                onRescan = manager::rescan,
+                onConnectDirect = manager::connectDirect,
+                onPair = manager::pair,
+                onCancelPairing = manager::rejectPairing,
+                onForget = { id -> scope.launch { manager.forget(id) } },
+            )
+        }
     val snackbarHostState = remember { SnackbarHostState() }
     // The expanded player sheet covers the scaffold, so its own host takes over snackbars while it is open.
     var playerSheetCoversSnackbars by remember { mutableStateOf(false) }
@@ -1438,6 +1460,7 @@ fun MobileApp(
                                                 },
                                             onMessage = onSwipeFeedback,
                                             listenTogetherManager = listenTogetherManager,
+                                            deviceConnect = deviceConnectSettingsHost,
                                             onCopyText = { _, text -> scope.launch { clipboard.setText(text) } },
                                             onShareText = playerServices::shareText,
                                             onStartDiscordLogin = { session ->
@@ -2135,6 +2158,7 @@ fun MobileApp(
                             listenTogetherManager,
                             touchExplorationEnabled,
                             lyricsShareAction,
+                            deviceConnectManager,
                         ) {
                             MobilePlayerPlatform(
                                 database,
@@ -2144,6 +2168,7 @@ fun MobileApp(
                                 listenTogetherManager,
                                 touchExplorationEnabled,
                                 lyricsShareAction,
+                                deviceConnectManager,
                             )
                         }
                     val playerUiState by playerViewModel.uiState.collectAsState()

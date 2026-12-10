@@ -71,6 +71,9 @@ interface PlaybackController {
     val bufferedPositionFlow: StateFlow<Long>? get() = null
     val wrappedSoundtrackAllowed: Flow<Boolean> get() = flowOf(false)
     val playbackVolume: StateFlow<Float>? get() = null
+
+    fun setPlaybackVolume(volume: Float) = Unit
+
     val playbackCommandGeneration: Long get() = 0L
     val playbackCommands: Flow<Long> get() = flowOf(0L)
     val listState: Flow<PlaybackListState> get() = presentationState.listStates()

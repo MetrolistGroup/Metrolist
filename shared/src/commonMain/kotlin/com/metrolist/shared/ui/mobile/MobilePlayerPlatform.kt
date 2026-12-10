@@ -22,8 +22,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
+import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.playback_pitch
@@ -39,6 +41,7 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ConnectedDevicesContent
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.ModalSheetState
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -76,13 +79,14 @@ internal class MobilePlayerPlatform(
     private val listenTogether: ListenTogetherManager,
     private val touchExplorationEnabled: Boolean,
     private val shareLyrics: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
+    private val deviceConnect: DeviceConnectManager? = null,
 ) : PlayerPlatform {
     @Composable
     override fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = shareLyrics(viewModel)
 
     override val supportsPictureInPicture = false
     override val supportsVideoPlayback = true
-    override val supportsCasting = false
+    override val supportsCasting: Boolean get() = deviceConnect != null
 
     @Composable
     override fun isListenTogetherGuest(): Boolean {
@@ -92,7 +96,11 @@ internal class MobilePlayerPlatform(
     }
 
     @Composable
-    override fun isDeviceConnectActive() = false
+    override fun isDeviceConnectActive(): Boolean {
+        val manager = deviceConnect ?: return false
+        val state by manager.remote.state.collectAsState()
+        return state.sessionId != null
+    }
 
     @Composable
     override fun isTouchExplorationEnabled() = touchExplorationEnabled
@@ -398,7 +406,28 @@ internal class MobilePlayerPlatform(
         onDismiss: () -> Unit,
         onNavigateToIntegrations: () -> Unit,
     ) {
-        LaunchedEffect(Unit) { onDismiss() }
+        val manager = deviceConnect ?: return
+        val devices by manager.state.collectAsState()
+        val playback by manager.remote.state.collectAsState()
+        val scope = rememberCoroutineScope()
+        LaunchedEffect(manager) { manager.refreshPairingState() }
+        ModalBottomSheet(onDismissRequest = onDismiss, shape = ComponentShapes.BottomSheetShape) {
+            ConnectedDevicesContent(
+                devices = emptyList(),
+                castState = CastState(),
+                onDeviceClick = {},
+                onDisconnectCast = {},
+                onClose = onDismiss,
+                deviceState = devices,
+                syncState = playback,
+                onEnableDeviceConnect = { scope.launch { manager.enable(Unit) } },
+                onTransferTo = manager.remote::transferTo,
+                onOpenIntegrations = {
+                    onDismiss()
+                    onNavigateToIntegrations()
+                },
+            )
+        }
     }
 
     @Composable
