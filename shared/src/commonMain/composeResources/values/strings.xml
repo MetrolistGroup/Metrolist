@@ -3232,6 +3232,7 @@
     <string name="cast_add_device_url">Add device by URL</string>
     <string name="cast_keep_app_open">Keep Metrolist open for uninterrupted casting.</string>
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
+    <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
     <string name="cast_device_description_url_hint">Use the device description URL supplied by the renderer's settings or documentation.</string>
     <!-- Translators: Message explaining permission required in the casting. -->

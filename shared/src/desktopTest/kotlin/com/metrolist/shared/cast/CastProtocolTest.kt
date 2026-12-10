@@ -34,7 +34,6 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.w3c.dom.Element
 import java.io.ByteArrayInputStream
-import java.io.EOFException
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -133,10 +132,19 @@ class CastProtocolTest {
 
     @Test
     fun cleanGoogleCastHeaderEofIsNormalButPartialHeaderFails() {
-        assertNull(readGoogleCastFrameSize(ByteArrayInputStream(byteArrayOf())))
-        assertFailsWith<EOFException> {
-            readGoogleCastFrameSize(ByteArrayInputStream(byteArrayOf(0, 0)))
+        fun socket(bytes: ByteArray): CastSocket {
+            val input = ByteArrayInputStream(bytes)
+            return object : CastSocket {
+                override fun read(count: Int): ByteArray = input.readNBytes(count)
+
+                override fun write(bytes: ByteArray) = Unit
+
+                override fun close() = input.close()
+            }
         }
+        assertNull(readCastFrameSize(socket(byteArrayOf()), littleEndian = false))
+        assertFailsWith<IllegalStateException> { readCastFrameSize(socket(byteArrayOf(0, 0)), littleEndian = false) }
+        assertEquals(42, readCastFrameSize(socket(byteArrayOf(0, 0, 0, 42)), littleEndian = false))
     }
 
     @Test

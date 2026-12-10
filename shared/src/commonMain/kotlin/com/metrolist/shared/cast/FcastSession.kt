@@ -8,6 +8,7 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,6 +70,8 @@ internal class FcastSession(
     private val appVersion: String,
 ) : CastSession {
     private val json = Json { ignoreUnknownKeys = true }
+
+    @Volatile
     private var socket: CastSocket? = null
     private val writeLock = SynchronizedObject()
     private val mediaStateLock = SynchronizedObject()
@@ -131,9 +134,15 @@ internal class FcastSession(
         }
         if (socket == null) {
             val connected = openCastSocket(host, port, tls = false, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS)
-            socket = connected
-            input = connected
-            output = connected
+            synchronized(mediaStateLock) {
+                if (closed) {
+                    connected.close()
+                    error("Cast session closed during connection")
+                }
+                socket = connected
+                input = connected
+                output = connected
+            }
             readerJob = scope.launch(Dispatchers.IO) { readLoop() }
             send(OPCODE_VERSION, buildJsonObject { put("version", PROTOCOL_VERSION) }.toString())
             val receiverProtocol = withTimeoutOrNull(CONNECT_TIMEOUT_MS.toLong().milliseconds) { receiverVersion.await() } ?: 1

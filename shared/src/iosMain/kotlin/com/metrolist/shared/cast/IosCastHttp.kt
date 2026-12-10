@@ -94,11 +94,12 @@ internal fun parseIosCastXml(body: ByteArray): IosCastXml {
     require(body.size <= 1024 * 1024)
     val text = body.decodeToString()
     require(!text.contains('\u0000') && !text.contains("<!DOCTYPE", true) && !text.contains("<!ENTITY", true))
-    val root = IosCastXml("")
-    val stack = mutableListOf(root)
-    var count = 0
     val delegate =
         object : NSObject(), NSXMLParserDelegateProtocol {
+            val root = IosCastXml("")
+            val stack = mutableListOf(root)
+            var count = 0
+
             override fun parser(
                 parser: NSXMLParser,
                 didStartElement: String,
@@ -152,8 +153,8 @@ internal fun parseIosCastXml(body: ByteArray): IosCastXml {
     val parser = NSXMLParser(data = body.castData())
     parser.delegate = delegate
     parser.externalEntityResolvingPolicy = NSXMLParserResolveExternalEntitiesNever
-    check(parser.parse() && stack.size == 1) { "Invalid UPnP XML" }
-    return root
+    check(parser.parse() && delegate.stack.size == 1) { "Invalid UPnP XML" }
+    return delegate.root
 }
 
 internal data class IosDlnaDescriptor(

@@ -3,9 +3,11 @@ package com.metrolist.shared.cast
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
@@ -43,6 +45,7 @@ internal class IosCastManager(
     private var proxy: IosCastProxy? = null
     private var observation: Job? = null
     private var media: CastMedia? = null
+    private var mediaReservation = 0L
     private var generation = 0L
     private var reservation = 0L
     private var reservedDevice: CastDevice? = null
@@ -243,6 +246,8 @@ internal class IosCastManager(
         return reservation
     }
 
+    fun ownsResource(resource: PlaybackResource): Boolean = media?.resource?.url == resource.url
+
     suspend fun load(
         device: CastDevice,
         next: CastMedia,
@@ -252,17 +257,25 @@ internal class IosCastManager(
     ): Boolean =
         operations.withLock {
             val nextGeneration = ++generation
-            var committed = false
+            val replacing = activeDeviceId == device.id && session?.state?.value?.connected == true && proxy != null
+            var active: CastSession? = null
+            var activeProxy: IosCastProxy? = null
+            var proxyOwnsMedia = false
             try {
                 if (reservation != expectedReservation) return@withLock false
                 require(Settings.shared.castEnabled && isIosCastAddress(device.host))
-                if (session == null || activeDeviceId != device.id) {
+                if (!replacing) {
+                    // Closing a control socket does not stop audio already buffered by the old receiver.
+                    withContext(NonCancellable) { runCatching { session?.stop() } }
                     closeResources()
-                    val nextProxy =
+                    if (reservation != expectedReservation) throw CancellationException("Superseded receiver connection")
+                    lateinit var nextProxy: IosCastProxy
+                    nextProxy =
                         IosCastProxy(scope, device.host, device.protocol) {
-                            scope.launch { fail(CastError.STREAM_UNREACHABLE, expectedReservation, stopRemote = true) }
+                            scope.launch { failProxy(nextProxy) }
                         }
                     proxy = nextProxy
+                    mediaReservation = expectedReservation
                     try {
                         nextProxy.start()
                     } catch (error: CancellationException) {
@@ -279,16 +292,21 @@ internal class IosCastManager(
                         }
                 }
                 activeDeviceId = device.id
-                val active = checkNotNull(session)
+                val loadingSession = checkNotNull(session).also { active = it }
+                val loadingProxy = checkNotNull(proxy).also { activeProxy = it }
                 observation?.cancel()
                 observation = null
                 stopRequested = false
-                val url = checkNotNull(proxy).replace(next)
-                active.load(url, next, positionMs.coerceAtLeast(0L), autoplay, state.value.volume, nextGeneration)
-                if (reservation != expectedReservation) throw CancellationException("Superseded cast load")
-                media?.resource?.takeUnless { it.url == next.resource.url }?.discardIosCastFile()
+                val previousMedia = media
+                val url = loadingProxy.replace(next)
+                // replace() rotates the token immediately, so this resource belongs to the proxy even if LOAD is cancelled.
                 media = next
-                val receiver = active.state.value
+                mediaReservation = expectedReservation
+                proxyOwnsMedia = true
+                previousMedia?.resource?.takeUnless { it.url == next.resource.url }?.discardIosCastFile()
+                loadingSession.load(url, next, positionMs.coerceAtLeast(0L), autoplay, state.value.volume, nextGeneration)
+                if (reservation != expectedReservation) throw CancellationException("Superseded cast load")
+                val receiver = loadingSession.state.value
                 check(receiver.connected) { "Receiver closed during media handoff" }
                 mutableState.value =
                     CastState(
@@ -303,53 +321,111 @@ internal class IosCastManager(
                         mediaVideoId = next.resource.videoId,
                         volume = receiver.volume,
                     )
-                observation =
-                    scope.launch {
-                        active.state.collect { receiver ->
-                            if (session !== active || receiver.mediaGeneration != nextGeneration) return@collect
-                            if (!receiver.connected) {
-                                fail(CastError.PLAYBACK_FAILED, expectedReservation)
-                            } else {
-                                mutableState.value =
-                                    state.value.copy(
-                                        isPlaying = receiver.isPlaying,
-                                        isBuffering = receiver.isBuffering,
-                                        positionMs = receiver.positionMs,
-                                        durationMs = receiver.durationMs,
-                                        volume = receiver.volume,
-                                        hasEnded = acceptedCastPlaybackEnd(receiver.hasEnded, stopRequested),
-                                        error =
-                                            state.value.error.takeUnless {
-                                                it ==
-                                                    CastError.STREAM_UNREACHABLE &&
-                                                    proxy?.hasMediaRequest?.value == true
-                                            },
-                                    )
-                            }
-                        }
-                    }
+                observeSession(loadingSession, nextGeneration, expectedReservation)
                 scope.launch {
                     delay(15_000L)
-                    if (session === active && generation == nextGeneration && proxy?.hasMediaRequest?.value == false &&
+                    if (session === loadingSession && generation == nextGeneration && proxy?.hasMediaRequest?.value == false &&
                         state.value.isPlaying
                     ) {
                         showError(CastError.STREAM_UNREACHABLE)
                     }
                 }
-                committed = true
                 true
             } catch (error: CancellationException) {
-                withContext(NonCancellable) { disconnectLocked(stopRemote = true, expectedReservation = expectedReservation) }
+                withContext(NonCancellable) {
+                    val abandoned = active
+                    if (replacing && abandoned != null && session === abandoned && proxy === activeProxy &&
+                        abandoned.state.value.connected && reservation != expectedReservation &&
+                        reservedDevice?.id == device.id && !stopRequested && Settings.shared.castEnabled
+                    ) {
+                        resumeAbandonedReplacementLocked(abandoned, nextGeneration)
+                    } else {
+                        disconnectLocked(stopRemote = true, expectedReservation = expectedReservation)
+                    }
+                }
                 throw error
             } catch (error: Exception) {
-                val failure = state.value.error ?: CastError.CONNECTION_FAILED
-                disconnectLocked(stopRemote = true, expectedReservation = expectedReservation)
-                if (reservation == expectedReservation) showError(failure)
-                Logger.w("IosCast", "Receiver load failed (${error::class.simpleName})")
+                val abandoned = active
+                if (replacing && abandoned != null && session === abandoned && proxy === activeProxy &&
+                    abandoned.state.value.connected && reservation != expectedReservation &&
+                    reservedDevice?.id == device.id && !stopRequested && Settings.shared.castEnabled
+                ) {
+                    resumeAbandonedReplacementLocked(abandoned, nextGeneration)
+                } else {
+                    val failure = state.value.error ?: CastError.CONNECTION_FAILED
+                    disconnectLocked(stopRemote = true, expectedReservation = expectedReservation)
+                    if (reservation == expectedReservation) showError(failure)
+                    Logger.w("IosCast", "Receiver load failed (${error::class.simpleName})")
+                }
                 false
             } finally {
-                if (!committed) next.resource.discardIosCastFile()
+                if (!proxyOwnsMedia && !ownsResource(next.resource)) next.resource.discardIosCastFile()
             }
+        }
+
+    private fun resumeAbandonedReplacementLocked(
+        active: CastSession,
+        attemptedGeneration: Long,
+    ) {
+        val receiver = active.state.value
+        val receiverMedia = media.takeIf { receiver.mediaGeneration == attemptedGeneration }
+        mutableState.value =
+            state.value.copy(
+                status = CastConnectionStatus.CONNECTING,
+                device = reservedDevice,
+                isPlaying = false,
+                isBuffering = false,
+                hasEnded = false,
+                positionMs = receiver.positionMs,
+                durationMs = receiver.durationMs,
+                volume = receiver.volume,
+                mediaGeneration = receiver.mediaGeneration,
+                queueEntry = receiverMedia?.queueEntry ?: state.value.queueEntry,
+                mediaVideoId = receiverMedia?.resource?.videoId ?: state.value.mediaVideoId,
+            )
+        observeSession(active, receiver.mediaGeneration, mediaReservation)
+    }
+
+    private fun observeSession(
+        active: CastSession,
+        expectedGeneration: Long,
+        expectedReservation: Long,
+    ) {
+        observation =
+            scope.launch {
+                active.state.collect { receiver ->
+                    if (session !== active || state.value.mediaGeneration != expectedGeneration ||
+                        receiver.mediaGeneration != expectedGeneration
+                    ) {
+                        return@collect
+                    }
+                    if (!receiver.connected) {
+                        fail(CastError.PLAYBACK_FAILED, expectedReservation)
+                    } else {
+                        mutableState.value =
+                            state.value.copy(
+                                isPlaying = receiver.isPlaying,
+                                isBuffering = receiver.isBuffering,
+                                positionMs = receiver.positionMs,
+                                durationMs = receiver.durationMs,
+                                volume = receiver.volume,
+                                hasEnded = acceptedCastPlaybackEnd(receiver.hasEnded, stopRequested),
+                                error =
+                                    state.value.error.takeUnless {
+                                        it == CastError.STREAM_UNREACHABLE && proxy?.hasMediaRequest?.value == true
+                                    },
+                            )
+                    }
+                }
+            }
+    }
+
+    private suspend fun failProxy(failed: IosCastProxy) =
+        operations.withLock {
+            if (proxy !== failed) return@withLock
+            val failedReservation = mediaReservation
+            disconnectLocked(stopRemote = true, expectedReservation = failedReservation)
+            if (reservation == failedReservation) showError(CastError.STREAM_UNREACHABLE)
         }
 
     suspend fun play() =
@@ -473,7 +549,7 @@ private fun describeDevices(endpoint: String): List<CastDevice> {
         val leader = members.firstOrNull { it.attributes["UUID"] == id } ?: return@mapNotNull null
         if (leader.attributes["Invisible"] == "1") return@mapNotNull null
         val location = leader.attributes["Location"] ?: return@mapNotNull null
-        val leaderUrl = validatedIosCastUrl(location)
+        val leaderUrl = runCatching { validatedIosCastUrl(location) }.getOrNull() ?: return@mapNotNull null
         val name =
             members
                 .filter {
@@ -481,7 +557,7 @@ private fun describeDevices(endpoint: String): List<CastDevice> {
                 }.mapNotNull { it.attributes["ZoneName"]?.trim()?.takeIf(String::isNotEmpty) }
                 .distinct()
                 .joinToString(" + ")
-        if (name.isBlank()) return@mapNotNull null
+                .ifEmpty { id }
         CastDevice("dlna:uuid:$id", name, CastProtocol.SONOS, leaderUrl.host, leaderUrl.port, location)
     }
 }

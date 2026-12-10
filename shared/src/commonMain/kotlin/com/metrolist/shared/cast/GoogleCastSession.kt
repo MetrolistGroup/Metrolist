@@ -7,6 +7,7 @@ import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -299,9 +300,16 @@ internal class GoogleCastSession(
     override suspend fun stop() = withContext(Dispatchers.IO) { sendMediaCommand("STOP") }
 
     private fun connectSocket() {
-        socket = openCastSocket(host, port, tls = true, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS)
-        input = socket
-        output = socket
+        val connected = openCastSocket(host, port, tls = true, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS)
+        synchronized(stateLock) {
+            if (closed) {
+                connected.close()
+                error("Cast session closed during connection")
+            }
+            socket = connected
+            input = connected
+            output = connected
+        }
     }
 
     private suspend fun request(

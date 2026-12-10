@@ -10,6 +10,7 @@ import com.metrolist.shared.cast.CastConnectionStatus
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastError
 import com.metrolist.shared.cast.CastMedia
+import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.cast.IosCastManager
 import com.metrolist.shared.cast.IosCastNetwork
 import com.metrolist.shared.cast.discardIosCastFile
@@ -1048,8 +1049,16 @@ internal class IosPlaybackController(
         }
         scope.launch {
             var handledGeneration: Long? = null
+            var hadReceiver = false
             castManager.state.collect { cast ->
                 player.updateCastPlayback(cast)
+                if (cast.status == CastConnectionStatus.DISCONNECTED && hadReceiver) {
+                    updateCastPodcastProgress(cast)
+                    podcastProgress.flush()
+                } else {
+                    updatePodcastProgress()
+                }
+                hadReceiver = cast.status != CastConnectionStatus.DISCONNECTED && cast.mediaGeneration > 0L
                 if (shouldHandleCastPlaybackEnd(cast, handledGeneration) && pendingPlayback.value == null) {
                     handledGeneration = cast.mediaGeneration
                     savePlaybackState()
@@ -3179,7 +3188,11 @@ internal class IosPlaybackController(
     override fun stopCastDiscovery() = castManager.stopDiscovery()
 
     override fun castTo(device: CastDevice) {
-        if (guestLocked || inListenTogether || deviceConnectOwnsPlayback || !Settings.shared.castEnabled || !supportsCasting) return
+        if (guestLocked || deviceConnectOwnsPlayback || !Settings.shared.castEnabled || !supportsCasting) return
+        if (inListenTogether) {
+            castManager.showError(CastError.LISTEN_TOGETHER_ACTIVE)
+            return
+        }
         val queue = pendingPlayback.value?.queueSnapshot ?: player.queueSnapshot()
         if (queue.displayedItems.getOrNull(queue.currentIndex) == null) {
             castManager.showError(CastError.NO_MEDIA)
@@ -3202,6 +3215,7 @@ internal class IosPlaybackController(
         autoplay: Boolean,
     ) {
         val song = queue.displayedItems.getOrNull(queue.currentIndex) ?: return
+        val progress = flushPodcastProgress()
         val storedResource = player.currentPlaybackResource.value?.takeIf { it.videoId == song.id }
         val reservation = castManager.reserve(device)
         Settings.shared.pendingContinuePlayback = false
@@ -3212,7 +3226,7 @@ internal class IosPlaybackController(
         preResolveJob?.cancel()
         preResolveKey = null
         player.cancelCrossfadeTransition()
-        player.stop()
+        if (player.currentPlaybackResource.value != null) player.stop()
         val generation = ++requestGeneration
         pendingPlayback.value = PendingPlayback(generation, song, queue, positionMs, startPlaying = autoplay)
         playbackError.value = null
@@ -3222,6 +3236,7 @@ internal class IosPlaybackController(
                 var resource: PlaybackResource? = null
                 var delivered = false
                 try {
+                    progress?.join()
                     resource = resolveIosCastResource(song, device.protocol, resolver, audioStorage, storedResource)
                     currentCoroutineContext().ensureActive()
                     if (generation != requestGeneration || !castOwnsPlayback) return@launch
@@ -3241,7 +3256,7 @@ internal class IosPlaybackController(
                     delivered = true
                     if (generation != requestGeneration) return@launch
                     val latest = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
-                    player.stop()
+                    if (player.currentPlaybackResource.value != null) player.stop()
                     player.restoreQueue(latest.queueSnapshot)
                     pendingPlayback.value = null
                     player.updateCastPlayback(castManager.state.value)
@@ -3260,7 +3275,7 @@ internal class IosPlaybackController(
                         logIosPlaybackError("Cast playback resolution failed", error)
                     }
                 } finally {
-                    if (!delivered) resource?.discardIosCastFile()
+                    if (!delivered) resource?.takeUnless(castManager::ownsResource)?.discardIosCastFile()
                     if (generation == requestGeneration &&
                         !delivered
                     ) {
@@ -3272,9 +3287,11 @@ internal class IosPlaybackController(
 
     internal suspend fun stopCastForRemotePlayback() {
         if (!castOwnsPlayback) return
+        val progress = flushPodcastProgress()
         val pending = pendingPlayback.value
         val generation = ++requestGeneration
         resolveJob?.cancel()
+        progress?.join()
         castManager.disconnect()
         if (generation != requestGeneration) return
         pending?.queueSnapshot?.let(player::restoreQueue)
@@ -3284,6 +3301,7 @@ internal class IosPlaybackController(
 
     override fun disconnectCast() {
         if (!castOwnsPlayback) return
+        val progress = flushPodcastProgress()
         val queue = pendingPlayback.value?.queueSnapshot ?: player.queueSnapshot()
         val song = queue.displayedItems.getOrNull(queue.currentIndex)
         val position = currentPositionMs()
@@ -3292,8 +3310,10 @@ internal class IosPlaybackController(
         resolveJob?.cancel()
         resolveJob =
             scope.launch {
+                progress?.join()
                 castManager.disconnect()
                 if (generation != requestGeneration || song == null) return@launch
+                player.restoreQueue(queue)
                 pendingPlayback.value = null
                 player.updateCastPlayback(castManager.state.value)
                 requestPlayback(song, queue.displayedItems, queue.currentIndex, position, autoplay)
@@ -3340,13 +3360,23 @@ internal class IosPlaybackController(
         }
     }
 
+    private fun updateCastPodcastProgress(cast: CastState): Boolean {
+        if (!deviceAudioOutputEnabled || !externalReportingEnabled.value) return false
+        val receiverSong = cast.queueEntry?.song ?: return false
+        if (cast.mediaVideoId != receiverSong.id || cast.mediaGeneration <= 0L) return false
+        podcastProgress.update(
+            receiverSong,
+            cast.positionMs,
+            cast.durationMs,
+            cast.status != CastConnectionStatus.DISCONNECTED && cast.isPlaying && !cast.isBuffering,
+        )
+        return true
+    }
+
     private fun updatePodcastProgress() {
         if (!deviceAudioOutputEnabled || !externalReportingEnabled.value) return
         val cast = castManager.state.value
-        if (cast.isConnected && pendingPlayback.value == null && cast.mediaVideoId == player.currentSong.value?.id) {
-            podcastProgress.update(player.currentSong.value, cast.positionMs, cast.durationMs, cast.isPlaying)
-            return
-        }
+        if (cast.status != CastConnectionStatus.DISCONNECTED && updateCastPodcastProgress(cast)) return
         if (pendingPlayback.value != null || player.playbackInstance.value == null) return
         podcastProgress.update(player.currentSong.value, player.currentPositionMs(), player.duration.value, player.isPlaying.value)
     }
