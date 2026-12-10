@@ -63,11 +63,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
@@ -503,7 +505,7 @@ internal class IosPlaybackController(
                     if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
                     val song = activeSong?.takeIf { it.startsRadio } ?: return@withContext null
                     if (suggestedTracks.value.none { it.isUsableDeviceRecommendation() }) {
-                        radioJob?.join()
+                        radioJob?.takeIf { it.isActive }?.await()?.let { throw it }
                         if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
                         if (suggestedTracks.value.none { it.isUsableDeviceRecommendation() }) {
                             val seedId = currentRadioSeedId ?: song.id
@@ -512,7 +514,7 @@ internal class IosPlaybackController(
                             } else {
                                 continueRadioIfNeeded(seedId)
                             }
-                            radioJob?.join()
+                            radioJob?.await()?.let { throw it }
                         }
                     }
                     if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
@@ -879,7 +881,7 @@ internal class IosPlaybackController(
     private var audioQualityReloadJob: Job? = null
     private var preResolveJob: Job? = null
     private val recommendationHistory = RadioRecommendationHistory()
-    private var radioJob: Job? = null
+    private var radioJob: Deferred<Exception?>? = null
     private var radioContinuation: String? = null
     private var radioContinuationClassic: Boolean = Settings.shared.classicRecommendations
     private var radioExplicitFeed = false
@@ -2489,7 +2491,7 @@ internal class IosPlaybackController(
             }
         }
         radioJob =
-            scope.launch {
+            scope.async {
                 isQueueLoading.value = true
                 try {
                     val page =
@@ -2507,7 +2509,7 @@ internal class IosPlaybackController(
                             isBootstrap = true,
                             requestClassic = requestClassic,
                             finiteQueue = selectedChipId == null && isFiniteQueue,
-                        ) ?: return@launch
+                        ) ?: return@async null
                     currentRadioSeedId = seedSongId
                     currentRadioPlaylistId = requestPlaylistId
                     currentRadioParams = params
@@ -2531,9 +2533,11 @@ internal class IosPlaybackController(
                 } catch (e: Exception) {
                     logIosPlaybackError("Failed to load radio recommendations", e)
                     Logger.w("IosPlaybackController", "Failed to load radio recommendations type=${e::class.simpleName}")
+                    return@async e
                 } finally {
                     if (currentCoroutineContext().isActive) isQueueLoading.value = false
                 }
+                null
             }
     }
 
@@ -2550,7 +2554,7 @@ internal class IosPlaybackController(
         if (radioJob?.isActive == true) return
         val requestClassic = Settings.shared.classicRecommendations
         radioJob =
-            scope.launch {
+            scope.async {
                 isQueueLoading.value = true
                 try {
                     val page =
@@ -2560,7 +2564,7 @@ internal class IosPlaybackController(
                             isBootstrap = false,
                             requestClassic = requestClassic,
                         )
-                            ?: return@launch
+                            ?: return@async null
                     suggestedTracks.value += page.songs
                     recommendationHistory.remember(page.songs)
                     radioContinuation = page.continuation
@@ -2570,9 +2574,11 @@ internal class IosPlaybackController(
                 } catch (e: Exception) {
                     logIosPlaybackError("Failed to continue radio queue", e)
                     Logger.w("IosPlaybackController", "Failed to continue radio queue type=${e::class.simpleName}")
+                    return@async e
                 } finally {
                     if (currentCoroutineContext().isActive) isQueueLoading.value = false
                 }
+                null
             }
     }
 
