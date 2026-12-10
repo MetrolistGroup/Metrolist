@@ -231,8 +231,15 @@ internal class DesktopQueueTransitions(
         fadeDurationMs: Long,
     ) {
         player.setCrossfadeSampling(fadeDurationMs)
-        combine(player.currentPosition, player.duration, player.playbackSpeed, player.isPlaying) { position, duration, speed, playing ->
-            playing && desktopRemainingOutputMs(position, duration, speed) <= fadeDurationMs
+        // A new fade waits for the previous outgoing tail so it is not cut off.
+        combine(
+            player.currentPosition,
+            player.duration,
+            player.playbackSpeed,
+            player.isPlaying,
+            player.fadingOutSongId,
+        ) { position, duration, speed, playing, fadingOutSongId ->
+            playing && fadingOutSongId == null && desktopRemainingOutputMs(position, duration, speed) <= fadeDurationMs
         }.first { it }
         if (!allowed() || !hasCurrentTarget() || preloadToken != token || !player.isPreloadedNextActive(token)) {
             player.setCrossfadeSampling(null)
@@ -256,7 +263,8 @@ internal class DesktopQueueTransitions(
                 token,
                 resource,
                 initialTransitionGain = 0f,
-                startPlaying = player.wantsPlayback,
+                // A natural end clears the playback intent before the end-of-file handler runs.
+                startPlaying = player.wantsPlayback || player.currentPlaybackReachedEnd,
                 fadeOutDurationMs = fadeDurationMs,
                 beforeResume = {
                     queue.getNext()

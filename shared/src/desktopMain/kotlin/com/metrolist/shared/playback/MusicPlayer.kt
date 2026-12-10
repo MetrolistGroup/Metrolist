@@ -157,6 +157,7 @@ class MusicPlayer(
     // The previous main player while it fades out under the promoted incoming track.
     private class FadingOutPlayer(
         val player: AudioPlayer,
+        val songId: String?,
         val reporter: YouTubePlaybackReporter?,
         val instanceId: Long,
         val resource: PlaybackResource?,
@@ -168,6 +169,18 @@ class MusicPlayer(
     }
 
     private var fadingOut: FadingOutPlayer? = null
+        set(value) {
+            field = value
+            _fadingOutSongId.value = value?.songId
+        }
+    private val _fadingOutSongId = MutableStateFlow<String?>(null)
+
+    /** The song still fading out under the promoted track, or null when no tail is audible. */
+    val fadingOutSongId: StateFlow<String?> = _fadingOutSongId.asStateFlow()
+
+    /** Whether the current track stopped because it reached its end rather than a user pause. */
+    val currentPlaybackReachedEnd: Boolean
+        get() = synchronized(playerLock) { audioPlayer.reachedEnd }
 
     // Renewal candidates waiting to take over; pause() and resume() stop and pre-start their output under playerLock.
     private val warmingCandidates = mutableSetOf<AudioPlayer>()
@@ -1686,6 +1699,7 @@ class MusicPlayer(
         var previousPlayer: AudioPlayer? = null
         var previousReporter: YouTubePlaybackReporter? = null
         var previousResource: PlaybackResource? = null
+        var previousSongId: String? = null
         var resumePromotedPlayer = false
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
@@ -1704,6 +1718,7 @@ class MusicPlayer(
             previousPlayer = audioPlayer
             previousReporter = playbackReporter
             previousResource = _currentPlaybackResource.value
+            previousSongId = _currentSong.value?.id
 
             next.setAudioOutputEnabled(audioOutputEnabled)
             next.setPreferredDevice(preferredDevice)
@@ -1738,6 +1753,7 @@ class MusicPlayer(
                 tail =
                     FadingOutPlayer(
                         player = outgoing,
+                        songId = previousSongId,
                         reporter = previousReporter,
                         instanceId = stoppedPlayback?.first ?: 0L,
                         resource = previousResource,
@@ -1748,11 +1764,16 @@ class MusicPlayer(
                 applyPlaybackGains()
             } else {
                 outgoing.closeAsync()
+                // Without a tail nothing would ramp the incoming gain, so it plays at full volume.
+                if (fadeOutDurationMs != null) {
+                    transitionGain = 1f
+                    applyPlaybackGains()
+                }
             }
             if (resumePromotedPlayer) next.resume() else next.setOutputWarm(false)
             _isPlaying.value = resumePromotedPlayer || next.isPlaying()
         }
-        isCrossfading = initialTransitionGain < 1f && tail == null
+        isCrossfading = initialTransitionGain < 1f && tail == null && fadeOutDurationMs == null
         val fading = tail
         if (fading != null) {
             fading.job = scope.launch { runFadeOut(fading) }
@@ -1771,11 +1792,20 @@ class MusicPlayer(
     private suspend fun runFadeOut(tail: FadingOutPlayer) {
         var lastPositionMs = tail.startPositionMs
         var elapsedMs = 0.0
+        var stalledSinceMs: Long? = null
         while (currentCoroutineContext().isActive) {
             val progress =
                 synchronized(playerLock) {
                     if (fadingOut !== tail) return
                     val positionMs = tail.player.getCurrentPosition()
+                    val nowMs = System.nanoTime() / 1_000_000L
+                    if (positionMs > lastPositionMs) {
+                        stalledSinceMs = null
+                    } else if (stalledSinceMs == null) {
+                        stalledSinceMs = nowMs
+                    }
+                    // A tail whose stream stops advancing would hold the promoted track at reduced gain.
+                    if (stalledSinceMs?.let { nowMs - it >= FADE_OUT_STALL_TIMEOUT_MS } == true) return@synchronized null
                     if (tail.player.isPlaying()) {
                         elapsedMs +=
                             (positionMs - lastPositionMs).coerceAtLeast(0L) / _playbackSpeed.value.toDouble()
@@ -1796,6 +1826,10 @@ class MusicPlayer(
                     )
                     progress
                 }
+            if (progress == null) {
+                finishFadingOut(tail)
+                return
+            }
             if (progress >= 1f) break
             delay(FADE_OUT_FRAME_MS)
         }
@@ -1858,7 +1892,8 @@ class MusicPlayer(
                 nextStartsPaused = false
                 nextPlaybackInstanceId = 0L
                 reportedNextPlayerFailure = false
-                transitionGain = 1f
+                // An outgoing tail owns the promoted track's gain until it finishes.
+                if (fadingOut == null) transitionGain = 1f
                 nextTransitionGain = 0f
                 applyPlaybackGains()
                 player
@@ -2569,6 +2604,7 @@ class MusicPlayer(
     companion object {
         private const val STALL_INDICATOR_MS = 1_000L
         private const val FADE_OUT_FRAME_MS = 16L
+        private const val FADE_OUT_STALL_TIMEOUT_MS = 1_000L
         private const val DEFAULT_HTTP_RANGE_CHUNK_BYTES = 1_048_576L
         private const val HTTP_AUDIO_READ_AHEAD_CHUNK_BYTES = 524_288L
         private const val RELEASE_STATS_TIMEOUT_MS = 1_000L

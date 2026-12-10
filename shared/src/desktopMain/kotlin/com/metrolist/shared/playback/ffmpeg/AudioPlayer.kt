@@ -696,6 +696,9 @@ class AudioPlayer(
 
     fun isPlaying(): Boolean = isRunning && !isPaused && (renderer?.isPlaying() ?: false)
 
+    internal val reachedEnd: Boolean
+        get() = atEnd
+
     internal fun reportPlaybackStall(error: Throwable) {
         reportPlaybackFailure(error, AudioPlayerFailureSource.STREAM)
     }

@@ -22,7 +22,11 @@ internal class DesktopPlaybackHistory(
         private set
     var currentSong: SongItem? = null
         private set
-    private val clock = ListeningHistoryClock(nowMs)
+    private var clock = ListeningHistoryClock(nowMs)
+
+    // The outgoing song keeps its own session while it fades out under the promoted track.
+    private var tailSong: SongItem? = null
+    private var tailClock: ListeningHistoryClock? = null
     private var playing = false
     private var closed = false
     private val finalization = Mutex()
@@ -38,6 +42,7 @@ internal class DesktopPlaybackHistory(
     fun onHistoryPausedChanged(paused: Boolean) {
         if (closed) return
         clock.update(playing, paused)
+        tailClock?.setHistoryPaused(paused)
     }
 
     fun reset(
@@ -72,16 +77,48 @@ internal class DesktopPlaybackHistory(
         minDurationMs: Long,
         pauseHistory: Boolean,
         close: Boolean = false,
+        keepAsTail: Boolean = false,
     ) = finalization.withLock {
         if (closed) return@withLock
         val song = currentSong
         val elapsed = elapsedMs() ?: 0L
+        val tail = if (close) takeTail() else null
+        if (keepAsTail && !close && song != null && tailSong == null) {
+            tailSong = song
+            tailClock = clock
+            clock = ListeningHistoryClock(nowMs)
+            reset(nextSong?.id, nextSong)
+            onPlayingChanged(isPlaying)
+            return@withLock
+        }
         reset(nextSong?.id, nextSong)
         onPlayingChanged(isPlaying)
         closed = close
         withContext(NonCancellable) {
+            tail?.let { (tailSong, tailElapsed) ->
+                recordPreviousSong(tailSong, tailElapsed, reportingEnabled, minDurationMs, pauseHistory)
+            }
             recordPreviousSong(song, elapsed, reportingEnabled, minDurationMs, pauseHistory)
         }
+    }
+
+    suspend fun finalizeTail(
+        reportingEnabled: Boolean,
+        minDurationMs: Long,
+        pauseHistory: Boolean,
+    ) = finalization.withLock {
+        val (song, elapsed) = takeTail() ?: return@withLock
+        withContext(NonCancellable) {
+            recordPreviousSong(song, elapsed, reportingEnabled, minDurationMs, pauseHistory)
+        }
+    }
+
+    private fun takeTail(): Pair<SongItem, Long>? {
+        val song = tailSong ?: return null
+        val elapsed = tailClock?.elapsedMs() ?: 0L
+        tailSong = null
+        tailClock = null
+        return song to elapsed
     }
 
     suspend fun recordPreviousSong(
