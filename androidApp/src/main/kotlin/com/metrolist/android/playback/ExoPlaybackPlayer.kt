@@ -402,7 +402,9 @@ class ExoPlaybackPlayer(
     private val eventLogger = EventLogger(MUSIC_VIDEO_TAG)
     private val forwardedPlayerListeners = linkedSetOf<Player.Listener>()
     private var preferredAudioDevice: AudioDeviceInfo? = null
-    private var offloadFailed = false
+
+    // Some devices fail offloaded writes mid-track; keep offload off until the system build changes.
+    private var offloadFailed = Settings.shared.audioOffloadFailedBuild == Build.FINGERPRINT
     private val offloadSleepStallTracker = OffloadSleepStallTracker()
     private val sleepingForOffloadState = MutableStateFlow(false)
     private val progressWatchdog = PlaybackProgressWatchdog()
@@ -1103,7 +1105,10 @@ class ExoPlaybackPlayer(
                 resource = resource,
                 resumePlayback = startPlaying,
                 shouldCommit = { requestCounter == token },
-                onPrepareFailure = { error -> reportPlaybackFailure(error ?: IOException("Media3 audio preparation failed")) },
+                onPrepareFailure = { error ->
+                    // Preparation failures come from media sources or replacement players, never the active output.
+                    reportPlaybackFailure(error ?: IOException("Media3 audio preparation failed"), activeOutputFailure = false)
+                },
             )
         }
     }
@@ -3482,7 +3487,7 @@ class ExoPlaybackPlayer(
                 nowMs = now,
             )
         ) {
-            offloadFailed = true
+            markOffloadFailed()
             updateOffloadPreferences(exo)
             nextPlayer?.let { updateOffloadPreferences(it) }
             progressWatchdog.rearm(now)
@@ -3498,6 +3503,14 @@ class ExoPlaybackPlayer(
                     PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
                 ),
             )
+        }
+    }
+
+    private fun markOffloadFailed(activeOutputFailure: Boolean = true) {
+        offloadFailed = true
+        // The preference can be enabled while Media3 chose PCM; only an offloaded output failure applies to the build.
+        if (activeOutputFailure && silenceSupport[exo]?.lastOutputOffloaded == true) {
+            Settings.shared.audioOffloadFailedBuild = Build.FINGERPRINT
         }
     }
 
@@ -3551,14 +3564,17 @@ class ExoPlaybackPlayer(
         onEOFPlaybackInstanceState.tryEmit(completedInstance)
     }
 
-    private fun reportPlaybackFailure(error: Throwable) {
+    private fun reportPlaybackFailure(
+        error: Throwable,
+        activeOutputFailure: Boolean = true,
+    ) {
         if (offloadRequested() && (error as? PlaybackException)?.errorCode in
             setOf(
                 PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
                 PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
             )
         ) {
-            offloadFailed = true
+            markOffloadFailed(activeOutputFailure)
             updateOffloadPreferences(exo)
             nextPlayer?.let { updateOffloadPreferences(it) }
         }
