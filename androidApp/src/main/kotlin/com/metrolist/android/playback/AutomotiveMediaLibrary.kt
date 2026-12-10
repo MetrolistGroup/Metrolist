@@ -1055,13 +1055,10 @@ internal class AutomotiveMediaLibrary(
                 val (localFiltered, customCacheData) = local.await()
                 val (rawCustomCandidates, localMerged) = customCacheData
                 val combinedSongs = localFiltered + page?.items.orEmpty().filterIsInstance<SongItem>()
-                val playableCandidates =
-                    filterSongs(mergeDuplicateSongMetadata(combinedSongs))
-                        .distinctBy { it.id }
                 val combinedCandidates =
                     filterSongs(mergeDuplicateSongMetadata(combinedSongs + localMerged + rawCustomCandidates))
                         .distinctBy { it.id }
-                val combined = rankExactMatches(query.trim(), playableSongs(playableCandidates), album, artist)
+                val combined = rankExactMatches(query.trim(), playableSongs(combinedCandidates), album, artist)
                 Triple(combined, combinedCandidates, page?.onlineSearchFailed == false)
             }
         songs.forEach { song(it) }
@@ -1996,7 +1993,9 @@ internal class AutomotiveMediaLibrary(
             val musicVideoType = videoTypes[song.id] ?: song.musicVideoType
             val duration = song.duration?.takeIf { it > 0L } ?: durations[song.id] ?: song.duration
             val album = if (song.album?.name.isNullOrBlank()) albums[song.id] ?: song.album else song.album
-            val canonicalArtists = song.canonicalArtists?.takeIf { it.isNotEmpty() } ?: artistCredits[song.id]
+            val canonicalArtists =
+                listOfNotNull(song.canonicalArtists?.takeIf { it.isNotEmpty() }, artistCredits[song.id])
+                    .maxByOrNull { it.size }
             val artists = song.artists.takeIf { it.isNotEmpty() } ?: canonicalArtists ?: song.artists
             if (isExplicit == song.isExplicit && musicVideoType == song.musicVideoType && duration == song.duration &&
                 album == song.album && artists == song.artists && canonicalArtists == song.canonicalArtists
