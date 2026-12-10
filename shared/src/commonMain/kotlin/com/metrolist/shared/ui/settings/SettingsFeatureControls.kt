@@ -400,33 +400,52 @@ internal fun ThemeModePreview(
 
 @Composable
 internal fun sliderStyleChoices(): List<SettingsChoice> =
-    listOf(
-        SettingsChoice(
-            SliderStyle.DEFAULT.name,
-            stringResource(Res.string.slider_standard),
-            preview = { SliderStylePreview(SliderStyle.DEFAULT) },
-        ),
-        SettingsChoice(
-            SliderStyle.DEFAULT_BUFFERED.name,
-            stringResource(Res.string.slider_standard_buffered),
-            preview = { SliderStylePreview(SliderStyle.DEFAULT_BUFFERED, bufferedFraction = 0.85f) },
-        ),
-        SettingsChoice(
-            SliderStyle.WAVY.name,
-            stringResource(Res.string.wavy),
-            preview = { SliderStylePreview(SliderStyle.WAVY) },
-        ),
-        SettingsChoice(
-            SliderStyle.SLIM.name,
-            stringResource(Res.string.slim),
-            preview = { SliderStylePreview(SliderStyle.SLIM) },
-        ),
-        SettingsChoice(
-            SliderStyle.SQUIGGLY.name,
-            stringResource(Res.string.squiggly),
-            preview = { SliderStylePreview(SliderStyle.SQUIGGLY) },
-        ),
-    )
+    buildList {
+        add(
+            SettingsChoice(
+                SliderStyle.DEFAULT.name,
+                stringResource(Res.string.slider_standard),
+                preview = { SliderStylePreview(SliderStyle.DEFAULT) },
+            ),
+        )
+        add(
+            SettingsChoice(
+                SliderStyle.DEFAULT_BUFFERED.name,
+                stringResource(Res.string.slider_standard_buffered),
+                preview = { SliderStylePreview(SliderStyle.DEFAULT_BUFFERED, bufferedFraction = 0.85f) },
+            ),
+        )
+        add(
+            SettingsChoice(
+                SliderStyle.WAVY.name,
+                stringResource(Res.string.wavy),
+                preview = { SliderStylePreview(SliderStyle.WAVY) },
+            ),
+        )
+        add(
+            SettingsChoice(
+                SliderStyle.SLIM.name,
+                stringResource(Res.string.slim),
+                preview = { SliderStylePreview(SliderStyle.SLIM) },
+            ),
+        )
+        add(
+            SettingsChoice(
+                SliderStyle.SQUIGGLY.name,
+                stringResource(Res.string.squiggly),
+                preview = { SliderStylePreview(SliderStyle.SQUIGGLY) },
+            ),
+        )
+        if (Settings.shared.metroEasterEggUnlocked) {
+            add(
+                SettingsChoice(
+                    SliderStyle.METRO.name,
+                    stringResource(Res.string.metro_easter_egg_title),
+                    preview = { SliderStylePreview(SliderStyle.METRO) },
+                ),
+            )
+        }
+    }
 
 @Composable
 internal fun SliderStylePreview(

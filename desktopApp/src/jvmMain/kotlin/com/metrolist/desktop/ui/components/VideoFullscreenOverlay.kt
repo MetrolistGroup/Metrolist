@@ -635,6 +635,7 @@ private fun FullscreenVideoControls(
                         color = Color.White.copy(alpha = 0.9f),
                     )
                     PlayerSlider(
+                        songId = PlayerState.currentTrack?.id,
                         value =
                             if (isDragging || pendingSeek != null) dragProgress else sampledProgress.coerceIn(0f, 1f),
                         valueProvider = {

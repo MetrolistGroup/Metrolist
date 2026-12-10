@@ -93,12 +93,12 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.sound.MetroEasterEggState
 import com.metrolist.shared.ui.sound.playMetroHonk
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
@@ -326,7 +326,6 @@ fun PlayerPrimaryControls(
     ) {
         FilledTonalButton(
             onClick = {
-                MetroEasterEggState.markBackwardSkip()
                 onSkipPrevious?.invoke()
             },
             enabled = onSkipPrevious != null,
@@ -353,7 +352,7 @@ fun PlayerPrimaryControls(
 
         FilledTonalButton(
             onClick = {
-                if (Settings.shared.metroEasterEggActive) {
+                if (Settings.shared.sliderStyle == SliderStyle.METRO) {
                     playMetroHonk()
                 }
                 haptics.toggle(!isPlaying)
@@ -463,7 +462,6 @@ fun PlayerPrimaryControls(
 
         FilledTonalButton(
             onClick = {
-                MetroEasterEggState.markForwardSkip()
                 onSkipNext?.invoke()
             },
             enabled = onSkipNext != null,

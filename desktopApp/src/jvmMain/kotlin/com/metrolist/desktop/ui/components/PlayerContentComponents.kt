@@ -605,6 +605,7 @@ fun PlayerProgressSection() {
             )
         } else {
             PlayerSlider(
+                songId = PlayerState.currentTrack?.id,
                 value = if (isDragging || pendingSeekTargetMs != null) sliderValue else sampledProgress.coerceIn(0f, maxProgress),
                 valueProvider = {
                     when {

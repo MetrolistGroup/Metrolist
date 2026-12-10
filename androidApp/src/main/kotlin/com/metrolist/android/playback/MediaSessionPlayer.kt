@@ -959,9 +959,20 @@ class MediaSessionPlayer(
     override fun seekToPrevious() {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
-        MetroEasterEggState.markBackwardSkip()
         val remoteState = remotePlaybackState?.value?.takeIf { it.isConnected }
         if (remoteState == null) {
+            val currentIndex = musicPlayer.currentMediaItemIndex.value
+            val currentPos = musicPlayer.currentPosition.value
+            val shouldWrap =
+                shouldWrapToLastItem(
+                    repeatAll = repeatMode.value == Player.REPEAT_MODE_ALL,
+                    playbackPositionMs = currentPos,
+                    currentQueueIndex = currentIndex,
+                    lastQueueIndex = musicPlayer.songQueue.value.lastIndex,
+                )
+            if (isCurrentMediaItemLive || shouldWrap || !shouldRestartCurrentItem(currentPos, currentIndex)) {
+                MetroEasterEggState.markBackwardSkip()
+            }
             musicPlayer.skipToPrevious(repeatAll = repeatMode.value == Player.REPEAT_MODE_ALL, resumePlayback = musicPlayer.wantsPlayback)
         } else if (isCurrentMediaItemLive) {
             val previousIndex = getPreviousMediaItemIndex()
@@ -996,8 +1007,8 @@ class MediaSessionPlayer(
     override fun seekToPreviousMediaItem() {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
-        MetroEasterEggState.markBackwardSkip()
         getPreviousMediaItemIndex().takeUnless { it == C.INDEX_UNSET }?.let {
+            MetroEasterEggState.markBackwardSkip()
             musicPlayer.skipToQueueItem(it, resumePlayback = musicPlayer.wantsPlayback, backward = true)
         }
     }

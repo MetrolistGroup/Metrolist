@@ -782,6 +782,7 @@ private fun MiniplayerProgress(
         )
     } else {
         PlayerSlider(
+            songId = PlayerState.currentTrack?.id,
             value = if (isDragging || pendingSeekTargetMs != null) sliderValue else sampledProgress.coerceIn(0f, 1f),
             valueProvider = {
                 when {
