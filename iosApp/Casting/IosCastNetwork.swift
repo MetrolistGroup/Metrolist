@@ -40,8 +40,8 @@ final class IosCastNetworkHost: NSObject, IosCastNetworkProvider {
         return numericCastHost(&local)
     }
 
-    func listen(port: Int32, onClient: @escaping (any IosCastConnection, String) -> KotlinUnit,
-                onReady: @escaping (KotlinInt) -> KotlinUnit, onError: @escaping () -> KotlinUnit) -> (any IosCastHandle)? {
+    func listen(port: Int32, onClient: @escaping (any IosCastConnection, String) -> Void,
+                onReady: @escaping (KotlinInt) -> Void, onError: @escaping () -> Void) -> (any IosCastHandle)? {
         let requestedPort: NWEndpoint.Port
         if port == 0 {
             requestedPort = .any
@@ -76,8 +76,8 @@ final class IosCastNetworkHost: NSObject, IosCastNetworkProvider {
         } catch { _ = onError(); return nil }
     }
 
-    func discover(onFound: @escaping (String, String, String, KotlinInt, String) -> KotlinUnit,
-                  onLost: @escaping (String) -> KotlinUnit, onError: @escaping () -> KotlinUnit) -> any IosCastHandle {
+    func discover(onFound: @escaping (String, String, String, KotlinInt, String) -> Void,
+                  onLost: @escaping (String) -> Void, onError: @escaping () -> Void) -> any IosCastHandle {
         let discovery = CastDiscovery(found: onFound, lost: onLost, error: onError)
         DispatchQueue.main.async { discovery.start() }
         return discovery
@@ -186,9 +186,9 @@ private final class CastConnection: NSObject, IosCastConnection, @unchecked Send
 }
 
 private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDelegate, NetServiceDelegate, @unchecked Sendable {
-    let found: (String, String, String, KotlinInt, String) -> KotlinUnit
-    let lost: (String) -> KotlinUnit
-    let error: () -> KotlinUnit
+    let found: (String, String, String, KotlinInt, String) -> Void
+    let lost: (String) -> Void
+    let error: () -> Void
     private var browsers = [NetServiceBrowser]()
     private var services = [String: NetService]()
     private var stopped = false
@@ -196,7 +196,7 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
     private var ssdpTimer: DispatchSourceTimer?
     private var ssdpFailed = false
 
-    init(found: @escaping (String, String, String, KotlinInt, String) -> KotlinUnit, lost: @escaping (String) -> KotlinUnit, error: @escaping () -> KotlinUnit) {
+    init(found: @escaping (String, String, String, KotlinInt, String) -> Void, lost: @escaping (String) -> Void, error: @escaping () -> Void) {
         self.found = found; self.lost = lost; self.error = error
     }
     func start() {
@@ -233,8 +233,6 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
     func netServiceDidResolveAddress(_ sender: NetService) {
         let id = key(sender)
         guard !stopped, services[id] === sender else { return }
-        var published = false
-        defer { if !published { removeService(id) } }
         guard (1...65535).contains(sender.port) else { return }
         let hosts = sender.addresses?.compactMap { data -> String? in
             data.withUnsafeBytes { bytes in
@@ -259,7 +257,6 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
             host = locationHost
             typeOrLocation = location
         }
-        published = true
         _ = found(id, name, host, KotlinInt(int: Int32(sender.port)), typeOrLocation)
     }
     private func startSsdp() {
