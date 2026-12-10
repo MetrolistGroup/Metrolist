@@ -2882,4 +2882,5 @@
     <string name="teal_app_password">Password per le app</string>
     <string name="teal_public_notice">teal.fm salva i tuoi ascolti sul tuo account, dove chiunque può vederli.</string>
     <string name="teal_invalid_credentials">Controlla il tuo handle e la tua password per le app</string>
+    <string name="download_cancel_all_confirmation">Annullare tutti i download in coda? I download completati verranno mantenuti.</string>
 </resources>
