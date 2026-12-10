@@ -40,8 +40,11 @@ interface AndroidPlaybackPlayer {
     /** The song still fading out under the promoted track, or null when no tail is audible. */
     val fadingOutSongId: StateFlow<String?>
 
-    /** Whether the fading-out song is audibly playing; false while it buffers, so listening clocks can stop. */
-    val fadingOutRendering: StateFlow<Boolean>
+    /**
+     * Running total of audio the fading-out players have actually played. Only its increases are meaningful;
+     * buffering and silence-skip seeks never advance it.
+     */
+    val fadingOutPlayedMs: StateFlow<Long>
     val bufferedPosition: StateFlow<Long>
     val duration: StateFlow<Long>
     val currentPlaybackResource: StateFlow<PlaybackResource?>

@@ -698,8 +698,8 @@ class ExoPlaybackPlayer(
         }
     private val fadingOutSongIdState = MutableStateFlow<String?>(null)
     override val fadingOutSongId: StateFlow<String?> = fadingOutSongIdState.asStateFlow()
-    private val fadingOutRenderingState = MutableStateFlow(false)
-    override val fadingOutRendering: StateFlow<Boolean> = fadingOutRenderingState.asStateFlow()
+    private val fadingOutPlayedMsState = MutableStateFlow(0L)
+    override val fadingOutPlayedMs: StateFlow<Long> = fadingOutPlayedMsState.asStateFlow()
     private var requestCounter = 0L
     private var repeatOneEnabled = false
     private val _repeatLoopCount = MutableStateFlow(0L)
@@ -2692,9 +2692,8 @@ class ExoPlaybackPlayer(
             val nowMs = SystemClock.elapsedRealtime()
             val tailPositionMs = tail.positionMs()
             val rendering = tail.player.isPlaying
-            if (rendering) tail.lastTickMs?.let { tail.playedMs += (nowMs - it).coerceAtLeast(0L) }
+            if (rendering) tail.lastTickMs?.let { recordFadeOutPlayed(tail, nowMs - it) }
             tail.lastTickMs = nowMs.takeIf { rendering }
-            fadingOutRenderingState.value = rendering
             if (tailPositionMs > tail.lastProgressPositionMs) {
                 tail.lastProgressPositionMs = tailPositionMs
                 tail.stalledSinceMs = null
@@ -2730,12 +2729,20 @@ class ExoPlaybackPlayer(
         }
     }
 
+    private fun recordFadeOutPlayed(
+        tail: FadingOutPlayer,
+        elapsedMs: Long,
+    ) {
+        val playedMs = elapsedMs.coerceAtLeast(0L)
+        tail.playedMs += playedMs
+        fadingOutPlayedMsState.value += playedMs
+    }
+
     private fun finishFadingOut() {
         val tail = fadingOut ?: return
-        tail.lastTickMs?.let { tail.playedMs += (SystemClock.elapsedRealtime() - it).coerceAtLeast(0L) }
+        tail.lastTickMs?.let { recordFadeOutPlayed(tail, SystemClock.elapsedRealtime() - it) }
         // The cache entry was snapshotted at promotion; the fade-out time still counts toward its eligibility.
         tail.songId?.let { sabrPlaybackCache.addPlayedTime(it, tail.playedMs) }
-        fadingOutRenderingState.value = false
         fadingOut = null
         tail.job?.cancel()
         if (tail.instanceId > 0L) tail.reporter.onPlaybackStopped(tail.instanceId, tail.positionMs())

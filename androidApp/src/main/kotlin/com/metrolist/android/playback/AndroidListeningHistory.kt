@@ -73,8 +73,10 @@ internal class AndroidListeningHistory(
             player.fadingOutSongId.collect { songId -> if (songId != tailSong?.id) finishTailSession() }
         }
         scope.launch {
-            player.fadingOutRendering.collect { rendering ->
-                tailClock?.update(rendering, Settings.shared.pauseListenHistory)
+            var lastPlayedMs = player.fadingOutPlayedMs.value
+            player.fadingOutPlayedMs.collect { totalMs ->
+                tailClock?.addElapsed(totalMs - lastPlayedMs, Settings.shared.pauseListenHistory)
+                lastPlayedMs = totalMs
             }
         }
     }
@@ -90,7 +92,8 @@ internal class AndroidListeningHistory(
             if (outgoing != null && tailSong == null && player.fadingOutSongId.value == outgoing.id) {
                 // The outgoing clock keeps running from where it is, so no interval is counted twice.
                 tailSong = outgoing
-                tailClock = listeningClock.also { it.update(player.fadingOutRendering.value, Settings.shared.pauseListenHistory) }
+                // From here the tail's time comes from its player's played output instead of the wall clock.
+                tailClock = listeningClock.also { it.update(false, Settings.shared.pauseListenHistory) }
                 listeningClock = ListeningHistoryClock(nowMs)
                 listeningIsPlaying = false
             } else {
@@ -105,7 +108,6 @@ internal class AndroidListeningHistory(
 
     internal fun onHistoryPausedChanged(paused: Boolean) {
         listeningClock.update(enabled && listeningIsPlaying, paused)
-        tailClock?.setHistoryPaused(paused)
     }
 
     private fun finishTailSession() {

@@ -19,6 +19,14 @@ class ListeningHistoryClock(
 
     fun setHistoryPaused(paused: Boolean) = update(playing, paused)
 
+    /** Adds listening time measured by the player rather than this clock, unless history is paused. */
+    fun addElapsed(
+        elapsedMs: Long,
+        historyPaused: Boolean,
+    ) {
+        if (!historyPaused) accumulatedMs += elapsedMs.coerceAtLeast(0L)
+    }
+
     fun elapsedMs(): Long = accumulatedMs + (startedAtMs?.let { (nowMs() - it).coerceAtLeast(0L) } ?: 0L)
 
     fun reset() {
