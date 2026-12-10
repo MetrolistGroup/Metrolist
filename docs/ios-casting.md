@@ -16,7 +16,9 @@ Apple Security verifies the device chain against only the pinned Cast Root CA an
 
 Revocation follows [OpenScreen's optional CRL mode](https://chromium.googlesource.com/openscreen/+/1da31f4a548b128d88695a8fe30e2db31eddcaf2/cast/sender/channel/cast_auth_util.cc). A valid supplied Cast CRL must chain to the separately pinned Cast CRL Root CA and rejects revoked SPKI hashes and issuer-scoped serial ranges, including the anchor. Missing or unverifiable CRLs are ignored, as in that upstream mode. This policy does not guarantee current revocation information when a receiver omits it. CRL signers receive no device-certificate expiry grace.
 
-The authentication exchange has an eight-second read/write deadline and rejects an over-deadline verification before authorizing application messages. It admits one unchunked Cast 1.0 reply, up to 128 KiB, at most eight device certificates of 16 KiB each, at most 32 CRL versions and 4,096 fields per protobuf body. Each DER container has at most 64 children. Root fingerprints, source revisions, fixture provenance and the retained BSD license are recorded in [the bundled OpenScreen notice](../shared/src/commonMain/composeResources/files/licenses/openscreen/NOTICE.md).
+Apple also checks expiry of the pinned anchor. Eureka-rooted chains can be rejected after 2032-12-12 and Cast-rooted chains after 2034-03-28, even when the receiver certificates remain valid. The device-certificate grace policy does not bypass every anchor-expiry failure.
+
+The authentication exchange has an eight-second read/write deadline and rejects an over-deadline verification before authorizing application messages. It admits one unchunked Cast 1.0 reply, up to 128 KiB, at most eight device certificates of 16 KiB each, at most 32 CRL bundle entries and 4,096 fields per protobuf body. Each DER container has at most 64 children. Root fingerprints, source revisions, fixture provenance and the retained BSD license are recorded in [the bundled OpenScreen notice](../shared/src/commonMain/composeResources/files/licenses/openscreen/NOTICE.md).
 
 ## Listening history and scrobbling
 
