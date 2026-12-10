@@ -69,24 +69,29 @@ internal fun SongItem.matchesRecognition(result: RecognitionResult): Boolean =
     recognitionMatchScore(result) > 0
 
 internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
-    val splitVideoTitle = this.title.splitVideoTitle()
-    val targetVersion = result.title.extractVersionMarker()
-    val candidateVersion = (splitVideoTitle?.second ?: this.title).extractVersionMarker()
-    if (targetVersion != null && candidateVersion != null && targetVersion != candidateVersion) {
-        return 0
-    }
-
     val targetTitle = result.title.normalizedAlnum()
     val targetTitleClean = result.title.stripTitleAnnotations().normalizedAlnum()
     val targetArtists = result.artist.splitArtists()
     if (targetTitle.isEmpty() || targetArtists.isEmpty()) return 0
 
     val candidateTitleRaw = this.title
+    val splitVideoTitle = candidateTitleRaw.splitVideoTitle()
+    val videoArtistPart = splitVideoTitle?.first?.splitArtists().orEmpty()
+    val hasConfirmedVideoArtistPrefix =
+        videoArtistPart.isNotEmpty() && targetArtists.all { it in videoArtistPart }
+
+    val targetVersion = result.title.extractVersionMarker()
+    val candidateVersion =
+        (if (hasConfirmedVideoArtistPrefix) splitVideoTitle?.second else null ?: candidateTitleRaw)
+            .extractVersionMarker()
+    if (targetVersion != null && candidateVersion != null && targetVersion != candidateVersion) {
+        return 0
+    }
+
     val candidateTitle = candidateTitleRaw.normalizedAlnum()
     val candidateTitleClean = candidateTitleRaw.stripTitleAnnotations().normalizedAlnum()
 
     // Also support "Artist - Title" format common in YouTube video results
-    val videoArtistPart = splitVideoTitle?.first?.splitArtists().orEmpty()
     val videoTitlePart = splitVideoTitle?.second?.normalizedAlnum().orEmpty()
     val videoTitlePartClean = splitVideoTitle?.second?.stripTitleAnnotations()?.normalizedAlnum().orEmpty()
 
