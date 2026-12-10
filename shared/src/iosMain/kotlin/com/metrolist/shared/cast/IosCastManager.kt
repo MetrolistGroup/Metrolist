@@ -148,8 +148,9 @@ internal class IosCastManager(
                         publishDevices()
                     } else if (resolving.size < 32 && resolving.add(id)) {
                         try {
-                            val endpoint = if (type.startsWith("_sonos")) "http://$host:$port/xml/device_description.xml" else type
-                            val devices = withContext(Dispatchers.IO) { describeDevices(endpoint) }
+                            val endpoint = validatedIosCastUrl(type)
+                            require(endpoint.host == host)
+                            val devices = withContext(Dispatchers.IO) { describeDevices(endpoint.toString()) }
                             if (token == discoveryGeneration) {
                                 discovered[id] = devices
                                 publishDevices()

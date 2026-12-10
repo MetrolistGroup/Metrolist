@@ -234,7 +234,13 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
         guard let host else { return }
         let txt = sender.txtRecordData().map(NetService.dictionary(fromTXTRecord:)) ?? [:]
         let name = txt["fn"].flatMap { String(data: $0, encoding: .utf8) } ?? sender.name
-        _ = found(key(sender), name, host, KotlinInt(int: Int32(sender.port)), sender.type)
+        var typeOrLocation = sender.type
+        if sender.type.hasPrefix("_sonos") {
+            guard let location = txt["location"].flatMap({ String(data: $0, encoding: .utf8) }),
+                  let endpoint = URL(string: location), endpoint.scheme == "http", endpoint.host == host else { return }
+            typeOrLocation = location
+        }
+        _ = found(key(sender), name, host, KotlinInt(int: Int32(sender.port)), typeOrLocation)
     }
     private func startSsdp() {
         let fd = Darwin.socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)

@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import platform.Foundation.NSFileHandle
 import platform.Foundation.NSURL
 import platform.Foundation.NSUUID
@@ -104,7 +104,7 @@ internal class IosCastProxy(
             close()
             error("Cast stream port unavailable")
         }
-        port = withTimeout(8_000L) { ready.await() }.also { require(it in 1..65535) }
+        port = (withTimeoutOrNull(8_000L) { ready.await() } ?: error("Cast stream port unavailable")).also { require(it in 1..65535) }
     }
 
     fun replace(media: CastMedia): String {
