@@ -233,7 +233,11 @@ class Navigator(
                 requestedRoute
             }
         if (clearForwardRoutes) state.forwardRoutes.clear()
-        if (route in state.backStacks) {
+        // launchId refreshes Settings content, not the logical back-stack destination.
+        if (previous is Screen.SettingsPage && route is Screen.SettingsPage && previous.page == route.page) {
+            val stack = state.backStacks.getValue(state.topLevelRoute)
+            if (previous != route) stack[stack.lastIndex] = route
+        } else if (route in state.backStacks) {
             if (route == state.topLevelRoute) {
                 val stack = state.backStacks.getValue(route)
                 while (stack.size > 1) stack.removeLastOrNull()
