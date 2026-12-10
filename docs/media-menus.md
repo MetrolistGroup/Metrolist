@@ -57,6 +57,8 @@ Album and playlist pages show a connected playback ButtonGroup below the header 
 
 Playlist pages show one cover. Shared mobile playlists use the same sort, direction, reorder and search controls as Android and desktop. Editable mobile playlists use Android's shared Add song content, including duplicate confirmation, inside the mobile sheet host. Item song menus expose Details for the selected song, even when it is not playing.
 
+Android and iOS expose Swipe song gesture in playlists in Appearance settings. When enabled, swiping toward the start edge removes an editable playlist track by its local mapping or YouTube playlist item identifier. Read-only playlists keep queue gestures, and selection and reorder mode disable playlist row swipes. Failed removals keep the track visible and show an error.
+
 Album and playlist pages have no playback FABs. Editable playlists have an Add song FAB. It collapses its label on forward scrolling and hides near the list end or during search. It uses the host's player and navigation padding and stays inside the desktop content pane.
 
 Back, More and cover editing sit in the top bar. Like and Remove from library are also in the top-bar menu, and desktop header right-click opens that menu. Search sits at the right end of the sort row, aligned with the artwork and title card. Download, download progress, removal, editing and other collection actions are in the menus.

@@ -484,6 +484,7 @@ internal fun MobilePlaylistScreen(
             Settings.shared.playlistSongSortDirection,
         )
     var showAddSong by remember(playlistId) { mutableStateOf(false) }
+    var removingSong by remember(playlistId) { mutableStateOf(false) }
     val reorder =
         remember(playlistId, reloadKey, database, scope) {
             MobilePlaylistReorder(
@@ -728,14 +729,44 @@ internal fun MobilePlaylistScreen(
                     if (selection.active) displayedRows.filter { selection.isSelected(it.second) }.map { it.first } else emptyList()
                 }
             val displayedKeys = remember(displayedRows) { displayedRows.mapTo(mutableSetOf()) { it.second } }
+
+            fun removeSong(song: SongItem) {
+                if (removingSong) return
+                removingSong = true
+                scope.launch {
+                    try {
+                        editMutex.withLock {
+                            removeSongsFromStoredPlaylist(
+                                database,
+                                GlobalYouTubeRepository.instance,
+                                playlistId,
+                                listOf(song),
+                            ).onFailure { onSwipeFeedback(if (it is PlaylistNotFoundException) missingPlaylistText else errorText) }
+                        }
+                    } finally {
+                        removingSong = false
+                    }
+                }
+            }
             PlaylistContent(
                 isTrackSelected = { selection.isSelected(key(it)) },
                 trackContainer = {
                     song,
-                    _,
+                    isSuggestion,
                     content,
                     ->
-                    SongSwipeActions(song, onSwipeFeedback, enabled = !reorderMode && !selection.active, content = content)
+                    SongSwipeActions(
+                        song,
+                        onSwipeFeedback,
+                        enabled = !reorderMode && !selection.active,
+                        onRemoveFromPlaylist =
+                            if (!isSuggestion && canEdit && !song.playlistSetVideoId.isNullOrBlank()) {
+                                { removeSong(song) }
+                            } else {
+                                null
+                            },
+                        content = content,
+                    )
                 },
                 playlist = playlist,
                 songs = displayedSongs,
