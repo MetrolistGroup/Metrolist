@@ -620,24 +620,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             settings.playerThumbnailStyle.takeIf { style -> thumbnailChoices.any { it.id == style.name } }
                 ?: PlayerThumbnailStyle.COMPACT
         val playerTypeChoices =
-            if (host.platform == SettingsPlatform.DESKTOP) {
-                listOf(
-                    SettingsChoice(PlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
-                    SettingsChoice(PlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
-                )
-            } else {
-                listOf(
-                    SettingsChoice(PlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
-                    SettingsChoice(PlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
-                    SettingsChoice(PlayerType.CLASSIC.name, stringResource(Res.string.player_type_classic)),
-                )
-            }
-        val selectedPlayerType =
-            if (host.platform == SettingsPlatform.DESKTOP && settings.playerType == PlayerType.CLASSIC) {
-                PlayerType.VINTAGE
-            } else {
-                settings.playerType
-            }
+            listOf(
+                SettingsChoice(PlayerType.MODERN.name, stringResource(Res.string.player_type_modern)),
+                SettingsChoice(PlayerType.VINTAGE.name, stringResource(Res.string.player_type_vintage)),
+                SettingsChoice(PlayerType.CLASSIC.name, stringResource(Res.string.player_type_classic)),
+            )
+        val selectedPlayerType = settings.playerType
         val playerBackgroundChoices =
             buildList {
                 add(SettingsChoice(PlayerBackgroundStyle.BLURRED_ARTWORK.name, stringResource(Res.string.blurred_artwork)))

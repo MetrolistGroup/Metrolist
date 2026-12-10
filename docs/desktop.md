@@ -24,6 +24,8 @@ The desktop queue caches metadata, row labels and total duration until queue ent
 
 ## Fullscreen player
 
+Player style offers Standard, Vintage and Classic. Classic uses the shared Repeat, Previous, Play/Pause, Next and Like row, Share and More beside the title, and Queue, Sleep timer and Lyrics below the desktop actions. Volume, Shuffle, Cast, video and fullscreen controls keep the desktop action group. Classic follows the same stacked and wide layouts, lyrics transition and artwork setting as the other styles. Its video controls also use the Classic transport row. Listen Together guests keep their playback restrictions and the title's Like action. A saved Classic selection stays selected in settings.
+
 The fullscreen player's exit button restores the previous window placement and closes the expanded player. F and Escape keep the expanded player open when leaving native fullscreen. Artwork and video use the same expanded-player state, so switching between them keeps the window fullscreen. The video controls include a video button to return to artwork.
 
 Windows keeps its native borderless style and placement snapshot separate from Compose's placement. Exit restores the saved style, frame, bounds and maximized state. A window restored in native fullscreen exits to its last normal placement instead of saving fullscreen as the restore target. Fullscreen changes the existing window's style and placement; video does not embed a native surface.
