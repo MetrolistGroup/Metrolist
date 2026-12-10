@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="2dp"
+    android:theme="@style/Theme.Widget.Metrolist"
+    tools:ignore="UseAppTint">
+
+    <!-- Circular Vinyl + Progress Ring rendered cleanly via Canvas -->
+    <ImageView
+        android:id="@+id/pixel_vinyl_art"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:contentDescription="@string/album_art"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_turntable_default_art" />
+
+    <!-- Center Play/Pause Button -->
+    <FrameLayout
+        android:id="@+id/widget_play_pause_container"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_gravity="center"
+        android:clickable="true"
+        android:contentDescription="@string/play_pause"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/pixel_vinyl_center_ring"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_circle_bg"
+            android:tint="@color/widget_primary" />
+
+        <ImageView
+            android:id="@+id/pixel_vinyl_center_bg"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_circle_bg"
+            android:tint="@color/widget_surface" />
+
+        <ImageView
+            android:id="@+id/widget_play_pause"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_widget_play"
+            android:tint="@color/widget_primary" />
+    </FrameLayout>
+</FrameLayout>

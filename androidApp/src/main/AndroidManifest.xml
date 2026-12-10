@@ -732,6 +732,102 @@
         </receiver>
 
         <receiver
+            android:name="com.metrolist.android.widget.PixelVinyl1x1WidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_pixel_vinyl_1x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pixel_vinyl_1x1_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.PixelStack1x2WidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_pixel_stack_1x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pixel_stack_1x2_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.PixelFullBleed2x2WidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_pixel_fullbleed_2x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pixel_fullbleed_2x2_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.PixelBlend2x1WidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_pixel_blend_2x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pixel_blend_2x1_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.PixelDock2x1WidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_pixel_dock_2x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pixel_dock_2x1_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.PixelSplit2x1WidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_pixel_split_2x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pixel_split_2x1_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.PixelPillVinyl2x1WidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_pixel_pill_vinyl_2x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pixel_pill_vinyl_2x1_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.PixelLargeControls2x1WidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_pixel_large_controls_2x1">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pixel_large_controls_2x1_widget_info" />
+        </receiver>
+
+        <receiver
             android:name="com.metrolist.android.widget.RecognizerWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_recognizer_name">

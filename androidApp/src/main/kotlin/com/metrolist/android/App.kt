@@ -60,6 +60,7 @@ import com.metrolist.android.widget.MusicWidgetReceiver
 import com.metrolist.android.widget.PlaylistWidgetReceiver
 import com.metrolist.android.widget.RecognizerWidgetReceiver
 import com.metrolist.android.widget.RecognizerWidgets
+import com.metrolist.android.widget.PixelWidgetVariant
 import com.metrolist.android.widget.TurntableWidgetReceiver
 import com.metrolist.android.widget.WidgetThemeConfig
 import com.metrolist.shared.api.lastfm.LastFM
@@ -232,6 +233,7 @@ class App :
             PlaylistWidgetReceiver::class.java,
             TurntableWidgetReceiver::class.java,
             RecognizerWidgetReceiver::class.java,
+            *PixelWidgetVariant.entries.map { it.receiverClass }.toTypedArray(),
         ).forEach { receiver ->
             val component = ComponentName(this, receiver)
             val ids = manager.getAppWidgetIds(component)

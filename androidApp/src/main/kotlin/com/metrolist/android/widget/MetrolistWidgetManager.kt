@@ -63,7 +63,9 @@ class MetrolistWidgetManager(
     internal val hasProgressWidgets = progressDemand.asStateFlow()
     private var publishedPlayback: Pair<String?, Long>? = null
     private val progressBuckets = mutableMapOf<Int, Long>()
+    private val pixelProgressBuckets = mutableMapOf<Int, Long>()
     private val musicWidgetViews = mutableMapOf<Int, MusicWidgetRemoteViews>()
+    private val fallbackAppIcon by lazy { appIconBitmap() }
 
     @Volatile
     private var lastControls = WidgetControls()
@@ -84,6 +86,10 @@ class MetrolistWidgetManager(
         val manager = getAppWidgetManager() ?: return
         val music = manager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
         val playlists = manager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
+        val hasPixelProgress =
+            PixelWidgetVariant.entries.any { variant ->
+                variant.supportsProgress && manager.getAppWidgetIds(ComponentName(context, variant.receiverClass)).isNotEmpty()
+            }
         progressDemand.value = music.any { id ->
             val options = manager.getAppWidgetOptions(id)
             widgetSizes(options).any { (width, height) ->
@@ -92,7 +98,8 @@ class MetrolistWidgetManager(
         } ||
             playlists.any { id ->
                 manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >= PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP
-            }
+            } ||
+            hasPixelProgress
     }
 
     internal suspend fun updateProgress(
@@ -119,6 +126,7 @@ class MetrolistWidgetManager(
             }
         }
         playlistWidgetManager.updateProgress(duration, position)
+        updatePixelProgressWidgets(manager, duration, position, bucket)
         refreshProgressDemand()
     }
 
@@ -157,11 +165,17 @@ class MetrolistWidgetManager(
             val musicWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, MusicWidgetReceiver::class.java))
             val expressiveWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, ExpressiveWidgetReceiver::class.java))
             val turntableWidgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, TurntableWidgetReceiver::class.java))
+            val pixelWidgetMap =
+                PixelWidgetVariant.entries
+                    .associateWith { variant ->
+                        appWidgetManager.getAppWidgetIds(ComponentName(context, variant.receiverClass))
+                    }.filterValues { it.isNotEmpty() }
             musicWidgetViews.keys.retainAll(musicWidgetIds.toSet())
-            if (musicWidgetIds.isNotEmpty() || expressiveWidgetIds.isNotEmpty() || turntableWidgetIds.isNotEmpty()) {
+            if (musicWidgetIds.isNotEmpty() || expressiveWidgetIds.isNotEmpty() || turntableWidgetIds.isNotEmpty() || pixelWidgetMap.isNotEmpty()) {
                 val albumArt = getCachedAlbumArt(artworkUri)
                 val schemes = resolveSchemesForArtwork(albumArt)
                 progressBuckets.clear()
+                pixelProgressBuckets.clear()
                 musicWidgetIds.forEach { widgetId ->
                     val options = appWidgetManager.getAppWidgetOptions(widgetId)
                     val snapshot =
@@ -220,8 +234,105 @@ class MetrolistWidgetManager(
                         )
                     }
                 }
+
+                if (pixelWidgetMap.isNotEmpty()) {
+                    pixelWidgetMap.forEach { (variant, ids) ->
+                        val views =
+                            buildPixelWidgetRemoteViews(
+                                context = context,
+                                variant = variant,
+                                state = lastWidgetState,
+                                controls = controls,
+                                albumArt = albumArt,
+                                fallbackArt = fallbackAppIcon,
+                                schemes = schemes,
+                            )
+                        ids.forEach { widgetId ->
+                            if (safeUpdateAppWidget(appWidgetManager, widgetId, views) && variant.supportsProgress && duration > 0) {
+                                pixelProgressBuckets[widgetId] = currentPosition.coerceAtLeast(0L) / 1000L
+                            }
+                        }
+                    }
+                }
             }
         }
+
+    private suspend fun updatePixelProgressWidgets(
+        manager: AppWidgetManager,
+        duration: Long,
+        position: Long,
+        bucket: Long,
+    ) = withContext(Dispatchers.IO) {
+        if (duration <= 0L) return@withContext
+        val progressVariants = PixelWidgetVariant.entries.filter { it.supportsProgress }
+        val installed =
+            progressVariants
+                .associateWith { variant -> manager.getAppWidgetIds(ComponentName(context, variant.receiverClass)) }
+                .filterValues { it.isNotEmpty() }
+        if (installed.isEmpty()) return@withContext
+        val albumArt = getCachedAlbumArt(lastWidgetState.artworkUri)
+        val schemes = resolveSchemesForArtwork(albumArt)
+        installed.forEach { (variant, ids) ->
+            val minStep = if (variant == PixelWidgetVariant.SPLIT_2X1) 1L else 2L
+            val staleIds =
+                ids.filter { id ->
+                    val prev = pixelProgressBuckets[id] ?: -minStep
+                    bucket - prev >= minStep
+                }
+            if (staleIds.isNotEmpty()) {
+                val views =
+                    buildPixelWidgetRemoteViews(
+                        context = context,
+                        variant = variant,
+                        state = lastWidgetState.copy(duration = duration, currentPosition = position),
+                        controls = lastControls,
+                        albumArt = albumArt,
+                        fallbackArt = fallbackAppIcon,
+                        schemes = schemes,
+                    )
+                staleIds.forEach { widgetId ->
+                    if (safeUpdateAppWidget(manager, widgetId, views)) {
+                        pixelProgressBuckets[widgetId] = bucket
+                    }
+                }
+            }
+        }
+    }
+
+    suspend fun updateIdlePixelWidgets(
+        variant: PixelWidgetVariant,
+        appWidgetIds: IntArray,
+    ) = updateMutex.withLock {
+        if (appWidgetIds.isEmpty() || MusicService.isRunning) return@withLock
+        withContext(Dispatchers.IO) {
+            val manager = getAppWidgetManager() ?: return@withContext
+            val state = idleWidgetState()
+            val albumArt = getCachedAlbumArt(state.artworkUri)
+            val schemes = resolveSchemesForArtwork(albumArt)
+            val views =
+                buildPixelWidgetRemoteViews(
+                    context = context,
+                    variant = variant,
+                    state = state,
+                    controls = WidgetControls(),
+                    albumArt = albumArt,
+                    fallbackArt = fallbackAppIcon,
+                    schemes = schemes,
+                )
+            appWidgetIds.forEach { widgetId ->
+                safeUpdateAppWidget(manager, widgetId, views)
+            }
+        }
+    }
+
+    suspend fun updateAllIdlePixelWidgets(appWidgetManager: AppWidgetManager) {
+        PixelWidgetVariant.entries.forEach { variant ->
+            val ids = appWidgetManager.getAppWidgetIds(ComponentName(context, variant.receiverClass))
+            if (ids.isNotEmpty()) {
+                updateIdlePixelWidgets(variant, ids)
+            }
+        }
+    }
 
     internal suspend fun refreshWidgetsTheme() {
         updateMutex.withLock {

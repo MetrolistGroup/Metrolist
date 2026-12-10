@@ -3331,6 +3331,22 @@
     <string name="widget_play_item">Play %1$s</string>
     <!-- Translators: Label for turntable in the Android home-screen widget. -->
     <string name="widget_turntable">Turntable</string>
+    <string name="widget_pixel_vinyl_1x1">Pixel Vinyl (1×1)</string>
+    <string name="widget_pixel_vinyl_1x1_desc">Circular album artwork with progress ring and center play/pause.</string>
+    <string name="widget_pixel_stack_1x2">Pixel Stack (1×2)</string>
+    <string name="widget_pixel_stack_1x2_desc">Vertical column with album artwork, prominent play/pause, like, and next.</string>
+    <string name="widget_pixel_fullbleed_2x2">Pixel Full-Bleed (2×2)</string>
+    <string name="widget_pixel_fullbleed_2x2_desc">Full-bleed album cover with floating translucent 3-control dock and like button.</string>
+    <string name="widget_pixel_blend_2x1">Pixel Blend (2×1)</string>
+    <string name="widget_pixel_blend_2x1_desc">Blended album art into Material You surface with previous, play/pause, and next.</string>
+    <string name="widget_pixel_dock_2x1">Pixel Capsule Dock (2×1)</string>
+    <string name="widget_pixel_dock_2x1_desc">Full-bleed artwork with floating translucent capsule for 3 playback controls.</string>
+    <string name="widget_pixel_split_2x1">Pixel Split Editorial (2×1)</string>
+    <string name="widget_pixel_split_2x1_desc">Split layout with artwork card on the left and 3 controls with progress bar on the right.</string>
+    <string name="widget_pixel_pill_vinyl_2x1">Pixel Pill Vinyl (2×1)</string>
+    <string name="widget_pixel_pill_vinyl_2x1_desc">Pixel pill bar with circular vinyl progress ring and 3 playback controls.</string>
+    <string name="widget_pixel_large_controls_2x1">Pixel Large Controls (2×1)</string>
+    <string name="widget_pixel_large_controls_2x1_desc">Full-bleed cover with oversized ergonomic previous, play/pause, and next buttons.</string>
     <!-- Translators: Label for the music recognizer option in the Android home-screen widget picker. -->
     <string name="widget_recognizer_name">Music recognizer</string>
     <!-- Translators: Supporting text beneath the music recognizer option in the Android home-screen widget picker. -->
