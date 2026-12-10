@@ -391,20 +391,28 @@ internal class CastProxyServer(
                         if (closed || !stream.active) return
                         null
                     }
-                response?.use {
-                    status = it.code
-                    val available = upstreamRangeLength(it.code, it.header("Content-Range"), position, requestEnd, stream.contentLength)
+                response?.use { upstreamResponse ->
+                    status = upstreamResponse.code
+                    val bodyLength = upstreamResponse.body.contentLength()
+                    val available =
+                        upstreamRangeLength(
+                            upstreamResponse.code,
+                            upstreamResponse.header("Content-Range"),
+                            position,
+                            requestEnd,
+                            stream.contentLength,
+                        )?.takeUnless { upstreamResponse.code == 200 && bodyLength >= 0L && bodyLength != stream.contentLength }
                     if (available == null) {
-                        logRejectedRange(it.code, it.header("Content-Range"), it.body.contentLength(), position, requestEnd)
+                        logRejectedRange(
+                            upstreamResponse.code,
+                            upstreamResponse.header("Content-Range"),
+                            bodyLength,
+                            position,
+                            requestEnd,
+                        )
                         return@use
                     }
-                    val sink =
-                        output ?: downstreamSink(socket).also { sink ->
-                            socket.soTimeout = 0
-                            writeHeaders(sink, if (partialResponse) 206 else 200, range, partialResponse, stream)
-                            output = sink
-                        }
-                    val source = it.body.byteStream()
+                    val source = upstreamResponse.body.byteStream()
                     while (copied < available) {
                         // Upstream read failures resume from the copied position; receiver write failures end the request.
                         val count =
@@ -415,8 +423,24 @@ internal class CastProxyServer(
                                 -1
                             }
                         if (count < 0) break
+                        if (count == 0) continue
+                        val sink =
+                            output ?: downstreamSink(socket).also { sink ->
+                                socket.soTimeout = 0
+                                writeHeaders(sink, if (partialResponse) 206 else 200, range, partialResponse, stream)
+                                output = sink
+                            }
                         sink.write(buffer, 0, count)
                         copied += count
+                    }
+                    if (copied == 0L) {
+                        logRejectedRange(
+                            upstreamResponse.code,
+                            upstreamResponse.header("Content-Range"),
+                            bodyLength,
+                            position,
+                            requestEnd,
+                        )
                     }
                 }
             } finally {
@@ -544,7 +568,7 @@ internal class CastProxyServer(
         stream.active = false
         stream.sockets.forEach(::closeClient)
         stream.calls.forEach(Call::cancel)
-        if (stream.deletesFile) stream.localFile?.delete()
+        if (stream.deletesFile) deleteCastTemporaryFile(stream.localFile)
     }
 
     private fun closeClient(socket: Socket) {

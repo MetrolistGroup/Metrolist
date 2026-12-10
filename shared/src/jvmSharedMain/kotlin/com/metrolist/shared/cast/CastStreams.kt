@@ -16,15 +16,24 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.URI
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
 
 /** Marks a SABR or staged rendition buffered to disk for casting; the proxy deletes it when the media is released. */
 const val CAST_TEMPORARY_FILE_PROFILE = "cast-temporary-file"
 
+private val activeCastTemporaryFiles = ConcurrentHashMap.newKeySet<String>()
+
 fun PlaybackResource.isCastTemporaryFile(): Boolean = profileId == CAST_TEMPORARY_FILE_PROFILE
 
+fun deleteCastTemporaryFile(file: File?) {
+    if (file == null) return
+    activeCastTemporaryFiles.remove(file.absolutePath)
+    file.delete()
+}
+
 fun PlaybackResource.discardCastTemporaryFile() {
-    if (isCastTemporaryFile()) castLocalFile()?.delete()
+    if (isCastTemporaryFile()) deleteCastTemporaryFile(castLocalFile())
 }
 
 fun createCastTemporaryFile(
@@ -33,10 +42,16 @@ fun createCastTemporaryFile(
 ): File {
     val staleBefore = System.currentTimeMillis() - STALE_CAST_FILE_MS
     workDirectory
-        .listFiles { file -> file.name.startsWith(CAST_FILE_PREFIX) && file.lastModified() < staleBefore }
-        ?.forEach(File::delete)
+        .listFiles { file ->
+            file.name.startsWith(CAST_FILE_PREFIX) &&
+                file.lastModified() < staleBefore &&
+                file.absolutePath !in activeCastTemporaryFiles
+        }?.forEach(File::delete)
     workDirectory.mkdirs()
-    return File.createTempFile(CAST_FILE_PREFIX, castFileExtension(contentType), workDirectory).apply { deleteOnExit() }
+    return File.createTempFile(CAST_FILE_PREFIX, castFileExtension(contentType), workDirectory).apply {
+        activeCastTemporaryFiles.add(absolutePath)
+        deleteOnExit()
+    }
 }
 
 internal const val DLNA_CONTENT_FEATURES = "DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"
@@ -220,7 +235,7 @@ suspend fun resolveCastResource(
             try {
                 // downloadSabrAudio deletes the file when it fails or is cancelled.
                 attempt { downloadSabrAudio(sabr, file, audioQuality = quality) } ?: run {
-                    file.delete()
+                    deleteCastTemporaryFile(file)
                     ownedTemporaryFile.set(null)
                     return@withContext null
                 }
@@ -238,18 +253,18 @@ suspend fun resolveCastResource(
                         useRangeChunks = false,
                     ).takeIf { it.isCastStream(protocol) }
                     ?: run {
-                        file.delete()
+                        deleteCastTemporaryFile(file)
                         ownedTemporaryFile.set(null)
                         null
                     }
             } catch (error: Throwable) {
-                file.delete()
+                deleteCastTemporaryFile(file)
                 ownedTemporaryFile.set(null)
                 throw error
             }
         }.also { delivered = true }
     } finally {
-        if (!delivered) ownedTemporaryFile.get()?.delete()
+        if (!delivered) deleteCastTemporaryFile(ownedTemporaryFile.get())
     }
 }
 

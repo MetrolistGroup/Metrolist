@@ -255,7 +255,9 @@ class CastProtocolTest {
                 Case(200, null, "0123456789"),
                 Case(206, "bytes 3-7/10", "345678", expectedStatus = 206, expectedBody = "34567"),
                 Case(206, "bytes 3-7/10", "34567", expectedStatus = 206, expectedBody = "34567"),
+                Case(206, "bytes 3-7/10", "", expectedStatus = 502),
                 Case(206, " BYTES 3-7/10 ", "34567", expectedStatus = 206, expectedBody = "34567"),
+                Case(200, null, "012345", requestRange = "bytes=0-4", expectedStatus = 502),
                 Case(200, null, "0123456789", requestRange = "bytes=0-4", expectedStatus = 206, expectedBody = "01234"),
                 Case(200, null, "0123456789", requestRange = null, expectedStatus = 200, expectedBody = "0123456789"),
                 Case(206, "bytes 0-9/10", "0123456789", requestRange = null, expectedStatus = 200, expectedBody = "0123456789"),
@@ -353,7 +355,8 @@ class CastProtocolTest {
                 ),
                 0L,
             )
-        val started = CountDownLatch(4)
+        val workerCount = 8
+        val started = CountDownLatch(workerCount)
         val upstream =
             OkHttpClient
                 .Builder()
@@ -377,7 +380,7 @@ class CastProtocolTest {
         val clients = mutableListOf<Socket>()
         try {
             val path = URI(proxy.mediaUrl()).rawPath
-            repeat(4) {
+            repeat(workerCount) {
                 val socket =
                     Socket().apply {
                         receiveBufferSize = 1024

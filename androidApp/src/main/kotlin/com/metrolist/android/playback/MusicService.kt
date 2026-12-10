@@ -16,6 +16,7 @@ import android.net.wifi.WifiManager
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -91,6 +92,7 @@ import com.metrolist.shared.cast.CastMedia
 import com.metrolist.shared.cast.CastProtocol
 import com.metrolist.shared.cast.JvmCastManager
 import com.metrolist.shared.cast.createCastTemporaryFile
+import com.metrolist.shared.cast.deleteCastTemporaryFile
 import com.metrolist.shared.cast.discardCastTemporaryFile
 import com.metrolist.shared.cast.forQueueEntry
 import com.metrolist.shared.cast.isPlayableOn
@@ -175,6 +177,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -205,6 +208,7 @@ import java.net.InetAddress
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import android.provider.Settings as AndroidSettings
@@ -346,6 +350,7 @@ class MusicService :
         private set
     lateinit var castManager: JvmCastManager
         private set
+    private val castSelectionGeneration = AtomicLong(0L)
     private var castWakeLock: PowerManager.WakeLock? = null
     private var castWifiLock: WifiManager.WifiLock? = null
     var media3Player: Player? = null
@@ -1125,16 +1130,18 @@ class MusicService :
         val sessionId = queueCoordinator.queueSessionId
         val requestId = player.latestQueuePlaybackRequestId
         val playbackInstanceId = player.currentPlaybackInstanceId
+        val selectionGeneration = castSelectionGeneration.incrementAndGet()
 
         fun isCurrentHandoff(): Boolean =
-            isCurrentQueuePlaybackTarget(
-                sessionId,
-                queueCoordinator.queueSessionId,
-                requestId,
-                player.latestQueuePlaybackRequestId,
-                song.id,
-                player.currentSong.value?.id,
-            ) && player.currentPlaybackInstanceId == playbackInstanceId
+            castSelectionGeneration.get() == selectionGeneration &&
+                isCurrentQueuePlaybackTarget(
+                    sessionId,
+                    queueCoordinator.queueSessionId,
+                    requestId,
+                    player.latestQueuePlaybackRequestId,
+                    song.id,
+                    player.currentSong.value?.id,
+                ) && player.currentPlaybackInstanceId == playbackInstanceId
         serviceScope.launch {
             val resource = castStream(song, device.protocol)
             var handedOff = false
@@ -1207,7 +1214,7 @@ class MusicService :
             resolver = streamResolver,
         )
 
-    private fun stageAndroidStoredCastResource(
+    private suspend fun stageAndroidStoredCastResource(
         resource: PlaybackResource,
         protocol: CastProtocol?,
         workDirectory: File,
@@ -1224,11 +1231,13 @@ class MusicService :
             if (!resource.copy(mimeType = mime).isPlayableOn(protocol)) return null
             val temp = createCastTemporaryFile(workDirectory, mime)
             return try {
+                currentCoroutineContext().ensureActive()
                 val legacy = LegacyAudioFile.read(manifest)
                 if (legacy.size > MAX_CAST_STAGED_BYTES || workDirectory.usableSpace <= legacy.size + MIN_CAST_FREE_BYTES) {
                     throw IOException("Insufficient space for legacy audio cast")
                 }
                 legacy.copyTo(temp)
+                currentCoroutineContext().ensureActive()
                 resource.copy(
                     url = temp.absolutePath,
                     headers = emptyMap(),
@@ -1239,7 +1248,7 @@ class MusicService :
                     useRangeChunks = false,
                 )
             } catch (error: Throwable) {
-                temp.delete()
+                deleteCastTemporaryFile(temp)
                 throw error
             }
         }
@@ -1259,29 +1268,35 @@ class MusicService :
                     ?: return null
             if (!resource.copy(mimeType = mime).isPlayableOn(protocol)) return null
             val temp = createCastTemporaryFile(workDirectory, mime)
+            val signal = CancellationSignal()
+            val cancellationHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { signal.cancel() }
             return try {
-                val input =
-                    contentResolver.openInputStream(uri) ?: run {
-                        temp.delete()
+                currentCoroutineContext().ensureActive()
+                val descriptor =
+                    contentResolver.openAssetFileDescriptor(uri, "r", signal) ?: run {
+                        deleteCastTemporaryFile(temp)
                         return null
                     }
                 var written = 0L
-                input.use { source ->
-                    temp.outputStream().buffered().use { output ->
-                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                        while (true) {
-                            val count = source.read(buffer)
-                            if (count < 0) break
-                            written += count
-                            if (written > MAX_CAST_STAGED_BYTES || workDirectory.usableSpace <= count + MIN_CAST_FREE_BYTES) {
-                                throw IOException("Insufficient space for content audio cast")
+                descriptor.use { afd ->
+                    afd.createInputStream().use { source ->
+                        temp.outputStream().buffered().use { output ->
+                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                            while (true) {
+                                currentCoroutineContext().ensureActive()
+                                val count = source.read(buffer)
+                                if (count < 0) break
+                                written += count
+                                if (written > MAX_CAST_STAGED_BYTES || workDirectory.usableSpace <= count + MIN_CAST_FREE_BYTES) {
+                                    throw IOException("Insufficient space for content audio cast")
+                                }
+                                output.write(buffer, 0, count)
                             }
-                            output.write(buffer, 0, count)
                         }
                     }
                 }
                 if (written <= 0L) {
-                    temp.delete()
+                    deleteCastTemporaryFile(temp)
                     return null
                 }
                 resource.copy(
@@ -1294,8 +1309,10 @@ class MusicService :
                     useRangeChunks = false,
                 )
             } catch (error: Throwable) {
-                temp.delete()
+                deleteCastTemporaryFile(temp)
                 throw error
+            } finally {
+                cancellationHandle?.dispose()
             }
         }
         return null
@@ -1320,6 +1337,7 @@ class MusicService :
     }
 
     fun disconnectCast() {
+        castSelectionGeneration.incrementAndGet()
         serviceScope.launch {
             val remoteState = castManager.state.value
             castDisconnectSuppression.beginExplicitDisconnect()

@@ -342,6 +342,7 @@ class JvmCastManager(
                     }
                     try {
                         load()
+                        check(activeSession.state.value.connected) { "Cast receiver disconnected during media load" }
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
@@ -349,17 +350,44 @@ class JvmCastManager(
                         if (!activeSession.state.value.connected || !shouldCommit()) throw error
                         Logger.w(TAG, "media replacement retry protocol=${device.protocol} type=${error::class.simpleName ?: "unknown"}")
                         delay(REPLACE_RETRY_DELAY_MS.milliseconds)
-                        if (!settings.castEnabled || !shouldCommit()) {
+                        if (!settings.castEnabled) {
                             activeProxy.discardMedia(replacementUrl)
                             stagedUrl = null
                             disconnectLocked(
-                                stopRemote = false,
+                                stopRemote = true,
                                 finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
                             )
                             return@withLock false
                         }
                         if (!activeSession.state.value.connected) throw error
+                        if (!shouldCommit()) {
+                            activeProxy.discardMedia(replacementUrl)
+                            stagedUrl = null
+                            mediaGeneration = nextMediaGeneration
+                            observeSessionState(activeSession, device, mediaGeneration)
+                            return@withLock false
+                        }
                         load()
+                        check(activeSession.state.value.connected) { "Cast receiver disconnected during media load" }
+                    }
+                    if (!settings.castEnabled || !shouldCommit()) {
+                        activeProxy.discardMedia(replacementUrl)
+                        stagedUrl = null
+                        if (!settings.castEnabled) {
+                            disconnectLocked(
+                                stopRemote = true,
+                                finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
+                            )
+                        } else {
+                            withContext(NonCancellable) {
+                                val _ = runCatching { activeSession.stop() }
+                                mediaGeneration = nextMediaGeneration
+                                if (activeSession.state.value.connected) {
+                                    observeSessionState(activeSession, device, mediaGeneration)
+                                }
+                            }
+                        }
+                        return@withLock false
                     }
                     withContext(NonCancellable) {
                         markMediaActive()
@@ -386,13 +414,14 @@ class JvmCastManager(
                     true
                 } catch (e: CancellationException) {
                     stagedUrl?.let(activeProxy::discardMedia)
-                    if (loadStarted) {
+                    if (session === activeSession && activeSession.state.value.connected) {
+                        if (loadStarted) mediaGeneration = nextMediaGeneration
+                        observeSessionState(activeSession, device, mediaGeneration)
+                    } else {
                         disconnectLocked(
                             stopRemote = false,
                             finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
                         )
-                    } else if (session === activeSession && activeSession.state.value.connected) {
-                        observeSessionState(activeSession, device, mediaGeneration)
                     }
                     throw e
                 } catch (error: Exception) {

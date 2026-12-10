@@ -44,6 +44,7 @@ import java.nio.ByteBuffer
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
@@ -211,7 +212,8 @@ internal class GoogleCastSession(
     private val json = Json { ignoreUnknownKeys = true }
     private val sourceId = "sender-${SecureRandom().nextInt().toUInt()}"
     private val requestIds = AtomicInteger(0)
-    private val messages = MutableSharedFlow<CastWireMessage>(replay = 16, extraBufferCapacity = 32)
+    private val messageSequences = AtomicLong(0L)
+    private val messages = MutableSharedFlow<Pair<Long, CastWireMessage>>(replay = 16, extraBufferCapacity = 32)
     private val _state = MutableStateFlow(CastSessionState())
     override val state: StateFlow<CastSessionState> = _state.asStateFlow()
     private val writeLock = Any()
@@ -265,22 +267,27 @@ internal class GoogleCastSession(
                     }
                 }
         }
-        // The receiver stops the Default Media Receiver after idling or when another sender takes over.
-        if (transportId == null) connectApplication()
         synchronized(this@GoogleCastSession) {
             check(!closed)
+            loading = true
             _state.value =
                 _state.value
                     .copy(mediaGeneration = mediaGeneration)
                     .withGoogleCastMedia(media.durationMs, positionMs, autoplay)
             positionUpdatedAt = TimeSource.Monotonic.markNow()
+            mediaSessionId = null
+            pendingMediaGeneration = mediaGeneration
         }
-        mediaSessionId = null
-        pendingMediaGeneration = mediaGeneration
-        loading = true
         val response =
             try {
-                request(MEDIA_NAMESPACE, requireNotNull(transportId), "LOAD", LOAD_TIMEOUT_MS) {
+                // The receiver stops the Default Media Receiver after idling or when another sender takes over.
+                if (transportId == null) connectApplication()
+                val destination =
+                    transportId ?: run {
+                        connectApplication()
+                        requireNotNull(transportId)
+                    }
+                request(MEDIA_NAMESPACE, destination, "LOAD", LOAD_TIMEOUT_MS) {
                     receiverSessionId?.let { put("sessionId", it) }
                     put(
                         "media",
@@ -341,6 +348,7 @@ internal class GoogleCastSession(
         val statusResponse = request(RECEIVER_NAMESPACE, RECEIVER_ID, "GET_STATUS")
         var application = findDefaultReceiver(statusResponse)
         if (application == null) {
+            val launchStartSeq = messageSequences.get()
             val launchResponse =
                 request(RECEIVER_NAMESPACE, RECEIVER_ID, "LAUNCH", LAUNCH_TIMEOUT_MS) { put("appId", DEFAULT_MEDIA_RECEIVER_APP_ID) }
             application = findDefaultReceiver(launchResponse)
@@ -348,7 +356,8 @@ internal class GoogleCastSession(
                 application =
                     withTimeoutOrNull(LAUNCH_TIMEOUT_MS.milliseconds) {
                         messages
-                            .mapNotNull { message ->
+                            .mapNotNull { (seq, message) ->
+                                if (seq <= launchStartSeq) return@mapNotNull null
                                 message.payloadObject()?.takeIf { it.type() == "RECEIVER_STATUS" }?.let(::findDefaultReceiver)
                             }.first()
                     } ?: throw SocketTimeoutException("Cast LAUNCH timed out after ${LAUNCH_TIMEOUT_MS}ms")
@@ -435,7 +444,7 @@ internal class GoogleCastSession(
         send(namespace, destinationId, payload.toString())
         return withTimeoutOrNull(timeoutMs.milliseconds) {
             messages
-                .mapNotNull { message ->
+                .mapNotNull { (_, message) ->
                     message.payloadObject()?.takeIf { it["requestId"]?.jsonPrimitive?.intOrNull == requestId }
                 }.first()
         } ?: throw SocketTimeoutException("Cast $type timed out after ${timeoutMs}ms")
@@ -510,7 +519,7 @@ internal class GoogleCastSession(
                         if (requestId != null && requestId == currentLoadRequestId) close()
                     }
                 }
-                messages.tryEmit(message)
+                messages.tryEmit(messageSequences.incrementAndGet() to message)
             }
         } catch (error: Exception) {
             if (!closed) {

@@ -3701,7 +3701,25 @@ object PlayerState {
             if (playCastTrack(song, generation, startPlaying, position ?: 0L, resource)) return
             val localResource =
                 if (resource.isCastTemporaryFile()) {
-                    withContext(Dispatchers.IO) { fetchPlaybackResource(song, showError = true) } ?: return
+                    var fallbackFailure: Throwable? = null
+                    val fetched =
+                        withContext(Dispatchers.IO) {
+                            fetchPlaybackResource(song, showError = true, onFailure = { fallbackFailure = it })
+                        }
+                    if (fetched == null) {
+                        if (isCurrentPlaybackTransition(generation)) {
+                            player.beginPendingPlayback(song)
+                            updateCurrentTrack(song, startArtworkFetch = true)
+                            reportPlayerError(
+                                fallbackFailure?.let { playbackFetchErrorMessage(it) }
+                                    ?: getString(Res.string.playback_error_track_unavailable),
+                                fallbackFailure,
+                            )
+                            handleTerminalPlaybackFailure(PlaybackFailureClassifier.fromThrowable(fallbackFailure))
+                        }
+                        return
+                    }
+                    fetched
                 } else {
                     resource
                 }

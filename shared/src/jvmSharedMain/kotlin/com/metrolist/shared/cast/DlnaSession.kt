@@ -78,6 +78,7 @@ internal class DlnaSession(
     override val state: StateFlow<CastSessionState> = _state.asStateFlow()
     private lateinit var descriptor: DlnaDescriptor
     private var pollingJob: Job? = null
+    private var handoffSeekJob: Job? = null
     private var lastPoll: TimeMark? = null
     private var lastVolumePoll: TimeMark? = null
 
@@ -110,6 +111,8 @@ internal class DlnaSession(
         mediaGeneration: Long,
     ) = withContext(Dispatchers.IO) {
         check(!closed)
+        handoffSeekJob?.cancel()
+        handoffSeekJob = null
         pollingJob?.cancelAndJoin()
         pollingJob = null
         this@DlnaSession.mediaGeneration = mediaGeneration
@@ -166,7 +169,7 @@ internal class DlnaSession(
                 }
         if (autoplay) {
             play()
-            if (!seekedBeforePlay && !seekAfterPlaybackStarts(positionMs)) startPositionMs = 0L
+            if (!seekedBeforePlay && !seekAfterPlaybackStarts(positionMs, mediaGeneration)) startPositionMs = 0L
         } else if (!seekedBeforePlay) {
             pendingStartSeekMs = positionMs
         }
@@ -201,9 +204,19 @@ internal class DlnaSession(
         }
     }
 
-    private suspend fun seekAfterPlaybackStarts(positionMs: Long): Boolean {
+    private suspend fun seekAfterPlaybackStarts(
+        positionMs: Long,
+        expectedMediaGeneration: Long,
+    ): Boolean {
+        val startedAt = TimeSource.Monotonic.markNow()
         var polls = 0
-        while (polls++ < HANDOFF_SEEK_POLLS) {
+        while (
+            polls++ < HANDOFF_SEEK_POLLS &&
+            startedAt.elapsedNow().inWholeMilliseconds < HANDOFF_SEEK_TIMEOUT_MS &&
+            !closed &&
+            !stopRequested &&
+            mediaGeneration == expectedMediaGeneration
+        ) {
             val transportState =
                 runCatching {
                     soap(
@@ -217,6 +230,7 @@ internal class DlnaSession(
             if (transportState == "PLAYING" || transportState == "PAUSED_PLAYBACK") break
             delay(HANDOFF_SEEK_POLL_MS.milliseconds)
         }
+        if (closed || stopRequested || mediaGeneration != expectedMediaGeneration) return false
         return try {
             seekTo(positionMs)
             true
@@ -233,6 +247,17 @@ internal class DlnaSession(
         }
     }
 
+    private fun scheduleDeferredHandoffSeek(
+        positionMs: Long,
+        expectedMediaGeneration: Long,
+    ) {
+        handoffSeekJob?.cancel()
+        handoffSeekJob =
+            scope.launch(Dispatchers.IO) {
+                seekAfterPlaybackStarts(positionMs, expectedMediaGeneration)
+            }
+    }
+
     override suspend fun play() =
         withContext(Dispatchers.IO) {
             stopRequested = false
@@ -243,9 +268,25 @@ internal class DlnaSession(
                 "<InstanceID>0</InstanceID><Speed>1</Speed>",
                 logFailure = false,
             )
-            val deferredSeekMs = synchronized(seekLock) { pendingStartSeekMs.also { pendingStartSeekMs = null } }
-            if (deferredSeekMs != null && deferredSeekMs > 0L) {
-                seekAfterPlaybackStarts(deferredSeekMs)
+            val deferredSeek =
+                synchronized(seekLock) {
+                    val target = pendingStartSeekMs
+                    pendingStartSeekMs = null
+                    target?.takeIf { it > 0L }?.let { it to mediaGeneration }
+                }
+            if (deferredSeek != null) {
+                val (targetMs, generation) = deferredSeek
+                // Try immediately while Play is warm; if the renderer is still transitioning, finish off the manager lock.
+                val applied =
+                    try {
+                        seekTo(targetMs)
+                        true
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        false
+                    }
+                if (!applied) scheduleDeferredHandoffSeek(targetMs, generation)
             }
             Unit
         }
@@ -262,6 +303,8 @@ internal class DlnaSession(
                 seekGeneration++
                 restartPending = false
                 pendingStartSeekMs = null
+                handoffSeekJob?.cancel()
+                handoffSeekJob = null
                 lastPlayingPositionMs = null
                 lastPlayingTrackUri = null
                 soap(
@@ -303,6 +346,8 @@ internal class DlnaSession(
         withContext(Dispatchers.IO) {
             stopRequested = true
             pendingStartSeekMs = null
+            handoffSeekJob?.cancel()
+            handoffSeekJob = null
             soap(descriptor.avTransportUrl, descriptor.avTransportType, "Stop", "<InstanceID>0</InstanceID>", logFailure = false)
             Unit
         }
@@ -332,11 +377,20 @@ internal class DlnaSession(
             val transportState = transport.text("CurrentTransportState")
             val transportStatus = transport.text("CurrentTransportStatus")
             val reportedPositionMs = position.text("RelTime")?.let(::parseDlnaTime)
-            val positionMs =
-                if (transportState == "STOPPED" && !stopRequested && pendingStartSeekMs != null) {
-                    pendingStartSeekMs ?: current.positionMs
+            val externalStartSeekMs =
+                if (transportState == "PLAYING" && !stopRequested) {
+                    pendingStartSeekMs.also { pendingStartSeekMs = null }
                 } else {
-                    reportedPositionMs ?: current.positionMs
+                    null
+                }
+            if (externalStartSeekMs != null && externalStartSeekMs > 0L) {
+                scheduleDeferredHandoffSeek(externalStartSeekMs, pollGeneration)
+            }
+            val positionMs =
+                when {
+                    externalStartSeekMs != null && externalStartSeekMs > 0L -> externalStartSeekMs
+                    transportState == "STOPPED" && !stopRequested && pendingStartSeekMs != null -> pendingStartSeekMs ?: current.positionMs
+                    else -> reportedPositionMs ?: current.positionMs
                 }
             val durationMs = position.text("TrackDuration")?.let(::parseDlnaTime)?.takeIf { it > 0L } ?: current.durationMs
             val trackUri = position.text("TrackURI")
@@ -505,6 +559,7 @@ internal class DlnaSession(
     override fun close() {
         if (closed) return
         closed = true
+        handoffSeekJob?.cancel()
         pollingJob?.cancel()
         _state.value = CastSessionState(mediaGeneration = mediaGeneration)
     }
@@ -794,6 +849,7 @@ private const val VOLUME_POLL_INTERVAL_MS = 15_000L
 private const val MAX_CONSECUTIVE_POLL_ERRORS = 5
 private const val HANDOFF_SEEK_POLLS = 20
 private const val HANDOFF_SEEK_POLL_MS = 250L
+private const val HANDOFF_SEEK_TIMEOUT_MS = 5_000L
 
 internal data class SonosZone(
     val coordinatorId: String,
