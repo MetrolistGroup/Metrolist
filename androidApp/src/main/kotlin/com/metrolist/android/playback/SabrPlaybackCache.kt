@@ -17,6 +17,8 @@ class SabrPlaybackCache internal constructor(
         val resource: PlaybackResource,
         val capture: SabrInputStream.CompleteCapture?,
         val playedMs: Long,
+        // The stream this candidate was snapshotted from, so a later occurrence of the same song is not mistaken for it.
+        val source: SabrInputStream? = null,
     ) {
         fun canDownload(historyDurationSeconds: Float): Boolean = playedMs >= historyDurationSeconds * 1000.0
 
@@ -97,8 +99,12 @@ class SabrPlaybackCache internal constructor(
             }
         if (previous?.capture !== capture) previous?.capture?.closeAsync()
         val playedMs = accumulatedMs + (playingSinceMs?.let { (nowMs() - it).coerceAtLeast(0L) } ?: 0L)
-        released[current.songId] = Candidate(current.resource, capture, playedMs)
+        released[current.songId] = Candidate(current.resource, capture, playedMs, current.source)
         while (released.size > 32) discard(released.keys.first())
+        trimCaptures()
+    }
+
+    private fun trimCaptures() {
         while (released.values.count { it.capture != null } > 4 || released.values.sumOf { it.capture?.size ?: 0L } > budgetBytes()) {
             val oldest = released.entries.first { it.value.capture != null }
             oldest.value.capture?.closeAsync()
@@ -106,13 +112,23 @@ class SabrPlaybackCache internal constructor(
         }
     }
 
+    /**
+     * Completes the candidate snapshotted from [source] when its crossfade tail ends: adds the tail's [playedMs]
+     * and keeps a capture the stream finished downloading during the fade. A candidate that was discarded, cleared
+     * or replaced by another occurrence no longer matches [source] and is left alone.
+     */
     @Synchronized
-    internal fun addPlayedTime(
-        songId: String,
+    internal fun completeReleased(
+        source: SeekableMediaSource?,
         playedMs: Long,
     ) {
-        val candidate = released[songId] ?: return
-        released[songId] = candidate.copy(playedMs = candidate.playedMs + playedMs)
+        val stream = source as? SabrInputStream ?: return
+        val (songId, candidate) = released.entries.firstOrNull { it.value.source === stream }?.toPair() ?: return
+        val size = stream.mediaSize
+        val capture =
+            candidate.capture ?: stream.takeIf { size != null && size in 1024L..budgetBytes() }?.retainCompleteCapture()
+        released[songId] = candidate.copy(capture = capture, playedMs = candidate.playedMs + playedMs.coerceAtLeast(0L))
+        trimCaptures()
     }
 
     @Synchronized

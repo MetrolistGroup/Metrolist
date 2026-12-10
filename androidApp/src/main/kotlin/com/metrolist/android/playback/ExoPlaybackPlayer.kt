@@ -2741,8 +2741,8 @@ class ExoPlaybackPlayer(
     private fun finishFadingOut() {
         val tail = fadingOut ?: return
         tail.lastTickMs?.let { recordFadeOutPlayed(tail, SystemClock.elapsedRealtime() - it) }
-        // The cache entry was snapshotted at promotion; the fade-out time still counts toward its eligibility.
-        tail.songId?.let { sabrPlaybackCache.addPlayedTime(it, tail.playedMs) }
+        // The cache entry was snapshotted at promotion; the fade-out time and a download finished during it still count.
+        sabrPlaybackCache.completeReleased(tail.audioSource, tail.playedMs)
         fadingOut = null
         tail.job?.cancel()
         if (tail.instanceId > 0L) tail.reporter.onPlaybackStopped(tail.instanceId, tail.positionMs())
