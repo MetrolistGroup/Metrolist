@@ -3775,6 +3775,8 @@ class MusicService :
         updatePodcastProgress()
         val podcastWrite = podcastProgress.flush()
         if (podcastWrite == null) podcastWriterScope.cancel() else podcastWrite.invokeOnCompletion { podcastWriterScope.cancel() }
+        // A fading-out song's scrobble is queued before the scope that would finish it is cancelled.
+        scrobbleManager.finishFadingOutSession()
         val historyWrite = listeningHistory.flush()
         runBlocking {
             awaitFinalPlaybackCheckpoints(checkpoint, historyWrite, podcastWrite)
