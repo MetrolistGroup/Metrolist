@@ -431,6 +431,12 @@ class ExoPlaybackPlayer(
                             "Android audio output $event.",
                             outputDiagnosticDetails(createdPlayer) + details,
                         )
+                        // Media3 silently replaces a stalled offloaded track, and the replacement can stay mute.
+                        if (event == "offload_stalled" && createdPlayer === exo && offloadRequested()) {
+                            markOffloadFailed()
+                            updateOffloadPreferences(exo)
+                            nextPlayer?.let { updateOffloadPreferences(it) }
+                        }
                     }
                 },
                 onOutputSignal = { signal ->
