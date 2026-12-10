@@ -307,8 +307,8 @@ fun LibraryContent(
             }
 
             LibraryFilter.LIKED -> {
-                remember(items, likedSongs) {
-                    val storedSongs = items.filterIsInstance<SongItem>().associateBy(SongItem::id)
+                remember(items, likedSongs, downloadedItems) {
+                    val storedSongs = (items.filterIsInstance<SongItem>() + downloadedItems).associateBy(SongItem::id)
                     likedSongs.map { storedSongs[it.id] ?: it }
                 }
             }
@@ -377,7 +377,7 @@ fun LibraryContent(
         }
     val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
     val preparedItems by produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
-        if (!rootActive || (isLoading && items.isEmpty())) return@produceState
+        if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
 
         value = presentation.prepare(presentationInput)
     }

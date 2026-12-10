@@ -30,6 +30,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.librarySearchKey
 import com.metrolist.shared.model.parseDisplayCount
+import com.metrolist.shared.model.withDownloadsPlayable
 import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
@@ -921,10 +922,11 @@ class LibraryViewModel(
                         libraryUpdatedAt = song.inLibrary.toEpochMilliseconds(),
                     )
                 }
-                localDownloadedSongs =
+                val downloads =
                     (downloadedSongIds?.first()?.let { dao.getSongsByIds(it.toList()) } ?: dao.downloadedSongsByCreateDateAsc().first())
                         .filterNot { it.song.isEpisode }
-                        .map { it.toLibrarySongItem() }
+                localDownloadedSongs =
+                    downloads.map { it.toLibrarySongItem() }.withDownloadsPlayable(downloads.mapTo(mutableSetOf(), Song::id))
                 val playlistSongs =
                     dao
                         .songsFromSavedPlaylists(
