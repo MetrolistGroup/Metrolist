@@ -89,6 +89,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.TopPlaylistPeriod
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.defaultDirection
 import com.metrolist.shared.model.filterForPlaylistSearch
 import com.metrolist.shared.model.indexOfPlaylistOccurrence
@@ -825,8 +826,24 @@ internal fun MobileSongCollectionScreen(
             }
             PlaylistContent(
                 isTrackSelected = { selection.isSelected(key(it)) },
-                trackContainer = { song, _, content ->
-                    SongSwipeActions(song, onSwipeFeedback, enabled = !playlistReorderMode, content = content)
+                trackContainer = { song, isSuggestion, content ->
+                    val mapping = playlistEntries.firstOrNull { it.second.id == song.playlistLocalMappingId }?.second
+                    SongSwipeActions(
+                        song,
+                        onSwipeFeedback,
+                        enabled = !playlistReorderMode && !selection.active,
+                        onRemoveFromPlaylist =
+                            if (!isSuggestion && playlist.canEdit && mapping != null) {
+                                {
+                                    scope.launch {
+                                        removeSongFromLocalPlaylist(database, mapping).onFailure { onSwipeFeedback(errorText) }
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                        content = content,
+                    )
                 },
                 playlist = playlist,
                 songs = displayedSongs,

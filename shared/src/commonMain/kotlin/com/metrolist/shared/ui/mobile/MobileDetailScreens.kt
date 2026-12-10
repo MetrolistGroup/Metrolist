@@ -728,14 +728,38 @@ internal fun MobilePlaylistScreen(
                     if (selection.active) displayedRows.filter { selection.isSelected(it.second) }.map { it.first } else emptyList()
                 }
             val displayedKeys = remember(displayedRows) { displayedRows.mapTo(mutableSetOf()) { it.second } }
+
+            fun removeSong(song: SongItem) {
+                scope.launch {
+                    editMutex.withLock {
+                        removeSongsFromStoredPlaylist(
+                            database,
+                            GlobalYouTubeRepository.instance,
+                            playlistId,
+                            listOf(song),
+                        ).onFailure { onSwipeFeedback(if (it is PlaylistNotFoundException) missingPlaylistText else errorText) }
+                    }
+                }
+            }
             PlaylistContent(
                 isTrackSelected = { selection.isSelected(key(it)) },
                 trackContainer = {
                     song,
-                    _,
+                    isSuggestion,
                     content,
                     ->
-                    SongSwipeActions(song, onSwipeFeedback, enabled = !reorderMode && !selection.active, content = content)
+                    SongSwipeActions(
+                        song,
+                        onSwipeFeedback,
+                        enabled = !reorderMode && !selection.active,
+                        onRemoveFromPlaylist =
+                            if (!isSuggestion && canEdit && !song.playlistSetVideoId.isNullOrBlank()) {
+                                { removeSong(song) }
+                            } else {
+                                null
+                            },
+                        content = content,
+                    )
                 },
                 playlist = playlist,
                 songs = displayedSongs,

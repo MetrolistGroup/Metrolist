@@ -543,14 +543,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.appearance_swipe_song_gesture_description),
                     checked = settings.swipeToSong,
                 ) { settings.swipeToSong = it }
-                if (host.platform == SettingsPlatform.ANDROID) {
-                    switch(
-                        id = "swipeToRemoveSong",
-                        title = stringResource(Res.string.appearance_swipe_song_gesture_playlists),
-                        description = stringResource(Res.string.appearance_swipe_song_gesture_playlists_description),
-                        checked = settings.swipeToRemoveSong,
-                    ) { settings.swipeToRemoveSong = it }
-                }
+                switch(
+                    id = "swipeToRemoveSong",
+                    title = stringResource(Res.string.appearance_swipe_song_gesture_playlists),
+                    description = stringResource(Res.string.appearance_swipe_song_gesture_playlists_description),
+                    checked = settings.swipeToRemoveSong,
+                ) { settings.swipeToRemoveSong = it }
                 switch(
                     id = "swipeToRemoveFromQueue",
                     title = stringResource(Res.string.appearance_swipe_song_gesture_queue),
