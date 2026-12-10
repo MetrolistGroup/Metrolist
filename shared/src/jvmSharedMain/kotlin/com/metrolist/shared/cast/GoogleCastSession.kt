@@ -556,20 +556,31 @@ internal class GoogleCastSession(
 
     private fun readLoop() {
         var consecutiveReadTimeouts = 0
+        val headerBytes = ByteArray(Int.SIZE_BYTES)
+        var headerRead = 0
         try {
             while (!closed) {
-                val size =
-                    try {
-                        readGoogleCastFrameSize(input)
-                    } catch (timeout: SocketTimeoutException) {
-                        if (closed) break
-                        consecutiveReadTimeouts++
-                        if (consecutiveReadTimeouts >= MAX_CONSECUTIVE_READ_TIMEOUTS) throw timeout
-                        // Actively probe the receiver before declaring the TLS connection dead.
-                        send(HEARTBEAT_NAMESPACE, RECEIVER_ID, buildJsonObject { put("type", "PING") }.toString())
-                        continue
-                    } ?: break
-                consecutiveReadTimeouts = 0
+                while (headerRead < Int.SIZE_BYTES) {
+                    val read =
+                        try {
+                            input.read(headerBytes, headerRead, Int.SIZE_BYTES - headerRead)
+                        } catch (timeout: SocketTimeoutException) {
+                            if (closed) return
+                            consecutiveReadTimeouts++
+                            if (consecutiveReadTimeouts >= MAX_CONSECUTIVE_READ_TIMEOUTS) throw timeout
+                            // Actively probe the receiver while preserving any partial frame header bytes already read.
+                            send(HEARTBEAT_NAMESPACE, RECEIVER_ID, buildJsonObject { put("type", "PING") }.toString())
+                            continue
+                        }
+                    if (read < 0) {
+                        if (headerRead == 0) return
+                        throw EOFException("Receiver closed during message header")
+                    }
+                    headerRead += read
+                    consecutiveReadTimeouts = 0
+                }
+                val size = ByteBuffer.wrap(headerBytes).int
+                headerRead = 0
                 require(size in 1..MAX_CAST_MESSAGE_SIZE)
                 val message = decodeCastWireMessage(input.readUpTo(size).also { require(it.size == size) })
                 if (message.namespace == HEARTBEAT_NAMESPACE && message.payloadObject()?.type() == "PING") {
