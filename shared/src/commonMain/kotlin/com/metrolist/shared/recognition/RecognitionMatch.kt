@@ -104,8 +104,8 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     val artistScore =
         when {
             candidateArtistsJoined.isNotEmpty() && candidateArtistsJoined == targetArtistsJoined -> 100
-            candidateArtists.any { yt -> targetArtists.any { it == yt } } -> 85
-            videoArtistPart.any { va -> targetArtists.any { it == va } } -> 70
+            targetArtists.all { it in candidateArtists } -> 85
+            videoArtistPart.isNotEmpty() && targetArtists.all { it in videoArtistPart } -> 70
             else -> 0
         }
     if (artistScore == 0) return 0
@@ -119,7 +119,7 @@ private val ARTIST_SEPARATOR_REGEX = Regex(
 )
 
 private val TITLE_ANNOTATION_REGEX = Regex(
-    """\s*[\(\[]\s*(?:official|lyrics?|lyric video|audio|video|music video|explicit|clean|remaster(?:ed)?|feat\.?|ft\.?|featuring|prod\.?).*?[\)\]]""",
+    """\s*[\(\[]\s*(?:(?:official|lyrics?|lyric\s+video|audio|video|music\s+video|explicit|clean|remaster(?:ed)?|featuring)\b|(?:feat|ft|prod)\b\.?)(?:[^)\]]*?)[\)\]]""",
     RegexOption.IGNORE_CASE,
 )
 
