@@ -1,8 +1,22 @@
 package com.metrolist.shared.ui.theme
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ProvidedValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+
+internal val LocalPlatformDensity = staticCompositionLocalOf<Density?> { null }
+
+@Composable
+internal fun currentAppearanceLocals(): Array<ProvidedValue<*>> =
+    arrayOf(
+        LocalDensity provides LocalDensity.current,
+        LocalViewConfiguration provides LocalViewConfiguration.current,
+    )
 
 fun appearanceDensity(
     systemDensity: Density,

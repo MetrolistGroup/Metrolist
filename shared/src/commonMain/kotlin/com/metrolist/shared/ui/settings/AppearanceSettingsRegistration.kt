@@ -205,7 +205,9 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) { settings.libraryGridColumns = it.toInt() }
             }
         }
-        if (host.platform == SettingsPlatform.ANDROID || host.platform == SettingsPlatform.DESKTOP) {
+        if (host.platform == SettingsPlatform.ANDROID || host.platform == SettingsPlatform.DESKTOP ||
+            host.platform == SettingsPlatform.IOS
+        ) {
             val densityChoices =
                 DensityScale.entries.map { scale ->
                     SettingsChoice(

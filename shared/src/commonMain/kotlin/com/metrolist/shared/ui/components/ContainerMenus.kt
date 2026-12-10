@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
-import androidx.compose.material3.DropdownMenuPopup as MaterialDropdownMenuPopup
 
 internal class PopupMenuAnchorState {
     private var wasExpanded = false
@@ -99,6 +98,6 @@ fun FabMenuPopup(
             }
         }
     } else {
-        MaterialDropdownMenuPopup(expanded, onDismissRequest, content = content)
+        DropdownMenuPopup(expanded, onDismissRequest, content = content)
     }
 }
