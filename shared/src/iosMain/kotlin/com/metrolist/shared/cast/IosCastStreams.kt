@@ -69,7 +69,12 @@ internal suspend fun resolveIosCastResource(
                 resource.copy(contentLengthBytes = size).takeIf { response.status.value == 206 && size != null && size > 0 }
             }
     }
-    prepare(storedResource?.takeIf { it.videoId == song.id })?.let { return it }
+    try {
+        prepare(storedResource?.takeIf { it.videoId == song.id })?.let { return it }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+    }
     prepare(storage?.getCachedPlaybackResource(song))?.let { return it }
     if (song.isLocal || song.id.startsWith("local_")) return null
     val quality =

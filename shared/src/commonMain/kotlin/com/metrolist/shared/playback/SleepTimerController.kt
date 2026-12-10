@@ -19,6 +19,7 @@ data class SleepTimerState(
     val stopAfterCurrentSong: Boolean = false,
     val fadeOut: Boolean = false,
     val finishCurrentSong: Boolean = false,
+    val isFadeOutAvailable: Boolean = true,
 )
 
 interface SleepTimerPlayer {
@@ -60,6 +61,11 @@ open class SleepTimerController(
     val isStopAfterCurrentSong: Boolean
         get() = _state.value.stopAfterCurrentSong
 
+    fun setFadeOutAvailable(available: Boolean) {
+        _state.value = _state.value.copy(isFadeOutAvailable = available, fadeOut = _state.value.fadeOut && available)
+        if (!available) applyGain(1f)
+    }
+
     fun start(
         durationMs: Long,
         fadeOut: Boolean,
@@ -69,7 +75,15 @@ open class SleepTimerController(
         cancel()
         val deadline = elapsedRealtimeMs() + durationMs
         fadeDurationMs = minOf(FADE_DURATION_MS, durationMs)
-        _state.value = SleepTimerState(true, durationMs, durationMs, fadeOut = fadeOut, finishCurrentSong = finishCurrentSong)
+        _state.value =
+            SleepTimerState(
+                true,
+                durationMs,
+                durationMs,
+                fadeOut = fadeOut && _state.value.isFadeOutAvailable,
+                finishCurrentSong = finishCurrentSong,
+                isFadeOutAvailable = _state.value.isFadeOutAvailable,
+            )
         timerJob =
             scope.launch {
                 while (isActive) {
@@ -78,7 +92,7 @@ open class SleepTimerController(
                     if (!finishCurrentSong) updateFade(remainingMs)
                     if (remainingMs == 0L) {
                         if (finishCurrentSong) {
-                            stopAfterCurrentSong(fadeOut)
+                            stopAfterCurrentSong(_state.value.fadeOut)
                         } else {
                             player.pause()
                             finish()
@@ -86,7 +100,14 @@ open class SleepTimerController(
                         break
                     }
                     val subscribers = _state.subscriptionCount.value
-                    val untilFade = if (fadeOut && !finishCurrentSong) (remainingMs - FADE_DURATION_MS).coerceAtLeast(0L) else remainingMs
+                    val untilFade =
+                        if (_state.value.fadeOut &&
+                            !finishCurrentSong
+                        ) {
+                            (remainingMs - FADE_DURATION_MS).coerceAtLeast(0L)
+                        } else {
+                            remainingMs
+                        }
                     val waitMs = if (subscribers > 0 || untilFade == 0L) updateIntervalMs.coerceAtMost(remainingMs) else untilFade
                     withTimeoutOrNull(waitMs) { _state.subscriptionCount.first { it != subscribers } }
                 }
@@ -100,7 +121,15 @@ open class SleepTimerController(
         val remainingMs = currentTrackRemainingMs()
         fadeDurationMs = remainingMs?.coerceIn(1L, FADE_DURATION_MS)
         player.pauseAtEndOfMediaItems = true
-        _state.value = SleepTimerState(true, remainingMs, remainingMs, true, fadeOut)
+        _state.value =
+            SleepTimerState(
+                true,
+                remainingMs,
+                remainingMs,
+                true,
+                fadeOut && _state.value.isFadeOutAvailable,
+                isFadeOutAvailable = _state.value.isFadeOutAvailable,
+            )
         timerJob =
             scope.launch {
                 player.playbackProgress.collect { (position, duration) ->
@@ -118,7 +147,7 @@ open class SleepTimerController(
         appliedGain = 1f
         fadeDurationMs = null
         player.setSleepTimerGain(1f)
-        _state.value = SleepTimerState()
+        _state.value = SleepTimerState(isFadeOutAvailable = _state.value.isFadeOutAvailable)
     }
 
     fun onEndOfMediaItem() {
@@ -138,7 +167,7 @@ open class SleepTimerController(
         appliedGain = 1f
         fadeDurationMs = null
         player.setSleepTimerGain(1f)
-        _state.value = SleepTimerState()
+        _state.value = SleepTimerState(isFadeOutAvailable = _state.value.isFadeOutAvailable)
     }
 
     private fun currentTrackRemainingMs(): Long? {

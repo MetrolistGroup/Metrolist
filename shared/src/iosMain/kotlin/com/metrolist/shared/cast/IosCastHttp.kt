@@ -49,27 +49,33 @@ internal fun iosCastHttpRequest(
     method: String,
     headers: Map<String, String> = emptyMap(),
     body: ByteArray = ByteArray(0),
-): IosCastHttpResponse =
-    runBlocking {
-        val endpoint = validatedIosCastUrl(url)
-        iosCastHttp
-            .prepareRequest(endpoint) {
-                this.method = HttpMethod.parse(method)
-                headers { headers.forEach { (key, value) -> append(key, value) } }
-                if (body.isNotEmpty()) setBody(body)
-            }.execute { response ->
-                val input = response.bodyAsChannel()
-                val bytes = mutableListOf<Byte>()
-                val buffer = ByteArray(8192)
-                while (true) {
-                    val count = input.readAvailable(buffer)
-                    if (count < 0) break
-                    require(bytes.size + count <= 1024 * 1024) { "UPnP response exceeds limit" }
-                    for (index in 0 until count) bytes.add(buffer[index])
-                }
-                IosCastHttpResponse(response.status.value, bytes.toByteArray())
+): IosCastHttpResponse = runBlocking { iosCastHttpRequestCancellable(url, method, headers, body) }
+
+internal suspend fun iosCastHttpRequestCancellable(
+    url: String,
+    method: String,
+    headers: Map<String, String> = emptyMap(),
+    body: ByteArray = ByteArray(0),
+): IosCastHttpResponse {
+    val endpoint = validatedIosCastUrl(url)
+    return iosCastHttp
+        .prepareRequest(endpoint) {
+            this.method = HttpMethod.parse(method)
+            headers { headers.forEach { (key, value) -> append(key, value) } }
+            if (body.isNotEmpty()) setBody(body)
+        }.execute { response ->
+            val input = response.bodyAsChannel()
+            val bytes = mutableListOf<Byte>()
+            val buffer = ByteArray(8192)
+            while (true) {
+                val count = input.readAvailable(buffer)
+                if (count < 0) break
+                require(bytes.size + count <= 1024 * 1024) { "UPnP response exceeds limit" }
+                for (index in 0 until count) bytes.add(buffer[index])
             }
-    }
+            IosCastHttpResponse(response.status.value, bytes.toByteArray())
+        }
+}
 
 internal class IosCastXml(
     val name: String,

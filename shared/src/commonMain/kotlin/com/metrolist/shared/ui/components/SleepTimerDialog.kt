@@ -192,7 +192,11 @@ fun SleepTimerDialog(
                             style = MaterialTheme.typography.bodyLarge,
                         )
                         if (displayedState.finishCurrentSong) Text(stringResource(Res.string.sleep_timer_finish_current_song))
-                        if (displayedState.fadeOut) Text(stringResource(Res.string.sleep_timer_fade_out_enabled))
+                        if (displayedState.fadeOut &&
+                            state.isFadeOutAvailable
+                        ) {
+                            Text(stringResource(Res.string.sleep_timer_fade_out_enabled))
+                        }
                     } else {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -211,7 +215,7 @@ fun SleepTimerDialog(
                         if (allowEndOfSong) {
                             FilledTonalButton(
                                 onClick = {
-                                    onStopAfterCurrentSong(fadeOut)
+                                    onStopAfterCurrentSong(fadeOut && state.isFadeOutAvailable)
                                     onDismiss()
                                 },
                                 modifier = Modifier.tvFocusHighlight(CircleShape),
@@ -268,7 +272,8 @@ fun SleepTimerDialog(
                                     )
                                     TimerCheckboxRow(
                                         text = stringResource(Res.string.sleep_timer_fade_out),
-                                        checked = fadeOut,
+                                        checked = fadeOut && state.isFadeOutAvailable,
+                                        enabled = state.isFadeOutAvailable,
                                         last = true,
                                         onCheckedChange = { fadeOut = it },
                                     )
@@ -330,7 +335,7 @@ fun SleepTimerDialog(
                                 durationMs?.let {
                                     onStart(
                                         it,
-                                        fadeOut,
+                                        fadeOut && state.isFadeOutAvailable,
                                         finishCurrentSong && allowEndOfSong,
                                     )
                                 }

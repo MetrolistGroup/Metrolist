@@ -831,11 +831,7 @@ internal class IosPlaybackController(
             }
 
             override fun setSleepTimerGain(gain: Float) {
-                if (castOwnsPlayback) {
-                    if (gain <= 0f) scope.launch { castManager.pause() }
-                } else {
-                    player.setSleepTimerGain(gain)
-                }
+                player.setSleepTimerGain(gain)
             }
         }
 
@@ -886,7 +882,9 @@ internal class IosPlaybackController(
     override val positionFlow: StateFlow<Long> =
         combine(pendingPlayback, player.currentPosition, controllerPlayback, castManager.state) { pending, position, remote, cast ->
             remote?.positionMs ?: pending?.startPositionMs
-                ?: if (cast.mediaVideoId == player.currentSong.value?.id && player.currentPlaybackResource.value == null) {
+                ?: if (cast.isConnected && cast.mediaVideoId == player.currentSong.value?.id &&
+                    player.currentPlaybackResource.value == null
+                ) {
                     cast.positionMs
                 } else {
                     position
@@ -927,7 +925,7 @@ internal class IosPlaybackController(
         controllerPlayback.value?.let { return it.positionMs }
         pendingPlayback.value?.let { return it.startPositionMs }
         val cast = castManager.state.value
-        return if (cast.mediaVideoId != null && cast.mediaVideoId == player.currentSong.value?.id &&
+        return if (cast.isConnected && cast.mediaVideoId != null && cast.mediaVideoId == player.currentSong.value?.id &&
             player.currentPlaybackResource.value == null
         ) {
             cast.positionMs
@@ -1051,6 +1049,7 @@ internal class IosPlaybackController(
             var handledGeneration: Long? = null
             var hadReceiver = false
             castManager.state.collect { cast ->
+                sleepTimerController.setFadeOutAvailable(cast.status == CastConnectionStatus.DISCONNECTED)
                 player.updateCastPlayback(cast)
                 if (cast.status == CastConnectionStatus.DISCONNECTED && hadReceiver) {
                     updateCastPodcastProgress(cast)
@@ -1059,7 +1058,9 @@ internal class IosPlaybackController(
                     updatePodcastProgress()
                 }
                 hadReceiver = cast.status != CastConnectionStatus.DISCONNECTED && cast.mediaGeneration > 0L
-                if (shouldHandleCastPlaybackEnd(cast, handledGeneration) && pendingPlayback.value == null) {
+                if (shouldHandleCastPlaybackEnd(cast, handledGeneration) && pendingPlayback.value == null &&
+                    !guestLocked && !inListenTogether && !deviceConnectOwnsPlayback
+                ) {
                     handledGeneration = cast.mediaGeneration
                     savePlaybackState()
                     if (sleepTimerController.isStopAfterCurrentSong) {
@@ -1069,6 +1070,41 @@ internal class IosPlaybackController(
                     ) {
                         activeSong?.let { requestPlayback(it, activeQueue, activeIndex, startPlaying = true) }
                     } else {
+                        if (activeIndex == activeQueue.lastIndex && repeatMode.value != RepeatMode.ALL && canAutoLoadMore &&
+                            suggestedTracks.value.isEmpty()
+                        ) {
+                            val generation = requestGeneration
+                            scope.launch {
+                                fun completionIsCurrent(): Boolean {
+                                    val current = castManager.state.value
+                                    return generation == requestGeneration && pendingPlayback.value == null && current.isConnected &&
+                                        current.mediaGeneration == cast.mediaGeneration && current.hasEnded &&
+                                        current.queueEntry == cast.queueEntry && !guestLocked && !inListenTogether &&
+                                        !deviceConnectOwnsPlayback
+                                }
+
+                                if (!completionIsCurrent()) return@launch
+                                radioJob?.join()
+                                if (!completionIsCurrent()) return@launch
+                                if (suggestedTracks.value.isEmpty() && canAutoLoadMore) {
+                                    currentRadioSeedId?.let { seedId ->
+                                        if (radioContinuation != null) {
+                                            continueRadioIfNeeded(seedId)
+                                        } else {
+                                            bootstrapRecommendations(seedId, currentRadioPlaylistId, currentRadioParams)
+                                        }
+                                        radioJob?.join()
+                                    }
+                                }
+                                if (!completionIsCurrent()) return@launch
+                                if (sleepTimerController.isStopAfterCurrentSong) {
+                                    sleepTimerController.onEndOfMediaItem()
+                                } else {
+                                    skipToNextFromListenTogether(startPlaying = true)
+                                }
+                            }
+                            return@collect
+                        }
                         skipToNextFromListenTogether(startPlaying = true)
                     }
                 }
@@ -1299,7 +1335,11 @@ internal class IosPlaybackController(
                 }.collect { updatePodcastProgress() }
         }
         scope.launch {
-            observePlaybackCheckpoints(player.isPlaying, snapshotFlow { Settings.shared.persistentQueue }) {
+            val ownerPlaying =
+                combine(player.isPlaying, castManager.state) { localPlaying, cast ->
+                    if (cast.status != CastConnectionStatus.DISCONNECTED) cast.isConnected && cast.isPlaying else localPlaying
+                }.distinctUntilChanged()
+            observePlaybackCheckpoints(ownerPlaying, snapshotFlow { Settings.shared.persistentQueue }) {
                 try {
                     savePlaybackState().await()
                 } catch (error: CancellationException) {
@@ -2593,11 +2633,13 @@ internal class IosPlaybackController(
         finishCurrentSong: Boolean,
     ) {
         if (guestLocked || controllerPlayback.value != null) return
+        sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
         sleepTimerController.start(durationMs, fadeOut, finishCurrentSong)
     }
 
     override fun stopSleepTimerAfterCurrentSong(fadeOut: Boolean) {
         if (guestLocked || controllerPlayback.value != null) return
+        sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
         sleepTimerController.stopAfterCurrentSong(fadeOut)
     }
 
@@ -3218,6 +3260,7 @@ internal class IosPlaybackController(
         val progress = flushPodcastProgress()
         val storedResource = player.currentPlaybackResource.value?.takeIf { it.videoId == song.id }
         val reservation = castManager.reserve(device)
+        sleepTimerController.setFadeOutAvailable(false)
         Settings.shared.pendingContinuePlayback = false
         queuedContinuePlayback?.cancel()
         queuedContinuePlayback = null
