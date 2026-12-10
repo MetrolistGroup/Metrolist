@@ -79,6 +79,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -447,6 +448,13 @@ fun MobileApp(
                 }
             }
         }
+    val routeStateHolder = rememberSaveableStateHolder()
+    var retainedRouteStateKeys by remember { mutableStateOf(emptySet<String>()) }
+    SideEffect {
+        val activeRouteStateKeys = routeStack.mapTo(mutableSetOf()) { it.saveableStateKey(it.route) }
+        (retainedRouteStateKeys - activeRouteStateKeys).forEach(routeStateHolder::removeState)
+        retainedRouteStateKeys = activeRouteStateKeys
+    }
     val containers = remember { NavigationContainerState() }
     val currentRoute = routeStack.lastOrNull()?.route ?: selectedTab
     val detailSession by GlobalYouTube.innerTube.sessionFlow.collectAsState()
@@ -1879,10 +1887,16 @@ fun MobileApp(
                         NavSharedTransitionLayout {
                             AnimatedContent(
                                 targetState = Triple(routeStack.size, routeStack.lastOrNull(), currentRoute),
+                                contentKey = { target ->
+                                    target.second?.saveableStateKey(target.third) ?: "tab:${target.third}"
+                                },
                                 transitionSpec = { navigationMotion.transition() },
                                 label = "mobileNavigation",
                             ) { (_, entry, route) ->
-                                NavigationDestination(route.motionScreen, this) { RenderRoute(route, entry) }
+                                NavigationDestination(route.motionScreen, this) {
+                                    val stateKey = entry?.saveableStateKey(route) ?: "tab:$route"
+                                    routeStateHolder.SaveableStateProvider(stateKey) { RenderRoute(route, entry) }
+                                }
                             }
                         }
                     }

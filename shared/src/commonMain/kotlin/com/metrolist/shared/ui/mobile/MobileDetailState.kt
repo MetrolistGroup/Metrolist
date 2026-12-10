@@ -21,11 +21,16 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import kotlin.uuid.Uuid
 
 internal class MobileRouteEntry(
     route: MobileRoute,
 ) {
+    val saveableKey = Uuid.random().toString()
     var route by mutableStateOf(route)
+
+    fun saveableStateKey(route: MobileRoute): String =
+        if (route is MobileRoute.Settings) "$saveableKey:${route.initialPage}:${route.launchId}" else saveableKey
 }
 
 internal class MobileDetailStateStore(
