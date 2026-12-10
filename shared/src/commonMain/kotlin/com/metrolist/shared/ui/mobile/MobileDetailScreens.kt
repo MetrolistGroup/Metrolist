@@ -484,7 +484,6 @@ internal fun MobilePlaylistScreen(
             Settings.shared.playlistSongSortDirection,
         )
     var showAddSong by remember(playlistId) { mutableStateOf(false) }
-    var removingSong by remember(playlistId) { mutableStateOf(false) }
     val reorder =
         remember(playlistId, reloadKey, database, scope) {
             MobilePlaylistReorder(
@@ -731,20 +730,14 @@ internal fun MobilePlaylistScreen(
             val displayedKeys = remember(displayedRows) { displayedRows.mapTo(mutableSetOf()) { it.second } }
 
             fun removeSong(song: SongItem) {
-                if (removingSong) return
-                removingSong = true
                 scope.launch {
-                    try {
-                        editMutex.withLock {
-                            removeSongsFromStoredPlaylist(
-                                database,
-                                GlobalYouTubeRepository.instance,
-                                playlistId,
-                                listOf(song),
-                            ).onFailure { onSwipeFeedback(if (it is PlaylistNotFoundException) missingPlaylistText else errorText) }
-                        }
-                    } finally {
-                        removingSong = false
+                    editMutex.withLock {
+                        removeSongsFromStoredPlaylist(
+                            database,
+                            GlobalYouTubeRepository.instance,
+                            playlistId,
+                            listOf(song),
+                        ).onFailure { onSwipeFeedback(if (it is PlaylistNotFoundException) missingPlaylistText else errorText) }
                     }
                 }
             }
