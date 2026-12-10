@@ -71,15 +71,15 @@ internal fun SongItem.matchesRecognition(result: RecognitionResult): Boolean =
 internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     val targetTitle = result.title.normalizedAlnum()
     val targetTitleClean = result.title.stripTitleAnnotations().normalizedAlnum()
-    val targetArtists =
-        (result.artist.splitArtists() + result.title.extractFeaturedArtists()).distinct()
-    if (targetTitle.isEmpty() || targetArtists.isEmpty()) return 0
+    val targetMainArtists = result.artist.splitArtists()
+    val targetArtists = (targetMainArtists + result.title.extractFeaturedArtists()).distinct()
+    if (targetTitle.isEmpty() || targetMainArtists.isEmpty()) return 0
 
     val candidateTitleRaw = this.title
     val splitVideoTitle = candidateTitleRaw.splitVideoTitle()
     val videoArtistPart = splitVideoTitle?.first?.splitArtists().orEmpty()
     val hasConfirmedVideoArtistPrefix =
-        videoArtistPart.isNotEmpty() && targetArtists.all { it in videoArtistPart }
+        videoArtistPart.isNotEmpty() && targetMainArtists.all { it in videoArtistPart }
 
     val targetVersion = result.title.extractVersionMarker()
     val candidateVersion =
@@ -100,16 +100,18 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
         when {
             candidateTitle == targetTitle -> 100
             candidateTitleClean.isNotEmpty() && candidateTitleClean == targetTitleClean -> 80
-            videoTitlePart.isNotEmpty() && videoTitlePart == targetTitle -> 70
-            videoTitlePartClean.isNotEmpty() && videoTitlePartClean == targetTitleClean -> 60
+            hasConfirmedVideoArtistPrefix && videoTitlePart.isNotEmpty() && videoTitlePart == targetTitle -> 70
+            hasConfirmedVideoArtistPrefix && videoTitlePartClean.isNotEmpty() && videoTitlePartClean == targetTitleClean -> 60
             else -> 0
         }
     if (titleScore == 0) return 0
 
+    val candidateTitleFeaturedArtists = candidateTitleRaw.extractFeaturedArtists()
     val candidateArtists =
-        artists
-            .flatMap { it.name.removeSuffixIgnoreCase(" - Topic").splitArtists() }
-            .distinct()
+        (
+            artists.flatMap { it.name.removeSuffixIgnoreCase(" - Topic").splitArtists() } +
+                candidateTitleFeaturedArtists
+        ).distinct()
     val candidateArtistsJoined = candidateArtists.joinToString("")
     val targetArtistsJoined = targetArtists.joinToString("")
 
@@ -117,7 +119,8 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
         when {
             candidateArtistsJoined.isNotEmpty() && candidateArtistsJoined == targetArtistsJoined -> 100
             targetArtists.all { it in candidateArtists } -> 85
-            videoArtistPart.isNotEmpty() && targetArtists.all { it in videoArtistPart } -> 70
+            hasConfirmedVideoArtistPrefix &&
+                targetArtists.all { it in videoArtistPart || it in candidateTitleFeaturedArtists } -> 70
             else -> 0
         }
     if (artistScore == 0) return 0
