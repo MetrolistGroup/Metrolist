@@ -2201,6 +2201,9 @@ fun MobileApp(
                                 viewModel = playerViewModel,
                                 bottomSheetState = sheetState,
                                 onClose = { setPlayerVisible(false) },
+                                onOpenLyricsSettings = {
+                                    open(MobileRoute.Settings(initialPage = SettingsPageId.LYRICS))
+                                },
                                 onNavigateToListenTogether = {
                                     showPlayer = false
                                     open(MobileRoute.ListenTogether())

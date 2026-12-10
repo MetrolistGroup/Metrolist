@@ -112,6 +112,7 @@ interface PlayerPlatform {
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
+        onOpenLyricsSettings: () -> Unit,
     )
 
     @Composable

@@ -329,6 +329,7 @@ internal class MobilePlayerPlatform(
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
+        onOpenLyricsSettings: () -> Unit,
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val current = uiState.currentSong ?: return onDismiss()
@@ -352,6 +353,7 @@ internal class MobilePlayerPlatform(
                     manualAiTranslationEnabled = uiState.manualAiTranslationEnabled,
                 ),
             onDismiss = onDismiss,
+            onOpenLyricsSettings = onOpenLyricsSettings,
             onRefetch = { customTitle, customArtist ->
                 val resolvedTitle = customTitle?.takeIf { it.isNotBlank() } ?: current.title
                 val resolvedArtist = customArtist?.trim() ?: artist

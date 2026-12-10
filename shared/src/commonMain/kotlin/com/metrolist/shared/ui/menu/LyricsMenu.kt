@@ -48,6 +48,7 @@ import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.edit_lyrics
 import com.metrolist.shared.generated.resources.lyrics_offset
+import com.metrolist.shared.generated.resources.open_lyrics_settings
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanize_title
 import com.metrolist.shared.generated.resources.lyrics_show_translations
@@ -92,6 +93,7 @@ fun LyricsMenu(
     onWebSearch: ((String) -> Boolean)? = null,
     onNewAiTranslation: (() -> Unit)? = null,
     onCopied: (() -> Unit)? = null,
+    onOpenLyricsSettings: () -> Unit = {},
 ) {
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
@@ -380,6 +382,19 @@ fun LyricsMenu(
                                         snackbarHostState.showSnackbar(copiedMessage)
                                     }
                                 }
+                            },
+                        ),
+                        Material3MenuItemData(
+                            title = { Text(stringResource(Res.string.open_lyrics_settings)) },
+                            icon = {
+                                Icon(
+                                    imageVector = MetrolistIcons.Outlined.Settings,
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = {
+                                onDismiss()
+                                onOpenLyricsSettings()
                             },
                         ),
                     ),
