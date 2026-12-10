@@ -119,7 +119,7 @@ private val ARTIST_SEPARATOR_REGEX = Regex(
 )
 
 private val TITLE_ANNOTATION_REGEX = Regex(
-    """\s*[\(\[]\s*(?:(?:official|lyrics?|lyric\s+video|audio|video|music\s+video|explicit|clean|remaster(?:ed)?|featuring)\b|(?:feat|ft|prod)\b\.?)(?:[^)\]]*?)[\)\]]""",
+    """\s*[\(\[]\s*(?:(?:official|lyrics?|lyric\s+video|audio|video|music\s+video|remaster(?:ed)?|featuring)\b|(?:feat|ft|prod)\b\.?)(?:[^)\]]*?)[\)\]]""",
     RegexOption.IGNORE_CASE,
 )
 
