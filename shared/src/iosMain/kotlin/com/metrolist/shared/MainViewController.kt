@@ -102,6 +102,7 @@ import com.metrolist.shared.ui.settings.LocalSettingsPageBottomPadding
 import com.metrolist.shared.ui.settings.PlaylistImportFile
 import com.metrolist.shared.ui.settings.SettingsChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.theme.IosDensityProvider
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.update.IosUpdateNotice
@@ -170,9 +171,14 @@ fun handleOpenUrl(url: String) {
     oauthCallbackUrlChannel.trySend(url)
 }
 
-@OptIn(ExperimentalForeignApi::class)
 @Composable
 fun MetrolistIOSApp() {
+    IosDensityProvider { MetrolistIOSContent() }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+@Composable
+private fun MetrolistIOSContent() {
     val scope = rememberCoroutineScope()
     remember {
         if (defaultOpenTabRoot(Settings.shared.defaultOpenTab) == "LIBRARY") {

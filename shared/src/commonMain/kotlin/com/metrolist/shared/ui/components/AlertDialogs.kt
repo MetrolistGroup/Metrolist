@@ -8,14 +8,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.DialogProperties
+import com.metrolist.shared.ui.theme.currentAppearanceLocals
 import androidx.compose.material3.AlertDialog as MaterialAlertDialog
 import androidx.compose.material3.BasicAlertDialog as MaterialBasicAlertDialog
 
-// Android dialog windows replace LocalDensity, so restore the app appearance scale inside them.
+// Native dialog layers replace density and touch configuration, so restore the app values.
 
 @Composable
 fun BasicAlertDialog(
@@ -24,13 +23,13 @@ fun BasicAlertDialog(
     properties: DialogProperties = DialogProperties(),
     content: @Composable () -> Unit,
 ) {
-    val density = LocalDensity.current
+    val appearanceLocals = currentAppearanceLocals()
     MaterialBasicAlertDialog(
         onDismissRequest,
         modifier.popupMotion(),
         properties,
     ) {
-        WithDensity(density, content)
+        CompositionLocalProvider(*appearanceLocals, content = content)
     }
 }
 
@@ -52,12 +51,14 @@ fun AlertDialog(
     properties: DialogProperties = DialogProperties(),
     outlineActions: Boolean = true,
 ) {
-    val density = LocalDensity.current
-    val scaled = { slot: @Composable () -> Unit -> @Composable { WithDensity(density, slot) } }
+    val appearanceLocals = currentAppearanceLocals()
+    val scaled = { slot: @Composable () -> Unit -> @Composable { CompositionLocalProvider(*appearanceLocals, content = slot) } }
     // Material buttons only draw a faint focus layer; outline the focused action for remotes and keyboards.
     val action = { slot: @Composable () -> Unit ->
         @Composable {
-            Box(if (outlineActions) Modifier.focusOutline(CircleShape) else Modifier) { WithDensity(density, slot) }
+            CompositionLocalProvider(*appearanceLocals) {
+                Box(if (outlineActions) Modifier.focusOutline(CircleShape) else Modifier) { slot() }
+            }
         }
     }
     MaterialAlertDialog(
@@ -77,9 +78,3 @@ fun AlertDialog(
         properties = properties,
     )
 }
-
-@Composable
-private fun WithDensity(
-    density: Density,
-    content: @Composable () -> Unit,
-) = CompositionLocalProvider(LocalDensity provides density, content = content)
