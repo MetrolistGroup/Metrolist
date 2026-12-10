@@ -170,11 +170,14 @@ import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -208,6 +211,7 @@ import java.net.InetAddress
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -1231,13 +1235,14 @@ class MusicService :
             if (!resource.copy(mimeType = mime).isPlayableOn(protocol)) return null
             val temp = createCastTemporaryFile(workDirectory, mime)
             return try {
-                currentCoroutineContext().ensureActive()
+                val coroutineContext = currentCoroutineContext()
+                coroutineContext.ensureActive()
                 val legacy = LegacyAudioFile.read(manifest)
                 if (legacy.size > MAX_CAST_STAGED_BYTES || workDirectory.usableSpace <= legacy.size + MIN_CAST_FREE_BYTES) {
                     throw IOException("Insufficient space for legacy audio cast")
                 }
-                legacy.copyTo(temp)
-                currentCoroutineContext().ensureActive()
+                legacy.copyTo(temp) { coroutineContext.ensureActive() }
+                coroutineContext.ensureActive()
                 resource.copy(
                     url = temp.absolutePath,
                     headers = emptyMap(),
@@ -1269,50 +1274,63 @@ class MusicService :
             if (!resource.copy(mimeType = mime).isPlayableOn(protocol)) return null
             val temp = createCastTemporaryFile(workDirectory, mime)
             val signal = CancellationSignal()
-            val cancellationHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { signal.cancel() }
+            val openInFlight = AtomicBoolean(true)
             return try {
-                currentCoroutineContext().ensureActive()
-                val descriptor =
-                    contentResolver.openAssetFileDescriptor(uri, "r", signal) ?: run {
-                        deleteCastTemporaryFile(temp)
-                        return null
-                    }
-                var written = 0L
-                descriptor.use { afd ->
-                    afd.createInputStream().use { source ->
-                        temp.outputStream().buffered().use { output ->
-                            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                            while (true) {
-                                currentCoroutineContext().ensureActive()
-                                val count = source.read(buffer)
-                                if (count < 0) break
-                                written += count
-                                if (written > MAX_CAST_STAGED_BYTES || workDirectory.usableSpace <= count + MIN_CAST_FREE_BYTES) {
-                                    throw IOException("Insufficient space for content audio cast")
-                                }
-                                output.write(buffer, 0, count)
+                coroutineScope {
+                    val cancellationWatcher =
+                        launch(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
+                            try {
+                                awaitCancellation()
+                            } finally {
+                                if (openInFlight.get()) signal.cancel()
                             }
                         }
+                    try {
+                        currentCoroutineContext().ensureActive()
+                        val descriptor =
+                            contentResolver.openAssetFileDescriptor(uri, "r", signal) ?: run {
+                                deleteCastTemporaryFile(temp)
+                                return@coroutineScope null
+                            }
+                        var written = 0L
+                        descriptor.use { afd ->
+                            afd.createInputStream().use { source ->
+                                temp.outputStream().buffered().use { output ->
+                                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                                    while (true) {
+                                        currentCoroutineContext().ensureActive()
+                                        val count = source.read(buffer)
+                                        if (count < 0) break
+                                        written += count
+                                        if (written > MAX_CAST_STAGED_BYTES || workDirectory.usableSpace <= count + MIN_CAST_FREE_BYTES) {
+                                            throw IOException("Insufficient space for content audio cast")
+                                        }
+                                        output.write(buffer, 0, count)
+                                    }
+                                }
+                            }
+                        }
+                        if (written <= 0L) {
+                            deleteCastTemporaryFile(temp)
+                            return@coroutineScope null
+                        }
+                        resource.copy(
+                            url = temp.absolutePath,
+                            headers = emptyMap(),
+                            contentLengthBytes = temp.length(),
+                            mimeType = mime,
+                            clientName = "local",
+                            profileId = CAST_TEMPORARY_FILE_PROFILE,
+                            useRangeChunks = false,
+                        )
+                    } finally {
+                        openInFlight.set(false)
+                        cancellationWatcher.cancel()
                     }
                 }
-                if (written <= 0L) {
-                    deleteCastTemporaryFile(temp)
-                    return null
-                }
-                resource.copy(
-                    url = temp.absolutePath,
-                    headers = emptyMap(),
-                    contentLengthBytes = temp.length(),
-                    mimeType = mime,
-                    clientName = "local",
-                    profileId = CAST_TEMPORARY_FILE_PROFILE,
-                    useRangeChunks = false,
-                )
             } catch (error: Throwable) {
                 deleteCastTemporaryFile(temp)
                 throw error
-            } finally {
-                cancellationHandle?.dispose()
             }
         }
         return null

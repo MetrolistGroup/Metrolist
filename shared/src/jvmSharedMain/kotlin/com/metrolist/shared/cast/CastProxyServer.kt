@@ -103,6 +103,7 @@ internal fun upstreamRangeLength(
     requestStart: Long,
     requestEnd: Long,
     totalLength: Long,
+    bodyLength: Long = -1L,
 ): Long? =
     when (status) {
         206 -> {
@@ -115,14 +116,21 @@ internal fun upstreamRangeLength(
             val end = parts?.get(2)?.toLongOrNull()
             val total = parts?.get(3)?.toLongOrNull()
             if (start == requestStart && end != null && end >= start && total == totalLength) {
-                minOf(end, requestEnd) - start + 1L
+                val rangeBytes = end - start + 1L
+                if (bodyLength >= 0L && bodyLength != rangeBytes) {
+                    null
+                } else {
+                    minOf(end, requestEnd) - start + 1L
+                }
             } else {
                 null
             }
         }
 
         200 -> {
-            (requestEnd - requestStart + 1L).takeIf { requestStart == 0L }
+            (requestEnd - requestStart + 1L).takeIf {
+                requestStart == 0L && (bodyLength < 0L || bodyLength == totalLength)
+            }
         }
 
         else -> {
@@ -401,7 +409,8 @@ internal class CastProxyServer(
                             position,
                             requestEnd,
                             stream.contentLength,
-                        )?.takeUnless { upstreamResponse.code == 200 && bodyLength >= 0L && bodyLength != stream.contentLength }
+                            bodyLength,
+                        )
                     if (available == null) {
                         logRejectedRange(
                             upstreamResponse.code,

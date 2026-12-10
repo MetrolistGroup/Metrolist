@@ -363,8 +363,13 @@ class JvmCastManager(
                         if (!shouldCommit()) {
                             activeProxy.discardMedia(replacementUrl)
                             stagedUrl = null
-                            mediaGeneration = nextMediaGeneration
-                            observeSessionState(activeSession, device, mediaGeneration)
+                            resumeAbandonedReplacementLocked(
+                                activeSession = activeSession,
+                                device = device,
+                                loadStarted = loadStarted,
+                                nextMediaGeneration = nextMediaGeneration,
+                                stopRemote = false,
+                            )
                             return@withLock false
                         }
                         load()
@@ -379,13 +384,13 @@ class JvmCastManager(
                                 finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
                             )
                         } else {
-                            withContext(NonCancellable) {
-                                val _ = runCatching { activeSession.stop() }
-                                mediaGeneration = nextMediaGeneration
-                                if (activeSession.state.value.connected) {
-                                    observeSessionState(activeSession, device, mediaGeneration)
-                                }
-                            }
+                            resumeAbandonedReplacementLocked(
+                                activeSession = activeSession,
+                                device = device,
+                                loadStarted = loadStarted,
+                                nextMediaGeneration = nextMediaGeneration,
+                                stopRemote = true,
+                            )
                         }
                         return@withLock false
                     }
@@ -414,15 +419,13 @@ class JvmCastManager(
                     true
                 } catch (e: CancellationException) {
                     stagedUrl?.let(activeProxy::discardMedia)
-                    if (session === activeSession && activeSession.state.value.connected) {
-                        if (loadStarted) mediaGeneration = nextMediaGeneration
-                        observeSessionState(activeSession, device, mediaGeneration)
-                    } else {
-                        disconnectLocked(
-                            stopRemote = false,
-                            finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
-                        )
-                    }
+                    resumeAbandonedReplacementLocked(
+                        activeSession = activeSession,
+                        device = device,
+                        loadStarted = loadStarted,
+                        nextMediaGeneration = nextMediaGeneration,
+                        stopRemote = false,
+                    )
                     throw e
                 } catch (error: Exception) {
                     PlaybackEventLog.error(
@@ -525,6 +528,39 @@ class JvmCastManager(
                     showError(CastError.STREAM_UNREACHABLE)
                 }
             }
+    }
+
+    private suspend fun resumeAbandonedReplacementLocked(
+        activeSession: CastSession,
+        device: CastDevice,
+        loadStarted: Boolean,
+        nextMediaGeneration: Long,
+        stopRemote: Boolean,
+    ) {
+        withContext(NonCancellable) {
+            if (stopRemote) {
+                val _ = runCatching { activeSession.stop() }
+            }
+            if (session !== activeSession || !activeSession.state.value.connected) {
+                disconnectLocked(
+                    stopRemote = false,
+                    finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
+                )
+                return@withContext
+            }
+            val observedGeneration = if (loadStarted) nextMediaGeneration else mediaGeneration
+            if (observedGeneration != mediaGeneration) {
+                mediaGeneration = observedGeneration
+                _state.value =
+                    _state.value.copy(
+                        isPlaying = false,
+                        isBuffering = false,
+                        hasEnded = false,
+                        mediaGeneration = observedGeneration,
+                    )
+            }
+            observeSessionState(activeSession, device, observedGeneration)
+        }
     }
 
     private fun observeSessionState(

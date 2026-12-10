@@ -226,6 +226,8 @@ internal class GoogleCastSession(
     private var positionUpdatedAt = TimeSource.Monotonic.markNow()
     private var transportId: String? = null
     private var receiverSessionId: String? = null
+    private var latestReceiverStatusSeq = 0L
+    private var latestDefaultReceiverSessionId: String? = null
     private var mediaSessionId: Int? = null
     private val mediaSessionGenerations = mutableMapOf<Int, Long>()
 
@@ -345,27 +347,42 @@ internal class GoogleCastSession(
     }
 
     private suspend fun connectApplication() {
-        val statusResponse = request(RECEIVER_NAMESPACE, RECEIVER_ID, "GET_STATUS")
-        var application = findDefaultReceiver(statusResponse)
-        if (application == null) {
+        val (statusSeq, statusResponse) = requestWithSeq(RECEIVER_NAMESPACE, RECEIVER_ID, "GET_STATUS")
+        var matched = findDefaultReceiver(statusResponse)?.let { statusSeq to it }
+        if (matched == null) {
             val launchStartSeq = messageSequences.get()
-            val launchResponse =
-                request(RECEIVER_NAMESPACE, RECEIVER_ID, "LAUNCH", LAUNCH_TIMEOUT_MS) { put("appId", DEFAULT_MEDIA_RECEIVER_APP_ID) }
-            application = findDefaultReceiver(launchResponse)
-            if (application == null) {
-                application =
+            val (launchSeq, launchResponse) =
+                requestWithSeq(RECEIVER_NAMESPACE, RECEIVER_ID, "LAUNCH", LAUNCH_TIMEOUT_MS) {
+                    put("appId", DEFAULT_MEDIA_RECEIVER_APP_ID)
+                }
+            matched = findDefaultReceiver(launchResponse)?.let { launchSeq to it }
+            if (matched == null) {
+                matched =
                     withTimeoutOrNull(LAUNCH_TIMEOUT_MS.milliseconds) {
                         messages
                             .mapNotNull { (seq, message) ->
                                 if (seq <= launchStartSeq) return@mapNotNull null
-                                message.payloadObject()?.takeIf { it.type() == "RECEIVER_STATUS" }?.let(::findDefaultReceiver)
+                                message
+                                    .payloadObject()
+                                    ?.takeIf { it.type() == "RECEIVER_STATUS" }
+                                    ?.let(::findDefaultReceiver)
+                                    ?.let { seq to it }
                             }.first()
                     } ?: throw SocketTimeoutException("Cast LAUNCH timed out after ${LAUNCH_TIMEOUT_MS}ms")
             }
         }
+        val (matchedSeq, application) = matched
         val nextTransportId = application["transportId"]?.jsonPrimitive?.contentOrNull ?: error("Missing Cast transport")
+        val nextSessionId = application["sessionId"]?.jsonPrimitive?.contentOrNull
         synchronized(this) {
-            receiverSessionId = application["sessionId"]?.jsonPrimitive?.contentOrNull
+            check(!closed)
+            check(
+                latestReceiverStatusSeq <= matchedSeq ||
+                    (nextSessionId != null && latestDefaultReceiverSessionId == nextSessionId),
+            ) {
+                "Cast application exited before transport connection"
+            }
+            receiverSessionId = nextSessionId
             transportId = nextTransportId
             mediaSessionId = null
         }
@@ -432,22 +449,37 @@ internal class GoogleCastSession(
         type: String,
         timeoutMs: Long = COMMAND_TIMEOUT_MS,
         content: JsonObjectBuilder.() -> Unit = {},
-    ): JsonObject {
+    ): JsonObject = requestWithSeq(namespace, destinationId, type, timeoutMs, content).second
+
+    private suspend fun requestWithSeq(
+        namespace: String,
+        destinationId: String,
+        type: String,
+        timeoutMs: Long = COMMAND_TIMEOUT_MS,
+        content: JsonObjectBuilder.() -> Unit = {},
+    ): Pair<Long, JsonObject> {
         val requestId = requestIds.incrementAndGet()
         if (type == "LOAD") currentLoadRequestId = requestId
-        val payload =
-            buildJsonObject {
-                put("type", type)
-                put("requestId", requestId)
-                content()
-            }
-        send(namespace, destinationId, payload.toString())
-        return withTimeoutOrNull(timeoutMs.milliseconds) {
-            messages
-                .mapNotNull { (_, message) ->
-                    message.payloadObject()?.takeIf { it["requestId"]?.jsonPrimitive?.intOrNull == requestId }
-                }.first()
-        } ?: throw SocketTimeoutException("Cast $type timed out after ${timeoutMs}ms")
+        return try {
+            val payload =
+                buildJsonObject {
+                    put("type", type)
+                    put("requestId", requestId)
+                    content()
+                }
+            send(namespace, destinationId, payload.toString())
+            withTimeoutOrNull(timeoutMs.milliseconds) {
+                messages
+                    .mapNotNull { (seq, message) ->
+                        message
+                            .payloadObject()
+                            ?.takeIf { it["requestId"]?.jsonPrimitive?.intOrNull == requestId }
+                            ?.let { seq to it }
+                    }.first()
+            } ?: throw SocketTimeoutException("Cast $type timed out after ${timeoutMs}ms")
+        } finally {
+            if (type == "LOAD" && currentLoadRequestId == requestId) currentLoadRequestId = null
+        }
     }
 
     private fun sendMediaCommand(
@@ -504,13 +536,14 @@ internal class GoogleCastSession(
                     send(HEARTBEAT_NAMESPACE, message.sourceId, buildJsonObject { put("type", "PONG") }.toString())
                 }
                 val payload = message.payloadObject()
+                val seq = messageSequences.incrementAndGet()
                 when (payload?.type()) {
                     "MEDIA_STATUS" -> {
                         updateMediaStatus(payload)
                     }
 
                     "RECEIVER_STATUS" -> {
-                        updateReceiverStatus(payload)
+                        updateReceiverStatus(payload, seq)
                     }
 
                     "LOAD_FAILED", "LOAD_CANCELLED" -> {
@@ -519,7 +552,7 @@ internal class GoogleCastSession(
                         if (requestId != null && requestId == currentLoadRequestId) close()
                     }
                 }
-                messages.tryEmit(messageSequences.incrementAndGet() to message)
+                messages.tryEmit(seq to message)
             }
         } catch (error: Exception) {
             if (!closed) {
@@ -599,8 +632,15 @@ internal class GoogleCastSession(
     }
 
     @Synchronized
-    private fun updateReceiverStatus(payload: JsonObject) {
+    private fun updateReceiverStatus(
+        payload: JsonObject,
+        seq: Long,
+    ) {
         if (closed) return
+        if (seq > latestReceiverStatusSeq) {
+            latestReceiverStatusSeq = seq
+            latestDefaultReceiverSessionId = findDefaultReceiver(payload)?.get("sessionId")?.jsonPrimitive?.contentOrNull
+        }
         val level =
             payload["status"]
                 ?.jsonObject

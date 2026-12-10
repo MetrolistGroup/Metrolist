@@ -3945,7 +3945,7 @@ object PlayerState {
                 Settings.shared.autoLoadMore && !deviceConnect.isFollowing && !syncSession.finite && !isListenTogetherGuest() &&
                 currentTrack?.id == seed.id && queue.currentItem()?.id == next.id
         if (!canPlay()) return
-        val resource = fetchSelectedPlaybackResourceOnIo(next, generation) ?: return
+        val resource = fetchSelectedPlaybackResourceOnIo(next, generation, canCommit = ::canPlay) ?: return
         if (!canPlay()) {
             resource.discardCastTemporaryFile()
             return
