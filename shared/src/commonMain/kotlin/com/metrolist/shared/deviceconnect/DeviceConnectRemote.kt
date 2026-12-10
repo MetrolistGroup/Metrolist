@@ -601,7 +601,7 @@ class DeviceConnectRemote(
         val updated = current.copy(revision = message.revision, trackRevision = message.trackRevision, playback = playback)
         canonical = updated
         controllerAnchorMs = monotonicClockMs()
-        if (playback.playbackError != current.playback.playbackError) _state.value = _state.value.copy(error = playback.playbackError)
+        updatePlaybackError(current.playback.playbackError, playback.playbackError)
         applyCanonical(updated)
     }
 
@@ -840,7 +840,7 @@ class DeviceConnectRemote(
         }
         if (command.action == DcPlaybackAction.REPLACE_QUEUE && command.explicitRadioQueue) port?.onExplicitRadioRequest()
         canonical = updated
-        if (current.playback.playbackError != playback.playbackError) _state.value = _state.value.copy(error = playback.playbackError)
+        updatePlaybackError(current.playback.playbackError, playback.playbackError)
         publishState()
         if (command.action != DcPlaybackAction.VOLUME) applyCanonical(updated, seek = seek)
         if (queueChanged) broadcastSnapshot() else broadcastUpdate(seek, trackChanged = change.trackChanged)
@@ -920,7 +920,9 @@ class DeviceConnectRemote(
             return
         }
         val playback =
-            if (trackChanged || local.ready != current.playback.ready || playingChanged) {
+            if (trackChanged || local.ready != current.playback.ready || playingChanged ||
+                local.playbackError != current.playback.playbackError
+            ) {
                 local
             } else {
                 local.copy(positionMs = targetPosition(current), playing = current.playback.playing, speed = current.playback.speed)
@@ -940,7 +942,7 @@ class DeviceConnectRemote(
             return
         }
         canonical = updated
-        if (current.playback.playbackError != playback.playbackError) _state.value = _state.value.copy(error = playback.playbackError)
+        updatePlaybackError(current.playback.playbackError, playback.playbackError)
         publishState()
         port?.acknowledge(updated)
         if (queueChanged || local.title != current.playback.title ||
@@ -1200,6 +1202,14 @@ class DeviceConnectRemote(
             0L,
             playback.durationMs.takeIf { it > 0 } ?: Long.MAX_VALUE,
         )
+    }
+
+    private fun updatePlaybackError(
+        previous: DcSyncError?,
+        error: DcSyncError?,
+    ) {
+        if (previous == error || (error == null && _state.value.error != previous)) return
+        _state.value = _state.value.copy(error = error)
     }
 
     private fun publishState() {
