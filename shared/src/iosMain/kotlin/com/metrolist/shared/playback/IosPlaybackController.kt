@@ -429,6 +429,7 @@ internal class IosPlaybackController(
                     }
                     controllerPlaybackProvisional = playback != null && provisional
                     controllerPlayback.value = playback
+                    player.updateDeviceConnectPlayback(playback)
                     deviceVolume.value = playback?.volume ?: player.volume.value
                     if (playback != null) {
                         val song = playback.queue.displayedItems.getOrNull(playback.queue.currentIndex)
@@ -466,10 +467,11 @@ internal class IosPlaybackController(
 
             override suspend fun setAudioOutputEnabled(enabled: Boolean) =
                 withContext(Dispatchers.Main) {
-                    if (!enabled && deviceAudioOutputEnabled) playbackBeforeController = snapshot()
+                    val enteringControllerMode = !enabled && deviceAudioOutputEnabled
+                    if (enteringControllerMode) playbackBeforeController = snapshot()
                     deviceAudioOutputEnabled = enabled
                     isFollowingDeviceConnect.value = !enabled
-                    if (!enabled) cancelDeviceLocalPlayback()
+                    if (enteringControllerMode) cancelDeviceLocalPlayback()
                 }
 
             override suspend fun extendQueue(shouldCommit: () -> Boolean): DcLocalPlaybackState? =
