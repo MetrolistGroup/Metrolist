@@ -18,6 +18,11 @@ enum class AutomotiveSongPlaybackMode {
     RADIO,
 }
 
+enum class AutomotiveVoiceSearchNameConflict {
+    PREFER_SONG,
+    PREFER_ARTIST,
+}
+
 @Serializable
 enum class AutomotiveAutoPlaylist(
     val id: String,

@@ -61,6 +61,10 @@ import com.metrolist.shared.generated.resources.android_auto_song_playback_mode_
 import com.metrolist.shared.generated.resources.android_auto_templates
 import com.metrolist.shared.generated.resources.android_auto_templates_desc
 import com.metrolist.shared.generated.resources.android_auto_title
+import com.metrolist.shared.generated.resources.android_auto_voice_search_name_conflict
+import com.metrolist.shared.generated.resources.android_auto_voice_search_name_conflict_desc
+import com.metrolist.shared.generated.resources.android_auto_voice_search_prefer_artist
+import com.metrolist.shared.generated.resources.android_auto_voice_search_prefer_song
 import com.metrolist.shared.generated.resources.android_auto_youtube_playlist
 import com.metrolist.shared.generated.resources.cached_playlist
 import com.metrolist.shared.generated.resources.cancel
@@ -81,6 +85,7 @@ import com.metrolist.shared.settings.AutomotivePinnedPlaylist
 import com.metrolist.shared.settings.AutomotivePinnedPlaylistPlaybackMode
 import com.metrolist.shared.settings.AutomotivePlaylistSource
 import com.metrolist.shared.settings.AutomotiveSongPlaybackMode
+import com.metrolist.shared.settings.AutomotiveVoiceSearchNameConflict
 import com.metrolist.shared.settings.MAX_AUTOMOTIVE_PINNED_PLAYLISTS
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.getAutomotivePinnedPlaylists
@@ -268,6 +273,26 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
                             }
                         },
                         onOptionSelected = { mode -> Settings.shared.androidAutoSongPlaybackMode = mode },
+                    ),
+                    listChooserSettingsItem(
+                        title = stringResource(Res.string.android_auto_voice_search_name_conflict),
+                        description = stringResource(Res.string.android_auto_voice_search_name_conflict_desc),
+                        options = AutomotiveVoiceSearchNameConflict.entries,
+                        selectedOption = Settings.shared.androidAutoVoiceSearchNameConflict,
+                        optionToString = { preference ->
+                            when (preference) {
+                                AutomotiveVoiceSearchNameConflict.PREFER_SONG -> {
+                                    stringResource(Res.string.android_auto_voice_search_prefer_song)
+                                }
+
+                                AutomotiveVoiceSearchNameConflict.PREFER_ARTIST -> {
+                                    stringResource(Res.string.android_auto_voice_search_prefer_artist)
+                                }
+                            }
+                        },
+                        onOptionSelected = { preference ->
+                            Settings.shared.androidAutoVoiceSearchNameConflict = preference
+                        },
                     ),
                 ),
         )

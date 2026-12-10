@@ -40,6 +40,12 @@ internal data class VoiceSearchRequest(
             .mapNotNull { candidate ->
                 val artists =
                     when (candidate) {
+                        is SongItem -> candidate.artists.map { it.name } + candidate.canonicalArtists.orEmpty().map { it.name }
+                        is AlbumItem -> candidate.artists.map { it.name }
+                        else -> emptyList()
+                    }
+                val displayedArtists =
+                    when (candidate) {
                         is SongItem -> candidate.artists.map { it.name }
                         is AlbumItem -> candidate.artists.map { it.name }
                         else -> emptyList()
@@ -78,9 +84,32 @@ internal data class VoiceSearchRequest(
                 ) {
                     return@mapNotNull null
                 }
-                candidate to VoiceSearchMatcher.score(matchQuery, candidate.title, artists)
-            }.filter { it.second >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD }
-            .maxByOrNull { it.second }
+                val titles =
+                    when (candidate) {
+                        is SongItem -> listOfNotNull(candidate.title, candidate.canonicalTitle).filter(String::isNotBlank).distinct()
+                        else -> listOf(candidate.title)
+                    }
+                val exactTitleAndArtist =
+                    candidate is SongItem &&
+                        if (focus == VoiceSearchFocus.SONG && title.isNotBlank()) {
+                            titles.any { VoiceSearchMatcher.exactNameMatch(it, title) } &&
+                                artists.any { VoiceSearchMatcher.exactNameMatch(it, artist) }
+                        } else {
+                            titles.any { VoiceSearchMatcher.matchesExactTitleAndArtist(searchQuery, it, artists) }
+                        }
+                val score =
+                    maxOf(
+                        titles.maxOfOrNull { candidateTitle ->
+                            VoiceSearchMatcher.score(matchQuery, candidateTitle, displayedArtists, stripBrackets = candidate is SongItem)
+                        } ?: 0.0,
+                        titles.maxOfOrNull { candidateTitle ->
+                            VoiceSearchMatcher.score(matchQuery, candidateTitle, artists, stripBrackets = candidate is SongItem)
+                        } ?: 0.0,
+                    )
+                Triple(candidate, exactTitleAndArtist, score)
+            }.filter { (_, exactTitleAndArtist, score) ->
+                exactTitleAndArtist || score >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
+            }.maxWithOrNull(compareBy({ it.second }, { it.third }))
             ?.first
 }
 
