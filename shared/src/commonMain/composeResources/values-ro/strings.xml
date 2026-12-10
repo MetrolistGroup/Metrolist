@@ -2879,7 +2879,7 @@
     <string name="monochrome_player_controls_description">Folosește butoane albe în modul întunecat și butoane negre în modul luminos în loc de butoane în culorile temei</string>
     <string name="listen_together_invalid_server_url">Introdu o adresă wss:// sau ws:// pe rețeaua ta locală</string>
     <string name="listen_together_insecure_server_title">Folosești o conexiune necriptată?</string>
-    <string name="listen_together_insecure_server_message">Persoanele care pot monitoriza sau modifica traficul din această rețea pot să se alăture camerei take și să modifice redarea. Folosește acest server doar într-o rețea în care ai încredere.</string>
+    <string name="listen_together_insecure_server_message">Persoanele care pot monitoriza sau modifica traficul din această rețea pot să se alăture camerei tale în numele tău și să modifice redarea. Folosește acest server doar într-o rețea în care ai încredere.</string>
     <string name="recognition_listening_internal_hint">Ascultă audioul dispozitivului</string>
     <string name="android_auto_templates">Ecrane de mașină axate pe șofer</string>
 </resources>

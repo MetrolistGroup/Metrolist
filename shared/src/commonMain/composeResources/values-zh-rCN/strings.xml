@@ -1604,7 +1604,7 @@
     <string name="lastfm_logged_in_as">已登录为 %1$s</string>
     <string name="remove_server">移除服务器</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">Remove %1$d song from this device?</item>
+        <item quantity="one">从此设备中移除 %1$d 首歌曲？</item>
         <item quantity="other">从此设备中移除 %1$d 首歌曲？</item>
     </plurals>
     <string name="discord_disconnected">已断开连接</string>
@@ -1615,7 +1615,7 @@
     <string name="clear_collection_confirm">清除 %1$s？</string>
     <string name="listenbrainz_connected_as">已连接为 %1$s</string>
     <plurals name="stored_remove_selected_title">
-        <item quantity="one">Remove %1$d song from this device?</item>
+        <item quantity="one">从此设备中移除 %1$d 首歌曲？</item>
         <item quantity="other">从此设备中移除 %1$d 首歌曲？</item>
     </plurals>
     <string name="lastfm_session_expired_title">Last.fm 登录已过期</string>
@@ -1656,12 +1656,12 @@
     <string name="podcast_actions">播客操作</string>
     <string name="tray_show_window">显示窗口</string>
     <plurals name="episode_duration_minutes">
-        <item quantity="one">%1$d min</item>
+        <item quantity="one">%1$d 分钟</item>
         <item quantity="other">%1$d 分钟</item>
     </plurals>
     <string name="uploading_action">正在上传</string>
     <plurals name="episode_duration_hours">
-        <item quantity="one">%1$d hr</item>
+        <item quantity="one">%1$d 小时</item>
         <item quantity="other">%1$d 小时</item>
     </plurals>
     <string name="tray_by">作者 %1$s</string>
