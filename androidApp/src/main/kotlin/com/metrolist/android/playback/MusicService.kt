@@ -40,6 +40,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.Rating
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSourceBitmapLoader
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
@@ -1325,13 +1326,16 @@ class MusicService :
             MediaLibrarySession
                 .Builder(this, media3Player!!, AutomotiveSessionCallback())
                 .setBitmapLoader(
-                    SizeLimitedBitmapLoader(
-                        DataSourceBitmapLoader
-                            .Builder(this)
-                            .setMaximumOutputDimension(bitmapLimit * 2 - 1)
-                            .build(),
-                        bitmapLimit,
-                        false,
+                    // Media3 only caches its default loader; without this every play/pause notification update decodes the artwork again.
+                    CacheBitmapLoader(
+                        SizeLimitedBitmapLoader(
+                            DataSourceBitmapLoader
+                                .Builder(this)
+                                .setMaximumOutputDimension(bitmapLimit * 2 - 1)
+                                .build(),
+                            bitmapLimit,
+                            false,
+                        ),
                     ),
                 ).setCommandButtonsForMediaItems(
                     listOf(
