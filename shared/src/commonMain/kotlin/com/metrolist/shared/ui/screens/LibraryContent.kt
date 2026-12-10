@@ -128,6 +128,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -176,6 +177,12 @@ enum class LibraryFilter {
     ARTISTS,
     ALBUMS,
     PODCASTS,
+    DOWNLOADED,
+    LIKED,
+    ;
+
+    val isSongFilter: Boolean
+        get() = this == TRACKS || this == DOWNLOADED || this == LIKED
 }
 
 enum class LibrarySortType {
@@ -272,6 +279,7 @@ fun LibraryContent(
     onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     presentation: LibraryPresentation = remember { LibraryPresentation() },
     albumItems: List<AlbumItem>? = null,
+    downloadedItems: List<SongItem> = emptyList(),
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -287,7 +295,29 @@ fun LibraryContent(
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
     val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val effectiveSortType = sortType.takeIf { it.isAvailableFor(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
-    val contentItems = albumItems?.takeIf { effectiveFilter == LibraryFilter.ALBUMS } ?: items
+    val likedSongs by SongLikeState.likedSongsFlow.collectAsStateWithLifecycle()
+    val contentItems =
+        when (effectiveFilter) {
+            LibraryFilter.ALBUMS -> {
+                albumItems ?: items
+            }
+
+            LibraryFilter.DOWNLOADED -> {
+                downloadedItems
+            }
+
+            LibraryFilter.LIKED -> {
+                remember(items, likedSongs) {
+                    val storedSongs = items.filterIsInstance<SongItem>().associateBy(SongItem::id)
+                    likedSongs.map { storedSongs[it.id] ?: it }
+                }
+            }
+
+            else -> {
+                items
+            }
+        }
+    val searchMatches = contentMatchedSongs.takeIf { effectiveFilter == null || effectiveFilter == LibraryFilter.TRACKS }.orEmpty()
     val showsLikedAlbums = effectiveFilter == LibraryFilter.ALBUMS && Settings.shared.albumFilter == AlbumFilter.LIKED
     val orderableItems =
         remember(items, contentItems, effectiveSortType) {
@@ -329,7 +359,7 @@ fun LibraryContent(
             manualOrder,
             contentFilterVersion,
             searchQuery,
-            contentMatchedSongs,
+            searchMatches,
             artistAliases,
         ) {
             LibraryPresentationInput(
@@ -341,7 +371,7 @@ fun LibraryContent(
                 manualOrder,
                 contentFilterVersion,
                 searchQuery,
-                contentMatchedSongs,
+                searchMatches,
                 artistAliases,
             )
         }
@@ -378,7 +408,7 @@ fun LibraryContent(
     }
     val visibleAutoPlaylists =
         remember(autoPlaylists, hiddenItemKeys, effectiveFilter, contentFilterVersion) {
-            if (effectiveFilter in setOf(LibraryFilter.TRACKS, LibraryFilter.ARTISTS, LibraryFilter.ALBUMS, LibraryFilter.PODCASTS)) {
+            if (effectiveFilter != null && effectiveFilter != LibraryFilter.PLAYLISTS) {
                 emptyList()
             } else {
                 autoPlaylists.filterNot {
@@ -975,7 +1005,7 @@ private fun LibraryHeader(
 private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
     when (this) {
         LibrarySortType.DOWNLOADED -> {
-            filter == LibraryFilter.TRACKS
+            filter?.isSongFilter == true
         }
 
         LibrarySortType.ARTIST, LibrarySortType.YEAR, LibrarySortType.LENGTH -> {
@@ -1182,7 +1212,7 @@ internal fun List<YTItem>.filterForLibrary(
     filter { item -> (item !is PlaylistItem || !item.isSystemPlaylist()) && HiddenLibraryItem.from(item).key !in hiddenItemKeys }
         .let { visible ->
             when (filter) {
-                LibraryFilter.TRACKS -> {
+                LibraryFilter.TRACKS, LibraryFilter.DOWNLOADED, LibraryFilter.LIKED -> {
                     visible.filterIsInstance<SongItem>().filterNot { it.isPodcast }
                 }
 
@@ -1332,7 +1362,7 @@ internal fun prepareLibraryItems(
 ): List<YTItem> {
     val visibleItems =
         items
-            .filterNot { it is EpisodeItem || (it is SongItem && filter != LibraryFilter.TRACKS) }
+            .filterNot { it is EpisodeItem || (it is SongItem && filter?.isSongFilter != true) }
             .filterForLibrary(filter, hiddenItemKeys)
     val matches =
         if (query.isBlank()) {

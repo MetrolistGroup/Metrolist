@@ -164,6 +164,8 @@ fun libraryContentText() =
                 LibraryFilter.ARTISTS to stringResource(Res.string.artists),
                 LibraryFilter.ALBUMS to stringResource(Res.string.albums),
                 LibraryFilter.PODCASTS to stringResource(Res.string.podcasts),
+                LibraryFilter.DOWNLOADED to stringResource(Res.string.filter_downloaded),
+                LibraryFilter.LIKED to stringResource(Res.string.liked),
             ),
         sortLabels =
             mapOf(
