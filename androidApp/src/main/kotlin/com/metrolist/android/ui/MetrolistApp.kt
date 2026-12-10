@@ -360,7 +360,6 @@ import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
 import com.metrolist.shared.ui.navigation.isNavigationBar
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.navigation.predictiveBackExit
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.navigation.toEntries
@@ -1789,8 +1788,6 @@ fun MetrolistApp(
                                                             val backInProgress =
                                                                 backState.transitionState is NavigationEventTransitionState.InProgress
                                                             SideEffect {
-                                                                navigationState.containers.backState =
-                                                                    backState.takeIf { navigationMotion.enabled }
                                                                 if (backInProgress) {
                                                                     input.beginBack()
                                                                 } else {
@@ -1845,7 +1842,18 @@ fun MetrolistApp(
                                                                     )
                                                                 },
                                                                 predictivePopTransitionSpec = {
-                                                                    navigationMotion.predictiveBackTransition()
+                                                                    val source =
+                                                                        targetState.entries.lastOrNull()?.metadata?.get(
+                                                                            NAVIGATION_ROUTE_METADATA_KEY,
+                                                                        ) as? Screen
+                                                                    val destination =
+                                                                        initialState.entries.lastOrNull()?.metadata?.get(
+                                                                            NAVIGATION_ROUTE_METADATA_KEY,
+                                                                        ) as? Screen
+                                                                    navigationMotion.predictiveBackTransition(
+                                                                        navigationState.containers.pagePattern(source, destination),
+                                                                        navigationState.containers.pageOrigin(destination),
+                                                                    )
                                                                 },
                                                             )
                                                         }
@@ -1975,6 +1983,7 @@ fun MetrolistApp(
                             val playerLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
                             PlayerScreen(
                                 isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
+                                supportsLandscapeLyricsExpansion = !usesDirectionalNavigation,
                                 viewModel = playerViewModel,
                                 bottomSheetState = playerBottomSheetState,
                                 requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
@@ -2853,7 +2862,7 @@ fun getEntryProvider(
             SettingsIntegrationsScreen(
                 onNavigateBack = { navigator.goBack() },
                 onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.LAST_FM,
+                initialPage = SettingsPageId.SCROBBLING,
             )
         }
 
@@ -2861,7 +2870,7 @@ fun getEntryProvider(
             SettingsIntegrationsScreen(
                 onNavigateBack = { navigator.goBack() },
                 onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.LISTEN_BRAINZ,
+                initialPage = SettingsPageId.SCROBBLING,
             )
         }
 
@@ -2997,12 +3006,7 @@ fun getEntryProvider(
                     requestInitialFocus = !route.isVisibleNavigationScreen(),
                     hasFocusableContent = route != Screen.EasterEgg,
                 ) {
-                    val visibility = LocalNavAnimatedContentScope.current
-                    NavigationDestination(
-                        route as Screen,
-                        visibility,
-                        Modifier.predictiveBackExit(visibility, LocalNavigationContainerState.current?.backState),
-                    ) { entry.Content() }
+                    NavigationDestination(route as Screen, LocalNavAnimatedContentScope.current) { entry.Content() }
                 }
             }
         }

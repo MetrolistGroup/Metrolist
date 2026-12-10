@@ -28,6 +28,8 @@ Background uncaught failures may be unable to open an activity immediately. The 
 
 The default handler covers uncaught thread, coroutine and AWT errors. It saves the report and offers Reload or Let it crash in Swing. Reload acknowledges and relaunches normally. Let it crash, closing or Escape keeps the report pending and launches a fresh recovery JVM with `--crash-report <id>`.
 
+When native Wayland fails and an X11 display is available, the one-time XWayland retry saves the redacted Java crash report in history without making it pending. Existing pending reports remain pending. A failed report write prints the redacted stack before retrying. Packaged Linux restarts retain the wrapper path so extracted AppDirs keep native-failure supervision.
+
 Headless operation or prompt failure takes the recovery path. The damaged process halts without Compose/database cleanup. The recovery window does not initialize Room, Koin or settings. It initializes Compose only if Print Screen opens the shared screenshot alert. Restart strips recovery arguments and preserves the launcher path/JVM options needed for the installation.
 
 ## Settings recovery

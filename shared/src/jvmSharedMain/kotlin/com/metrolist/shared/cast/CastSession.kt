@@ -1,6 +1,5 @@
 package com.metrolist.shared.cast
 
-import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -37,12 +36,6 @@ data class CastMedia(
         queueEntry,
     )
 }
-
-// Sonos can't decode WebM/Opus; YouTube's AAC (m4a) rendition of the same track plays natively.
-fun castAudioQuality(protocol: CastProtocol?): AudioQuality? = AudioQuality.MP4.takeIf { protocol == CastProtocol.SONOS }
-
-fun PlaybackResource.isPlayableOn(protocol: CastProtocol?): Boolean =
-    protocol != CastProtocol.SONOS || mimeType?.startsWith("audio/mp4", ignoreCase = true) == true
 
 internal data class CastSessionState(
     val connected: Boolean = false,

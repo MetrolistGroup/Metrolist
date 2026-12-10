@@ -21,7 +21,7 @@ object LinuxSecretServiceProbe {
             Properties().apply {
                 setProperty("desktopLegacySecretCleanupV2", "true")
                 setProperty("desktopLegacyPreferencesMigrated", "true")
-                setProperty("desktopAutoCacheDefaultDisabledV1", "true")
+                setProperty("desktopAutoCacheDefaultEnabledV1", "true")
             }
         val store = withStartupCredentialDeadline { LinuxSecretServiceStore(file) }
         val settings = DesktopFileSettings(File(root, "profile/settings.properties"), public, store)

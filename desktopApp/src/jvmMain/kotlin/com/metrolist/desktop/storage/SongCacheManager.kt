@@ -23,6 +23,7 @@ import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
 import com.metrolist.shared.playback.PlaybackPreCache
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.downloadSabrAudio
+import com.metrolist.shared.playback.ffmpeg.CapturedPlaybackStream
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -135,6 +136,7 @@ object SongCacheManager {
     private const val DEFAULT_MAX_CACHE_SIZE_MB = 1024L
     private const val CACHE_INDEX_FILE_NAME = "cache_index_v1.json"
     private const val MAX_AUDIO_BYTES = 512L * 1024 * 1024
+    private const val SESSION_CAPTURE_BUDGET_BYTES = 64L * 1024 * 1024
     private const val MAX_THUMBNAIL_BYTES = 16L * 1024 * 1024
     private val clientDelegate =
         lazy {
@@ -474,27 +476,79 @@ object SongCacheManager {
         }
 
     fun capturePlayback(resource: PlaybackResource): DirectPlaybackCache.Capture? {
-        if (!automaticCachingEnabled()) return null
-        val budget = playbackCacheBudget()
+        if (!sessionCachingAllowed()) return null
+        val budget = sessionCaptureBudget()
         if (budget < 1024L) return null
         val size = resource.contentLengthBytes ?: return null
-        if (size > budget || reserveCacheBytes(size, size) < size) return null
-        return DirectPlaybackCache.begin(resource, playbackCaptureDirectory(), budget)
+        if (size > budget) return null
+        if (automaticCachingEnabled() && reserveCacheBytes(size, size) < size) return null
+        return DirectPlaybackCache.begin(resource, playbackCaptureDirectory(), budget, audioQuality = currentAudioQuality())
     }
 
-    suspend fun prefetchPlayback(resource: PlaybackResource) {
-        try {
-            if (!automaticCachingEnabled()) return
-            if (cachedEntry(resource.musicVideoId ?: resource.videoId) != null) return
-            val budget = playbackCacheBudget()
-            if (budget < 1024L) return
-            val size = resource.contentLengthBytes ?: return
-            if (size > budget || reserveCacheBytes(size, size) < size) return
-            PlaybackPreCache.prefetch(resource, playbackCaptureDirectory(), budget)
+    fun openCapturedPlayback(resource: PlaybackResource): CapturedPlaybackStream? {
+        if (!sessionCachingAllowed()) return null
+        return DirectPlaybackCache.openComplete(resource)
+    }
+
+    fun getSessionPreCachedResource(
+        songId: String,
+        audioQuality: AudioQuality? = currentAudioQuality(),
+        sessionFingerprint: String? = null,
+    ): PlaybackResource? {
+        if (!sessionCachingAllowed()) return null
+        return DirectPlaybackCache.completeResource(songId, audioQuality, sessionFingerprint)
+    }
+
+    suspend fun prefetchPlayback(
+        resource: PlaybackResource,
+        audioQuality: AudioQuality? = currentAudioQuality(),
+    ): Boolean {
+        return try {
+            if (!sessionCachingAllowed() || !resource.isDirectFile) return false
+            val targetSongId = resource.musicVideoId ?: resource.videoId
+            if (DownloadManager.isDownloaded(targetSongId) || cachedEntry(targetSongId) != null) return true
+            if (DirectPlaybackCache.hasComplete(resource)) return true
+            val budget = sessionCaptureBudget()
+            if (budget < 1024L) return false
+            val size = resource.contentLengthBytes
+            if (size != null) {
+                if (size > budget) return false
+                if (automaticCachingEnabled() && reserveCacheBytes(size, size) < size) return false
+            }
+            PlaybackPreCache.prefetch(
+                resource = resource,
+                directory = playbackCaptureDirectory(),
+                budgetBytes = budget,
+                // Upcoming tracks get only their head; the current stream completes once it plays.
+                complete = false,
+                audioQuality = audioQuality,
+                currentBudgetBytes = { if (sessionCachingAllowed()) sessionCaptureBudget() else 0L },
+            )
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
+            false
         }
+    }
+
+    private fun currentAudioQuality(): AudioQuality =
+        try {
+            AudioQuality.valueOf(Settings.shared.audioQuality)
+        } catch (_: Exception) {
+            AudioQuality.AUTO
+        }
+
+    private fun sessionCachingAllowed(): Boolean =
+        getMaxCacheSizeMB() != 0L &&
+            (
+                Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
+                    Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID
+            )
+
+    private fun sessionCaptureBudget(): Long {
+        val configured = playbackCacheBudget()
+        if (configured < 1024L) return 0L
+        return if (automaticCachingEnabled()) configured else minOf(configured, SESSION_CAPTURE_BUDGET_BYTES)
     }
 
     private fun automaticCachingEnabled(): Boolean =
@@ -583,7 +637,8 @@ object SongCacheManager {
                             awaitReady()
                             val cacheResource =
                                 resource?.takeIf { candidate ->
-                                    candidate.expiresAt?.let { it > Clock.System.now() + 60.seconds } != false
+                                    DirectPlaybackCache.hasComplete(candidate) ||
+                                        candidate.expiresAt?.let { it > Clock.System.now() + 60.seconds } != false
                                 }
                                     ?: runCatching {
                                         val quality =
@@ -684,11 +739,15 @@ object SongCacheManager {
         }
     }
 
-    fun cancelPendingCache() {
+    fun cancelPendingCache(clearSessionCaptures: Boolean = true) {
         synchronized(indexLock) {
             jobs.values.forEach { it.cancel() }
             jobs.clear()
-            DirectPlaybackCache.clear(playbackCaptureDirectory())
+            if (clearSessionCaptures) {
+                DirectPlaybackCache.clear(playbackCaptureDirectory())
+            } else {
+                DirectPlaybackCache.retainWithin(if (sessionCachingAllowed()) sessionCaptureBudget() else 0L)
+            }
         }
     }
 
@@ -753,6 +812,7 @@ object SongCacheManager {
             accessSaveJob?.cancel()
             flushAccessTimes()
         }
+        DirectPlaybackCache.clear(playbackCaptureDirectory())
         jobs.values.forEach { it.cancel() }
         jobs.clear()
         if (clientDelegate.isInitialized()) client.close()

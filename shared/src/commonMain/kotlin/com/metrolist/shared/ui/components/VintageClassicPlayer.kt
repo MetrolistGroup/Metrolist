@@ -240,8 +240,9 @@ fun VintageClassicActionButtons(
     showExpandButton: Boolean = true,
 ) {
     val isTv = LocalIsTv.current
-    val actionButtonColor = MaterialTheme.colorScheme.primary
-    val actionContentColor = MaterialTheme.colorScheme.onPrimary
+    val adaptive = usesAdaptiveMonochromePlayerControls()
+    val actionButtonColor = if (adaptive) adaptivePlayerControlContainerColor() else MaterialTheme.colorScheme.primary
+    val actionContentColor = if (adaptive) adaptivePlayerControlContentColor() else MaterialTheme.colorScheme.onPrimary
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -254,8 +255,8 @@ fun VintageClassicActionButtons(
                         icon = if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
                         description = if (isLyricsExpanded) collapseDescription else expandDescription,
                         onClick = onToggleLyricsExpanded,
-                        buttonColor = buttonColor,
-                        onButtonColor = onButtonColor,
+                        buttonColor = if (adaptive) actionButtonColor else buttonColor,
+                        onButtonColor = if (adaptive) actionContentColor else onButtonColor,
                     )
                 }
             } else if (!isTv) {
@@ -483,36 +484,60 @@ fun VintageAudioVideoModeSwitcher(
     videoDescription: String,
     isVideoActive: Boolean,
     isResolving: Boolean,
+    darkBackdrop: Boolean = false,
     onSongClick: () -> Unit,
     onVideoClick: () -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color? = null,
+    contentColor: Color? = null,
 ) {
     val capsuleShape = RoundedCornerShape(50)
     val isLightAppTheme = isLightPlayerAppTheme()
     val monochromeControls = Settings.shared.monochromePlayerControls
-    val trackColor = classicPlayerControlContainerColor()
-    val iconColor = classicPlayerControlContentColor()
+    val adaptive = usesAdaptiveMonochromePlayerControls()
+    val trackColor =
+        containerColor ?: if (adaptive) {
+            adaptivePlayerControlContainerColor()
+        } else if (darkBackdrop) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            classicPlayerControlContainerColor()
+        }
+    val iconColor =
+        contentColor ?: if (adaptive) {
+            adaptivePlayerControlContentColor()
+        } else if (darkBackdrop) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            classicPlayerControlContentColor()
+        }
     val lightSolidBackground =
         monochromeControls &&
             isLightAppTheme &&
+            !darkBackdrop &&
             Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
     val selectedColor =
-        if (lightSolidBackground) {
+        if (adaptive) {
+            Color.White
+        } else if (lightSolidBackground) {
             Color.Black
-        } else if (monochromeControls && isLightAppTheme) {
+        } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.White
         } else {
             MaterialTheme.colorScheme.primary
         }
     val selectedIconColor =
-        if (lightSolidBackground) {
+        if (adaptive) {
+            Color.Black
+        } else if (lightSolidBackground) {
             Color.White
-        } else if (monochromeControls && isLightAppTheme) {
+        } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.Black
         } else {
             MaterialTheme.colorScheme.onPrimary
         }
-    val blendModifier = if (monochromeControls && isLightAppTheme) Modifier else Modifier.playerControlBlend()
+    val blendModifier =
+        if (monochromeControls && isLightAppTheme && !darkBackdrop) Modifier else Modifier.playerControlBlend()
     Row(
         modifier =
             modifier

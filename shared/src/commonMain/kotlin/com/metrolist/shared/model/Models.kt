@@ -3,6 +3,8 @@ package com.metrolist.shared.model
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
@@ -61,13 +63,15 @@ data class SongItem(
 val SongItem.artworkExplicitness: Boolean?
     get() = if (isExplicit) true else explicitness
 
-fun SongItem.matchesSongQuery(term: String): Boolean {
+fun SongItem.matchesSongQuery(term: String): Boolean = matchesNormalizedSongQuery(term.normalizeForSearch())
+
+fun SongItem.matchesNormalizedSongQuery(normalizedTerm: String): Boolean {
     val displayed = SongMetadataState.apply(this)
-    return displayed.title.contains(term, ignoreCase = true) ||
-        displayed.artists.any { it.name.contains(term, ignoreCase = true) } ||
-        displayed.canonicalTitle?.contains(term, ignoreCase = true) == true ||
-        displayed.canonicalArtists?.any { it.name.contains(term, ignoreCase = true) } == true ||
-        album?.name?.contains(term, ignoreCase = true) == true
+    return displayed.title.containsNormalized(normalizedTerm) ||
+        displayed.artists.any { it.name.containsNormalized(normalizedTerm) } ||
+        displayed.canonicalTitle?.containsNormalized(normalizedTerm) == true ||
+        displayed.canonicalArtists?.any { it.name.containsNormalized(normalizedTerm) } == true ||
+        album?.name?.containsNormalized(normalizedTerm) == true
 }
 
 @Serializable

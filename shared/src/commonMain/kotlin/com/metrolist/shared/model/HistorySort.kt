@@ -1,5 +1,8 @@
 package com.metrolist.shared.model
 
+import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.normalizeForSearch
+
 enum class HistorySortMode {
     DATE_LISTENED,
     TITLE,
@@ -19,16 +22,16 @@ fun <T> List<T>.filterAndSortHistory(
     direction: SortDirection = sortMode.defaultDirection,
     extractRemoteOrder: (T) -> Int = { 0 },
 ): List<T> {
-    val normalized = query.trim()
+    val normalized = query.trim().normalizeForSearch()
     val filtered =
         if (normalized.isEmpty()) {
             this
         } else {
             filter { entry ->
                 checkCancelled()
-                extractTitle(entry).contains(normalized, ignoreCase = true) ||
-                    extractArtists(entry).contains(normalized, ignoreCase = true) ||
-                    extractAlbum(entry)?.contains(normalized, ignoreCase = true) == true
+                extractTitle(entry).containsNormalized(normalized) ||
+                    extractArtists(entry).containsNormalized(normalized) ||
+                    extractAlbum(entry)?.containsNormalized(normalized) == true
             }
         }
     val sorted =

@@ -2,9 +2,11 @@ package com.metrolist.shared.cast
 
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -65,6 +68,7 @@ class JvmCastManager(
     private val settings: Settings = Settings.shared,
     private val streamPort: Int = 57643,
     private val streamRequestTimeoutMs: Long = 15_000L,
+    private val streamResolver: () -> StreamResolver? = { GlobalYouTubeRepository.streamResolver },
 ) {
     private var mdnsDiscovery: MdnsCastDiscovery? = null
     private val devicesById = linkedMapOf<String, CastDevice>()
@@ -164,110 +168,128 @@ class JvmCastManager(
         autoplay: Boolean,
         volume: Float,
         shouldCommit: () -> Boolean = { true },
-    ): Boolean =
-        operationLock.withLock {
-            if (!settings.castEnabled || !shouldCommit()) return@withLock false
-            disconnectLocked(stopRemote = true)
-            markMediaActive()
-            val nextMediaGeneration = ++mediaGeneration
-            _state.value =
-                CastState(
-                    status = CastConnectionStatus.CONNECTING,
-                    device = device,
-                    volume = volume.coerceIn(0f, 1f),
-                    mediaGeneration = nextMediaGeneration,
-                    queueEntry = media.queueEntry,
-                    mediaVideoId = media.resource.musicVideoId ?: media.resource.videoId,
-                )
-            if (!isCastable(media, device.protocol)) {
-                _state.value = CastState(error = CastError.UNSUPPORTED_STREAM, mediaGeneration = nextMediaGeneration)
-                return@withLock false
-            }
-            var stage = "resolve_receiver"
-            try {
-                val (nextProxy, nextSession) =
-                    withContext(Dispatchers.IO) {
-                        val receiverAddress = resolveReceiverAddress(device.host)
-                        stage = "select_route"
-                        val localAddress = localAddressFor(receiverAddress)
-                        stage = "start_proxy"
-                        val nextProxy = CastProxyServer(receiverAddress, localAddress, media, streamPort = streamPort).also { proxy = it }
-                        stage = "create_session"
-                        val nextSession: CastSession =
-                            when (device.protocol) {
-                                CastProtocol.FCAST -> FcastSession(scope, receiverAddress, device.port, appVersion)
-                                CastProtocol.GOOGLE_CAST -> GoogleCastSession(scope, receiverAddress, device.port)
-                                CastProtocol.DLNA, CastProtocol.SONOS -> DlnaSession(scope, requireNotNull(device.endpoint))
-                            }
-                        session = nextSession
-                        nextProxy to nextSession
-                    }
-                if (!settings.castEnabled || !shouldCommit()) {
-                    disconnectLocked(stopRemote = false)
-                    return@withLock false
-                }
-                stage = "load_session"
-                nextSession.load(
-                    mediaUrl = nextProxy.mediaUrl(),
-                    media = media,
-                    positionMs = positionMs.coerceAtLeast(0L),
-                    autoplay = autoplay,
-                    volume = volume.coerceIn(0f, 1f),
-                    mediaGeneration = nextMediaGeneration,
-                )
-                if (!settings.castEnabled || !shouldCommit()) {
-                    disconnectLocked(stopRemote = true)
-                    return@withLock false
-                }
+    ): Boolean {
+        var proxyOwnsMedia = false
+        try {
+            return operationLock.withLock {
+                if (!settings.castEnabled || !shouldCommit()) return@withLock false
+                disconnectLocked(stopRemote = true)
+                markMediaActive()
+                val nextMediaGeneration = ++mediaGeneration
                 _state.value =
-                    _state.value.copy(
-                        status = CastConnectionStatus.CONNECTED,
+                    CastState(
+                        status = CastConnectionStatus.CONNECTING,
                         device = device,
-                        isPlaying = autoplay,
-                        isBuffering = nextSession.state.value.isBuffering,
-                        positionMs = positionMs.coerceAtLeast(0L),
-                        durationMs = media.durationMs,
-                        volume = nextSession.state.value.volume,
-                        hasEnded = false,
-                        error = null,
+                        volume = volume.coerceIn(0f, 1f),
+                        mediaGeneration = nextMediaGeneration,
+                        queueEntry = media.queueEntry,
+                        mediaVideoId = media.resource.musicVideoId ?: media.resource.videoId,
                     )
-                observeSessionState(nextSession, device, nextMediaGeneration)
-                if (autoplay) watchStreamRequest(nextProxy, nextMediaGeneration)
-                true
-            } catch (e: CancellationException) {
-                disconnectLocked(stopRemote = false)
-                throw e
-            } catch (error: Exception) {
-                PlaybackEventLog.error(
-                    PlaybackEventKind.NETWORK,
-                    "Cast",
-                    "Connection failed during $stage (${device.protocol})",
-                    error,
-                )
-                Logger.w(
-                    TAG,
-                    "connection failed protocol=${device.protocol} stage=$stage type=${error::class.simpleName ?: "unknown"}",
-                )
-                disconnectLocked(
-                    stopRemote = false,
-                    finalState =
-                        CastState(
-                            error =
-                                (
-                                    if (stage == "start_proxy" &&
-                                        error is BindException
-                                    ) {
-                                        CastError.STREAM_PORT_UNAVAILABLE
-                                    } else {
-                                        CastError.CONNECTION_FAILED
-                                    }
-                                ).takeIf { shouldCommit() },
-                            mediaGeneration = nextMediaGeneration,
-                        ),
-                )
-                false
+                if (!media.resource.isCastStream(device.protocol)) {
+                    _state.value = CastState(error = CastError.UNSUPPORTED_STREAM, mediaGeneration = nextMediaGeneration)
+                    return@withLock false
+                }
+                var stage = "resolve_receiver"
+                try {
+                    val (nextProxy, nextSession) =
+                        withContext(Dispatchers.IO) {
+                            val receiverAddress = resolveReceiverAddress(device.host)
+                            stage = "select_route"
+                            val localAddress = localAddressFor(receiverAddress)
+                            stage = "start_proxy"
+                            val nextProxy =
+                                CastProxyServer(
+                                    receiverAddress,
+                                    localAddress,
+                                    media,
+                                    streamPort = streamPort,
+                                    refreshResource = { current ->
+                                        runBlocking { refreshCastResource(current, device.protocol, streamResolver()) }
+                                    },
+                                ).also {
+                                    proxy = it
+                                    proxyOwnsMedia = true
+                                }
+                            stage = "create_session"
+                            val nextSession: CastSession =
+                                when (device.protocol) {
+                                    CastProtocol.FCAST -> FcastSession(scope, receiverAddress, device.port, appVersion)
+                                    CastProtocol.GOOGLE_CAST -> GoogleCastSession(scope, receiverAddress, device.port)
+                                    CastProtocol.DLNA, CastProtocol.SONOS -> DlnaSession(scope, requireNotNull(device.endpoint))
+                                }
+                            session = nextSession
+                            nextProxy to nextSession
+                        }
+                    if (!settings.castEnabled || !shouldCommit()) {
+                        disconnectLocked(stopRemote = false)
+                        return@withLock false
+                    }
+                    stage = "load_session"
+                    nextSession.load(
+                        mediaUrl = nextProxy.mediaUrl(),
+                        media = media,
+                        positionMs = positionMs.coerceAtLeast(0L),
+                        autoplay = autoplay,
+                        volume = volume.coerceIn(0f, 1f),
+                        mediaGeneration = nextMediaGeneration,
+                    )
+                    if (!settings.castEnabled || !shouldCommit()) {
+                        disconnectLocked(stopRemote = true)
+                        return@withLock false
+                    }
+                    _state.value =
+                        _state.value.copy(
+                            status = CastConnectionStatus.CONNECTED,
+                            device = device,
+                            isPlaying = autoplay,
+                            isBuffering = nextSession.state.value.isBuffering,
+                            positionMs = positionMs.coerceAtLeast(0L),
+                            durationMs = media.durationMs,
+                            volume = nextSession.state.value.volume,
+                            hasEnded = false,
+                            error = null,
+                        )
+                    observeSessionState(nextSession, device, nextMediaGeneration)
+                    if (autoplay) watchStreamRequest(nextProxy, nextMediaGeneration)
+                    true
+                } catch (e: CancellationException) {
+                    disconnectLocked(stopRemote = false)
+                    throw e
+                } catch (error: Exception) {
+                    PlaybackEventLog.error(
+                        PlaybackEventKind.NETWORK,
+                        "Cast",
+                        "Connection failed during $stage (${device.protocol})",
+                        error,
+                    )
+                    Logger.w(
+                        TAG,
+                        "connection failed protocol=${device.protocol} stage=$stage type=${error::class.simpleName ?: "unknown"}",
+                    )
+                    disconnectLocked(
+                        stopRemote = false,
+                        finalState =
+                            CastState(
+                                error =
+                                    (
+                                        if (stage == "start_proxy" &&
+                                            error is BindException
+                                        ) {
+                                            CastError.STREAM_PORT_UNAVAILABLE
+                                        } else {
+                                            CastError.CONNECTION_FAILED
+                                        }
+                                    ).takeIf { shouldCommit() },
+                                mediaGeneration = nextMediaGeneration,
+                            ),
+                    )
+                    false
+                }
             }
+        } finally {
+            if (!proxyOwnsMedia) media.resource.discardCastTemporaryFile()
         }
+    }
 
     suspend fun replaceMedia(
         media: CastMedia,
@@ -275,82 +297,160 @@ class JvmCastManager(
         autoplay: Boolean,
         volume: Float,
         shouldCommit: () -> Boolean = { true },
-    ): Boolean =
-        operationLock.withLock {
-            if (!settings.castEnabled || !shouldCommit()) return@withLock false
-            val activeSession = session ?: return@withLock false
-            val device = _state.value.device ?: return@withLock false
-            if (!isCastable(media, device.protocol)) {
-                showError(CastError.UNSUPPORTED_STREAM)
-                return@withLock false
-            }
-            val activeProxy = proxy ?: return@withLock false
-            var stagedUrl: String? = null
-            val nextMediaGeneration = mediaGeneration + 1L
-            try {
-                val replacementUrl = activeProxy.stageMedia(media).also { stagedUrl = it }
-                sessionStateJob?.cancelAndJoin()
-                sessionStateJob = null
-                if (!shouldCommit()) {
-                    activeProxy.discardMedia(replacementUrl)
-                    stagedUrl = null
-                    observeSessionState(activeSession, device, mediaGeneration)
+    ): Boolean {
+        var proxyOwnsMedia = false
+        try {
+            return operationLock.withLock {
+                val activeSession = session
+                val device = _state.value.device
+                val activeProxy = proxy
+                if (!settings.castEnabled || !shouldCommit() || activeSession == null || device == null || activeProxy == null) {
                     return@withLock false
                 }
-                activeSession.load(
-                    mediaUrl = replacementUrl,
-                    media = media,
-                    positionMs = positionMs.coerceAtLeast(0L),
-                    autoplay = autoplay,
-                    volume = volume.coerceIn(0f, 1f),
-                    mediaGeneration = nextMediaGeneration,
-                )
-                withContext(NonCancellable) {
-                    markMediaActive()
-                    mediaGeneration = nextMediaGeneration
-                    activeProxy.commitMedia(replacementUrl)
-                    stagedUrl = null
-                    _state.value =
-                        _state.value.copy(
-                            status = CastConnectionStatus.CONNECTED,
-                            isPlaying = autoplay,
-                            isBuffering = activeSession.state.value.isBuffering,
-                            positionMs = positionMs.coerceAtLeast(0L),
-                            durationMs = media.durationMs,
-                            volume = activeSession.state.value.volume,
-                            hasEnded = false,
-                            error = null,
-                            mediaGeneration = nextMediaGeneration,
-                            queueEntry = media.queueEntry,
-                            mediaVideoId = media.resource.musicVideoId ?: media.resource.videoId,
-                        )
-                    observeSessionState(activeSession, device, nextMediaGeneration)
-                    if (autoplay) watchStreamRequest(activeProxy, nextMediaGeneration)
+                if (!media.resource.isCastStream(device.protocol)) {
+                    showError(CastError.UNSUPPORTED_STREAM)
+                    return@withLock false
                 }
-                true
-            } catch (e: CancellationException) {
-                stagedUrl?.let(activeProxy::discardMedia)
-                throw e
-            } catch (error: Exception) {
-                PlaybackEventLog.error(
-                    PlaybackEventKind.NETWORK,
-                    "Cast",
-                    "Media replacement failed (${device.protocol})",
-                    error,
-                )
-                Logger.w(
-                    TAG,
-                    "media replacement failed protocol=${device.protocol} type=${error::class.simpleName ?: "unknown"}",
-                )
-                stagedUrl?.let(activeProxy::discardMedia)
-                val lastState = _state.value
-                disconnectLocked(
-                    stopRemote = false,
-                    finalState = lastState.afterDisconnect(CastError.PLAYBACK_FAILED, mediaGeneration),
-                )
-                false
+                var stagedUrl: String? = null
+                var loadStarted = false
+                val nextMediaGeneration = mediaGeneration + 1L
+                try {
+                    val replacementUrl =
+                        activeProxy.stageMedia(media).also {
+                            stagedUrl = it
+                            proxyOwnsMedia = true
+                        }
+                    sessionStateJob?.cancelAndJoin()
+                    sessionStateJob = null
+                    if (!shouldCommit()) {
+                        activeProxy.discardMedia(replacementUrl)
+                        stagedUrl = null
+                        observeSessionState(activeSession, device, mediaGeneration)
+                        return@withLock false
+                    }
+
+                    suspend fun load() {
+                        loadStarted = true
+                        activeSession.load(
+                            mediaUrl = replacementUrl,
+                            media = media,
+                            positionMs = positionMs.coerceAtLeast(0L),
+                            autoplay = autoplay,
+                            volume = volume.coerceIn(0f, 1f),
+                            mediaGeneration = nextMediaGeneration,
+                        )
+                    }
+                    try {
+                        load()
+                        check(activeSession.state.value.connected) { "Cast receiver disconnected during media load" }
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        // A receiver that is still connected often accepts the same track after a transient load failure.
+                        if (!activeSession.state.value.connected || !shouldCommit()) throw error
+                        Logger.w(TAG, "media replacement retry protocol=${device.protocol} type=${error::class.simpleName ?: "unknown"}")
+                        delay(REPLACE_RETRY_DELAY_MS.milliseconds)
+                        if (!settings.castEnabled) {
+                            activeProxy.discardMedia(replacementUrl)
+                            stagedUrl = null
+                            disconnectLocked(
+                                stopRemote = true,
+                                finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
+                            )
+                            return@withLock false
+                        }
+                        if (!activeSession.state.value.connected) throw error
+                        if (!shouldCommit()) {
+                            activeProxy.discardMedia(replacementUrl)
+                            stagedUrl = null
+                            resumeAbandonedReplacementLocked(
+                                activeSession = activeSession,
+                                device = device,
+                                loadStarted = loadStarted,
+                                nextMediaGeneration = nextMediaGeneration,
+                                stopRemote = false,
+                            )
+                            return@withLock false
+                        }
+                        load()
+                        check(activeSession.state.value.connected) { "Cast receiver disconnected during media load" }
+                    }
+                    if (!settings.castEnabled || !shouldCommit()) {
+                        activeProxy.discardMedia(replacementUrl)
+                        stagedUrl = null
+                        if (!settings.castEnabled) {
+                            disconnectLocked(
+                                stopRemote = true,
+                                finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
+                            )
+                        } else {
+                            resumeAbandonedReplacementLocked(
+                                activeSession = activeSession,
+                                device = device,
+                                loadStarted = loadStarted,
+                                nextMediaGeneration = nextMediaGeneration,
+                                stopRemote = true,
+                            )
+                        }
+                        return@withLock false
+                    }
+                    withContext(NonCancellable) {
+                        markMediaActive()
+                        mediaGeneration = nextMediaGeneration
+                        activeProxy.commitMedia(replacementUrl)
+                        stagedUrl = null
+                        _state.value =
+                            _state.value.copy(
+                                status = CastConnectionStatus.CONNECTED,
+                                isPlaying = autoplay,
+                                isBuffering = activeSession.state.value.isBuffering,
+                                positionMs = positionMs.coerceAtLeast(0L),
+                                durationMs = media.durationMs,
+                                volume = activeSession.state.value.volume,
+                                hasEnded = false,
+                                error = null,
+                                mediaGeneration = nextMediaGeneration,
+                                queueEntry = media.queueEntry,
+                                mediaVideoId = media.resource.musicVideoId ?: media.resource.videoId,
+                            )
+                        observeSessionState(activeSession, device, nextMediaGeneration)
+                        if (autoplay) watchStreamRequest(activeProxy, nextMediaGeneration)
+                    }
+                    true
+                } catch (e: CancellationException) {
+                    stagedUrl?.let(activeProxy::discardMedia)
+                    resumeAbandonedReplacementLocked(
+                        activeSession = activeSession,
+                        device = device,
+                        loadStarted = loadStarted,
+                        nextMediaGeneration = nextMediaGeneration,
+                        stopRemote = false,
+                    )
+                    throw e
+                } catch (error: Exception) {
+                    PlaybackEventLog.error(
+                        PlaybackEventKind.NETWORK,
+                        "Cast",
+                        "Media replacement failed (${device.protocol})",
+                        error,
+                    )
+                    Logger.w(
+                        TAG,
+                        "media replacement failed protocol=${device.protocol} type=${error::class.simpleName ?: "unknown"}",
+                    )
+                    stagedUrl?.let(activeProxy::discardMedia)
+                    val lastState = _state.value
+                    disconnectLocked(
+                        stopRemote = false,
+                        finalState = lastState.afterDisconnect(CastError.PLAYBACK_FAILED, mediaGeneration),
+                    )
+                    false
+                }
             }
+        } finally {
+            if (!proxyOwnsMedia) media.resource.discardCastTemporaryFile()
         }
+    }
 
     suspend fun play() =
         control {
@@ -430,6 +530,39 @@ class JvmCastManager(
             }
     }
 
+    private suspend fun resumeAbandonedReplacementLocked(
+        activeSession: CastSession,
+        device: CastDevice,
+        loadStarted: Boolean,
+        nextMediaGeneration: Long,
+        stopRemote: Boolean,
+    ) {
+        withContext(NonCancellable) {
+            if (stopRemote) {
+                val _ = runCatching { activeSession.stop() }
+            }
+            if (session !== activeSession || !activeSession.state.value.connected) {
+                disconnectLocked(
+                    stopRemote = false,
+                    finalState = _state.value.afterDisconnect(error = null, mediaGeneration = mediaGeneration),
+                )
+                return@withContext
+            }
+            val observedGeneration = if (loadStarted) nextMediaGeneration else mediaGeneration
+            if (observedGeneration != mediaGeneration) {
+                mediaGeneration = observedGeneration
+                _state.value =
+                    _state.value.copy(
+                        isPlaying = false,
+                        isBuffering = false,
+                        hasEnded = false,
+                        mediaGeneration = observedGeneration,
+                    )
+            }
+            observeSessionState(activeSession, device, observedGeneration)
+        }
+    }
+
     private fun observeSessionState(
         activeSession: CastSession,
         device: CastDevice,
@@ -505,38 +638,30 @@ class JvmCastManager(
         stopRemote: Boolean,
         finalState: CastState = CastState(error = _state.value.error, mediaGeneration = _state.value.mediaGeneration),
     ) {
-        operationLock.markMediaActive()
-        val oldSession = session
-        val oldProxy = proxy
-        session = null
-        proxy = null
-        streamRequestJob?.cancel()
-        streamRequestJob = null
-        sessionStateJob?.cancel()
-        sessionStateJob = null
-        completeCastDisconnect(
-            finalState = finalState,
-            closeResources = {
-                withContext(NonCancellable + Dispatchers.IO) {
-                    if (oldSession != null && stopRemote) {
-                        val _ = runCatching { oldSession.stop() }
+        withContext(NonCancellable) {
+            operationLock.markMediaActive()
+            val oldSession = session
+            val oldProxy = proxy
+            session = null
+            proxy = null
+            streamRequestJob?.cancel()
+            streamRequestJob = null
+            sessionStateJob?.cancel()
+            sessionStateJob = null
+            completeCastDisconnect(
+                finalState = finalState,
+                closeResources = {
+                    withContext(Dispatchers.IO) {
+                        if (oldSession != null && stopRemote) {
+                            val _ = runCatching { oldSession.stop() }
+                        }
+                        val _ = runCatching { oldSession?.close() }
+                        val _ = runCatching { oldProxy?.close() }
                     }
-                    val _ = runCatching { oldSession?.close() }
-                    val _ = runCatching { oldProxy?.close() }
-                }
-            },
-            publish = { _state.value = it },
-        )
-    }
-
-    private fun isCastable(
-        media: CastMedia,
-        protocol: CastProtocol,
-    ): Boolean {
-        val resource = media.resource
-        if (!resource.isPlayableOn(protocol)) return false
-        if (resource.isSabr || resource.contentLengthBytes?.let { it <= 0L } != false || resource.mimeType.isNullOrBlank()) return false
-        return runCatching { validatedGoogleVideoUrl(resource.url) }.isSuccess
+                },
+                publish = { _state.value = it },
+            )
+        }
     }
 
     private fun resolveReceiverAddress(host: String): InetAddress {
@@ -710,6 +835,7 @@ class JvmCastManager(
         const val DISCOVERY_INTERVAL_MS = 15_000L
         const val SSDP_TIMEOUT_MS = 3_000
         const val MAX_DLNA_DEVICES = 32
+        const val REPLACE_RETRY_DELAY_MS = 1_000L
 
         // Sonos players answer ZonePlayer searches reliably; generic renderers answer MediaRenderer.
         val SSDP_SEARCH_TARGETS =

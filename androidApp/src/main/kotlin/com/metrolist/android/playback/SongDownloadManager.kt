@@ -149,7 +149,7 @@ class SongDownloadManager(
 
     suspend fun download(song: SongItem): Boolean =
         withContext(Dispatchers.IO) {
-            if (song.id.isBlank() || audioCacheManager.isDownloaded(song.id)) return@withContext false
+            if (song.id.isBlank() || audioCacheManager.isDownloaded(song.id, readSpanProbe = true)) return@withContext false
             val added = enqueue(listOf(song))
             persistence.flush()
             if (added == 0) return@withContext false
@@ -265,7 +265,7 @@ class SongDownloadManager(
                 if (currentState == null || currentState == DownloadQueueState.CANCELLED || currentState == DownloadQueueState.PAUSED) {
                     return@withContext true
                 }
-                if (audioCacheManager.isDownloaded(song.id)) {
+                if (audioCacheManager.isDownloaded(song.id, readSpanProbe = true)) {
                     updateRequest(song.id) { it.copy(state = DownloadQueueState.COMPLETED, updatedAt = System.currentTimeMillis()) }
                     return@withContext true
                 }

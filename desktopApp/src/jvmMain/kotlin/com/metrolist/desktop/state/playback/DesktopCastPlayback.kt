@@ -6,6 +6,7 @@ import com.metrolist.shared.cast.CastMedia
 import com.metrolist.shared.cast.CastProtocol
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.cast.JvmCastManager
+import com.metrolist.shared.cast.discardCastTemporaryFile
 import com.metrolist.shared.cast.isPlayableOn
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewThumbnailUrl
@@ -79,42 +80,46 @@ internal class DesktopCastPlayback(
         transitions.begin(handoff = true)
         return scope.launch {
             val entry = queue.state.value.let { it.entries.getOrNull(it.currentIndex) }
-            val resource =
-                player.currentPlaybackResource.value
-                    ?.takeIf { !it.isSabr && it.contentLengthBytes != null && it.mimeType != null && it.isPlayableOn(device.protocol) }
-                    ?: resolve(song, device.protocol)
-            disconnectJob?.join()
-            if (request != transitions.disconnectGeneration) return@launch
-            if (resource == null) {
-                manager.showError(CastError.UNSUPPORTED_STREAM)
-                return@launch
-            }
-            val latest = current().forHandoff(initial) ?: return@launch
-            val playing = transitions.playbackIntent(latest.playing)
-            if (latest.playing) player.pause()
-            handledDisconnectGeneration = manager.state.value.mediaGeneration
-            val connected =
-                manager.cast(
-                    device,
-                    CastMedia(
-                        song,
-                        latest.artwork,
-                        resource,
-                        latest.durationMs,
-                        entry,
-                    ),
-                    latest.positionMs,
-                    playing,
-                    latest.volume,
-                    shouldCommit = {
-                        request == transitions.disconnectGeneration && current().forHandoff(initial) != null &&
-                            isCurrentQueueEntry(entry)
-                    },
-                )
-            if (connected) {
-                stopVideo()
-            } else {
-                resumeLocal({ current().forHandoff(initial)?.song }, latest.positionMs, playing)
+            // The cast resolver reuses the current or stored file when the receiver can play it.
+            val resource = resolve(song, device.protocol)
+            var handedOff = false
+            try {
+                disconnectJob?.join()
+                if (request != transitions.disconnectGeneration) return@launch
+                if (resource == null) {
+                    manager.showError(CastError.UNSUPPORTED_STREAM)
+                    return@launch
+                }
+                val latest = current().forHandoff(initial) ?: return@launch
+                val playing = transitions.playbackIntent(latest.playing)
+                if (latest.playing) player.pause()
+                handledDisconnectGeneration = manager.state.value.mediaGeneration
+                handedOff = true
+                val connected =
+                    manager.cast(
+                        device,
+                        CastMedia(
+                            song,
+                            latest.artwork,
+                            resource,
+                            latest.durationMs,
+                            entry,
+                        ),
+                        latest.positionMs,
+                        playing,
+                        latest.volume,
+                        shouldCommit = {
+                            request == transitions.disconnectGeneration && current().forHandoff(initial) != null &&
+                                isCurrentQueueEntry(entry)
+                        },
+                    )
+                if (connected) {
+                    stopVideo()
+                } else {
+                    resumeLocal({ current().forHandoff(initial)?.song }, latest.positionMs, playing)
+                }
+            } finally {
+                if (!handedOff) resource?.discardCastTemporaryFile()
             }
         }
     }
@@ -174,7 +179,7 @@ internal class DesktopCastPlayback(
         song: SongItem,
         protocol: CastProtocol?,
         onFailure: (Throwable) -> Unit = {},
-    ): PlaybackResource? = transitions.resolve { fetch(song, protocol, onFailure) }
+    ): PlaybackResource? = transitions.resolve(onDiscard = { it?.discardCastTemporaryFile() }) { fetch(song, protocol, onFailure) }
 
     suspend fun resolveTrack(
         song: SongItem,
@@ -183,18 +188,24 @@ internal class DesktopCastPlayback(
     ): PlaybackResource? {
         val remote = manager.state.value
         val resource = resolve(song, remote.device?.protocol, onFailure)
-        disconnectJob?.join()
-        if (!shouldCommit()) return null
-        val active = manager.state.value
-        transitions.observePlaybackIntent(remote, active)
-        if (!active.isConnected) return withContext(Dispatchers.IO) { fetch(song, null, onFailure) }
-        if (resource == null && remote.device?.id == active.device?.id) {
-            handledDisconnectGeneration = active.mediaGeneration
-            manager.showError(CastError.UNSUPPORTED_STREAM)
-            manager.disconnect()
-            return withContext(Dispatchers.IO) { fetch(song, null, onFailure) }
+        var returned = false
+        try {
+            disconnectJob?.join()
+            if (!shouldCommit()) return null
+            val active = manager.state.value
+            transitions.observePlaybackIntent(remote, active)
+            if (!active.isConnected) return withContext(Dispatchers.IO) { fetch(song, null, onFailure) }
+            if (resource == null && remote.device?.id == active.device?.id) {
+                handledDisconnectGeneration = active.mediaGeneration
+                manager.showError(CastError.UNSUPPORTED_STREAM)
+                manager.disconnect()
+                return withContext(Dispatchers.IO) { fetch(song, null, onFailure) }
+            }
+            returned = true
+            return resource
+        } finally {
+            if (!returned) resource?.discardCastTemporaryFile()
         }
-        return resource
     }
 
     suspend fun replaceTrack(
@@ -204,43 +215,53 @@ internal class DesktopCastPlayback(
         resource: PlaybackResource? = null,
         shouldCommit: () -> Boolean,
     ): DesktopCastTrackResult {
-        val remote = manager.state.value.takeIf { it.isConnected } ?: return DesktopCastTrackResult.LOCAL
+        val remote =
+            manager.state.value.takeIf { it.isConnected } ?: run {
+                resource?.discardCastTemporaryFile()
+                return DesktopCastTrackResult.LOCAL
+            }
         val request = transitions.disconnectGeneration
         val entry = queue.state.value.let { it.entries.getOrNull(it.currentIndex) }
 
         fun isCurrent() = shouldCommit() && entry?.song?.id == song.id && isCurrentQueueEntry(entry)
-        val selectedResource =
-            resource?.takeIf { !it.isSabr && it.isPlayableOn(remote.device?.protocol) }
-                ?: resolve(song, remote.device?.protocol)
-        disconnectJob?.join()
-        if (!isCurrent()) return DesktopCastTrackResult.SUPERSEDED
-        val active = manager.state.value
-        if (!active.isConnected || request != transitions.disconnectGeneration) return DesktopCastTrackResult.LOCAL
-        if (active.device?.id != remote.device?.id) return DesktopCastTrackResult.SUPERSEDED
-        transitions.observePlaybackIntent(remote, active)
-        val loaded =
-            if (selectedResource == null) {
-                manager.showError(CastError.UNSUPPORTED_STREAM)
-                false
-            } else {
-                manager.replaceMedia(
-                    CastMedia(song, song.previewThumbnailUrl, selectedResource, song.duration?.times(1_000L) ?: 0L, entry),
-                    positionMs,
-                    transitions.playbackIntent(autoplay),
-                    active.volume,
-                    shouldCommit = { isCurrent() && request == transitions.disconnectGeneration },
-                )
+        val reusedResource = resource?.takeIf { !it.isSabr && it.isPlayableOn(remote.device?.protocol) }
+        if (reusedResource == null) resource?.discardCastTemporaryFile()
+        val selectedResource = reusedResource ?: resolve(song, remote.device?.protocol)
+        var handedOff = false
+        try {
+            disconnectJob?.join()
+            if (!isCurrent()) return DesktopCastTrackResult.SUPERSEDED
+            val active = manager.state.value
+            if (!active.isConnected || request != transitions.disconnectGeneration) return DesktopCastTrackResult.LOCAL
+            if (active.device?.id != remote.device?.id) return DesktopCastTrackResult.SUPERSEDED
+            transitions.observePlaybackIntent(remote, active)
+            val loaded =
+                if (selectedResource == null) {
+                    manager.showError(CastError.UNSUPPORTED_STREAM)
+                    false
+                } else {
+                    handedOff = true
+                    manager.replaceMedia(
+                        CastMedia(song, song.previewThumbnailUrl, selectedResource, song.duration?.times(1_000L) ?: 0L, entry),
+                        positionMs,
+                        transitions.playbackIntent(autoplay),
+                        active.volume,
+                        shouldCommit = { isCurrent() && request == transitions.disconnectGeneration },
+                    )
+                }
+            disconnectJob?.join()
+            if (!isCurrent()) return DesktopCastTrackResult.SUPERSEDED
+            if (!manager.state.value.isConnected || request != transitions.disconnectGeneration) return DesktopCastTrackResult.LOCAL
+            if (loaded) {
+                stopVideo()
+                return DesktopCastTrackResult.LOADED
             }
-        disconnectJob?.join()
-        if (!isCurrent()) return DesktopCastTrackResult.SUPERSEDED
-        if (!manager.state.value.isConnected || request != transitions.disconnectGeneration) return DesktopCastTrackResult.LOCAL
-        if (loaded) {
-            stopVideo()
-            return DesktopCastTrackResult.LOADED
+            handledDisconnectGeneration = manager.state.value.mediaGeneration
+            manager.disconnect()
+            return DesktopCastTrackResult.LOCAL
+        } finally {
+            if (!handedOff) selectedResource?.discardCastTemporaryFile()
         }
-        handledDisconnectGeneration = manager.state.value.mediaGeneration
-        manager.disconnect()
-        return DesktopCastTrackResult.LOCAL
     }
 }
 

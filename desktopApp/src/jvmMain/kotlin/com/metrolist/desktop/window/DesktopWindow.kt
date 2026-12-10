@@ -29,6 +29,7 @@ import java.awt.EventQueue
 import javax.swing.JDialog
 import javax.swing.JFrame
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.system.exitProcess
 import androidx.compose.ui.window.ApplicationScope as AwtApplicationScope
 import dev.nucleusframework.window.tao.ApplicationScope as TaoApplicationScope
 import java.awt.Window as AwtWindow
@@ -90,7 +91,7 @@ internal fun runOnDesktopUiThread(action: () -> Unit) {
 
 internal fun desktopApplication(content: @Composable DesktopApplicationScope.() -> Unit) {
     if (WaylandScale.isNativeWaylandActive()) {
-        taoApplication {
+        taoApplication(exitProcessOnExit = false) {
             val taoScope = this
             val scope =
                 remember(taoScope) {
@@ -105,7 +106,7 @@ internal fun desktopApplication(content: @Composable DesktopApplicationScope.() 
                 scope.content()
             }
         }
-        return
+        exitProcess(0)
     }
 
     application {

@@ -128,6 +128,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -157,7 +158,9 @@ import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.isDesktop
+import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.viewmodels.LibraryPresentation
 import com.metrolist.shared.viewmodels.LibraryPresentationInput
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -174,6 +177,12 @@ enum class LibraryFilter {
     ARTISTS,
     ALBUMS,
     PODCASTS,
+    DOWNLOADED,
+    LIKED,
+    ;
+
+    val isSongFilter: Boolean
+        get() = this == TRACKS || this == DOWNLOADED || this == LIKED
 }
 
 enum class LibrarySortType {
@@ -270,6 +279,7 @@ fun LibraryContent(
     onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     presentation: LibraryPresentation = remember { LibraryPresentation() },
     albumItems: List<AlbumItem>? = null,
+    downloadedItems: List<SongItem> = emptyList(),
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -285,7 +295,33 @@ fun LibraryContent(
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
     val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val effectiveSortType = sortType.takeIf { it.isAvailableFor(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
-    val contentItems = albumItems?.takeIf { effectiveFilter == LibraryFilter.ALBUMS } ?: items
+    val likedSongs by SongLikeState.likedSongsFlow.collectAsStateWithLifecycle()
+    val contentItems =
+        when (effectiveFilter) {
+            LibraryFilter.ALBUMS -> {
+                albumItems ?: items
+            }
+
+            LibraryFilter.DOWNLOADED -> {
+                remember(items, albumItems, downloadedItems) {
+                    (items + albumItems.orEmpty()).filter {
+                        (it is AlbumItem && it.isDownloaded) || (it is PlaylistItem && it.isDownloaded)
+                    } + downloadedItems
+                }
+            }
+
+            LibraryFilter.LIKED -> {
+                remember(items, likedSongs, downloadedItems) {
+                    val storedSongs = (items.filterIsInstance<SongItem>() + downloadedItems).associateBy(SongItem::id)
+                    likedSongs.map { storedSongs[it.id] ?: it }
+                }
+            }
+
+            else -> {
+                items
+            }
+        }
+    val searchMatches = contentMatchedSongs.takeIf { effectiveFilter == null || effectiveFilter == LibraryFilter.TRACKS }.orEmpty()
     val showsLikedAlbums = effectiveFilter == LibraryFilter.ALBUMS && Settings.shared.albumFilter == AlbumFilter.LIKED
     val orderableItems =
         remember(items, contentItems, effectiveSortType) {
@@ -327,7 +363,7 @@ fun LibraryContent(
             manualOrder,
             contentFilterVersion,
             searchQuery,
-            contentMatchedSongs,
+            searchMatches,
             artistAliases,
         ) {
             LibraryPresentationInput(
@@ -339,15 +375,17 @@ fun LibraryContent(
                 manualOrder,
                 contentFilterVersion,
                 searchQuery,
-                contentMatchedSongs,
+                searchMatches,
                 artistAliases,
             )
         }
     val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
-    val preparedItems by produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
-        if (!rootActive || (isLoading && items.isEmpty())) return@produceState
+    val preparedItems by key(effectiveFilter) {
+        produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
+            if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
 
-        value = presentation.prepare(presentationInput)
+            value = presentation.prepare(presentationInput)
+        }
     }
     LaunchedEffect(effectiveSortType, sortDirection) {
         onSearchDescendingChange(effectiveSortType == LibrarySortType.NAME && sortDirection == SortDirection.DESCENDING)
@@ -376,7 +414,7 @@ fun LibraryContent(
     }
     val visibleAutoPlaylists =
         remember(autoPlaylists, hiddenItemKeys, effectiveFilter, contentFilterVersion) {
-            if (effectiveFilter in setOf(LibraryFilter.TRACKS, LibraryFilter.ARTISTS, LibraryFilter.ALBUMS, LibraryFilter.PODCASTS)) {
+            if (effectiveFilter != null && effectiveFilter != LibraryFilter.PLAYLISTS) {
                 emptyList()
             } else {
                 autoPlaylists.filterNot {
@@ -387,11 +425,11 @@ fun LibraryContent(
         }
     val searchedAutoPlaylists =
         remember(visibleAutoPlaylists, searchQuery) {
-            if (searchQuery.isBlank()) {
+            val term = searchQuery.trim().normalizeForSearch()
+            if (term.isEmpty()) {
                 visibleAutoPlaylists
             } else {
-                val term = searchQuery.trim()
-                visibleAutoPlaylists.filter { it.title.contains(term, ignoreCase = true) }
+                visibleAutoPlaylists.filter { it.title.containsNormalized(term) }
             }
         }
 
@@ -532,11 +570,26 @@ fun LibraryContent(
                         }
                         if (!isLoading && error) {
                             item(key = "library_error", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
-                                Column(Modifier.fillMaxWidth().padding(24.dp)) {
-                                    Text(stringResource(Res.string.library_load_failed), color = MaterialTheme.colorScheme.error)
-                                    onRetry?.let { retry ->
-                                        TextButton(onClick = retry, shapes = ButtonDefaults.shapes()) {
-                                            Text(stringResource(Res.string.try_again))
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                    shape = MaterialTheme.shapes.extraLarge,
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                ) {
+                                    Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
+                                        Text(stringResource(Res.string.library_load_failed))
+                                        onRetry?.let { retry ->
+                                            TextButton(
+                                                onClick = retry,
+                                                modifier = Modifier.align(Alignment.End),
+                                                shapes = ButtonDefaults.shapes(),
+                                                colors =
+                                                    ButtonDefaults.textButtonColors(
+                                                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                                    ),
+                                            ) {
+                                                Text(stringResource(Res.string.try_again))
+                                            }
                                         }
                                     }
                                 }
@@ -958,7 +1011,7 @@ private fun LibraryHeader(
 private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
     when (this) {
         LibrarySortType.DOWNLOADED -> {
-            filter == LibraryFilter.TRACKS
+            filter?.isSongFilter == true
         }
 
         LibrarySortType.ARTIST, LibrarySortType.YEAR, LibrarySortType.LENGTH -> {
@@ -1165,7 +1218,11 @@ internal fun List<YTItem>.filterForLibrary(
     filter { item -> (item !is PlaylistItem || !item.isSystemPlaylist()) && HiddenLibraryItem.from(item).key !in hiddenItemKeys }
         .let { visible ->
             when (filter) {
-                LibraryFilter.TRACKS -> {
+                LibraryFilter.DOWNLOADED -> {
+                    visible.filter { it is AlbumItem || it is PlaylistItem || (it is SongItem && !it.isPodcast) }
+                }
+
+                LibraryFilter.TRACKS, LibraryFilter.LIKED -> {
                     visible.filterIsInstance<SongItem>().filterNot { it.isPodcast }
                 }
 
@@ -1315,7 +1372,7 @@ internal fun prepareLibraryItems(
 ): List<YTItem> {
     val visibleItems =
         items
-            .filterNot { it is EpisodeItem || (it is SongItem && filter != LibraryFilter.TRACKS) }
+            .filterNot { it is EpisodeItem || (it is SongItem && filter?.isSongFilter != true) }
             .filterForLibrary(filter, hiddenItemKeys)
     val matches =
         if (query.isBlank()) {

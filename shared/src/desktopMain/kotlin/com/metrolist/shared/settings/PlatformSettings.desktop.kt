@@ -10,6 +10,8 @@ import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
+import com.metrolist.shared.constants.SonosphereTokenKey
+import com.metrolist.shared.constants.TealAppPasswordKey
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.OsUtil
@@ -57,7 +59,7 @@ private const val MAC_GCM_NONCE_BYTES = 12
 private val MAC_ENCRYPTED_FILE_MAGIC = byteArrayOf(0x4d, 0x4c, 0x53, 0x4b, 0x31)
 private const val LEGACY_PREFERENCES_MIGRATED = "desktopLegacyPreferencesMigrated"
 private const val LEGACY_SECRET_CLEANUP_V2 = "desktopLegacySecretCleanupV2"
-private const val AUTO_CACHE_DEFAULT_MIGRATION = "desktopAutoCacheDefaultDisabledV1"
+private const val AUTO_CACHE_DEFAULT_MIGRATION = "desktopAutoCacheDefaultEnabledV1"
 
 internal actual fun defaultMinimizeToTrayOnClose(): Boolean = OsUtil.isMac
 
@@ -75,6 +77,8 @@ private val secretKeys =
         "lastFmSession",
         "spotifySession",
         "listenBrainzToken",
+        SonosphereTokenKey,
+        TealAppPasswordKey,
         "lyricsAiApiKey",
         "lyricsAiApiKeys",
         LyricsOpenRouterOAuthKey,
@@ -624,7 +628,7 @@ private fun migrateLegacyPreferences(
     }
 
     if (!publicProperties.getProperty(AUTO_CACHE_DEFAULT_MIGRATION).toBoolean()) {
-        publicProperties.setProperty("songCacheEnabled", false.toString())
+        publicProperties.setProperty("songCacheEnabled", true.toString())
         publicProperties.setProperty(AUTO_CACHE_DEFAULT_MIGRATION, true.toString())
     }
 

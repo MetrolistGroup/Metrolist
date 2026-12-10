@@ -1,6 +1,7 @@
 package com.metrolist.shared.model
 
 import com.metrolist.shared.settings.ArtistNameAliases
+import com.metrolist.shared.utils.normalizeForSearch
 
 enum class CollectionSort {
     NEWEST,
@@ -69,13 +70,13 @@ fun List<SongItem>.presentCollection(
     artistAliases: Map<String, String> = if (sort == CollectionSort.ARTIST) ArtistNameAliases.aliases else emptyMap(),
     meta: (SongItem) -> CollectionMeta?,
 ): List<SongItem> {
-    val normalized = query.trim()
+    val normalized = query.trim().normalizeForSearch()
     val filtered =
         if (normalized.isEmpty()) {
             this
         } else {
             filter { song ->
-                song.matchesSongQuery(normalized)
+                song.matchesNormalizedSongQuery(normalized)
             }
         }
     if (sort == CollectionSort.MANUAL) {

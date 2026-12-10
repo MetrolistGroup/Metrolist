@@ -18,7 +18,7 @@ class DesktopMainDispatcherFactory : MainDispatcherFactory {
 
     override fun createDispatcher(allFactories: List<MainDispatcherFactory>): MainCoroutineDispatcher {
         val targetName =
-            if (OsUtil.isLinux && WaylandScale.shouldUseNativeWayland()) {
+            if (OsUtil.isLinux && (WaylandScale.isNativeWaylandActive() || WaylandScale.shouldUseNativeWayland())) {
                 TAO_DISPATCHER_FACTORY
             } else {
                 SWING_DISPATCHER_FACTORY

@@ -131,13 +131,13 @@ import java.io.IOException
 import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.minutes
 import com.metrolist.shared.generated.resources.Res as SharedRes
 import com.metrolist.shared.generated.resources.shuffle as sharedShuffle
 import com.metrolist.shared.generated.resources.start_radio as sharedStartRadio
 
-internal const val NEXT_TRACK_PRELOAD_DELAY_MS = 5_000L
-internal const val NEXT_TRACK_PRELOAD_SETTLE_DELAY_MS = 500L
+internal const val NEXT_TRACK_PRELOAD_DELAY_MS = 1_500L
+internal const val NEXT_TRACK_PRELOAD_SETTLE_DELAY_MS = 250L
 internal const val CROSSFADE_UPDATE_INTERVAL_MS = 16L
 
 internal typealias AndroidCrossfadeState = PlaybackCrossfadeState<SongItem>
@@ -156,7 +156,7 @@ internal suspend fun releaseIdleTokenProvider(
             .distinctUntilChanged()
             .collectLatest { active ->
                 if (!active) {
-                    delay(60.seconds)
+                    delay(6.minutes)
                     tokenProvider.close()
                 }
             }
@@ -292,6 +292,31 @@ internal fun nextQueuedIndex(
         (currentIndex + 1).takeIf { it < queueSize }
             ?: repeatedQueueIndex(repeatMode, currentIndex, queueSize - 1, hasMore)
     }
+
+internal fun upcomingPreCacheSongs(
+    queue: List<SongItem>,
+    currentIndex: Int,
+    repeatMode: Int,
+    hasMore: Boolean,
+    maxCount: Int,
+): List<SongItem> {
+    if (maxCount <= 0 || queue.isEmpty() || currentIndex !in queue.indices || repeatMode == Player.REPEAT_MODE_ONE) {
+        return emptyList()
+    }
+    val currentId = queue[currentIndex].id
+    val seenIds = mutableSetOf(currentId)
+    return buildList(maxCount) {
+        var cursor = currentIndex
+        repeat(maxCount) {
+            val nextIndex = nextQueuedIndex(queue.size, cursor, repeatMode, hasMore) ?: return@buildList
+            val song = queue[nextIndex]
+            cursor = nextIndex
+            if (!song.isLocal && !song.id.startsWith("local_") && !song.isUnavailable && seenIds.add(song.id)) {
+                add(song)
+            }
+        }
+    }
+}
 
 internal suspend fun <T> cachedAudioResource(
     wantVideo: Boolean,

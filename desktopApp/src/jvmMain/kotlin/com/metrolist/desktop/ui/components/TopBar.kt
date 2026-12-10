@@ -271,7 +271,11 @@ fun DesktopWindowScope.CustomTitleBar(
             ) {
                 if (hideSearch) {
                     IconButton(onClick = { UiState.showFloatingSearch = true }, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.Default.Search, contentDescription = stringResource(Res.string.search))
+                        Icon(
+                            MetrolistIcons.Default.Search,
+                            contentDescription = stringResource(Res.string.search),
+                            tint = colorScheme.onSurfaceVariant,
+                        )
                     }
                 } else {
                     M3ExpressiveSearchBar(
@@ -404,6 +408,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                         Icon(
                             MetrolistIcons.Default.Search,
                             contentDescription = stringResource(Res.string.search),
+                            tint = colorScheme.onSurfaceVariant,
                         )
                     }
                 }

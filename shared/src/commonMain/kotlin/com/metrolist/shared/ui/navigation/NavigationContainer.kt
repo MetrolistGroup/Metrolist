@@ -2,8 +2,10 @@ package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -13,15 +15,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.navigationevent.compose.NavigationEventState
 
 class NavigationContainerState {
     val input = NavigationInputState()
     var change by mutableStateOf<NavigationChange?>(null)
         internal set
-
-    /** Back gesture state of the host that renders this container's pages, when it supports predictive Back. */
-    var backState by mutableStateOf<NavigationEventState<*>?>(null)
     internal var pendingPageOrigin: TransformOrigin? = null
     internal var pendingAlbumArtworkSource: String? = null
     private val pageOrigins = mutableMapOf<Screen, TransformOrigin>()
@@ -71,7 +69,6 @@ val LocalNavigationRoute = staticCompositionLocalOf<Screen?> { null }
 fun NavigationDestination(
     route: Screen,
     visibility: AnimatedVisibilityScope,
-    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val input = LocalNavigationContainerState.current?.input
@@ -81,6 +78,14 @@ fun NavigationDestination(
         LocalNavigationRoute provides route,
         LocalAlbumArtworkSource provides (route as? Screen.Album)?.artworkSource,
     ) {
-        Box(Modifier.fillMaxSize().then(modifier).blockInput(!(input?.acceptsInput(settled) ?: settled))) { content() }
+        // Pages are transparent at rest; an opaque page while it animates keeps the other page from showing through
+        // everything but this page's images during the crossfade.
+        val animating = visibility.transition.currentState != visibility.transition.targetState
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(if (animating) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
+                .blockInput(!(input?.acceptsInput(settled) ?: settled)),
+        ) { content() }
     }
 }

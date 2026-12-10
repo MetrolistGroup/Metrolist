@@ -249,19 +249,24 @@ fun LyricsMenu(
                         } else {
                             null
                         },
-                        onNewAiTranslation?.takeIf { manualAiTranslationChecked }?.let { translate ->
-                            Material3MenuItemData(
-                                title = { Text(stringResource(Res.string.ai_translation_new_title)) },
-                                description = { Text(stringResource(Res.string.ai_translation_new_desc)) },
-                                icon = {
-                                    Icon(
-                                        imageVector = MetrolistIcons.Outlined.Cached,
-                                        contentDescription = null,
-                                    )
-                                },
-                                onClick = translate,
-                            )
-                        },
+                        onNewAiTranslation
+                            ?.takeIf { Settings.shared.lyricsAiTranslationEnabled && manualAiTranslationChecked }
+                            ?.let { translate ->
+                                Material3MenuItemData(
+                                    title = { Text(stringResource(Res.string.ai_translation_new_title)) },
+                                    description = { Text(stringResource(Res.string.ai_translation_new_desc)) },
+                                    icon = {
+                                        Icon(
+                                            imageVector = MetrolistIcons.Outlined.Cached,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    onClick = {
+                                        translate()
+                                        onDismiss()
+                                    },
+                                )
+                            },
                         if (lyricsUiState.lyrics.any {
                                 !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank()
                             }
