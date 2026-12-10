@@ -1497,6 +1497,7 @@ class Settings(
                     DownloadQueueJsonKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,
+                    AudioOffloadFailedBuildKey,
                     "knownUploadIdsJson",
                     "hasNewUploads",
                     "desktopOnboardingComplete",

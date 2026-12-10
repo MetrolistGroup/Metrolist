@@ -19,6 +19,10 @@ internal class AudioPositionDiagnostics {
 
     @Volatile private var activeOutput: ActiveOutput? = null
 
+    // Kept after release so a failure reported after Media3 drops the track still knows its mode.
+    @Volatile var lastOutputOffloaded: Boolean = false
+        private set
+
     private class ActiveOutput(
         val track: AudioTrack,
         val config: AudioOutputProvider.OutputConfig,
@@ -68,6 +72,7 @@ internal class AudioPositionDiagnostics {
                 val platformOutput = super.getAudioOutput(config)
                 val track = (platformOutput as? AudioTrackAudioOutput)?.audioTrack ?: return platformOutput
                 audioTrack = track
+                lastOutputOffloaded = config.isOffload
                 val diagnosticOutput =
                     onOutputEvent?.let { DiagnosticAudioOutput(platformOutput, config, it, onOutputSignal = onOutputSignal) }
                         ?: platformOutput

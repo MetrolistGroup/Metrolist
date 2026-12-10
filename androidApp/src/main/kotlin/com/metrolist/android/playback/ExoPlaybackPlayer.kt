@@ -3505,7 +3505,10 @@ class ExoPlaybackPlayer(
 
     private fun markOffloadFailed() {
         offloadFailed = true
-        Settings.shared.audioOffloadFailedBuild = Build.FINGERPRINT
+        // The preference can be enabled while Media3 chose PCM; only an offloaded output failure applies to the build.
+        if (silenceSupport[exo]?.lastOutputOffloaded == true) {
+            Settings.shared.audioOffloadFailedBuild = Build.FINGERPRINT
+        }
     }
 
     private fun offloadRequested(): Boolean =
