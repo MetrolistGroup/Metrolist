@@ -381,6 +381,7 @@ fun LiveProgressBar(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
     style: SliderStyle = Settings.shared.sliderStyle,
+    songId: String? = PlayerState.currentTrack?.id,
 ) {
     PlayerSlider(
         value = 1f,
@@ -394,6 +395,7 @@ fun LiveProgressBar(
         enabled = false,
         showThumb = false,
         modifier = modifier,
+        songId = songId,
     )
 }
 
@@ -459,6 +461,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
             LiveProgressBar(
                 modifier = Modifier.weight(1f),
                 color = colorScheme.primary,
+                songId = currentSongId,
             )
             PlayerProgressTime(
                 positionProvider = displayPosition,

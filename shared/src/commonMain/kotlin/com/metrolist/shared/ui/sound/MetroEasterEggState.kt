@@ -14,28 +14,34 @@ enum class MetroSkipDirection {
 }
 
 object MetroEasterEggState {
+    private var skipSequence: Long = 0L
     private var lastSkipDirection: MetroSkipDirection = MetroSkipDirection.FORWARD
     private var lastBackwardMark: TimeSource.Monotonic.ValueTimeMark? = null
 
+    fun currentSequence(): Long = skipSequence
+
     fun markBackwardSkip() {
+        skipSequence++
         lastSkipDirection = MetroSkipDirection.BACKWARD
         lastBackwardMark = TimeSource.Monotonic.markNow()
     }
 
     fun markForwardSkip() {
+        skipSequence++
         lastSkipDirection = MetroSkipDirection.FORWARD
         lastBackwardMark = null
     }
 
-    fun consumeSkipDirection(): MetroSkipDirection {
-        val dir = lastSkipDirection
+    fun skipDirectionFor(lastSeenSequence: Long): Pair<MetroSkipDirection, Long> {
+        val currentSeq = skipSequence
+        if (currentSeq == lastSeenSequence) return MetroSkipDirection.FORWARD to currentSeq
         val mark = lastBackwardMark
-        lastSkipDirection = MetroSkipDirection.FORWARD
-        lastBackwardMark = null
-        return if (dir == MetroSkipDirection.BACKWARD && mark != null && mark.elapsedNow() <= 2.seconds) {
-            MetroSkipDirection.BACKWARD
-        } else {
-            MetroSkipDirection.FORWARD
-        }
+        val dir =
+            if (lastSkipDirection == MetroSkipDirection.BACKWARD && mark != null && mark.elapsedNow() <= 2.seconds) {
+                MetroSkipDirection.BACKWARD
+            } else {
+                MetroSkipDirection.FORWARD
+            }
+        return dir to currentSeq
     }
 }

@@ -42,6 +42,7 @@ import org.jetbrains.compose.resources.imageResource
 class MetroProgressTransitionState {
     internal var previousSongId: String? = null
     internal var currentTrackSongId: String? = null
+    internal var lastSeenSkipSequence: Long = MetroEasterEggState.currentSequence()
     internal var lastSongProgress: Float = 0f
     internal var isTransitioning by mutableStateOf(false)
     internal val headFraction = Animatable(0f)
@@ -84,7 +85,8 @@ internal fun MetroProgress(
         val prev = transitionState.previousSongId
         transitionState.previousSongId = songId
         if (prev != null && songId != null && prev != songId && animate && !isDragging) {
-            val direction = MetroEasterEggState.consumeSkipDirection()
+            val (direction, seenSequence) = MetroEasterEggState.skipDirectionFor(transitionState.lastSeenSkipSequence)
+            transitionState.lastSeenSkipSequence = seenSequence
             transitionState.isTransitioning = true
             try {
                 if (direction == MetroSkipDirection.BACKWARD) {

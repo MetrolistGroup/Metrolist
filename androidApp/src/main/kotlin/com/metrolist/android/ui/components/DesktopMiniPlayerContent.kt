@@ -148,6 +148,7 @@ internal fun DesktopMiniPlayerContent(
                 modifier = Modifier.width(240.dp),
                 buttonHeight = 48.dp,
                 sideButtonHeight = 40.dp,
+                honkOnTogglePlay = !isGuest,
             )
             Row(
                 modifier = Modifier.weight(1f),

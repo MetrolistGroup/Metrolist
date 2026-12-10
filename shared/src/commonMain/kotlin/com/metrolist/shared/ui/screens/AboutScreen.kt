@@ -147,7 +147,7 @@ fun AboutScreen(
             }
         }
 
-    fun handleShowProfileClick() {
+    fun handleShowProfileClick(): Boolean {
         if (++showClickCount >= 7) {
             showClickCount = 0
             val enableMetro = Settings.shared.sliderStyle != SliderStyle.METRO
@@ -159,7 +159,9 @@ fun AboutScreen(
                 snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarHostState.showSnackbar(if (enableMetro) metroEnabledMessage else metroDisabledMessage)
             }
+            return true
         }
+        return false
     }
 
     fun handleLogoClick() {
@@ -262,10 +264,10 @@ fun AboutScreen(
                 text = text,
                 colorScheme = colorScheme,
                 onContributorClick = { contributor ->
-                    if (isShowProfile(contributor)) {
-                        handleShowProfileClick()
+                    val unlockedNow = isShowProfile(contributor) && handleShowProfileClick()
+                    if (!unlockedNow) {
+                        selectedContributor = contributor
                     }
-                    selectedContributor = contributor
                 },
                 onContributorLongClick = onContributorLongClick,
             )
