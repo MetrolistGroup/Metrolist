@@ -278,6 +278,9 @@ internal class IosPlaybackController(
         get() =
             deviceAudioOutputEnabled && !guestLocked && !inListenTogether &&
                 !deviceRecommendationsLocked && (!isFiniteQueue || canAutoLoadMore)
+
+    private fun SongItem.isUsableDeviceRecommendation(): Boolean = !isUnavailable && !isLocal && !id.startsWith("local_")
+
     private val deviceConnectPlayback =
         object : DeviceConnectPlaybackPort {
             override fun onExplicitRadioRequest() {
@@ -323,7 +326,7 @@ internal class IosPlaybackController(
                         recommendationsLocked = deviceRecommendationsLocked,
                         canExtendQueue =
                             canLoadDeviceRecommendations && activeSong?.startsRadio == true &&
-                                suggestedTracks.value.any { !it.isUnavailable && !it.isLocal && !it.id.startsWith("local_") },
+                                suggestedTracks.value.any { it.isUsableDeviceRecommendation() },
                         playbackError = DcSyncError.UNAVAILABLE.takeIf { failed },
                     )
                 }
@@ -499,10 +502,10 @@ internal class IosPlaybackController(
                 withContext(Dispatchers.Main) {
                     if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
                     val song = activeSong?.takeIf { it.startsRadio } ?: return@withContext null
-                    if (suggestedTracks.value.isEmpty()) {
+                    if (suggestedTracks.value.none { it.isUsableDeviceRecommendation() }) {
                         radioJob?.join()
                         if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
-                        if (suggestedTracks.value.isEmpty()) {
+                        if (suggestedTracks.value.none { it.isUsableDeviceRecommendation() }) {
                             val seedId = currentRadioSeedId ?: song.id
                             if (radioContinuation == null) {
                                 bootstrapRecommendations(seedId, currentRadioPlaylistId, currentRadioParams)
@@ -513,7 +516,7 @@ internal class IosPlaybackController(
                         }
                     }
                     if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
-                    val songs = suggestedTracks.value.filterNot { it.isUnavailable }.take(6)
+                    val songs = suggestedTracks.value.filter { it.isUsableDeviceRecommendation() }.take(6)
                     if (songs.isEmpty()) return@withContext null
                     val queue =
                         MusicQueue().apply {
