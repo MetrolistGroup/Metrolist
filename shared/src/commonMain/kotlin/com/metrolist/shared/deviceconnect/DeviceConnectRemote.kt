@@ -51,6 +51,7 @@ class DeviceConnectRemote(
         }
 
     val isFollowing: Boolean get() = isActive && state.value.targetId != localDeviceId()
+    val targetSupportsPlaybackPitch: Boolean get() = state.value.targetId in pitchPeers
     val queueRevision: Long? get() = canonical?.queueRevision
     val trackRevision: Long? get() = canonical?.trackRevision
 
@@ -560,12 +561,14 @@ class DeviceConnectRemote(
     ) {
         if (isFollowing) return if (auto) Unit else sendError(peerId, DcSyncError.NOT_ALLOWED)
         if (transferBlocked()) return if (auto) Unit else sendError(peerId, DcSyncError.NOT_ALLOWED)
-        if (canonical == null) {
+        val starting = canonical == null
+        if (starting) {
             if (auto && port?.snapshot()?.let { it.playing && it.queue.displayedItems.isNotEmpty() } != true) return
             if (!startTargetSessionFromLocal(peerId)) return
         }
         controllers += peerId
         publishState()
+        if (starting) canonical?.let { port?.acknowledge(it) }
         sendSnapshot(peerId)
     }
 

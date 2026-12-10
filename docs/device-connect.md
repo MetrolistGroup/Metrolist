@@ -4,7 +4,7 @@
 
 Device Connect uses authenticated encrypted JSON under `shared/src/commonMain/kotlin/com/metrolist/shared/deviceconnect/`. It does not use Listen Together protobufs. The audible target owns playback; controllers send commands and display state.
 
-Android and desktop expose it in Integrations and the player device picker. It defaults off. Disabling stops discovery, listeners, sessions and retries without deleting paired devices. iOS does not expose it because its cryptography is unimplemented.
+Android, desktop and iOS expose it in Integrations and the player device picker. It defaults off. Disabling stops discovery, listeners, sessions and retries without deleting paired devices.
 
 Connection and pairing changes update the open settings page. Activate a paired device's row to forget it, including with a TV remote. Choose the playback target in the player device picker; pairing alone does not move audio.
 
@@ -13,6 +13,10 @@ A failed start retains the enable preference and offers retry. Discovery failure
 Desktop renews mDNS sessions every 10 minutes, closing the old sockets and listeners before opening replacements. TXT lookups use a bounded worker queue and temporary resolvers. Discovery thread failures stop the session and report an error for retry.
 
 Desktop opens at most one IPv4 and one IPv6 mDNS instance per LAN interface, preferring ULA over link-local IPv6. It excludes virtual, tunnel and peer-to-peer adapters. Each instance has a separate host and service name, including its address family. An incomplete record gets one fallback TXT lookup per service appearance. Later TXT updates still arrive through JmDNS's collector.
+
+iOS publishes the same Bonjour service and TXT records with `NSNetService` and browses with `NWBrowser`. Its Network framework WebSocket listener binds an ephemeral port. Registration, resolvers and listeners stop when Device Connect is disabled or the app session closes, including before database restore. Pair grants stay in the existing Keychain-backed settings store. Session ECDH keys remain ephemeral and never enter preferences.
+
+The native P-256, HKDF and AES-GCM implementation and interoperability fixtures derive from [Alessio Attilio's PR #5317](https://github.com/MetrolistGroup/Metrolist/pull/5317) at `439c4f7f8b35f63f79c20b1e3b005881dc6a7346`, under the project's GPL-3.0 license. iOS AES-GCM currently calls CommonCrypto's one-shot SPI through `deviceCrypto.def`. Simulator tests and a signed-device build must verify that these symbols link and authenticate the shared wire format.
 
 ## Direct connections
 
@@ -62,7 +66,7 @@ Unresolved account IDs cannot pair. Exchange the `resolved` flag without an acco
 
 ## Verification
 
-Run affected [platform checks](checks.md#platform-checks), including Device Connect protocol, crypto, admission, outbox, chunk and controller tests. Native checks need two clients for mutual approval, reconnect, direct IP, transfer, pull-back, clock correction and queue reordering with duplicate songs. iOS stubs are not a working peer implementation.
+Run affected [platform checks](checks.md#platform-checks), including Device Connect protocol, crypto, admission, outbox, chunk and controller tests. Native checks need two clients for mutual approval, reconnect, direct IP, transfer, pull-back, clock correction and queue reordering with duplicate songs. On iOS, also check local-network permission denial, permission changes in system Settings, background suspension and foreground reconnect. iOS may suspend an idle controller in the background; the app restores discovery and authenticated links when it returns. A target that keeps playing uses the existing background audio session.
 
 The opt-in `DeviceDiscoveryCpuMeasurementTest` opens real multicast sockets. Set `METROLIST_MEASURE_DISCOVERY=1` and `JAVA_TOOL_OPTIONS=-Djava.awt.headless=true`, then run `:shared:desktopTest --tests '*DeviceDiscoveryCpuMeasurementTest'`. It samples JVM thread CPU time once per second for 25 seconds with discovery off and again after five seconds of discovery. It then checks that two desktop controllers resolve each other's TXT records. This measures discovery and registration without the UI, server or playback.
 

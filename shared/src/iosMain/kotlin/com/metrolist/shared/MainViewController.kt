@@ -50,6 +50,10 @@ import com.metrolist.shared.backup.foreignImportMessage
 import com.metrolist.shared.backup.notifyIosAutomaticBackupSettingsChanged
 import com.metrolist.shared.crash.IosCrashRecovery
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.deviceconnect.AccountIdentity
+import com.metrolist.shared.deviceconnect.DeviceConnectDeviceType
+import com.metrolist.shared.deviceconnect.DeviceConnectManager
+import com.metrolist.shared.deviceconnect.buildLocalDeviceInfo
 import com.metrolist.shared.discord.IosDiscordPresenceEffect
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
@@ -126,6 +130,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -230,7 +235,7 @@ private fun MetrolistIOSContent() {
                 musicVideoResolver = koin.get(),
             )
         }
-    IosDiscordPresenceEffect(playbackController.state, player.playbackSpeed)
+    IosDiscordPresenceEffect(playbackController.state, player.playbackSpeed, playbackController.externalReportingEnabled)
     DisposableEffect(playbackController, player, appScope) {
         IosNowPlayingWidget.bind(playbackController, player, appScope)
         onDispose { IosNowPlayingWidget.unbind() }
@@ -274,6 +279,30 @@ private fun MetrolistIOSContent() {
                     },
             ).also(playbackController::bindListenTogether)
         }
+    val deviceConnectManager =
+        remember(playbackController, listenTogetherManager) {
+            DeviceConnectManager(
+                settings = Settings.shared,
+                identityProvider = AccountIdentity::snapshot,
+                localInfoProvider = { buildLocalDeviceInfo(DeviceConnectDeviceType.IOS) },
+                dispatcher = Dispatchers.Main,
+            ).also { manager ->
+                manager.remote.transferBlocked = { listenTogetherManager.hasActiveOrPendingRoom }
+                playbackController.bindDeviceConnect(manager.remote)
+            }
+        }
+    LaunchedEffect(deviceConnectManager) { deviceConnectManager.restoreIfEnabled(Unit) }
+    LaunchedEffect(deviceConnectManager, listenTogetherManager) {
+        combine(
+            listenTogetherManager.isInRoom,
+            listenTogetherManager.roomRequestPending,
+            listenTogetherManager.persistedRoomSession,
+        ) { active, pending, persisted ->
+            active || pending || persisted
+        }.collect { active ->
+            if (active) deviceConnectManager.remote.stopAndAwait()
+        }
+    }
     val backupManager = remember { IosBackupRestoreManager() }
     var backupStatus by remember { mutableStateOf<BackupRestoreStatus?>(null) }
     var backupFailure by remember { mutableStateOf<Throwable?>(null) }
@@ -283,12 +312,18 @@ private fun MetrolistIOSContent() {
     val storageUsage by downloadManager.storageUsageUpdates.collectAsState()
     val cleanupSession by rememberUpdatedState {
         if (!sessionClosed) {
-            listenTogetherManager.close()
-            listenTogetherClient.close()
-            downloadManager.close()
-            playbackController.releaseMusicVideoSurfacePlayer()
-            appJob.cancel()
-            player.release()
+            CoroutineScope(Dispatchers.Main).launch {
+                try {
+                    deviceConnectManager.release()
+                } finally {
+                    listenTogetherManager.close()
+                    listenTogetherClient.close()
+                    downloadManager.close()
+                    playbackController.releaseMusicVideoSurfacePlayer()
+                    appJob.cancel()
+                    player.release()
+                }
+            }
         }
     }
     DisposableEffect(Unit) {
@@ -318,6 +353,7 @@ private fun MetrolistIOSContent() {
         disposed.await()
 
         var shutdownFailure: Throwable? = null
+        runCatching { deviceConnectManager.release() }.onFailure { shutdownFailure = it }
         runCatching { listenTogetherManager.leaveRoomAndWait() }.onFailure { shutdownFailure = it }
         listenTogetherManager.close()
         listenTogetherClient.close()
@@ -512,6 +548,11 @@ private fun MetrolistIOSContent() {
         } else if (showMobileApp) {
             LifecycleResumeEffect(player) {
                 player.setUiObserving(true)
+                appScope.launch {
+                    deviceConnectManager.restoreIfEnabled(Unit)
+                    deviceConnectManager.refreshPairingState()
+                    if (deviceConnectManager.state.value.enabled) deviceConnectManager.rescan()
+                }
                 onPauseOrDispose { player.setUiObserving(false) }
             }
             DisposableEffect(Unit) {
@@ -570,6 +611,7 @@ private fun MetrolistIOSContent() {
                     initialSettingsPage = initialSettingsPage,
                     playbackController = playbackController,
                     listenTogetherManager = listenTogetherManager,
+                    deviceConnectManager = deviceConnectManager,
                     playerServices = remember(presenter) { IosPlayerPlatformServices(presenter) },
                     lyricsShareAction = { iosLyricsShareAction(it, presenter) },
                     touchExplorationEnabled = rememberVoiceOverEnabled(),

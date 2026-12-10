@@ -267,6 +267,7 @@ class DeviceConnectManager
 
         private suspend fun enableRuntime(context: Any?) =
             lifecycleMutex.withLock {
+                if (!scope.isActive) return@withLock
                 if (!settings.deviceConnectEnabled) return@withLock
                 if (_state.value.enabled) return@withLock
                 stateMutex.withLock {
@@ -283,7 +284,7 @@ class DeviceConnectManager
                 val local = localInfoProvider()
                 this.localInfo = local
                 localAddresses = localAddressProvider()
-                val actualPort = startServer(requestedServerPort)
+                val actualPort = withContext(Dispatchers.Default) { startServer(requestedServerPort) }
                 if (actualPort <= 0) {
                     stateMutex.withLock { _state.value = _state.value.copy(serverFailed = true) }
                     logError("Failed to start local server.")
@@ -2729,11 +2730,14 @@ class DeviceConnectManager
         }
 
         suspend fun release() {
-            logInfo("Device Connect release started.")
-            lifecycleMutex.withLock { disposeLocked() }
-            logInfo("Device Connect release completed.")
-            remote.close()
-            scope.cancel()
+            lifecycleMutex.withLock {
+                if (!scope.isActive) return@withLock
+                logInfo("Device Connect release started.")
+                disposeLocked()
+                logInfo("Device Connect release completed.")
+                remote.close()
+                scope.cancel()
+            }
         }
 
         companion object {
