@@ -3252,6 +3252,10 @@
     <string name="details_desc">View song information</string>
     <!-- Translators: Supporting text beneath the play next option in the media item menus and playback queue. -->
     <string name="play_next_desc">Add to the top of your queue</string>
+    <!-- Translators: Song menu option, shown only for Russian-language songs, that plays the official music video's audio because the streaming release has words muted. -->
+    <string name="play_uncut_version">Play uncut version</string>
+    <!-- Translators: Supporting text beneath the play uncut version option in the song menu. -->
+    <string name="play_uncut_version_desc">Play the music video audio, where muted words are intact</string>
     <!-- Translators: Supporting text beneath the add to queue option in the media item menus and playback queue. -->
     <string name="add_to_queue_desc">Add to the bottom of your queue</string>
     <!-- Translators: Supporting text beneath the download option in the downloads. -->

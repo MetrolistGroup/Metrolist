@@ -11,11 +11,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
+import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.action_like
@@ -48,6 +50,8 @@ import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.play_next
 import com.metrolist.shared.generated.resources.play_next_desc
 import com.metrolist.shared.generated.resources.play_oldest_first
+import com.metrolist.shared.generated.resources.play_uncut_version
+import com.metrolist.shared.generated.resources.play_uncut_version_desc
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.remove_all_downloads
 import com.metrolist.shared.generated.resources.remove_download
@@ -91,10 +95,12 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.isInLibraryAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.parseAudienceCount
 import org.jetbrains.compose.resources.stringResource
+import org.koin.mp.KoinPlatform
 
 enum class MediaDownloadState {
     NOT_DOWNLOADED,
@@ -236,6 +242,16 @@ fun songMediaMenuModel(
     val editDesc = stringResource(Res.string.edit_song_description)
     val navigation = songMenuNavigation(song)
     val artistAction = artistNavigationMenuAction(navigation.artists, onGoToArtist, onDismiss)
+    val playback = LocalPlaybackController.current
+    val uncutLabel = stringResource(Res.string.play_uncut_version)
+    val uncutDesc = stringResource(Res.string.play_uncut_version_desc)
+    val uncutVersion by produceState<SongItem?>(null, song.id, isGuest) {
+        if (!isGuest) value = KoinPlatform.getKoin().get<MusicVideoResolver>().findUncutVersion(song)
+    }
+    val uncutAction =
+        uncutVersion?.let { video ->
+            action(MetrolistIcons.Outlined.MusicNote, uncutLabel, onDismiss, { playback.play(video) }, uncutDesc)
+        }
     val download =
         downloadAction(downloadState, downloadProgress, false, onDismiss, onDownload)?.let {
             it.copy(enabled = it.enabled && (!song.isUnavailable || downloadState == MediaDownloadState.DOWNLOADED))
@@ -293,7 +309,7 @@ fun songMediaMenuModel(
                         },
                     )
                 } else {
-                    queueActions(onDismiss, onPlayNext, onAddToQueue)
+                    listOfNotNull(uncutAction) + queueActions(onDismiss, onPlayNext, onAddToQueue)
                 }.map { it.copy(enabled = it.enabled && !song.isUnavailable) },
             removal =
                 listOfNotNull(
