@@ -604,13 +604,16 @@ fun MobileApp(
         setPlayerVisible(false)
         cancelVideoLookup()
         containers.pendingPopup = null
-        val currentSettingsEntry = routeStack.lastOrNull()?.takeIf { it.route is MobileRoute.Settings }
+        val currentLyricsSettingsEntry =
+            routeStack.lastOrNull()?.takeIf { entry ->
+                (entry.route as? MobileRoute.Settings)?.initialPage == SettingsPageId.LYRICS
+            }
         if (
             route is MobileRoute.Settings &&
             route.initialPage == SettingsPageId.LYRICS &&
-            currentSettingsEntry != null
+            currentLyricsSettingsEntry != null
         ) {
-            currentSettingsEntry.route = route
+            currentLyricsSettingsEntry.route = route
         } else if (routeStack.lastOrNull()?.route != route) {
             routeStack += MobileRouteEntry(route)
         }
