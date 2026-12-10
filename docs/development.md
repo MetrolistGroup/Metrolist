@@ -409,6 +409,8 @@ The lyrics settings preview uses the current song's lyrics only during active pl
 
 ### AI translation
 
+Custom system prompts can use `{lineCount}` for the number of lines sent to the AI model and `{authorName}` for the track's credited artists. Multiple artist names are separated by commas. When artist metadata is unavailable, `{authorName}` expands to an empty string. A cached result for a prompt that uses `{authorName}` also requires the same artist text.
+
 Google romanization fails if any batch request fails or returns missing or misaligned lines. Failed batches must not substitute source text and enter the completed translation cache.
 
 Automatic translation prepares glyphmind's downloaded core pack before local detection for each main and background vocal. It shares persistent storage and the bounded Ktor transport with romanization. Core contains all lookup tables, Unicode data and the detector model; Japanese and Mandarin also download their dictionaries when needed. Preparation failures retry through the detection-failure path and never create negative translation cache entries. Cancellation propagates.

@@ -473,7 +473,9 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
             group(
                 id = "prompt",
                 title = stringResource(Res.string.ai_prompt),
-                description = stringResource(Res.string.ai_prompt_line_count_description),
+                description =
+                    stringResource(Res.string.ai_prompt_line_count_description) + "\n" +
+                        stringResource(Res.string.ai_prompt_author_name_description),
             ) {
                 text(
                     id = "systemPrompt",

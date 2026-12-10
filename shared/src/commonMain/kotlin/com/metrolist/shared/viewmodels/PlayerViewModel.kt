@@ -1942,12 +1942,18 @@ class PlayerViewModel(
         skipTranslationCache: Boolean = false,
         onDictionaryPreparation: suspend () -> Unit = {},
     ): List<LyricsEntry> {
+        val artists =
+            _uiState.value.currentSong
+                ?.takeIf { it.id == songId }
+                ?.artists
+                .orEmpty()
         try {
             return lyricsRepository.enrichLyricsEntries(
                 songId,
                 entries,
-                forceAiTranslation,
-                allowRemoteTranslation && failedTranslationRequestId != requestId,
+                artists = artists,
+                forceAiTranslation = forceAiTranslation,
+                allowRemoteTranslation = allowRemoteTranslation && failedTranslationRequestId != requestId,
                 skipTranslationCache = skipTranslationCache,
                 onDictionaryPreparation = onDictionaryPreparation,
                 onTranslationProgress = { progress ->

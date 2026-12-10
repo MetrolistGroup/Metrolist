@@ -607,11 +607,13 @@ open class DesktopLyricsState internal constructor(
         allowRemoteTranslation: Boolean = true,
         onDictionaryPreparation: suspend () -> Unit = {},
     ): List<LyricsEntry> {
+        val artists = currentTrack()?.takeIf { it.id == songId }?.artists.orEmpty()
         try {
             return withContext(Dispatchers.IO) {
                 lyricsRepository.enrichLyricsEntries(
                     songId,
                     entries,
+                    artists = artists,
                     forceAiTranslation = manualAiTranslationEnabled,
                     allowRemoteTranslation = allowRemoteTranslation && failedTranslationRequestId != requestId,
                     onDictionaryPreparation = onDictionaryPreparation,

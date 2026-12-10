@@ -51,6 +51,8 @@ import meow.nyx.glyphmind.LanguageDetector
 import kotlin.random.Random
 import kotlin.time.Clock
 
+internal const val LYRICS_PROMPT_AUTHOR_PLACEHOLDER = "{authorName}"
+
 data class LyricsAiResult(
     val translatedLines: List<String>? = null,
     val romanizedLines: List<String>? = null,
@@ -164,6 +166,7 @@ class LyricsTranslationClient(
         deepLFormality: String = "default",
         wordsPerLine: List<List<String>?>? = null,
         preserveTargetLanguage: Boolean = false,
+        artistName: String = "",
     ): Result<LyricsAiResult> {
         val nonNullLines = lines.map { it.trimEnd() }
         if (nonNullLines.isEmpty() || nonNullLines.all { it.isBlank() }) {
@@ -200,6 +203,7 @@ class LyricsTranslationClient(
                     systemPrompt = systemPrompt,
                     wordsPerLine = wordsPerLine,
                     preserveTargetLanguage = preserveTargetLanguage,
+                    artistName = artistName,
                 )
             }
         }
@@ -243,6 +247,7 @@ class LyricsTranslationClient(
         wordsPerLine: List<List<String>?>? = null,
         maxTokens: Int? = null,
         preserveTargetLanguage: Boolean = false,
+        artistName: String = "",
         onModelSelected: (String) -> Unit = {},
     ): Result<LyricsAiResult> =
         try {
@@ -251,8 +256,10 @@ class LyricsTranslationClient(
             validateAiCredentials(provider, apiKey, effectiveModel, baseUrl)?.let { return Result.failure(it) }
             val lineCount = lines.size
             val effectiveSystemPrompt =
-                systemPrompt.takeIf { it.isNotBlank() }
-                    ?: defaultLyricsSystemPrompt(lineCount)
+                systemPrompt
+                    .ifBlank { defaultLyricsSystemPrompt(lineCount) }
+                    .replace("{lineCount}", lineCount.toString())
+                    .replace(LYRICS_PROMPT_AUTHOR_PLACEHOLDER, artistName)
             val hasWords = mode == "Romanized" && wordsPerLine != null && wordsPerLine.any { !it.isNullOrEmpty() }
             val inputJson =
                 if (hasWords) {
@@ -306,7 +313,7 @@ class LyricsTranslationClient(
                     apiKey = apiKey,
                     baseUrl = baseUrl,
                     model = effectiveModel,
-                    systemPrompt = effectiveSystemPrompt.replace("{lineCount}", lineCount.toString()),
+                    systemPrompt = effectiveSystemPrompt,
                     userPrompt = userPrompt,
                     schemaName = schemaName,
                     schema = schema,

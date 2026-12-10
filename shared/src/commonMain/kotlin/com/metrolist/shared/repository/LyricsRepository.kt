@@ -2,6 +2,7 @@ package com.metrolist.shared.repository
 
 import com.metrolist.shared.api.lyrics.AiModelCatalog
 import com.metrolist.shared.api.lyrics.AiProviderPresets
+import com.metrolist.shared.api.lyrics.LYRICS_PROMPT_AUTHOR_PLACEHOLDER
 import com.metrolist.shared.api.lyrics.LyprioLyricsProvider
 import com.metrolist.shared.api.lyrics.LyricsAiResult
 import com.metrolist.shared.api.lyrics.LyricsFetcher
@@ -22,6 +23,7 @@ import com.metrolist.shared.api.lyrics.romanizer.LyricsRomanizer
 import com.metrolist.shared.api.lyrics.romanizer.prepareRomanizationDictionaries
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.entities.LyricsEntity
+import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsProviderResult
@@ -66,6 +68,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okio.ByteString.Companion.encodeUtf8
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import com.metrolist.shared.model.LyricsWithProvider as LyricsWithProviderModel
@@ -924,6 +927,7 @@ class LyricsRepository(
     suspend fun enrichLyricsEntries(
         videoId: String,
         entries: List<LyricsEntry>,
+        artists: List<ArtistTiny>,
         forceAiTranslation: Boolean = false,
         allowRemoteTranslation: Boolean = true,
         skipTranslationCache: Boolean = false,
@@ -1024,9 +1028,14 @@ class LyricsRepository(
         ) {
             validateSavedAiModels()
         }
-        val configKey = buildTranslationConfigKey() + if (translationStyle != "Romanized") "|glyphmind-v2|$skipLanguageDetection" else ""
 
         if (aiTranslationEnabled && targetLanguage.isNotBlank()) {
+            val provider = Settings.shared.lyricsAiProvider
+            val systemPrompt = Settings.shared.lyricsAiSystemPrompt
+            val artistName = artists.map { it.name.trim() }.filter(String::isNotEmpty).joinToString()
+            val configKey =
+                buildTranslationConfigKey(provider, systemPrompt, artistName) +
+                    if (translationStyle != "Romanized") "|glyphmind-v2|$skipLanguageDetection" else ""
             val activationMode = Settings.shared.lyricsAiActivationMode
             val cachedTranslation =
                 if (refreshAiTranslation) {
@@ -1074,6 +1083,9 @@ class LyricsRepository(
                                     videoId = videoId,
                                     sourceLines = translationLines,
                                     sourceWordsPerLine = sourceWordsPerLine,
+                                    provider = provider,
+                                    systemPrompt = systemPrompt,
+                                    artistName = artistName,
                                     targetLanguage = targetLanguage,
                                     translationStyle = translationStyle,
                                     sourceHash = sourceHash,
@@ -1396,6 +1408,9 @@ class LyricsRepository(
         videoId: String,
         sourceLines: List<String>,
         sourceWordsPerLine: List<List<String>?>,
+        provider: String,
+        systemPrompt: String,
+        artistName: String,
         targetLanguage: String,
         translationStyle: String,
         sourceHash: String,
@@ -1404,7 +1419,6 @@ class LyricsRepository(
         onTranslationProgress: suspend (List<Int>) -> Unit,
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit,
     ): LyricsAiResult? {
-        val provider = Settings.shared.lyricsAiProvider
         val (apiKey, baseUrl) = Settings.shared.lyricsAiCredentials(provider)
 
         suspend fun failed(
@@ -1483,11 +1497,12 @@ class LyricsRepository(
                         apiKey = apiKey,
                         baseUrl = baseUrl,
                         model = Settings.shared.lyricsAiModel,
-                        systemPrompt = Settings.shared.lyricsAiSystemPrompt,
+                        systemPrompt = systemPrompt,
                         deepLApiKey = Settings.shared.lyricsDeepLApiKey,
                         deepLFormality = Settings.shared.lyricsDeepLFormality,
                         wordsPerLine = selected.map { sourceWordsPerLine[it] },
                         preserveTargetLanguage = !skipLanguageDetection,
+                        artistName = artistName,
                     )
             }.getOrElse { error ->
                 if (error is CancellationException) throw error
@@ -1604,25 +1619,26 @@ class LyricsRepository(
         }
     }
 
-    internal fun buildTranslationConfigKey(): String =
-        listOf(
-            AI_TRANSLATION_CACHE_VERSION,
-            Settings.shared.lyricsAiProvider,
-            Settings.shared.lyricsAiCredentials(Settings.shared.lyricsAiProvider).second,
-            Settings.shared.lyricsAiModel,
-            "glyphmind-0.2.0",
-            Settings.shared.lyricsAiSystemPrompt
-                .hashCode()
-                .toString(),
-            Settings.shared.lyricsDeepLFormality,
-        ).joinToString("|").let { key ->
-            if (Settings.shared.lyricsAiProvider.startsWith("DeepL", ignoreCase = true)) {
-                val country = Settings.shared.contentCountry.takeUnless { it == GlobalYouTube.SYSTEM } ?: systemCountryCode()
-                "$key|$country"
-            } else {
-                key
+    private fun buildTranslationConfigKey(
+        provider: String,
+        systemPrompt: String,
+        artistName: String,
+    ): String =
+        buildList {
+            add(AI_TRANSLATION_CACHE_VERSION)
+            add(provider)
+            add(Settings.shared.lyricsAiCredentials(provider).second)
+            add(Settings.shared.lyricsAiModel)
+            add("glyphmind-0.2.0")
+            add(systemPrompt.hashCode().toString())
+            add(Settings.shared.lyricsDeepLFormality)
+            if (provider.startsWith("DeepL", ignoreCase = true)) {
+                add(Settings.shared.contentCountry.takeUnless { it == GlobalYouTube.SYSTEM } ?: systemCountryCode())
             }
-        }
+            if (LYRICS_PROMPT_AUTHOR_PLACEHOLDER in systemPrompt && AiProviderPresets.find(provider)?.isAi != false) {
+                add(artistName.encodeUtf8().sha256().hex())
+            }
+        }.joinToString("|")
 
     private fun isAlignedCachedResult(
         result: LyricsAiResult,
