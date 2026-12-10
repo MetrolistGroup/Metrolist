@@ -501,11 +501,10 @@ object SongCacheManager {
 
     suspend fun prefetchPlayback(
         resource: PlaybackResource,
-        allowSabr: Boolean = false,
         audioQuality: AudioQuality? = currentAudioQuality(),
     ): Boolean {
         return try {
-            if (!sessionCachingAllowed()) return false
+            if (!sessionCachingAllowed() || !resource.isDirectFile) return false
             val targetSongId = resource.musicVideoId ?: resource.videoId
             if (DownloadManager.isDownloaded(targetSongId) || cachedEntry(targetSongId) != null) return true
             if (DirectPlaybackCache.hasComplete(resource)) return true
@@ -520,9 +519,9 @@ object SongCacheManager {
                 resource = resource,
                 directory = playbackCaptureDirectory(),
                 budgetBytes = budget,
-                complete = true,
+                // Upcoming tracks get only their head; the current stream completes once it plays.
+                complete = false,
                 audioQuality = audioQuality,
-                allowSabr = allowSabr,
                 currentBudgetBytes = { if (sessionCachingAllowed()) sessionCaptureBudget() else 0L },
             )
         } catch (cancelled: CancellationException) {
