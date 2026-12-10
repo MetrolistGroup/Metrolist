@@ -321,7 +321,7 @@
     <string name="appearance_theme">Motyw</string>
     <string name="appearance_style">Styl</string>
     <string name="appearance_app_icon">Ikona aplikacji</string>
-    <string name="appearance_app_icon_credit">Alternatywne ikony aplikacji zostały stworzone przez Kayé (@thy_k na Discordzie)</string>
+    <string name="appearance_app_icon_credit">Alternatywne ikony aplikacji zostały stworzone przez Kayé (@thy_k) oraz Tenzor (@tenzor_kaelith)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Użyj wygenerowanego schematu kolorów Material</string>
     <string name="song_artwork_colors">Kolory z okładki utworu</string>
@@ -1526,7 +1526,7 @@
     <string name="shortcut_cycle_repeat">Zmień tryb powtarzania</string>
     <string name="shortcut_volume_up_down">Zwiększ / zmniejsz głośność o 10\u0025</string>
     <string name="shortcut_volume_step">Zwiększ / zmniejsz głośność o jeden poziom</string>
-    <string name="shortcut_mute_unmute">Wycisz / Włącz dźwięk</string>
+    <string name="shortcut_mute_unmute">Wycisz / Odcisz</string>
     <string name="shortcut_toggle_video">Przełącz tryb wideo</string>
     <string name="shortcut_toggle_fullscreen_video">Przełącz tryb pełnoekranowy</string>
     <string name="shortcut_toggle_captions">Przełącz napisy</string>
@@ -2576,7 +2576,7 @@
     <string name="desktop_minimize_to_tray">Minimalizuj do zasobnika</string>
     <string name="switch_to_audio">Przełącz na dźwięk</string>
     <string name="appearance_floating_top_bar">Pływający górny pasek</string>
-    <string name="density_huge"></string>
+    <string name="density_huge">Gigantyczna (175%)</string>
     <string name="desktop_minimize_to_tray_desc">Zamknięcie okna zminimalizuje aplikację Metrolist do zasobnika systemowego</string>
     <string name="learn_more"></string>
     <string name="desktop_tray_toggle_on_click_desc">Kliknięcie lewym przyciskiem myszy ikony w zasobniku otworzy lub zamknie okno aplikacji Metrolist</string>
@@ -2599,7 +2599,7 @@
     <string name="theme_palette_content">Zawartość</string>
     <string name="lyrics_romanization_larger_text_description">Wybierz, czy większy ma być tekst utworu, czy romanizacja, gdy wyświetlane są obie wersje.</string>
     <string name="desktop_tray_toggle_on_click_desc_mac">Kliknięcie prawym przyciskiem myszy ikony na pasku menu otworzy lub zamknie okno aplikacji Metrolist</string>
-    <string name="channel_switch_sign_in_again"></string>
+    <string name="channel_switch_sign_in_again">Zaloguj się ponownie</string>
     <string name="ai_setup_configure"></string>
     <string name="listen_together_custom_server_name">Własny serwer</string>
     <string name="ai_translation_failed_busy"></string>
@@ -2608,7 +2608,7 @@
     <string name="account_keyring_required">Aplikacja Metrolist potrzebuje dostępu do systemowego pęku kluczy, aby przywrócić Twoje konto. Odblokuj pęk kluczy – Metrolist ponowi próbę automatycznie.</string>
     <string name="account_linux_keyring_required">Aplikacja Metrolist wymaga systemowego pęku kluczy, aby przywrócić Twoje konto. Zainstaluj pakiet libsecret-tools lub odpowiedni pakiet swojej dystrybucji zapewniający narzędzie secret-tool i upewnij się, że pęk kluczy jest uruchomiony oraz odblokowany. Metrolist ponowi próbę automatycznie.</string>
     <string name="ai_translation_failed_daily"></string>
-    <string name="density_massive"></string>
+    <string name="density_massive">Masywna (200%)</string>
     <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
     <string name="add_to_library">Dodaj do biblioteki</string>
     <string name="spotify_import_create_new_local_playlist">Utwórz nową lokalną playlistę</string>
@@ -2631,7 +2631,7 @@
     <string name="play_oldest_first">Odtwarzaj od najstarszego</string>
     <string name="desktop_omarchy_unsupported"></string>
     <string name="ai_setup_rate_hint"></string>
-    <string name="discord_browser_open_failed"></string>
+    <string name="discord_browser_open_failed">Przeglądarka nie została otwarta. Spróbuj otworzyć ją ponownie.</string>
     <string name="listen_together_custom_server_maintainer">Użytkownik</string>
     <string name="ai_translation_failed_credit"></string>
     <string name="ai_translation_failed_rate"></string>
@@ -2647,7 +2647,7 @@
     <string name="ai_setup_step"></string>
     <string name="unblock_artist_title">Odblokować wykonawcę?</string>
     <string name="listen_together_location_poland">Polska</string>
-    <string name="channel_switch_recovery_hint"></string>
+    <string name="channel_switch_recovery_hint">Nie wyczytano Twoich kanałów na YouTube. Zaloguj się ponownie aby odświeżyć sesję, następnie wybierz kanał.</string>
     <string name="ai_setup_minute_hint"></string>
     <string name="devtools_render_backend_direct3d">Direct3D</string>
     <string name="listen_together_host_action">Utwórz pokój</string>
@@ -2831,4 +2831,24 @@
     <string name="automatic_backup_daily">Codziennie</string>
     <string name="automatic_backup_weekly">Co tydzień</string>
     <string name="automatic_backup_monthly">Co miesiąc</string>
+    <string name="download_cancel_all_confirmation">Anulować kolejkę pobierania? Pobrane zostaną zachowane.</string>
+    <string name="open_lyrics_settings">Ustawienia napisów</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Wybierz, czy nazwa która odpowiada piosence oraz autorowi rozpoczyna piosenkę, czy piosenki autora.</string>
+    <string name="android_auto_voice_search_prefer_song">Piosenka</string>
+    <string name="android_auto_voice_search_prefer_artist">Autor</string>
+    <string name="scrobble_service">Serwis</string>
+    <string name="scrobble_connected_as">Połączono jako %1$s</string>
+    <string name="sonosphere_now_playing_description">Pokaż aktualną piosenkę na Sonosphere</string>
+    <string name="sonosphere_connect_token">Połącz z tokenem Sonosphere</string>
+    <string name="sonosphere_connect_title">Połącz z Sonosphere</string>
+    <string name="sonosphere_token">Token</string>
+    <string name="teal_now_playing_description">Pokaż aktualną piosenkę na teal.fm</string>
+    <string name="teal_connect_account">Połącz z kontem Atmosphere</string>
+    <string name="teal_connect_title">Połącz z teal.fm</string>
+    <string name="teal_app_password">Hasło aplikacji</string>
+    <string name="monochrome_player_controls_description">Używaj białych przycisków w trybie ciemnym oraz czarne przyciski w trybie jasnym zamiast kolorów motywu</string>
+    <string name="listen_together_invalid_server_url">Wprowadź adres wss:// lub adres ws:// na Twojej sieci lokalnej</string>
+    <string name="listen_together_insecure_server_title">Użyć nie nieszyfrowane połączenie?</string>
+    <string name="lyrics_share_story_style">Dostosuj zdjęcie</string>
+    <string name="multiline_song_titles">Multi liniowe tytuły piosenek</string>
 </resources>
