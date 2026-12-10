@@ -24,6 +24,8 @@ Android downloads allow up to three resource attempts. HTTP rejections reach the
 
 Android retries cancellation from an individual stream request while the download worker remains active. Exhausted attempts mark the song failed and let the queue continue. Pause and Cancel also interrupt pending stream resolution. The application event log records download starts and failures.
 
+The Android download queue asks for confirmation before Cancel all stops pending downloads. Dismissing the dialog leaves the queue running. Completed downloads are kept.
+
 Desktop saves audio before fetching optional artwork. If saving the artwork path fails with an I/O error, it logs a warning, retains the completed audio and its previous catalog entry, and attempts to delete the unreferenced thumbnail. Cancellation still stops enrichment and runs its cleanup.
 
 Download queues stay on the device and are excluded from portable settings backups. Android stores the queue separately from the main settings file and migrates an existing queue on first use.
