@@ -14,6 +14,7 @@ import com.metrolist.shared.cast.CastProtocol
 import com.metrolist.shared.cast.MdnsCastDiscovery
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import java.net.Inet4Address
 import java.util.ArrayDeque
 
 class AndroidMdnsCastDiscovery(
@@ -198,12 +199,22 @@ class AndroidMdnsCastDiscovery(
                                 ?.toString(Charsets.UTF_8)
                                 ?.takeIf(String::isNotBlank)
                                 ?: serviceInfo.serviceName
+                        val resolvedHost =
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                serviceInfo.hostAddresses
+                                    .filter { !it.isAnyLocalAddress && !it.isMulticastAddress }
+                                    .minByOrNull { if (it is Inet4Address) 0 else 1 }
+                                    ?.hostAddress
+                                    ?.substringBefore('%')
+                            } else {
+                                null
+                            } ?: requireNotNull(serviceInfo.host.hostAddress).substringBefore('%')
                         onDeviceFound?.invoke(
                             CastDevice(
                                 id = deviceId(protocol, serviceInfo.serviceName),
                                 name = friendlyName,
                                 protocol = protocol,
-                                host = requireNotNull(serviceInfo.host.hostAddress),
+                                host = resolvedHost,
                                 port = serviceInfo.port,
                             ),
                         )

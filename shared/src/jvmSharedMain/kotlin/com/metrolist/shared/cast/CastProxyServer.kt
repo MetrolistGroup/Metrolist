@@ -21,6 +21,7 @@ import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
+import java.net.BindException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -186,7 +187,13 @@ internal class CastProxyServer(
         ServerSocket().apply {
             try {
                 reuseAddress = true
-                bind(InetSocketAddress(localAddress, streamPort), PROXY_BACKLOG)
+                try {
+                    bind(InetSocketAddress(localAddress, streamPort), PROXY_BACKLOG)
+                } catch (bindError: BindException) {
+                    if (streamPort == 0) throw bindError
+                    Logger.w("CastProxy", "Preferred port $streamPort busy, falling back to ephemeral port")
+                    bind(InetSocketAddress(localAddress, 0), PROXY_BACKLOG)
+                }
             } catch (error: Exception) {
                 close()
                 throw error
@@ -288,6 +295,22 @@ internal class CastProxyServer(
             val parts = requestLine.split(' ')
             val method = parts.getOrNull(0)
             val path = parts.getOrNull(1)?.substringBefore('?')
+            if (method == "OPTIONS") {
+                val sink = downstreamSink(it)
+                val response =
+                    buildString {
+                        append("HTTP/1.1 204 No Content\r\n")
+                        append("Access-Control-Allow-Origin: *\r\n")
+                        append("Access-Control-Allow-Methods: GET, HEAD, OPTIONS\r\n")
+                        append("Access-Control-Allow-Headers: Range, Content-Type\r\n")
+                        append("Access-Control-Max-Age: 86400\r\n")
+                        append("Content-Length: 0\r\n")
+                        append("Connection: close\r\n\r\n")
+                    }
+                sink.write(response.toByteArray(Charsets.US_ASCII))
+                sink.flush()
+                return
+            }
             val stream =
                 path
                     ?.takeIf { it.startsWith("/media/") }
@@ -467,7 +490,9 @@ internal class CastProxyServer(
             }
             failures++
             if (failures > MAX_UPSTREAM_RETRIES) break
-            if (status == 401 || status == 403 || status == 410) refreshUpstream(stream, upstream.url)
+            if (status == 401 || status == 403 || status == 404 || status == 410 || status == 503) {
+                refreshUpstream(stream, upstream.url)
+            }
             if (retryDelayMillis > 0L) Thread.sleep(retryDelayMillis * failures)
         }
         val sink = output
@@ -544,6 +569,11 @@ internal class CastProxyServer(
                 append("Content-Type: ${stream.contentType}\r\n")
                 append("Content-Length: ${range.length}\r\n")
                 append("Accept-Ranges: bytes\r\n")
+                append("Access-Control-Allow-Origin: *\r\n")
+                append("Access-Control-Allow-Methods: GET, HEAD, OPTIONS\r\n")
+                append("Access-Control-Allow-Headers: Range, Content-Type\r\n")
+                append("Access-Control-Expose-Headers: Content-Length, Content-Range, Accept-Ranges\r\n")
+                append("Cache-Control: no-store\r\n")
                 append("Connection: close\r\n")
                 append("transferMode.dlna.org: Streaming\r\n")
                 append("contentFeatures.dlna.org: $DLNA_CONTENT_FEATURES\r\n")

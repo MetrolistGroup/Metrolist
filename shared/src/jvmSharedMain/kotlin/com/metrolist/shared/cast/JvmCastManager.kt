@@ -313,6 +313,7 @@ class JvmCastManager(
                 }
                 var stagedUrl: String? = null
                 var loadStarted = false
+                var targetSession: CastSession = activeSession
                 val nextMediaGeneration = mediaGeneration + 1L
                 try {
                     val replacementUrl =
@@ -331,7 +332,7 @@ class JvmCastManager(
 
                     suspend fun load() {
                         loadStarted = true
-                        activeSession.load(
+                        targetSession.load(
                             mediaUrl = replacementUrl,
                             media = media,
                             positionMs = positionMs.coerceAtLeast(0L),
@@ -342,13 +343,20 @@ class JvmCastManager(
                     }
                     try {
                         load()
-                        check(activeSession.state.value.connected) { "Cast receiver disconnected during media load" }
+                        check(targetSession.state.value.connected) { "Cast receiver disconnected during media load" }
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
-                        // A receiver that is still connected often accepts the same track after a transient load failure.
-                        if (!activeSession.state.value.connected || !shouldCommit()) throw error
-                        Logger.w(TAG, "media replacement retry protocol=${device.protocol} type=${error::class.simpleName ?: "unknown"}")
+                        if (!shouldCommit()) throw error
+                        // If the Google Cast receiver dropped its TLS socket between tracks (common on Nest Mini),
+                        // transparently reconnect a fresh session while keeping the same proxy server alive.
+                        val canReconnectGoogleCast =
+                            device.protocol == CastProtocol.GOOGLE_CAST && !targetSession.state.value.connected
+                        if (!targetSession.state.value.connected && !canReconnectGoogleCast) throw error
+                        Logger.w(
+                            TAG,
+                            "media replacement retry protocol=${device.protocol} reconnect=$canReconnectGoogleCast type=${error::class.simpleName ?: "unknown"}",
+                        )
                         delay(REPLACE_RETRY_DELAY_MS.milliseconds)
                         if (!settings.castEnabled) {
                             activeProxy.discardMedia(replacementUrl)
@@ -359,12 +367,11 @@ class JvmCastManager(
                             )
                             return@withLock false
                         }
-                        if (!activeSession.state.value.connected) throw error
                         if (!shouldCommit()) {
                             activeProxy.discardMedia(replacementUrl)
                             stagedUrl = null
                             resumeAbandonedReplacementLocked(
-                                activeSession = activeSession,
+                                activeSession = targetSession,
                                 device = device,
                                 loadStarted = loadStarted,
                                 nextMediaGeneration = nextMediaGeneration,
@@ -372,8 +379,18 @@ class JvmCastManager(
                             )
                             return@withLock false
                         }
+                        if (canReconnectGoogleCast) {
+                            val receiverAddress = withContext(Dispatchers.IO) { resolveReceiverAddress(device.host) }
+                            val oldSession = targetSession
+                            val freshSession = GoogleCastSession(scope, receiverAddress, device.port)
+                            session = freshSession
+                            targetSession = freshSession
+                            withContext(Dispatchers.IO) { runCatching { oldSession.close() } }
+                        } else if (!targetSession.state.value.connected) {
+                            throw error
+                        }
                         load()
-                        check(activeSession.state.value.connected) { "Cast receiver disconnected during media load" }
+                        check(targetSession.state.value.connected) { "Cast receiver disconnected during media load" }
                     }
                     if (!settings.castEnabled || !shouldCommit()) {
                         activeProxy.discardMedia(replacementUrl)
@@ -385,7 +402,7 @@ class JvmCastManager(
                             )
                         } else {
                             resumeAbandonedReplacementLocked(
-                                activeSession = activeSession,
+                                activeSession = targetSession,
                                 device = device,
                                 loadStarted = loadStarted,
                                 nextMediaGeneration = nextMediaGeneration,
@@ -403,24 +420,24 @@ class JvmCastManager(
                             _state.value.copy(
                                 status = CastConnectionStatus.CONNECTED,
                                 isPlaying = autoplay,
-                                isBuffering = activeSession.state.value.isBuffering,
+                                isBuffering = targetSession.state.value.isBuffering,
                                 positionMs = positionMs.coerceAtLeast(0L),
                                 durationMs = media.durationMs,
-                                volume = activeSession.state.value.volume,
+                                volume = targetSession.state.value.volume,
                                 hasEnded = false,
                                 error = null,
                                 mediaGeneration = nextMediaGeneration,
                                 queueEntry = media.queueEntry,
                                 mediaVideoId = media.resource.musicVideoId ?: media.resource.videoId,
                             )
-                        observeSessionState(activeSession, device, nextMediaGeneration)
+                        observeSessionState(targetSession, device, nextMediaGeneration)
                         if (autoplay) watchStreamRequest(activeProxy, nextMediaGeneration)
                     }
                     true
                 } catch (e: CancellationException) {
                     stagedUrl?.let(activeProxy::discardMedia)
                     resumeAbandonedReplacementLocked(
-                        activeSession = activeSession,
+                        activeSession = targetSession,
                         device = device,
                         loadStarted = loadStarted,
                         nextMediaGeneration = nextMediaGeneration,
