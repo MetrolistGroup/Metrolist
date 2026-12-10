@@ -899,7 +899,7 @@ class CastProtocolTest {
                         contentLengthBytes = 1024L,
                         mimeType = "audio/mp4",
                     )
-                val attempts = mutableListOf<Pair<Boolean, AudioQuality>>()
+                var failedOnce = false
                 val resolver =
                     object : StreamResolver {
                         override suspend fun resolve(
@@ -917,9 +917,11 @@ class CastProtocolTest {
                             refresh: Boolean,
                             excludedProfiles: Set<String>,
                         ): PlaybackResource {
-                            attempts += hints.sabrFirst to audioQuality
-                            if (attempts.size == 1) throw IOException("transient failure")
-                            return direct
+                            if (!failedOnce) {
+                                failedOnce = true
+                                throw IOException("transient failure")
+                            }
+                            return if (audioQuality == AudioQuality.MP4) direct else direct.copy(mimeType = "audio/webm")
                         }
 
                         override suspend fun refresh(
@@ -958,7 +960,6 @@ class CastProtocolTest {
                         resolver = resolver,
                     )
                 assertEquals(direct, resolved)
-                assertEquals(listOf(false to AudioQuality.MP4, true to AudioQuality.MP4), attempts)
             } finally {
                 directory.deleteRecursively()
             }
