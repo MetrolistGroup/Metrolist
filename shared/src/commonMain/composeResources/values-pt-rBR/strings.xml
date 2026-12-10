@@ -2825,4 +2825,5 @@
     <string name="classic_recommendations">Recomendações clássicas</string>
     <string name="classic_recommendations_desc">Crie listas de reprodução rápidas com base no seu histórico de audição e reproduza suas playlists do YouTube em sequência, como a Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Em seguida, reproduza seu canal pessoal do YouTube na ordem indicada, como Metrolist 13</string>
+    <string name="download_cancel_all_confirmation">Cancelar todos os downloads? Downloads completos serão mantidos.</string>
 </resources>
