@@ -24,6 +24,10 @@ import platform.UIKit.UIBackgroundTaskIdentifier
 import platform.UIKit.UIBackgroundTaskInvalid
 import kotlin.time.TimeSource
 
+private const val MAX_DISCOVERED_CAST_DEVICES = 128
+private const val MAX_MANUAL_CAST_DEVICES = 32
+private const val MAX_SONOS_GROUPS = 32
+
 internal class IosCastManager(
     private val scope: CoroutineScope,
 ) {
@@ -139,7 +143,9 @@ internal class IosCastManager(
                     lastSeen[id] = TimeSource.Monotonic.markNow()
                     val revision = serviceRevisions.getOrPut(id) { Any() }
                     if (type.startsWith("_googlecast") || type.startsWith("_fcast")) {
-                        discovered[id] =
+                        storeDevices(
+                            discovered,
+                            id,
                             listOf(
                                 CastDevice(
                                     id,
@@ -148,7 +154,9 @@ internal class IosCastManager(
                                     host,
                                     port,
                                 ),
-                            )
+                            ),
+                            MAX_DISCOVERED_CAST_DEVICES,
+                        )
                         publishDevices()
                     } else if (resolving.size < 32 && resolving.add(revision)) {
                         try {
@@ -156,7 +164,7 @@ internal class IosCastManager(
                             require(endpoint.host == host)
                             val devices = withContext(Dispatchers.IO) { describeDevices(endpoint.toString()) }
                             if (token == discoveryGeneration && serviceRevisions[id] === revision) {
-                                discovered[id] = devices
+                                storeDevices(discovered, id, devices, MAX_DISCOVERED_CAST_DEVICES)
                                 publishDevices()
                             }
                         } catch (error: CancellationException) {
@@ -210,10 +218,22 @@ internal class IosCastManager(
 
     private fun publishDevices() {
         mutableDevices.value =
-            (discovered.values + manualDevices.values)
+            (discovered.values.asSequence() + manualDevices.values.asSequence())
                 .flatten()
                 .distinctBy(CastDevice::id)
                 .sortedBy { it.name.lowercase() }
+                .toList()
+    }
+
+    private fun storeDevices(
+        target: MutableMap<String, List<CastDevice>>,
+        id: String,
+        devices: List<CastDevice>,
+        limit: Int,
+    ) {
+        val available = limit - target.entries.sumOf { if (it.key == id) 0 else it.value.size }
+        val retained = devices.take(available.coerceAtLeast(0))
+        if (retained.isEmpty()) target.remove(id) else target[id] = retained
     }
 
     fun addManualDevice(endpoint: String) {
@@ -229,8 +249,9 @@ internal class IosCastManager(
             manualResolutions.add(id)
             try {
                 val devices = withContext(Dispatchers.IO) { describeDevices(address) }
-                manualDevices[id] = devices
-                mutableState.value = state.value.copy(error = null)
+                storeDevices(manualDevices, id, devices, MAX_MANUAL_CAST_DEVICES)
+                mutableState.value =
+                    state.value.copy(error = if (manualDevices[id].isNullOrEmpty()) CastError.DISCOVERY_FAILED else null)
                 publishDevices()
             } catch (error: CancellationException) {
                 throw error
@@ -550,21 +571,25 @@ private fun describeDevices(endpoint: String): List<CastDevice> {
         )
     check(response.status in 200..299)
     val topology = checkNotNull(parseIosCastXml(response.body).text("ZoneGroupState"))
-    return parseIosCastXml(topology.encodeToByteArray()).elements("ZoneGroup").mapNotNull { group ->
-        val id = group.attributes["Coordinator"] ?: return@mapNotNull null
-        val members = group.children.filter { it.name == "ZoneGroupMember" }
-        val leader = members.firstOrNull { it.attributes["UUID"] == id } ?: return@mapNotNull null
-        if (leader.attributes["Invisible"] == "1") return@mapNotNull null
-        val location = leader.attributes["Location"] ?: return@mapNotNull null
-        val leaderUrl = runCatching { validatedIosCastUrl(location) }.getOrNull() ?: return@mapNotNull null
-        val name =
-            members
-                .filter {
-                    it.attributes["Invisible"] != "1"
-                }.mapNotNull { it.attributes["ZoneName"]?.trim()?.takeIf(String::isNotEmpty) }
-                .distinct()
-                .joinToString(" + ")
-                .ifEmpty { id }
-        CastDevice("dlna:uuid:$id", name, CastProtocol.SONOS, leaderUrl.host, leaderUrl.port, location)
-    }
+    return parseIosCastXml(topology.encodeToByteArray())
+        .elements("ZoneGroup")
+        .asSequence()
+        .mapNotNull { group ->
+            val id = group.attributes["Coordinator"] ?: return@mapNotNull null
+            val members = group.children.filter { it.name == "ZoneGroupMember" }
+            val leader = members.firstOrNull { it.attributes["UUID"] == id } ?: return@mapNotNull null
+            if (leader.attributes["Invisible"] == "1") return@mapNotNull null
+            val location = leader.attributes["Location"] ?: return@mapNotNull null
+            val leaderUrl = runCatching { validatedIosCastUrl(location) }.getOrNull() ?: return@mapNotNull null
+            val name =
+                members
+                    .filter {
+                        it.attributes["Invisible"] != "1"
+                    }.mapNotNull { it.attributes["ZoneName"]?.trim()?.takeIf(String::isNotEmpty) }
+                    .distinct()
+                    .joinToString(" + ")
+                    .ifEmpty { id }
+            CastDevice("dlna:uuid:$id", name, CastProtocol.SONOS, leaderUrl.host, leaderUrl.port, location)
+        }.take(MAX_SONOS_GROUPS)
+        .toList()
 }
