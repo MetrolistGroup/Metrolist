@@ -2310,9 +2310,8 @@ object PlayerState {
                             if (currentTrack?.id != selection.currentSongId || Settings.shared.audioQuality != selection.audioQuality) {
                                 return@launch
                             }
-                            val allowSabr = !player.shouldDeferSabrCache(target.id, completedCachePlaybackInstanceId.value)
                             withContext(Dispatchers.IO) {
-                                SongCacheManager.prefetchPlayback(resource, allowSabr = allowSabr, audioQuality = quality)
+                                SongCacheManager.prefetchPlayback(resource, audioQuality = quality)
                             }
                         }
                     }
