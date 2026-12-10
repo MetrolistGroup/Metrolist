@@ -499,8 +499,7 @@ internal class AndroidQueueTransitions(
                     ) {
                         return@launch
                     }
-                    val allowSabr = candidate.id !in activeSabrCacheIds() && resource.videoId !in activeSabrCacheIds()
-                    audioCacheManager.prefetchPlayback(resource, allowSabr = allowSabr, audioQuality = quality)
+                    audioCacheManager.prefetchPlayback(resource, audioQuality = quality)
                 }
             }
     }

@@ -419,14 +419,13 @@ class AudioCacheManager(
 
     suspend fun prefetchPlayback(
         resource: PlaybackResource,
-        allowSabr: Boolean = false,
         audioQuality: AudioQuality? = playbackAudioQuality(),
     ): Boolean {
         return try {
             val budget = currentPlaybackCaptureBudget()
             if (budget < 1024L) return false
             val cacheResource =
-                cacheableAudioResource(resource)?.takeIf { it.isDirectFile || (allowSabr && it.isSabr) }
+                cacheableAudioResource(resource)?.takeIf { it.isDirectFile }
                     ?: return false
             val targetSongId = cacheResource.musicVideoId ?: cacheResource.videoId
             if (isDownloaded(targetSongId, readSpanProbe = true) || isCached(targetSongId, readSpanProbe = true)) return true
@@ -440,9 +439,9 @@ class AudioCacheManager(
                 resource = cacheResource,
                 directory = playbackCaptureDirectory(context),
                 budgetBytes = budget,
-                complete = true,
+                // Upcoming tracks get only their head; the 1/3 completion fills songs that actually play.
+                complete = false,
                 audioQuality = audioQuality,
-                allowSabr = allowSabr,
                 currentBudgetBytes = ::currentPlaybackCaptureBudget,
             )
         } catch (cancelled: CancellationException) {
