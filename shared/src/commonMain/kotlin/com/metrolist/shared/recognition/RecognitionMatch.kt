@@ -72,7 +72,9 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     val targetTitle = result.title.normalizedAlnum()
     val targetTitleClean = result.title.stripTitleAnnotations().normalizedAlnum()
     val targetMainArtists = result.artist.splitArtists()
-    val targetArtists = (targetMainArtists + result.title.extractFeaturedArtists()).distinct()
+    val targetFeaturedArtists = result.title.extractFeaturedArtists()
+    val targetArtists = (targetMainArtists + targetFeaturedArtists).distinct()
+    val targetMainArtistNormalized = result.artist.normalizedAlnum()
     if (targetTitle.isEmpty() || targetMainArtists.isEmpty()) return 0
 
     val candidateTitleRaw = this.title
@@ -107,6 +109,8 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     if (titleScore == 0) return 0
 
     val candidateTitleFeaturedArtists = candidateTitleRaw.extractFeaturedArtists()
+    val candidatePerArtistNormalized =
+        artists.map { it.name.removeSuffixIgnoreCase(" - Topic").normalizedAlnum() }.filter { it.isNotEmpty() }
     val candidateMetadataArtists =
         artists.flatMap { it.name.removeSuffixIgnoreCase(" - Topic").splitArtists() }.distinct()
     val candidateArtists = (candidateMetadataArtists + candidateTitleFeaturedArtists).distinct()
@@ -116,6 +120,8 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     val artistScore =
         when {
             candidateArtistsJoined.isNotEmpty() && candidateArtistsJoined == targetArtistsJoined -> 100
+            targetMainArtistNormalized in candidatePerArtistNormalized &&
+                targetFeaturedArtists.all { it in candidateArtists } -> 100
             targetArtists.all { it in candidateArtists } -> 85
             hasConfirmedVideoArtistPrefix &&
                 targetArtists.all { it in videoArtistPart || it in candidateTitleFeaturedArtists } -> 70
@@ -132,7 +138,7 @@ private val ARTIST_SEPARATOR_REGEX = Regex(
 )
 
 private val TITLE_ANNOTATION_REGEX = Regex(
-    """\s*[\(\[]\s*(?![^)\]]*\b(?:live|remix|acoustic|instrumental|karaoke|cover|demo|sped\s+up|slowed)\b)(?:(?:official|lyrics?|lyric\s+video|audio|video|music\s+video|remaster(?:ed)?|featuring)\b|(?:feat|ft|prod)\b\.?)(?:[^)\]]*?)[\)\]]""",
+    """\s*[\(\[]\s*(?:(?![^)\]]*\b(?:live|remix|acoustic|instrumental|karaoke|cover|demo|sped\s+up|slowed)\b)(?:(?:official|lyrics?|lyric\s+video|audio|video|music\s+video|remaster(?:ed)?)\b|prod\b\.?)|(?:featuring\b|(?:feat|ft)\b\.?))(?:[^)\]]*?)[\)\]]""",
     RegexOption.IGNORE_CASE,
 )
 
