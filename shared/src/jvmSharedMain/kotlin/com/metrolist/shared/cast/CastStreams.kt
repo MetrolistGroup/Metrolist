@@ -95,8 +95,10 @@ private val localAudioTypes =
 private val CastProtocol?.needsRendererAudio: Boolean
     get() = this == CastProtocol.DLNA || this == CastProtocol.SONOS
 
-// DLNA TVs and Sonos can't decode WebM/Opus; YouTube's AAC (m4a) rendition of the same track plays natively.
-fun castAudioQuality(protocol: CastProtocol?): AudioQuality? = AudioQuality.MP4.takeIf { protocol.needsRendererAudio }
+// DLNA TVs and Sonos can't decode WebM/Opus, and Google Nest Mini / Default Media Receiver is far more reliable
+// with YouTube's native AAC (m4a) rendition than WebM/Opus over HTTP range proxy.
+fun castAudioQuality(protocol: CastProtocol?): AudioQuality? =
+    AudioQuality.MP4.takeIf { protocol.needsRendererAudio || protocol == CastProtocol.GOOGLE_CAST }
 
 fun PlaybackResource.isPlayableOn(protocol: CastProtocol?): Boolean =
     !protocol.needsRendererAudio || mimeType?.substringBefore(';')?.trim()?.lowercase() in rendererAudioTypes
@@ -276,9 +278,16 @@ internal suspend fun refreshCastResource(
 ): PlaybackResource? {
     val song = media.queueEntry?.song ?: return null
     if (resolver == null || media.resource.castLocalFile() != null) return null
+    val currentMime = media.resource.mimeType?.substringBefore(';')?.trim()?.lowercase()
+    val keepMp4Rendition =
+        protocol.needsRendererAudio ||
+            (protocol == CastProtocol.GOOGLE_CAST && (currentMime == "audio/mp4" || currentMime == "audio/x-m4a"))
     val quality =
-        castAudioQuality(protocol)
-            ?: runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+        if (keepMp4Rendition) {
+            AudioQuality.MP4
+        } else {
+            runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+        }
     val resource =
         resolver.resolveRemote(song.id, song.toContentHints(wantVideo = false).forCastStream(protocol), quality, song, refresh = true)
     return withContext(Dispatchers.IO) { resource.preparedForCast(protocol) }

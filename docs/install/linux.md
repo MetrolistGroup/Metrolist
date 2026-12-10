@@ -83,7 +83,7 @@ Metrolist uses the default home directories when `XDG_DATA_HOME`, `XDG_CONFIG_HO
 
 ### Sonos and DLNA with firewalld
 
-Discovery sends SSDP searches to `239.255.255.250:1900`. Speakers reply from UDP port 1900 to a temporary local UDP port. Allowing only incoming destination port 1900 does not allow these replies. Metrolist serves cast audio on TCP port `57643` for the entire session, including song changes. This applies to Google Cast and FCast too. The app reports an error if it cannot bind this port or if the receiver has not requested the stream after 15 seconds of requested playback. A missing request can indicate a firewall, routing or receiver problem.
+Discovery sends SSDP searches to `239.255.255.250:1900`. Speakers reply from UDP port 1900 to a temporary local UDP port. Allowing only incoming destination port 1900 does not allow these replies. Metrolist serves cast audio on TCP port `57643` for the entire session, including song changes, and falls back to an OS-assigned ephemeral port if `57643` is already in use. This applies to Google Cast and FCast too. If you restrict your firewall to port `57643`, keep `57643` free so the proxy does not fall back to an unallowed ephemeral port. The app reports an error if it cannot bind a listener or if the receiver has not requested the stream after 15 seconds of requested playback. A missing request can indicate a firewall, routing or receiver problem.
 
 Check the Wi-Fi or Ethernet interface's zone with `firewall-cmd --get-active-zones`. For a speaker at `192.168.8.50` in the `public` zone, allow its discovery replies and audio requests:
 

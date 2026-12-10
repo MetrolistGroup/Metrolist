@@ -282,21 +282,43 @@ internal class GoogleCastSession(
         }
         val response =
             try {
-                // The receiver stops the Default Media Receiver after idling or when another sender takes over.
-                if (transportId == null) connectApplication()
-                val destination =
-                    transportId ?: run {
-                        connectApplication()
-                        requireNotNull(transportId)
+                suspend fun sendLoad(): JsonObject {
+                    val destination =
+                        transportId ?: run {
+                            connectApplication(forceLaunch = false)
+                            requireNotNull(transportId)
+                        }
+                    return request(MEDIA_NAMESPACE, destination, "LOAD", LOAD_TIMEOUT_MS) {
+                        receiverSessionId?.let { put("sessionId", it) }
+                        put(
+                            "media",
+                            googleCastMediaInformation(mediaUrl, media),
+                        )
+                        put("autoplay", autoplay)
+                        put("currentTime", positionMs / 1000.0)
                     }
-                request(MEDIA_NAMESPACE, destination, "LOAD", LOAD_TIMEOUT_MS) {
-                    receiverSessionId?.let { put("sessionId", it) }
-                    put(
-                        "media",
-                        googleCastMediaInformation(mediaUrl, media),
-                    )
-                    put("autoplay", autoplay)
-                    put("currentTime", positionMs / 1000.0)
+                }
+
+                // The receiver stops or stales the Default Media Receiver between tracks or when idle.
+                // If LOAD fails or times out on a reused transport, force a fresh LAUNCH and retry once.
+                val firstAttempt =
+                    try {
+                        sendLoad()
+                    } catch (error: SocketTimeoutException) {
+                        if (closed) throw error
+                        null
+                    }
+                if (firstAttempt != null && firstAttempt.type() == "MEDIA_STATUS") {
+                    firstAttempt
+                } else {
+                    check(!closed) { "Cast session closed during load" }
+                    synchronized(this@GoogleCastSession) {
+                        transportId = null
+                        receiverSessionId = null
+                        mediaSessionId = null
+                    }
+                    connectApplication(forceLaunch = true)
+                    sendLoad()
                 }
             } finally {
                 loading = false
@@ -346,9 +368,10 @@ internal class GoogleCastSession(
         }
     }
 
-    private suspend fun connectApplication() {
+    private suspend fun connectApplication(forceLaunch: Boolean = false) {
         val (statusSeq, statusResponse) = requestWithSeq(RECEIVER_NAMESPACE, RECEIVER_ID, "GET_STATUS")
-        var matched = findDefaultReceiver(statusResponse)?.let { statusSeq to it }
+        var matched = if (forceLaunch) null else findDefaultReceiver(statusResponse)?.let { statusSeq to it }
+        val freshlyLaunched = matched == null
         if (matched == null) {
             val launchStartSeq = messageSequences.get()
             val (launchSeq, launchResponse) =
@@ -387,6 +410,10 @@ internal class GoogleCastSession(
             mediaSessionId = null
         }
         sendConnection(nextTransportId)
+        if (freshlyLaunched) {
+            // Give Google Nest Mini / CAF receiver a brief window to finish binding its media message listener.
+            delay(POST_LAUNCH_SETTLE_MS.milliseconds)
+        }
     }
 
     override suspend fun play() = withContext(Dispatchers.IO) { sendMediaCommand("PLAY") }
@@ -507,6 +534,7 @@ internal class GoogleCastSession(
             buildJsonObject {
                 put("type", "CONNECT")
                 put("origin", buildJsonObject {})
+                put("userAgent", "Metrolist")
             }.toString(),
         )
     }
@@ -527,9 +555,32 @@ internal class GoogleCastSession(
     }
 
     private fun readLoop() {
+        var consecutiveReadTimeouts = 0
+        val headerBytes = ByteArray(Int.SIZE_BYTES)
+        var headerRead = 0
         try {
             while (!closed) {
-                val size = readGoogleCastFrameSize(input) ?: break
+                while (headerRead < Int.SIZE_BYTES) {
+                    val read =
+                        try {
+                            input.read(headerBytes, headerRead, Int.SIZE_BYTES - headerRead)
+                        } catch (timeout: SocketTimeoutException) {
+                            if (closed) return
+                            consecutiveReadTimeouts++
+                            if (consecutiveReadTimeouts >= MAX_CONSECUTIVE_READ_TIMEOUTS) throw timeout
+                            // Actively probe the receiver while preserving any partial frame header bytes already read.
+                            send(HEARTBEAT_NAMESPACE, RECEIVER_ID, buildJsonObject { put("type", "PING") }.toString())
+                            continue
+                        }
+                    if (read < 0) {
+                        if (headerRead == 0) return
+                        throw EOFException("Receiver closed during message header")
+                    }
+                    headerRead += read
+                    consecutiveReadTimeouts = 0
+                }
+                val size = ByteBuffer.wrap(headerBytes).int
+                headerRead = 0
                 require(size in 1..MAX_CAST_MESSAGE_SIZE)
                 val message = decodeCastWireMessage(input.readUpTo(size).also { require(it.size == size) })
                 if (message.namespace == HEARTBEAT_NAMESPACE && message.payloadObject()?.type() == "PING") {
@@ -546,10 +597,31 @@ internal class GoogleCastSession(
                         updateReceiverStatus(payload, seq)
                     }
 
+                    "CLOSE" -> {
+                        if (message.namespace == CONNECTION_NAMESPACE) {
+                            var shouldCloseSession = false
+                            synchronized(this) {
+                                if (message.sourceId == transportId) {
+                                    if (!loading && !_state.value.hasEnded) {
+                                        // Another sender or the user stopped the receiver app during active playback.
+                                        shouldCloseSession = true
+                                    } else {
+                                        // Between tracks, clear the dead transport so the next LOAD relaunches cleanly.
+                                        transportId = null
+                                        receiverSessionId = null
+                                        mediaSessionId = null
+                                    }
+                                }
+                            }
+                            if (shouldCloseSession) {
+                                close()
+                                break
+                            }
+                        }
+                    }
+
                     "LOAD_FAILED", "LOAD_CANCELLED" -> {
-                        // A superseded load can report failure after replacement playback has started.
-                        val requestId = payload["requestId"]?.jsonPrimitive?.intOrNull
-                        if (requestId != null && requestId == currentLoadRequestId) close()
+                        // Deliver to requestWithSeq so load() can force-relaunch the receiver app and retry instead of killing the socket.
                     }
                 }
                 messages.tryEmit(seq to message)
@@ -698,14 +770,16 @@ internal class GoogleCastSession(
         const val CONNECT_TIMEOUT_MS = 8_000
         const val READ_TIMEOUT_MS = 30_000
         const val COMMAND_TIMEOUT_MS = 8_000L
-        const val LAUNCH_TIMEOUT_MS = 12_000L
+        const val LAUNCH_TIMEOUT_MS = 15_000L
 
         // Receivers fetch and buffer the first segment before answering LOAD, which can take long on slow networks.
         const val LOAD_TIMEOUT_MS = 25_000L
+        const val POST_LAUNCH_SETTLE_MS = 300L
         const val HEARTBEAT_INTERVAL_MS = 5_000L
         const val POSITION_INTERVAL_MS = 1_000L
         const val STATUS_INTERVAL_MS = 15_000L
         const val MAX_CONSECUTIVE_POLL_ERRORS = 5
+        const val MAX_CONSECUTIVE_READ_TIMEOUTS = 2
     }
 }
 
