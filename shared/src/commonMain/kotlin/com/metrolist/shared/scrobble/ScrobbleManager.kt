@@ -255,8 +255,10 @@ class ScrobbleManager internal constructor(
         val song: SongItem,
         val startedAtTimestamp: Long,
         var playedMs: Long,
-        var renderingSinceMs: Long?,
-        val settled: Boolean,
+        // The occurrence's generation, so an enqueue still running at detachment reports back here.
+        val generation: Long,
+        var settled: Boolean,
+        var inFlight: Boolean,
     )
 
     private var fadingOut: FadingOutScrobble? = null
@@ -265,10 +267,7 @@ class ScrobbleManager internal constructor(
      * Moves [songId]'s session aside while it fades out, so its remaining audible time can still count. The
      * session leaves the current slot, so starting the next song cannot stop and submit it a second time.
      */
-    fun detachFadingOutSession(
-        songId: String,
-        rendering: Boolean,
-    ) {
+    fun detachFadingOutSession(songId: String) {
         val song = currentSong?.takeIf { it.id == songId } ?: return
         finishFadingOutSession()
         updatePlayedTime()
@@ -278,8 +277,9 @@ class ScrobbleManager internal constructor(
                 song = song,
                 startedAtTimestamp = songStartedAtTimestamp,
                 playedMs = totalPlayedMs,
-                renderingSinceMs = monotonicClock().takeIf { rendering },
-                settled = isScrobbled || hasInheritedScrobblePending || isScrobbleInFlight,
+                generation = songGeneration,
+                settled = isScrobbled || hasInheritedScrobblePending,
+                inFlight = isScrobbleInFlight,
             )
         songGeneration++
         scrobbleJob?.cancel()
@@ -288,19 +288,17 @@ class ScrobbleManager internal constructor(
         lastUpdateMs = null
     }
 
-    /** Counts the detached session's time only while the fading-out audio is audible. */
-    fun setFadingOutRendering(rendering: Boolean) {
-        val tail = fadingOut ?: return
-        val now = monotonicClock()
-        tail.renderingSinceMs?.let { tail.playedMs += (now - it).coerceAtLeast(0L) }
-        tail.renderingSinceMs = now.takeIf { rendering }
+    /** Adds audio the fading-out song actually played, as measured by its player. */
+    fun addFadingOutPlayedMs(playedMs: Long) {
+        fadingOut?.let { it.playedMs += playedMs.coerceAtLeast(0L) }
     }
 
     /** Ends the detached session and scrobbles it if its time, including the fade-out, reaches the threshold. */
     fun finishFadingOutSession() {
-        setFadingOutRendering(false)
         val tail = fadingOut ?: return
         fadingOut = null
+        // An enqueue still running keeps its own result, as it would if the song had stopped normally.
+        if (tail.inFlight) return
         scrobbleSessionIfThresholdReached(
             tail.song,
             DcScrobbleSession(
@@ -418,6 +416,12 @@ class ScrobbleManager internal constructor(
             if (generation == songGeneration) {
                 if (completed) isScrobbled = true
                 isScrobbleInFlight = false
+            } else {
+                // A failed enqueue for a song now fading out stays eligible, so the tail can submit it again.
+                fadingOut?.takeIf { it.generation == generation }?.let { tail ->
+                    if (completed) tail.settled = true
+                    tail.inFlight = false
+                }
             }
         }
     }

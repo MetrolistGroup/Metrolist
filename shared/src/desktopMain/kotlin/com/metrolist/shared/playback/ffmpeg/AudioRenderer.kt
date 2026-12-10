@@ -726,6 +726,13 @@ class AudioRenderer internal constructor(
 
     fun isPlaying(): Boolean = isPlaying && hasWrittenAudio
 
+    /** Audio the output device has consumed; frames still waiting in a partial period are not counted. */
+    fun renderedOutputMs(): Long =
+        synchronized(safeLock) {
+            if (closed) return 0L
+            currentOutputFrame() * 1_000L / sampleRate
+        }
+
     fun getAudioSessionId(): Int = 0
 
     fun setPreferredDevice(device: Any?) {

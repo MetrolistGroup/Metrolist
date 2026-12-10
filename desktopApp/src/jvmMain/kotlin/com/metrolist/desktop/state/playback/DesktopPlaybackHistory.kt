@@ -27,7 +27,6 @@ internal class DesktopPlaybackHistory(
     // The outgoing song keeps its own session while it fades out under the promoted track.
     private var tailSong: SongItem? = null
     private var tailClock: ListeningHistoryClock? = null
-    private var tailRendering = false
     private var playing = false
     private var closed = false
     private val finalization = Mutex()
@@ -43,13 +42,11 @@ internal class DesktopPlaybackHistory(
     fun onHistoryPausedChanged(paused: Boolean) {
         if (closed) return
         clock.update(playing, paused)
-        tailClock?.update(tailRendering, paused)
     }
 
-    /** Runs the fading-out song's clock only while its audio is audible, honoring paused history. */
-    fun onFadingOutRenderingChanged(rendering: Boolean) {
-        tailRendering = rendering
-        tailClock?.update(rendering, Settings.shared.pauseListenHistory)
+    /** Adds audio the fading-out song actually played, unless history is paused. */
+    fun onFadingOutPlayed(playedMs: Long) {
+        tailClock?.addElapsed(playedMs, Settings.shared.pauseListenHistory)
     }
 
     fun reset(
@@ -93,7 +90,8 @@ internal class DesktopPlaybackHistory(
         if (keepAsTail && !close && song != null && tailSong == null) {
             // The outgoing clock keeps running from where it is, so no interval is counted twice.
             tailSong = song
-            tailClock = clock.also { it.update(tailRendering, pauseHistory) }
+            // From here the tail's time comes from its player's played output instead of the wall clock.
+            tailClock = clock.also { it.update(false, pauseHistory) }
             clock = ListeningHistoryClock(nowMs)
             reset(nextSong?.id, nextSong)
             onPlayingChanged(isPlaying)

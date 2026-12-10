@@ -869,7 +869,7 @@ object PlayerState {
                 if (previousSongId == song.id && externalReportingEnabled) {
                     // A repeated song fading into itself still keeps its outgoing occurrence's session.
                     player.fadingOutSongId.value?.takeIf { it == song.id }?.let {
-                        scrobbleManager.detachFadingOutSession(it, player.fadingOutRendering.value)
+                        scrobbleManager.detachFadingOutSession(it)
                     }
                     scrobbleManager.onPlayerStateChanged(player.isPlaying.value, song, newPlayback = true)
                 }
@@ -2104,9 +2104,13 @@ object PlayerState {
             }
         }
         scope.launch {
-            player.fadingOutRendering.collect { rendering ->
-                history.onFadingOutRenderingChanged(rendering)
-                scrobbleManager.setFadingOutRendering(rendering)
+            var lastPlayedMs = player.fadingOutPlayedMs.value
+            player.fadingOutPlayedMs.collect { totalMs ->
+                val playedMs = totalMs - lastPlayedMs
+                lastPlayedMs = totalMs
+                if (playedMs <= 0L) return@collect
+                history.onFadingOutPlayed(playedMs)
+                scrobbleManager.addFadingOutPlayedMs(playedMs)
             }
         }
         scope.launch {
@@ -2241,7 +2245,7 @@ object PlayerState {
             }.collectLatest { (playing, song) ->
                 if (externalReportingEnabled) {
                     player.fadingOutSongId.value?.takeIf { it != song?.id }?.let {
-                        scrobbleManager.detachFadingOutSession(it, player.fadingOutRendering.value)
+                        scrobbleManager.detachFadingOutSession(it)
                     }
                     scrobbleManager.onPlayerStateChanged(playing, song)
                 }
