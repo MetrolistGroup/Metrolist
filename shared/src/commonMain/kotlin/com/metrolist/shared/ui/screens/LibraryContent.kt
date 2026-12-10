@@ -376,10 +376,12 @@ fun LibraryContent(
             )
         }
     val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
-    val preparedItems by produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
-        if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
+    val preparedItems by key(effectiveFilter) {
+        produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
+            if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
 
-        value = presentation.prepare(presentationInput)
+            value = presentation.prepare(presentationInput)
+        }
     }
     LaunchedEffect(effectiveSortType, sortDirection) {
         onSearchDescendingChange(effectiveSortType == LibrarySortType.NAME && sortDirection == SortDirection.DESCENDING)
