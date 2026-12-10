@@ -41,6 +41,7 @@ internal fun IosDiscordPresenceEffect(
     IosAppearanceProvider {
         val latestPlayback = rememberUpdatedState(playback)
         val latestSpeed = rememberUpdatedState(playbackSpeed)
+        val latestReporting = rememberUpdatedState(reportingEnabled)
         val unknownArtist = rememberUpdatedState(stringResource(Res.string.unknown_artist))
         val unknownAlbum = rememberUpdatedState(stringResource(Res.string.discord_unknown_album))
         val button1 = rememberUpdatedState(stringResource(Res.string.discord_button1_text_default))
@@ -64,13 +65,13 @@ internal fun IosDiscordPresenceEffect(
                 DiscordRpcManager.setForeground(false)
             }
         }
-        LaunchedEffect(reportingEnabled) {
+        LaunchedEffect(Unit) {
             maintainDiscordPlaybackSession(
                 updates =
                     combine(
                         snapshotFlow { Settings.shared.enableDiscordIntegration },
                         discordSettingsVisible,
-                        reportingEnabled,
+                        snapshotFlow { latestReporting.value }.flatMapLatest { it },
                     ) { enabled, settingsVisible, reporting -> (enabled to settingsVisible) to reporting }
                         .flatMapLatest { (visibility, reporting) ->
                             val (enabled, settingsVisible) = visibility
