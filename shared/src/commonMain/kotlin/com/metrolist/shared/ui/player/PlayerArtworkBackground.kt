@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -244,6 +245,39 @@ internal fun PlayerBlurredArtworkBackground(
         lyricsGradient = isLyricsVisible,
         pendingScrimAlpha = 0.5f,
     )
+}
+
+@Composable
+fun PlayerFullscreenArtworkBackground(
+    thumbnailUrl: String,
+    playerBackground: PlayerBackgroundStyle,
+    backgroundColor: Color,
+    gradientColors: List<Color>,
+    isLandscape: Boolean,
+    active: Boolean,
+    textBounds: Rect?,
+    onTextColorChanged: (String, Color?) -> Unit,
+    canvasKey: Pair<String, String>?,
+    canvasReady: Boolean,
+    canvasContent: (@Composable (Modifier) -> Unit)?,
+) {
+    CompositionLocalProvider(LocalPlayerBackgroundAnimating provides active) {
+        FullscreenThumbnailBackground(
+            thumbnailUrl = thumbnailUrl,
+            playerBackground = playerBackground,
+            backgroundColor = backgroundColor,
+            gradientColorStops = playerGradientStops(gradientColors),
+            alpha = 1f,
+            transitionBounds = null,
+            isLandscape = isLandscape,
+            controlsBesideArtwork = isLandscape,
+            textBounds = textBounds,
+            onContrastChanged = { url, contrast -> onTextColorChanged(url, contrast?.textColor) },
+            canvasKey = canvasKey,
+            canvasReady = canvasReady,
+            canvasContent = canvasContent?.let { render -> @Composable { modifier, _ -> render(modifier) } },
+        )
+    }
 }
 
 @Composable
@@ -967,6 +1001,7 @@ internal val LandscapePlayerVerticalPadding = 20.dp
 internal val LandscapePlayerArtworkSize = 392.dp
 private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
 internal val PlayerArtworkCornerRadius = 12.dp
+val PlayerArtworkShape = RoundedCornerShape(PlayerArtworkCornerRadius)
 private val FullscreenBackdropBlurRadius = 48.dp
 private val FullscreenBottomBlurRadius = 24.dp
 private const val BLURRED_ARTWORK_SCRIM_ALPHA = 0.12f

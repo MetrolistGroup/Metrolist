@@ -680,18 +680,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.settings_player_control_summary),
                 ) { settings.showPlayerVideoButton = it }
 
-                if (host.platform != SettingsPlatform.DESKTOP) {
-                    choice(
-                        id = "playerThumbnailStyle",
-                        title = stringResource(Res.string.player_thumbnail_style),
-                        valueLabel = thumbnailChoices.first { it.id == selectedThumbnailStyle.name }.label,
-                        choices = thumbnailChoices,
-                        selectedChoiceId = selectedThumbnailStyle.name,
-                        description = stringResource(Res.string.settings_thumbnail_shape_summary),
-                    ) { selected ->
-                        val style = PlayerThumbnailStyle.valueOf(selected)
-                        settings.playerThumbnailStyle = style
-                    }
+                choice(
+                    id = "playerThumbnailStyle",
+                    title = stringResource(Res.string.player_thumbnail_style),
+                    valueLabel = thumbnailChoices.first { it.id == selectedThumbnailStyle.name }.label,
+                    choices = thumbnailChoices,
+                    selectedChoiceId = selectedThumbnailStyle.name,
+                    description = stringResource(Res.string.settings_thumbnail_shape_summary),
+                ) { selected ->
+                    val style = PlayerThumbnailStyle.valueOf(selected)
+                    settings.playerThumbnailStyle = style
                 }
                 choice(
                     id = "playerType",
