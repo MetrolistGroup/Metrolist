@@ -36,6 +36,9 @@ interface AndroidPlaybackPlayer {
 
     /** Whether the outgoing player can keep fading out after the incoming one is promoted. */
     val canFadeOutAfterPromotion: Boolean
+
+    /** The song still fading out under the promoted track, or null when no tail is audible. */
+    val fadingOutSongId: StateFlow<String?>
     val bufferedPosition: StateFlow<Long>
     val duration: StateFlow<Long>
     val currentPlaybackResource: StateFlow<PlaybackResource?>

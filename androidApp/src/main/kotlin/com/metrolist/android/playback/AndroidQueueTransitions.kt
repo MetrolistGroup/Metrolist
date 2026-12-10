@@ -176,7 +176,8 @@ internal class AndroidQueueTransitions(
                         crossfadeDurationMs = crossfadeDurationMs,
                         isPlaying = isPlaying,
                         crossfadeEnabled = Settings.shared.crossfadeEnabled,
-                        isCrossfading = isCrossfading,
+                        // A new fade waits for the previous outgoing tail so it is not cut off.
+                        isCrossfading = isCrossfading || player.fadingOutSongId.value != null,
                         repeatMode = queue.repeatMode.value,
                         isGapless = isGapless,
                         stopAfterCurrentSong = sleepTimer.isStopAfterCurrentSong,
