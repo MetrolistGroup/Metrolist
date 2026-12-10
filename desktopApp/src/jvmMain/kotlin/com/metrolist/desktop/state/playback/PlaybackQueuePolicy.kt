@@ -48,16 +48,27 @@ internal fun decidePlaybackQueueTransition(
 internal suspend fun <T : Any> resolveNextQueueOccurrence(
     queue: MusicQueue,
     isCurrent: () -> Boolean,
+    onDiscard: (T) -> Unit = {},
     resolve: suspend (SongItem) -> T?,
 ): Pair<SongItem, T?>? {
     while (isCurrent()) {
         val state = queue.state.value
         val target = state.entries.getOrNull(state.currentIndex + 1) ?: return null
         val resource = resolve(target.song)
-        if (!isCurrent()) return null
+        if (!isCurrent()) {
+            resource?.let(onDiscard)
+            return null
+        }
         val latest = queue.state.value
-        if (latest.entries.getOrNull(latest.currentIndex + 1)?.key != target.key) continue
-        val selected = queue.getNext() ?: return null
+        if (latest.entries.getOrNull(latest.currentIndex + 1)?.key != target.key) {
+            resource?.let(onDiscard)
+            continue
+        }
+        val selected =
+            queue.getNext() ?: run {
+                resource?.let(onDiscard)
+                return null
+            }
         return selected to resource
     }
     return null

@@ -225,15 +225,20 @@ internal data class LegacyAudioFile(
         }
     }
 
-    fun copyTo(target: File) {
+    fun copyTo(
+        target: File,
+        onProgress: () -> Unit = {},
+    ) {
         verify(readSpanProbe = true)
         target.outputStream().use { output ->
             spans.forEach { span ->
+                onProgress()
                 RandomAccessFile(span.path, "r").use { input ->
                     input.seek(span.offset)
                     var remaining = span.length
                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                     while (remaining > 0) {
+                        onProgress()
                         val read = input.read(buffer, 0, minOf(remaining, buffer.size.toLong()).toInt())
                         if (read < 0) throw IOException("Truncated legacy audio span")
                         output.write(buffer, 0, read)
@@ -241,6 +246,7 @@ internal data class LegacyAudioFile(
                     }
                 }
             }
+            onProgress()
             output.fd.sync()
         }
         check(target.length() == size) { "Incomplete legacy audio copy" }

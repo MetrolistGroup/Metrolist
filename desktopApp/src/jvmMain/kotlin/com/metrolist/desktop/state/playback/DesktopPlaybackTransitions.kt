@@ -14,6 +14,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicReference
 
 /** Owns song transitions and cast resolution. EOF cannot supersede a pending selection. */
 internal class DesktopPlaybackTransitions(
@@ -87,21 +88,45 @@ internal class DesktopPlaybackTransitions(
         return pending && !handoff
     }
 
-    suspend fun <T> resolve(block: suspend () -> T): T? =
-        coroutineScope {
-            val request = disconnectGeneration
-            val next = async(Dispatchers.IO) { block() }
-            resolution = next
-            try {
-                next.await()
-            } catch (error: CancellationException) {
-                currentCoroutineContext().ensureActive()
-                if (request == disconnectGeneration) throw error
-                null
-            } finally {
-                if (resolution === next) resolution = null
+    suspend fun <T> resolve(
+        onDiscard: (T) -> Unit = {},
+        block: suspend () -> T,
+    ): T? {
+        val completed = AtomicReference<Any?>(UNSET)
+        var delivered = false
+        return try {
+            val result =
+                coroutineScope {
+                    val request = disconnectGeneration
+                    val next =
+                        async(Dispatchers.IO) {
+                            block().also { completed.set(it) }
+                        }
+                    resolution = next
+                    try {
+                        next.await()
+                    } catch (error: CancellationException) {
+                        currentCoroutineContext().ensureActive()
+                        if (request == disconnectGeneration) throw error
+                        null
+                    } finally {
+                        if (resolution === next) resolution = null
+                    }
+                }
+            if (result != null) delivered = true
+            result
+        } finally {
+            val value = completed.get()
+            if (!delivered && value !== UNSET) {
+                @Suppress("UNCHECKED_CAST")
+                onDiscard(value as T)
             }
         }
+    }
+
+    private companion object {
+        val UNSET = Any()
+    }
 
     fun advance(
         remote: CastState,

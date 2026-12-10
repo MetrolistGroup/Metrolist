@@ -18,9 +18,10 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -38,10 +39,12 @@ import java.io.EOFException
 import java.io.InputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.SocketTimeoutException
 import java.nio.ByteBuffer
 import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
@@ -193,6 +196,14 @@ internal fun googleCastMediaInformation(
         )
     }
 
+internal fun receiverApplicationRunning(
+    receiverStatus: JsonObject,
+    sessionId: String,
+): Boolean =
+    receiverStatus["applications"]
+        ?.jsonArray
+        ?.any { it.jsonObject["sessionId"]?.jsonPrimitive?.contentOrNull == sessionId } == true
+
 internal class GoogleCastSession(
     private val scope: CoroutineScope,
     private val address: InetAddress,
@@ -201,7 +212,8 @@ internal class GoogleCastSession(
     private val json = Json { ignoreUnknownKeys = true }
     private val sourceId = "sender-${SecureRandom().nextInt().toUInt()}"
     private val requestIds = AtomicInteger(0)
-    private val messages = MutableSharedFlow<CastWireMessage>(replay = 16, extraBufferCapacity = 32)
+    private val messageSequences = AtomicLong(0L)
+    private val messages = MutableSharedFlow<Pair<Long, CastWireMessage>>(replay = 16, extraBufferCapacity = 32)
     private val _state = MutableStateFlow(CastSessionState())
     override val state: StateFlow<CastSessionState> = _state.asStateFlow()
     private val writeLock = Any()
@@ -209,10 +221,13 @@ internal class GoogleCastSession(
     private lateinit var input: DataInputStream
     private lateinit var output: DataOutputStream
     private var readerJob: Job? = null
+    private var heartbeatJob: Job? = null
     private var pollingJob: Job? = null
     private var positionUpdatedAt = TimeSource.Monotonic.markNow()
     private var transportId: String? = null
     private var receiverSessionId: String? = null
+    private var latestReceiverStatusSeq = 0L
+    private var latestDefaultReceiverSessionId: String? = null
     private var mediaSessionId: Int? = null
     private val mediaSessionGenerations = mutableMapOf<Int, Long>()
 
@@ -228,6 +243,9 @@ internal class GoogleCastSession(
     @Volatile
     private var closed = false
 
+    @Volatile
+    private var loading = false
+
     override suspend fun load(
         mediaUrl: String,
         media: CastMedia,
@@ -242,45 +260,46 @@ internal class GoogleCastSession(
             connectSocket()
             readerJob = scope.launch(Dispatchers.IO) { readLoop() }
             sendConnection(RECEIVER_ID)
-
-            val statusResponse = request(RECEIVER_NAMESPACE, RECEIVER_ID, "GET_STATUS")
-            var application = findDefaultReceiver(statusResponse)
-            if (application == null) {
-                val launchResponse = request(RECEIVER_NAMESPACE, RECEIVER_ID, "LAUNCH") { put("appId", DEFAULT_MEDIA_RECEIVER_APP_ID) }
-                application = findDefaultReceiver(launchResponse)
-                if (application == null) {
-                    application =
-                        withTimeout(LAUNCH_TIMEOUT_MS.milliseconds) {
-                            messages
-                                .mapNotNull { message ->
-                                    message.payloadObject()?.takeIf { it.type() == "RECEIVER_STATUS" }?.let(::findDefaultReceiver)
-                                }.first()
-                        }
+            // Background Wi-Fi and NAT paths drop idle TLS connections; the receiver answers each PING with a PONG.
+            heartbeatJob =
+                scope.launch(Dispatchers.IO) {
+                    while (isActive && !closed) {
+                        delay(HEARTBEAT_INTERVAL_MS.milliseconds)
+                        val _ = runCatching { send(HEARTBEAT_NAMESPACE, RECEIVER_ID, buildJsonObject { put("type", "PING") }.toString()) }
+                    }
                 }
-            }
-            transportId = application["transportId"]?.jsonPrimitive?.contentOrNull ?: error("Missing Cast transport")
-            receiverSessionId = application["sessionId"]?.jsonPrimitive?.contentOrNull
-            sendConnection(requireNotNull(transportId))
         }
         synchronized(this@GoogleCastSession) {
             check(!closed)
+            loading = true
             _state.value =
                 _state.value
                     .copy(mediaGeneration = mediaGeneration)
                     .withGoogleCastMedia(media.durationMs, positionMs, autoplay)
             positionUpdatedAt = TimeSource.Monotonic.markNow()
+            mediaSessionId = null
+            pendingMediaGeneration = mediaGeneration
         }
-        mediaSessionId = null
-        pendingMediaGeneration = mediaGeneration
         val response =
-            request(MEDIA_NAMESPACE, requireNotNull(transportId), "LOAD") {
-                receiverSessionId?.let { put("sessionId", it) }
-                put(
-                    "media",
-                    googleCastMediaInformation(mediaUrl, media),
-                )
-                put("autoplay", autoplay)
-                put("currentTime", positionMs / 1000.0)
+            try {
+                // The receiver stops the Default Media Receiver after idling or when another sender takes over.
+                if (transportId == null) connectApplication()
+                val destination =
+                    transportId ?: run {
+                        connectApplication()
+                        requireNotNull(transportId)
+                    }
+                request(MEDIA_NAMESPACE, destination, "LOAD", LOAD_TIMEOUT_MS) {
+                    receiverSessionId?.let { put("sessionId", it) }
+                    put(
+                        "media",
+                        googleCastMediaInformation(mediaUrl, media),
+                    )
+                    put("autoplay", autoplay)
+                    put("currentTime", positionMs / 1000.0)
+                }
+            } finally {
+                loading = false
             }
         check(response.type() == "MEDIA_STATUS") { "Cast load rejected: ${response.type()}" }
         updateMediaStatus(response, loadedMediaGeneration = mediaGeneration)
@@ -292,10 +311,14 @@ internal class GoogleCastSession(
                     _state.map { it.isPlaying && !it.isBuffering }.distinctUntilChanged().collectLatest { advancing ->
                         while (isActive && !closed) {
                             val statusDelayMs =
-                                (STATUS_INTERVAL_MS - lastStatusRequest.elapsedNow().inWholeMilliseconds).coerceAtLeast(1L)
+                                if (loading) {
+                                    POSITION_INTERVAL_MS
+                                } else {
+                                    (STATUS_INTERVAL_MS - lastStatusRequest.elapsedNow().inWholeMilliseconds).coerceAtLeast(1L)
+                                }
                             delay(minOf(if (advancing) POSITION_INTERVAL_MS else STATUS_INTERVAL_MS, statusDelayMs).milliseconds)
                             updatePlaybackPosition()
-                            if (lastStatusRequest.elapsedNow().inWholeMilliseconds < STATUS_INTERVAL_MS) continue
+                            if (loading || lastStatusRequest.elapsedNow().inWholeMilliseconds < STATUS_INTERVAL_MS) continue
                             lastStatusRequest = TimeSource.Monotonic.markNow()
                             val ok =
                                 runCatching {
@@ -321,6 +344,49 @@ internal class GoogleCastSession(
                     }
                 }
         }
+    }
+
+    private suspend fun connectApplication() {
+        val (statusSeq, statusResponse) = requestWithSeq(RECEIVER_NAMESPACE, RECEIVER_ID, "GET_STATUS")
+        var matched = findDefaultReceiver(statusResponse)?.let { statusSeq to it }
+        if (matched == null) {
+            val launchStartSeq = messageSequences.get()
+            val (launchSeq, launchResponse) =
+                requestWithSeq(RECEIVER_NAMESPACE, RECEIVER_ID, "LAUNCH", LAUNCH_TIMEOUT_MS) {
+                    put("appId", DEFAULT_MEDIA_RECEIVER_APP_ID)
+                }
+            matched = findDefaultReceiver(launchResponse)?.let { launchSeq to it }
+            if (matched == null) {
+                matched =
+                    withTimeoutOrNull(LAUNCH_TIMEOUT_MS.milliseconds) {
+                        messages
+                            .mapNotNull { (seq, message) ->
+                                if (seq <= launchStartSeq) return@mapNotNull null
+                                message
+                                    .payloadObject()
+                                    ?.takeIf { it.type() == "RECEIVER_STATUS" }
+                                    ?.let(::findDefaultReceiver)
+                                    ?.let { seq to it }
+                            }.first()
+                    } ?: throw SocketTimeoutException("Cast LAUNCH timed out after ${LAUNCH_TIMEOUT_MS}ms")
+            }
+        }
+        val (matchedSeq, application) = matched
+        val nextTransportId = application["transportId"]?.jsonPrimitive?.contentOrNull ?: error("Missing Cast transport")
+        val nextSessionId = application["sessionId"]?.jsonPrimitive?.contentOrNull
+        synchronized(this) {
+            check(!closed)
+            check(
+                latestReceiverStatusSeq <= matchedSeq ||
+                    (nextSessionId != null && latestDefaultReceiverSessionId == nextSessionId),
+            ) {
+                "Cast application exited before transport connection"
+            }
+            receiverSessionId = nextSessionId
+            transportId = nextTransportId
+            mediaSessionId = null
+        }
+        sendConnection(nextTransportId)
     }
 
     override suspend fun play() = withContext(Dispatchers.IO) { sendMediaCommand("PLAY") }
@@ -381,28 +447,44 @@ internal class GoogleCastSession(
         namespace: String,
         destinationId: String,
         type: String,
-        content: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {},
-    ): JsonObject {
+        timeoutMs: Long = COMMAND_TIMEOUT_MS,
+        content: JsonObjectBuilder.() -> Unit = {},
+    ): JsonObject = requestWithSeq(namespace, destinationId, type, timeoutMs, content).second
+
+    private suspend fun requestWithSeq(
+        namespace: String,
+        destinationId: String,
+        type: String,
+        timeoutMs: Long = COMMAND_TIMEOUT_MS,
+        content: JsonObjectBuilder.() -> Unit = {},
+    ): Pair<Long, JsonObject> {
         val requestId = requestIds.incrementAndGet()
         if (type == "LOAD") currentLoadRequestId = requestId
-        val payload =
-            buildJsonObject {
-                put("type", type)
-                put("requestId", requestId)
-                content()
-            }
-        send(namespace, destinationId, payload.toString())
-        return withTimeout(COMMAND_TIMEOUT_MS.milliseconds) {
-            messages
-                .mapNotNull { message ->
-                    message.payloadObject()?.takeIf { it["requestId"]?.jsonPrimitive?.intOrNull == requestId }
-                }.first()
+        return try {
+            val payload =
+                buildJsonObject {
+                    put("type", type)
+                    put("requestId", requestId)
+                    content()
+                }
+            send(namespace, destinationId, payload.toString())
+            withTimeoutOrNull(timeoutMs.milliseconds) {
+                messages
+                    .mapNotNull { (seq, message) ->
+                        message
+                            .payloadObject()
+                            ?.takeIf { it["requestId"]?.jsonPrimitive?.intOrNull == requestId }
+                            ?.let { seq to it }
+                    }.first()
+            } ?: throw SocketTimeoutException("Cast $type timed out after ${timeoutMs}ms")
+        } finally {
+            if (type == "LOAD" && currentLoadRequestId == requestId) currentLoadRequestId = null
         }
     }
 
     private fun sendMediaCommand(
         type: String,
-        content: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit = {},
+        content: JsonObjectBuilder.() -> Unit = {},
     ) {
         val destination = transportId ?: return
         send(
@@ -454,13 +536,14 @@ internal class GoogleCastSession(
                     send(HEARTBEAT_NAMESPACE, message.sourceId, buildJsonObject { put("type", "PONG") }.toString())
                 }
                 val payload = message.payloadObject()
+                val seq = messageSequences.incrementAndGet()
                 when (payload?.type()) {
                     "MEDIA_STATUS" -> {
                         updateMediaStatus(payload)
                     }
 
                     "RECEIVER_STATUS" -> {
-                        updateReceiverStatus(payload)
+                        updateReceiverStatus(payload, seq)
                     }
 
                     "LOAD_FAILED", "LOAD_CANCELLED" -> {
@@ -469,7 +552,7 @@ internal class GoogleCastSession(
                         if (requestId != null && requestId == currentLoadRequestId) close()
                     }
                 }
-                messages.tryEmit(message)
+                messages.tryEmit(seq to message)
             }
         } catch (error: Exception) {
             if (!closed) {
@@ -549,8 +632,15 @@ internal class GoogleCastSession(
     }
 
     @Synchronized
-    private fun updateReceiverStatus(payload: JsonObject) {
+    private fun updateReceiverStatus(
+        payload: JsonObject,
+        seq: Long,
+    ) {
         if (closed) return
+        if (seq > latestReceiverStatusSeq) {
+            latestReceiverStatusSeq = seq
+            latestDefaultReceiverSessionId = findDefaultReceiver(payload)?.get("sessionId")?.jsonPrimitive?.contentOrNull
+        }
         val level =
             payload["status"]
                 ?.jsonObject
@@ -560,6 +650,18 @@ internal class GoogleCastSession(
                 ?.jsonPrimitive
                 ?.doubleOrNull
         if (level != null) _state.value = _state.value.copy(volume = level.toFloat().coerceIn(0f, 1f))
+        val status = payload["status"]?.jsonObject ?: return
+        val sessionId = receiverSessionId ?: return
+        if (receiverApplicationRunning(status, sessionId)) return
+        if (!loading && !_state.value.hasEnded) {
+            // Another sender or the user stopped the receiver app during playback.
+            close()
+            return
+        }
+        // Between tracks, the next load relaunches the receiver app instead of sending LOAD to a dead transport.
+        transportId = null
+        receiverSessionId = null
+        mediaSessionId = null
     }
 
     private fun findDefaultReceiver(payload: JsonObject): JsonObject? =
@@ -580,6 +682,7 @@ internal class GoogleCastSession(
         if (closed) return
         closed = true
         pollingJob?.cancel()
+        heartbeatJob?.cancel()
         readerJob?.cancel()
         val _ = runCatching { socket.close() }
         _state.value = CastSessionState(mediaGeneration = mediaGeneration)
@@ -596,6 +699,10 @@ internal class GoogleCastSession(
         const val READ_TIMEOUT_MS = 30_000
         const val COMMAND_TIMEOUT_MS = 8_000L
         const val LAUNCH_TIMEOUT_MS = 12_000L
+
+        // Receivers fetch and buffer the first segment before answering LOAD, which can take long on slow networks.
+        const val LOAD_TIMEOUT_MS = 25_000L
+        const val HEARTBEAT_INTERVAL_MS = 5_000L
         const val POSITION_INTERVAL_MS = 1_000L
         const val STATUS_INTERVAL_MS = 15_000L
         const val MAX_CONSECUTIVE_POLL_ERRORS = 5
