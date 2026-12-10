@@ -203,6 +203,8 @@ class ScrobbleManager internal constructor(
             session?.takeIf { it.songId == song?.id }?.let { imported -> song?.let { importSession(it, imported) } }
         }
         if (reportingEnabled == enabled) return
+        // A handoff transfers only the current song, so a fading-out song is settled while this device still reports.
+        if (!enabled) finishFadingOutSession()
 
         reportingEnabled = enabled
         reportingGeneration++
