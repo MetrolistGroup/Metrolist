@@ -866,6 +866,14 @@ internal class IosPlaybackController(
                 resolveJob?.isActive != true && audioQualityReloadJob?.isActive != true &&
                 !isVideoResolving.value && playbackError.value == null
         }
+        player.onRemoteTogglePlayPause = {
+            if (deviceConnectRemote?.isActive == true) {
+                togglePlayPause()
+                true
+            } else {
+                false
+            }
+        }
         player.onRemotePlay = remotePlay@{
             if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.PLAY))) return@remotePlay true
             if (!deviceAudioOutputEnabled) return@remotePlay true
