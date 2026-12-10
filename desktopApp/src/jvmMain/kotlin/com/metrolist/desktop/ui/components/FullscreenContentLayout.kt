@@ -103,6 +103,7 @@ fun FullscreenContentLayout(
     isWide: Boolean,
     toggleWindowFullscreen: () -> Unit,
     closeExpandedPlayer: () -> Unit,
+    iconTint: Color,
 ) {
     if (isWide) {
         WidePlayerLayout(currentTrack, isPlaying, toggleWindowFullscreen)
@@ -134,7 +135,7 @@ fun FullscreenContentLayout(
                 Icon(
                     imageVector = MetrolistIcons.Default.Close,
                     contentDescription = stringResource(Res.string.close_fullscreen_player),
-                    tint = Color.White.copy(alpha = 0.8f),
+                    tint = iconTint,
                     modifier = Modifier.size(24.dp),
                 )
             }

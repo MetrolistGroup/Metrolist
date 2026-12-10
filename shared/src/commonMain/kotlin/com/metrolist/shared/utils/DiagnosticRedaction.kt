@@ -1,14 +1,20 @@
 package com.metrolist.shared.utils
 
 fun redactDiagnosticText(text: String): String =
-    text
-        .replace(COOKIE_HEADER_PATTERN, "$1=<redacted>")
-        .replace(URL_PATTERN) { redactDiagnosticUrl(it.value) }
-        .replace(AUTH_SCHEME_PATTERN, "$1 <redacted>")
-        .replace(SECRET_PATTERN, "$1=<redacted>")
-        .replace(OPAQUE_TOKEN_PATTERN) { if (it.value.startsWith(R8_MAP_ID_PREFIX)) it.value else "<redacted>" }
-        .let(::redactIpv6Addresses)
-        .replace(IPV4_PATTERN, "<redacted-ip>")
+    // Every pattern needs ':', '=', whitespace, three dots or 40 characters; plain values skip the regex passes, which
+    // otherwise cost tens of milliseconds per playback event on slow phones.
+    if (text.length < 40 && text.count { it == '.' } < 3 && text.none { it == ':' || it == '=' || it.isWhitespace() }) {
+        text
+    } else {
+        text
+            .replace(COOKIE_HEADER_PATTERN, "$1=<redacted>")
+            .replace(URL_PATTERN) { redactDiagnosticUrl(it.value) }
+            .replace(AUTH_SCHEME_PATTERN, "$1 <redacted>")
+            .replace(SECRET_PATTERN, "$1=<redacted>")
+            .replace(OPAQUE_TOKEN_PATTERN) { if (it.value.startsWith(R8_MAP_ID_PREFIX)) it.value else "<redacted>" }
+            .let(::redactIpv6Addresses)
+            .replace(IPV4_PATTERN, "<redacted-ip>")
+    }
 
 /** Signed media URLs can hide signatures in both queries and long path segments. */
 fun redactDiagnosticUrl(url: String): String {
