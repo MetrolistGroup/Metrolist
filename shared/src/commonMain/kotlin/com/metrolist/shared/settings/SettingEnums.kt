@@ -105,6 +105,8 @@ enum class LibraryFilterType(
     ARTISTS(5),
     ALBUMS(6),
     PODCASTS(7),
+    DOWNLOADED(8),
+    LIKED(9),
     ;
 
     companion object {

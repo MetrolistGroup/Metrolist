@@ -30,6 +30,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.librarySearchKey
 import com.metrolist.shared.model.parseDisplayCount
+import com.metrolist.shared.model.withDownloadsPlayable
 import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
@@ -199,6 +200,7 @@ class LibraryViewModel(
     private val pendingLocalCollections = MutableStateFlow<Set<LocalLibraryCollection>>(emptySet())
     private var localItems = emptyMap<LocalLibraryCollection, List<YTItem>>()
     private var localCollectionSongs = emptyList<SongItem>()
+    private var localDownloadedSongs = emptyList<SongItem>()
     private var localItemsAccountKey: String? = null
 
     private fun requestLocalReload(collections: Set<LocalLibraryCollection> = LocalLibraryCollection.entries.toSet()) {
@@ -401,7 +403,7 @@ class LibraryViewModel(
             }
             launch {
                 downloadedSongIds?.distinctUntilChanged()?.collect {
-                    requestLocalReload(setOf(LocalLibraryCollection.PLAYLISTS, LocalLibraryCollection.ALBUMS))
+                    requestLocalReload(setOf(LocalLibraryCollection.PLAYLISTS, LocalLibraryCollection.ALBUMS, LocalLibraryCollection.SONGS))
                 }
             }
             launch {
@@ -723,6 +725,7 @@ class LibraryViewModel(
                 // Likes and playlist membership survive removal of an individual song save.
                 items = (LibraryDeletionTracker.filterDeleted(items) + collectionSongs).distinctBy(::libraryItemKey),
                 albums = albums?.let(LibraryDeletionTracker::filterDeleted)?.filterIsInstance<AlbumItem>() ?: it.albums,
+                downloadedSongs = localDownloadedSongs,
                 isLoading = false,
             )
         }
@@ -919,6 +922,11 @@ class LibraryViewModel(
                         libraryUpdatedAt = song.inLibrary.toEpochMilliseconds(),
                     )
                 }
+                val downloads =
+                    (downloadedSongIds?.first()?.let { dao.getSongsByIds(it.toList()) } ?: dao.downloadedSongsByCreateDateAsc().first())
+                        .filterNot { it.song.isEpisode }
+                localDownloadedSongs =
+                    downloads.map { it.toLibrarySongItem() }.withDownloadsPlayable(downloads.mapTo(mutableSetOf(), Song::id))
                 val playlistSongs =
                     dao
                         .songsFromSavedPlaylists(
@@ -1140,6 +1148,7 @@ class LibraryViewModel(
     data class LibraryUiState(
         val items: List<YTItem> = emptyList(),
         val albums: List<AlbumItem> = emptyList(),
+        val downloadedSongs: List<SongItem> = emptyList(),
         val isLoading: Boolean = false,
         val isRefreshing: Boolean = false,
         val error: Boolean = false,
