@@ -56,6 +56,8 @@ Seek-bar release requires a changed value and the same song and duration as the 
 
 ## SponsorBlock
 
+Android, desktop and iOS can skip promotional segments in podcast episodes when enabled in Playback settings. iOS schedules AVPlayer boundaries at segment starts so short segments can also be skipped in the background. Turning the setting off, changing the podcast or closing the playback scope cancels observation and clears those boundaries. Listen Together guests do not skip independently; hosts send their skip position to the room. Skip notices use the app's selected language.
+
 The shared observer sends a four-character SHA-256 prefix to the [SponsorBlock API](https://wiki.sponsor.ajay.app/w/API_Docs#GET_/api/skipSegments/:sha256HashPrefix) and matches video IDs locally. Invalid ranges and non-skip actions are ignored. Network failure does not interrupt playback. [SponsorBlock data](https://sponsor.ajay.app/) uses [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 ## Sleep timer

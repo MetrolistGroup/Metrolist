@@ -258,6 +258,8 @@ class MusicPlayer internal constructor(
     private var loadedRangesDirty = true
     private var loadedRanges = emptyList<Pair<Long, Long>>()
     private var uiObserving = false
+    private var sponsorBlockSongId: String? = null
+    private var sponsorBlockSegmentStarts = emptyList<Long>()
     private var isPositionSeekPending = false
     private var volumeObservation: IosKeyValueObservation? = null
     private var stopAfterSongFade = false
@@ -265,6 +267,15 @@ class MusicPlayer internal constructor(
 
     internal fun setUiObserving(observing: Boolean) {
         uiObserving = observing
+        sampleChanges.trySend(Unit)
+    }
+
+    internal fun setSponsorBlockSegmentStarts(
+        songId: String?,
+        starts: List<Long>,
+    ) {
+        sponsorBlockSongId = songId
+        sponsorBlockSegmentStarts = starts
         sampleChanges.trySend(Unit)
     }
 
@@ -321,6 +332,10 @@ class MusicPlayer internal constructor(
     private var didEmitEof = false
     private var pendingEofPlaybackInstanceId: Long? = null
     private var isQueueTransitionPending = false
+    internal val queueTransitionPending: Boolean
+        get() = isQueueTransitionPending
+    internal val crossfadeTransitionPending: Boolean
+        get() = crossfadeStartMs != null || crossfadeAwaitingIncoming || fadingOut != null
     private var resourceReloadGeneration = 0L
     private var isResourceReloadSeekPending = false
     private var audioProcessingReady = true
@@ -1336,8 +1351,11 @@ class MusicPlayer internal constructor(
         MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = null
     }
 
-    fun seekTo(position: Long) {
-        playbackCommandEvents.update { it + 1 }
+    fun seekTo(
+        position: Long,
+        publishCommand: Boolean = true,
+    ) {
+        if (publishCommand) playbackCommandEvents.update { it + 1 }
         _currentPosition.value = currentPositionMs()
         sampleChanges.trySend(Unit)
         cancelActiveCrossfade()
@@ -1376,6 +1394,7 @@ class MusicPlayer internal constructor(
             }
         }
         _currentPosition.value = position
+        if (!publishCommand) automaticSeekEvents.update { it + 1 }
         updateNowPlayingInfo()
     }
 
@@ -1690,7 +1709,19 @@ class MusicPlayer internal constructor(
                 null
             }
         val sleepFadeStart = (_duration.value - 60_000L).coerceAtLeast(1L).takeIf { stopAfterSongFade && _duration.value > 0L }
-        val nextBoundary = listOfNotNull(boundary, sleepFadeStart?.takeIf { wantsPlayback && it > positionMs }).minOrNull()
+        val sponsorBlockStart =
+            if (wantsPlayback && sponsorBlockSongId == _currentSong.value?.id) {
+                // Sample inside the segment so millisecond rounding does not miss its start.
+                sponsorBlockSegmentStarts.firstOrNull { it > positionMs }?.plus(1L)
+            } else {
+                null
+            }
+        val nextBoundary =
+            listOfNotNull(
+                boundary,
+                sleepFadeStart?.takeIf { wantsPlayback && it > positionMs },
+                sponsorBlockStart,
+            ).minOrNull()
         playbackObservation?.update(
             intervalMs = if (wantsPlayback) iosPlaybackSampleIntervalMs(uiObserving) else null,
             boundaryMs = nextBoundary,
