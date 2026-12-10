@@ -167,10 +167,16 @@ actual class DeviceDiscoveryController actual constructor(
         new: nw_browse_result_t,
     ) {
         if (old != null && new != null && nw_browse_result_get_changes(old, new) == nw_browse_result_change_identical.toULong()) return
-        serviceName(old)?.let(::forget)
-        if (resolvers.size >= BONJOUR_MAX_RESOLVERS || resolvers.size + devices.size >= BONJOUR_MAX_SERVICES) return
-        val service = bonjourService(new) ?: return
-        forget(service.serviceName)
+        val service = bonjourService(new)
+        if (service == null) {
+            serviceName(old)?.let(::forget)
+            return
+        }
+        val replacedNames = setOfNotNull(serviceName(old), service.serviceName)
+        val pending = resolvers.keys.count { it !in replacedNames }
+        val resolved = devices.keys.count { it !in replacedNames }
+        if (pending >= BONJOUR_MAX_RESOLVERS || pending + resolved >= BONJOUR_MAX_SERVICES) return
+        replacedNames.forEach(::forget)
         lateinit var resolver: Resolver
         resolver =
             Resolver(service) { device ->
