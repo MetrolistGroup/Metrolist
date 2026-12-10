@@ -94,6 +94,11 @@ internal class DiagnosticAudioOutput(
         record("preferred_device_changed")
     }
 
+    override fun isStalled(): Boolean =
+        super.isStalled().also { stalled ->
+            if (stalled && config.isOffload) record("offload_stalled")
+        }
+
     override fun release() {
         record("release")
         super.release()

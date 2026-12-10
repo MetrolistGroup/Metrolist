@@ -431,6 +431,13 @@ class ExoPlaybackPlayer(
                             "Android audio output $event.",
                             outputDiagnosticDetails(createdPlayer) + details,
                         )
+                        // Media3 silently replaces a stalled offloaded track, and the replacement can stay mute.
+                        // Any player's stall counts: offload is per build, and the player may have been swapped since.
+                        if (event == "offload_stalled") {
+                            markOffloadFailed(outputOffloaded = true)
+                            updateOffloadPreferences(exo)
+                            nextPlayer?.let { updateOffloadPreferences(it) }
+                        }
                     }
                 },
                 onOutputSignal = { signal ->
@@ -3506,10 +3513,13 @@ class ExoPlaybackPlayer(
         }
     }
 
-    private fun markOffloadFailed(activeOutputFailure: Boolean = true) {
+    private fun markOffloadFailed(
+        activeOutputFailure: Boolean = true,
+        outputOffloaded: Boolean = silenceSupport[exo]?.lastOutputOffloaded == true,
+    ) {
         offloadFailed = true
         // The preference can be enabled while Media3 chose PCM; only an offloaded output failure applies to the build.
-        if (activeOutputFailure && silenceSupport[exo]?.lastOutputOffloaded == true) {
+        if (activeOutputFailure && outputOffloaded) {
             Settings.shared.audioOffloadFailedBuild = Build.FINGERPRINT
         }
     }
