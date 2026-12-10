@@ -193,6 +193,9 @@ interface PlaybackController {
 
     fun removeQueueItems(indices: Set<Int>): QueueRemoval? = null
 
+    /** Non-null when the controller owns the active Undo batch. */
+    fun pendingQueueRemovals(): List<QueueRemoval>? = null
+
     fun restoreQueueItems(removals: List<QueueRemoval>) = Unit
 
     fun discardQueueUndo(removals: List<QueueRemoval>) = Unit

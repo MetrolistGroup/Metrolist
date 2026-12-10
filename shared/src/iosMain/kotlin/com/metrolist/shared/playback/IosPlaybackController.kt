@@ -213,7 +213,7 @@ internal class IosPlaybackController(
             }
         }
         scope.launch {
-            presentationState.collect { remote.localStateChanged() }
+            combine(presentationState, player.readiness) { _, _ -> Unit }.collect { remote.localStateChanged() }
         }
         scope.launch {
             player.volume.collect { if (controllerPlayback.value == null) deviceVolume.value = it }
@@ -397,6 +397,9 @@ internal class IosPlaybackController(
             ) {
                 withContext(Dispatchers.Main) {
                     val wasProvisional = controllerPlaybackProvisional
+                    if (playback != null && provisional && !wasProvisional) {
+                        controllerPlayback.value?.let { playbackBeforeController = it }
+                    }
                     val previous =
                         if (playback == null && wasProvisional) {
                             playbackBeforeController ?: controllerPlayback.value?.takeUnless { it.queue.displayedItems.isEmpty() }
@@ -1714,7 +1717,9 @@ internal class IosPlaybackController(
                     index = index,
                     title = title,
                     finite = queue.isNotEmpty(),
+                    songsOnly = songsOnly,
                     enabled = shuffle,
+                    preserveHistory = false,
                     startPlaying = localSongChangeStartsPlayback(),
                 ),
             )
@@ -1773,6 +1778,8 @@ internal class IosPlaybackController(
                     title = queueTitle,
                     enabled = true,
                     finite = true,
+                    songsOnly = songsOnly,
+                    preserveHistory = false,
                     startPlaying = localSongChangeStartsPlayback(),
                 ),
             )
@@ -2306,6 +2313,8 @@ internal class IosPlaybackController(
         deviceQueueUndo = null
         return editQueue { removeAt(indices - currentIndex.value) }
     }
+
+    override fun pendingQueueRemovals(): List<QueueRemoval>? = deviceQueueUndo?.removals
 
     override fun discardQueueUndo(removals: List<QueueRemoval>) {
         if (deviceQueueUndo?.removals?.any { pending -> removals.any { it === pending } } == true) deviceQueueUndo = null

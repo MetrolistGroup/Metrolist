@@ -239,7 +239,9 @@ class PlaybackControllerPlayerSession(
                 .filter { it.value.key in entryKeys }
                 .mapTo(mutableSetOf()) { it.index }
         if (indices.isEmpty()) return null
-        return controller.removeQueueItems(indices)?.also { pendingRemovals = pendingRemovals + it }
+        return controller.removeQueueItems(indices)?.also {
+            pendingRemovals = controller.pendingQueueRemovals() ?: (pendingRemovals + it)
+        }
     }
 
     override fun pendingQueueRemovals(): List<QueueRemoval> = pendingRemovals

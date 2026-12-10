@@ -101,6 +101,30 @@ class DeviceConnectPitchCodecTest {
     }
 
     @Test
+    fun queueReplacementCarriesSongsOnlyThroughCommandsAndSnapshots() {
+        val command =
+            DcPlaybackCommand(
+                DcPlaybackAction.REPLACE_QUEUE,
+                songs = listOf(seed),
+                index = 0,
+                songsOnly = true,
+            )
+        val wire = DcJson.encodeToString(command)
+        val received = DcJson.decodeFromString<DcPlaybackCommand>(wire)
+        val next = reduceDcPlayback(DcLocalPlaybackState(), received)!!.playback
+        val message = DcSyncMessage(DcSyncMessageType.STATE, snapshot = DcPlaybackSnapshot("session", 1, 1, 1, next.forWire()))
+        val followed = DcJson.decodeFromString<DcSyncMessage>(DcJson.encodeToString(message)).snapshot!!.playback
+
+        assertTrue(followed.queue.recommendationsSongsOnly)
+        assertEquals(command.songs, DcJson.decodeFromString<LegacyQueueCommand>(wire).songs)
+        val legacy =
+            DcJson.decodeFromString<DcPlaybackCommand>(
+                """{"action":"REPLACE_QUEUE","songs":${DcJson.encodeToString(listOf(seed))},"index":0}""",
+            )
+        assertFalse(reduceDcPlayback(next, legacy)!!.playback.queue.recommendationsSongsOnly)
+    }
+
+    @Test
     fun lockSurvivesWireRoundTripAndOlderPeersDefaultToUnlocked() {
         val state = DcLocalPlaybackState(recommendationsLocked = true, repeatMode = DcRepeatMode.OFF)
         val message = DcSyncMessage(DcSyncMessageType.STATE, snapshot = DcPlaybackSnapshot("session", 1, 1, 1, state.forWire()))
@@ -232,6 +256,23 @@ class DeviceConnectPitchCodecTest {
                 )
             assertNull(reduceDcPlayback(unrelated, received))
         }
+        val cleared = reduceDcPlayback(DcLocalPlaybackState(queue = original), DcPlaybackCommand(DcPlaybackAction.CLEAR))!!.playback
+        val populated = reduceDcPlayback(cleared, DcPlaybackCommand(DcPlaybackAction.ADD, songs = songs))!!.playback
+        val removed = reduceDcPlayback(populated, DcPlaybackCommand(DcPlaybackAction.REMOVE, index = 1))!!.playback
+        val restoreUnselected =
+            DcPlaybackCommand(
+                DcPlaybackAction.RESTORE_QUEUE,
+                queue = populated.queue,
+                indices = setOf(1),
+                preserveCurrentTrack = true,
+                startPlaying = true,
+            )
+        val restored =
+            reduceDcPlayback(removed, DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(restoreUnselected)))!!
+        assertEquals(songs, restored.playback.queue.displayedItems)
+        assertEquals(-1, restored.playback.queue.currentIndex)
+        assertFalse(restored.playback.playing)
+        assertFalse(restored.trackChanged)
     }
 
     @Test

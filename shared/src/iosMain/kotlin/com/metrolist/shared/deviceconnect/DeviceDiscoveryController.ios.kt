@@ -49,6 +49,8 @@ import kotlin.concurrent.Volatile
 
 private const val BONJOUR_RESOLVE_TIMEOUT_SECONDS = 5.0
 private const val BONJOUR_RESOLVE_MAX_ATTEMPTS = 3
+private const val BONJOUR_MAX_SERVICES = 128
+private const val BONJOUR_MAX_RESOLVERS = 32
 
 // kDNSServiceErr_PolicyDenied (TN3179); Kotlin/Native does not expose it.
 private const val DNS_SERVICE_ERR_POLICY_DENIED = -65570
@@ -166,16 +168,21 @@ actual class DeviceDiscoveryController actual constructor(
     ) {
         if (old != null && new != null && nw_browse_result_get_changes(old, new) == nw_browse_result_change_identical.toULong()) return
         serviceName(old)?.let(::forget)
+        if (resolvers.size >= BONJOUR_MAX_RESOLVERS || resolvers.size + devices.size >= BONJOUR_MAX_SERVICES) return
         val service = bonjourService(new) ?: return
         forget(service.serviceName)
-        resolvers[service.serviceName] =
+        lateinit var resolver: Resolver
+        resolver =
             Resolver(service) { device ->
+                if (closed || resolvers[service.serviceName] !== resolver) return@Resolver
                 resolvers.remove(service.serviceName)
                 device?.let {
                     devices[service.serviceName] = it
                     onFound(it)
                 }
-            }.also { it.start() }
+            }
+        resolvers[service.serviceName] = resolver
+        resolver.start()
     }
 
     private fun forget(serviceName: String) {

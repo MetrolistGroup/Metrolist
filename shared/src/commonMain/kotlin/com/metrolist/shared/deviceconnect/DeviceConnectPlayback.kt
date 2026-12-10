@@ -57,6 +57,7 @@ data class DcPlaybackCommand(
     val successorIndex: Int? = null,
     val recommendationsLocked: Boolean = false,
     val preventDuplicates: Boolean = false,
+    val songsOnly: Boolean = false,
 )
 
 @Serializable

@@ -202,7 +202,7 @@ internal fun reduceDcPlayback(
             }
             val preserveCurrent =
                 command.preserveCurrentTrack && state.ready && queue.currentItem()?.id == command.songs[command.index].id
-            queue.setQueue(command.songs, command.index)
+            queue.setQueue(command.songs, command.index, recommendationsSongsOnly = command.songsOnly)
             if (command.enabled == true) queue.toggleShuffle(command.preserveHistory, legacyShuffle)
             if (!preserveCurrent) {
                 select(queue.currentIndex.value, if (command.preserveCurrentTrack) 0L else command.positionMs, command.startPlaying ?: true)
@@ -314,12 +314,11 @@ internal fun reduceDcPlayback(
                             removeAt(command.indices)
                         }
                     if (!sameDcQueue(expected.snapshot(), state.queue)) return null
-                    remaining.getOrNull(state.queue.currentIndex) ?: return null
+                    if (state.queue.currentIndex < 0) -1 else remaining.getOrNull(state.queue.currentIndex) ?: return null
                 } else {
                     restored.currentIndex
                 }
-            queue.restore(restored)
-            if (command.preserveCurrentTrack) queue.skipTo(restoredIndex)
+            queue.restore(if (command.preserveCurrentTrack) restored.copy(currentIndex = restoredIndex) else restored)
             if (!command.preserveCurrentTrack && (currentSong != queue.currentItem() || restored.currentIndex in command.indices)) {
                 trackChanged = true
                 next =
@@ -340,6 +339,7 @@ internal fun sameDcQueue(
     right: MusicQueueSnapshot,
 ): Boolean =
     left.displayedItems == right.displayedItems && left.originalItems == right.originalItems && left.isShuffled == right.isShuffled &&
+        left.recommendationsSongsOnly == right.recommendationsSongsOnly &&
         normalizedOriginalIndices(left) == normalizedOriginalIndices(right)
 
 private fun normalizedOriginalIndices(queue: MusicQueueSnapshot): List<Int> =

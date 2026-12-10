@@ -64,6 +64,7 @@ class DeviceConnectRemote(
     private var lastClockBroadcastMs = 0L
     private val controllers = mutableSetOf<String>()
     private val ignoredIdleStatePeers = mutableSetOf<String>()
+    private val completedPullSessions = mutableMapOf<String, String>()
 
     @Volatile private var port: DeviceConnectPlaybackPort? = null
 
@@ -72,13 +73,17 @@ class DeviceConnectRemote(
     private var awaitingTarget: String? = null
     private var awaitingPull = false
     private var pullAfterConfirmation = false
+    private var confirmedPullSessionId: String? = null
     private var pendingJob: Job? = null
+    private var pendingGeneration = 0L
     private var applyJob: Job? = null
     private var tickJob: Job? = null
     private var extendJob: Job? = null
     private var lastEndedTrack = -1L
 
     @Volatile private var applyGeneration = 0L
+
+    @Volatile private var advanceGeneration = 0L
 
     @Volatile private var applying = false
 
@@ -305,6 +310,7 @@ class DeviceConnectRemote(
                     clockPeers.clear()
                     pitchPeers.clear()
                     ignoredIdleStatePeers.clear()
+                    completedPullSessions.clear()
                 }
             } finally {
                 stopped.complete(Unit)
@@ -392,6 +398,7 @@ class DeviceConnectRemote(
         val playback = port ?: return fail(DcSyncError.UNAVAILABLE)
         if (deviceId !in peers) return fail(DcSyncError.UNAVAILABLE)
         if (transferBlocked()) return fail(DcSyncError.NOT_ALLOWED)
+        completedPullSessions -= deviceId
         val previousTarget = state.value.targetId?.takeIf { isFollowing && it != deviceId }
         val local = (requestedPlayback ?: playback.snapshot()).forWire()
         val session = newId()
@@ -451,6 +458,7 @@ class DeviceConnectRemote(
         if (!isFollowing) notifyPeersOfStop()
         ignoredIdleStatePeers -= deviceId
         pullAfterConfirmation = false
+        confirmedPullSessionId = null
         cancelApply()
         tickJob?.cancel()
         tickJob = null
@@ -475,17 +483,19 @@ class DeviceConnectRemote(
     ) {
         awaitingTarget = deviceId
         awaitingPull = pullingBack
+        val generation = ++pendingGeneration
         pendingJob?.cancel()
         pendingJob =
             scope.launch {
                 delay(transferTimeoutMs.milliseconds)
                 enqueue {
-                    if (awaitingTarget == deviceId) abortControlling(DcSyncError.UNAVAILABLE)
+                    if (awaitingTarget == deviceId && pendingGeneration == generation) abortControlling(DcSyncError.UNAVAILABLE)
                 }
             }
     }
 
     private fun clearPending() {
+        pendingGeneration++
         awaitingTarget = null
         awaitingPull = false
         pendingJob?.cancel()
@@ -498,9 +508,9 @@ class DeviceConnectRemote(
             if (error != null) fail(error)
             return
         }
-        if (isFollowing && pullAfterConfirmation && awaitingPull) {
+        if (isFollowing && pullAfterConfirmation && confirmedPullSessionId != null) {
             val current = state.value
-            current.targetId?.let { send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = current.sessionId, pause = true)) }
+            current.targetId?.let { send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = confirmedPullSessionId, pause = true)) }
         }
         endSession(pause = true, error = error)
     }
@@ -514,6 +524,7 @@ class DeviceConnectRemote(
             sendError(peerId, DcSyncError.INVALID_MESSAGE)
             return
         }
+        if (completedPullSessions[peerId] == snapshot.sessionId) return
         if (!isFollowing) {
             if (isActive || peerId in ignoredIdleStatePeers || transferBlocked() || port?.snapshot()?.playing != false) return
             if (snapshot.sessionId.isBlank()) return
@@ -531,6 +542,7 @@ class DeviceConnectRemote(
         controllerAnchorMs = monotonicClockMs()
         _state.value = _state.value.copy(sessionId = snapshot.sessionId, playbackAvailable = port != null, error = null)
         if (pullAfterConfirmation) {
+            confirmedPullSessionId = snapshot.sessionId
             if (send(peerId, DcSyncMessage(DcSyncMessageType.PULL, sessionId = snapshot.sessionId))) {
                 startPendingTimeout(peerId, pullingBack = true)
             } else {
@@ -677,7 +689,7 @@ class DeviceConnectRemote(
 
     private suspend fun receiveTransferBack(snapshot: DcPlaybackSnapshot) {
         if (!validDcPlayback(snapshot.playback) || !snapshot.playback.isShareableDeviceConnectState()) return
-        if (pullAfterConfirmation) state.value.targetId?.let { ignoredIdleStatePeers += it }
+        if (pullAfterConfirmation) state.value.targetId?.let { completedPullSessions[it] = snapshot.sessionId }
         clearPending()
         cancelApplyAndWait()
         tickJob?.cancel()
@@ -687,6 +699,7 @@ class DeviceConnectRemote(
         canonical = null
         wireQueueCache.clear()
         pullAfterConfirmation = false
+        confirmedPullSessionId = null
         playback?.setControllerPlayback(null)
         playback?.setExternalReportingEnabled(enabled = true, session = snapshot.playback.scrobbleSession)
         playback?.setAudioOutputEnabled(true)
@@ -742,6 +755,7 @@ class DeviceConnectRemote(
         sender: String,
         command: DcPlaybackCommand,
         expectedQueue: Long,
+        allowExtend: Boolean = true,
     ) {
         val current = canonical ?: return
         if ((command.isQueueIndexed() && expectedQueue != current.queueRevision) ||
@@ -788,6 +802,23 @@ class DeviceConnectRemote(
             return
         }
         val seek = change.trackChanged || command.action in setOf(DcPlaybackAction.SEEK, DcPlaybackAction.PREVIOUS)
+        if (allowExtend && (
+                queueChanged || seek ||
+                    command.action in
+                    setOf(
+                        DcPlaybackAction.PLAY,
+                        DcPlaybackAction.PAUSE,
+                        DcPlaybackAction.NEXT,
+                        DcPlaybackAction.REPEAT,
+                        DcPlaybackAction.REPLACE_QUEUE,
+                    )
+            )
+        ) {
+            advanceGeneration++
+            extendJob?.cancel()
+            extendJob = null
+        }
+        if (allowExtend && command.action == DcPlaybackAction.NEXT && extendQueueBeforeNext(sender, command, current)) return
         if (command.action == DcPlaybackAction.VOLUME) {
             val target = port ?: return commandError(sender, DcSyncError.UNAVAILABLE)
             target.setVolume(playback.volume)
@@ -891,41 +922,65 @@ class DeviceConnectRemote(
         }
     }
 
-    private suspend fun advanceNaturally(allowExtend: Boolean = true) {
-        val current = canonical ?: return
-        if (allowExtend && (!current.playback.finite || port?.canExtendFiniteQueue == true) &&
-            current.playback.repeatMode == DcRepeatMode.OFF &&
-            current.playback.queue.currentIndex == current.playback.queue.displayedItems.lastIndex
+    private fun extendQueueBeforeNext(
+        sender: String,
+        command: DcPlaybackCommand,
+        current: DcPlaybackSnapshot,
+        natural: Boolean = false,
+    ): Boolean {
+        val playback = port ?: return false
+        if ((current.playback.finite && !playback.canExtendFiniteQueue) || current.playback.recommendationsLocked ||
+            current.playback.repeatMode == DcRepeatMode.ALL || current.playback.queue.currentIndex < 0 ||
+            current.playback.queue.currentIndex != current.playback.queue.displayedItems.lastIndex
         ) {
-            if (extendJob?.isActive == true) return
-            val playback = port ?: return
-            extendJob =
-                scope.launch {
-                    val extended =
-                        playback.extendQueue {
-                            canonical?.sessionId == current.sessionId && canonical?.revision == current.revision
-                        }
-                    enqueue {
-                        val latest = canonical ?: return@enqueue
-                        if (latest.sessionId != current.sessionId || latest.trackRevision != current.trackRevision ||
-                            !latest.playback.playing ||
-                            (latest.playback.durationMs > 0 && targetPosition(latest) < latest.playback.durationMs - 750L)
-                        ) {
-                            return@enqueue
-                        }
-                        if (extended != null) observeLocal(false)
-                        advanceNaturally(allowExtend = false)
-                    }
-                }
-            return
+            return false
         }
+        if (extendJob?.isActive == true) return true
+        val generation = advanceGeneration
+        extendJob =
+            scope.launch {
+                val extended =
+                    playback.extendQueue {
+                        val latest = canonical
+                        generation == advanceGeneration && port === playback && latest != null && latest.sessionId == current.sessionId &&
+                            latest.queueRevision == current.queueRevision && latest.trackRevision == current.trackRevision &&
+                            latest.playback.playing == current.playback.playing && latest.playback.repeatMode == current.playback.repeatMode
+                    }
+                enqueue {
+                    val latest = canonical ?: return@enqueue
+                    if (generation != advanceGeneration || port !== playback ||
+                        latest.sessionId != current.sessionId || latest.trackRevision != current.trackRevision ||
+                        latest.playback.playing != current.playback.playing || latest.playback.repeatMode != current.playback.repeatMode ||
+                        (
+                            !sameDcQueue(latest.playback.queue, current.playback.queue) &&
+                                (extended == null || !sameDcQueue(latest.playback.queue, extended.queue))
+                        ) ||
+                        (
+                            natural && (
+                                !latest.playback.playing ||
+                                    (latest.playback.durationMs > 0 && targetPosition(latest) < latest.playback.durationMs - 750L)
+                            )
+                        )
+                    ) {
+                        return@enqueue
+                    }
+                    if (extended != null) observeLocal(false)
+                    handleCommand(sender, command, canonical?.queueRevision ?: return@enqueue, allowExtend = false)
+                }
+            }
+        return true
+    }
+
+    private suspend fun advanceNaturally() {
+        val current = canonical ?: return
         val command =
             if (current.playback.repeatMode == DcRepeatMode.ONE) {
                 DcPlaybackCommand(DcPlaybackAction.SELECT, index = current.playback.queue.currentIndex)
             } else {
                 DcPlaybackCommand(DcPlaybackAction.NEXT)
             }
-        handleCommand(localDeviceId(), command, current.queueRevision)
+        if (command.action == DcPlaybackAction.NEXT && extendQueueBeforeNext(localDeviceId(), command, current, natural = true)) return
+        handleCommand(localDeviceId(), command, current.queueRevision, allowExtend = false)
     }
 
     private fun startTicker() {
@@ -1150,6 +1205,7 @@ class DeviceConnectRemote(
         cancelApplyAndWait()
         clearPending()
         pullAfterConfirmation = false
+        confirmedPullSessionId = null
         tickJob?.cancel()
         tickJob = null
         extendJob?.cancel()
