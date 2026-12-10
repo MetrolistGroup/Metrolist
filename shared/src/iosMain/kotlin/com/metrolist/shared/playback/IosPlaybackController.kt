@@ -3359,10 +3359,6 @@ internal class IosPlaybackController(
         val generation = ++requestGeneration
         resolveJob?.cancel()
         progress?.join()
-        if (generation != requestGeneration) {
-            castManager.disconnect(expectedTarget = disconnectTarget)
-            return
-        }
         castManager.disconnect(expectedTarget = disconnectTarget)
         if (generation != requestGeneration) return
         pending?.queueSnapshot?.let(player::restoreQueue)
