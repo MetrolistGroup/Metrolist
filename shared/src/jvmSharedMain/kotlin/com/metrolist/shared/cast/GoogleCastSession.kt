@@ -588,13 +588,23 @@ internal class GoogleCastSession(
 
                     "CLOSE" -> {
                         if (message.namespace == CONNECTION_NAMESPACE) {
+                            var shouldCloseSession = false
                             synchronized(this) {
                                 if (message.sourceId == transportId) {
-                                    // The receiver closed the Default Media Receiver transport; clear it so the next LOAD relaunches cleanly.
-                                    transportId = null
-                                    receiverSessionId = null
-                                    mediaSessionId = null
+                                    if (!loading && !_state.value.hasEnded) {
+                                        // Another sender or the user stopped the receiver app during active playback.
+                                        shouldCloseSession = true
+                                    } else {
+                                        // Between tracks, clear the dead transport so the next LOAD relaunches cleanly.
+                                        transportId = null
+                                        receiverSessionId = null
+                                        mediaSessionId = null
+                                    }
                                 }
+                            }
+                            if (shouldCloseSession) {
+                                close()
+                                break
                             }
                         }
                     }

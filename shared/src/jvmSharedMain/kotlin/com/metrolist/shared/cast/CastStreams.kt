@@ -278,9 +278,14 @@ internal suspend fun refreshCastResource(
 ): PlaybackResource? {
     val song = media.queueEntry?.song ?: return null
     if (resolver == null || media.resource.castLocalFile() != null) return null
+    val currentMime = media.resource.mimeType?.substringBefore(';')?.trim()?.lowercase()
+    val keepMp4Rendition = protocol.needsRendererAudio || currentMime == "audio/mp4" || currentMime == "audio/x-m4a"
     val quality =
-        castAudioQuality(protocol)
-            ?: runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+        if (keepMp4Rendition) {
+            AudioQuality.MP4
+        } else {
+            runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+        }
     val resource =
         resolver.resolveRemote(song.id, song.toContentHints(wantVideo = false).forCastStream(protocol), quality, song, refresh = true)
     return withContext(Dispatchers.IO) { resource.preparedForCast(protocol) }
