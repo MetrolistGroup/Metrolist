@@ -350,6 +350,7 @@ fun PlayerSlider(
     showThumb: Boolean = true,
     valueProvider: () -> Float = { value },
     bufferedValueProvider: () -> Float = { bufferedValue },
+    songId: String? = null,
 ) {
     PlaybackProgressSlider(
         value = value,
@@ -371,6 +372,7 @@ fun PlayerSlider(
             ),
         bufferedFraction = bufferedValueProvider(),
         modifier = modifier,
+        songId = songId,
     )
 }
 
@@ -406,6 +408,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
 
     val isLive = playerIsLiveStream()
+    val currentSongId = PlayerState.currentTrack?.id
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     val smoothPosition = rememberPlayerProgressPosition(playerDuration, sliderWidthPx, isLive)
     // Read the initial slider value without subscribing this row to position samples.
@@ -474,6 +477,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
             )
             PlayerSlider(
                 value = if (isDragging || pendingSeekTargetMs != null) sliderValue else sampledProgress.coerceIn(0f, maxProgress),
+                songId = currentSongId,
                 valueProvider = {
                     when {
                         isDragging || pendingSeekTargetMs != null -> sliderValue
