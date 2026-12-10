@@ -107,6 +107,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
+import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -291,6 +292,8 @@ private fun VideoPlayerArea(
     var isControlsVisible by remember { mutableStateOf(true) }
     var lastActivityTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var isDraggingSeekbar by remember { mutableStateOf(false) }
+    var controlsHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
     val bottomControlsInteractionSource = remember { MutableInteractionSource() }
     val isBottomControlsHovered by bottomControlsInteractionSource.collectIsHoveredAsState()
     val topControlsInteractionSource = remember { MutableInteractionSource() }
@@ -429,7 +432,12 @@ private fun VideoPlayerArea(
                         finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
                     )
                 val animatedBottomPadding by animateDpAsState(
-                    targetValue = if (areControlsVisible) 220.dp else 120.dp,
+                    targetValue =
+                        if (areControlsVisible) {
+                            if (Settings.shared.playerType == PlayerType.CLASSIC) controlsHeight.coerceAtLeast(220.dp) else 220.dp
+                        } else {
+                            120.dp
+                        },
                     animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
                     label = "subtitleBottomPadding",
                 )
@@ -546,7 +554,10 @@ private fun VideoPlayerArea(
                 },
                 onDraggingChange = { isDraggingSeekbar = it },
                 onUserInteract = resetInactivity,
-                modifier = Modifier.hoverable(bottomControlsInteractionSource),
+                modifier =
+                    Modifier
+                        .hoverable(bottomControlsInteractionSource)
+                        .onSizeChanged { controlsHeight = with(density) { it.height.toDp() } },
                 toggleWindowFullscreen = toggleWindowFullscreen,
                 onShowDetailsDialog = onShowDetailsDialog,
             )
@@ -603,9 +614,12 @@ private fun FullscreenVideoControls(
         val controlsWidth = maxWidth
         // Component fit: the vintage and classic wide controls need 960 dp of bar.
         val isWideControls = controlsWidth >= 960.dp
+        val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
+        val stackClassicControls = isClassic && !isListenTogetherGuest && !isWideControls
+        val horizontalPadding = if (stackClassicControls) ((controlsWidth - 280.dp) / 2).coerceIn(0.dp, 40.dp) else 40.dp
 
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = 32.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -679,6 +693,18 @@ private fun FullscreenVideoControls(
             }
 
             Spacer(Modifier.height(4.dp))
+
+            if (stackClassicControls) {
+                PlayerControlColors(darkBackdrop = true) {
+                    ClassicPlayerTransportControls(
+                        isPlaying = PlayerState.isPlaying,
+                        buttonHeight = 52.dp,
+                        modifier = Modifier.widthIn(max = 400.dp).align(Alignment.CenterHorizontally),
+                        onUserInteract = onUserInteract,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth().height(64.dp),
@@ -760,28 +786,41 @@ private fun FullscreenVideoControls(
                                 Spacer(Modifier.width(16.dp))
                                 val isLiked = SongLikeState.isLikedAsState(track.id)
                                 Box {
-                                    PlayerLikeShareButtons(
-                                        isLiked = isLiked,
-                                        onLikeClick = {
-                                            onUserInteract()
-                                            PlayerState.toggleLike(track)
-                                        },
-                                        onShareClick = {
-                                            onUserInteract()
-                                            AppState.shareLink(ShareUrls.song(track.id), track.title)
-                                        },
-                                        onAltShareClick = { onCopied ->
-                                            onUserInteract()
-                                            AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
-                                        },
-                                        onMoreClick = {
-                                            onUserInteract()
-                                            playerMenu.openAnchored()
-                                        },
-                                        isMoreActive = playerMenu.expanded,
-                                        groupHeight = 36.dp,
-                                        iconSize = 18.dp,
-                                    )
+                                    if (isClassic && !isListenTogetherGuest) {
+                                        ClassicPlayerActionButtons(
+                                            onShareClick = {
+                                                onUserInteract()
+                                                AppState.shareLink(ShareUrls.song(track.id), track.title)
+                                            },
+                                            onShowPlayerMenu = {
+                                                onUserInteract()
+                                                playerMenu.openAnchored()
+                                            },
+                                        )
+                                    } else {
+                                        PlayerLikeShareButtons(
+                                            isLiked = isLiked,
+                                            onLikeClick = {
+                                                onUserInteract()
+                                                PlayerState.toggleLike(track)
+                                            },
+                                            onShareClick = {
+                                                onUserInteract()
+                                                AppState.shareLink(ShareUrls.song(track.id), track.title)
+                                            },
+                                            onAltShareClick = { onCopied ->
+                                                onUserInteract()
+                                                AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
+                                            },
+                                            onMoreClick = {
+                                                onUserInteract()
+                                                playerMenu.openAnchored()
+                                            },
+                                            isMoreActive = playerMenu.expanded,
+                                            groupHeight = 36.dp,
+                                            iconSize = 18.dp,
+                                        )
+                                    }
 
                                     PlayerMenuPanel(
                                         expanded = playerMenu.expanded,
@@ -811,9 +850,16 @@ private fun FullscreenVideoControls(
                         contentAlignment = if (swapControls) Alignment.CenterStart else Alignment.Center,
                     ) {
                         if (!isListenTogetherGuest) {
-                            if (Settings.shared.playerType == PlayerType.VINTAGE ||
-                                Settings.shared.playerType == PlayerType.CLASSIC
-                            ) {
+                            if (isClassic) {
+                                PlayerControlColors(darkBackdrop = true) {
+                                    ClassicPlayerTransportControls(
+                                        isPlaying = PlayerState.isPlaying,
+                                        buttonHeight = 64.dp,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onUserInteract = onUserInteract,
+                                    )
+                                }
+                            } else if (Settings.shared.playerType == PlayerType.VINTAGE) {
                                 VintagePlayerControls(
                                     text =
                                         VintagePlayerControlsText(
@@ -881,12 +927,18 @@ private fun FullscreenVideoControls(
                     }
                 }
 
+                val primaryControlsModifier =
+                    if (isClassic && !isListenTogetherGuest) {
+                        Modifier.width(320.dp)
+                    } else {
+                        Modifier.weight(1f)
+                    }
                 if (swapControls) {
-                    primaryControlsSection(Modifier.weight(1f))
+                    if (!stackClassicControls) primaryControlsSection(primaryControlsModifier)
                     infoSection(Modifier.weight(1.35f))
                 } else {
                     infoSection(Modifier.weight(1.35f))
-                    primaryControlsSection(Modifier.weight(1f))
+                    if (!stackClassicControls) primaryControlsSection(primaryControlsModifier)
                 }
 
                 Row(
@@ -934,7 +986,7 @@ private fun FullscreenVideoControls(
                             },
                         isShuffled = PlayerState.shuffleEnabled,
                         onRepeatClick =
-                            if (!isListenTogetherGuest) {
+                            if (!isListenTogetherGuest && !isClassic) {
                                 {
                                     onUserInteract()
                                     PlayerState.repeatMode = RepeatMode.entries[(PlayerState.repeatMode.ordinal + 1) % 3]

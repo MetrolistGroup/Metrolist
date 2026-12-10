@@ -79,6 +79,7 @@ import com.metrolist.shared.model.lyricsCuratorUrl
 import com.metrolist.shared.model.lyricsProviderUrl
 import com.metrolist.shared.repository.isLocalLyricsProvider
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.lyrics.LyricsSelectionState
@@ -279,16 +280,24 @@ private fun WidePlayerControls(
     dialogs: PlayerDialogState,
     toggleWindowFullscreen: () -> Unit,
 ) {
+    val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
+    val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     Column(Modifier.fillMaxWidth()) {
         PlayerTrackHeader(
             currentTrack = currentTrack,
             textColor = textColor,
             titleStyle = MaterialTheme.typography.headlineMedium,
             artistStyle = MaterialTheme.typography.titleMedium,
+            actions =
+                if (isClassic && !isListenTogetherGuest) {
+                    { ClassicPlayerHeaderActions(playerMenu, dialogs) }
+                } else {
+                    null
+                },
         )
         Spacer(Modifier.height(16.dp))
         PlayerProgressSection()
-        if (!ListenTogetherState.isListenTogetherGuest()) {
+        if (!isListenTogetherGuest) {
             Spacer(Modifier.height(16.dp))
             PlayerTransportControls(
                 isPlaying = isPlaying,
@@ -308,8 +317,9 @@ private fun WidePlayerControls(
                 modifier = Modifier.weight(1f),
                 sectioned = false,
             )
-            PlayerMoreMenu(playerMenu, dialogs)
+            if (!isClassic || isListenTogetherGuest) PlayerMoreMenu(playerMenu, dialogs)
         }
+        if (isClassic) ClassicPlayerBottomBar(dialogs)
     }
 }
 

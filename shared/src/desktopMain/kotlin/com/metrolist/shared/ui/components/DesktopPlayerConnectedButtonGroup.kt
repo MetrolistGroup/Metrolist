@@ -91,7 +91,7 @@ import java.util.Locale
 
 @Composable
 fun DesktopPlayerConnectedButtonGroup(
-    onQueueClick: () -> Unit,
+    onQueueClick: (() -> Unit)?,
     onLyricsClick: (() -> Unit)?,
     isLyricsActive: Boolean = false,
     isQueueActive: Boolean = false,
@@ -127,12 +127,14 @@ fun DesktopPlayerConnectedButtonGroup(
     val iconSize = if (compact) 20.dp else 24.dp
     val leftActions =
         listOfNotNull(
-            PlayerControlAction(
-                MetrolistIcons.AutoMirrored.Filled.QueueMusic,
-                stringResource(Res.string.queue),
-                onQueueClick,
-                isQueueActive,
-            ),
+            onQueueClick?.let {
+                PlayerControlAction(
+                    MetrolistIcons.AutoMirrored.Filled.QueueMusic,
+                    stringResource(Res.string.queue),
+                    it,
+                    isQueueActive,
+                )
+            },
             onLyricsClick?.let {
                 PlayerControlAction(
                     MetrolistIcons.Default.Lyrics,
