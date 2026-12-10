@@ -71,7 +71,8 @@ internal fun SongItem.matchesRecognition(result: RecognitionResult): Boolean =
 internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     val targetTitle = result.title.normalizedAlnum()
     val targetTitleClean = result.title.stripTitleAnnotations().normalizedAlnum()
-    val targetArtists = result.artist.splitArtists()
+    val targetArtists =
+        (result.artist.splitArtists() + result.title.extractFeaturedArtists()).distinct()
     if (targetTitle.isEmpty() || targetArtists.isEmpty()) return 0
 
     val candidateTitleRaw = this.title
@@ -138,6 +139,17 @@ private val VERSION_MARKER_REGEX = Regex("""\b(clean|explicit)\b""", RegexOption
 
 private fun String.extractVersionMarker(): String? =
     VERSION_MARKER_REGEX.find(this)?.groupValues?.get(1)?.lowercase()
+
+private val FEATURED_ARTIST_REGEX = Regex(
+    """[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^)\]]+)[\)\]]""",
+    RegexOption.IGNORE_CASE,
+)
+
+private fun String.extractFeaturedArtists(): List<String> =
+    FEATURED_ARTIST_REGEX
+        .findAll(this)
+        .flatMap { it.groupValues[1].splitArtists() }
+        .toList()
 
 private val VIDEO_TITLE_SEPARATOR_REGEX = Regex("""\s+[-–—]\s+""")
 
