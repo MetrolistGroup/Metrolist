@@ -608,16 +608,18 @@ private suspend fun describeDevices(endpoint: String): List<CastDevice> {
     val envelope =
         """<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>""" +
             """<u:GetZoneGroupState xmlns:u="$service"/></s:Body></s:Envelope>"""
-    val response =
+    val topology =
         iosCastHttpRequestCancellable(
             "http://${uri.host}:${uri.port}/ZoneGroupTopology/Control",
             "POST",
             mapOf("Content-Type" to "text/xml; charset=utf-8", "SOAPACTION" to "\"$service#GetZoneGroupState\""),
             envelope.encodeToByteArray(),
-        )
-    check(response.status in 200..299)
-    val topology = checkNotNull(parseIosCastXml(response.body).text("ZoneGroupState"))
-    return parseIosCastXml(topology.encodeToByteArray())
+        ) { response ->
+            check(response.status in 200..299)
+            val state = checkNotNull(parseIosCastXml(response.body).text("ZoneGroupState"))
+            parseIosCastXml(state.encodeToByteArray())
+        }
+    return topology
         .elements("ZoneGroup")
         .asSequence()
         .mapNotNull { group ->

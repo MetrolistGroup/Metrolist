@@ -13,12 +13,19 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.Url
 import io.ktor.utils.io.readAvailable
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import platform.Foundation.NSData
 import platform.Foundation.NSURL
 import platform.Foundation.NSXMLParser
 import platform.Foundation.NSXMLParserDelegateProtocol
 import platform.Foundation.NSXMLParserResolveExternalEntitiesNever
 import platform.darwin.NSObject
+
+private const val MAX_UPNP_RESPONSE_BYTES = 1024 * 1024
+
+// Each slot reserves a 1 MiB body, a 1 MiB final copy and 8 KiB of read scratch through consumption.
+private val iosCastResponseSlots = Semaphore(4)
 
 internal val iosCastHttp =
     HttpClient(Darwin) {
@@ -42,31 +49,36 @@ internal data class IosCastHttpResponse(
     val body: ByteArray,
 )
 
-internal suspend fun iosCastHttpRequestCancellable(
+internal suspend fun <T> iosCastHttpRequestCancellable(
     url: String,
     method: String,
     headers: Map<String, String> = emptyMap(),
     body: ByteArray = ByteArray(0),
-): IosCastHttpResponse {
-    val endpoint = validatedIosCastUrl(url)
-    return iosCastHttp
-        .prepareRequest(endpoint) {
-            this.method = HttpMethod.parse(method)
-            headers { headers.forEach { (key, value) -> append(key, value) } }
-            if (body.isNotEmpty()) setBody(body)
-        }.execute { response ->
-            val input = response.bodyAsChannel()
-            val bytes = mutableListOf<Byte>()
-            val buffer = ByteArray(8192)
-            while (true) {
-                val count = input.readAvailable(buffer)
-                if (count < 0) break
-                require(bytes.size + count <= 1024 * 1024) { "UPnP response exceeds limit" }
-                for (index in 0 until count) bytes.add(buffer[index])
+    consume: (IosCastHttpResponse) -> T,
+): T =
+    iosCastResponseSlots.withPermit {
+        val endpoint = validatedIosCastUrl(url)
+        iosCastHttp
+            .prepareRequest(endpoint) {
+                this.method = HttpMethod.parse(method)
+                headers { headers.forEach { (key, value) -> append(key, value) } }
+                if (body.isNotEmpty()) setBody(body)
+            }.execute { response ->
+                val input = response.bodyAsChannel()
+                val bytes = ByteArray(MAX_UPNP_RESPONSE_BYTES)
+                val buffer = ByteArray(8192)
+                var size = 0
+                while (true) {
+                    val count = input.readAvailable(buffer)
+                    if (count < 0) break
+                    require(count <= bytes.size - size) { "UPnP response exceeds limit" }
+                    buffer.copyInto(bytes, size, 0, count)
+                    size += count
+                }
+                // Consumers must finish decoding here and must not retain or return the response bytes.
+                consume(IosCastHttpResponse(response.status.value, bytes.copyOf(size)))
             }
-            IosCastHttpResponse(response.status.value, bytes.toByteArray())
-        }
-}
+    }
 
 internal class IosCastXml(
     val name: String,
@@ -165,9 +177,11 @@ internal data class IosDlnaDescriptor(
 
 internal suspend fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
     val endpoint = validatedIosCastUrl(location)
-    val response = iosCastHttpRequestCancellable(endpoint.toString(), "GET")
-    check(response.status in 200..299) { "DLNA descriptor fetch failed" }
-    val document = parseIosCastXml(response.body)
+    val document =
+        iosCastHttpRequestCancellable(endpoint.toString(), "GET") { response ->
+            check(response.status in 200..299) { "DLNA descriptor fetch failed" }
+            parseIosCastXml(response.body)
+        }
     val device = document.elements("device").firstOrNull() ?: error("Missing DLNA device")
     val sonos = device.text("manufacturer")?.contains("Sonos", true) == true
     val name =

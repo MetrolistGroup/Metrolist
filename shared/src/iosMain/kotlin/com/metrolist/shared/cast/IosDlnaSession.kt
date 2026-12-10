@@ -588,7 +588,7 @@ internal class IosDlnaSession(
             """<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:$action xmlns:u="${xmlEscape(
                 serviceType,
             )}">$arguments</u:$action></s:Body></s:Envelope>"""
-        val response =
+        val result =
             try {
                 currentCoroutineContext().ensureActive()
                 if (closed) throw CancellationException("DLNA session closed")
@@ -601,7 +601,33 @@ internal class IosDlnaSession(
                             "SOAPACTION" to "\"$serviceType#$action\"",
                         ),
                     body = envelope.encodeToByteArray(),
-                )
+                ) { response ->
+                    runCatching {
+                        if (response.status !in 200..299) {
+                            val error =
+                                IllegalStateException(
+                                    "SOAP $action failed with HTTP ${response.status}${iosUpnpErrorSummary(response.body)}",
+                                )
+                            if (logFailure) {
+                                PlaybackEventLog.error(PlaybackEventKind.NETWORK, "IosDlnaSession", "SOAP $action request failed", error)
+                            }
+                            throw error
+                        }
+                        try {
+                            parseIosCastXml(response.body)
+                        } catch (error: Exception) {
+                            if (logFailure) {
+                                PlaybackEventLog.error(
+                                    PlaybackEventKind.NETWORK,
+                                    "IosDlnaSession",
+                                    "SOAP $action response could not be parsed",
+                                    error,
+                                )
+                            }
+                            throw error
+                        }
+                    }
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -610,21 +636,7 @@ internal class IosDlnaSession(
                 }
                 throw error
             }
-        if (response.status !in 200..299) {
-            val error = IllegalStateException("SOAP $action failed with HTTP ${response.status}${iosUpnpErrorSummary(response.body)}")
-            if (logFailure) {
-                PlaybackEventLog.error(PlaybackEventKind.NETWORK, "IosDlnaSession", "SOAP $action request failed", error)
-            }
-            throw error
-        }
-        return try {
-            parseIosCastXml(response.body)
-        } catch (error: Exception) {
-            if (logFailure) {
-                PlaybackEventLog.error(PlaybackEventKind.NETWORK, "IosDlnaSession", "SOAP $action response could not be parsed", error)
-            }
-            throw error
-        }
+        return result.getOrThrow()
     }
 
     override fun close() {
