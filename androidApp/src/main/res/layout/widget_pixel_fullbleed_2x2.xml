@@ -36,7 +36,7 @@
                 android:includeFontPadding="false"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="4dp"
-                android:text="Metrolist"
+                android:text="@string/app_name"
                 android:textColor="#F2FFFFFF"
                 android:textSize="10sp"
                 android:textStyle="bold" />

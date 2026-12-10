@@ -3347,6 +3347,10 @@
     <string name="widget_pixel_pill_vinyl_2x1_desc">Pixel pill bar with circular vinyl progress ring and 3 playback controls.</string>
     <string name="widget_pixel_large_controls_2x1">Pixel Large Controls (2×1)</string>
     <string name="widget_pixel_large_controls_2x1_desc">Full-bleed cover with oversized ergonomic previous, play/pause, and next buttons.</string>
+    <!-- Translators: Artist suffix shown beside the song title in compact Pixel widgets. -->
+    <string name="widget_pixel_artist_prefix">· %1$s</string>
+    <!-- Translators: Combined song title and artist shown on one line in compact Pixel widgets. -->
+    <string name="widget_pixel_title_artist">%1$s · %2$s</string>
     <!-- Translators: Label for the music recognizer option in the Android home-screen widget picker. -->
     <string name="widget_recognizer_name">Music recognizer</string>
     <!-- Translators: Supporting text beneath the music recognizer option in the Android home-screen widget picker. -->

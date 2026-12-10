@@ -277,7 +277,7 @@ class MetrolistWidgetManager(
             val staleIds =
                 ids.filter { id ->
                     val prev = pixelProgressBuckets[id] ?: -minStep
-                    bucket - prev >= minStep
+                    bucket < prev || bucket - prev >= minStep
                 }
             if (staleIds.isNotEmpty()) {
                 val views =

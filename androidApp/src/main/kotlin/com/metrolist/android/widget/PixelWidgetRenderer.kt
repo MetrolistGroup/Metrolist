@@ -159,7 +159,13 @@ internal fun buildPixelWidgetRemoteViews(
                 )
             views.setImageViewBitmap(R.id.pixel_blend_artwork, blendedBitmap)
             views.setTextViewText(R.id.widget_song_title, state.title)
-            views.setTextViewText(R.id.widget_artist_name, "· ${state.artist}")
+            val artistPrefix =
+                if (state.artist.isNotBlank()) {
+                    context.getString(R.string.widget_pixel_artist_prefix, state.artist)
+                } else {
+                    ""
+                }
+            views.setTextViewText(R.id.widget_artist_name, artistPrefix)
             views.setWidgetTextColor(context, R.id.widget_song_title, schemes) { it.onSurface }
             views.setWidgetTextColor(context, R.id.widget_artist_name, schemes) { it.onSurfaceVariant }
             views.setImageViewResource(R.id.widget_play_background, playBgRes)
@@ -273,7 +279,12 @@ internal fun buildPixelWidgetRemoteViews(
                     bottomScrimAlpha = 165,
                 )
             views.setImageViewBitmap(R.id.pixel_large_controls_artwork, cardBitmap)
-            val headerText = if (state.artist.isNotBlank()) "${state.title} · ${state.artist}" else state.title
+            val headerText =
+                if (state.artist.isNotBlank()) {
+                    context.getString(R.string.widget_pixel_title_artist, state.title, state.artist)
+                } else {
+                    state.title
+                }
             views.setTextViewText(R.id.widget_song_title, headerText)
             views.setImageViewResource(R.id.widget_play_background, playBgRes)
             views.setImageViewResource(R.id.widget_play_pause, playIconRes)

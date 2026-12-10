@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:targetApi="s"
     android:minWidth="48dp"
-    android:minHeight="110dp"
+    android:minHeight="150dp"
     android:targetCellWidth="1"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
