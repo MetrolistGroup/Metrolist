@@ -42,11 +42,7 @@ internal class DesktopPlaybackHistory(
     fun onHistoryPausedChanged(paused: Boolean) {
         if (closed) return
         clock.update(playing, paused)
-    }
-
-    /** Adds audio the fading-out song actually played, unless history is paused. */
-    fun onFadingOutPlayed(playedMs: Long) {
-        tailClock?.addElapsed(playedMs, Settings.shared.pauseListenHistory)
+        tailClock?.setHistoryPaused(paused)
     }
 
     fun reset(
@@ -81,17 +77,17 @@ internal class DesktopPlaybackHistory(
         minDurationMs: Long,
         pauseHistory: Boolean,
         close: Boolean = false,
-        keepAsTail: Boolean = false,
+        // The fading-out player's played-audio reading when the outgoing song keeps fading out as a tail.
+        tailPlayedMs: (() -> Long)? = null,
     ) = finalization.withLock {
         if (closed) return@withLock
         val song = currentSong
         val elapsed = elapsedMs() ?: 0L
         val tail = if (close) takeTail() else null
-        if (keepAsTail && !close && song != null && tailSong == null) {
-            // The outgoing clock keeps running from where it is, so no interval is counted twice.
+        if (tailPlayedMs != null && !close && song != null && tailSong == null) {
             tailSong = song
-            // From here the tail's time comes from its player's played output instead of the wall clock.
-            tailClock = clock.also { it.update(false, pauseHistory) }
+            // The wall clock stops where the player reading starts, so no interval is counted twice.
+            tailClock = clock.also { it.followPlayed(tailPlayedMs) }
             clock = ListeningHistoryClock(nowMs)
             reset(nextSong?.id, nextSong)
             onPlayingChanged(isPlaying)

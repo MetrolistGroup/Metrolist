@@ -171,7 +171,27 @@ class MusicPlayer(
         var fadeElapsedMs = 0.0
 
         // Output already consumed at the last sample, so only newly played audio counts as listening.
-        var lastRenderedOutputMs = player.renderedOutputMs()
+        private var lastRenderedOutputMs = player.renderedOutputMs()
+        private var playedMs = 0L
+        private var sampling = true
+
+        /** Audio this tail has played since promotion, read from the output it has consumed so far. */
+        @Synchronized
+        fun playedMs(): Long {
+            if (sampling) {
+                val renderedOutputMs = player.renderedOutputMs()
+                playedMs += (renderedOutputMs - lastRenderedOutputMs).coerceAtLeast(0L)
+                lastRenderedOutputMs = maxOf(lastRenderedOutputMs, renderedOutputMs)
+            }
+            return playedMs
+        }
+
+        /** Takes the final reading, before the muted remainder plays out or the player closes. */
+        @Synchronized
+        fun stopSampling() {
+            playedMs()
+            sampling = false
+        }
     }
 
     private var fadingOut: FadingOutPlayer? = null
@@ -184,13 +204,13 @@ class MusicPlayer(
     /** The song still fading out under the promoted track, or null when no tail is audible. */
     val fadingOutSongId: StateFlow<String?> = _fadingOutSongId.asStateFlow()
 
-    private val _fadingOutPlayedMs = MutableStateFlow(0L)
-
     /**
-     * Running total of audio the fading-out players have actually played. Only its increases are meaningful;
-     * stalls and skipped silence never advance it.
+     * Reads how much audio [songId]'s fading-out player has actually played since promotion, or null when that
+     * song is not the current tail. Stalls and skipped silence never advance it, and it is safe to call from any
+     * thread, so callers can read it at the exact boundary they need.
      */
-    val fadingOutPlayedMs: StateFlow<Long> = _fadingOutPlayedMs.asStateFlow()
+    fun fadingOutPlayedSampler(songId: String): (() -> Long)? =
+        synchronized(playerLock) { fadingOut?.takeIf { it.songId == songId } }?.let { tail -> tail::playedMs }
 
     /** Whether the current track stopped because it reached its end rather than a user pause. */
     val currentPlaybackReachedEnd: Boolean
@@ -1826,10 +1846,6 @@ class MusicPlayer(
                             (positionMs - lastPositionMs).coerceAtLeast(0L) / _playbackSpeed.value.toDouble()
                     }
                     lastPositionMs = positionMs
-                    val renderedOutputMs = tail.player.renderedOutputMs()
-                    val playedMs = renderedOutputMs - tail.lastRenderedOutputMs
-                    tail.lastRenderedOutputMs = renderedOutputMs
-                    if (playedMs > 0L) _fadingOutPlayedMs.value += playedMs
                     val progress = (tail.fadeElapsedMs / tail.fadeDurationMs).toFloat().coerceIn(0f, 1f)
                     val (outgoingGain, incomingGain) = playbackCrossfadeGains(progress)
                     tail.gain = outgoingGain
@@ -1852,6 +1868,7 @@ class MusicPlayer(
             if (progress >= 1f) break
             delay(FADE_OUT_FRAME_MS)
         }
+        tail.stopSampling()
         // Gains apply when PCM is queued, so the muted tail stays open until its queued audio has played.
         delay(tail.player.queuedOutputMs().coerceIn(0L, 1_000L))
         finishFadingOut(tail)
@@ -1869,6 +1886,7 @@ class MusicPlayer(
             }
         // The fade job finishes its own tail, so only an external stop cancels it.
         if (expected == null) tail.job?.cancel()
+        tail.stopSampling()
         tail.reporter?.let { reporter ->
             if (tail.instanceId > 0L) reporter.onPlaybackStopped(tail.instanceId, tail.player.getCurrentPosition())
             retirePlaybackReporter(reporter)

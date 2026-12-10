@@ -869,7 +869,7 @@ object PlayerState {
                 if (previousSongId == song.id && externalReportingEnabled) {
                     // A repeated song fading into itself still keeps its outgoing occurrence's session.
                     player.fadingOutSongId.value?.takeIf { it == song.id }?.let {
-                        scrobbleManager.detachFadingOutSession(it)
+                        player.fadingOutPlayedSampler(it)?.let { playedMs -> scrobbleManager.detachFadingOutSession(it, playedMs) }
                     }
                     scrobbleManager.onPlayerStateChanged(player.isPlaying.value, song, newPlayback = true)
                 }
@@ -2104,16 +2104,6 @@ object PlayerState {
             }
         }
         scope.launch {
-            var lastPlayedMs = player.fadingOutPlayedMs.value
-            player.fadingOutPlayedMs.collect { totalMs ->
-                val playedMs = totalMs - lastPlayedMs
-                lastPlayedMs = totalMs
-                if (playedMs <= 0L) return@collect
-                history.onFadingOutPlayed(playedMs)
-                scrobbleManager.addFadingOutPlayedMs(playedMs)
-            }
-        }
-        scope.launch {
             player.isPlaying.collectLatest {
                 if (castManager.state.value.isConnected) return@collectLatest
                 isPlaying = it
@@ -2245,7 +2235,7 @@ object PlayerState {
             }.collectLatest { (playing, song) ->
                 if (externalReportingEnabled) {
                     player.fadingOutSongId.value?.takeIf { it != song?.id }?.let {
-                        scrobbleManager.detachFadingOutSession(it)
+                        player.fadingOutPlayedSampler(it)?.let { playedMs -> scrobbleManager.detachFadingOutSession(it, playedMs) }
                     }
                     scrobbleManager.onPlayerStateChanged(playing, song)
                 }
@@ -5082,7 +5072,7 @@ object PlayerState {
             minDurationMs = (Settings.shared.historyDuration * 1000).toLong(),
             pauseHistory = Settings.shared.pauseListenHistory,
             close = close,
-            keepAsTail = nextSong != null && player.fadingOutSongId.value?.let { it == history.currentSongId } == true,
+            tailPlayedMs = history.currentSongId?.takeIf { nextSong != null }?.let(player::fadingOutPlayedSampler),
         )
     }
 
