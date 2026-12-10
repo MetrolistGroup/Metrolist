@@ -423,6 +423,11 @@ class DeviceConnectRemote(
         if (!isFollowing) return
         val target = state.value.targetId ?: return
         if (transferBlocked()) return fail(DcSyncError.NOT_ALLOWED)
+        if (awaitingTarget != null && !awaitingPull) {
+            val _ = send(target, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId, pause = true))
+            abortControlling()
+            return
+        }
         if (!send(target, DcSyncMessage(DcSyncMessageType.PULL, sessionId = state.value.sessionId))) {
             fail(DcSyncError.UNAVAILABLE)
             return
@@ -477,10 +482,10 @@ class DeviceConnectRemote(
         pendingJob = null
     }
 
-    private suspend fun abortControlling(error: DcSyncError) {
+    private suspend fun abortControlling(error: DcSyncError? = null) {
         if (awaitingPull) {
             clearPending()
-            fail(error)
+            if (error != null) fail(error)
             return
         }
         val resume = canonical

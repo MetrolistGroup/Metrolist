@@ -132,6 +132,22 @@ class DeviceConnectPitchCodecTest {
         val advanced = reduceDcPlayback(state, DcPlaybackCommand(DcPlaybackAction.NEXT, startPlaying = false))!!.playback
         assertTrue(advanced.playing)
         assertEquals(1, advanced.queue.currentIndex)
+        for (playing in listOf(false, true)) {
+            for (startPlaying in listOf(false, true)) {
+                val command =
+                    DcPlaybackCommand(
+                        DcPlaybackAction.REPLACE_QUEUE,
+                        songs = songs,
+                        index = 0,
+                        preserveCurrentTrack = true,
+                        startPlaying = startPlaying,
+                    )
+                val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(command))
+                val retained = reduceDcPlayback(state.copy(playing = playing), received)!!.playback
+                assertEquals(playing, retained.playing)
+                assertTrue(retained.ready)
+            }
+        }
     }
 
     @Test

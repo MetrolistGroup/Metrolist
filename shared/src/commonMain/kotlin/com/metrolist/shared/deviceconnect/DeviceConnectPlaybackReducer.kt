@@ -197,11 +197,10 @@ internal fun reduceDcPlayback(
             queue.setQueue(command.songs, command.index)
             if (command.enabled == true) queue.toggleShuffle(command.preserveHistory, legacyShuffle)
             if (!preserveCurrent) {
-                select(queue.currentIndex.value, if (command.preserveCurrentTrack) 0L else command.positionMs)
+                select(queue.currentIndex.value, if (command.preserveCurrentTrack) 0L else command.positionMs, command.startPlaying ?: true)
             }
             next =
                 next.copy(
-                    playing = command.startPlaying ?: next.playing,
                     title = command.title,
                     finite = command.finite,
                     explicitRadioQueue = command.explicitRadioQueue,

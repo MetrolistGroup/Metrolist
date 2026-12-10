@@ -50,7 +50,7 @@ Legacy peers receive full state on track/scrobble-session changes and one-second
 
 REMOVE may carry `advanceCurrentToSuccessor`, `successorIndex` and `expectedTrackRevision`. A removal with a stale expected track revision is rejected so an intervening track change cannot apply an obsolete successor. RESTORE_QUEUE accepts `startPlaying` to restore the playback intent captured when removing entries.
 
-SELECT and REPLACE_QUEUE also accept `startPlaying` to honor Keep Paused. Without it, selecting a new track still starts playback; natural advancement keeps its existing behavior. ADD and PLAY_NEXT carry `preventDuplicates`, which the target applies to its current queue. An omitted or false value allows duplicates. Older targets ignore the new optional field and may still insert duplicates; no playback version change is required.
+SELECT and REPLACE_QUEUE also accept `startPlaying` to honor Keep Paused. Without it, selecting a new track still starts playback; natural advancement keeps its existing behavior. Retaining the ready current track also retains its playing state. ADD and PLAY_NEXT carry `preventDuplicates`, which the target applies to its current queue. An omitted or false value allows duplicates. Older targets ignore the new optional field and may still insert duplicates; no playback version change is required.
 
 Radio replacement can set `preserveCurrentTrack`. A matching ready seed retains its instance and position; otherwise it starts at zero. Older targets ignore the flag and may reload using the supplied position. Queue replacement requires complete snapshots. Partial queues need negotiated continuation ownership, cancellation and acknowledgement before use.
 
