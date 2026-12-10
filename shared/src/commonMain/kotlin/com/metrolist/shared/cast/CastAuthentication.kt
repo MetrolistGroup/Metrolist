@@ -85,11 +85,13 @@ internal class CastAuthProto(
                 }
 
                 1 -> {
+                    require(input.available() >= 8)
                     input.readUpTo(8)
                     fields += Field(number, null, null)
                 }
 
                 5 -> {
+                    require(input.available() >= 4)
                     input.readUpTo(4)
                     fields += Field(number, null, null)
                 }

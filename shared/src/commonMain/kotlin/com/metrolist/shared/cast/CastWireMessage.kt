@@ -30,7 +30,6 @@ internal fun decodeCastWireMessage(bytes: ByteArray): CastWireMessage {
     var destinationId = ""
     var namespace = ""
     var payload = ""
-    var payloadType = 0L
     var binaryPayload: ByteArray? = null
     while (input.available() > 0) {
         val tag = readVarint(input).toInt()
@@ -38,8 +37,7 @@ internal fun decodeCastWireMessage(bytes: ByteArray): CastWireMessage {
         val wireType = tag and 7
         when {
             wireType == 0 -> {
-                val value = readVarint(input)
-                if (field == 5) payloadType = value
+                readVarint(input)
             }
 
             wireType == 2 -> {
@@ -61,8 +59,6 @@ internal fun decodeCastWireMessage(bytes: ByteArray): CastWireMessage {
             }
         }
     }
-    require(payloadType == 0L || payloadType == 1L)
-    require(if (payloadType == 1L) binaryPayload != null && payload.isEmpty() else binaryPayload == null)
     return CastWireMessage(sourceId, destinationId, namespace, payload, binaryPayload)
 }
 

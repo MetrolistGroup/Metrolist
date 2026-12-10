@@ -11,6 +11,7 @@ final class IosCastNetworkHost: NSObject, IosCastNetworkProvider {
         let parameters: NWParameters
         if tls {
             let options = NWProtocolTLS.Options()
+            sec_protocol_options_set_tls_resumption_enabled(options.securityProtocolOptions, false)
             // DeviceAuth verifies this live channel certificate before any Cast application messages.
             sec_protocol_options_set_verify_block(options.securityProtocolOptions, { _, trust, complete in
                 let peerTrust = sec_trust_copy_ref(trust).takeRetainedValue()
