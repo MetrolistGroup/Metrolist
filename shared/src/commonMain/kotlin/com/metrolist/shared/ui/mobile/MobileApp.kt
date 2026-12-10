@@ -2286,6 +2286,10 @@ fun MobileApp(
                                     showPlayer = false
                                     open(MobileRoute.ListenTogether())
                                 },
+                                onNavigateToIntegrations = {
+                                    showPlayer = false
+                                    open(MobileRoute.Integrations)
+                                },
                                 onNavigateToArtist = { artistId ->
                                     showPlayer = false
                                     open(

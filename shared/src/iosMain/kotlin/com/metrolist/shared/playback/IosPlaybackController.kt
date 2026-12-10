@@ -387,6 +387,7 @@ internal class IosPlaybackController(
                 provisional: Boolean,
             ) {
                 withContext(Dispatchers.Main) {
+                    val wasProvisional = controllerPlaybackProvisional
                     val previous =
                         controllerPlayback.value
                             ?.takeUnless { controllerPlaybackProvisional && it.queue.displayedItems.isEmpty() }
@@ -422,7 +423,7 @@ internal class IosPlaybackController(
                     }
                     if (!provisional) playbackBeforeController = null
                     val changed =
-                        playback == null || previous?.copy(positionMs = playback.positionMs) != playback ||
+                        wasProvisional || playback == null || previous?.copy(positionMs = playback.positionMs) != playback ||
                             (!playback.playing && previous?.positionMs != playback.positionMs)
                     if (!provisional && changed) savePlaybackState()
                 }
@@ -2062,14 +2063,28 @@ internal class IosPlaybackController(
 
     override fun playNext(songs: List<SongItem>) {
         if (guestLocked) return
-        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.PLAY_NEXT, songs = songs))) return
+        if (interceptDeviceCommand(
+                DcPlaybackCommand(
+                    DcPlaybackAction.PLAY_NEXT,
+                    songs = songs,
+                    preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                ),
+            )
+        ) {
+            return
+        }
         editQueue { playNext(songs, Settings.shared.preventDuplicateTracksInQueue) }
         selectIdleQueue()
     }
 
     override fun addToQueue(songs: List<SongItem>) {
         if (guestLocked) return
-        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.ADD, songs = songs))) return
+        if (interceptDeviceCommand(
+                DcPlaybackCommand(DcPlaybackAction.ADD, songs = songs, preventDuplicates = Settings.shared.preventDuplicateTracksInQueue),
+            )
+        ) {
+            return
+        }
         editQueue { addToQueue(songs, Settings.shared.preventDuplicateTracksInQueue) }
         selectIdleQueue()
     }
@@ -2111,7 +2126,7 @@ internal class IosPlaybackController(
         startIndex: Int,
         title: String?,
     ): String? {
-        deviceConnectRemote?.stopAndAwait()
+        deviceConnectRemote?.stopAndAwait(clearPeers = false)
         val song = songs.getOrNull(startIndex) ?: return null
         val selected =
             requestPlayback(song, songs, startIndex, startPositionMs = 0L, startPlaying = false, preserveShuffle = false) ?: return null

@@ -34,6 +34,8 @@ Controllers stop local audio, video and preloads. Only the audible target record
 
 Unconfirmed transfer failure restores the saved position without counting waiting time as playback. Keep speed and pitch consistent during transfer. Controllers retain their own local volume for later local playback; transfer preserves the new target's volume. Finite volume commands range from 0 to 1 and never reload audio.
 
+Pending transfers remain provisional until the target confirms them, including during progress updates. Confirmation checkpoints the received queue once even if its playback fields are unchanged. Starting or restoring a Listen Together room ends the Device Connect playback session and cancels pending transfers while retaining authenticated peer links for later use.
+
 ## Compatibility and queues
 
 Peers need playback version 5. Version 4 and earlier cannot join playback sessions. Version 5 adds REMOVE successor selection and RESTORE_QUEUE playback intent. Authenticated optional capabilities `supportsPlaybackClock` and `supportsPlaybackPitch` default false. Never infer them from unauthenticated state. Queue snapshots also preserve explicit Radio intent, so ordinary queues expanded by Auto Load More retain their repeat behavior.
@@ -47,6 +49,8 @@ Legacy peers receive full state on track/scrobble-session changes and one-second
 `REORDER` sends a revision-checked permutation containing every queue index once. The target preserves the current occurrence, position and shuffle identity even if playback advances in transit. Android media-session bulk edits are rejected while following another device.
 
 REMOVE may carry `advanceCurrentToSuccessor`, `successorIndex` and `expectedTrackRevision`. A removal with a stale expected track revision is rejected so an intervening track change cannot apply an obsolete successor. RESTORE_QUEUE accepts `startPlaying` to restore the playback intent captured when removing entries.
+
+SELECT and REPLACE_QUEUE also accept `startPlaying` to honor Keep Paused. Without it, selecting a new track still starts playback; natural advancement keeps its existing behavior. ADD and PLAY_NEXT carry `preventDuplicates`, which the target applies to its current queue. An omitted or false value allows duplicates. Older targets ignore the new optional field and may still insert duplicates; no playback version change is required.
 
 Radio replacement can set `preserveCurrentTrack`. A matching ready seed retains its instance and position; otherwise it starts at zero. Older targets ignore the flag and may reload using the supplied position. Queue replacement requires complete snapshots. Partial queues need negotiated continuation ownership, cancellation and acknowledgement before use.
 

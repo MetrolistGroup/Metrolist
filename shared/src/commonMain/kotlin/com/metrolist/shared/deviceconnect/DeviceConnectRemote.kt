@@ -282,16 +282,22 @@ class DeviceConnectRemote(
         }
     }
 
-    suspend fun stopAndAwait(pause: Boolean = true) {
+    suspend fun stopAndAwait(
+        pause: Boolean = true,
+        clearPeers: Boolean = true,
+    ) {
+        cancelPendingDefaultPlayback()
         val stopped = CompletableDeferred<Unit>()
         events.send {
             try {
                 val shouldPause = pause && isActive
                 notifyPeersOfStop()
                 endSession(shouldPause)
-                peers = emptySet()
-                clockPeers.clear()
-                pitchPeers.clear()
+                if (clearPeers) {
+                    peers = emptySet()
+                    clockPeers.clear()
+                    pitchPeers.clear()
+                }
             } finally {
                 stopped.complete(Unit)
             }
@@ -903,7 +909,12 @@ class DeviceConnectRemote(
                     enqueue {
                         if (!isActive) return@enqueue
                         if (isFollowing) {
-                            canonical?.let { port?.setControllerPlayback(it.playback.copy(positionMs = targetPosition(it))) }
+                            canonical?.let {
+                                port?.setControllerPlayback(
+                                    it.playback.copy(positionMs = targetPosition(it)),
+                                    provisional = awaitingTarget != null && !awaitingPull,
+                                )
+                            }
                             return@enqueue
                         }
                         val previous = canonical
@@ -941,7 +952,10 @@ class DeviceConnectRemote(
                 try {
                     playback.setAudioOutputEnabled(!isFollowing)
                     if (isFollowing) {
-                        playback.setControllerPlayback(snapshot.playback.copy(positionMs = targetPosition(snapshot)))
+                        playback.setControllerPlayback(
+                            snapshot.playback.copy(positionMs = targetPosition(snapshot)),
+                            provisional = awaitingTarget != null && !awaitingPull,
+                        )
                         return@launch
                     }
                     playback.setControllerPlayback(null)

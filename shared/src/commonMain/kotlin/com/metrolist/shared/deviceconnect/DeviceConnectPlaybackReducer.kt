@@ -143,13 +143,14 @@ internal fun reduceDcPlayback(
     fun select(
         index: Int,
         position: Long = 0L,
+        playing: Boolean = true,
     ) {
         queue.skipTo(index)
         next =
             next.copy(
                 positionMs = position.coerceAtLeast(0L),
                 durationMs = (queue.currentItem()?.duration ?: 0L) * 1_000L,
-                playing = true,
+                playing = playing,
                 ready = false,
             )
         trackChanged = true
@@ -182,7 +183,7 @@ internal fun reduceDcPlayback(
                 return null
             }
             if (command.toIndex >= 0) queue.move(command.index, command.toIndex)
-            select(command.toIndex.takeIf { it >= 0 } ?: command.index, command.positionMs)
+            select(command.toIndex.takeIf { it >= 0 } ?: command.index, command.positionMs, command.startPlaying ?: true)
         }
 
         DcPlaybackAction.REPLACE_QUEUE -> {
@@ -200,6 +201,7 @@ internal fun reduceDcPlayback(
             }
             next =
                 next.copy(
+                    playing = command.startPlaying ?: next.playing,
                     title = command.title,
                     finite = command.finite,
                     explicitRadioQueue = command.explicitRadioQueue,
@@ -226,7 +228,11 @@ internal fun reduceDcPlayback(
 
         DcPlaybackAction.ADD, DcPlaybackAction.PLAY_NEXT -> {
             if (command.songs.isEmpty() || command.songs.any { !validDcSong(it) }) return null
-            if (command.action == DcPlaybackAction.ADD) queue.addToQueue(command.songs) else queue.playNext(command.songs)
+            if (command.action == DcPlaybackAction.ADD) {
+                queue.addToQueue(command.songs, command.preventDuplicates)
+            } else {
+                queue.playNext(command.songs, command.preventDuplicates)
+            }
         }
 
         DcPlaybackAction.REMOVE -> {

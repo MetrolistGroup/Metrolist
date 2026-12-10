@@ -284,32 +284,37 @@ class DeviceConnectManager
                 val local = localInfoProvider()
                 this.localInfo = local
                 localAddresses = localAddressProvider()
-                val actualPort = withContext(Dispatchers.Default) { startServer(requestedServerPort) }
-                if (actualPort <= 0) {
-                    stateMutex.withLock { _state.value = _state.value.copy(serverFailed = true) }
-                    logError("Failed to start local server.")
-                    return@withLock
-                }
-                val pairedDevices = pairedDevicesFor(identity)
+                try {
+                    val actualPort = withContext(Dispatchers.Default) { startServer(requestedServerPort) }
+                    if (actualPort <= 0) {
+                        stateMutex.withLock { _state.value = _state.value.copy(serverFailed = true) }
+                        logError("Failed to start local server.")
+                        return@withLock
+                    }
+                    val pairedDevices = pairedDevicesFor(identity)
 
-                stateMutex.withLock {
-                    _state.value =
-                        _state.value.copy(
-                            enabled = true,
-                            anonymous = identity.anonymous,
-                            localDeviceId = local.deviceId,
-                            localDeviceName = local.deviceName,
-                            localDeviceType = DeviceConnectDeviceType.fromWireName(local.deviceType),
-                            serverRunning = true,
-                            serverPort = actualPort,
-                            localAddress = localAddresses.sorted().firstOrNull().orEmpty(),
-                            requiresPermission = false,
-                            pairedDevices = pairedDevices,
-                        )
+                    stateMutex.withLock {
+                        _state.value =
+                            _state.value.copy(
+                                enabled = true,
+                                anonymous = identity.anonymous,
+                                localDeviceId = local.deviceId,
+                                localDeviceName = local.deviceName,
+                                localDeviceType = DeviceConnectDeviceType.fromWireName(local.deviceType),
+                                serverRunning = true,
+                                serverPort = actualPort,
+                                localAddress = localAddresses.sorted().firstOrNull().orEmpty(),
+                                requiresPermission = false,
+                                pairedDevices = pairedDevices,
+                            )
+                    }
+                    startDiscovery(local, actualPort)
+                    startHeartbeat()
+                    logInfo("DeviceConnect enabled on port $actualPort (id=${local.deviceId}).")
+                } catch (cancelled: CancellationException) {
+                    withContext(NonCancellable) { disposeLocked() }
+                    throw cancelled
                 }
-                startDiscovery(local, actualPort)
-                startHeartbeat()
-                logInfo("DeviceConnect enabled on port $actualPort (id=${local.deviceId}).")
             }
 
         fun disable() {

@@ -300,7 +300,7 @@ private fun MetrolistIOSContent() {
         ) { active, pending, persisted ->
             active || pending || persisted
         }.collect { active ->
-            if (active) deviceConnectManager.remote.stopAndAwait()
+            if (active) deviceConnectManager.remote.stopAndAwait(clearPeers = false)
         }
     }
     val backupManager = remember { IosBackupRestoreManager() }

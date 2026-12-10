@@ -1,6 +1,7 @@
 package com.metrolist.shared.deviceconnect
 
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.MusicQueueSnapshot
 import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -107,4 +108,61 @@ class DeviceConnectPitchCodecTest {
         assertEquals(message, DcJson.decodeFromString<DcSyncMessage>(DcJson.encodeToString(message)))
         assertFalse(DcJson.decodeFromString<DcLocalPlaybackState>("""{"finite":true}""").recommendationsLocked)
     }
+
+    @Test
+    fun selectionCommandsCarryPausedIntentWithoutChangingNaturalAdvance() {
+        val nextSong = seed.copy(id = "next")
+        val songs = listOf(seed, nextSong)
+        val state =
+            DcLocalPlaybackState(
+                queue = MusicQueueSnapshot(displayedItems = songs, originalItems = songs, currentIndex = 0),
+                ready = true,
+            )
+        for (action in listOf(DcPlaybackAction.SELECT, DcPlaybackAction.REPLACE_QUEUE)) {
+            for (startPlaying in listOf(false, true, null)) {
+                val command = DcPlaybackCommand(action, songs = songs, index = 1, startPlaying = startPlaying)
+                val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(command))
+                val next = reduceDcPlayback(state, received)!!.playback
+
+                assertEquals("next", next.queue.displayedItems[next.queue.currentIndex].id)
+                assertEquals(startPlaying != false, next.playing)
+                assertFalse(next.ready)
+            }
+        }
+        val advanced = reduceDcPlayback(state, DcPlaybackCommand(DcPlaybackAction.NEXT, startPlaying = false))!!.playback
+        assertTrue(advanced.playing)
+        assertEquals(1, advanced.queue.currentIndex)
+    }
+
+    @Test
+    fun queueInsertionsApplyTheSendersDuplicatePolicyToTheReceiversQueue() {
+        val nextSong = seed.copy(id = "next")
+        val songs = listOf(seed, nextSong, seed.copy(id = "other"), nextSong)
+        val state = DcLocalPlaybackState(queue = MusicQueueSnapshot(displayedItems = songs, originalItems = songs, currentIndex = 0))
+        for (action in listOf(DcPlaybackAction.ADD, DcPlaybackAction.PLAY_NEXT)) {
+            for (preventDuplicates in listOf(false, true)) {
+                val command = DcPlaybackCommand(action, songs = listOf(seed, nextSong, nextSong), preventDuplicates = preventDuplicates)
+                val wire = DcJson.encodeToString(command)
+                val received = DcJson.decodeFromString<DcPlaybackCommand>(wire)
+                val next = reduceDcPlayback(state, received)!!.playback
+                val expected =
+                    when {
+                        action == DcPlaybackAction.ADD && preventDuplicates -> listOf("seed", "other", "next")
+                        action == DcPlaybackAction.ADD -> listOf("seed", "next", "other", "next", "seed", "next", "next")
+                        preventDuplicates -> listOf("seed", "next", "other")
+                        else -> listOf("seed", "seed", "next", "next", "next", "other", "next")
+                    }
+
+                assertEquals(expected, next.queue.displayedItems.map { it.id })
+                assertEquals(0, next.queue.currentIndex)
+                assertEquals(command.songs, DcJson.decodeFromString<LegacyQueueCommand>(wire).songs)
+            }
+        }
+    }
+
+    @Serializable
+    private data class LegacyQueueCommand(
+        val action: DcPlaybackAction,
+        val songs: List<SongItem>,
+    )
 }

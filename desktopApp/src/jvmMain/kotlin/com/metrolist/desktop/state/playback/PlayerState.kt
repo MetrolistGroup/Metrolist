@@ -705,6 +705,17 @@ object PlayerState {
 
             override suspend fun acknowledge(snapshot: DcPlaybackSnapshot) =
                 withContext(Dispatchers.Main) {
+                    if (syncSession.sessionId == null) {
+                        syncSession.setReady(
+                            deviceConnectCanReusePlayback(
+                                queue.snapshots.value,
+                                snapshot.playback.queue,
+                                player.currentSong.value?.id,
+                                player.playbackReady && player.loadFailure.value == null,
+                                player.currentPlaybackResource.value?.let { it.musicVideoId ?: it.videoId } ?: player.currentSong.value?.id,
+                            ),
+                        )
+                    }
                     syncSession.acknowledge(snapshot)
                 }
 
@@ -4042,7 +4053,16 @@ object PlayerState {
         if (advanceGeneration && !isListenTogetherGuest() && filteredSongs.isNotEmpty()) {
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
-        if (deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.ADD, songs = filteredSongs))) return
+        if (deviceConnect.intercept(
+                DcPlaybackCommand(
+                    DcPlaybackAction.ADD,
+                    songs = filteredSongs,
+                    preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                ),
+            )
+        ) {
+            return
+        }
         if (isListenTogetherGuest() || filteredSongs.isEmpty()) return
 
         enqueueSongs(filteredSongs, playNext = false, expectedReplacementGeneration = expectedReplacementGeneration)
@@ -4164,7 +4184,16 @@ object PlayerState {
         if (advanceGeneration && !isListenTogetherGuest() && filteredSongs.isNotEmpty()) {
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
-        if (deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PLAY_NEXT, songs = filteredSongs))) return
+        if (deviceConnect.intercept(
+                DcPlaybackCommand(
+                    DcPlaybackAction.PLAY_NEXT,
+                    songs = filteredSongs,
+                    preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                ),
+            )
+        ) {
+            return
+        }
         if (isListenTogetherGuest() || filteredSongs.isEmpty()) return
 
         enqueueSongs(filteredSongs, playNext = true, expectedReplacementGeneration = expectedReplacementGeneration)
