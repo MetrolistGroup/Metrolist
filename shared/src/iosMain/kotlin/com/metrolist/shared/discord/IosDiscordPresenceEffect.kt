@@ -64,7 +64,7 @@ internal fun IosDiscordPresenceEffect(
                 DiscordRpcManager.setForeground(false)
             }
         }
-        LaunchedEffect(Unit) {
+        LaunchedEffect(reportingEnabled) {
             maintainDiscordPlaybackSession(
                 updates =
                     combine(

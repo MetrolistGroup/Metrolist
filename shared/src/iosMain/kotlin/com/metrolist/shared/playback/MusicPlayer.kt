@@ -223,6 +223,7 @@ class MusicPlayer internal constructor(
     internal var playbackCache: IosPlaybackCache? = null
     internal var onRemotePlay: (() -> Boolean)? = null
     internal var onRemotePause: (() -> Boolean)? = null
+    internal var onRemoteTogglePlayPause: (() -> Boolean)? = null
     internal var canResumeOnBluetoothConnect: () -> Boolean = { false }
     internal val sabrPreparationFailures = MutableSharedFlow<IosAudioCaptureFailure>(extraBufferCapacity = 8)
     private val playbackCommandEvents = MutableStateFlow(0L)
@@ -2523,6 +2524,10 @@ class MusicPlayer internal constructor(
         }
         register(center.togglePlayPauseCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
+            if (onRemoteTogglePlayPause?.invoke() == true) {
+                playbackCommandEvents.update { it + 1 }
+                return@register MPRemoteCommandHandlerStatusSuccess
+            }
             Settings.shared.pendingContinuePlayback = false
             if (_isPlaying.value) {
                 wasPlayingBeforeInterruption = false
