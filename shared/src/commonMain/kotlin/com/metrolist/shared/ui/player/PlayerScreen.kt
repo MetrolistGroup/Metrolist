@@ -813,6 +813,7 @@ fun PlayerScreen(
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToListenTogether: () -> Unit = {},
     onNavigateToIntegrations: () -> Unit = {},
+    onOpenLyricsSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
     requestPlayPauseFocus: Boolean = false,
     onPlayPauseFocusRequested: () -> Unit = {},
@@ -3293,6 +3294,7 @@ fun PlayerScreen(
                                         showLyricsMenu = false
                                         showLyricsOffsetEditor = true
                                     },
+                                    onOpenLyricsSettings = onOpenLyricsSettings,
                                 )
                             }
                         }

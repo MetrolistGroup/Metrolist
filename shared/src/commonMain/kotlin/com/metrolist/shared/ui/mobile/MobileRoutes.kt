@@ -26,6 +26,7 @@ internal sealed interface MobileRoute {
 
     data class Settings(
         val initialPage: SettingsPageId? = null,
+        val launchId: Long = 0L,
     ) : MobileRoute
 
     data object History : MobileRoute

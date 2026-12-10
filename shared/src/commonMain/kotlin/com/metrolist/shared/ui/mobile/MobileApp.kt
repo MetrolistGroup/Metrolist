@@ -72,12 +72,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -446,6 +448,13 @@ fun MobileApp(
                 }
             }
         }
+    val routeStateHolder = rememberSaveableStateHolder()
+    var retainedRouteStateKeys by remember { mutableStateOf(emptySet<String>()) }
+    SideEffect {
+        val activeRouteStateKeys = routeStack.mapTo(mutableSetOf()) { it.saveableStateKey(it.route) }
+        (retainedRouteStateKeys - activeRouteStateKeys).forEach(routeStateHolder::removeState)
+        retainedRouteStateKeys = activeRouteStateKeys
+    }
     val containers = remember { NavigationContainerState() }
     val currentRoute = routeStack.lastOrNull()?.route ?: selectedTab
     val detailSession by GlobalYouTube.innerTube.sessionFlow.collectAsState()
@@ -453,6 +462,7 @@ fun MobileApp(
     DisposableEffect(detailStates) { onDispose { detailStates.close() } }
     LaunchedEffect(detailStates, routeStack.toList()) { detailStates.retain(routeStack.toList()) }
     var showPlayer by remember { mutableStateOf(false) }
+    var lyricsSettingsOpenId by rememberSaveable { mutableLongStateOf(0L) }
     val libraryNeeded =
         currentRoute == MobileRoute.Library ||
             (currentRoute is MobileRoute.SongCollection && currentRoute.localPlaylistId?.let(::isHistoryPlaylistId) == true)
@@ -602,7 +612,19 @@ fun MobileApp(
         setPlayerVisible(false)
         cancelVideoLookup()
         containers.pendingPopup = null
-        if (routeStack.lastOrNull()?.route != route) routeStack += MobileRouteEntry(route)
+        val currentLyricsSettingsEntry =
+            routeStack.lastOrNull()?.takeIf { entry ->
+                (entry.route as? MobileRoute.Settings)?.initialPage == SettingsPageId.LYRICS
+            }
+        if (
+            route is MobileRoute.Settings &&
+            route.initialPage == SettingsPageId.LYRICS &&
+            currentLyricsSettingsEntry != null
+        ) {
+            currentLyricsSettingsEntry.route = route
+        } else if (routeStack.lastOrNull()?.route != route) {
+            routeStack += MobileRouteEntry(route)
+        }
     }
 
     ContentUndoHintsSnackbar(snackbarHostState) { page ->
@@ -1865,10 +1887,16 @@ fun MobileApp(
                         NavSharedTransitionLayout {
                             AnimatedContent(
                                 targetState = Triple(routeStack.size, routeStack.lastOrNull(), currentRoute),
+                                contentKey = { target ->
+                                    target.second?.saveableStateKey(target.third) ?: "tab:${target.third}"
+                                },
                                 transitionSpec = { navigationMotion.transition() },
                                 label = "mobileNavigation",
                             ) { (_, entry, route) ->
-                                NavigationDestination(route.motionScreen, this) { RenderRoute(route, entry) }
+                                NavigationDestination(route.motionScreen, this) {
+                                    val stateKey = entry?.saveableStateKey(route) ?: "tab:$route"
+                                    routeStateHolder.SaveableStateProvider(stateKey) { RenderRoute(route, entry) }
+                                }
                             }
                         }
                     }
@@ -2201,6 +2229,15 @@ fun MobileApp(
                                 viewModel = playerViewModel,
                                 bottomSheetState = sheetState,
                                 onClose = { setPlayerVisible(false) },
+                                onOpenLyricsSettings = {
+                                    lyricsSettingsOpenId += 1
+                                    open(
+                                        MobileRoute.Settings(
+                                            initialPage = SettingsPageId.LYRICS,
+                                            launchId = lyricsSettingsOpenId,
+                                        ),
+                                    )
+                                },
                                 onNavigateToListenTogether = {
                                     showPlayer = false
                                     open(MobileRoute.ListenTogether())

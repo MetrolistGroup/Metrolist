@@ -1204,6 +1204,8 @@
     <!-- Lyrics Settings -->
     <!-- Translators: Title of the Lyrics settings screen. -->
     <string name="lyrics_settings_title">Lyrics</string>
+    <!-- Translators: Action to open lyrics settings from the lyrics menu. -->
+    <string name="open_lyrics_settings">Lyrics settings</string>
     <!-- Translators: Label for upstream providers; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for sources in the player menu and lyrics view. -->
     <string name="sources">Sources</string>
