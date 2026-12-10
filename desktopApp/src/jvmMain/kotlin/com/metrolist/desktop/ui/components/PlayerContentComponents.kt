@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,15 +35,17 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -75,6 +76,7 @@ import com.metrolist.shared.generated.resources.view_album
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
@@ -95,6 +97,7 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.PlayerArtistLine
+import com.metrolist.shared.ui.player.PlayerArtworkShape
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
@@ -138,17 +141,32 @@ internal fun playerContentColor(): Color {
     val color by animateColorAsState(
         targetValue =
             when {
-                Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID -> MaterialTheme.colorScheme.onSurface
+                Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !usesFullscreenPlayerArtwork() -> {
+                    MaterialTheme.colorScheme.onSurface
+                }
 
-                Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
-                    MaterialTheme.colorScheme.surface.luminance() >= 0.5f -> Color.Black
+                !LocalFullscreenArtworkIsStacked.current &&
+                    Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
+                    MaterialTheme.colorScheme.surface.luminance() >= 0.5f -> {
+                    Color.Black
+                }
 
-                else -> Color.White
+                else -> {
+                    Color.White
+                }
             },
         label = "PlayerContentTextColor",
     )
     return color
 }
+
+internal val LocalFullscreenArtworkTextColor = staticCompositionLocalOf<Color?> { null }
+internal val LocalPlayerMetadataPlaced = staticCompositionLocalOf<((LayoutCoordinates) -> Unit)?> { null }
+internal val LocalFullscreenArtworkIsStacked = staticCompositionLocalOf { false }
+
+internal fun usesFullscreenPlayerArtwork(): Boolean =
+    Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN &&
+        !UiState.showLyricsDrawer && !PlayerState.currentArtworkUrl.isNullOrBlank()
 
 internal fun playerArtworkRatio(currentTrack: SongItem?): Float =
     if (PlayerState.animatedCoverUrl != null) 1f else (currentTrack?.previewAspectRatio ?: 1f).coerceAtLeast(1f)
@@ -159,7 +177,11 @@ fun FullscreenArtwork(
     modifier: Modifier = Modifier,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
-    val shape = RoundedCornerShape(28.dp)
+    if (usesFullscreenPlayerArtwork()) {
+        Box(modifier, content = overlay)
+        return
+    }
+    val shape = PlayerArtworkShape
     Box(
         modifier = modifier.desktopPlayerArtwork(currentTrack?.id),
         contentAlignment = Alignment.Center,
@@ -168,12 +190,12 @@ fun FullscreenArtwork(
         AsyncImage(
             url = PlayerState.currentArtworkUrl ?: "",
             artworkPreview = PlayerState.artworkPreview,
+            shape = shape,
             modifier =
                 Modifier
                     .fillMaxSize()
                     .alpha(if (hasAnimatedFrame) 0f else 1f)
-                    .clip(shape)
-                    .shadow(24.dp, shape),
+                    .clip(shape),
             contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
         )
         AnimatedCover(
@@ -195,12 +217,15 @@ fun PlayerTrackHeader(
     titleStyle: TextStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
     artistStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
 ) {
+    val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
+    val metadataColor by animateColorAsState(fullscreenTextColor ?: textColor, label = "PlayerMetadataColor")
+    val onMetadataPlaced = LocalPlayerMetadataPlaced.current
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).onGloballyPositioned { onMetadataPlaced?.invoke(it) },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (currentTrack?.isExplicit == true) {
@@ -211,7 +236,7 @@ fun PlayerTrackHeader(
                     currentTrack?.title ?: stringResource(Res.string.not_playing),
                     style = titleStyle,
                     fontWeight = FontWeight.Bold,
-                    color = textColor,
+                    color = metadataColor,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
@@ -241,7 +266,7 @@ fun PlayerTrackHeader(
                 iterations = 1,
                 initialDelayMillis = 2000,
                 style = artistStyle,
-                color = textColor.copy(alpha = 0.8f),
+                color = metadataColor.copy(alpha = if (fullscreenTextColor != null) 1f else 0.8f),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -579,13 +604,17 @@ fun PlayerProgressSection() {
         }
     }
 
-    val isSolid = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
+    val isSolid = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !usesFullscreenPlayerArtwork()
+    val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
     val textSecondaryColor by animateColorAsState(
         targetValue =
             when {
+                fullscreenTextColor != null -> fullscreenTextColor
+
                 isSolid -> MaterialTheme.colorScheme.onSurfaceVariant
 
-                Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
+                !LocalFullscreenArtworkIsStacked.current &&
+                    Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID &&
                     MaterialTheme.colorScheme.surface.luminance() >= 0.5f -> Color.Black.copy(alpha = 0.7f)
 
                 else -> Color.White.copy(alpha = 0.7f)

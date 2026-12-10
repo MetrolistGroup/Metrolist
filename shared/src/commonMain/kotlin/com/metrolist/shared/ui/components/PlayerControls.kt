@@ -307,7 +307,7 @@ internal fun isLightPlayerAppTheme(): Boolean {
     return appColorScheme.surface.luminance() >= 0.5f
 }
 
-internal val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }
+val LocalPlayerControlBlendMode = compositionLocalOf<BlendMode?> { null }
 
 @Composable
 fun Modifier.playerControlBlend(): Modifier {
