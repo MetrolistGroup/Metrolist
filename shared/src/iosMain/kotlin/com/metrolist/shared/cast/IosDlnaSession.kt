@@ -46,6 +46,7 @@ internal class IosDlnaSession(
     private val pollingLock = SynchronizedObject()
     private val seekLock = SynchronizedObject()
     private val seekGeneration = atomic(0L)
+    private var explicitSeekGeneration: Long? = null
 
     private var restartPending = false
 
@@ -312,23 +313,35 @@ internal class IosDlnaSession(
 
     override suspend fun seekTo(positionMs: Long) =
         withContext(Dispatchers.IO) {
-            val seekToCancel =
+            val (generation, seekToCancel) =
                 synchronized(seekLock) {
-                    seekGeneration.incrementAndGet()
+                    val generation = seekGeneration.incrementAndGet()
+                    explicitSeekGeneration = generation
                     restartPending = false
                     pendingStartSeekMs = null
                     lastPlayingPositionMs = null
                     lastPlayingTrackUri = null
-                    handoffSeekJob.also { handoffSeekJob = null }
+                    generation to handoffSeekJob.also { handoffSeekJob = null }
                 }
-            seekToCancel?.cancelAndJoin()
-            soap(
-                descriptor.avTransportUrl,
-                descriptor.avTransportType,
-                "Seek",
-                "<InstanceID>0</InstanceID><Unit>REL_TIME</Unit><Target>${formatDlnaTime(positionMs)}</Target>",
-                logFailure = false,
-            )
+            try {
+                seekToCancel?.cancelAndJoin()
+                soap(
+                    descriptor.avTransportUrl,
+                    descriptor.avTransportType,
+                    "Seek",
+                    "<InstanceID>0</InstanceID><Unit>REL_TIME</Unit><Target>${formatDlnaTime(positionMs)}</Target>",
+                    logFailure = false,
+                )
+            } finally {
+                synchronized(seekLock) {
+                    if (explicitSeekGeneration == generation) {
+                        explicitSeekGeneration = null
+                        seekGeneration.incrementAndGet()
+                        lastPlayingPositionMs = null
+                        lastPlayingTrackUri = null
+                    }
+                }
+            }
             Unit
         }
 
@@ -373,11 +386,13 @@ internal class IosDlnaSession(
         }
 
     private suspend fun pollState() {
-        if (closed) return
+        val (pollGeneration, pollSeekGeneration) =
+            synchronized(seekLock) {
+                if (closed || explicitSeekGeneration != null) return
+                mediaGeneration to seekGeneration.value
+            }
         val pollIntervalMs = lastPoll?.elapsedNow()?.inWholeMilliseconds?.coerceAtLeast(POLL_INTERVAL_MS) ?: POLL_INTERVAL_MS
         lastPoll = TimeSource.Monotonic.markNow()
-        val pollGeneration = mediaGeneration
-        val pollSeekGeneration = seekGeneration.value
         val position =
             soap(
                 descriptor.avTransportUrl,
