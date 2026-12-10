@@ -1105,7 +1105,10 @@ class ExoPlaybackPlayer(
                 resource = resource,
                 resumePlayback = startPlaying,
                 shouldCommit = { requestCounter == token },
-                onPrepareFailure = { error -> reportPlaybackFailure(error ?: IOException("Media3 audio preparation failed")) },
+                onPrepareFailure = { error ->
+                    // Preparation failures come from media sources or replacement players, never the active output.
+                    reportPlaybackFailure(error ?: IOException("Media3 audio preparation failed"), activeOutputFailure = false)
+                },
             )
         }
     }
@@ -3503,10 +3506,10 @@ class ExoPlaybackPlayer(
         }
     }
 
-    private fun markOffloadFailed() {
+    private fun markOffloadFailed(activeOutputFailure: Boolean = true) {
         offloadFailed = true
         // The preference can be enabled while Media3 chose PCM; only an offloaded output failure applies to the build.
-        if (silenceSupport[exo]?.lastOutputOffloaded == true) {
+        if (activeOutputFailure && silenceSupport[exo]?.lastOutputOffloaded == true) {
             Settings.shared.audioOffloadFailedBuild = Build.FINGERPRINT
         }
     }
@@ -3561,14 +3564,17 @@ class ExoPlaybackPlayer(
         onEOFPlaybackInstanceState.tryEmit(completedInstance)
     }
 
-    private fun reportPlaybackFailure(error: Throwable) {
+    private fun reportPlaybackFailure(
+        error: Throwable,
+        activeOutputFailure: Boolean = true,
+    ) {
         if (offloadRequested() && (error as? PlaybackException)?.errorCode in
             setOf(
                 PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
                 PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
             )
         ) {
-            markOffloadFailed()
+            markOffloadFailed(activeOutputFailure)
             updateOffloadPreferences(exo)
             nextPlayer?.let { updateOffloadPreferences(it) }
         }
