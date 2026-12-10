@@ -206,7 +206,7 @@ internal class IosDlnaSession(
             PlaybackEventLog.warn(
                 PlaybackEventKind.NETWORK,
                 "[IosDlnaSession] Renderer rejected the handoff seek; playing from the start",
-                details = mapOf("error" to (error.message ?: error::class.simpleName)),
+                details = mapOf("error" to (error.message ?: error::class.toString())),
             )
             false
         }
