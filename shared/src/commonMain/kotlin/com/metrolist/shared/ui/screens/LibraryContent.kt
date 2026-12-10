@@ -303,7 +303,11 @@ fun LibraryContent(
             }
 
             LibraryFilter.DOWNLOADED -> {
-                downloadedItems
+                remember(items, albumItems, downloadedItems) {
+                    (items + albumItems.orEmpty()).filter {
+                        (it is AlbumItem && it.isDownloaded) || (it is PlaylistItem && it.isDownloaded)
+                    } + downloadedItems
+                }
             }
 
             LibraryFilter.LIKED -> {
@@ -1214,7 +1218,11 @@ internal fun List<YTItem>.filterForLibrary(
     filter { item -> (item !is PlaylistItem || !item.isSystemPlaylist()) && HiddenLibraryItem.from(item).key !in hiddenItemKeys }
         .let { visible ->
             when (filter) {
-                LibraryFilter.TRACKS, LibraryFilter.DOWNLOADED, LibraryFilter.LIKED -> {
+                LibraryFilter.DOWNLOADED -> {
+                    visible.filter { it is AlbumItem || it is PlaylistItem || (it is SongItem && !it.isPodcast) }
+                }
+
+                LibraryFilter.TRACKS, LibraryFilter.LIKED -> {
                     visible.filterIsInstance<SongItem>().filterNot { it.isPodcast }
                 }
 
