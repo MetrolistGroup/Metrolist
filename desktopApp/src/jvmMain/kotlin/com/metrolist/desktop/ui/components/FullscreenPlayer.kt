@@ -72,6 +72,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.UiState
@@ -231,6 +232,7 @@ fun FullscreenPlayerView(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(captionInsets),
         ) {
             val availableWidth = maxWidth
+            val windowSize = LocalWindowInfo.current.containerSize
             val preferredWidth =
                 when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
                     AdaptiveWidthBreakpoint.COMPACT -> 320.dp
@@ -259,7 +261,7 @@ fun FullscreenPlayerView(
                 modifier = Modifier.fillMaxSize().padding(end = if (dockQueue) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp),
             ) {
                 // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
-                val isWide = maxWidth >= 760.dp && availableWidth > maxHeight
+                val isWide = maxWidth >= 760.dp && windowSize.width > windowSize.height
 
                 val content = @Composable {
                     // Non-solid backdrops are dark even in light theme; iconTint already tracks that.

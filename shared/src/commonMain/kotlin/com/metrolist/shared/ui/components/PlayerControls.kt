@@ -605,7 +605,7 @@ fun PlayerPrimaryControls(
             }
         },
     ) { measurables, constraints ->
-        val gapPx = gap.roundToPx()
+        val gapPx = if (constraints.hasBoundedWidth) minOf(gap.roundToPx(), constraints.maxWidth / 2) else gap.roundToPx()
         val weights = floatArrayOf(backButtonWeight.value, playPauseWeight.value, nextButtonWeight.value)
         val space =
             if (constraints.hasBoundedWidth) {
