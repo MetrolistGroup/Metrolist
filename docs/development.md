@@ -373,6 +373,8 @@ Unison song and curator attribution links also apply to Lyprio results labeled `
 
 Shared MLX parsing rejects Han text in Lyprio/KUGOU romanization fields, because older KRC responses labeled Chinese translations as romanization. This applies to cached lyrics too; missing romanization is then generated locally.
 
+JSON v2 MLX parsing strips duplicated background vocals from main `text` when `backgroundText` or `backgroundWords` appears beyond `words` or at a line-synced boundary, while preserving repeated phrases when the foreground and background sing the same words. TTML parsing excludes nested `x-bg`, `x-translation`, and `x-roman` spans from lead lines and spans.
+
 LyricsPlus and Zemer are not lookup providers. Stored provider settings drop them, and saved lyrics from either remain readable.
 
 Each candidate includes cached translations and dictionary-free romanization before display. When romanization dictionary preparation is needed and nothing is displayed, plain lyrics publish first. Enrichment replaces only the displayed entries and keeps source timestamps. Cancelled requests and late enrichment cannot overwrite newer results. Songwriter lookups run independently.

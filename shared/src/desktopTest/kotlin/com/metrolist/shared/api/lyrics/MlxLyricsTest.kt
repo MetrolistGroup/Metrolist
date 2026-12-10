@@ -312,4 +312,65 @@ class MlxLyricsTest {
         val retimedResult = MusicVideoLyricsRetimer.retimeLyrics(doc, listOf(cue))
         assertNull(retimedResult)
     }
+
+    @Test
+    fun parseTtmlKeepsNestedBackgroundAndAuxiliarySpansOutOfMainLine() {
+        val ttml =
+            """
+            <tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata">
+                <body>
+                    <div>
+                        <p begin="10.000" end="15.000">
+                            <span begin="10.000" end="14.000">donuts<span ttm:role="x-roman">do-nuts</span><span ttm:role="x-translation">rosquillas</span> <span ttm:role="x-bg" begin="14.000" end="15.000"><span begin="14.000" end="14.500">(Yeah, </span><span begin="14.500" end="15.000">yeah)</span></span></span>
+                        </p>
+                        <p begin="16.000" end="20.000">
+                            <span>Whippin' donuts <span ttm:role="x-bg">(Yeah, yeah)</span></span>
+                        </p>
+                        <p begin="21.000" end="25.000">
+                            <span><span begin="21.000" end="22.000">make </span><span begin="22.000" end="23.500">donuts</span><span ttm:role="x-bg" begin="23.500" end="25.000"><span begin="23.500" end="25.000">(Yeah)</span></span></span>
+                        </p>
+                    </div>
+                </body>
+            </tt>
+            """.trimIndent()
+
+        val lines = MlxParser.parse(parseTtmlToMlx(ttml, "Title", "Artist", "Lyprio")).lines
+        assertEquals(4, lines.size)
+
+        assertEquals("donuts", lines[0].text)
+        assertFalse(lines[0].isBackground)
+        assertEquals(
+            listOf("donuts"),
+            lines[0]
+                .words
+                .orEmpty()
+                .filterNot { it.isBackground }
+                .map { it.text },
+        )
+        assertEquals(
+            listOf("(Yeah,", "yeah)"),
+            lines[0]
+                .words
+                .orEmpty()
+                .filter { it.isBackground }
+                .map { it.text },
+        )
+
+        assertEquals("Whippin' donuts", lines[1].text)
+        assertFalse(lines[1].isBackground)
+
+        assertEquals("(Yeah, yeah)", lines[2].text)
+        assertTrue(lines[2].isBackground)
+
+        assertEquals("make donuts", lines[3].text)
+        assertFalse(lines[3].isBackground)
+        assertEquals(
+            listOf("(Yeah)"),
+            lines[3]
+                .words
+                .orEmpty()
+                .filter { it.isBackground }
+                .map { it.text },
+        )
+    }
 }

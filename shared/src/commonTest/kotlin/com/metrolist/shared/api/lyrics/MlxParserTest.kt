@@ -255,4 +255,150 @@ class MlxParserTest {
         )
         assertTrue(entry.romanizedWords.orEmpty().none { it.isBackground })
     }
+
+    @Test
+    fun stripsTrailingAndInlineBackgroundVocalsFromJsonMainText() {
+        val mlx =
+            """
+            {
+              "version":2,
+              "provider":"LYPRIO",
+              "subprovider":"applemusic_offline",
+              "lines":[
+                {
+                  "startMs":1000,"endMs":4000,
+                  "text":"Whippin' this ho, let's make donuts(Yeah, yeah)",
+                  "words":[
+                    {"text":"Whippin' ","startMs":1000,"endMs":1500},
+                    {"text":"this ","startMs":1500,"endMs":1800},
+                    {"text":"ho, ","startMs":1800,"endMs":2200},
+                    {"text":"let's ","startMs":2200,"endMs":2500},
+                    {"text":"make ","startMs":2500,"endMs":2900},
+                    {"text":"donuts","startMs":2900,"endMs":3400}
+                  ],
+                  "backgroundWords":[
+                    {"text":"(Yeah, ","startMs":3400,"endMs":3700},
+                    {"text":"yeah)","startMs":3700,"endMs":4000}
+                  ],
+                  "backgroundText":"Yeah, yeah"
+                },
+                {
+                  "startMs":4500,"endMs":7000,
+                  "text":"(Ooh) Let's go",
+                  "words":[
+                    {"text":"Let's ","startMs":5000,"endMs":6000},
+                    {"text":"go","startMs":6000,"endMs":7000}
+                  ],
+                  "backgroundWords":[{"text":"(Ooh)","startMs":4500,"endMs":5000}]
+                },
+                {
+                  "startMs":7500,"endMs":9500,
+                  "text":"Whippin' this ho, let's make donuts(Yeah, yeah)",
+                  "backgroundText":"Yeah, yeah"
+                },
+                {
+                  "startMs":10000,"endMs":12000,
+                  "text":"Line Echo",
+                  "backgroundText":"Echo"
+                },
+                {
+                  "startMs":12500,"endMs":14000,
+                  "text":"(Yeah, yeah)",
+                  "backgroundText":"Yeah, yeah"
+                }
+              ]
+            }
+            """.trimIndent()
+
+        val lines = MlxParser.parse(mlx).lines
+        assertEquals(
+            listOf(
+                "Whippin' this ho, let's make donuts",
+                "Let's go",
+                "Whippin' this ho, let's make donuts",
+                "Line",
+                "(Yeah, yeah)",
+            ),
+            lines.map { it.text },
+        )
+        assertEquals(listOf(false, false, false, false, true), lines.map { it.isBackground })
+        assertEquals(
+            listOf("(Yeah,", "yeah)"),
+            lines[0]
+                .words
+                .orEmpty()
+                .filter { it.isBackground }
+                .map { it.text },
+        )
+        assertEquals("Yeah, yeah", lines[2].backgroundText)
+    }
+
+    @Test
+    fun preservesRepeatedMainAndBackgroundPhraseInJsonMlx() {
+        val mlx =
+            """
+            {
+              "version":2,
+              "provider":"LYPRIO",
+              "subprovider":"lyricsplus_offline",
+              "lines":[
+                {
+                  "startMs":1000,"endMs":2000,
+                  "text":"Oh",
+                  "words":[{"text":"Oh","startMs":1000,"endMs":1500}],
+                  "backgroundWords":[{"text":"Oh","startMs":1500,"endMs":2000}],
+                  "backgroundText":"Oh"
+                },
+                {
+                  "startMs":2500,"endMs":4000,
+                  "text":"Oh (Oh)",
+                  "words":[{"text":"Oh","startMs":2500,"endMs":3200}],
+                  "backgroundWords":[{"text":"(Oh)","startMs":3200,"endMs":4000}],
+                  "backgroundText":"Oh"
+                },
+                {
+                  "startMs":4500,"endMs":6500,
+                  "text":"Sing (Yeah, yeah) now (Yeah, yeah)",
+                  "words":[
+                    {"text":"Sing ","startMs":4500,"endMs":4900},
+                    {"text":"(Yeah, ","startMs":4900,"endMs":5300},
+                    {"text":"yeah) ","startMs":5300,"endMs":5700},
+                    {"text":"now","startMs":5700,"endMs":6000}
+                  ],
+                  "backgroundWords":[
+                    {"text":"(Yeah, ","startMs":6000,"endMs":6250},
+                    {"text":"yeah)","startMs":6250,"endMs":6500}
+                  ],
+                  "backgroundText":"(Yeah, yeah)"
+                },
+                {
+                  "startMs":7000,"endMs":8000,
+                  "text":"Oh",
+                  "backgroundText":"Oh"
+                },
+                {
+                  "startMs":8500,"endMs":9500,
+                  "text":"Say yeah, yeah",
+                  "backgroundText":"yeah"
+                }
+              ]
+            }
+            """.trimIndent()
+
+        val lines = MlxParser.parse(mlx).lines
+        assertEquals(
+            listOf("Oh", "Oh", "Sing (Yeah, yeah) now", "Oh", "Say yeah, yeah"),
+            lines.map { it.text },
+        )
+        assertTrue(lines.none { it.isBackground })
+        assertEquals(
+            "Oh",
+            lines[0]
+                .words
+                .orEmpty()
+                .single { it.isBackground }
+                .text,
+        )
+        assertEquals("Oh", lines[3].backgroundText)
+    }
 }

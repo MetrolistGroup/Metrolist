@@ -132,6 +132,7 @@ internal fun translationSourceLine(entry: LyricsEntry): String {
         ?.filterNot(WordTimestamp::isBackground)
         ?.joinToString("") { it.text + if (it.hasTrailingSpace) " " else "" }
         ?.trim()
+        ?.takeIf(String::isNotBlank)
         ?: entry.text
 }
 

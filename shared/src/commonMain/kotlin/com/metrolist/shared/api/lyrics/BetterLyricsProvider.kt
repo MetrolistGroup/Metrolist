@@ -156,7 +156,7 @@ internal fun parseTtmlToMlx(
 
             fun collectPlain(element: XmlElement) {
                 if (element.localName == "p") {
-                    val text = element.textContent.trim()
+                    val text = getDirectText(element, includeBackground = true).trim()
                     if (text.isNotEmpty()) plainLines.add(text)
                     return
                 }
@@ -423,8 +423,12 @@ private fun timingAttr(
 private fun findFirstSpanBegin(p: XmlElement): String? {
     var best: String? = null
     var bestSeconds = Double.POSITIVE_INFINITY
-    for (child in p.children) {
-        if (child.localName == "span") {
+
+    fun search(element: XmlElement) {
+        for (child in element.children) {
+            if (child.localName != "span") continue
+            val role = getAttr(child, "role")
+            if (role == "x-translation" || role == "x-roman") continue
             val b = timingAttr(child, "begin")
             if (b.isNotEmpty()) {
                 val s = parseTime(b)
@@ -433,8 +437,11 @@ private fun findFirstSpanBegin(p: XmlElement): String? {
                     best = b
                 }
             }
+            search(child)
         }
     }
+
+    search(p)
     return best
 }
 
@@ -507,28 +514,19 @@ private fun parseP(
     val spanInfos = mutableListOf<TtmlWord>()
     val backgroundLines = mutableListOf<TtmlLine>()
 
-    for (child in p.children) {
-        if (child.localName == "span") {
-            when (getAttr(child, "role")) {
-                "x-bg" -> {
-                    if (isPBackground) {
-                        parseWordSpan(child, offset, spanInfos)
-                    } else {
-                        parseBackgroundSpan(child, startTime, offset, pSongPart, translationLanguage)?.let { backgroundLines.add(it) }
-                    }
-                }
-
-                "x-translation", "x-roman" -> {}
-
-                else -> {
-                    parseWordSpan(child, offset, spanInfos)
-                }
-            }
-        }
-    }
+    collectLeadSpans(
+        parent = p,
+        parentStart = startTime,
+        offset = offset,
+        songPart = pSongPart,
+        translationLanguage = translationLanguage,
+        isPBackground = isPBackground,
+        outWords = spanInfos,
+        outBackgroundLines = backgroundLines,
+    )
 
     val words = spanInfos.filter { it.text.isNotEmpty() }
-    val lineText = if (words.isEmpty()) getDirectText(p).trim() else buildLineText(words)
+    val lineText = if (words.isEmpty()) getDirectText(p, includeBackground = isPBackground).trim() else buildLineText(words)
 
     if (lineText.isNotEmpty()) {
         lines.add(
@@ -540,15 +538,190 @@ private fun parseP(
     }
 }
 
+private fun collectLeadSpans(
+    parent: XmlElement,
+    parentStart: Double,
+    offset: Double,
+    songPart: TtmlSongPartInfo?,
+    translationLanguage: String,
+    isPBackground: Boolean,
+    outWords: MutableList<TtmlWord>,
+    outBackgroundLines: MutableList<TtmlLine>,
+) {
+    for (child in parent.children) {
+        if (child.localName != "span") continue
+        when (getAttr(child, "role")) {
+            "x-bg" -> {
+                if (isPBackground) {
+                    collectWordSpans(child, offset, outWords, includeBackground = true)
+                } else {
+                    parseBackgroundSpan(child, parentStart, offset, songPart, translationLanguage)?.let(outBackgroundLines::add)
+                }
+            }
+
+            "x-translation", "x-roman" -> {}
+
+            else -> {
+                val begin = timingAttr(child, "begin")
+                val end = timingAttr(child, "end")
+                if (begin.isEmpty() || end.isEmpty()) {
+                    collectLeadSpans(
+                        parent = child,
+                        parentStart = parentStart,
+                        offset = offset,
+                        songPart = songPart,
+                        translationLanguage = translationLanguage,
+                        isPBackground = isPBackground,
+                        outWords = outWords,
+                        outBackgroundLines = outBackgroundLines,
+                    )
+                } else {
+                    val childStart = parseTime(begin) + offset
+                    if (!hasDirectTextContent(child) && hasTimedLeadChildSpan(child)) {
+                        collectLeadSpans(
+                            parent = child,
+                            parentStart = childStart,
+                            offset = offset,
+                            songPart = songPart,
+                            translationLanguage = translationLanguage,
+                            isPBackground = isPBackground,
+                            outWords = outWords,
+                            outBackgroundLines = outBackgroundLines,
+                        )
+                    } else {
+                        parseWordSpan(child, offset, outWords, includeBackground = isPBackground)
+                        collectNestedBackgroundSpans(
+                            parent = child,
+                            parentStart = childStart,
+                            offset = offset,
+                            songPart = songPart,
+                            translationLanguage = translationLanguage,
+                            isPBackground = isPBackground,
+                            outWords = outWords,
+                            outBackgroundLines = outBackgroundLines,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun collectNestedBackgroundSpans(
+    parent: XmlElement,
+    parentStart: Double,
+    offset: Double,
+    songPart: TtmlSongPartInfo?,
+    translationLanguage: String,
+    isPBackground: Boolean,
+    outWords: MutableList<TtmlWord>,
+    outBackgroundLines: MutableList<TtmlLine>,
+) {
+    for (child in parent.children) {
+        if (child.localName != "span") continue
+        when (getAttr(child, "role")) {
+            "x-bg" -> {
+                if (isPBackground) {
+                    collectWordSpans(child, offset, outWords, includeBackground = true)
+                } else {
+                    parseBackgroundSpan(child, parentStart, offset, songPart, translationLanguage)?.let(outBackgroundLines::add)
+                }
+            }
+
+            "x-translation", "x-roman" -> {}
+
+            else -> {
+                val begin = timingAttr(child, "begin")
+                val childStart = if (begin.isNotEmpty()) parseTime(begin) + offset else parentStart
+                collectNestedBackgroundSpans(
+                    parent = child,
+                    parentStart = childStart,
+                    offset = offset,
+                    songPart = songPart,
+                    translationLanguage = translationLanguage,
+                    isPBackground = isPBackground,
+                    outWords = outWords,
+                    outBackgroundLines = outBackgroundLines,
+                )
+            }
+        }
+    }
+}
+
+private fun collectWordSpans(
+    parent: XmlElement,
+    offset: Double,
+    out: MutableList<TtmlWord>,
+    includeBackground: Boolean,
+) {
+    val begin = timingAttr(parent, "begin")
+    val end = timingAttr(parent, "end")
+    val isWordLeaf =
+        begin.isNotEmpty() &&
+            end.isNotEmpty() &&
+            (
+                hasDirectTextContent(parent, includeBackground) ||
+                    !hasTimedLeadChildSpan(parent, includeBackground)
+            )
+    if (isWordLeaf) {
+        parseWordSpan(parent, offset, out, includeBackground = includeBackground)
+        return
+    }
+    for (child in parent.children) {
+        if (child.localName != "span") continue
+        val role = getAttr(child, "role")
+        if (role == "x-translation" || role == "x-roman") continue
+        if (role == "x-bg" && !includeBackground) continue
+        collectWordSpans(child, offset, out, includeBackground)
+    }
+}
+
+private fun hasDirectTextContent(
+    el: XmlElement,
+    includeBackground: Boolean = false,
+): Boolean =
+    el.childNodes.any { node ->
+        when (node) {
+            is XmlText -> {
+                node.value.isNotEmpty()
+            }
+
+            is XmlElement -> {
+                node.localName == "span" &&
+                    timingAttr(node, "begin").isEmpty() &&
+                    getAttr(node, "role").let { role ->
+                        role != "x-translation" && role != "x-roman" && (includeBackground || role != "x-bg")
+                    } &&
+                    hasDirectTextContent(node, includeBackground)
+            }
+        }
+    }
+
+private fun hasTimedLeadChildSpan(
+    el: XmlElement,
+    includeBackground: Boolean = false,
+): Boolean =
+    el.children.any { child ->
+        child.localName == "span" &&
+            getAttr(child, "role").let { role ->
+                role != "x-translation" && role != "x-roman" && (includeBackground || role != "x-bg")
+            } &&
+            (
+                (timingAttr(child, "begin").isNotEmpty() && timingAttr(child, "end").isNotEmpty()) ||
+                    hasTimedLeadChildSpan(child, includeBackground)
+            )
+    }
+
 private fun parseWordSpan(
     span: XmlElement,
     offset: Double,
     out: MutableList<TtmlWord>,
+    includeBackground: Boolean = false,
 ) {
     val begin = timingAttr(span, "begin")
     val end = timingAttr(span, "end")
     if (begin.isEmpty() || end.isEmpty()) return
-    val text = span.textContent
+    val text = getDirectText(span, includeBackground = includeBackground)
     val next = span.nextSibling
     val nextText = if (next is XmlText) next.value else ""
     val extraWhitespace =
@@ -581,17 +754,19 @@ private fun parseBackgroundSpan(
         if (child.localName == "span") {
             hasSpans = true
             val role = getAttr(child, "role")
-            if (role != "x-translation" && role != "x-roman") parseWordSpan(child, offset, spanInfos)
+            if (role != "x-translation" && role != "x-roman") {
+                collectWordSpans(child, offset, spanInfos, includeBackground = true)
+            }
         }
     }
 
     if (!hasSpans) {
-        val text = span.textContent.trim()
+        val text = getDirectText(span, includeBackground = true).trim()
         return if (text.isEmpty()) null else TtmlLine(text, start, endTime, emptyList(), null, true, songPart = songPart)
     }
 
     val words = spanInfos.filter { it.text.isNotEmpty() }
-    val text = if (words.isEmpty()) getDirectText(span).trim() else buildLineText(words)
+    val text = if (words.isEmpty()) getDirectText(span, includeBackground = true).trim() else buildLineText(words)
     return if (text.isEmpty()) {
         null
     } else {
@@ -628,17 +803,30 @@ private fun extractSongwriters(
     }
 }
 
-private fun getDirectText(el: XmlElement): String {
+private fun getDirectText(
+    el: XmlElement,
+    includeBackground: Boolean = false,
+): String {
     val sb = StringBuilder()
+    appendDirectText(el, includeBackground, sb)
+    return sb.toString()
+}
+
+private fun appendDirectText(
+    el: XmlElement,
+    includeBackground: Boolean,
+    out: StringBuilder,
+) {
     for (child in el.childNodes) {
         if (child is XmlText) {
-            sb.append(child.value)
+            out.append(child.value)
         } else if (child is XmlElement && child.localName == "span") {
             val role = getAttr(child, "role")
-            if (role != "x-bg" && role != "x-translation" && role != "x-roman") sb.append(child.textContent)
+            if (role != "x-translation" && role != "x-roman" && (includeBackground || role != "x-bg")) {
+                appendDirectText(child, includeBackground, out)
+            }
         }
     }
-    return sb.toString()
 }
 
 private fun buildLineText(words: List<TtmlWord>) =
@@ -721,15 +909,17 @@ private fun parseTransliterationElement(
             var lastEnd: String? = null
             for (spanChild in child.children) {
                 if (spanChild.localName == "span") {
+                    val role = getAttr(spanChild, "role")
+                    if (role == "x-bg" || role == "x-translation" || role == "x-roman") continue
                     val begin = timingAttr(spanChild, "begin")
                     val end = timingAttr(spanChild, "end")
                     if (firstBegin == null && begin.isNotEmpty()) firstBegin = begin
                     if (end.isNotEmpty()) lastEnd = end
-                    parseWordSpan(spanChild, offset, spanInfos)
+                    collectWordSpans(spanChild, offset, spanInfos, includeBackground = false)
                 }
             }
             val words = spanInfos.filter { it.text.isNotEmpty() }
-            val lineText = if (words.isEmpty()) child.textContent.trim() else buildLineText(words)
+            val lineText = if (words.isEmpty()) getDirectText(child).trim() else buildLineText(words)
             val startSec = (firstBegin?.let { parseTime(it) } ?: words.firstOrNull()?.startSec ?: 0.0) + offset
             val endSec = (lastEnd?.let { parseTime(it) } ?: words.lastOrNull()?.endSec)
             if (lineText.isNotEmpty()) {

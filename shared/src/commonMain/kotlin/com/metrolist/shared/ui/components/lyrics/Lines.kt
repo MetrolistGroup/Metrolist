@@ -1369,16 +1369,26 @@ internal fun InlineLyricsLine(
                 }
             }
 
+            val showMainContent =
+                !(
+                    entry.isBackground &&
+                        !romanizeAsMain &&
+                        allWords?.any { !it.isBackground } != true &&
+                        hasBg &&
+                        bgText.isNotBlank() &&
+                        (entry.text.isBlank() || normalizeBackgroundText(entry.text) == normalizeBackgroundText(bgText))
+                )
+
             if (bgBeforeMain) {
                 bgContent()
                 Column(horizontalAlignment = hAlign, modifier = mainFlipModifier) {
-                    mainContent()
+                    if (showMainContent) mainContent()
                     romanMainContent()
                     mainTranslationContent()
                 }
             } else {
                 Column(horizontalAlignment = hAlign, modifier = mainFlipModifier) {
-                    mainContent()
+                    if (showMainContent) mainContent()
                     romanMainContent()
                     mainTranslationContent()
                 }
