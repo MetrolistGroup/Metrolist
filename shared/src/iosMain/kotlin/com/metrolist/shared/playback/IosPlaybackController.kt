@@ -509,12 +509,13 @@ internal class IosPlaybackController(
                         if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
                         if (suggestedTracks.value.none { it.isUsableDeviceRecommendation() }) {
                             val seedId = currentRadioSeedId ?: song.id
+                            val previous = radioJob
                             if (radioContinuation == null) {
                                 bootstrapRecommendations(seedId, currentRadioPlaylistId, currentRadioParams)
                             } else {
                                 continueRadioIfNeeded(seedId)
                             }
-                            radioJob?.await()?.let { throw it }
+                            radioJob?.takeIf { it !== previous }?.await()?.let { throw it }
                         }
                     }
                     if (!shouldCommit() || !canLoadDeviceRecommendations) return@withContext null
