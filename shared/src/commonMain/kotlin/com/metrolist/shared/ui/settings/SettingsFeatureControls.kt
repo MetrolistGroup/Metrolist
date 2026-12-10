@@ -436,7 +436,7 @@ internal fun sliderStyleChoices(): List<SettingsChoice> =
                 preview = { SliderStylePreview(SliderStyle.SQUIGGLY) },
             ),
         )
-        if (Settings.shared.metroEasterEggUnlocked) {
+        if (Settings.shared.metroEasterEggUnlocked || Settings.shared.sliderStyle == SliderStyle.METRO) {
             add(
                 SettingsChoice(
                     SliderStyle.METRO.name,

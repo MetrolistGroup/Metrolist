@@ -779,6 +779,7 @@ private fun MiniplayerProgress(
         LiveProgressBar(
             modifier = modifier,
             color = colorScheme.primary,
+            songId = PlayerState.currentTrack?.id,
         )
     } else {
         PlayerSlider(

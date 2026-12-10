@@ -241,6 +241,7 @@ fun PlayerPrimaryControls(
     previousText: String = stringResource(Res.string.previous),
     nextText: String = stringResource(Res.string.next),
     showLoadingIndicator: Boolean = true,
+    honkOnTogglePlay: Boolean = true,
 ) {
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = remember { MutableInteractionSource() }
@@ -352,7 +353,7 @@ fun PlayerPrimaryControls(
 
         FilledTonalButton(
             onClick = {
-                if (Settings.shared.sliderStyle == SliderStyle.METRO) {
+                if (honkOnTogglePlay && Settings.shared.sliderStyle == SliderStyle.METRO) {
                     playMetroHonk()
                 }
                 haptics.toggle(!isPlaying)

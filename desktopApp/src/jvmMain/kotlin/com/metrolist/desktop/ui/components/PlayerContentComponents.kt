@@ -602,6 +602,7 @@ fun PlayerProgressSection() {
             LiveProgressBar(
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.primary,
+                songId = PlayerState.currentTrack?.id,
             )
         } else {
             PlayerSlider(

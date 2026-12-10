@@ -619,6 +619,7 @@ private fun FullscreenVideoControls(
                     LiveProgressBar(
                         modifier = Modifier.weight(1f),
                         color = colorScheme.primary,
+                        songId = PlayerState.currentTrack?.id,
                     )
                     val elapsedPosition = PlayerState.player.currentPosition.collectAsState(0L)
                     PlayerProgressTime(
