@@ -123,8 +123,9 @@ internal class IosCastProxy(
         return "http://${checkNotNull(local)}:${checkNotNull(port)}/${stream.token}/audio"
     }
 
-    private suspend fun serve(socket: CastSocket) {
+    private suspend fun serve(socket: IosCastSocket) {
         try {
+            socket.connection.setDeadline(timeoutMs = 8_000)
             val header = StringBuilder()
             while (!header.endsWith("\r\n\r\n")) {
                 require(header.length < 16_384)
@@ -133,6 +134,7 @@ internal class IosCastProxy(
                 require(byte in 9..127)
                 header.append(byte.toChar())
             }
+            socket.connection.setDeadline(timeoutMs = 0)
             val lines = header.toString().split("\r\n")
             val request = lines.first().split(' ')
             val method = request.getOrNull(0)

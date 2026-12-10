@@ -544,8 +544,21 @@ class CastProtocolTest {
         val message = CastWireMessage("s", "r", "n", "{}")
         assertEquals(message, decodeCastWireMessage(fixture))
         assertEquals(fixture.toList(), encodeCastWireMessage(message).toList())
+        assertEquals(message, decodeCastWireMessage(fixture + byteArrayOf(64, 1, 74, 2, 7, 8)))
+        assertEquals(message, decodeCastWireMessage(fixture + byteArrayOf(64) + ByteArray(9) { -1 } + byteArrayOf(1)))
+        assertEquals("", decodeCastWireMessage(byteArrayOf(64, 1)).payload)
+        assertEquals("", decodeCastWireMessage(byteArrayOf(40, 2)).payload)
         assertFails { decodeCastWireMessage(fixture.copyOf(fixture.size - 1)) }
         assertFails { decodeCastWireMessage(byteArrayOf(50, -128)) }
+        assertFails { decodeCastWireMessage(fixture.copyOf().apply { this[12] = 1 }) }
+        assertFails { decodeCastWireMessage(fixture + byteArrayOf(58, 0)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(40, 0, 58, 2, 0, 0)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(50, 2, 123, 125)) }
+        assertEquals("{}", decodeCastWireMessage(byteArrayOf(40, 0, 50, 2, 123, 125)).payload)
+        assertFails { decodeCastWireMessage(byteArrayOf(40, 0, 50, -126, -128, -128, -128, 16, 123, 125)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(40, 0, 50) + ByteArray(9) { -1 } + byteArrayOf(1)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(40) + ByteArray(9) { -128 } + byteArrayOf(2)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(-78, -128, -128, -128, 16, 2, 123, 125)) }
         assertEquals(256, castFrameSize(byteArrayOf(0, 1, 0, 0), littleEndian = true))
         assertEquals(256, castFrameSize(byteArrayOf(0, 0, 1, 0), littleEndian = false))
     }
@@ -575,9 +588,12 @@ class CastProtocolTest {
         assertEquals("sender-0", message.sourceId)
         assertEquals("receiver-0", message.destinationId)
         assertEquals(CAST_AUTH_NAMESPACE, message.namespace)
+        assertEquals("", message.payload)
         assertEquals(castAuthChallenge(ByteArray(16) { it.toByte() }).toList(), message.binaryPayload?.toList())
         assertEquals(fixture.toList(), encodeCastWireMessage(message).toList())
         assertFails { decodeCastWireMessage(fixture.copyOf(fixture.size - 1)) }
+        assertFails { decodeCastWireMessage(fixture + byteArrayOf(50, 2, 123, 125)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(50, 2, 123, 125) + fixture) }
         assertFails { decodeCastAuthPayload(fixture) } // A challenge is not a receiver reply.
         assertFails { decodeCastAuthResponse(byteArrayOf(26, 2, 8, 0), ByteArray(16)) } // DeviceAuthMessage.error.
         assertFails { CastAuthProto(byteArrayOf(18, -1, -1, -1, -1, 15)) }

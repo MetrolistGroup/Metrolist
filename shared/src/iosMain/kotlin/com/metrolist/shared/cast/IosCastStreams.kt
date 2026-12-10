@@ -75,7 +75,12 @@ internal suspend fun resolveIosCastResource(
         throw error
     } catch (_: Exception) {
     }
-    prepare(storage?.getCachedPlaybackResource(song))?.let { return it }
+    try {
+        prepare(storage?.getCachedPlaybackResource(song))?.let { return it }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+    }
     if (song.isLocal || song.id.startsWith("local_")) return null
     val quality =
         castAudioQuality(protocol) ?: runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)

@@ -13,7 +13,6 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.Url
 import io.ktor.utils.io.readAvailable
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.coroutines.runBlocking
 import platform.Foundation.NSData
 import platform.Foundation.NSURL
 import platform.Foundation.NSXMLParser
@@ -42,14 +41,6 @@ internal data class IosCastHttpResponse(
     val status: Int,
     val body: ByteArray,
 )
-
-// The UPnP state machine calls this on Dispatchers.IO, just like its JVM socket transport.
-internal fun iosCastHttpRequest(
-    url: String,
-    method: String,
-    headers: Map<String, String> = emptyMap(),
-    body: ByteArray = ByteArray(0),
-): IosCastHttpResponse = runBlocking { iosCastHttpRequestCancellable(url, method, headers, body) }
 
 internal suspend fun iosCastHttpRequestCancellable(
     url: String,
@@ -172,9 +163,9 @@ internal data class IosDlnaDescriptor(
     val isSonos: Boolean,
 )
 
-internal fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
+internal suspend fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
     val endpoint = validatedIosCastUrl(location)
-    val response = iosCastHttpRequest(endpoint.toString(), "GET")
+    val response = iosCastHttpRequestCancellable(endpoint.toString(), "GET")
     check(response.status in 200..299) { "DLNA descriptor fetch failed" }
     val document = parseIosCastXml(response.body)
     val device = document.elements("device").firstOrNull() ?: error("Missing DLNA device")
@@ -187,7 +178,14 @@ internal fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
     val transport =
         services.firstOrNull { it.text("serviceType")?.contains(":AVTransport:") == true } ?: error("Missing AVTransport service")
     val rendering = services.firstOrNull { it.text("serviceType")?.contains(":RenderingControl:") == true }
-    val base = checkNotNull(NSURL.URLWithString(endpoint.toString()))
+    val baseUrl =
+        document
+            .text("URLBase")
+            ?.trim()
+            ?.takeIf(String::isNotEmpty)
+            ?.let(::validatedIosCastUrl) ?: endpoint
+    require(baseUrl.host == endpoint.host)
+    val base = checkNotNull(NSURL.URLWithString(baseUrl.toString()))
 
     fun control(value: String): String {
         val resolved = checkNotNull(NSURL.URLWithString(value.trim(), relativeToURL = base)?.absoluteURL?.absoluteString)

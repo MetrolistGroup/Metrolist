@@ -289,7 +289,8 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
         if sender.type.hasPrefix("_sonos") {
             guard let location = txt["location"].flatMap({ String(data: $0, encoding: .utf8) }),
                   let endpoint = URL(string: location), endpoint.scheme == "http",
-                  let locationHost = endpoint.host, hosts.contains(locationHost), endpoint.user == nil, endpoint.password == nil else { return }
+                  let locationHost = endpoint.host, hosts.contains(locationHost), endpoint.user == nil, endpoint.password == nil,
+                  (1...65535).contains(endpoint.port ?? 80) else { return }
             host = locationHost
             typeOrLocation = location
         }
@@ -311,7 +312,9 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
             guard response.hasPrefix("HTTP/1.1 200"), let line = response.components(separatedBy: "\r\n").first(where: { $0.lowercased().hasPrefix("location:") }),
                   let url = URL(string: String(line.dropFirst(9)).trimmingCharacters(in: .whitespaces)), url.scheme == "http",
                   let host = url.host, isCastAddress(host), url.user == nil, url.password == nil else { return }
-            _ = self.found("ssdp:" + url.absoluteString, "", host, KotlinInt(int: Int32(url.port ?? 80)), url.absoluteString)
+            let port = url.port ?? 80
+            guard (1...65535).contains(port) else { return }
+            _ = self.found("ssdp:" + url.absoluteString, "", host, KotlinInt(int: Int32(port)), url.absoluteString)
         }
         source.resume(); ssdp = source
         let timer = DispatchSource.makeTimerSource(queue: .main)

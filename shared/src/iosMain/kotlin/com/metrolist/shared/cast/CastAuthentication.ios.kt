@@ -112,8 +112,8 @@ internal fun verifyCastCertificateProof(
     crlRoots: List<ByteArray> = castCrlTrustRoots(),
 ): List<CastCertificate> {
     val chain = verifiedCastChain(certificates, roots, now, allowGrace = true)
-    // OpenScreen kCrlOptional ignores absent or unverifiable CRLs, but enforces a valid supplied CRL.
-    crl?.let { parseCastCrl(it, crlRoots, now) }?.check(chain, now)
+    // Keep optional handling of unverifiable CRLs, but enforce every validated entry.
+    crl?.let { parseCastCrls(it, crlRoots, now) }?.forEach { it.check(chain, now) }
     return chain
 }
 
@@ -296,42 +296,43 @@ private class CastCrl(
     }
 }
 
-private fun parseCastCrl(
+private fun parseCastCrls(
     bytes: ByteArray,
     roots: List<ByteArray>,
     now: Long,
-): CastCrl? =
+): List<CastCrl> =
     runCatching {
         val bundle = CastAuthProto(bytes).repeatedBytes(1)
         require(bundle.size <= 32)
-        for (entry in bundle) {
-            val crl = CastAuthProto(entry)
-            val tbsBytes = crl.optionalBytes(1) ?: continue
-            val tbs = runCatching { CastAuthProto(tbsBytes) }.getOrNull() ?: continue
-            if (tbs.integer(1) != 0uL) continue
-            val signer = crl.bytes(2)
-            val chain = verifiedCastChain(listOf(signer), roots, now, allowGrace = false)
-            require(verifyCastSignature(signer, tbsBytes, crl.bytes(3), 1))
-            val before = tbs.integer(2)
-            val declaredAfter = tbs.integer(3)
-            require(before <= 253402300799uL && declaredAfter <= 253402300799uL)
-            val after = minOf(declaredAfter, chain.first().notAfter.toULong())
-            require(before <= after && now >= 0 && now.toULong() in before..after)
-            val hashes = tbs.repeatedBytes(4)
-            require(hashes.all { it.size == 32 })
-            val ranges =
-                tbs.repeatedBytes(5).map { range ->
-                    val fields = CastAuthProto(range)
-                    val issuer = fields.bytes(1)
-                    val first = fields.integer(2)
-                    val last = fields.integer(3)
-                    require(issuer.size == 32 && first <= last)
-                    CastRevokedRange(issuer, first, last)
-                }
-            return@runCatching CastCrl(before, after, hashes, ranges)
+        bundle.mapNotNull { entry ->
+            runCatching {
+                val crl = CastAuthProto(entry)
+                val tbsBytes = crl.bytes(1)
+                val tbs = CastAuthProto(tbsBytes)
+                require(tbs.integer(1) == 0uL)
+                val signer = crl.bytes(2)
+                val chain = verifiedCastChain(listOf(signer), roots, now, allowGrace = false)
+                require(verifyCastSignature(signer, tbsBytes, crl.bytes(3), 1))
+                val before = tbs.integer(2)
+                val declaredAfter = tbs.integer(3)
+                require(before <= 253402300799uL && declaredAfter <= 253402300799uL)
+                val after = minOf(declaredAfter, chain.first().notAfter.toULong())
+                require(before <= after && now >= 0 && now.toULong() in before..after)
+                val hashes = tbs.repeatedBytes(4)
+                require(hashes.all { it.size == 32 })
+                val ranges =
+                    tbs.repeatedBytes(5).map { range ->
+                        val fields = CastAuthProto(range)
+                        val issuer = fields.bytes(1)
+                        val first = fields.integer(2)
+                        val last = fields.integer(3)
+                        require(issuer.size == 32 && first <= last)
+                        CastRevokedRange(issuer, first, last)
+                    }
+                CastCrl(before, after, hashes, ranges)
+            }.getOrNull()
         }
-        null
-    }.getOrNull()
+    }.getOrDefault(emptyList())
 
 private fun ByteArray.cfData(): CFDataRef =
     usePinned {

@@ -673,6 +673,7 @@ internal class IosPlaybackController(
         val startPositionMs: Long,
         val isLoading: Boolean = true,
         val startPlaying: Boolean = true,
+        val resumePositionPending: Boolean = false,
     ) {
         val queue: List<SongItem>
             get() = queueSnapshot.displayedItems
@@ -820,7 +821,12 @@ internal class IosPlaybackController(
             override var pauseAtEndOfMediaItems: Boolean = false
 
             override fun pause() {
-                if (castOwnsPlayback) scope.launch { castManager.pause() } else player.pause()
+                if (castOwnsPlayback) {
+                    pendingPlayback.value = pendingPlayback.value?.copy(startPlaying = false)
+                    scope.launch { castManager.pause() }
+                } else {
+                    player.pause()
+                }
             }
 
             override fun cancelCrossfadeTransition() {
@@ -1046,7 +1052,7 @@ internal class IosPlaybackController(
             handled
         }
         scope.launch {
-            var handledGeneration: Long? = null
+            var handledEnd: CastState? = null
             var hadReceiver = false
             castManager.state.collect { cast ->
                 sleepTimerController.setFadeOutAvailable(cast.status == CastConnectionStatus.DISCONNECTED)
@@ -1058,10 +1064,11 @@ internal class IosPlaybackController(
                     updatePodcastProgress()
                 }
                 hadReceiver = cast.status != CastConnectionStatus.DISCONNECTED && cast.mediaGeneration > 0L
-                if (shouldHandleCastPlaybackEnd(cast, handledGeneration) && pendingPlayback.value == null &&
+                if (cast.isConnected && cast.isPlaying && !cast.hasEnded) handledEnd = null
+                if (shouldHandleCastPlaybackEnd(cast, handledEnd?.mediaGeneration) && pendingPlayback.value == null &&
                     !guestLocked && !inListenTogether && !deviceConnectOwnsPlayback
                 ) {
-                    handledGeneration = cast.mediaGeneration
+                    handledEnd = cast
                     savePlaybackState()
                     if (sleepTimerController.isStopAfterCurrentSong) {
                         sleepTimerController.onEndOfMediaItem()
@@ -1077,7 +1084,8 @@ internal class IosPlaybackController(
                             scope.launch {
                                 fun completionIsCurrent(): Boolean {
                                     val current = castManager.state.value
-                                    return generation == requestGeneration && pendingPlayback.value == null && current.isConnected &&
+                                    return handledEnd === cast && generation == requestGeneration &&
+                                        pendingPlayback.value == null && current.isConnected &&
                                         current.mediaGeneration == cast.mediaGeneration && current.hasEnded &&
                                         current.queueEntry == cast.queueEntry && !guestLocked && !inListenTogether &&
                                         !deviceConnectOwnsPlayback
@@ -2164,7 +2172,7 @@ internal class IosPlaybackController(
             val target = positionMs.coerceIn(0L, duration.takeIf { it > 0L } ?: Long.MAX_VALUE)
             val pending = pendingPlayback.value
             if (pending != null) {
-                pendingPlayback.value = pending.copy(startPositionMs = target)
+                pendingPlayback.value = pending.copy(startPositionMs = target, resumePositionPending = false)
             } else {
                 scope.launch {
                     castManager.seekTo(target)
@@ -3015,7 +3023,7 @@ internal class IosPlaybackController(
         val song = pendingQueue.currentItem() ?: return null
         if (castOwnsPlayback && !inListenTogether) {
             val device = castManager.state.value.device ?: return null
-            requestCastPlayback(device, pendingQueue.snapshot(), startPositionMs ?: 0L, startPlaying)
+            requestCastPlayback(device, pendingQueue.snapshot(), startPositionMs, startPlaying)
             return song
         }
 
@@ -3240,7 +3248,7 @@ internal class IosPlaybackController(
             castManager.showError(CastError.NO_MEDIA)
             return
         }
-        val position = currentPositionMs()
+        val position = currentPositionMs().takeUnless { pendingPlayback.value?.resumePositionPending == true }
         val playing = pendingPlayback.value?.startPlaying ?: presentationState.value.isPlaying
         // Reserve ownership before any resolver suspension, so route recovery cannot resume local output.
         castManager.reserve(device)
@@ -3253,7 +3261,7 @@ internal class IosPlaybackController(
     private fun requestCastPlayback(
         device: CastDevice,
         queue: MusicQueueSnapshot,
-        positionMs: Long,
+        positionMs: Long?,
         autoplay: Boolean,
     ) {
         val song = queue.displayedItems.getOrNull(queue.currentIndex) ?: return
@@ -3271,7 +3279,8 @@ internal class IosPlaybackController(
         player.cancelCrossfadeTransition()
         if (player.currentPlaybackResource.value != null) player.stop()
         val generation = ++requestGeneration
-        pendingPlayback.value = PendingPlayback(generation, song, queue, positionMs, startPlaying = autoplay)
+        pendingPlayback.value =
+            PendingPlayback(generation, song, queue, positionMs ?: 0L, startPlaying = autoplay, resumePositionPending = positionMs == null)
         playbackError.value = null
         isShuffled.value = queue.isShuffled
         resolveJob =
@@ -3288,7 +3297,21 @@ internal class IosPlaybackController(
                         castManager.disconnect()
                         return@launch
                     }
-                    val pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
+                    val requested = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
+                    val resumePosition =
+                        PodcastLibrary.resumePosition(
+                            database,
+                            song,
+                            requested.startPositionMs.takeUnless { requested.resumePositionPending },
+                            durationMs = song.duration?.times(1_000L) ?: resource.durationSeconds?.times(1_000L) ?: 0L,
+                        )
+                    currentCoroutineContext().ensureActive()
+                    if (generation != requestGeneration || !castOwnsPlayback) return@launch
+                    val pending =
+                        pendingPlayback.value?.takeIf { it.generation == generation }?.let {
+                            if (it.resumePositionPending) it.copy(startPositionMs = resumePosition, resumePositionPending = false) else it
+                        } ?: return@launch
+                    pendingPlayback.value = pending
                     val entry =
                         MusicQueue()
                             .apply { restore(pending.queueSnapshot) }
@@ -3330,12 +3353,17 @@ internal class IosPlaybackController(
 
     internal suspend fun stopCastForRemotePlayback() {
         if (!castOwnsPlayback) return
+        val disconnectTarget = castManager.captureDisconnectTarget()
         val progress = flushPodcastProgress()
         val pending = pendingPlayback.value
         val generation = ++requestGeneration
         resolveJob?.cancel()
         progress?.join()
-        castManager.disconnect()
+        if (generation != requestGeneration) {
+            castManager.disconnect(expectedTarget = disconnectTarget)
+            return
+        }
+        castManager.disconnect(expectedTarget = disconnectTarget)
         if (generation != requestGeneration) return
         pending?.queueSnapshot?.let(player::restoreQueue)
         pendingPlayback.value = null
@@ -3344,17 +3372,18 @@ internal class IosPlaybackController(
 
     override fun disconnectCast() {
         if (!castOwnsPlayback) return
+        val disconnectTarget = castManager.captureDisconnectTarget()
         val progress = flushPodcastProgress()
         val queue = pendingPlayback.value?.queueSnapshot ?: player.queueSnapshot()
         val song = queue.displayedItems.getOrNull(queue.currentIndex)
-        val position = currentPositionMs()
+        val position = currentPositionMs().takeUnless { pendingPlayback.value?.resumePositionPending == true }
         val autoplay = pendingPlayback.value?.startPlaying ?: castManager.state.value.isPlaying
         val generation = ++requestGeneration
         resolveJob?.cancel()
         resolveJob =
             scope.launch {
                 progress?.join()
-                castManager.disconnect()
+                castManager.disconnect(expectedTarget = disconnectTarget)
                 if (generation != requestGeneration || song == null) return@launch
                 player.restoreQueue(queue)
                 pendingPlayback.value = null

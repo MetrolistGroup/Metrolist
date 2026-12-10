@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -36,8 +37,10 @@ internal class IosDlnaSession(
     private lateinit var descriptor: IosDlnaDescriptor
     private var pollingJob: Job? = null
     private var handoffSeekJob: Job? = null
+    private var loadJob: Job? = null
     private var lastPoll: TimeMark? = null
     private var lastVolumePoll: TimeMark? = null
+    private var volumeRevision = 0L
 
     @Volatile private var lastPlayingPositionMs: Long? = null
 
@@ -68,8 +71,13 @@ internal class IosDlnaSession(
         volume: Float,
         mediaGeneration: Long,
     ) = withContext(Dispatchers.IO) {
-        check(!closed)
+        val loading = currentCoroutineContext().job
+        synchronized(seekLock) {
+            if (closed) throw CancellationException("DLNA session closed")
+            loadJob = loading
+        }
         try {
+            loading.ensureActive()
             synchronized(pollingLock) { pollingJob.also { pollingJob = null } }?.cancelAndJoin()
             synchronized(seekLock) { handoffSeekJob.also { handoffSeekJob = null } }?.cancelAndJoin()
             this@IosDlnaSession.mediaGeneration = mediaGeneration
@@ -134,6 +142,7 @@ internal class IosDlnaSession(
             } else if (!seekedBeforePlay) {
                 pendingStartSeekMs = positionMs
             }
+            loading.ensureActive()
             synchronized(seekLock) {
                 if (closed) return@withContext
                 _state.value =
@@ -149,6 +158,7 @@ internal class IosDlnaSession(
                 lastVolumePoll = TimeSource.Monotonic.markNow()
             }
         } finally {
+            synchronized(seekLock) { if (loadJob === loading) loadJob = null }
             // Restart polling if an abandoned replacement left the session connected.
             ensurePolling()
         }
@@ -361,6 +371,7 @@ internal class IosDlnaSession(
                 val actualVolume = readVolume(logFailure = false) ?: requestedVolume / 100f
                 synchronized(seekLock) {
                     if (closed) return@onSuccess
+                    volumeRevision++
                     _state.value = _state.value.copy(volume = actualVolume)
                     lastVolumePoll = TimeSource.Monotonic.markNow()
                 }
@@ -386,10 +397,10 @@ internal class IosDlnaSession(
         }
 
     private suspend fun pollState() {
-        val (pollGeneration, pollSeekGeneration) =
+        val (pollGeneration, pollSeekGeneration, pollVolumeRevision) =
             synchronized(seekLock) {
                 if (closed || explicitSeekGeneration != null) return
-                mediaGeneration to seekGeneration.value
+                Triple(mediaGeneration, seekGeneration.value, volumeRevision)
             }
         val pollIntervalMs = lastPoll?.elapsedNow()?.inWholeMilliseconds?.coerceAtLeast(POLL_INTERVAL_MS) ?: POLL_INTERVAL_MS
         lastPoll = TimeSource.Monotonic.markNow()
@@ -452,7 +463,6 @@ internal class IosDlnaSession(
                 val durationMs = position.text("TrackDuration")?.let(::parseDlnaTime)?.takeIf { it > 0L } ?: current.durationMs
                 val trackUri = position.text("TrackURI")
                 val transportOk = transportStatus.equals("OK", ignoreCase = true)
-                if (pollVolume) lastVolumePoll = TimeSource.Monotonic.markNow()
                 val isPlaying = transportState == "PLAYING" || transportState == "TRANSITIONING"
                 val isBuffering = transportState == "TRANSITIONING"
                 if (!trackUri.isNullOrEmpty() && lastPlayingTrackUri != null && trackUri != lastPlayingTrackUri) {
@@ -523,7 +533,9 @@ internal class IosDlnaSession(
                 lastPlayingPositionMs = null
                 lastPlayingTrackUri = null
             }
-            _state.value = nextState
+            val volumeIsCurrent = pollVolumeRevision == volumeRevision
+            if (pollVolume && volumeIsCurrent) lastVolumePoll = TimeSource.Monotonic.markNow()
+            _state.value = nextState.copy(volume = if (volumeIsCurrent) nextState.volume else _state.value.volume)
         }
     }
 
@@ -578,6 +590,8 @@ internal class IosDlnaSession(
             )}">$arguments</u:$action></s:Body></s:Envelope>"""
         val response =
             try {
+                currentCoroutineContext().ensureActive()
+                if (closed) throw CancellationException("DLNA session closed")
                 iosCastHttpRequestCancellable(
                     url = endpoint.toString(),
                     method = "POST",
@@ -614,17 +628,22 @@ internal class IosDlnaSession(
     }
 
     override fun close() {
-        synchronized(seekLock) {
-            if (closed) return
-            closed = true
-            seekGeneration.incrementAndGet()
-            _state.value = CastSessionState(mediaGeneration = mediaGeneration)
-        }
+        val loadsToCancel =
+            synchronized(seekLock) {
+                if (closed) return
+                closed = true
+                seekGeneration.incrementAndGet()
+                _state.value = CastSessionState(mediaGeneration = mediaGeneration)
+                listOf(loadJob, handoffSeekJob).also {
+                    loadJob = null
+                    handoffSeekJob = null
+                }
+            }
         val jobToCancel =
             synchronized(pollingLock) {
                 pollingJob.also { pollingJob = null }
             }
-        handoffSeekJob?.cancel()
+        loadsToCancel.forEach { it?.cancel() }
         jobToCancel?.cancel()
     }
 }

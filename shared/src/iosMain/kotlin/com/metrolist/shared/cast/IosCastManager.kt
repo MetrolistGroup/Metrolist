@@ -51,6 +51,7 @@ internal class IosCastManager(
     private var activeDeviceId: String? = null
     private var proxy: IosCastProxy? = null
     private var observation: Job? = null
+    private var streamCheck: Job? = null
     private var media: CastMedia? = null
     private var mediaReservation = 0L
     private var generation = 0L
@@ -324,6 +325,8 @@ internal class IosCastManager(
                 val loadingProxy = checkNotNull(proxy).also { activeProxy = it }
                 observation?.cancel()
                 observation = null
+                streamCheck?.cancel()
+                streamCheck = null
                 stopRequested = false
                 val previousMedia = media
                 val url = loadingProxy.replace(next)
@@ -350,14 +353,6 @@ internal class IosCastManager(
                         volume = receiver.volume,
                     )
                 observeSession(loadingSession, nextGeneration, expectedReservation)
-                scope.launch {
-                    delay(15_000L)
-                    if (session === loadingSession && generation == nextGeneration && proxy?.hasMediaRequest?.value == false &&
-                        state.value.isPlaying
-                    ) {
-                        showError(CastError.STREAM_UNREACHABLE)
-                    }
-                }
                 true
             } catch (error: CancellationException) {
                 withContext(NonCancellable) {
@@ -443,7 +438,30 @@ internal class IosCastManager(
                                         it == CastError.STREAM_UNREACHABLE && proxy?.hasMediaRequest?.value == true
                                     },
                             )
+                        if (receiver.isPlaying) {
+                            checkStream(active, expectedGeneration, expectedReservation)
+                        } else {
+                            streamCheck?.cancel()
+                            streamCheck = null
+                        }
                     }
+                }
+            }
+    }
+
+    private fun checkStream(
+        active: CastSession,
+        expectedGeneration: Long,
+        expectedReservation: Long,
+    ) {
+        if (streamCheck != null || proxy?.hasMediaRequest?.value != false) return
+        streamCheck =
+            scope.launch {
+                delay(15_000L)
+                if (session === active && generation == expectedGeneration && reservation == expectedReservation &&
+                    state.value.mediaGeneration == expectedGeneration && proxy?.hasMediaRequest?.value == false && state.value.isPlaying
+                ) {
+                    showError(CastError.STREAM_UNREACHABLE)
                 }
             }
     }
@@ -482,6 +500,7 @@ internal class IosCastManager(
     private suspend fun control(block: suspend (CastSession) -> Unit) =
         operations.withLock {
             val active = session ?: return@withLock
+            val expectedReservation = mediaReservation
             try {
                 block(active)
             } catch (
@@ -489,8 +508,8 @@ internal class IosCastManager(
             ) {
                 throw error
             } catch (_: Exception) {
-                disconnectLocked(stopRemote = true)
-                showError(CastError.PLAYBACK_FAILED)
+                disconnectLocked(stopRemote = true, expectedReservation = expectedReservation)
+                if (reservation == expectedReservation) showError(CastError.PLAYBACK_FAILED)
             }
         }
 
@@ -504,10 +523,33 @@ internal class IosCastManager(
         if (reservation == expectedReservation) showError(error)
     }
 
-    suspend fun disconnect(stopRemote: Boolean = true) {
-        val disconnectReservation = ++reservation
-        reservedDevice = null
-        operations.withLock { disconnectLocked(stopRemote, expectedReservation = disconnectReservation) }
+    class DisconnectTarget internal constructor(
+        internal val reservation: Long,
+        internal val session: CastSession?,
+        internal val mediaReservation: Long,
+    )
+
+    fun captureDisconnectTarget(): DisconnectTarget = DisconnectTarget(reservation, session, mediaReservation)
+
+    suspend fun disconnect(
+        stopRemote: Boolean = true,
+        expectedTarget: DisconnectTarget = captureDisconnectTarget(),
+    ) {
+        val disconnectReservation =
+            if (reservation == expectedTarget.reservation) {
+                reservedDevice = null
+                ++reservation
+            } else {
+                expectedTarget.reservation
+            }
+        operations.withLock {
+            if (reservation != disconnectReservation &&
+                (session !== expectedTarget.session || mediaReservation != expectedTarget.mediaReservation)
+            ) {
+                return@withLock
+            }
+            disconnectLocked(stopRemote, expectedReservation = disconnectReservation)
+        }
     }
 
     private suspend fun disconnectLocked(
@@ -516,6 +558,8 @@ internal class IosCastManager(
     ) {
         observation?.cancel()
         observation = null
+        streamCheck?.cancel()
+        streamCheck = null
         if (stopRemote) withContext(NonCancellable) { runCatching { session?.stop() } }
         val previous = state.value
         closeResources()
@@ -534,6 +578,8 @@ internal class IosCastManager(
     private fun closeResources() {
         observation?.cancel()
         observation = null
+        streamCheck?.cancel()
+        streamCheck = null
         session?.close()
         session = null
         activeDeviceId = null
@@ -550,7 +596,7 @@ internal class IosCastManager(
     }
 }
 
-private fun describeDevices(endpoint: String): List<CastDevice> {
+private suspend fun describeDevices(endpoint: String): List<CastDevice> {
     val uri = validatedIosCastUrl(endpoint)
     val descriptor = fetchDlnaDescriptor(endpoint)
     if (!descriptor.isSonos) {
@@ -563,7 +609,7 @@ private fun describeDevices(endpoint: String): List<CastDevice> {
         """<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>""" +
             """<u:GetZoneGroupState xmlns:u="$service"/></s:Body></s:Envelope>"""
     val response =
-        iosCastHttpRequest(
+        iosCastHttpRequestCancellable(
             "http://${uri.host}:${uri.port}/ZoneGroupTopology/Control",
             "POST",
             mapOf("Content-Type" to "text/xml; charset=utf-8", "SOAPACTION" to "\"$service#GetZoneGroupState\""),

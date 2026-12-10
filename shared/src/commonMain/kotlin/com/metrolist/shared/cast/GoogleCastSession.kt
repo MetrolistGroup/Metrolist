@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -303,25 +305,33 @@ internal class GoogleCastSession(
 
     override suspend fun stop() = withContext(Dispatchers.IO) { sendMediaCommand("STOP") }
 
-    private fun connectSocket() {
+    private suspend fun connectSocket() {
         val connected = openCastSocket(host, port, tls = true, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS)
-        synchronized(stateLock) {
-            if (closed) {
-                connected.close()
-                error("Cast session closed during connection")
-            }
-            socket = connected
-            input = connected
-            output = connected
-        }
         try {
-            val policy = authenticateCastReceiver(connected)
-            synchronized(stateLock) {
-                check(!closed)
-                receiverPolicy = policy
-                receiverAuthenticated.value = true
+            suspendCancellableCoroutine<Unit> { continuation ->
+                // Closing this provisional socket wakes native DeviceAuth reads on cancellation.
+                continuation.invokeOnCancellation { val _ = runCatching { connected.close() } }
+                continuation.resumeWith(
+                    runCatching {
+                        continuation.context.ensureActive()
+                        synchronized(stateLock) {
+                            check(!closed) { "Cast session closed during connection" }
+                            socket = connected
+                            input = connected
+                            output = connected
+                        }
+                        val policy = authenticateCastReceiver(connected)
+                        continuation.context.ensureActive()
+                        synchronized(stateLock) {
+                            check(!closed)
+                            receiverPolicy = policy
+                            receiverAuthenticated.value = true
+                        }
+                    },
+                )
             }
         } catch (error: Throwable) {
+            val _ = runCatching { connected.close() }
             close()
             throw error
         }
@@ -554,7 +564,8 @@ internal class GoogleCastSession(
                 application.jsonObject["appId"]?.jsonPrimitive?.contentOrNull == DEFAULT_MEDIA_RECEIVER_APP_ID
             }?.jsonObject
 
-    private fun CastWireMessage.payloadObject(): JsonObject? = runCatching { json.parseToJsonElement(payload).jsonObject }.getOrNull()
+    private fun CastWireMessage.payloadObject(): JsonObject? =
+        if (binaryPayload == null) runCatching { json.parseToJsonElement(payload).jsonObject }.getOrNull() else null
 
     private fun JsonObject.type(): String? = this["type"]?.jsonPrimitive?.contentOrNull
 

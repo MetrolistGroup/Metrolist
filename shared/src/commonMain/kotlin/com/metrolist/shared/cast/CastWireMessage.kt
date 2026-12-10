@@ -29,21 +29,25 @@ internal fun decodeCastWireMessage(bytes: ByteArray): CastWireMessage {
     var sourceId = ""
     var destinationId = ""
     var namespace = ""
-    var payload = ""
+    var payloadType: ULong? = null
+    var payload: String? = null
     var binaryPayload: ByteArray? = null
     while (input.available() > 0) {
-        val tag = readVarint(input).toInt()
+        val encodedTag = readVarint(input)
+        require(encodedTag in 8uL..0xffffffffuL)
+        val tag = encodedTag.toInt()
         val field = tag ushr 3
         val wireType = tag and 7
         when {
             wireType == 0 -> {
-                readVarint(input)
+                val value = readVarint(input)
+                if (field == 5) payloadType = value
             }
 
             wireType == 2 -> {
-                val length = readVarint(input).toInt()
-                require(length in 0..MAX_CAST_MESSAGE_SIZE && length <= input.available())
-                val bytes = input.readUpTo(length)
+                val length = readVarint(input)
+                require(length <= MAX_CAST_MESSAGE_SIZE.toULong() && length <= input.available().toULong())
+                val bytes = input.readUpTo(length.toInt())
                 val value = if (field == 7) "" else bytes.decodeToString()
                 when (field) {
                     2 -> sourceId = value
@@ -59,7 +63,13 @@ internal fun decodeCastWireMessage(bytes: ByteArray): CastWireMessage {
             }
         }
     }
-    return CastWireMessage(sourceId, destinationId, namespace, payload, binaryPayload)
+    require(payload == null || binaryPayload == null)
+    when (payloadType) {
+        0uL -> require(binaryPayload == null)
+        1uL -> require(payload == null)
+        else -> require(payload == null && binaryPayload == null)
+    }
+    return CastWireMessage(sourceId, destinationId, namespace, payload.orEmpty(), binaryPayload)
 }
 
 private fun writeVarintField(
@@ -105,15 +115,13 @@ private fun writeVarint(
     }
 }
 
-private fun readVarint(input: CastByteReader): Long {
-    var result = 0L
-    var shift = 0
-    while (shift < 64) {
+private fun readVarint(input: CastByteReader): ULong {
+    var result = 0uL
+    for (index in 0..9) {
         val value = input.read()
-        require(value >= 0)
-        result = result or ((value and 0x7f).toLong() shl shift)
+        require(value >= 0 && (index < 9 || value <= 1))
+        result = result or ((value and 0x7f).toULong() shl (index * 7))
         if (value and 0x80 == 0) return result
-        shift += 7
     }
     error("Invalid varint")
 }

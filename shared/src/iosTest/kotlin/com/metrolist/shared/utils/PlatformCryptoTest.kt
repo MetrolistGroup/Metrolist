@@ -119,6 +119,22 @@ class PlatformCryptoTest {
         // OpenScreen's optional policy accepts absent and unverifiable CRLs.
         verifyCastCertificateProof(valid.repeatedBytes(2), null, valid.integer(5).toLong(), roots, crlRoots)
         verifyCastCertificateProof(valid.repeatedBytes(2), invalidCrl, valid.integer(5).toLong(), roots, crlRoots)
+        verifyCastCertificateProof(valid.repeatedBytes(2), invalidCrl + valid.bytes(3), valid.integer(5).toLong(), roots, crlRoots)
+        cases.subList(1, 4).forEach { bytes ->
+            val revoked = CastAuthProto(bytes)
+            // These original bundles share the same chain and verification time.
+            listOf(invalidCrl, valid.bytes(3)).forEach { prefix ->
+                assertFails {
+                    verifyCastCertificateProof(
+                        revoked.repeatedBytes(2),
+                        prefix + revoked.bytes(3),
+                        revoked.integer(5).toLong(),
+                        roots,
+                        crlRoots,
+                    )
+                }
+            }
+        }
     }
 }
 

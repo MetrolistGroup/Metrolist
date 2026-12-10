@@ -52,7 +52,7 @@ internal actual fun openCastSocket(
             private val output = socket.getOutputStream().buffered()
 
             override fun read(count: Int): ByteArray {
-                val buffer = ByteArray(count)
+                val buffer = ByteArray(minOf(count, 8 * 1024))
                 val read = input.read(buffer)
                 return if (read < 0) ByteArray(0) else buffer.copyOf(read)
             }
