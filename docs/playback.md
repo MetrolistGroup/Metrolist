@@ -42,6 +42,14 @@ Other crossfades keep separate players and their gain ramps. All platforms use e
 
 On Android, `MusicService.seekTo` cancels an active crossfade and leaves an unstarted preload queued. A ready preload is discarded before EOF or crossfade handoff if its requested audio/video mode no longer matches the current settings.
 
+## Bluetooth resume
+
+Android and iOS share the disabled-by-default **Resume on Bluetooth connect** preference. On iOS, a new Bluetooth A2DP, HFP or LE output must become the active audio route while a prepared local queue is paused. Existing outputs at player startup, wired headphones, speakers, input-only devices and route overrides do not trigger playback. Detection reads the current route without activating the audio session or selecting an output.
+
+An interruption, route change, queue change, playback command or resource replacement cancels a queued resume. Unprepared, failed and ended items, pending playback or video requests, Listen Together guests and remote playback owners cannot resume through this setting. The iOS controller's `isLocalPlaybackOwner` check must include pending and active Cast or Device Connect ownership when those integrations are bound.
+
+On a real iPhone or iPad, verify the preference off and on with a paused prepared queue. Connect, disconnect and reconnect Bluetooth audio, start the app with it already connected, and switch between Bluetooth, wired headphones and speakers. Repeat during an interruption and while issuing Pause, changing tracks or leaving a Listen Together room. A restored queue without a prepared item must remain paused. Verify remote ownership with Cast and Device Connect after integration.
+
 ## Seek diagnostics
 
 Export the playback log immediately after a jump. Android's 500-event buffer records `Android seek requested.` separately from `Android native position discontinuity.`. Compare source, player ID, queue request and playback instance with preparation and recovery events.

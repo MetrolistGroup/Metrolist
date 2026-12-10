@@ -6,6 +6,7 @@ import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.api.musicvideo.MusicVideoResult
+import com.metrolist.shared.cast.CastConnectionStatus
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.RelatedSongMap
@@ -523,9 +524,17 @@ internal class IosPlaybackController(
     private var crossfadeOutgoingListeningSession: ListeningSession? = null
     private var crossfadeScrobbleSnapshot: CrossfadeScrobbleSnapshot? = null
     private var queuedContinuePlayback: Job? = null
+    internal var isLocalPlaybackOwner: () -> Boolean = { true }
 
     init {
         player.playbackCache = audioStorage?.playbackCache
+        player.canResumeOnBluetoothConnect = {
+            scope.isActive && !guestLocked && isLocalPlaybackOwner() &&
+                presentationState.value.castState.status == CastConnectionStatus.DISCONNECTED &&
+                pendingPlayback.value == null && queuedContinuePlayback?.isActive != true &&
+                resolveJob?.isActive != true && audioQualityReloadJob?.isActive != true &&
+                !isVideoResolving.value && playbackError.value == null
+        }
         player.onRemotePlay = {
             Settings.shared.pendingContinuePlayback = false
             val pending = pendingPlayback.value
