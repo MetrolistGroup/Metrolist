@@ -56,12 +56,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
@@ -75,8 +77,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.PlayerState
@@ -306,6 +310,24 @@ fun FullscreenPlayerView(
                                     }
                                 },
                         )
+                        if (isWide) {
+                            val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
+                            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                            Box(
+                                Modifier.matchParentSize().drawBehind {
+                                    drawRect(
+                                        Brush.horizontalGradient(
+                                            0f to Color.Transparent,
+                                            0.35f to Color.Transparent,
+                                            0.5f to controlsBackdrop.copy(alpha = 0.8f),
+                                            1f to controlsBackdrop.copy(alpha = 0.8f),
+                                            startX = if (rtl) size.width else 0f,
+                                            endX = if (rtl) 0f else size.width,
+                                        ),
+                                    )
+                                },
+                            )
+                        }
                     }
                 }
 
