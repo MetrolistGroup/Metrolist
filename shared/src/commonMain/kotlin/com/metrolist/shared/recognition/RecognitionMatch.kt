@@ -69,8 +69,9 @@ internal fun SongItem.matchesRecognition(result: RecognitionResult): Boolean =
     recognitionMatchScore(result) > 0
 
 internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
+    val splitVideoTitle = this.title.splitVideoTitle()
     val targetVersion = result.title.extractVersionMarker()
-    val candidateVersion = this.title.extractVersionMarker()
+    val candidateVersion = (splitVideoTitle?.second ?: this.title).extractVersionMarker()
     if (targetVersion != null && candidateVersion != null && targetVersion != candidateVersion) {
         return 0
     }
@@ -85,7 +86,6 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     val candidateTitleClean = candidateTitleRaw.stripTitleAnnotations().normalizedAlnum()
 
     // Also support "Artist - Title" format common in YouTube video results
-    val splitVideoTitle = candidateTitleRaw.splitVideoTitle()
     val videoArtistPart = splitVideoTitle?.first?.splitArtists().orEmpty()
     val videoTitlePart = splitVideoTitle?.second?.normalizedAlnum().orEmpty()
     val videoTitlePartClean = splitVideoTitle?.second?.stripTitleAnnotations()?.normalizedAlnum().orEmpty()
