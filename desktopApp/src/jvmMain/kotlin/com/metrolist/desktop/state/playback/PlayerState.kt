@@ -696,13 +696,20 @@ object PlayerState {
                     updateVideoAudioRouting()
                 }
 
-            override suspend fun extendQueue(shouldCommit: () -> Boolean): DcLocalPlaybackState? {
-                if (!shouldCommit()) return null
+            override suspend fun extendQueue(
+                shouldCommit: () -> Boolean,
+                acceptCandidate: (DcLocalPlaybackState) -> Boolean,
+            ): DcLocalPlaybackState? =
                 withContext(Dispatchers.Main) {
-                    loadRecommendations(candidateLimit = 6, playImmediately = false, shouldCommit = shouldCommit)
+                    if (!shouldCommit()) return@withContext null
+                    loadRecommendations(
+                        candidateLimit = 6,
+                        playImmediately = false,
+                        shouldCommit = shouldCommit,
+                        acceptCandidate = { candidate -> acceptCandidate(snapshot().copy(queue = candidate)) },
+                    )
+                    snapshot().takeIf { shouldCommit() }
                 }
-                return snapshot().takeIf { shouldCommit() }
-            }
 
             override suspend fun acknowledge(snapshot: DcPlaybackSnapshot) =
                 withContext(Dispatchers.Main) {
@@ -3957,11 +3964,12 @@ object PlayerState {
         playImmediately: Boolean,
         startPlaying: Boolean = player.wantsPlayback,
         shouldCommit: () -> Boolean = { true },
+        acceptCandidate: (suspend (MusicQueueSnapshot) -> Boolean)? = null,
     ) {
         val seed = currentTrack ?: return
         val generation = playbackTransitionGeneration
         val canCommit = { shouldCommit() && isCurrentPlaybackTransition(generation) && canLoadRecommendations(seed) }
-        val next = radio.load(candidateLimit, seed, playImmediately, canCommit) ?: return
+        val next = radio.load(candidateLimit, seed, playImmediately, canCommit, acceptCandidate) ?: return
 
         fun canPlay() =
             shouldCommit() && isCurrentPlaybackTransition(generation) &&

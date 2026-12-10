@@ -243,14 +243,20 @@ internal class AndroidDeviceConnectPlayback(
                     }
                 }
 
-            override suspend fun extendQueue(shouldCommit: () -> Boolean): DcLocalPlaybackState? =
+            override suspend fun extendQueue(
+                shouldCommit: () -> Boolean,
+                acceptCandidate: (DcLocalPlaybackState) -> Boolean,
+            ): DcLocalPlaybackState? =
                 withContext(Dispatchers.Main.immediate) {
                     if (playbackReleased || !shouldCommit() || queue.isFiniteQueue ||
                         AndroidDeviceConnect.manager.remote.isFollowing
                     ) {
                         return@withContext null
                     }
-                    queue.extendRadioQueue { !playbackReleased && shouldCommit() }
+                    queue.extendRadioQueue(
+                        shouldCommit = { !playbackReleased && shouldCommit() },
+                        acceptCandidate = { candidate -> acceptCandidate(snapshot().copy(queue = candidate)) },
+                    )
                     if (!playbackReleased && shouldCommit()) snapshot() else null
                 }
 

@@ -150,13 +150,11 @@ interface DeviceConnectPlaybackPort {
 
     suspend fun setAudioOutputEnabled(enabled: Boolean)
 
-    suspend fun extendQueue(shouldCommit: () -> Boolean): DcLocalPlaybackState? = null
-
-    /** Staging ports must call [acceptCandidate] before consuming suggestions or changing the queue. */
+    /** Call [acceptCandidate] before consuming suggestions or changing the queue, then recheck [shouldCommit]. */
     suspend fun extendQueue(
         shouldCommit: () -> Boolean,
         acceptCandidate: (DcLocalPlaybackState) -> Boolean,
-    ): DcLocalPlaybackState? = extendQueue(shouldCommit)?.takeIf(acceptCandidate)
+    ): DcLocalPlaybackState? = null
 
     suspend fun acknowledge(snapshot: DcPlaybackSnapshot) = Unit
 
