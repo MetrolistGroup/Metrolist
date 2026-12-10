@@ -402,7 +402,9 @@ class ExoPlaybackPlayer(
     private val eventLogger = EventLogger(MUSIC_VIDEO_TAG)
     private val forwardedPlayerListeners = linkedSetOf<Player.Listener>()
     private var preferredAudioDevice: AudioDeviceInfo? = null
-    private var offloadFailed = false
+
+    // Some devices fail offloaded writes mid-track; keep offload off until the system build changes.
+    private var offloadFailed = Settings.shared.audioOffloadFailedBuild == Build.FINGERPRINT
     private val offloadSleepStallTracker = OffloadSleepStallTracker()
     private val sleepingForOffloadState = MutableStateFlow(false)
     private val progressWatchdog = PlaybackProgressWatchdog()
@@ -3482,7 +3484,7 @@ class ExoPlaybackPlayer(
                 nowMs = now,
             )
         ) {
-            offloadFailed = true
+            markOffloadFailed()
             updateOffloadPreferences(exo)
             nextPlayer?.let { updateOffloadPreferences(it) }
             progressWatchdog.rearm(now)
@@ -3499,6 +3501,11 @@ class ExoPlaybackPlayer(
                 ),
             )
         }
+    }
+
+    private fun markOffloadFailed() {
+        offloadFailed = true
+        Settings.shared.audioOffloadFailedBuild = Build.FINGERPRINT
     }
 
     private fun offloadRequested(): Boolean =
@@ -3558,7 +3565,7 @@ class ExoPlaybackPlayer(
                 PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
             )
         ) {
-            offloadFailed = true
+            markOffloadFailed()
             updateOffloadPreferences(exo)
             nextPlayer?.let { updateOffloadPreferences(it) }
         }
