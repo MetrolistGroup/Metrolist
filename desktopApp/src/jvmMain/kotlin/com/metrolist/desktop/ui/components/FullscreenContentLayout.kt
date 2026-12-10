@@ -104,6 +104,7 @@ fun FullscreenContentLayout(
     toggleWindowFullscreen: () -> Unit,
     closeExpandedPlayer: () -> Unit,
     iconTint: Color,
+    closeButtonContainerColor: Color,
 ) {
     if (isWide) {
         WidePlayerLayout(currentTrack, isPlaying, toggleWindowFullscreen)
@@ -130,6 +131,7 @@ fun FullscreenContentLayout(
                         .align(Alignment.End)
                         .padding(end = 24.dp)
                         .size(48.dp),
+                colors = IconButtonDefaults.iconButtonColors(containerColor = closeButtonContainerColor),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(

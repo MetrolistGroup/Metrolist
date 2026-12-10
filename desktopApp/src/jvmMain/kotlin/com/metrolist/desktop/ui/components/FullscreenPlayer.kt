@@ -366,6 +366,12 @@ fun FullscreenPlayerView(
                                 toggleWindowFullscreen = toggleFullscreen,
                                 closeExpandedPlayer = ::closeExpandedPlayer,
                                 iconTint = artworkIconTint,
+                                closeButtonContainerColor =
+                                    if (fullscreenArtwork && artworkUrl != null) {
+                                        controlsBackdrop.copy(alpha = 0.8f)
+                                    } else {
+                                        Color.Transparent
+                                    },
                             )
                         }
                     }
