@@ -314,7 +314,7 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Stile</string>
     <string name="appearance_app_icon">Icona dell'app</string>
-    <string name="appearance_app_icon_credit">Icone alternative realizzate da Kayé (@thy_k su Discord)</string>
+    <string name="appearance_app_icon_credit">Icone alternative realizzate da Kayé (@thy_k) e Tenzor (@tenzor_kaelith)</string>
     <string name="material_you_description">Usa una combinazione di colori Material generata</string>
     <string name="song_artwork_colors">Colori dalla copertina del brano</string>
     <string name="song_artwork_colors_description">Sostituisci i colori dell'app con quelli della copertina del brano attuale, se disponibile</string>
@@ -2744,8 +2744,6 @@
     <string name="metroeq_preset_electronic">Elettronica</string>
     <string name="metroeq_preset_acoustic">Acustica</string>
     <string name="webview_runtime_unavailable">Impossibile avviare il browser integrato. Installa o ripara Microsoft Edge WebView2 Runtime, poi riavvia Metrolist.</string>
-    <string name="cache_whole_song_while_playing">Salva in cache l'intero brano durante la riproduzione</string>
-    <string name="cache_whole_song_while_playing_desc">Scarica subito il resto di un brano in streaming invece di limitarsi a eseguire il buffering in anticipo. Consuma più dati.</string>
     <string name="slider_standard_buffered">Standard con buffer</string>
     <string name="car_lights_title">Luci dell'auto</string>
     <string name="settings_car_lights_overview">Colori del tema per Magic CarLight tramite Bluetooth</string>
@@ -2861,4 +2859,28 @@
     <string name="listen_together_invalid_server_url">Inserisci un indirizzo wss:// o un indirizzo ws:// nella tua rete locale</string>
     <string name="listen_together_insecure_server_title">Usare una connessione non crittografata?</string>
     <string name="listen_together_insecure_server_message">Chi può monitorare o modificare il traffico su questa rete può entrare nella tua stanza al posto tuo e controllare la riproduzione. Usa questo server solo su una rete di cui ti fidi.</string>
+    <string name="android_auto_templates_desc">Mostra le sezioni della schermata iniziale e la schermata di riproduzione completa in Android Auto. Disattiva questa opzione per utilizzare il browser multimediale standard. Ricollega il telefono per applicare le modifiche.</string>
+    <string name="android_auto_templates">Schermi per auto orientati alla guida</string>
+    <string name="recognition_listening_internal_hint">Ascolto dell'audio del dispositivo</string>
+    <string name="replace_system_previous_with_like_desc">Metti Mi piace tra i controlli multimediali principali di Android. Il pulsante Precedente passa alle azioni extra e potrebbe essere nascosto su alcuni dispositivi.</string>
+    <string name="replace_system_previous_with_like">Sostituisci Precedente con Mi piace</string>
+    <string name="scrobbling">Scrobbling</string>
+    <string name="scrobble_service">Servizio</string>
+    <string name="scrobble_connected_as">Connesso come %1$s</string>
+    <string name="sonosphere_enable_description">Invia le tracce riprodotte a Sonosphere</string>
+    <string name="sonosphere_now_playing_description">Mostra il brano attualmente in riproduzione su Sonosphere</string>
+    <string name="sonosphere_connect_token">Connettiti tramite token Sonosphere</string>
+    <string name="sonosphere_connect_description">Crea un token su Sonosphere da Impostazioni, Applicazioni</string>
+    <string name="sonosphere_connect_title">Connetti Sonosphere</string>
+    <string name="sonosphere_token">Token</string>
+    <string name="teal_enable_description">Salva i brani riprodotti sul tuo account Atmosphere per teal.fm</string>
+    <string name="teal_now_playing_description">Mostra il brano attualmente in riproduzione su teal.fm</string>
+    <string name="teal_connect_account">Connetti il tuo account Atmosphere</string>
+    <string name="teal_connect_description">Accedi con il tuo handle e una password per le app</string>
+    <string name="teal_connect_title">Connetti teal.fm</string>
+    <string name="teal_handle">Handle</string>
+    <string name="teal_app_password">Password per le app</string>
+    <string name="teal_public_notice">teal.fm salva i tuoi ascolti sul tuo account, dove chiunque può vederli.</string>
+    <string name="teal_invalid_credentials">Controlla il tuo handle e la tua password per le app</string>
+    <string name="download_cancel_all_confirmation">Annullare tutti i download in coda? I download completati verranno mantenuti.</string>
 </resources>

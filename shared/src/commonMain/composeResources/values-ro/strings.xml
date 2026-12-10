@@ -314,7 +314,7 @@
     <string name="appearance_theme">Temă</string>
     <string name="appearance_style">Stil</string>
     <string name="appearance_app_icon">Pictograma aplicației</string>
-    <string name="appearance_app_icon_credit">Pictograme alternative de Kayé (@thy_k pe Discord)</string>
+    <string name="appearance_app_icon_credit">Pictograme alternative de Kayé (@thy_k) și Tenzor (@tenzor_kaelith)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Folosește o schemă de culori generată Material</string>
     <string name="song_artwork_colors">Culori din coperta de album a melodiei</string>
@@ -2516,7 +2516,7 @@
     <string name="lyrics_editor_invalid_timestamp">Marcaj temporal nevalid la linia %1$d. Folosește formatul [mm:ss.cc]. Ciorna este păstrată până când corectezi valoarea.</string>
     <string name="lyrics_editor_save_error">Nu s-au putut salva versurile. Încearcă din nou înainte de a părăsi editorul.</string>
     <string name="lyrics_editor_limit_error">Aceste versuri depășesc dimensiunea acceptată. Ciorna este păstrată. Scurteaz-o înainte de export sau sincronizare.</string>
-    <string name="lyrics_curated_by">(trmise de %1$s)</string>
+    <string name="lyrics_curated_by">(trimise de %1$s)</string>
     <string name="hide_from_home">Ascunde de pe pagina Acasă</string>
     <string name="hidden_from_home">%1$s ascuns(ă) de pe pagina Acasă</string>
     <string name="hidden_home_items">Ascunse de pe pagina Acasă</string>
@@ -2684,8 +2684,6 @@
     <string name="listenbrainz_server_url">URL server</string>
     <string name="listenbrainz_server_url_description">Lasă gol pentru ListenBrainz. Pentru un server compatibil, precum Koito, introdu adresa sa API.</string>
     <string name="listenbrainz_invalid_server_url">Introdu o adresă http sau https</string>
-    <string name="cache_whole_song_while_playing">Stochează în cache întreaga melodie în timpul redării</string>
-    <string name="cache_whole_song_while_playing_desc">Preia restul unei melodii redate în flux direct în loc de doar porțiunea imediat următoare în buffer. Utilizează mai multe date.</string>
     <string name="slider_standard_buffered">Standard cu buffer</string>
     <string name="hide_playlist_recommendations">Ascunde recomandările pentru playlist</string>
     <string name="hide_playlist_recommendations_desc">Ascunde melodiile recomandate afișate sub playlisturi</string>
@@ -2841,7 +2839,7 @@
     <string name="linux_audio_legacy_fallback">Metrolist folosește PipeIre pentru audio pe Linux. PipeWire este indisponibil, așadar redarea se face folosind ieșirea audio moștenită. Utilizatorii PulseAudio pot asculta în continuare sau pot trece la PipeWire.</string>
     <string name="wrapped_listening_age_eyebrow">Vârsta ta de ascultare</string>
     <string name="wrapped_listening_age_headline">Asculți ca și cum ai avea %1$d (de) ani</string>
-    <string name="wrapped_listening_age_detail">Fluxurile tale au o medie de %1$d, cu o energide de %2$ds în frunte.</string>
+    <string name="wrapped_listening_age_detail">Fluxurile tale au o medie de %1$d, cu o energie de %2$ds în frunte.</string>
     <string name="lyrics_share_square_image">Imagine pătrată</string>
     <string name="lyrics_share_story_image">Imagine pentru poveste</string>
     <string name="discord_presence_listening_to">Ascultă</string>
@@ -2876,4 +2874,12 @@
     <string name="wrapped_home_body">Vezi anul tău în muzică și partajează-l.</string>
     <string name="wrapped_home_card_dismissed">Îți poți găsi retrospectiva pentru %1$s în Statistici până pe 31 decembrie.</string>
     <string name="history_sort_date_listened">Data ascultării</string>
+    <string name="android_auto_templates_desc">Afișează secțiunile paginii de pornire și un ecran de redare complet pe Android Auto. Dezactivează această opțiune pentru a folosi browserul media standard. Reconectează-ți telefonul pentru ca această setare să se aplice.</string>
+    <string name="monochrome_player_controls">Comenzi player monocrome</string>
+    <string name="monochrome_player_controls_description">Folosește butoane albe în modul întunecat și butoane negre în modul luminos în loc de butoane în culorile temei</string>
+    <string name="listen_together_invalid_server_url">Introdu o adresă wss:// sau ws:// pe rețeaua ta locală</string>
+    <string name="listen_together_insecure_server_title">Folosești o conexiune necriptată?</string>
+    <string name="listen_together_insecure_server_message">Persoanele care pot monitoriza sau modifica traficul din această rețea pot să se alăture camerei tale în numele tău și să modifice redarea. Folosește acest server doar într-o rețea în care ai încredere.</string>
+    <string name="recognition_listening_internal_hint">Ascultă audioul dispozitivului</string>
+    <string name="android_auto_templates">Ecrane de mașină axate pe șofer</string>
 </resources>

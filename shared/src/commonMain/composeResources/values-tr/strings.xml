@@ -310,7 +310,7 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Stil</string>
     <string name="appearance_app_icon">Uygulama simgesi</string>
-    <string name="appearance_app_icon_credit">Alternatif simgeler: Kayé (Discord: @thy_k)</string>
+    <string name="appearance_app_icon_credit">Kayé (@thy_k) ve Tenzor (@tenzor_kaelith) tarafından yapılan alternatif simgeler</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Oluşturulan dinamik Material renk düzenini kullan</string>
     <string name="song_artwork_colors">Şarkı kapağından renkler</string>
@@ -2610,4 +2610,6 @@
     <string name="resume_on_open_title">Uygulama kapatıldığında hala şarkı çalıyorsa</string>
     <string name="resume_on_open_nothing">Bir şey yapma</string>
     <string name="player_actions_at_bottom">Oynatıcı kontrolleri altta</string>
+    <string name="android_auto_templates">Sürücü odaklı araç ekranları</string>
+    <string name="android_auto_templates_desc">Android Auto'da ana ekran bölümlerini ve tam ekran oynatma arayüzünü gösterin. Standart medya tarayıcısını kullanmak için bu özelliği kapatın. Değişikliklerin uygulanması için telefonunuzu yeniden bağlayın.</string>
 </resources>

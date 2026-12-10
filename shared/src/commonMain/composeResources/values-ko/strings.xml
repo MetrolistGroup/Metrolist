@@ -2579,8 +2579,6 @@
     <string name="classic_recommendations">이전 방식 추천</string>
     <string name="classic_recommendations_desc">내 청취 기록으로 빠른 선곡을 만들고, 내 YouTube 다음 곡을 Metrolist 13처럼 순서대로 재생합니다</string>
     <string name="classic_recommendations_desc_desktop">내 YouTube 다음 곡을 Metrolist 13처럼 순서대로 재생합니다</string>
-    <string name="cache_whole_song_while_playing">재생 중 노래 전체 캐시</string>
-    <string name="cache_whole_song_while_playing_desc">스트리밍 중인 노래를 앞부분만 버퍼링하지 않고 나머지까지 바로 가져옵니다. 데이터를 더 사용합니다.</string>
     <string name="clearing_search_history">검색 기록 지우는 중…</string>
     <string name="credits_desktop_lead">데스크톱 수석 개발자</string>
     <string name="support_prompt_title">앱이 마음에 드시나요?</string>

@@ -322,7 +322,7 @@
     <string name="appearance_theme">Тема</string>
     <string name="appearance_style">Стиль</string>
     <string name="appearance_app_icon">Иконка приложения</string>
-    <string name="appearance_app_icon_credit">Альтернативные иконки от Kayé (@thy_k в Discord)</string>
+    <string name="appearance_app_icon_credit">Альтернативные иконки от Kayé (@thy_k) и Tenzor (@tenzor_kaelith)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Использовать сгенерированную цветовую схему Material</string>
     <string name="song_artwork_colors">Цвета из обложки песни</string>
@@ -335,7 +335,7 @@
     <string name="theme_palette_monochrome">Монохромный</string>
     <string name="theme_palette_neutral">Нейтральный</string>
     <string name="app_icon_original">Оригинал</string>
-    <string name="app_icon_static">Статический</string>
+    <string name="app_icon_static">Шум</string>
     <string name="app_font_choose">Выбрать файл шрифта</string>
     <string name="app_font_picker_desc">Выберите TTF или OTF файл. Metrolist копирует его в приватное хранилище приложения.</string>
     <string name="app_font_system">По умолчанию системы</string>
@@ -385,7 +385,7 @@
     <string name="appearance_enable_haptic_feedback_description">Вибрирует при нажатии кнопок и взаимодействиях</string>
     <string name="appearance_auto_playlists">Автоматические плейлисты</string>
     <string name="appearance_show_liked_playlist">Плейлист «Понравившиеся»</string>
-    <string name="appearance_show_downloaded_playlist">Плейлист «Скачанные»</string>
+    <string name="appearance_show_downloaded_playlist">Плейлист «Скачано»</string>
     <string name="appearance_show_top_playlist">Плейлист «Топ»</string>
     <string name="appearance_show_uploaded_playlist">Плейлист «Загружено»</string>
     <string name="appearance_show_cached_playlist">Плейлист «Кэшированно»</string>
@@ -1612,7 +1612,7 @@
     <string name="liked_songs_title">Понравившиеся треки</string>
     <string name="liked_songs_subtitle">Ваши любимые треки</string>
     <string name="liked_songs_empty">Нет понравившихся треков</string>
-    <string name="liked_songs_empty_hint">Здесь появятся треки, которым вы поставили отметку Нравится.\nНажмите на значок сердечка у любого трека, чтобы добавить его в понравившиеся.</string>
+    <string name="liked_songs_empty_hint">Здесь появятся треки, которым вы поставили отметку «Нравится».\nНажмите на значок сердечка у любого трека, чтобы добавить его в понравившиеся.</string>
     <string name="top_playlist_title">Мой топ-100</string>
     <string name="top_playlist_subtitle">Основано на вашей истории воспроизведения</string>
     <string name="top_playlist_empty">Нет треков</string>
@@ -2752,7 +2752,7 @@
     <string name="wrapped_top_artist">Твой главный исполнитель</string>
     <string name="wrapped_top_album">Твой главный альбом</string>
     <string name="wrapped_artist_mix">Твой микс исполнителей</string>
-    <string name="wrapped_minutes_listened">минут прослушивания</string>
+    <string name="wrapped_minutes_listened">мин. прослушано</string>
     <string name="wrapped_home_title">Wrapped %1$s готов</string>
     <string name="wrapped_home_body">Узнай, каким был твой музыкальный год, и поделись итогами.</string>
     <string name="wrapped_home_card_dismissed">Wrapped %1$s можно найти в разделе «Статистика» до 31 декабря.</string>
@@ -2798,8 +2798,6 @@
     <string name="metroeq_preset_electronic">Электроника</string>
     <string name="metroeq_preset_acoustic">Акустика</string>
     <string name="webview_runtime_unavailable">Не удалось запустить встроенный браузер. Установите или восстановите Microsoft Edge WebView2 Runtime, а затем перезапустите Metrolist.</string>
-    <string name="cache_whole_song_while_playing">Кэшировать трек целиком при воспроизведении</string>
-    <string name="cache_whole_song_while_playing_desc">При потоковом воспроизведении сразу загружает оставшуюся часть трека вместо буферизации только вперёд. Расходует больше трафика.</string>
     <string name="slider_standard_buffered">Стандартный с буфером</string>
     <string name="car_lights_title">Подсветка автомобиля</string>
     <string name="settings_car_lights_overview">Цвета темы для Magic CarLight по Bluetooth</string>
@@ -2858,8 +2856,8 @@
     <string name="app_icon_aurum_light">Аурум (светлая)</string>
     <string name="app_icon_haze_dark">Дымка (тёмная)</string>
     <string name="app_icon_haze_light">Дымка (светлая)</string>
-    <string name="app_icon_leap_dark">Leap (тёмная)</string>
-    <string name="app_icon_leap_light">Leap (светлая)</string>
+    <string name="app_icon_leap_dark">Лаванда (тёмная)</string>
+    <string name="app_icon_leap_light">Лаванда (светлая)</string>
     <string name="app_icon_pride_aurora">Прайд (Аврора)</string>
     <string name="app_icon_pride_spectrum">Прайд (Спектр)</string>
     <string name="app_icon_zenith_dark">Зенит (тёмная)</string>
@@ -2892,7 +2890,7 @@
     <string name="youtube_request_failed_http">YouTube Music не удалось выполнить запрос (HTTP %1$d). Повторите попытку позже.</string>
     <string name="view_artists">Показать исполнителей</string>
     <string name="discord_browsing">Просматривает</string>
-    <string name="app_icon_metromallow">Metroмэллоу</string>
+    <string name="app_icon_metromallow">Metromallow</string>
     <string name="app_icon_gradient_dark">Тёмный градиент</string>
     <string name="app_icon_gradient_light">Светлый градиент</string>
     <string name="app_icon_train_black">Чёрный поезд</string>
@@ -2902,7 +2900,7 @@
     <string name="multiline_song_titles">Многострочные названия песен</string>
     <string name="multiline_song_titles_description">Разрешить перенос длинных названий песен в списках (до 3 строк) вместо сокращения</string>
     <string name="wrapped_short">Wrapped</string>
-    <string name="wrapped_peak_hour">Твой час пик</string>
+    <string name="wrapped_peak_hour">Твой пиковый час</string>
     <string name="wrapped_longest_streak">Самая длинная серия</string>
     <string name="wrapped_longest_session">Самая долгая сессия</string>
     <string name="wrapped_biggest_day">Твой рекордный день</string>
@@ -2917,4 +2915,26 @@
     <string name="listen_together_invalid_server_url">Введите адрес wss:// или адрес ws:// в вашей локальной сети</string>
     <string name="listen_together_insecure_server_title">Использовать незашифрованное соединение?</string>
     <string name="listen_together_insecure_server_message">Те, кто может отслеживать или изменять трафик в этой сети, смогут присоединиться к вашей комнате от вашего имени и управлять воспроизведением. Используйте этот сервер только в сети, которой доверяете.</string>
+    <string name="recognition_listening_internal_hint">Слушаем звук устройства</string>
+    <string name="replace_system_previous_with_like">Заменить «Предыдущий» на «Нравится»</string>
+    <string name="replace_system_previous_with_like_desc">Поместить кнопку «Нравится» в основные элементы управления мультимедиа Android. Кнопка «Предыдущий» перейдёт в дополнительные действия и может быть скрыта на некоторых устройствах.</string>
+    <string name="download_cancel_all_confirmation">Отменить все скачивания в очереди? Завершённые скачивания будут сохранены.</string>
+    <string name="scrobbling">Скробблинг</string>
+    <string name="scrobble_service">Сервис</string>
+    <string name="scrobble_connected_as">Подключено как %1$s</string>
+    <string name="sonosphere_enable_description">Отправлять прослушанные треки в Sonosphere</string>
+    <string name="sonosphere_now_playing_description">Показывать текущий трек в Sonosphere</string>
+    <string name="sonosphere_connect_token">Подключить по токену Sonosphere</string>
+    <string name="sonosphere_connect_description">Создайте токен на сайте Sonosphere в разделе «Настройки», «Приложения»</string>
+    <string name="sonosphere_connect_title">Подключение Sonosphere</string>
+    <string name="sonosphere_token">Токен</string>
+    <string name="teal_enable_description">Сохранять прослушанные треки в аккаунт Atmosphere для teal.fm</string>
+    <string name="teal_now_playing_description">Показывать текущий трек на teal.fm</string>
+    <string name="teal_connect_account">Подключить аккаунт Atmosphere</string>
+    <string name="teal_connect_description">Войдите с помощью псевдонима и пароля приложения</string>
+    <string name="teal_connect_title">Подключение teal.fm</string>
+    <string name="teal_handle">Псевдоним</string>
+    <string name="teal_app_password">Пароль приложения</string>
+    <string name="teal_public_notice">teal.fm сохраняет прослушивания в вашем аккаунте, где их могут видеть все.</string>
+    <string name="teal_invalid_credentials">Проверьте псевдоним и пароль приложения</string>
 </resources>
