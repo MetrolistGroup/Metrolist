@@ -810,7 +810,11 @@ internal class AutomotiveMediaLibrary(
         pageSize: Int,
     ): List<MediaItem> = AutomotivePaging.page(cacheSongQueue(searchSongs(query).map(::song), "auto:search:$query"), page, pageSize)
 
-    suspend fun searchSongs(query: String): List<SongItem> {
+    suspend fun searchSongs(
+        query: String,
+        album: String = "",
+        artist: String = "",
+    ): List<SongItem> {
         invalidateChangedLikeQueues()
         val trimmed = query.trim()
         val key = trimmed.lowercase()
@@ -828,7 +832,7 @@ internal class AutomotiveMediaLibrary(
                             (!connected || it.remoteSucceeded)
                     }
             }
-        cached?.let { return rankExactMatches(trimmed, playableSongs(filterSongs(it.songs))) }
+        cached?.let { return rankExactMatches(trimmed, playableSongs(filterSongs(it.songs)), album, artist) }
 
         val (songs, cachedCandidates, remoteSucceeded) =
             coroutineScope {
@@ -887,6 +891,9 @@ internal class AutomotiveMediaLibrary(
                                         )
                                     val title = item.customTitle?.takeIf(String::isNotBlank) ?: item.title
                                     val artists = item.artists.map { it.name } + listOfNotNull(item.customArtist)
+                                    val displayedArtistNames =
+                                        item.customArtist?.takeIf(String::isNotBlank)?.let(::listOf)
+                                            ?: item.artists.map { it.name }
                                     val exactTitleMatch =
                                         VoiceSearchMatcher.exactNameMatch(title, trimmed) ||
                                             VoiceSearchMatcher.exactNameMatch(item.title, trimmed)
@@ -902,29 +909,46 @@ internal class AutomotiveMediaLibrary(
                                         listOf(title, item.title).any {
                                             VoiceSearchMatcher.matchesExactTitleAndArtist(trimmed, it, artists)
                                         }
+                                    val strongTitleScore =
+                                        listOf(title, item.title)
+                                            .distinct()
+                                            .maxOfOrNull {
+                                                VoiceSearchMatcher.score(trimmed, it, displayedArtistNames, stripBrackets = true)
+                                            } ?: 0.0
                                     val matched =
                                         compoundMatch ||
                                             item.matchesSongQuery(trimmed) ||
                                             exactTitleMatch ||
                                             exactArtistMatch ||
                                             fuzzyArtistMatch ||
-                                            strongTitleMatch(trimmed, title, artists)
+                                            strongTitleMatch(trimmed, title, artists) ||
+                                            strongTitleScore >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
                                     id
                                         .takeIf { matched }
                                         ?.let {
-                                            it to
+                                            Triple(
+                                                it,
                                                 when {
                                                     compoundMatch -> 2
                                                     exactTitleMatch -> 3
                                                     exactArtistMatch -> 1
                                                     else -> 0
-                                                }
+                                                },
+                                                strongTitleScore,
+                                            )
                                         }
                                 }
                         val exactTitleCustomIds = matchingCustom.filter { it.second == 3 }.map { it.first }
                         val compoundCustomIds = matchingCustom.filter { it.second == 2 }.map { it.first }
                         val exactArtistCustomIds = matchingCustom.filter { it.second == 1 }.map { it.first }
-                        val otherCustomIds = matchingCustom.filter { it.second == 0 }.map { it.first }
+                        val strongCustomIds =
+                            matchingCustom
+                                .filter { it.second == 0 && it.third >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD }
+                                .sortedByDescending { it.third }
+                                .map { it.first }
+                        val strongIdSet = strongCustomIds.toSet()
+                        val otherCustomIds =
+                            matchingCustom.filter { it.second == 0 && it.first !in strongIdSet }.map { it.first }
                         val rawCustomCandidates = mutableListOf<SongItem>()
                         val rawCustomCandidateIds = hashSetOf<String>()
                         val songsCustomMetadata =
@@ -950,20 +974,24 @@ internal class AutomotiveMediaLibrary(
                                     return result
                                 }
 
-                                val compoundReserve = if (compoundCustomIds.isEmpty()) 0 else 1
+                                val playableTitles = resolvePlayable(exactTitleCustomIds, SEARCH_LIMIT - size)
+                                val playableCompounds = resolvePlayable(compoundCustomIds, SEARCH_LIMIT - size)
+                                val playableStrong = resolvePlayable(strongCustomIds, SEARCH_LIMIT - size)
+                                val compoundReserve = if (playableCompounds.isEmpty()) 0 else 1
+                                val strongReserve = if (playableStrong.isEmpty()) 0 else 1
                                 val titleSlots =
                                     if (exactArtistCustomIds.isEmpty()) {
-                                        (SEARCH_LIMIT - compoundReserve).coerceAtLeast(1)
+                                        (SEARCH_LIMIT - compoundReserve - strongReserve).coerceAtLeast(1)
                                     } else {
-                                        (SEARCH_LIMIT - exactArtistCustomIds.size - compoundReserve).coerceAtLeast(1)
+                                        (SEARCH_LIMIT - exactArtistCustomIds.size - compoundReserve - strongReserve).coerceAtLeast(1)
                                     }
-                                val playableTitles = resolvePlayable(exactTitleCustomIds, SEARCH_LIMIT - size)
                                 addAll(playableTitles.take(titleSlots))
-                                val playableCompounds = resolvePlayable(compoundCustomIds, SEARCH_LIMIT - size)
                                 addAll(playableCompounds.take(compoundReserve))
+                                addAll(playableStrong.take(strongReserve))
                                 addAll(resolvePlayable(exactArtistCustomIds, SEARCH_LIMIT - size))
                                 addAll(playableTitles.drop(titleSlots).take((SEARCH_LIMIT - size).coerceAtLeast(0)))
-                                addAll(playableCompounds.drop(1).take((SEARCH_LIMIT - size).coerceAtLeast(0)))
+                                addAll(playableCompounds.drop(compoundReserve).take((SEARCH_LIMIT - size).coerceAtLeast(0)))
+                                addAll(playableStrong.drop(strongReserve).take((SEARCH_LIMIT - size).coerceAtLeast(0)))
                                 addAll(resolvePlayable(otherCustomIds, SEARCH_LIMIT - size))
                             }
                         val likedSource =
@@ -1033,7 +1061,7 @@ internal class AutomotiveMediaLibrary(
                 val combinedCandidates =
                     filterSongs(mergeDuplicateSongMetadata(combinedSongs + localMerged + rawCustomCandidates))
                         .distinctBy { it.id }
-                val combined = rankExactMatches(query.trim(), playableSongs(playableCandidates))
+                val combined = rankExactMatches(query.trim(), playableSongs(playableCandidates), album, artist)
                 Triple(combined, combinedCandidates, page?.onlineSearchFailed == false)
             }
         songs.forEach { song(it) }
@@ -1063,7 +1091,12 @@ internal class AutomotiveMediaLibrary(
 
     suspend fun resolveSong(mediaItem: MediaItem): SongItem? {
         val query = mediaItem.requestMetadata.searchQuery?.takeIf { it.isNotBlank() }
-        if (query != null) return voiceSearchRequest(query, mediaItem.requestMetadata.extras).bestMatch(searchSongs(query))
+        if (query != null) {
+            val request = voiceSearchRequest(query, mediaItem.requestMetadata.extras)
+            val album = request.album.takeIf { request.focus == VoiceSearchFocus.SONG }.orEmpty()
+            val artist = request.artist.takeIf { request.focus == VoiceSearchFocus.SONG }.orEmpty()
+            return request.bestMatch(searchSongs(query, album, artist))
+        }
         return resolveSong(mediaItem.mediaId)
     }
 
@@ -1141,17 +1174,19 @@ internal class AutomotiveMediaLibrary(
                             )
                     }?.let { return AutomotiveVoiceQueue(listOf(it)) }
             }
+            val albumConstraint = request.album.takeIf { request.focus == VoiceSearchFocus.SONG }.orEmpty()
+            val artistConstraint = request.artist.takeIf { request.focus == VoiceSearchFocus.SONG }.orEmpty()
             val searchedSongs =
                 if (request.matchQuery.isNotBlank() && request.matchQuery != request.searchQuery) {
                     coroutineScope {
-                        val byQuery = async { searchSongs(request.searchQuery) }
-                        val byTitle = async { searchSongs(request.matchQuery) }
+                        val byQuery = async { searchSongs(request.searchQuery, albumConstraint, artistConstraint) }
+                        val byTitle = async { searchSongs(request.matchQuery, albumConstraint, artistConstraint) }
                         (byQuery.await() + byTitle.await()).distinctBy { it.id }
                     }
                 } else {
-                    searchSongs(request.searchQuery)
+                    searchSongs(request.searchQuery, albumConstraint, artistConstraint)
                 }
-            voiceSongs = filterSongs(localSongs + searchedSongs).distinctBy { it.id }
+            voiceSongs = filterSongs(mergeDuplicateSongMetadata(localSongs + searchedSongs)).distinctBy { it.id }
             val playableVoiceSongs = playableSongs(voiceSongs)
             val hasExactTitle =
                 playableVoiceSongs.any {
@@ -1162,13 +1197,13 @@ internal class AutomotiveMediaLibrary(
                 }
             if (request.focus == VoiceSearchFocus.ANY) {
                 val relevant =
-                    (
+                    mergeDuplicateSongMetadata(
                         localSongs.filter {
                             it.matchesSongQuery(request.searchQuery) ||
                                 (it.artists + it.canonicalArtists.orEmpty()).any { a ->
                                     matchesArtistName(a.name, a.displayName, request.searchQuery)
                                 }
-                        } + searchedSongs
+                        } + searchedSongs,
                     ).distinctBy { it.id }
                 val exactCustomArtistMatch =
                     relevant.any { song ->
@@ -1931,7 +1966,14 @@ internal class AutomotiveMediaLibrary(
         val videoRanks = mutableMapOf<String, Int>()
         val durations = mutableMapOf<String, Long>()
         val albums = mutableMapOf<String, AlbumTiny>()
+        val artistCredits = mutableMapOf<String, List<ArtistTiny>>()
         songs.forEach { song ->
+            val credits =
+                song.canonicalArtists?.takeIf { it.isNotEmpty() }
+                    ?: song.artists.takeIf { it.isNotEmpty() && song.customArtist.isNullOrBlank() }
+            if (credits != null && (artistCredits[song.id]?.size ?: 0) < credits.size) {
+                artistCredits[song.id] = credits
+            }
             song.album?.let { album ->
                 if (albums[song.id]?.name.isNullOrBlank()) albums[song.id] = album
             }
@@ -1954,12 +1996,21 @@ internal class AutomotiveMediaLibrary(
             val musicVideoType = videoTypes[song.id] ?: song.musicVideoType
             val duration = song.duration?.takeIf { it > 0L } ?: durations[song.id] ?: song.duration
             val album = if (song.album?.name.isNullOrBlank()) albums[song.id] ?: song.album else song.album
+            val canonicalArtists = song.canonicalArtists?.takeIf { it.isNotEmpty() } ?: artistCredits[song.id]
+            val artists = song.artists.takeIf { it.isNotEmpty() } ?: canonicalArtists ?: song.artists
             if (isExplicit == song.isExplicit && musicVideoType == song.musicVideoType && duration == song.duration &&
-                album == song.album
+                album == song.album && artists == song.artists && canonicalArtists == song.canonicalArtists
             ) {
                 song
             } else {
-                song.copy(isExplicit = isExplicit, musicVideoType = musicVideoType, duration = duration, album = album)
+                song.copy(
+                    isExplicit = isExplicit,
+                    musicVideoType = musicVideoType,
+                    duration = duration,
+                    album = album,
+                    artists = artists,
+                    canonicalArtists = canonicalArtists,
+                )
             }
         }
     }
@@ -2030,9 +2081,28 @@ internal class AutomotiveMediaLibrary(
     private fun rankExactMatches(
         query: String,
         candidates: List<SongItem>,
+        album: String = "",
+        artist: String = "",
     ): List<SongItem> {
+        val eligibleCandidates =
+            if (album.isBlank() && artist.isBlank()) {
+                candidates
+            } else {
+                candidates.filter { candidate ->
+                    (
+                        album.isBlank() ||
+                            VoiceSearchMatcher.score(album, candidate.album?.name.orEmpty()) >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
+                    ) &&
+                        (
+                            artist.isBlank() ||
+                                (candidate.artists + candidate.canonicalArtists.orEmpty()).any {
+                                    VoiceSearchMatcher.score(artist, it.name) >= VoiceSearchMatcher.STRONG_MATCH_THRESHOLD
+                                }
+                        )
+                }
+            }
         val (artistTitleMatches, rest) =
-            candidates.partition { candidate ->
+            eligibleCandidates.partition { candidate ->
                 val artistNames = candidate.artists.map { it.name } + candidate.canonicalArtists.orEmpty().map { it.name }
                 listOfNotNull(candidate.title, candidate.canonicalTitle)
                     .filter(String::isNotBlank)
