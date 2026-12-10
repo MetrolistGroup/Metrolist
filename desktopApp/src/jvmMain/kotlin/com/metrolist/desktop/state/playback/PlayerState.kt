@@ -104,6 +104,7 @@ import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.PodcastPlaybackProgress
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.sound.MetroEasterEggState
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.JvmPlaybackNetworkMonitor
@@ -3581,6 +3582,7 @@ object PlayerState {
         fromRemoteControl: Boolean = false,
         fromFailure: Boolean = false,
     ) {
+        MetroEasterEggState.markForwardSkip()
         if (!fromEOF && !fromFailure && !fromListenTogether) {
             _playbackReplacementGeneration.incrementAndGet()
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
@@ -3770,7 +3772,10 @@ object PlayerState {
         val previousIndex =
             queue.state.value.let { desktopPreviousQueueIndex(it.currentIndex, it.entries.lastIndex, repeatMode, isLive) }
         if (!fromListenTogether) {
-            if ((isLive || currentPos <= 3_000L) && previousIndex != null) _playbackReplacementGeneration.incrementAndGet()
+            if ((isLive || currentPos <= 3_000L) && previousIndex != null) {
+                MetroEasterEggState.markBackwardSkip()
+                _playbackReplacementGeneration.incrementAndGet()
+            }
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
         if (!fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return

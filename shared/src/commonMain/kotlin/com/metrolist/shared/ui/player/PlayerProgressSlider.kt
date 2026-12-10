@@ -37,6 +37,7 @@ import com.metrolist.shared.generated.resources.live
 import com.metrolist.shared.generated.resources.playback_position_time
 import com.metrolist.shared.playback.PendingSeekPosition
 import com.metrolist.shared.playback.interpolatePlaybackPosition
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
@@ -164,8 +165,11 @@ internal fun PlayerProgressSlider(
             stringResource(Res.string.playback_position_time, elapsedText, durationText)
         }
 
-    key(songId, isLive) {
+    val isMetroEasterEgg = Settings.shared.metroEasterEggActive
+    val sliderKey = if (isMetroEasterEgg) isLive else Pair(songId, isLive)
+    key(sliderKey) {
         PlaybackProgressSlider(
+            songId = songId,
             modifier =
                 Modifier
                     .onSizeChanged { trackWidthPx = it.width }

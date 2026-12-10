@@ -38,6 +38,7 @@ import com.metrolist.shared.settings.isDesktopMac
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.sound.playMetroHonk
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -785,6 +786,17 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     range = 2f..10f,
                     steps = 7,
                 ) { settings.sliderTrackThicknessDp = it.roundToInt().toFloat() }
+                if (settings.metroEasterEggUnlocked) {
+                    switch(
+                        id = "metroEasterEgg",
+                        title = stringResource(Res.string.metro_easter_egg_title),
+                        description = stringResource(Res.string.metro_easter_egg_description),
+                        checked = settings.metroEasterEggActive,
+                    ) { enabled ->
+                        settings.metroEasterEggActive = enabled
+                        if (enabled) playMetroHonk()
+                    }
+                }
             }
         }
     }

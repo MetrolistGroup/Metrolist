@@ -98,6 +98,8 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.sound.MetroEasterEggState
+import com.metrolist.shared.ui.sound.playMetroHonk
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -323,7 +325,10 @@ fun PlayerPrimaryControls(
         horizontalArrangement = Arrangement.Center,
     ) {
         FilledTonalButton(
-            onClick = { onSkipPrevious?.invoke() },
+            onClick = {
+                MetroEasterEggState.markBackwardSkip()
+                onSkipPrevious?.invoke()
+            },
             enabled = onSkipPrevious != null,
             shapes = ButtonDefaults.shapes(shape = sideShape),
             interactionSource = prevInteractionSource,
@@ -348,6 +353,9 @@ fun PlayerPrimaryControls(
 
         FilledTonalButton(
             onClick = {
+                if (Settings.shared.metroEasterEggActive) {
+                    playMetroHonk()
+                }
                 haptics.toggle(!isPlaying)
                 onTogglePlay()
             },
@@ -454,7 +462,10 @@ fun PlayerPrimaryControls(
         Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
 
         FilledTonalButton(
-            onClick = { onSkipNext?.invoke() },
+            onClick = {
+                MetroEasterEggState.markForwardSkip()
+                onSkipNext?.invoke()
+            },
             enabled = onSkipNext != null,
             shapes = ButtonDefaults.shapes(shape = sideShape),
             interactionSource = nextInteractionSource,

@@ -915,6 +915,10 @@
     <string name="devtools_title" translatable="false">Devtools</string>
     <!-- Translators: Label for devtools enabled in the About screen. -->
     <string name="devtools_enabled" translatable="false">Devtools enabled</string>
+    <string name="metro_easter_egg_enabled">🚇 Welcome to the Metro! Mind the gap.</string>
+    <string name="metro_easter_egg_disabled">Metro mode disabled</string>
+    <string name="metro_easter_egg_title">Metro mode</string>
+    <string name="metro_easter_egg_description">Ride the MP14 train along the playback progress bar</string>
     <string name="devtools_disable_title" translatable="false">Disable developer tools?</string>
     <string name="devtools_disable_message" translatable="false">This will turn off developer tools and reset the playback client override and benchmark selection.</string>
     <string name="devtools_switch_description" translatable="false">Turn off to hide Devtools and reset the playback client override</string>

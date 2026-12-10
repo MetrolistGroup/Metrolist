@@ -216,6 +216,7 @@ private fun DesktopMiniPlayerProgress(
         Text(formatDuration(pendingSeek?.targetMs ?: position.value), color = contentColor, style = MaterialTheme.typography.labelSmall)
         PlaybackProgressSlider(
             value = 0f,
+            songId = songId,
             valueProvider = {
                 if (isLive) {
                     1f
