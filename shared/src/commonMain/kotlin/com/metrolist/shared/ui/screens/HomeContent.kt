@@ -299,9 +299,9 @@ fun HomeContent(
 
 private class HomeScrollConnection(
     private val listState: LazyListState,
+    private val onForwardScroll: () -> Unit,
 ) : NestedScrollConnection,
     LazyLayoutCacheWindow {
-    var scrollRevision by mutableLongStateOf(0L)
     private var distance = 0f
     private var returnDistance = 0f
     private var lastIndex = 0
@@ -312,7 +312,7 @@ private class HomeScrollConnection(
         available: Offset,
         source: NestedScrollSource,
     ): Offset {
-        if (available.y < 0f) scrollRevision++
+        if (available.y < 0f) onForwardScroll()
         // A programmatic jump bypasses nested scrolling and clears the list's cache.
         if (listState.firstVisibleItemIndex != lastIndex || listState.firstVisibleItemScrollOffset != lastOffset) {
             distance = 0f
@@ -351,7 +351,11 @@ private fun rememberHomePagination(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentState by rememberUpdatedState(uiState)
     val loadMore by rememberUpdatedState(onLoadMore)
-    val connection = remember(listState) { HomeScrollConnection(listState) }
+    var scrollRevision by remember(listState) { mutableLongStateOf(0L) }
+    val connection =
+        remember(listState, uiState.selectedChip, uiState.sessionKey, uiState.contentLocaleSignature) {
+            HomeScrollConnection(listState) { scrollRevision++ }
+        }
 
     // Desktop mouse dragging and arrow keys scroll the list directly, without nested scroll events.
     LaunchedEffect(listState) {
@@ -359,7 +363,7 @@ private fun rememberHomePagination(
         var previous = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { position ->
             if (position.first > previous.first || (position.first == previous.first && position.second > previous.second)) {
-                connection.scrollRevision++
+                scrollRevision++
             }
             previous = position
         }
@@ -375,7 +379,7 @@ private fun rememberHomePagination(
                         .lastOrNull()
                         ?.index
                         ?.let { it >= layout.totalItemsCount - 3 } == true
-                Triple(currentState, nearEnd, connection.scrollRevision)
+                Triple(currentState, nearEnd, scrollRevision)
             }.collect { (state, nearEnd, revision) ->
                 if (trigger.shouldLoad(state, nearEnd, revision)) loadMore?.invoke()
             }
