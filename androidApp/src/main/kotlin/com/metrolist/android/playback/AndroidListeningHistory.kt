@@ -41,6 +41,8 @@ internal class AndroidListeningHistory(
     var enabled = true
         private set
 
+    // Device Connect toggles reporting off the main thread, so no toggle can land on a clock mid-handoff.
+    @Synchronized
     fun setEnabled(value: Boolean) {
         if (enabled == value) return
         enabled = value
@@ -70,10 +72,11 @@ internal class AndroidListeningHistory(
             observeAndroidScrobbles(player, ::onPlaybackState)
         }
         scope.launch {
-            player.fadingOutSongId.collect { songId -> if (songId != tailSong?.id) finishTailSession() }
+            player.fadingOutSongId.collect(::onFadingOutSongChanged)
         }
     }
 
+    @Synchronized
     internal fun onPlaybackState(
         song: SongItem?,
         playing: Boolean,
@@ -99,9 +102,15 @@ internal class AndroidListeningHistory(
         listeningClock.update(playing, Settings.shared.pauseListenHistory)
     }
 
+    @Synchronized
     internal fun onHistoryPausedChanged(paused: Boolean) {
         listeningClock.update(enabled && listeningIsPlaying, paused)
         tailClock?.setHistoryPaused(paused)
+    }
+
+    @Synchronized
+    private fun onFadingOutSongChanged(songId: String?) {
+        if (songId != tailSong?.id) finishTailSession()
     }
 
     private fun finishTailSession() {
@@ -136,6 +145,7 @@ internal class AndroidListeningHistory(
         }
     }
 
+    @Synchronized
     fun flush(): Job? {
         finishTailSession()
         finishSession()
