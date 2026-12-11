@@ -733,6 +733,13 @@ class AudioRenderer internal constructor(
             currentOutputFrame() * 1_000L / sampleRate
         }
 
+    /** Audio written to the output so far, on the same timeline as [renderedOutputMs]. */
+    fun writtenOutputMs(): Long =
+        synchronized(safeLock) {
+            if (closed) return 0L
+            writtenFrameCount * 1_000L / sampleRate
+        }
+
     fun getAudioSessionId(): Int = 0
 
     fun setPreferredDevice(device: Any?) {

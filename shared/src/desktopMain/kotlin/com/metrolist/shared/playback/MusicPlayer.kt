@@ -175,18 +175,27 @@ class MusicPlayer(
         private var playedMs = 0L
         private var sampling = true
 
+        // Output written after the fade reached silence is muted, so consumption past this point is not listening.
+        private var audibleEndOutputMs = Long.MAX_VALUE
+
         /** Audio this tail has played since promotion, read from the output it has consumed so far. */
         @Synchronized
         fun playedMs(): Long {
             if (sampling) {
-                val renderedOutputMs = player.renderedOutputMs()
+                val renderedOutputMs = player.renderedOutputMs().coerceAtMost(audibleEndOutputMs)
                 playedMs += (renderedOutputMs - lastRenderedOutputMs).coerceAtLeast(0L)
                 lastRenderedOutputMs = maxOf(lastRenderedOutputMs, renderedOutputMs)
             }
             return playedMs
         }
 
-        /** Takes the final reading, before the muted remainder plays out or the player closes. */
+        /** Marks the end of audible output: audio already queued still counts as it plays, later muted audio does not. */
+        @Synchronized
+        fun endAudibleOutput() {
+            audibleEndOutputMs = player.writtenOutputMs()
+        }
+
+        /** Takes the final reading before the player closes. */
         @Synchronized
         fun stopSampling() {
             playedMs()
@@ -1868,7 +1877,7 @@ class MusicPlayer(
             if (progress >= 1f) break
             delay(FADE_OUT_FRAME_MS)
         }
-        tail.stopSampling()
+        tail.endAudibleOutput()
         // Gains apply when PCM is queued, so the muted tail stays open until its queued audio has played.
         delay(tail.player.queuedOutputMs().coerceIn(0L, 1_000L))
         finishFadingOut(tail)

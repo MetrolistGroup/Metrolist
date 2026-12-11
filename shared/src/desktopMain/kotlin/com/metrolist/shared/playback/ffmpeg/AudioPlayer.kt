@@ -696,6 +696,8 @@ class AudioPlayer(
 
     fun renderedOutputMs(): Long = renderer?.renderedOutputMs() ?: 0L
 
+    fun writtenOutputMs(): Long = renderer?.writtenOutputMs() ?: 0L
+
     fun isPlaying(): Boolean = isRunning && !isPaused && (renderer?.isPlaying() ?: false)
 
     internal val reachedEnd: Boolean
