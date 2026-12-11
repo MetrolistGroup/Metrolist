@@ -673,16 +673,17 @@ private class SingleLineAutoSize(
             cachedFontScale = fontScale
         }
         val width = constraints.maxWidth
-        fits[text]?.let { if (width >= it.fromWidth && width < it.untilWidth) return it.fontSize }
+        fits[text]?.let { if (width >= it.fromWidth && width < it.untilWidth) return finalLayout(constraints, text, it.fontSize) }
 
-        val smallest = minFontSize.toPx()
-        val step = stepSize.toPx()
-        val lastIndex = floor((maxFontSize.toPx() - smallest) / step).toInt().coerceAtLeast(0)
+        // Step in sp so every candidate lands on the sp grid under Android's non-linear font scaling.
+        val smallest = minFontSize.value
+        val step = stepSize.value
+        val lastIndex = floor((maxFontSize.value - smallest) / step).toInt().coerceAtLeast(0)
         val unbounded = Constraints(maxHeight = constraints.maxHeight)
         val naturalWidths = HashMap<Int, Int>()
 
         fun naturalWidth(index: Int) =
-            naturalWidths.getOrPut(index) { performLayout(unbounded, text, (smallest + index * step).toSp()).size.width }
+            naturalWidths.getOrPut(index) { performLayout(unbounded, text, (smallest + index * step).sp).size.width }
 
         // Largest step whose single-line width fits; -1 when even the smallest size is ellipsized.
         var low = 0
@@ -700,13 +701,23 @@ private class SingleLineAutoSize(
         val index = best.coerceAtLeast(0)
         val fit =
             Fit(
-                fontSize = (smallest + index * step).toSp(),
+                fontSize = (smallest + index * step).sp,
                 fromWidth = if (best < 0) 0 else naturalWidth(best),
                 untilWidth = if (best == lastIndex) Int.MAX_VALUE else naturalWidth(best + 1),
             )
         if (fits.size >= 8) fits.clear()
         fits[text] = fit
-        return fit.fontSize
+        return finalLayout(constraints, text, fit.fontSize)
+    }
+
+    // Compose reuses the last performLayout result when its font size matches, so lay out once with the real constraints.
+    private fun TextAutoSizeLayoutScope.finalLayout(
+        constraints: Constraints,
+        text: AnnotatedString,
+        fontSize: TextUnit,
+    ): TextUnit {
+        performLayout(constraints, text, fontSize)
+        return fontSize
     }
 
     override fun equals(other: Any?): Boolean =
