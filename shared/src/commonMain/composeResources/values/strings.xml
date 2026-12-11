@@ -345,7 +345,6 @@
     <string name="sleep_timer_separator" translatable="false">:</string>
     <string name="sleep_timer_hour">Hour</string>
     <string name="sleep_timer_minute">Minute</string>
-    <string name="sleep_timer_advanced_options">Advanced options</string>
     <string name="sleep_timer_finish_current_song">Stop timer at end of current song when timer ends</string>
     <string name="sleep_timer_set_default">Set as default</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
