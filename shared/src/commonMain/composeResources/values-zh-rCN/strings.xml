@@ -646,7 +646,7 @@
     <string name="backup_invalid_data">无法读取或验证备份。备份可能已损坏或包含不支持的数据。</string>
     <string name="search_history_removal_failed">无法清除账号的搜索历史记录。请联网后重试。</string>
     <string name="top_period_all_time">所有时间</string>
-    <string name="top_period_past_24_hours">过去 24 小时</string>
+    <string name="top_period_past_24_hours">过去 24 小时</string>
     <string name="top_period_past_week">过去一周</string>
     <string name="top_period_past_month">过去一个月</string>
     <string name="top_period_past_year">过去一年</string>
@@ -956,7 +956,7 @@
     <string name="delete_playlist">删除播放列表</string>
     <string name="language_ukrainian">乌克兰语</string>
     <string name="more_actions">更多操作</string>
-    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
+    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="exporting_collection">正在导出 %1$s</string>
     <string name="updates_release_unavailable">此版本不包含兼容的 APK。</string>
     <string name="edit_song_description">编辑歌曲标题和艺人</string>
@@ -1221,7 +1221,7 @@
     <string name="grid_view">网格</string>
     <string name="rename_playlist">重命名播放列表</string>
     <string name="recognition">识别</string>
-    <string name="statistics_play_count_duration">%1$s · %2$s</string>
+    <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="listen_together_suggestion_auto_approved">歌曲建议已自动批准</string>
     <string name="playlist_link">播放列表链接</string>
     <string name="library_empty">您的库为空</string>
@@ -1422,7 +1422,7 @@
     <string name="artist_subscriber_count">%1$s 位订阅者</string>
     <string name="menu_repeat_one">单曲</string>
     <string name="menu_forward">前进</string>
-    <string name="offset_ms">%1$d 毫秒</string>
+    <string name="offset_ms">%1$d 毫秒</string>
     <string name="menu_about_metrolist">关于 Metrolist</string>
     <string name="menu_set_volume_maximum">将音量设置为最大</string>
     <string name="lyrics_editor_undo">撤销</string>
@@ -1436,7 +1436,7 @@
     <string name="no_logs_available">无可用日志</string>
     <string name="menu_close_window">关闭窗口</string>
     <string name="menu_show_album_in_library">在库中显示专辑</string>
-    <string name="settings_seconds_value">%1$d 秒</string>
+    <string name="settings_seconds_value">%1$d 秒</string>
     <string name="menu_unmute">取消静音</string>
     <string name="menu_fullscreen_player">全屏播放器</string>
     <string name="menu_repeat">循环播放</string>
@@ -1492,10 +1492,10 @@
     <string name="create_backup_countdown">创建备份（%1$d）</string>
     <string name="log_in">登录</string>
     <string name="tray_next_track">下一首</string>
-    <string name="shortcut_volume_step">音量逐步增大/减小</string>
+    <string name="shortcut_volume_step">音量逐步增大 / 减小</string>
     <string name="ai_translation">AI 翻译</string>
     <string name="fullscreen">全屏</string>
-    <string name="shortcut_toggle_video">切换视频模式/查看器</string>
+    <string name="shortcut_toggle_video">切换视频模式 / 查看器</string>
     <string name="exit_focus_mode">退出专注模式</string>
     <string name="search_ellipsis">搜索…</string>
     <string name="hidden_items_count">隐藏的项目（%1$d）</string>
@@ -1505,7 +1505,7 @@
     <string name="downloading_percent">正在下载… %1$d%2$s</string>
     <string name="shortcut_reload_app">重新加载应用程序</string>
     <string name="shortcut_toggle_fullscreen_video">切换全屏视频</string>
-    <string name="shortcut_volume_up_down">音量增大/减小 10%</string>
+    <string name="shortcut_volume_up_down">音量增大 / 减小 10%</string>
     <string name="shortcut_jump_percent" formatted="false">跳转到 0% – 90%</string>
     <string name="backup_picker_title">恢复 Metrolist 备份</string>
     <string name="detail_in_library">在库中</string>
@@ -1520,8 +1520,8 @@
     <string name="detail_available">可用</string>
     <string name="select_to_cancel">选择以取消</string>
     <string name="or">或</string>
-    <string name="shortcut_toggle_queue">切换队列面板/抽屉</string>
-    <string name="shortcut_toggle_lyrics">切换歌词面板/抽屉</string>
+    <string name="shortcut_toggle_queue">切换队列面板 / 抽屉</string>
+    <string name="shortcut_toggle_lyrics">切换歌词面板 / 抽屉</string>
     <string name="edit_sidebar">编辑侧边栏</string>
     <string name="app_data">应用数据</string>
     <string name="automatic_mode">自动模式</string>
@@ -1562,7 +1562,7 @@
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
     <string name="no_lyrics_for_this_track">此曲目无歌词</string>
-    <string name="shortcut_mute_unmute">静音/取消静音</string>
+    <string name="shortcut_mute_unmute">静音 / 取消静音</string>
     <string name="restore_replaces_data">这将替换您当前的设置、凭据、账号和库数据。Metrolist 将自动重启。</string>
     <string name="close_miniplayer">关闭迷你播放器</string>
     <string name="restore_from_backup">从备份恢复</string>
@@ -1579,10 +1579,10 @@
     <string name="enter_focus_mode">进入专注模式</string>
     <string name="media_details">媒体详情</string>
     <string name="drag_to_reorder_x">拖动以重新排序 %1$s</string>
-    <string name="shortcut_seek_backward_forward">快退/快进 5 秒</string>
+    <string name="shortcut_seek_backward_forward">快退 / 快进 5 秒</string>
     <string name="save_podcast">保存播客</string>
     <string name="delete_playlist_confirm">删除播放列表？</string>
-    <string name="shortcut_play_pause">播放/暂停</string>
+    <string name="shortcut_play_pause">播放 / 暂停</string>
     <string name="close_search">关闭搜索</string>
     <string name="detail_add_token">添加令牌</string>
     <string name="search_music">搜索音乐</string>
@@ -1657,12 +1657,12 @@
     <string name="tray_show_window">显示窗口</string>
     <plurals name="episode_duration_minutes">
         <item quantity="one">%1$d 分钟</item>
-        <item quantity="other">%1$d 分钟</item>
+        <item quantity="other">%1$d 分钟</item>
     </plurals>
     <string name="uploading_action">正在上传</string>
     <plurals name="episode_duration_hours">
         <item quantity="one">%1$d 小时</item>
-        <item quantity="other">%1$d 小时</item>
+        <item quantity="other">%1$d 小时</item>
     </plurals>
     <string name="tray_by">作者 %1$s</string>
     <string name="downloaded_songs_empty">没有下载的歌曲</string>
@@ -1821,10 +1821,10 @@
     <string name="statistics_no_data">无数据</string>
     <plurals name="hours">
         <item quantity="one">%1$d hour</item>
-        <item quantity="other">%1$d 小时</item>
+        <item quantity="other">%1$d 小时</item>
     </plurals>
-    <string name="loudness_level_aggressive">强劲（-7 分贝）</string>
-    <string name="loudness_level_loud">响亮（-11 分贝）</string>
-    <string name="loudness_level_balanced">均衡（-14 分贝）</string>
-    <string name="loudness_level_quiet">轻柔（-19 分贝）</string>
+    <string name="loudness_level_aggressive">强劲（-7 分贝）</string>
+    <string name="loudness_level_loud">响亮（-11 分贝）</string>
+    <string name="loudness_level_balanced">均衡（-14 分贝）</string>
+    <string name="loudness_level_quiet">轻柔（-19 分贝）</string>
 </resources>
