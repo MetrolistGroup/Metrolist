@@ -2888,4 +2888,7 @@
     <string name="android_auto_voice_search_name_conflict_desc">Scegli se un nome che corrisponde sia a un brano sia a un artista avvia il brano o i brani dell'artista.</string>
     <string name="android_auto_voice_search_prefer_song">Preferisci il brano</string>
     <string name="android_auto_voice_search_prefer_artist">Preferisci l'artista</string>
+    <string name="cast_add_device_url">Aggiungi dispositivo tramite URL</string>
+    <string name="cast_keep_app_open">Mantieni Metrolist aperto per una trasmissione senza interruzioni.</string>
+    <string name="cast_background_expired">Trasmissione in background terminata. Riconnetti e mantieni aperto Metrolist.</string>
 </resources>
