@@ -108,6 +108,7 @@ import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.PodcastPlaybackProgress
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.sound.MetroEasterEggState
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
@@ -776,6 +777,7 @@ object PlayerState {
     ): Long {
         val generation = playbackTransitions.begin()
         if (preserveCurrent) return generation
+        MetroEasterEggState.markForwardSkip()
         flushPodcastProgress()
         pendingResumePosition = resumePosition
         radio.cancelPrefetch()
@@ -825,6 +827,8 @@ object PlayerState {
     internal val desiredPlayback = MutableStateFlow(false)
     private val localQueueRemovalPlaybackIntents = mutableListOf<Pair<WeakReference<QueueRemoval>, Boolean>>()
     var currentTrack: SongItem? by mutableStateOf(null)
+        private set
+    var currentTrackOccurrenceId: String? by mutableStateOf(null)
         private set
     private val artwork = DesktopAnimatedArtwork(scope)
     val animatedCoverSongId: String? get() = artwork.animatedCoverSongId
@@ -1287,6 +1291,7 @@ object PlayerState {
         song: SongItem,
         generation: Long,
         canCommit: () -> Boolean = { true },
+        backward: Boolean = false,
     ): PlaybackResource? {
         var failure: Throwable? = null
         val resolved = AtomicReference<PlaybackResource?>(null)
@@ -1314,6 +1319,7 @@ object PlayerState {
         if (resource == null) {
             withContext(Dispatchers.Main) {
                 if (isCurrentPlaybackTransition(generation) && canCommit()) {
+                    if (backward) MetroEasterEggState.markBackwardSkip()
                     player.beginPendingPlayback(song)
                     updateCurrentTrack(song, startArtworkFetch = true)
                     reportPlayerError(
@@ -1331,12 +1337,13 @@ object PlayerState {
         song: SongItem,
         generation: Long,
         canCommit: () -> Boolean = { true },
+        backward: Boolean = false,
     ): PlaybackResource? {
         val resolved = AtomicReference<PlaybackResource?>(null)
         var delivered = false
         return try {
             withContext(Dispatchers.IO) {
-                fetchSelectedPlaybackResource(song, generation, canCommit)?.also(resolved::set)
+                fetchSelectedPlaybackResource(song, generation, canCommit, backward)?.also(resolved::set)
             }.also { delivered = true }
         } finally {
             if (!delivered) resolved.get()?.discardCastTemporaryFile()
@@ -1380,6 +1387,18 @@ object PlayerState {
 
     internal val scrobbleManager = ScrobbleManager(scope)
 
+    private fun refreshCurrentTrackOccurrenceId(track: SongItem?) {
+        currentTrackOccurrenceId =
+            track?.let { song ->
+                queue.state.value
+                    .let { state -> state.entries.getOrNull(state.currentIndex) }
+                    ?.takeIf { it.song.id == song.id }
+                    ?.key
+                    ?.toString()
+                    ?: song.id
+            }
+    }
+
     internal fun updateCurrentTrack(
         newTrack: SongItem?,
         startArtworkFetch: Boolean = true,
@@ -1394,6 +1413,7 @@ object PlayerState {
                 }
         }
         currentTrack = nextTrack
+        refreshCurrentTrackOccurrenceId(nextTrack)
         if (nextTrack == null) DiscordRpcManager.clear()
         artworkPreview = artworkPreview.forTrack(currentTrack?.id, currentArtworkUrl)
         artwork.updateTrack(currentTrack, startArtworkFetch)
@@ -3688,6 +3708,7 @@ object PlayerState {
         positionMs: Long = 0L,
         resource: PlaybackResource? = null,
         canCommit: () -> Boolean = { true },
+        backward: Boolean = false,
     ): Boolean {
         return when (
             castPlayback.replaceTrack(song, positionMs, startPlaying, resource) {
@@ -3704,6 +3725,7 @@ object PlayerState {
 
             DesktopCastTrackResult.LOADED -> {
                 if (!isCurrentPlaybackTransition(generation) || !canCommit()) return true
+                if (backward) MetroEasterEggState.markBackwardSkip()
                 player.beginPendingPlayback(song)
                 updateCurrentTrack(song, startArtworkFetch = true)
                 markVideoUnavailable()
@@ -3720,6 +3742,7 @@ object PlayerState {
         resource: PlaybackResource,
         generation: Long,
         startPlaying: Boolean,
+        backward: Boolean = false,
     ) {
         var handedOff = false
         try {
@@ -3728,7 +3751,7 @@ object PlayerState {
             if (!isCurrentPlaybackTransition(generation)) return
             pendingResumePosition = song.id to (position ?: 0L)
             handedOff = true
-            if (playCastTrack(song, generation, startPlaying, position ?: 0L, resource)) return
+            if (playCastTrack(song, generation, startPlaying, position ?: 0L, resource, backward = backward)) return
             val localResource =
                 if (resource.isCastTemporaryFile()) {
                     var fallbackFailure: Throwable? = null
@@ -3738,6 +3761,7 @@ object PlayerState {
                         }
                     if (fetched == null) {
                         if (isCurrentPlaybackTransition(generation)) {
+                            if (backward) MetroEasterEggState.markBackwardSkip()
                             player.beginPendingPlayback(song)
                             updateCurrentTrack(song, startArtworkFetch = true)
                             reportPlayerError(
@@ -3754,6 +3778,7 @@ object PlayerState {
                     resource
                 }
             if (!isCurrentPlaybackTransition(generation)) return
+            if (backward) MetroEasterEggState.markBackwardSkip()
             withContext(Dispatchers.IO) {
                 player.play(
                     song,
@@ -3762,6 +3787,7 @@ object PlayerState {
                 )
             }
             if (!isCurrentPlaybackTransition(generation)) return
+            refreshCurrentTrackOccurrenceId(song)
             if (completeDesktopPlaybackResume(
                     positionMs = pendingResumePosition?.second,
                     prepared = player.playbackReady,
@@ -3793,6 +3819,7 @@ object PlayerState {
         fromRemoteControl: Boolean = false,
         fromFailure: Boolean = false,
     ) {
+        MetroEasterEggState.markForwardSkip()
         if (!fromEOF && !fromFailure && !fromListenTogether) {
             _playbackReplacementGeneration.incrementAndGet()
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
@@ -3994,7 +4021,9 @@ object PlayerState {
         val previousIndex =
             queue.state.value.let { desktopPreviousQueueIndex(it.currentIndex, it.entries.lastIndex, repeatMode, isLive) }
         if (!fromListenTogether) {
-            if ((isLive || currentPos <= 3_000L) && previousIndex != null) _playbackReplacementGeneration.incrementAndGet()
+            if ((isLive || currentPos <= 3_000L) && previousIndex != null) {
+                _playbackReplacementGeneration.incrementAndGet()
+            }
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
         if (!fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
@@ -4018,10 +4047,10 @@ object PlayerState {
             scope.launch {
                 val previous = if (isLive || currentPos <= 3_000L) previousIndex?.let(queue::skipTo) else null
                 if (previous != null) {
-                    val resource = fetchSelectedPlaybackResourceOnIo(previous, generation)
+                    val resource = fetchSelectedPlaybackResourceOnIo(previous, generation, backward = true)
                     if (resource != null) {
                         if (isCurrentPlaybackTransition(generation)) {
-                            playQueueTrack(previous, resource, generation, startPlaying)
+                            playQueueTrack(previous, resource, generation, startPlaying, backward = true)
                         } else {
                             resource.discardCastTemporaryFile()
                         }

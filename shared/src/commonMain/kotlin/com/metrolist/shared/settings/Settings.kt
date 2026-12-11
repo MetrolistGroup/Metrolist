@@ -158,6 +158,7 @@ import com.metrolist.shared.constants.LyricsShareImageStyleKey
 import com.metrolist.shared.constants.LyricsShowOriginalLyricsKey
 import com.metrolist.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import com.metrolist.shared.constants.MatugenThemeKey
+import com.metrolist.shared.constants.MetroEasterEggUnlockedKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
 import com.metrolist.shared.constants.MonochromePlayerControlsKey
 import com.metrolist.shared.constants.MultilineSongTitlesKey
@@ -812,6 +813,7 @@ class Settings(
     var playerConfigRemoteSourceUrl by preference(PlayerConfigRemoteSourceUrlKey, "")
     var playerConfigRemoteEtag by preference(PlayerConfigRemoteEtagKey, "")
     var devtoolsUnlocked by preference(DevtoolsUnlockedKey, false)
+    var metroEasterEggUnlocked by preference(MetroEasterEggUnlockedKey, false)
     var devtoolsPlaybackClient by preference(DevtoolsPlaybackClientKey, "AUTO")
     var devtoolsBenchmarkClients by preference(DevtoolsBenchmarkClientsKey, "")
     var desktopRenderBackend by preference(DesktopRenderBackendKey, "AUTO")
@@ -1520,6 +1522,7 @@ class Settings(
                     "installedNightlyDigest",
                     "lastUpdateCheckTime",
                     DevtoolsUnlockedKey,
+                    MetroEasterEggUnlockedKey,
                     DevtoolsPlaybackClientKey,
                     DevtoolsBenchmarkClientsKey,
                     DesktopRenderBackendKey,

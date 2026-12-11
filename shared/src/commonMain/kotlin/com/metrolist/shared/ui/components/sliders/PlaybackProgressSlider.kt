@@ -72,6 +72,8 @@ fun PlaybackProgressSlider(
     animate: Boolean = true,
     trackThicknessDp: Float = Settings.shared.sliderTrackThicknessDp,
     valueProvider: () -> Float = { value },
+    songId: String? = null,
+    metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -199,6 +201,18 @@ fun PlaybackProgressSlider(
         thumb = { Spacer(Modifier.size(0.dp)) },
         track = { state ->
             when (style) {
+                SliderStyle.METRO -> {
+                    MetroProgress(
+                        progress = { state.value },
+                        bufferedFraction = bufferedFraction,
+                        color = activeColor,
+                        isDragging = dragging,
+                        animate = motionEnabled,
+                        songId = songId,
+                        transitionState = metroTransitionState,
+                    )
+                }
+
                 SliderStyle.SQUIGGLY -> {
                     SquigglyProgress(
                         progress = { state.value },
@@ -256,7 +270,8 @@ fun PlaybackProgressSlider(
                 else -> {
                     Canvas(Modifier.fillMaxWidth().height(trackThickness)) {
                         val playedX = size.width * state.value
-                        val bufferedX = size.width * (bufferedFraction.takeIf { it.isFinite() } ?: state.value).coerceIn(state.value, 1f)
+                        val rawBuffered = bufferedFraction.takeIf { it.isFinite() } ?: state.value
+                        val bufferedX = size.width * rawBuffered.coerceIn(state.value, 1f)
                         val strokeWidth = trackThickness.toPx()
                         scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
                             drawLine(inactiveColor, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth, StrokeCap.Round)

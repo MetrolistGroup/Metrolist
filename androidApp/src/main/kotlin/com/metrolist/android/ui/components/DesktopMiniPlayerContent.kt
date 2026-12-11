@@ -148,6 +148,7 @@ internal fun DesktopMiniPlayerContent(
                 modifier = Modifier.width(240.dp),
                 buttonHeight = 48.dp,
                 sideButtonHeight = 40.dp,
+                honkOnTogglePlay = !isGuest,
             )
             Row(
                 modifier = Modifier.weight(1f),
@@ -205,6 +206,14 @@ private fun DesktopMiniPlayerProgress(
     val position = if (active) player.currentPosition.collectAsState() else remember { mutableLongStateOf(player.currentPosition.value) }
     val duration by player.duration.collectAsState()
     val buffered by player.bufferedProgress.collectAsState()
+    val queueState by player.queueState.collectAsState()
+    val occurrenceId =
+        queueState.entries
+            .getOrNull(queueState.currentIndex)
+            ?.takeIf { it.song.id == songId }
+            ?.key
+            ?.toString()
+            ?: songId
     var draggedFraction by remember(songId) { mutableStateOf<Float?>(null) }
     var pendingSeek by rememberPendingSeekPosition(
         songId = songId,
@@ -216,6 +225,7 @@ private fun DesktopMiniPlayerProgress(
         Text(formatDuration(pendingSeek?.targetMs ?: position.value), color = contentColor, style = MaterialTheme.typography.labelSmall)
         PlaybackProgressSlider(
             value = 0f,
+            songId = occurrenceId,
             valueProvider = {
                 if (isLive) {
                     1f

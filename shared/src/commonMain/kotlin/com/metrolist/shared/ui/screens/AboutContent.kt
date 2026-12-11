@@ -329,6 +329,7 @@ fun AuthorInfoSheet(
     colorScheme: ColorScheme,
     onDismiss: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    onProfileClick: (() -> Unit)? = null,
 ) {
     val roleLabel =
         when (contributor.role) {
@@ -361,7 +362,10 @@ fun AuthorInfoSheet(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = onProfileClick != null) { onProfileClick?.invoke() },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {

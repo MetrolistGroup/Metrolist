@@ -38,6 +38,7 @@ import com.metrolist.shared.generated.resources.playback_position_time
 import com.metrolist.shared.playback.PendingSeekPosition
 import com.metrolist.shared.playback.interpolatePlaybackPosition
 import com.metrolist.shared.ui.components.LiveBadge
+import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.components.sliders.progressAtPixel
@@ -164,8 +165,12 @@ internal fun PlayerProgressSlider(
             stringResource(Res.string.playback_position_time, elapsedText, durationText)
         }
 
+    val metroTransitionState = remember { MetroProgressTransitionState() }
+    val occurrenceId by viewModel.currentTrackOccurrenceId.collectWhilePlayerActive(positionActive)
     key(songId, isLive) {
         PlaybackProgressSlider(
+            songId = occurrenceId ?: songId,
+            metroTransitionState = metroTransitionState,
             modifier =
                 Modifier
                     .onSizeChanged { trackWidthPx = it.width }
