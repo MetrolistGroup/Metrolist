@@ -11,4 +11,4 @@
     android:initialLayout="@layout/widget_turntable"
     android:description="@string/turntable_widget_description"
     android:widgetCategory="home_screen"
-    android:resizeMode="none" />
+    android:resizeMode="horizontal|vertical" />

@@ -43,6 +43,10 @@ import timber.log.Timber
 import kotlin.math.roundToInt
 import android.graphics.Color as AndroidColor
 
+// The same three controls fit across a short row or down a narrow column.
+private const val THREE_CONTROLS_MIN_DP = 110
+private const val COMPACT_PILL_HEIGHT_DP = 68
+
 class MetrolistWidgetManager(
     private val context: Context,
     private val playlistWidgetManager: PlaylistWidgetManager,
@@ -393,7 +397,7 @@ class MetrolistWidgetManager(
             val views =
                 when (policy.layout) {
                     MusicWidgetLayout.CONTROLS -> {
-                        RemoteViews(context.packageName, R.layout.widget_compact_controls)
+                        return createTransportControls(width, height, controls, schemes)
                     }
 
                     MusicWidgetLayout.COMPACT -> {
@@ -428,6 +432,34 @@ class MetrolistWidgetManager(
         return remoteViewsForSizes(options, ::create)
     }
 
+    private fun createTransportControls(
+        width: Int,
+        height: Int,
+        controls: WidgetControls,
+        schemes: WidgetColorSchemes,
+    ): RemoteViews {
+        val column = width in 1 until THREE_CONTROLS_MIN_DP
+        val layout = if (column) R.layout.widget_compact_column else R.layout.widget_compact_controls
+        val views = RemoteViews(context.packageName, layout)
+        if (column) {
+            val stacked = height >= THREE_CONTROLS_MIN_DP
+            val visibility = if (stacked) View.VISIBLE else View.GONE
+            views.setViewVisibility(R.id.widget_prev_container, visibility)
+            views.setViewVisibility(R.id.widget_next_container, visibility)
+            val density = context.resources.displayMetrics.density
+            val buttonSize = minOf(width, height.takeIf { it > 0 } ?: width, COMPACT_PILL_HEIGHT_DP)
+            val columnHeight = if (stacked) 3 * buttonSize else buttonSize
+            val horizontal = ((width - buttonSize) * density / 2).roundToInt()
+            val vertical = ((height - columnHeight).coerceAtLeast(0) * density / 2).roundToInt()
+            views.setViewPadding(android.R.id.background, horizontal, vertical, horizontal, vertical)
+        } else {
+            applyResponsiveInsetPadding(views, MusicWidgetLayout.CONTROLS, width, height)
+        }
+        bindMusicControls(views, MusicWidgetLayout.CONTROLS, controls, isLiked = false)
+        bindMusicColors(views, MusicWidgetLayout.CONTROLS, controls.playbackRequested, isLiked = false, schemes = schemes)
+        return views
+    }
+
     private fun applyResponsiveInsetPadding(
         views: RemoteViews,
         layout: MusicWidgetLayout,
@@ -442,7 +474,10 @@ class MetrolistWidgetManager(
             -> {
                 // Keep 1-row pill widgets a sleek capsule vertically centered inside tall launcher rows.
                 val targetPillHeight =
-                    maxOf(if (layout == MusicWidgetLayout.WIDE) 74f else 68f, 20f + 34f * context.resources.configuration.fontScale)
+                    maxOf(
+                        if (layout == MusicWidgetLayout.WIDE) 74f else COMPACT_PILL_HEIGHT_DP.toFloat(),
+                        20f + 34f * context.resources.configuration.fontScale,
+                    )
                 val verticalDp = ((height - targetPillHeight) / 2f).coerceAtLeast(0f)
                 val verticalPx = (verticalDp * density).roundToInt()
                 views.setViewPadding(android.R.id.background, 0, verticalPx, 0, verticalPx)
@@ -742,6 +777,9 @@ class MetrolistWidgetManager(
         schemes: WidgetColorSchemes,
     ): RemoteViews =
         remoteViewsForSizes(options) { width, height ->
+            if (width in 1 until THREE_CONTROLS_MIN_DP || height in 1 until THREE_CONTROLS_MIN_DP) {
+                return@remoteViewsForSizes createTransportControls(width, height, controls, schemes)
+            }
             createExpressiveRemoteViews(pillArt, controls, schemes).apply {
                 val (horizontal, vertical) = turntableWidgetPadding(width, height)
                 val density = context.resources.displayMetrics.density
