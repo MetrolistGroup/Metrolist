@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
@@ -98,7 +99,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.copied
@@ -119,6 +122,8 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -429,6 +434,9 @@ fun PlayerPrimaryControls(
         )
     val playShape = remember(playCorner) { AnimatedCornerShape(playCorner) }
     val iconSize = if (isCompact) 20.dp else 24.dp
+    val labelMinFontSize = MaterialTheme.typography.labelSmall.fontSize
+    val labelMaxFontSize = MaterialTheme.typography.titleLarge.fontSize
+    val labelAutoSize = remember(labelMinFontSize, labelMaxFontSize) { SingleLineAutoSize(labelMinFontSize, labelMaxFontSize) }
     val loadingText = stringResource(Res.string.loading)
 
     val gap = if (isCompact) 6.dp else 8.dp
@@ -557,15 +565,7 @@ fun PlayerPrimaryControls(
                                         (if (isCompact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge).copy(
                                             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
                                         ),
-                                    autoSize =
-                                        if (isCompact) {
-                                            null
-                                        } else {
-                                            TextAutoSize.StepBased(
-                                                minFontSize = MaterialTheme.typography.labelSmall.fontSize,
-                                                maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
-                                            )
-                                        },
+                                    autoSize = if (isCompact) null else labelAutoSize,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -641,6 +641,99 @@ private class AnimatedCornerShape(
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline = RoundedCornerShape(radius.value).createOutline(size, layoutDirection, density)
+}
+
+/**
+ * Step-based autosize for a single-line label inside a button whose width animates.
+ * TextAutoSize.StepBased lays the text out about seven times on every width change, which stalled
+ * every frame of the play/pause press animation. This keeps each label's size while the width
+ * stays between the natural width of that size and of the next step.
+ */
+private class SingleLineAutoSize(
+    private val minFontSize: TextUnit,
+    private val maxFontSize: TextUnit,
+    private val stepSize: TextUnit = 0.25.sp,
+) : TextAutoSize {
+    private class Fit(
+        val fontSize: TextUnit,
+        val naturalWidth: Int,
+        val fromWidth: Int,
+        val untilWidth: Int,
+    )
+
+    private val fits = HashMap<AnnotatedString, Fit>()
+    private var cachedDensity = 0f
+    private var cachedFontScale = 0f
+
+    override fun TextAutoSizeLayoutScope.getFontSize(
+        constraints: Constraints,
+        text: AnnotatedString,
+    ): TextUnit {
+        if (density != cachedDensity || fontScale != cachedFontScale) {
+            fits.clear()
+            cachedDensity = density
+            cachedFontScale = fontScale
+        }
+        val width = constraints.maxWidth
+        fits[text]?.let { fit ->
+            if (width >= fit.fromWidth && width < fit.untilWidth) {
+                // Compose reuses the last performLayout result when its font size matches, so lay out with the real constraints.
+                val layout = performLayout(constraints, text, fit.fontSize)
+                if (ceil(layout.multiParagraph.intrinsics.maxIntrinsicWidth).toInt() == fit.naturalWidth) return fit.fontSize
+                // The font finished loading after this fit was measured.
+                fits.clear()
+            }
+        }
+
+        // Step in sp so every candidate lands on the sp grid under Android's non-linear font scaling.
+        val smallest = minFontSize.value
+        val step = stepSize.value
+        val lastIndex = floor((maxFontSize.value - smallest) / step).toInt().coerceAtLeast(0)
+        val unbounded = Constraints(maxHeight = constraints.maxHeight)
+        val naturalWidths = HashMap<Int, Int>()
+
+        fun naturalWidth(index: Int) =
+            naturalWidths.getOrPut(index) { performLayout(unbounded, text, (smallest + index * step).sp).size.width }
+
+        // Largest step whose single-line width fits; -1 when even the smallest size is ellipsized.
+        var low = 0
+        var high = lastIndex
+        var best = -1
+        while (low <= high) {
+            val mid = (low + high) / 2
+            if (naturalWidth(mid) <= width) {
+                best = mid
+                low = mid + 1
+            } else {
+                high = mid - 1
+            }
+        }
+        val index = best.coerceAtLeast(0)
+        val fit =
+            Fit(
+                fontSize = (smallest + index * step).sp,
+                naturalWidth = naturalWidth(index),
+                fromWidth = if (best < 0) 0 else naturalWidth(best),
+                untilWidth = if (best == lastIndex) Int.MAX_VALUE else naturalWidth(best + 1),
+            )
+        if (fits.size >= 8) fits.clear()
+        fits[text] = fit
+        performLayout(constraints, text, fit.fontSize)
+        return fit.fontSize
+    }
+
+    override fun equals(other: Any?): Boolean =
+        other is SingleLineAutoSize &&
+            other.minFontSize == minFontSize &&
+            other.maxFontSize == maxFontSize &&
+            other.stepSize == stepSize
+
+    override fun hashCode(): Int {
+        var result = minFontSize.hashCode()
+        result = 31 * result + maxFontSize.hashCode()
+        result = 31 * result + stepSize.hashCode()
+        return result
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
