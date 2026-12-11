@@ -550,7 +550,6 @@
     <string name="sleep_timer_cancel">タイマーをキャンセル</string>
     <string name="sleep_timer_hour">時間</string>
     <string name="sleep_timer_minute">分</string>
-    <string name="sleep_timer_advanced_options">高度なオプション</string>
     <string name="sleep_timer_finish_current_song">タイマー終了時、この曲の最後で停止</string>
     <string name="sleep_timer_set_default">デフォルトに設定</string>
     <string name="up_next">次に再生</string>

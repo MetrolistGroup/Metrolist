@@ -668,7 +668,6 @@
     <string name="sleep_timer_finish_current_song">వింటున్న పాట మజ్జిలో టైమర్ ఆగిపోతే టైమర్ను పాట తర్వాత ఆపండి</string>
     <string name="sleep_timer_set_default">దీన్ని సాధారణంగా మార్చండి</string>
     <string name="lyrics_capability_line">పాట గీత</string>
-    <string name="sleep_timer_advanced_options">ఇంకా ఎంపికలు</string>
     <string name="player_canvas_desc">స్పాటిఫై మరియు యూట్యూబ్ కాన్వాస్ విడియోలును విస్తరించిన ప్లేయర్ వెనుక చూపించగలిగితే చూపించండి. ఇది ఎక్కువ నిల్వ మరియు మోబైల్ డాటా వాడుతుంది.</string>
     <string name="disable_animated_artwork_on_mobile_data">మోబైల్ డాటా మీద ఉన్నప్పుడు యానిమేటెడ్ చిత్రాలు చూపించొద్దు</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">మొబైల్ డేటా మీద ఉన్నప్పుడు స్థిర చిత్రాలే చూపించండి, యానిమేషన్స్ క్యాష్‌లో ఉన్నా</string>

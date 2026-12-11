@@ -2289,7 +2289,6 @@
     <string name="lyrics_youtube_captions">YouTube titulky</string>
     <string name="sleep_timer_hour">Hodina</string>
     <string name="sleep_timer_minute">Minuta</string>
-    <string name="sleep_timer_advanced_options">Pokročilé možnosti</string>
     <string name="sleep_timer_finish_current_song">Zastavit časovač na konci aktuální skladby, když časovač skončí</string>
     <string name="sleep_timer_set_default">Nastavit jako výchozí</string>
     <string name="lyrics_curated_by">(předloženo uživatelem %1$s)</string>

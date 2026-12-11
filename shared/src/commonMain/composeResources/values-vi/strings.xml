@@ -550,7 +550,6 @@
     <string name="sleep_timer_cancel">Hủy hẹn giờ</string>
     <string name="sleep_timer_hour">Giờ</string>
     <string name="sleep_timer_minute">Phút</string>
-    <string name="sleep_timer_advanced_options">Tùy chọn nâng cao</string>
     <string name="sleep_timer_finish_current_song">Khi hết giờ, dừng ở cuối bài hát hiện tại</string>
     <string name="sleep_timer_set_default">Đặt làm mặc định</string>
     <string name="up_next">Tiếp theo</string>

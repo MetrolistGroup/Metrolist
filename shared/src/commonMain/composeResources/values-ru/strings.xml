@@ -2139,7 +2139,6 @@
     <string name="playlist_cover_update_failed">Не удалось обновить обложку альбома</string>
     <string name="sleep_timer_hour">Часы</string>
     <string name="sleep_timer_minute">Минуты</string>
-    <string name="sleep_timer_advanced_options">Дополнительные настройки</string>
     <string name="sleep_timer_finish_current_song">Остановить таймер в конце текущей песни, когда время таймера истечет</string>
     <string name="sleep_timer_set_default">Установить по умолчанию</string>
     <string name="player_canvas_desc">Воспроизводить видео из Spotify и YouTube Canvas в фоновом режиме за раскрытым проигрывателем. Это приводит к увеличению объёма используемого места на устройстве и расходу мобильного трафика.</string>

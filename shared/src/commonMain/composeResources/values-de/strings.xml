@@ -2172,7 +2172,6 @@
     <string name="lyrics_youtube_captions">Youtube-Untertitel</string>
     <string name="sleep_timer_hour">Stunde</string>
     <string name="sleep_timer_minute">Minute</string>
-    <string name="sleep_timer_advanced_options">Erweiterte Optionen</string>
     <string name="sleep_timer_finish_current_song">Timer beim Ende des Aktuellen Songs stoppen, wenn Timer endet</string>
     <string name="sleep_timer_set_default">Als Standard festlegen</string>
     <string name="lyrics_plus_lighter">Aufhellend</string>

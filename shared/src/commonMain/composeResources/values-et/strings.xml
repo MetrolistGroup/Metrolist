@@ -589,7 +589,6 @@
     <string name="playlist_cover_update_failed">Ei saanud kaanepilti uuendada</string>
     <string name="sleep_timer_hour">Tund</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_advanced_options">Arenenud seaded</string>
     <string name="sleep_timer_finish_current_song">Peata timer praeguse loo lõppus kui taimer lõppeb</string>
     <string name="sleep_timer_set_default">Vali vaikeseadeks</string>
     <string name="player_canvas_desc">Mängi Spotify ja Youtube'i kanvase videosi laiendatud pleieri taga kui saadaval. Kasutab rohkem mäluruumi ja mobiilset andmesidet.</string>
