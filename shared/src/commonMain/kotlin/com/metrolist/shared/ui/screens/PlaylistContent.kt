@@ -1,10 +1,12 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -57,6 +59,7 @@ import com.metrolist.shared.generated.resources.partial_song_count
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.song_count_with_hidden
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.SongGroup
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.playlistLazyItemKeys
@@ -161,6 +164,9 @@ fun PlaylistContent(
     isAddingSuggestion: Boolean = false,
     suggestionFooter: (@Composable () -> Unit)? = null,
     downloadedSongIds: Set<String> = emptySet(),
+    songGroups: List<SongGroup>? = null,
+    unknownGroupTitle: String = "",
+    groupByControl: (@Composable () -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
     header: @Composable (() -> Unit)? = null,
     orderControls: @Composable (() -> Unit)? = null,
@@ -498,6 +504,31 @@ fun PlaylistContent(
                                             emptyContent()
                                         }
                                     } else {
+                                        val songRow: @Composable LazyItemScope.(Int, SongItem) -> Unit = { index, song ->
+                                            PlaylistSongItemRow(
+                                                song = song,
+                                                index = index,
+                                                count = displayedSongs.size,
+                                                sourceIndex = displayedIndices?.get(index) ?: index,
+                                                itemKey = songKeys[index],
+                                                currentSongId = currentSongIdState,
+                                                currentQueueItemId = currentQueueItemIdState,
+                                                preferQueueItemId = preferQueueItemIdState,
+                                                currentSongOccurrenceKey = currentSongOccurrenceKeyState,
+                                                isPlaying = isPlayingState,
+                                                isDownloaded = song.id in downloadedSongIds,
+                                                onTrackClick = onTrackClick,
+                                                onTrackMenuClick = onTrackMenuClick,
+                                                onTrackLongClick = onTrackLongClick,
+                                                onArtistClick = onArtistClick,
+                                                trackContainer = trackContainer,
+                                                trackTrailingContent = trackTrailingContent,
+                                                reorderableState = reorderableState.takeIf { reorderMode },
+                                                onReorderDragStarted = onReorderDragStarted,
+                                                onMove = moveAndCommit,
+                                                isSelected = isTrackSelected(song),
+                                            )
+                                        }
                                         Box(
                                             modifier = Modifier.weight(1f).fillMaxWidth(),
                                         ) {
@@ -513,35 +544,46 @@ fun PlaylistContent(
                                                             enabled = reorderableState?.isAnyItemDragging != true,
                                                         ),
                                             ) {
-                                                itemsIndexed(displayedSongs, key = {
-                                                    index,
-                                                    _,
-                                                    ->
-                                                    songKeys[index]
-                                                }, contentType = { _, _ -> "song" }) { index, song ->
-                                                    PlaylistSongItemRow(
-                                                        song = song,
-                                                        index = index,
-                                                        count = displayedSongs.size,
-                                                        sourceIndex = displayedIndices?.get(index) ?: index,
-                                                        itemKey = songKeys[index],
-                                                        currentSongId = currentSongIdState,
-                                                        currentQueueItemId = currentQueueItemIdState,
-                                                        preferQueueItemId = preferQueueItemIdState,
-                                                        currentSongOccurrenceKey = currentSongOccurrenceKeyState,
-                                                        isPlaying = isPlayingState,
-                                                        isDownloaded = song.id in downloadedSongIds,
-                                                        onTrackClick = onTrackClick,
-                                                        onTrackMenuClick = onTrackMenuClick,
-                                                        onTrackLongClick = onTrackLongClick,
-                                                        onArtistClick = onArtistClick,
-                                                        trackContainer = trackContainer,
-                                                        trackTrailingContent = trackTrailingContent,
-                                                        reorderableState = reorderableState.takeIf { reorderMode },
-                                                        onReorderDragStarted = onReorderDragStarted,
-                                                        onMove = moveAndCommit,
-                                                        isSelected = isTrackSelected(song),
-                                                    )
+                                                groupByControl?.let { control ->
+                                                    item(key = "group_by_control") { control() }
+                                                }
+                                                if (songGroups == null || reorderMode || isSearchOpen || effectiveQuery.isNotBlank() ||
+                                                    songGroups.sumOf { it.songs.size } != displayedSongs.size
+                                                ) {
+                                                    itemsIndexed(displayedSongs, key = {
+                                                        index,
+                                                        _,
+                                                        ->
+                                                        songKeys[index]
+                                                    }, contentType = { _, _ -> "song" }) { index, song ->
+                                                        songRow(index, song)
+                                                    }
+                                                } else {
+                                                    var groupStart = 0
+                                                    songGroups.forEach { group ->
+                                                        val start = groupStart
+                                                        stickyHeader(key = "group_header_$start") {
+                                                            Text(
+                                                                text = group.key ?: unknownGroupTitle,
+                                                                style = MaterialTheme.typography.titleSmall,
+                                                                color = MaterialTheme.colorScheme.primary,
+                                                                modifier =
+                                                                    Modifier
+                                                                        .fillMaxWidth()
+                                                                        .background(
+                                                                            MaterialTheme.colorScheme.surface,
+                                                                        ).padding(horizontal = 16.dp, vertical = 8.dp),
+                                                            )
+                                                        }
+                                                        group.songs.indices.forEach { offset ->
+                                                            val index = start + offset
+                                                            item(
+                                                                key = songKeys[index],
+                                                                contentType = "song",
+                                                            ) { songRow(index, displayedSongs[index]) }
+                                                        }
+                                                        groupStart += group.songs.size
+                                                    }
                                                 }
 
                                                 if (paginationContent != null) {
