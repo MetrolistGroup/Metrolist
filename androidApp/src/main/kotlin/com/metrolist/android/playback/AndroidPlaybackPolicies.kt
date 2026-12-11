@@ -596,7 +596,14 @@ class AutomotivePlaybackRequestGate internal constructor(
     }
 
     @Synchronized
-    internal fun start(isGuestPlaybackLocked: Boolean): Long {
+    internal fun currentGeneration(): Long = generation
+
+    @Synchronized
+    internal fun start(
+        isGuestPlaybackLocked: Boolean,
+        expectedGeneration: Long? = null,
+    ): Long {
+        if (expectedGeneration != null && expectedGeneration != generation) throw CancellationException()
         val requestGeneration = ++generation
         pendingApplication = null
         if (isGuestPlaybackLocked) throw CancellationException()
