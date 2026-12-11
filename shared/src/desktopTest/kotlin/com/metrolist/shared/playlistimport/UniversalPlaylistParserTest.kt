@@ -9,6 +9,19 @@ import java.io.ByteArrayInputStream
 
 class UniversalPlaylistParserTest {
     @Test
+    fun savedTracksShortcutRequiresOneSpotifyCollectionUrl() {
+        assertTrue(UnifiedPlaylistImporter.isSpotifySavedTracksUrl("https://open.spotify.com/collection/tracks?si=fixture"))
+        for (input in listOf(
+            "#EXTM3U\n#EXTINF:-1,collection/tracks\nhttps://youtu.be/abcdefghijk",
+            "https://open.spotify.com/collection/tracks\nhttps://youtu.be/abcdefghijk",
+            "https://example.com/collection/tracks",
+            "https://open.spotify.com/playlist/collection/tracks",
+        )) {
+            assertEquals(false, UnifiedPlaylistImporter.isSpotifySavedTracksUrl(input))
+        }
+    }
+
+    @Test
     fun onlyExplicitFileTitlesBecomeCustomMetadata() {
         val inputs =
             listOf(
@@ -93,6 +106,16 @@ class UniversalPlaylistParserTest {
 
         val relative = UniversalPlaylistParser.parse("#EXTM3U\nrelative/my+song.mp3")
         assertEquals("my+song", relative.single().title)
+    }
+
+    @Test
+    fun readsVideoIdsFromShortsLinks() {
+        val tracks = UniversalPlaylistParser.parse("#EXTM3U\nhttps://www.youtube.com/shorts/dQw4w9WgXcQ?feature=share")
+
+        assertEquals("dQw4w9WgXcQ", tracks.single().videoId)
+        assertEquals("dQw4w9WgXcQ", UniversalPlaylistParser.extractVideoId("https://youtube.com/shorts/dQw4w9WgXcQ/"))
+        assertNull(UniversalPlaylistParser.extractVideoId("https://www.youtube.com/shorts/"))
+        assertNull(UniversalPlaylistParser.extractVideoId("https://example.invalid/shorts/dQw4w9WgXcQ"))
     }
 
     @Test

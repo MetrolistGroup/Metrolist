@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -57,8 +58,10 @@ import com.metrolist.desktop.spotifyimport.DesktopDeezerImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopSpotifyImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopTidalImportFlow
 import com.metrolist.desktop.state.app.AppState
+import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.playback.validatedLocalMediaUrl
+import com.metrolist.desktop.utils.DESKTOP_PLAYLIST_FILE_EXTENSIONS
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.desktop.utils.saveDesktopFile
 import com.metrolist.shared.backup.AutoBackupFrequency
@@ -185,6 +188,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
@@ -368,6 +372,8 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
 
     var pendingImportFile by remember { mutableStateOf<File?>(null) }
     var pendingImportData by remember { mutableStateOf<ImportedPlaylistData?>(null) }
+    var csvMappingJob by remember { mutableStateOf<Job?>(null) }
+    var filePreparationId by remember { mutableIntStateOf(0) }
     var showDestinationPicker by remember { mutableStateOf(false) }
     var destinationType by remember { mutableStateOf(DesktopDestinationType.LOCAL) }
     var selectedDestinationPlaylist by remember { mutableStateOf<PlaylistEntity?>(null) }
@@ -469,11 +475,54 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         PlaylistImportStatusManager.attachJob(statusId, job)
     }
 
+    suspend fun importPlaylistFile(file: File) {
+        val preparationId = ++filePreparationId
+        val result =
+            withContext(Dispatchers.Default) {
+                runCatching {
+                    val content = withContext(Dispatchers.IO) { file.inputStream().use(::readPlaylistText) }
+                    UniversalPlaylistParser.prepareFile(
+                        content,
+                        file.name,
+                        file.nameWithoutExtension,
+                        getString(Res.string.import_provider_file),
+                    ) { reference ->
+                        validatedLocalMediaUrl(reference, file.parentFile?.toPath())
+                    }
+                }
+            }
+        if (preparationId != filePreparationId) return
+        result
+            .onSuccess { data ->
+                if (data.csv == null && data.tracks.isEmpty()) {
+                    errorDetails = getString(Res.string.import_error_empty_playlist) to emptyList()
+                } else {
+                    csvMappingJob?.cancel()
+                    customPlaylistTitle = file.nameWithoutExtension
+                    pendingImportFile = file
+                    pendingImportData = data
+                    showDestinationPicker = true
+                }
+            }.onFailure {
+                errorDetails = getString(Res.string.import_error_file_read_failed) to emptyList()
+            }
+    }
+
+    // Set when another app or the command line opens a playlist file with Metrolist. The settings page is recreated
+    // while it opens, so the request stays pending until this screen's dialogs for it are closed.
+    val incomingPlaylistFile = UiState.pendingPlaylistImportFile
+    LaunchedEffect(incomingPlaylistFile) {
+        if (incomingPlaylistFile == null) return@LaunchedEffect
+        importPlaylistFile(incomingPlaylistFile)
+        snapshotFlow { showDestinationPicker || pendingImportData != null || errorDetails != null }.first { !it }
+        if (UiState.pendingPlaylistImportFile == incomingPlaylistFile) UiState.pendingPlaylistImportFile = null
+    }
+
     fun handleLinkOrTextSubmitted(rawInput: String) {
         val trimmed = rawInput.trim()
         if (trimmed.isBlank()) return
 
-        if (trimmed.contains("collection/tracks")) {
+        if (UnifiedPlaylistImporter.isSpotifySavedTracksUrl(trimmed)) {
             showSpotifyAccountFlow = true
             return
         }
@@ -732,34 +781,10 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                     runCatching {
                                         pickDesktopFile(
                                             getString(Res.string.import_action_choose_file),
-                                            listOf("csv", "tsv", "m3u", "m3u8", "json", "txt"),
+                                            DESKTOP_PLAYLIST_FILE_EXTENSIONS.toList(),
                                         )
                                     }.onSuccess { selected ->
-                                        val file = selected ?: return@onSuccess
-                                        scope.launch(Dispatchers.Default) {
-                                            runCatching {
-                                                val content = withContext(Dispatchers.IO) { file.inputStream().use(::readPlaylistText) }
-                                                UniversalPlaylistParser.prepareFile(
-                                                    content,
-                                                    file.name,
-                                                    file.nameWithoutExtension,
-                                                    getString(Res.string.import_provider_file),
-                                                ) { reference ->
-                                                    validatedLocalMediaUrl(reference, file.parentFile?.toPath())
-                                                }
-                                            }.onSuccess { data ->
-                                                if (data.csv == null && data.tracks.isEmpty()) {
-                                                    errorDetails = getString(Res.string.import_error_empty_playlist) to emptyList()
-                                                } else {
-                                                    customPlaylistTitle = file.nameWithoutExtension
-                                                    pendingImportFile = file
-                                                    pendingImportData = data
-                                                    showDestinationPicker = true
-                                                }
-                                            }.onFailure {
-                                                errorDetails = getString(Res.string.import_error_file_read_failed) to emptyList()
-                                            }
-                                        }
+                                        selected?.let { importPlaylistFile(it) }
                                     }
                                 }
                             },
@@ -1105,25 +1130,29 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 },
                 onConfirm = { mapping ->
                     val file = pendingImportFile
-                    scope.launch {
-                        val result =
-                            withContext(Dispatchers.Default) {
-                                runCatching {
-                                    val tracks =
-                                        csv.tracks(mapping) { reference ->
-                                            validatedLocalMediaUrl(reference, file?.parentFile?.toPath())
-                                        }
-                                    if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksRecognized)
-                                    data.copy(tracks = tracks, csv = null)
+                    csvMappingJob?.cancel()
+                    csvMappingJob =
+                        scope.launch {
+                            val result =
+                                withContext(Dispatchers.Default) {
+                                    runCatching {
+                                        val tracks =
+                                            csv.tracks(mapping) { reference ->
+                                                validatedLocalMediaUrl(reference, file?.parentFile?.toPath())
+                                            }
+                                        if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksRecognized)
+                                        data.copy(tracks = tracks, csv = null)
+                                    }
                                 }
+                            // A newer playlist file or a dismissed dialog replaces this request, so its result is stale.
+                            if (pendingImportData !== data) return@launch
+                            pendingImportFile = null
+                            result.onSuccess { pendingImportData = it }.onFailure { error ->
+                                pendingImportData = null
+                                showDestinationPicker = false
+                                errorDetails = importErrorMessage(error) to emptyList()
                             }
-                        pendingImportFile = null
-                        result.onSuccess { pendingImportData = it }.onFailure { error ->
-                            pendingImportData = null
-                            showDestinationPicker = false
-                            errorDetails = importErrorMessage(error) to emptyList()
                         }
-                    }
                 },
             )
         }
