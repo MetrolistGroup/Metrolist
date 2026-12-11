@@ -306,6 +306,8 @@ class MusicPlayer(
 
     fun setExternalReportingEnabled(enabled: Boolean) {
         playbackReporter.setReportingEnabled(enabled)
+        // A fading-out song was current until promotion, so it stops reporting along with the current one.
+        synchronized(playerLock) { fadingOut?.reporter }?.setReportingEnabled(enabled)
     }
 
     val playbackReady: Boolean
