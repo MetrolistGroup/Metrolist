@@ -830,7 +830,12 @@ internal fun WrappedRankBadge(
         Text(
             rank,
             color = palette.onSticker,
-            style = TextStyle(fontWeight = FontWeight.Black, fontSize = 34.sp),
+            style =
+                TextStyle(
+                    fontFamily = MaterialTheme.typography.headlineLarge.fontFamily,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 34.sp,
+                ),
             maxLines = 1,
         )
     }
