@@ -7,17 +7,12 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationEndReason
 import androidx.compose.animation.core.DecayAnimationSpec
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -38,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -51,9 +47,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ScrollFieldDefaults
@@ -75,7 +69,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -91,11 +84,14 @@ import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -106,12 +102,10 @@ import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.collapse
-import com.metrolist.shared.generated.resources.expand
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.reset
+import com.metrolist.shared.generated.resources.saved
 import com.metrolist.shared.generated.resources.sleep_timer
-import com.metrolist.shared.generated.resources.sleep_timer_advanced_options
 import com.metrolist.shared.generated.resources.sleep_timer_cancel
 import com.metrolist.shared.generated.resources.sleep_timer_end_current_song
 import com.metrolist.shared.generated.resources.sleep_timer_end_of_song
@@ -160,15 +154,13 @@ fun SleepTimerDialog(
     val minutes = rememberWheelPickerState(60, defaults.durationMinutes % 60)
     var finishCurrentSong by rememberSaveable { mutableStateOf(defaults.finishCurrentSong) }
     var fadeOut by rememberSaveable { mutableStateOf(defaults.fadeOut) }
-    var expanded by rememberSaveable { mutableStateOf(true) }
     val durationMs = ((hours.selectedOption * 60L + minutes.selectedOption) * 60_000L).takeIf { it > 0L }
 
     SleepTimerDialogWindow(onDismiss) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -222,82 +214,67 @@ fun SleepTimerDialog(
                                 shapes = ButtonDefaults.shapes(),
                             ) { Text(stringResource(Res.string.sleep_timer_end_of_song)) }
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Surface(
-                                shape = segmentedGroupShape(true, !expanded, false),
-                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        stringResource(Res.string.sleep_timer_advanced_options),
-                                        Modifier.weight(1f),
-                                        style = MaterialTheme.typography.titleMedium,
-                                    )
-                                    val rotation by animateFloatAsState(
-                                        if (expanded) 180f else 0f,
-                                        MaterialTheme.motionScheme.fastSpatialSpec(),
-                                    )
-                                    FilledTonalIconButton(
-                                        onClick = { expanded = !expanded },
-                                        modifier = Modifier.tvFocusHighlight(CircleShape),
-                                        shapes = IconButtonDefaults.shapes(),
-                                    ) {
-                                        Icon(
-                                            MetrolistIcons.Outlined.KeyboardArrowDown,
-                                            stringResource(if (expanded) Res.string.collapse else Res.string.expand),
-                                            Modifier.rotate(rotation),
-                                        )
-                                    }
-                                }
-                            }
-                            AnimatedVisibility(
-                                visible = expanded,
-                                enter =
-                                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                                        fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
-                                exit =
-                                    shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                                        fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    TimerCheckboxRow(
-                                        text = stringResource(Res.string.sleep_timer_finish_current_song),
-                                        checked = finishCurrentSong,
-                                        enabled = allowEndOfSong,
-                                        last = false,
-                                        onCheckedChange = { finishCurrentSong = it },
-                                    )
-                                    TimerCheckboxRow(
-                                        text = stringResource(Res.string.sleep_timer_fade_out),
-                                        checked = fadeOut && state.isFadeOutAvailable,
-                                        enabled = state.isFadeOutAvailable,
-                                        last = true,
-                                        onCheckedChange = { fadeOut = it },
-                                    )
-                                }
-                            }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            TimerCheckboxRow(
+                                text = stringResource(Res.string.sleep_timer_finish_current_song),
+                                checked = finishCurrentSong,
+                                enabled = allowEndOfSong,
+                                last = false,
+                                onCheckedChange = { finishCurrentSong = it },
+                            )
+                            TimerCheckboxRow(
+                                text = stringResource(Res.string.sleep_timer_fade_out),
+                                checked = fadeOut && state.isFadeOutAvailable,
+                                enabled = state.isFadeOutAvailable,
+                                last = true,
+                                onCheckedChange = { fadeOut = it },
+                            )
                         }
+                        val selection = durationMs?.let { SleepTimerDefaults((it / 60_000L).toInt(), finishCurrentSong, fadeOut) }
+                        var saved by remember(selection) { mutableStateOf(false) }
+                        val colors = MaterialTheme.colorScheme
+                        val containerColor by animateColorAsState(
+                            if (saved) colors.primary else colors.surfaceContainerHigh,
+                            MaterialTheme.motionScheme.fastEffectsSpec(),
+                        )
+                        val contentColor by animateColorAsState(
+                            if (saved) colors.onPrimary else colors.onSurface,
+                            MaterialTheme.motionScheme.fastEffectsSpec(),
+                        )
                         Surface(
                             onClick = {
-                                durationMs?.let {
-                                    Settings.shared.sleepTimerDefaults =
-                                        SleepTimerDefaults((it / 60_000L).toInt(), finishCurrentSong, fadeOut)
+                                if (selection != null) {
+                                    Settings.shared.sleepTimerDefaults = selection
+                                    saved = true
                                 }
                             },
-                            enabled = durationMs != null,
-                            modifier = Modifier.fillMaxWidth().tvFocusHighlight(MaterialTheme.shapes.extraLarge),
+                            enabled = selection != null && !saved,
+                            modifier =
+                                Modifier.fillMaxWidth().tvFocusHighlight(MaterialTheme.shapes.extraLarge).semantics {
+                                    role = Role.Button
+                                    liveRegion = LiveRegionMode.Polite
+                                },
                             shape = MaterialTheme.shapes.extraLarge,
-                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = containerColor,
+                            contentColor = if (selection == null) colors.onSurface.copy(alpha = 0.38f) else contentColor,
                         ) {
-                            Text(
-                                stringResource(Res.string.sleep_timer_set_default),
-                                Modifier.padding(16.dp),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            ) {
+                                if (saved) {
+                                    Icon(
+                                        MetrolistIcons.Filled.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                                    )
+                                }
+                                Text(
+                                    stringResource(if (saved) Res.string.saved else Res.string.sleep_timer_set_default),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
                         }
                     }
                 }
@@ -367,7 +344,6 @@ private fun SleepTimerDialogWindow(
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
             val backProgress = rememberSheetBackProgress(LocalPopupSession.current?.state?.acceptsInput != false) { onDismiss() }
-            // Keep the window fixed while the options animate inside it.
             Box(
                 modifier =
                     Modifier
@@ -644,7 +620,7 @@ private fun DurationField(
                     .height(fieldHeight)
                     .tvFocusHighlight(MaterialTheme.shapes.large, scale = 1f)
                     .clip(MaterialTheme.shapes.large)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .then(
                         if (isFocused) {
                             Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
@@ -711,7 +687,7 @@ private fun DurationField(
                         .padding(horizontal = 8.dp)
                         .height(itemHeightDp)
                         .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)),
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
             )
 
             for (relativeSlot in -2..2) {
@@ -726,7 +702,7 @@ private fun DurationField(
                         ),
                     color =
                         if (isCenter) {
-                            MaterialTheme.colorScheme.onSurface
+                            MaterialTheme.colorScheme.onSecondaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
@@ -767,8 +743,8 @@ private fun TimerCheckboxRow(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     Surface(
-        shape = segmentedGroupShape(false, last, pressed),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = segmentedGroupShape(!last, last, pressed),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(
             modifier =

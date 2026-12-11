@@ -173,7 +173,7 @@ Touch windows at least 600 dp wide and 320 dp tall use the two-pane player when 
 
 The portrait player moves one animated album-cover renderer between the artwork and lyrics thumbnail inside the shared element. Static and animated artwork keep the same bounds transition. Lyrics thumbnails use `ComponentShapes.SmallThumbnailShape`, and lyrics action buttons have transparent containers. The collapsed phone queue toolbar keeps its drag and tap region without a visible handle.
 
-The sleep timer uses a fixed-size dialog window on touch platforms. Its surface fills the available width with 24 dp margins, up to 560 dp, and follows predictive Back. Advanced options keep the theme spatial and fade animations inside the window. TV keeps its previous dialog width.
+The sleep timer uses a fixed-size dialog window on touch platforms. Its surface fills the available width with 24 dp margins, up to 560 dp, and follows predictive Back. The timer shows both options below the wheels. After you save, the button reads **Saved** until you change the duration or either option. TV keeps its previous dialog width.
 
 Landscape queues use the same sheet state and vertical motion as portrait, docked to the end side at up to 480 dp and half the window width. The player stays interactive in the remaining space. Narrow panes show lyrics above the controls.
 
