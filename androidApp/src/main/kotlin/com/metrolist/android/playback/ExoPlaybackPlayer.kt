@@ -731,6 +731,8 @@ class ExoPlaybackPlayer(
         fun positionMs(): Long = player.currentPosition.coerceAtLeast(0L)
     }
 
+    // Device Connect toggles reporting off the main thread and reads the tail's reporter.
+    @Volatile
     private var fadingOut: FadingOutPlayer? = null
         set(value) {
             field = value
@@ -783,6 +785,8 @@ class ExoPlaybackPlayer(
 
     override fun setExternalReportingEnabled(enabled: Boolean) {
         playbackReporter.setReportingEnabled(enabled)
+        // A fading-out song was current until promotion, so it stops reporting along with the current one.
+        fadingOut?.reporter?.setReportingEnabled(enabled)
     }
 
     override val wantsPlaybackState: StateFlow<Boolean> = _wantsPlayback.asStateFlow()
