@@ -26,6 +26,8 @@ Android video-mode switches use bounded recovery when replacement preparation fa
 
 Client-health persistence is optional on every platform. Writes run in a process-owned IO scope and are serialized. Trackers using the same settings share the latest bounded snapshot until the setter completes off the main thread, where Android waits for blob storage. A failed write logs the storage error and retains the snapshot; later health updates retry it. A completed older write cannot clear a newer update, reset or forgiveness. Cancellation propagates within the writer without cancelling future writes. Health is excluded from backup export and restore.
 
+On Android, the audio extractor reads local files, completed captures, SABR audio and HTTP range chunks through an 8 KiB buffer. This groups small WebM header reads without changing HTTP range sizes. Each open discards unread bytes so seeks start at the requested position.
+
 Android checks the AudioTrack playback head once per second throughout offload sleep and switches to PCM after two seconds without observed progress. The 12-second playback watchdog remains the fallback for other output stalls.
 
 Linux desktop prefers native PipeWire output. An unavailable library or daemon, a disconnected stream, or five seconds without consuming a full PCM ring selects Java Sound for the session and triggers one in-app notice. Output replacement retains unplayed PCM. Creation failures after fallback and drain failures use the existing audio-output error handling. See [Linux audio setup](desktop.md#linux-audio-setup) for routing and sandbox requirements.

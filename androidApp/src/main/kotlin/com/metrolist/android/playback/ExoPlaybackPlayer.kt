@@ -4078,8 +4078,13 @@ private fun buildAudioMediaSource(
             resource.isSabr -> "metrolist://sabr/${resource.videoId}"
             else -> resource.url
         }
+    val audioFactory =
+        DataSource.Factory {
+            val source = factory.createDataSource()
+            if (source is SeekableMediaDataSource || resource.clientName == "local") BufferedAudioDataSource(source) else source
+        }
     return buildStreamingMediaSource(
-        factory,
+        audioFactory,
         mediaUri,
         resource.mimeType,
         keepBufferDuringNetworkRecovery = true,
@@ -4384,6 +4389,40 @@ private fun resourceSummary(resource: PlaybackResource): String =
         "videoItag=${resource.videoItag} videoMime=${resource.videoMimeType} videoCodec=${resource.videoCodecs} " +
         "videoSize=${resource.videoWidth}x${resource.videoHeight} videoBitrate=${resource.videoBitrate} " +
         "availableHeights=${resource.availableVideoHeights}"
+
+// WebM extractors read headers a byte at a time. Avoid a file read or chunk lock for each field.
+private class BufferedAudioDataSource(
+    private val upstream: DataSource,
+) : DataSource by upstream {
+    private val bytes = ByteArray(DEFAULT_BUFFER_SIZE)
+    private var position = 0
+    private var limit = 0
+
+    override fun open(dataSpec: DataSpec): Long {
+        position = 0
+        limit = 0
+        return upstream.open(dataSpec)
+    }
+
+    override fun read(
+        buffer: ByteArray,
+        offset: Int,
+        length: Int,
+    ): Int {
+        if (length == 0) return 0
+        if (position == limit) {
+            if (length >= bytes.size) return upstream.read(buffer, offset, length)
+            val count = upstream.read(bytes, 0, bytes.size)
+            if (count == C.RESULT_END_OF_INPUT) return count
+            position = 0
+            limit = count
+        }
+        val count = minOf(length, limit - position)
+        bytes.copyInto(buffer, offset, position, position + count)
+        position += count
+        return count
+    }
+}
 
 private class SeekableMediaDataSource(
     private val source: SeekableMediaSource,
