@@ -1281,7 +1281,7 @@
     <string name="choose_cover_image"></string>
     <string name="settings_floating_search_description"></string>
     <string name="could_not_add_to_playlist"></string>
-    <string name="home_unavailable">Недостъпна Начална страница</string>
+    <string name="home_unavailable">Началната страница е недостъпна</string>
     <string name="desktop_tray_toggle_on_click_desc_mac"></string>
     <string name="blocked_artists_empty"></string>
     <string name="device_connect_beta"></string>
