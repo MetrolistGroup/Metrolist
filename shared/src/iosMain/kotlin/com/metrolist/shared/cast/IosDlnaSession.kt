@@ -601,6 +601,7 @@ internal class IosDlnaSession(
                             "SOAPACTION" to "\"$serviceType#$action\"",
                         ),
                     body = envelope.encodeToByteArray(),
+                    sessionControl = true,
                 ) { response ->
                     runCatching {
                         if (response.status !in 200..299) {

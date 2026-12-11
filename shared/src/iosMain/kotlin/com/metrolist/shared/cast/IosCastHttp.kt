@@ -25,7 +25,8 @@ import platform.darwin.NSObject
 private const val MAX_UPNP_RESPONSE_BYTES = 1024 * 1024
 
 // Each slot reserves a 1 MiB body, a 1 MiB final copy and 8 KiB of read scratch through consumption.
-private val iosCastResponseSlots = Semaphore(4)
+private val iosCastDiscoveryResponseSlots = Semaphore(3)
+private val iosCastControlResponseSlots = Semaphore(1)
 
 internal val iosCastHttp =
     HttpClient(Darwin) {
@@ -54,9 +55,10 @@ internal suspend fun <T> iosCastHttpRequestCancellable(
     method: String,
     headers: Map<String, String> = emptyMap(),
     body: ByteArray = ByteArray(0),
+    sessionControl: Boolean = false,
     consume: (IosCastHttpResponse) -> T,
 ): T =
-    iosCastResponseSlots.withPermit {
+    (if (sessionControl) iosCastControlResponseSlots else iosCastDiscoveryResponseSlots).withPermit {
         val endpoint = validatedIosCastUrl(url)
         iosCastHttp
             .prepareRequest(endpoint) {
