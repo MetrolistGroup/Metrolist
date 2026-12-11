@@ -15,7 +15,10 @@ internal suspend fun completeRecognition(
     publish: (RecognitionStatus.Success) -> Unit,
     enrichmentScope: CoroutineScope,
 ): RecognitionStatus.Success {
-    var success = RecognitionStatus.Success(result)
+    var success = RecognitionStatus.Success(
+        result = result,
+        isResolvingYoutubeMatch = result.youtubeVideoId == null,
+    )
     try {
         save()
     } catch (error: CancellationException) {
@@ -27,15 +30,33 @@ internal suspend fun completeRecognition(
     publish(success)
     if (result.youtubeVideoId == null) {
         enrichmentScope.launch {
-            try {
-                val videoId = resolve() ?: return@launch
-                val enriched = success.copy(result = result.copy(youtubeVideoId = videoId))
+            val videoId =
+                try {
+                    resolve()
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    Timber.w(error, "Failed to resolve recognized song playback")
+                    null
+                }
+            if (videoId != null) {
+                val enriched =
+                    success.copy(
+                        result = result.copy(youtubeVideoId = videoId),
+                        isResolvingYoutubeMatch = false,
+                    )
                 publish(enriched)
-                if (success.historySaved) updateVideoId(videoId)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Timber.w(error, "Failed to resolve recognized song playback")
+                if (success.historySaved) {
+                    try {
+                        updateVideoId(videoId)
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        Timber.w(error, "Failed to update recognized song video ID in history")
+                    }
+                }
+            } else {
+                publish(success.copy(isResolvingYoutubeMatch = false))
             }
         }
     }
