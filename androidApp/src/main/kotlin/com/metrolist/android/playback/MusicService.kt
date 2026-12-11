@@ -3648,6 +3648,7 @@ class MusicService :
         generation: Long,
     ): MediaSession.MediaItemsWithStartPosition {
         playbackRestoreJob.join()
+        if (!automotivePlaybackRequestGate.isCurrentGeneration(generation)) throw CancellationException()
         if (request.matchQuery.isBlank()) {
             val state = player.queueState.value
             val current = state.entries.getOrNull(state.currentIndex)
@@ -4190,19 +4191,19 @@ class MusicService :
             isForPlayback: Boolean,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
             serviceScope.future {
+                val generation =
+                    if (isForPlayback) automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked) else null
                 (application as App).startup.await()
-                if (!isForPlayback) {
-                    playbackRestoreJob.join()
-                    val state = player.queueState.value
-                    val _ = state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
-                    return@future MediaSession.MediaItemsWithStartPosition(
-                        state.entries.map(::automotiveQueueItem),
-                        state.currentIndex,
-                        player.currentPosition.value,
-                    )
-                }
-                val generation = automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked)
-                resolveVoicePlayback(VoiceSearchRequest(""), generation)
+                if (generation != null) return@future resolveVoicePlayback(VoiceSearchRequest(""), generation)
+
+                awaitPlaybackRestore()
+                val state = player.queueState.value
+                val _ = state.entries.getOrNull(state.currentIndex) ?: throw CancellationException()
+                MediaSession.MediaItemsWithStartPosition(
+                    state.entries.map(::automotiveQueueItem),
+                    state.currentIndex,
+                    player.currentPosition.value,
+                )
             }
 
         override fun onSetMediaItems(

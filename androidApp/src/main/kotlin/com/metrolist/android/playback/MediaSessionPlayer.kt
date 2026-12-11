@@ -647,16 +647,17 @@ class MediaSessionPlayer(
     override fun seekTo(
         mediaItemIndex: Int,
         positionMs: Long,
-    ) = seekTo(mediaItemIndex, positionMs, PlaybackSeekSource("media_session", mapOf("command" to "seek_to")))
+    ) = seekTo(mediaItemIndex, positionMs, cancelPendingSelections = true)
 
     private fun seekTo(
         mediaItemIndex: Int,
         positionMs: Long,
-        source: PlaybackSeekSource,
+        source: PlaybackSeekSource = PlaybackSeekSource("media_session", mapOf("command" to "seek_to")),
+        cancelPendingSelections: Boolean = true,
     ) {
         if (isPlaybackLockedProvider()) return
         if (mediaItemIndex !in 0 until mediaItemCount) return
-        automotivePlaybackRequestGate?.cancelPendingRequests()
+        if (cancelPendingSelections) automotivePlaybackRequestGate?.cancelPendingRequests()
         val position = positionMs.coerceAtLeast(0L)
         val action = if (mediaItemIndex == getCurrentMediaItemIndex()) DcPlaybackAction.SEEK else DcPlaybackAction.SELECT
         if (interceptDeviceConnect(
@@ -1144,7 +1145,8 @@ class MediaSessionPlayer(
         val queueState = musicPlayer.queueState.value
         val selectedIndex = automotiveQueueIndex(mediaId, queueState.entries) ?: return false
         if (selectForAutomotivePlayback || selectedIndex != queueState.currentIndex) {
-            seekTo(selectedIndex, positionMs)
+            // Applying an accepted selection must leave later requests free to resolve.
+            seekTo(selectedIndex, positionMs, cancelPendingSelections = !selectForAutomotivePlayback)
             return true
         }
         if (musicPlayer.currentPosition.value != positionMs) seekTo(positionMs)
@@ -1200,7 +1202,9 @@ class MediaSessionPlayer(
             if (musicPlayer.currentMediaItemIndex.value != appliedStartIndex) {
                 musicPlayer.skipToQueueItem(appliedStartIndex, startPositionMs)
             } else {
-                if (musicPlayer.currentPosition.value != startPositionMs) seekTo(startPositionMs)
+                if (musicPlayer.currentPosition.value != startPositionMs) {
+                    seekTo(getCurrentMediaItemIndex(), startPositionMs, cancelPendingSelections = automotiveSelection == null)
+                }
                 musicPlayer.resume()
             }
             return
