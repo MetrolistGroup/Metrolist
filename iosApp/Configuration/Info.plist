@@ -38,6 +38,15 @@
     <true/>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_metrolist-connect._tcp.</string>
+        <string>_fcast._tcp.</string>
+        <string>_googlecast._tcp.</string>
+        <string>_sonos._tcp.</string>
+    </array>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Metrolist uses the local network to find nearby devices for casting and Device Connect.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -78,13 +87,5 @@
         <key>NSAllowsLocalNetworking</key>
         <true/>
     </dict>
-    <key>NSBonjourServices</key>
-    <array>
-        <string>_metrolist-connect._tcp</string>
-        <string>_fcast._tcp</string>
-        <string>_googlecast._tcp</string>
-    </array>
-    <key>NSLocalNetworkUsageDescription</key>
-    <string>Metrolist uses the local network to connect nearby Metrolist and cast devices.</string>
 </dict>
 </plist>

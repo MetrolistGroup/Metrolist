@@ -287,7 +287,7 @@ private fun MetrolistIOSContent() {
                 localInfoProvider = { buildLocalDeviceInfo(DeviceConnectDeviceType.IOS) },
                 dispatcher = Dispatchers.Main,
             ).also { manager ->
-                manager.remote.transferBlocked = { listenTogetherManager.hasActiveOrPendingRoom }
+                manager.remote.transferBlocked = { listenTogetherManager.hasActiveOrPendingRoom || playbackController.castOwnsPlayback }
                 playbackController.bindDeviceConnect(manager.remote)
             }
         }

@@ -33,6 +33,8 @@ enum class CastError {
     PLAYBACK_FAILED,
     STREAM_PORT_UNAVAILABLE,
     STREAM_UNREACHABLE,
+    BACKGROUND_EXPIRED,
+    LISTEN_TOGETHER_ACTIVE,
 }
 
 data class CastState(

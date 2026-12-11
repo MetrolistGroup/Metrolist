@@ -3229,6 +3229,12 @@
     <!-- Translators: Label for connected to cast device in the Cast device dialog. %1$s is the device name. -->
     <!-- Translators: Label for disconnect cast in the Cast device dialog. -->
     <string name="disconnect_cast">Disconnect</string>
+    <string name="cast_add_device_url">Add device by URL</string>
+    <string name="cast_keep_app_open">Keep Metrolist open for uninterrupted casting.</string>
+    <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
+    <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
+    <string name="cast_device_description_url">Device description URL</string>
+    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Local network access is required to find casting devices.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3239,8 +3245,8 @@
     <string name="cast_connection_failed">Could not connect to the casting device.</string>
     <!-- Translators: Error message about playback in the casting. -->
     <string name="cast_playback_failed">The casting device could not complete that playback action.</string>
-    <string name="cast_stream_port_unavailable">Could not open TCP port 57643 for casting. Check that this network is available and no other app is using the port.</string>
-    <string name="cast_stream_unreachable">The speaker has not requested the audio stream. Check that your firewall allows incoming TCP port 57643 from the speaker and that both devices are on the same network.</string>
+    <string name="cast_stream_port_unavailable">Could not open a local streaming port for casting. Check that this network is available.</string>
+    <string name="cast_stream_unreachable">The speaker has not requested the audio stream. Check that your firewall allows incoming streaming connections from the speaker and that both devices are on the same network.</string>
     <!-- Translators: Label for FCast in the Cast device dialog. -->
     <string name="fcast" translatable="false">FCast</string>
     <!-- Translators: Label for google cast in the Cast device dialog. -->

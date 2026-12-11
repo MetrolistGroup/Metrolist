@@ -2,9 +2,13 @@ package com.metrolist.shared.cast
 
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import kotlinx.atomicfu.atomic
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,14 +28,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import java.io.BufferedInputStream
-import java.io.BufferedOutputStream
-import java.io.EOFException
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.Socket
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -68,16 +65,18 @@ internal fun isCurrentFcastMediaItemEndEvent(
 
 internal class FcastSession(
     private val scope: CoroutineScope,
-    private val address: InetAddress,
+    private val host: String,
     private val port: Int,
     private val appVersion: String,
 ) : CastSession {
     private val json = Json { ignoreUnknownKeys = true }
-    private val socket = Socket()
-    private val writeLock = Any()
-    private val mediaStateLock = Any()
-    private lateinit var input: BufferedInputStream
-    private lateinit var output: BufferedOutputStream
+
+    @Volatile
+    private var socket: CastSocket? = null
+    private val writeLock = SynchronizedObject()
+    private val mediaStateLock = SynchronizedObject()
+    private lateinit var input: CastSocket
+    private lateinit var output: CastSocket
     private val receiverVersion = CompletableDeferred<Int>()
     private val _state = MutableStateFlow(CastSessionState())
     override val state: StateFlow<CastSessionState> = _state.asStateFlow()
@@ -133,11 +132,17 @@ internal class FcastSession(
                     mediaGeneration = mediaGeneration,
                 )
         }
-        if (!socket.isConnected) {
-            socket.connect(InetSocketAddress(address, port), CONNECT_TIMEOUT_MS)
-            socket.soTimeout = READ_TIMEOUT_MS
-            input = BufferedInputStream(socket.getInputStream())
-            output = BufferedOutputStream(socket.getOutputStream())
+        if (socket == null) {
+            val connected = openCastSocket(host, port, tls = false, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS)
+            synchronized(mediaStateLock) {
+                if (closed) {
+                    connected.close()
+                    error("Cast session closed during connection")
+                }
+                socket = connected
+                input = connected
+                output = connected
+            }
             readerJob = scope.launch(Dispatchers.IO) { readLoop() }
             send(OPCODE_VERSION, buildJsonObject { put("version", PROTOCOL_VERSION) }.toString())
             val receiverProtocol = withTimeoutOrNull(CONNECT_TIMEOUT_MS.toLong().milliseconds) { receiverVersion.await() } ?: 1
@@ -276,14 +281,14 @@ internal class FcastSession(
             while (!closed) {
                 val sizeBytes = input.readUpTo(4)
                 if (sizeBytes.isEmpty()) break
-                if (sizeBytes.size != 4) throw EOFException("Receiver closed during packet header")
-                val size = ByteBuffer.wrap(sizeBytes).order(ByteOrder.LITTLE_ENDIAN).int
+                if (sizeBytes.size != 4) throw IllegalStateException("Receiver closed during packet header")
+                val size = castFrameSize(sizeBytes, littleEndian = true)
                 require(size in 1..MAX_PACKET_SIZE)
                 val opcode = input.read()
-                if (opcode < 0) throw EOFException("Receiver closed before packet opcode")
+                if (opcode < 0) throw IllegalStateException("Receiver closed before packet opcode")
                 val bodyBytes = input.readUpTo(size - 1)
-                if (bodyBytes.size != size - 1) throw EOFException("Receiver closed during packet body")
-                val body = if (bodyBytes.isNotEmpty()) bodyBytes.toString(Charsets.UTF_8) else null
+                if (bodyBytes.size != size - 1) throw IllegalStateException("Receiver closed during packet body")
+                val body = if (bodyBytes.isNotEmpty()) bodyBytes.decodeToString() else null
                 handle(opcode, body)
             }
         } catch (error: Exception) {
@@ -415,19 +420,10 @@ internal class FcastSession(
         body: String? = null,
     ) {
         if (closed) return
-        val bytes = body?.toByteArray(Charsets.UTF_8) ?: ByteArray(0)
+        val bytes = body?.encodeToByteArray() ?: ByteArray(0)
         require(bytes.size + 1 <= MAX_PACKET_SIZE)
         synchronized(writeLock) {
-            output.write(
-                ByteBuffer
-                    .allocate(4)
-                    .order(ByteOrder.LITTLE_ENDIAN)
-                    .putInt(bytes.size + 1)
-                    .array(),
-            )
-            output.write(opcode)
-            output.write(bytes)
-            output.flush()
+            output.write(castFrameHeader(bytes.size + 1, littleEndian = true) + byteArrayOf(opcode.toByte()) + bytes)
         }
     }
 
@@ -439,7 +435,7 @@ internal class FcastSession(
         }
         heartbeatJob?.cancel()
         readerJob?.cancel()
-        val _ = runCatching { socket.close() }
+        val _ = runCatching { socket?.close() }
     }
 
     private companion object {

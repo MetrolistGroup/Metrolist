@@ -2,10 +2,15 @@ package com.metrolist.shared.cast
 
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import kotlinx.atomicfu.atomic
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -31,133 +37,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.DataInputStream
-import java.io.DataOutputStream
-import java.io.EOFException
-import java.io.InputStream
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.SocketTimeoutException
-import java.nio.ByteBuffer
-import java.security.SecureRandom
-import java.security.cert.X509Certificate
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicLong
-import javax.net.ssl.SSLContext
-import javax.net.ssl.SSLSocket
-import javax.net.ssl.X509TrustManager
+import kotlin.concurrent.Volatile
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
-
-internal data class CastWireMessage(
-    val sourceId: String,
-    val destinationId: String,
-    val namespace: String,
-    val payload: String,
-)
-
-internal fun encodeCastWireMessage(message: CastWireMessage): ByteArray {
-    val output = ByteArrayOutputStream()
-    writeVarintField(output, 1, 0)
-    writeStringField(output, 2, message.sourceId)
-    writeStringField(output, 3, message.destinationId)
-    writeStringField(output, 4, message.namespace)
-    writeVarintField(output, 5, 0)
-    writeStringField(output, 6, message.payload)
-    return output.toByteArray()
-}
-
-internal fun decodeCastWireMessage(bytes: ByteArray): CastWireMessage {
-    val input = ByteArrayInputStream(bytes)
-    var sourceId = ""
-    var destinationId = ""
-    var namespace = ""
-    var payload = ""
-    while (input.available() > 0) {
-        val tag = readVarint(input).toInt()
-        val field = tag ushr 3
-        val wireType = tag and 7
-        when {
-            wireType == 0 -> {
-                readVarint(input)
-            }
-
-            wireType == 2 -> {
-                val length = readVarint(input).toInt()
-                require(length in 0..MAX_CAST_MESSAGE_SIZE && length <= input.available())
-                val value = input.readUpTo(length).toString(Charsets.UTF_8)
-                when (field) {
-                    2 -> sourceId = value
-                    3 -> destinationId = value
-                    4 -> namespace = value
-                    6 -> payload = value
-                }
-            }
-
-            else -> {
-                error("Unsupported Cast wire type")
-            }
-        }
-    }
-    return CastWireMessage(sourceId, destinationId, namespace, payload)
-}
-
-internal fun readGoogleCastFrameSize(input: InputStream): Int? {
-    val sizeBytes = input.readUpTo(Int.SIZE_BYTES)
-    if (sizeBytes.isEmpty()) return null
-    if (sizeBytes.size != Int.SIZE_BYTES) throw EOFException("Receiver closed during message header")
-    return ByteBuffer.wrap(sizeBytes).int
-}
-
-private fun writeVarintField(
-    output: ByteArrayOutputStream,
-    field: Int,
-    value: Long,
-) {
-    writeVarint(output, (field shl 3).toLong())
-    writeVarint(output, value)
-}
-
-private fun writeStringField(
-    output: ByteArrayOutputStream,
-    field: Int,
-    value: String,
-) {
-    val bytes = value.toByteArray(Charsets.UTF_8)
-    writeVarint(output, ((field shl 3) or 2).toLong())
-    writeVarint(output, bytes.size.toLong())
-    output.write(bytes)
-}
-
-private fun writeVarint(
-    output: ByteArrayOutputStream,
-    value: Long,
-) {
-    var remaining = value
-    while (true) {
-        if (remaining and -128L == 0L) {
-            output.write(remaining.toInt())
-            return
-        }
-        output.write((remaining.toInt() and 0x7f) or 0x80)
-        remaining = remaining ushr 7
-    }
-}
-
-private fun readVarint(input: InputStream): Long {
-    var result = 0L
-    var shift = 0
-    while (shift < 64) {
-        val value = input.read()
-        require(value >= 0)
-        result = result or ((value and 0x7f).toLong() shl shift)
-        if (value and 0x80 == 0) return result
-        shift += 7
-    }
-    error("Invalid varint")
-}
 
 internal fun CastSessionState.withGoogleCastMedia(
     durationMs: Long,
@@ -206,20 +89,23 @@ internal fun receiverApplicationRunning(
 
 internal class GoogleCastSession(
     private val scope: CoroutineScope,
-    private val address: InetAddress,
+    private val host: String,
     private val port: Int,
 ) : CastSession {
     private val json = Json { ignoreUnknownKeys = true }
-    private val sourceId = "sender-${SecureRandom().nextInt().toUInt()}"
-    private val requestIds = AtomicInteger(0)
-    private val messageSequences = AtomicLong(0L)
+    private val sourceId = "sender-${Random.nextInt().toUInt()}"
+    private val requestIds = atomic(0)
+    private val receiverAuthenticated = atomic(false)
+    private var receiverPolicy = CastReceiverPolicy.UNRESTRICTED
+    private val messageSequences = atomic(0L)
     private val messages = MutableSharedFlow<Pair<Long, CastWireMessage>>(replay = 16, extraBufferCapacity = 32)
     private val _state = MutableStateFlow(CastSessionState())
     override val state: StateFlow<CastSessionState> = _state.asStateFlow()
-    private val writeLock = Any()
-    private lateinit var socket: SSLSocket
-    private lateinit var input: DataInputStream
-    private lateinit var output: DataOutputStream
+    private val writeLock = SynchronizedObject()
+    private val stateLock = SynchronizedObject()
+    private lateinit var socket: CastSocket
+    private lateinit var input: CastSocket
+    private lateinit var output: CastSocket
     private var readerJob: Job? = null
     private var heartbeatJob: Job? = null
     private var pollingJob: Job? = null
@@ -269,8 +155,10 @@ internal class GoogleCastSession(
                     }
                 }
         }
-        synchronized(this@GoogleCastSession) {
+        synchronized(stateLock) {
             check(!closed)
+            check(receiverAuthenticated.value)
+            check(receiverPolicy != CastReceiverPolicy.AUDIO_ONLY || media.resource.mimeType?.startsWith("audio/") == true)
             loading = true
             _state.value =
                 _state.value
@@ -350,7 +238,7 @@ internal class GoogleCastSession(
         val (statusSeq, statusResponse) = requestWithSeq(RECEIVER_NAMESPACE, RECEIVER_ID, "GET_STATUS")
         var matched = findDefaultReceiver(statusResponse)?.let { statusSeq to it }
         if (matched == null) {
-            val launchStartSeq = messageSequences.get()
+            val launchStartSeq = messageSequences.value
             val (launchSeq, launchResponse) =
                 requestWithSeq(RECEIVER_NAMESPACE, RECEIVER_ID, "LAUNCH", LAUNCH_TIMEOUT_MS) {
                     put("appId", DEFAULT_MEDIA_RECEIVER_APP_ID)
@@ -368,13 +256,13 @@ internal class GoogleCastSession(
                                     ?.let(::findDefaultReceiver)
                                     ?.let { seq to it }
                             }.first()
-                    } ?: throw SocketTimeoutException("Cast LAUNCH timed out after ${LAUNCH_TIMEOUT_MS}ms")
+                    } ?: throw IllegalStateException("Cast LAUNCH timed out after ${LAUNCH_TIMEOUT_MS}ms")
             }
         }
         val (matchedSeq, application) = matched
         val nextTransportId = application["transportId"]?.jsonPrimitive?.contentOrNull ?: error("Missing Cast transport")
         val nextSessionId = application["sessionId"]?.jsonPrimitive?.contentOrNull
-        synchronized(this) {
+        synchronized(stateLock) {
             check(!closed)
             check(
                 latestReceiverStatusSeq <= matchedSeq ||
@@ -417,30 +305,36 @@ internal class GoogleCastSession(
 
     override suspend fun stop() = withContext(Dispatchers.IO) { sendMediaCommand("STOP") }
 
-    private fun connectSocket() {
-        // Cast receivers use self-signed TLS certificates; the socket is scoped to the LAN address selected through discovery.
-        val trustManager =
-            object : X509TrustManager {
-                override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
-
-                override fun checkClientTrusted(
-                    chain: Array<out X509Certificate>?,
-                    authType: String?,
-                ) = Unit
-
-                override fun checkServerTrusted(
-                    chain: Array<out X509Certificate>?,
-                    authType: String?,
-                ) = Unit
+    private suspend fun connectSocket() {
+        val connected = openCastSocket(host, port, tls = true, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS)
+        try {
+            suspendCancellableCoroutine<Unit> { continuation ->
+                // Closing this provisional socket wakes native DeviceAuth reads on cancellation.
+                continuation.invokeOnCancellation { val _ = runCatching { connected.close() } }
+                continuation.resumeWith(
+                    runCatching {
+                        continuation.context.ensureActive()
+                        synchronized(stateLock) {
+                            check(!closed) { "Cast session closed during connection" }
+                            socket = connected
+                            input = connected
+                            output = connected
+                        }
+                        val policy = authenticateCastReceiver(connected)
+                        continuation.context.ensureActive()
+                        synchronized(stateLock) {
+                            check(!closed)
+                            receiverPolicy = policy
+                            receiverAuthenticated.value = true
+                        }
+                    },
+                )
             }
-        val context = SSLContext.getInstance("TLS")
-        context.init(null, arrayOf(trustManager), SecureRandom())
-        socket = context.socketFactory.createSocket() as SSLSocket
-        socket.connect(InetSocketAddress(address, port), CONNECT_TIMEOUT_MS)
-        socket.soTimeout = READ_TIMEOUT_MS
-        socket.startHandshake()
-        input = DataInputStream(socket.inputStream)
-        output = DataOutputStream(socket.outputStream)
+        } catch (error: Throwable) {
+            val _ = runCatching { connected.close() }
+            close()
+            throw error
+        }
     }
 
     private suspend fun request(
@@ -476,7 +370,7 @@ internal class GoogleCastSession(
                             ?.takeIf { it["requestId"]?.jsonPrimitive?.intOrNull == requestId }
                             ?.let { seq to it }
                     }.first()
-            } ?: throw SocketTimeoutException("Cast $type timed out after ${timeoutMs}ms")
+            } ?: throw IllegalStateException("Cast $type timed out after ${timeoutMs}ms")
         } finally {
             if (type == "LOAD" && currentLoadRequestId == requestId) currentLoadRequestId = null
         }
@@ -517,19 +411,18 @@ internal class GoogleCastSession(
         payload: String,
     ) {
         if (closed) return
+        check(receiverAuthenticated.value)
         val bytes = encodeCastWireMessage(CastWireMessage(sourceId, destinationId, namespace, payload))
         require(bytes.size <= MAX_CAST_MESSAGE_SIZE)
         synchronized(writeLock) {
-            output.writeInt(bytes.size)
-            output.write(bytes)
-            output.flush()
+            output.write(castFrameHeader(bytes.size, littleEndian = false) + bytes)
         }
     }
 
     private fun readLoop() {
         try {
             while (!closed) {
-                val size = readGoogleCastFrameSize(input) ?: break
+                val size = readCastFrameSize(input, littleEndian = false) ?: break
                 require(size in 1..MAX_CAST_MESSAGE_SIZE)
                 val message = decodeCastWireMessage(input.readUpTo(size).also { require(it.size == size) })
                 if (message.namespace == HEARTBEAT_NAMESPACE && message.payloadObject()?.type() == "PING") {
@@ -563,13 +456,12 @@ internal class GoogleCastSession(
         }
     }
 
-    @Synchronized
     private fun updateMediaStatus(
         payload: JsonObject,
         loadedMediaGeneration: Long? = null,
-    ) {
-        if (closed) return
-        val status = payload["status"]?.jsonArray?.firstOrNull()?.jsonObject ?: return
+    ) = synchronized(stateLock) {
+        if (closed) return@synchronized
+        val status = payload["status"]?.jsonArray?.firstOrNull()?.jsonObject ?: return@synchronized
         val statusMediaSessionId = status["mediaSessionId"]?.jsonPrimitive?.intOrNull
         val statusMediaGeneration =
             if (loadedMediaGeneration != null) {
@@ -577,17 +469,17 @@ internal class GoogleCastSession(
                 if (statusMediaSessionId != null) pendingMediaGeneration = null
                 loadedMediaGeneration
             } else {
-                val sessionId = statusMediaSessionId ?: return
+                val sessionId = statusMediaSessionId ?: return@synchronized
                 mediaSessionGenerations[sessionId]
                     ?: pendingMediaGeneration?.also {
                         mediaSessionGenerations[sessionId] = it
                         pendingMediaGeneration = null
-                    } ?: return
+                    } ?: return@synchronized
             }
         if (pendingMediaGeneration == null) {
-            mediaSessionGenerations.entries.removeIf { it.value < statusMediaGeneration - 1L }
+            mediaSessionGenerations.entries.removeAll { it.value < statusMediaGeneration - 1L }
         }
-        if (statusMediaGeneration != mediaGeneration) return
+        if (statusMediaGeneration != mediaGeneration) return@synchronized
         mediaSessionId = statusMediaSessionId ?: mediaSessionId
         updatePlaybackPosition()
         val current = _state.value
@@ -595,7 +487,7 @@ internal class GoogleCastSession(
         val idleReason = status["idleReason"]?.jsonPrimitive?.contentOrNull
         if (playerState == "IDLE" && idleReason == "ERROR") {
             close()
-            return
+            return@synchronized
         }
         val duration =
             status["media"]
@@ -619,24 +511,23 @@ internal class GoogleCastSession(
             )
     }
 
-    @Synchronized
-    private fun updatePlaybackPosition() {
-        if (closed) return
-        val current = _state.value
-        if (current.connected && current.isPlaying && !current.isBuffering && !current.hasEnded) {
-            val positionMs = current.positionMs + positionUpdatedAt.elapsedNow().inWholeMilliseconds
-            _state.value =
-                current.copy(positionMs = positionMs.coerceAtMost(current.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE))
+    private fun updatePlaybackPosition() =
+        synchronized(stateLock) {
+            if (closed) return@synchronized
+            val current = _state.value
+            if (current.connected && current.isPlaying && !current.isBuffering && !current.hasEnded) {
+                val positionMs = current.positionMs + positionUpdatedAt.elapsedNow().inWholeMilliseconds
+                _state.value =
+                    current.copy(positionMs = positionMs.coerceAtMost(current.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE))
+            }
+            positionUpdatedAt = TimeSource.Monotonic.markNow()
         }
-        positionUpdatedAt = TimeSource.Monotonic.markNow()
-    }
 
-    @Synchronized
     private fun updateReceiverStatus(
         payload: JsonObject,
         seq: Long,
-    ) {
-        if (closed) return
+    ) = synchronized(stateLock) {
+        if (closed) return@synchronized
         if (seq > latestReceiverStatusSeq) {
             latestReceiverStatusSeq = seq
             latestDefaultReceiverSessionId = findDefaultReceiver(payload)?.get("sessionId")?.jsonPrimitive?.contentOrNull
@@ -650,13 +541,13 @@ internal class GoogleCastSession(
                 ?.jsonPrimitive
                 ?.doubleOrNull
         if (level != null) _state.value = _state.value.copy(volume = level.toFloat().coerceIn(0f, 1f))
-        val status = payload["status"]?.jsonObject ?: return
-        val sessionId = receiverSessionId ?: return
-        if (receiverApplicationRunning(status, sessionId)) return
+        val status = payload["status"]?.jsonObject ?: return@synchronized
+        val sessionId = receiverSessionId ?: return@synchronized
+        if (receiverApplicationRunning(status, sessionId)) return@synchronized
         if (!loading && !_state.value.hasEnded) {
             // Another sender or the user stopped the receiver app during playback.
             close()
-            return
+            return@synchronized
         }
         // Between tracks, the next load relaunches the receiver app instead of sending LOAD to a dead transport.
         transportId = null
@@ -673,20 +564,22 @@ internal class GoogleCastSession(
                 application.jsonObject["appId"]?.jsonPrimitive?.contentOrNull == DEFAULT_MEDIA_RECEIVER_APP_ID
             }?.jsonObject
 
-    private fun CastWireMessage.payloadObject(): JsonObject? = runCatching { json.parseToJsonElement(payload).jsonObject }.getOrNull()
+    private fun CastWireMessage.payloadObject(): JsonObject? =
+        if (binaryPayload == null) runCatching { json.parseToJsonElement(payload).jsonObject }.getOrNull() else null
 
     private fun JsonObject.type(): String? = this["type"]?.jsonPrimitive?.contentOrNull
 
-    @Synchronized
-    override fun close() {
-        if (closed) return
-        closed = true
-        pollingJob?.cancel()
-        heartbeatJob?.cancel()
-        readerJob?.cancel()
-        val _ = runCatching { socket.close() }
-        _state.value = CastSessionState(mediaGeneration = mediaGeneration)
-    }
+    override fun close() =
+        synchronized(stateLock) {
+            if (closed) return@synchronized
+            closed = true
+            receiverAuthenticated.value = false
+            pollingJob?.cancel()
+            heartbeatJob?.cancel()
+            readerJob?.cancel()
+            val _ = runCatching { socket.close() }
+            _state.value = CastSessionState(mediaGeneration = mediaGeneration)
+        }
 
     private companion object {
         const val RECEIVER_ID = "receiver-0"
@@ -708,5 +601,3 @@ internal class GoogleCastSession(
         const val MAX_CONSECUTIVE_POLL_ERRORS = 5
     }
 }
-
-private const val MAX_CAST_MESSAGE_SIZE = 512 * 1024

@@ -12,6 +12,7 @@ import coil3.size.Size
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.isEnabled
+import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
 import com.metrolist.shared.equalizer.AudioSpectrumMeter
 import com.metrolist.shared.equalizer.EqualizerProfiles
@@ -227,6 +228,19 @@ class MusicPlayer internal constructor(
     internal var onRemoteTogglePlayPause: (() -> Boolean)? = null
     internal var isDeviceConnectFollower: () -> Boolean = { false }
     internal var canResumeOnBluetoothConnect: () -> Boolean = { false }
+    internal var onRemoteCastPlayPause: ((Boolean?) -> Boolean)? = null
+    private var castPlaybackState: CastState? = null
+
+    internal fun updateCastPlayback(state: CastState) {
+        if (state.isConnected && castPlaybackState == null) configureAudioSession()
+        if (castPlaybackState != null && !state.isConnected && state.mediaVideoId == _currentSong.value?.id) {
+            _currentPosition.value = state.positionMs
+            _duration.value = state.durationMs
+        }
+        castPlaybackState = state.takeIf { it.isConnected }
+        updateNowPlayingInfo()
+    }
+
     internal val sabrPreparationFailures = MutableSharedFlow<IosAudioCaptureFailure>(extraBufferCapacity = 8)
     private val playbackCommandEvents = MutableStateFlow(0L)
     internal val playbackCommands = playbackCommandEvents.asStateFlow()
@@ -295,7 +309,9 @@ class MusicPlayer internal constructor(
         sampleChanges.trySend(Unit)
     }
 
-    internal fun currentPositionMs(): Long = nativePositionMs().coerceAtMost(_duration.value.takeIf { it > 0L } ?: Long.MAX_VALUE)
+    internal fun currentPositionMs(): Long =
+        castPlaybackState?.positionMs
+            ?: nativePositionMs().coerceAtMost(_duration.value.takeIf { it > 0L } ?: Long.MAX_VALUE)
 
     private fun nativePositionMs(): Long {
         if (isResourceReloadSeekPending || isPositionSeekPending || player.currentItem == null) {
@@ -2531,6 +2547,10 @@ class MusicPlayer internal constructor(
         val center = MPRemoteCommandCenter.sharedCommandCenter()
         register(center.playCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
+            if (onRemoteCastPlayPause?.invoke(true) == true) {
+                playbackCommandEvents.update { it + 1 }
+                return@register MPRemoteCommandHandlerStatusSuccess
+            }
             Settings.shared.pendingContinuePlayback = false
             pendingInterruptionRecovery = false
             if (onRemotePlay?.invoke() != true) resume()
@@ -2538,6 +2558,10 @@ class MusicPlayer internal constructor(
         }
         register(center.pauseCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
+            if (onRemoteCastPlayPause?.invoke(false) == true) {
+                playbackCommandEvents.update { it + 1 }
+                return@register MPRemoteCommandHandlerStatusSuccess
+            }
             Settings.shared.pendingContinuePlayback = false
             wasPlayingBeforeInterruption = false
             pendingInterruptionRecovery = false
@@ -2547,7 +2571,7 @@ class MusicPlayer internal constructor(
         }
         register(center.togglePlayPauseCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
-            if (onRemoteTogglePlayPause?.invoke() == true) {
+            if (onRemoteCastPlayPause?.invoke(null) == true || onRemoteTogglePlayPause?.invoke() == true) {
                 playbackCommandEvents.update { it + 1 }
                 return@register MPRemoteCommandHandlerStatusSuccess
             }
@@ -2658,7 +2682,7 @@ class MusicPlayer internal constructor(
     private fun updateNowPlayingInfo() {
         if (!hasActiveNowPlayingSession) return
         val song = nowPlayingSong.value ?: return
-        val followed = deviceConnectPlayback
+        val followed = deviceConnectPlayback.takeIf { castPlaybackState == null }
         publishedDurationMs = _duration.value
         val queueList = followed?.queue?.displayedItems ?: queue.songs.value
         val queueIndex = followed?.queue?.currentIndex ?: queue.currentIndex.value
@@ -2666,11 +2690,12 @@ class MusicPlayer internal constructor(
             mutableMapOf<Any?, Any?>(
                 MPMediaItemPropertyTitle to song.title,
                 MPMediaItemPropertyArtist to song.artists.joinToString { it.name },
-                MPMediaItemPropertyPlaybackDuration to (followed?.durationMs ?: _duration.value) / 1000.0,
+                MPMediaItemPropertyPlaybackDuration to (castPlaybackState?.durationMs ?: followed?.durationMs ?: _duration.value) / 1000.0,
                 MPNowPlayingInfoPropertyElapsedPlaybackTime to (followed?.positionMs ?: currentPositionMs()) / 1000.0,
                 MPNowPlayingInfoPropertyPlaybackRate to
                     (
-                        followed?.let { if (it.playing && it.ready) it.speed else 0f }
+                        castPlaybackState?.let { if (it.isPlaying && !it.isBuffering) 1f else 0f }
+                            ?: followed?.let { if (it.playing && it.ready) it.speed else 0f }
                             ?: if (_isPlaying.value &&
                                 player.timeControlStatus == AVPlayerTimeControlStatusPlaying
                             ) {

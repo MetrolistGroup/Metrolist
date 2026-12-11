@@ -86,6 +86,7 @@ interface PlaybackController {
     val canSkipPrevious: Boolean get() = state.value.canSkipPrevious
     val supportsVideoPlayback: Boolean get() = true
     val supportsCasting: Boolean get() = true
+    val castingRequiresForeground: Boolean get() = false
     val explicitPlaybackGeneration: Long get() = 0L
     val playbackReplacementGeneration: Long get() = explicitPlaybackGeneration
 
@@ -232,6 +233,8 @@ interface PlaybackController {
     fun setVideoMode(wantVideo: Boolean) = Unit
 
     fun reportVideoPlaybackFailure() = setVideoMode(false)
+
+    val addManualCastDevice: ((String) -> Unit)? get() = null
 
     fun startCastDiscovery() = Unit
 

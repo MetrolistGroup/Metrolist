@@ -34,7 +34,6 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.w3c.dom.Element
 import java.io.ByteArrayInputStream
-import java.io.EOFException
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -133,10 +132,19 @@ class CastProtocolTest {
 
     @Test
     fun cleanGoogleCastHeaderEofIsNormalButPartialHeaderFails() {
-        assertNull(readGoogleCastFrameSize(ByteArrayInputStream(byteArrayOf())))
-        assertFailsWith<EOFException> {
-            readGoogleCastFrameSize(ByteArrayInputStream(byteArrayOf(0, 0)))
+        fun socket(bytes: ByteArray): CastSocket {
+            val input = ByteArrayInputStream(bytes)
+            return object : CastSocket {
+                override fun read(count: Int): ByteArray = input.readNBytes(count)
+
+                override fun write(bytes: ByteArray) = Unit
+
+                override fun close() = input.close()
+            }
         }
+        assertNull(readCastFrameSize(socket(byteArrayOf()), littleEndian = false))
+        assertFailsWith<IllegalStateException> { readCastFrameSize(socket(byteArrayOf(0, 0)), littleEndian = false) }
+        assertEquals(42, readCastFrameSize(socket(byteArrayOf(0, 0, 0, 42)), littleEndian = false))
     }
 
     @Test
@@ -531,6 +539,31 @@ class CastProtocolTest {
     }
 
     @Test
+    fun portableWireCodecReadsAProtobufCastFrameAndRejectsTruncation() {
+        val fixture = byteArrayOf(8, 0, 18, 1, 115, 26, 1, 114, 34, 1, 110, 40, 0, 50, 2, 123, 125)
+        val message = CastWireMessage("s", "r", "n", "{}")
+        assertEquals(message, decodeCastWireMessage(fixture))
+        assertEquals(fixture.toList(), encodeCastWireMessage(message).toList())
+        assertEquals(message, decodeCastWireMessage(fixture + byteArrayOf(64, 1, 74, 2, 7, 8)))
+        assertEquals(message, decodeCastWireMessage(fixture + byteArrayOf(64) + ByteArray(9) { -1 } + byteArrayOf(1)))
+        assertEquals("", decodeCastWireMessage(byteArrayOf(64, 1)).payload)
+        assertEquals("", decodeCastWireMessage(byteArrayOf(40, 2)).payload)
+        assertFails { decodeCastWireMessage(fixture.copyOf(fixture.size - 1)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(50, -128)) }
+        assertFails { decodeCastWireMessage(fixture.copyOf().apply { this[12] = 1 }) }
+        assertFails { decodeCastWireMessage(fixture + byteArrayOf(58, 0)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(40, 0, 58, 2, 0, 0)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(50, 2, 123, 125)) }
+        assertEquals("{}", decodeCastWireMessage(byteArrayOf(40, 0, 50, 2, 123, 125)).payload)
+        assertFails { decodeCastWireMessage(byteArrayOf(40, 0, 50, -126, -128, -128, -128, 16, 123, 125)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(40, 0, 50) + ByteArray(9) { -1 } + byteArrayOf(1)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(40) + ByteArray(9) { -128 } + byteArrayOf(2)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(-78, -128, -128, -128, 16, 2, 123, 125)) }
+        assertEquals(256, castFrameSize(byteArrayOf(0, 1, 0, 0), littleEndian = true))
+        assertEquals(256, castFrameSize(byteArrayOf(0, 0, 1, 0), littleEndian = false))
+    }
+
+    @Test
     fun castWireMessageRoundTrips() {
         val expected =
             CastWireMessage(
@@ -541,6 +574,30 @@ class CastProtocolTest {
             )
 
         assertEquals(expected, decodeCastWireMessage(encodeCastWireMessage(expected)))
+    }
+
+    @Test
+    fun castDeviceAuthChallengeMatchesTheOpenScreenWireSchema() {
+        // Reduced cast_channel.proto challenge with nonce 00..0f, PKCS#1 v1.5 and SHA-256.
+        val fixture =
+            (
+                "0800120873656e6465722d301a0a72656365697665722d30222875726e3a782d636173743a636f6d2e676f6f676c652e" +
+                    "636173742e74702e6465766963656175746828013a180a1608011210000102030405060708090a0b0c0d0e0f1801"
+            ).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        val message = decodeCastWireMessage(fixture)
+        assertEquals("sender-0", message.sourceId)
+        assertEquals("receiver-0", message.destinationId)
+        assertEquals(CAST_AUTH_NAMESPACE, message.namespace)
+        assertEquals("", message.payload)
+        assertEquals(castAuthChallenge(ByteArray(16) { it.toByte() }).toList(), message.binaryPayload?.toList())
+        assertEquals(fixture.toList(), encodeCastWireMessage(message).toList())
+        assertFails { decodeCastWireMessage(fixture.copyOf(fixture.size - 1)) }
+        assertFails { decodeCastWireMessage(fixture + byteArrayOf(50, 2, 123, 125)) }
+        assertFails { decodeCastWireMessage(byteArrayOf(50, 2, 123, 125) + fixture) }
+        assertFails { decodeCastAuthPayload(fixture) } // A challenge is not a receiver reply.
+        assertFails { decodeCastAuthResponse(byteArrayOf(26, 2, 8, 0), ByteArray(16)) } // DeviceAuthMessage.error.
+        assertFails { CastAuthProto(byteArrayOf(18, -1, -1, -1, -1, 15)) }
+        assertFails { CastAuthProto(ByteArray(MAX_CAST_AUTH_SIZE + 1)) }
     }
 
     @Test
