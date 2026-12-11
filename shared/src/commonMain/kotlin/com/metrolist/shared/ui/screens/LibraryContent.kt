@@ -1379,22 +1379,21 @@ internal fun prepareLibraryItems(
         items
             .filterNot { it is EpisodeItem || (it is SongItem && filter?.isSongFilter != true) }
             .filterForLibrary(filter, hiddenItemKeys)
-            .let { visible ->
-                if (filter == LibraryFilter.DOWNLOADED) {
-                    val albumIds = visible.filterIsInstance<AlbumItem>().mapTo(mutableSetOf(), AlbumItem::id)
-                    val albumSongIds = albumIds.flatMapTo(mutableSetOf()) { downloadedAlbumSongIds[it].orEmpty() }
-                    visible.filterNot { it is SongItem && (it.album?.id in albumIds || it.id in albumSongIds) }
-                } else {
-                    visible
-                }
-            }
     val matches =
         if (query.isBlank()) {
             visibleItems
         } else {
             visibleItems.filterForLibrarySearch(query) + contentMatchedSongs.filterForLibrary(filter, hiddenItemKeys)
         }
-    return sortLibraryItems(matches.distinctBy { it::class to it.id }, sort, manualOrder, direction, artistAliases)
+    val groupedMatches =
+        if (filter == LibraryFilter.DOWNLOADED) {
+            val albumIds = matches.filterIsInstance<AlbumItem>().mapTo(mutableSetOf(), AlbumItem::id)
+            val albumSongIds = albumIds.flatMapTo(mutableSetOf()) { downloadedAlbumSongIds[it].orEmpty() }
+            matches.filterNot { it is SongItem && (it.album?.id in albumIds || it.id in albumSongIds) }
+        } else {
+            matches
+        }
+    return sortLibraryItems(groupedMatches.distinctBy { it::class to it.id }, sort, manualOrder, direction, artistAliases)
 }
 
 internal fun dispatchLibraryItemClick(
