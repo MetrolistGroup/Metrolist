@@ -294,6 +294,8 @@ internal fun MobileLibrary(
                 items = uiState.items,
                 albumItems = uiState.albums,
                 downloadedItems = uiState.downloadedSongs,
+                downloadedAlbums = uiState.downloadedAlbums,
+                downloadedAlbumSongIds = uiState.downloadedAlbumSongIds,
                 searchQuery = searchQuery,
                 isSearchOpen = isSearchOpen,
                 onSearchQueryChange = { searchQuery = it },

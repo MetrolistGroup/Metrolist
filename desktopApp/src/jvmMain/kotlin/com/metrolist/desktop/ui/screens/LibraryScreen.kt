@@ -206,6 +206,8 @@ fun LibraryScreen(
                 items = items,
                 albumItems = LibraryContentState.libraryAlbums,
                 downloadedItems = LibraryContentState.downloadedSongs,
+                downloadedAlbums = LibraryContentState.downloadedAlbums,
+                downloadedAlbumSongIds = LibraryContentState.downloadedAlbumSongIds,
                 autoPlaylists = autoPlaylists,
                 hiddenItemKeys = hiddenItemKeys,
                 isLoading = LibraryContentState.isLibraryLoading,

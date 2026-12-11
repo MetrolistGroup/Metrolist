@@ -280,6 +280,8 @@ fun LibraryContent(
     presentation: LibraryPresentation = remember { LibraryPresentation() },
     albumItems: List<AlbumItem>? = null,
     downloadedItems: List<SongItem> = emptyList(),
+    downloadedAlbums: List<AlbumItem> = emptyList(),
+    downloadedAlbumSongIds: Map<String, List<String>> = emptyMap(),
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -303,8 +305,8 @@ fun LibraryContent(
             }
 
             LibraryFilter.DOWNLOADED -> {
-                remember(items, albumItems, downloadedItems) {
-                    (items + albumItems.orEmpty()).filter {
+                remember(items, albumItems, downloadedItems, downloadedAlbums) {
+                    (items + albumItems.orEmpty() + downloadedAlbums).filter {
                         (it is AlbumItem && it.isDownloaded) || (it is PlaylistItem && it.isDownloaded)
                     } + downloadedItems
                 }
@@ -365,6 +367,7 @@ fun LibraryContent(
             searchQuery,
             searchMatches,
             artistAliases,
+            downloadedAlbumSongIds,
         ) {
             LibraryPresentationInput(
                 contentItems,
@@ -377,6 +380,7 @@ fun LibraryContent(
                 searchQuery,
                 searchMatches,
                 artistAliases,
+                downloadedAlbumSongIds,
             )
         }
     val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
@@ -1369,6 +1373,7 @@ internal fun prepareLibraryItems(
     query: String,
     contentMatchedSongs: List<SongItem>,
     artistAliases: Map<String, String> = emptyMap(),
+    downloadedAlbumSongIds: Map<String, List<String>> = emptyMap(),
 ): List<YTItem> {
     val visibleItems =
         items
@@ -1380,7 +1385,15 @@ internal fun prepareLibraryItems(
         } else {
             visibleItems.filterForLibrarySearch(query) + contentMatchedSongs.filterForLibrary(filter, hiddenItemKeys)
         }
-    return sortLibraryItems(matches.distinctBy { it::class to it.id }, sort, manualOrder, direction, artistAliases)
+    val groupedMatches =
+        if (filter == LibraryFilter.DOWNLOADED) {
+            val albumIds = matches.filterIsInstance<AlbumItem>().mapTo(mutableSetOf(), AlbumItem::id)
+            val albumSongIds = albumIds.flatMapTo(mutableSetOf()) { downloadedAlbumSongIds[it].orEmpty() }
+            matches.filterNot { it is SongItem && (it.album?.id in albumIds || it.id in albumSongIds) }
+        } else {
+            matches
+        }
+    return sortLibraryItems(groupedMatches.distinctBy { it::class to it.id }, sort, manualOrder, direction, artistAliases)
 }
 
 internal fun dispatchLibraryItemClick(

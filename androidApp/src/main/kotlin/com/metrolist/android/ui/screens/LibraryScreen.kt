@@ -530,6 +530,8 @@ fun LibraryScreen(
                     items = uiState.items,
                     albumItems = uiState.albums,
                     downloadedItems = uiState.downloadedSongs,
+                    downloadedAlbums = uiState.downloadedAlbums,
+                    downloadedAlbumSongIds = uiState.downloadedAlbumSongIds,
                     autoPlaylists = autoPlaylists,
                     hiddenItemKeys = hiddenItemKeys,
                     isLoading = uiState.isLoading,

@@ -201,6 +201,8 @@ class LibraryViewModel(
     private var localItems = emptyMap<LocalLibraryCollection, List<YTItem>>()
     private var localCollectionSongs = emptyList<SongItem>()
     private var localDownloadedSongs = emptyList<SongItem>()
+    private var localDownloadedAlbums = emptyList<AlbumItem>()
+    private var localDownloadedAlbumSongIds = emptyMap<String, List<String>>()
     private var localItemsAccountKey: String? = null
 
     private fun requestLocalReload(collections: Set<LocalLibraryCollection> = LocalLibraryCollection.entries.toSet()) {
@@ -726,6 +728,8 @@ class LibraryViewModel(
                 items = (LibraryDeletionTracker.filterDeleted(items) + collectionSongs).distinctBy(::libraryItemKey),
                 albums = albums?.let(LibraryDeletionTracker::filterDeleted)?.filterIsInstance<AlbumItem>() ?: it.albums,
                 downloadedSongs = localDownloadedSongs,
+                downloadedAlbums = LibraryDeletionTracker.filterDeleted(localDownloadedAlbums).filterIsInstance<AlbumItem>(),
+                downloadedAlbumSongIds = localDownloadedAlbumSongIds,
                 isLoading = false,
             )
         }
@@ -994,6 +998,9 @@ class LibraryViewModel(
             }
         val albums =
             if (LocalLibraryCollection.ALBUMS in collections) {
+                val downloadedAlbumIds = downloadedKeys.filter { it.startsWith("album:") }.map { it.removePrefix("album:") }
+                localDownloadedAlbums = dao.getAlbumsByIds(downloadedAlbumIds).map { it.toLibraryAlbumItem() }
+                localDownloadedAlbumSongIds = dao.getAlbumSongMapsByIds(downloadedAlbumIds).groupBy({ it.albumId }, { it.songId })
                 dao.albumsLikedByCreateDateAsc(includeSaved = !repository.canManagePlaylists()).first().map { it.toLibraryAlbumItem() }
             } else {
                 emptyList()
@@ -1149,6 +1156,8 @@ class LibraryViewModel(
         val items: List<YTItem> = emptyList(),
         val albums: List<AlbumItem> = emptyList(),
         val downloadedSongs: List<SongItem> = emptyList(),
+        val downloadedAlbums: List<AlbumItem> = emptyList(),
+        val downloadedAlbumSongIds: Map<String, List<String>> = emptyMap(),
         val isLoading: Boolean = false,
         val isRefreshing: Boolean = false,
         val error: Boolean = false,
