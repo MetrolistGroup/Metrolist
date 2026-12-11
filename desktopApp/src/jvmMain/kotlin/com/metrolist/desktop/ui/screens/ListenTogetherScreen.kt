@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -53,17 +54,25 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Canvas
+import org.jetbrains.skia.ColorAlphaType
+import org.jetbrains.skia.ColorType
+import org.jetbrains.skia.ImageInfo
 import java.awt.image.BufferedImage
-import javax.imageio.ImageIO
 import com.metrolist.shared.ui.listentogether.ListenTogetherScreen as SharedListenTogetherScreen
+import org.jetbrains.skia.Image as SkiaImage
 
 @Composable
 fun ListenTogetherScreen(manager: ListenTogetherManager) {
     var showSettings by remember { mutableStateOf(false) }
     var pendingInvitation by remember { mutableStateOf<ListenTogetherInvitation?>(DesktopNavigation.listenTogetherInvitation) }
     var scanId by remember { mutableStateOf(0) }
+    var importGeneration by remember { mutableStateOf(0) }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(DesktopNavigation.listenTogetherInvitation) {
         pendingInvitation = DesktopNavigation.listenTogetherInvitation
+        importGeneration++
     }
     var cameraScanVisible by remember { mutableStateOf(false) }
     var cameraFrame by remember { mutableStateOf<BufferedImage?>(null) }
@@ -173,6 +182,7 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
                                         ?.let(::extractListenTogetherRoomCode)
                                         ?.let { ListenTogetherInvitation(roomCode = it) }
                             if (invitation != null) {
+                                importGeneration++
                                 pendingInvitation = invitation
                                 scanId++
                                 cameraScanVisible = false
@@ -204,13 +214,16 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
                 onEventMessage = { message, _ -> AppState.scope.launch { AppState.snackbarHostState.showSnackbar(message) } },
                 onScanInvitationFromCamera = { cameraScanVisible = true },
                 onImportInvitationImage = {
-                    AppState.scope.launch {
+                    val generation = ++importGeneration
+                    scope.launch {
                         val picked =
                             FileKit.openFilePicker(
                                 type = FileKitType.File(listOf("png", "jpg", "jpeg", "webp")),
                                 dialogSettings = FileKitDialogSettings(title = importQrLabel),
                             ) ?: return@launch
+                        if (generation != importGeneration) return@launch
                         val invitation = withContext(Dispatchers.IO) { picked.decodeInvitationFromImage() }
+                        if (generation != importGeneration) return@launch
                         if (invitation == null) {
                             AppState.snackbarHostState.showSnackbar(invalidInvitationMessage)
                         } else {
@@ -239,7 +252,28 @@ private fun decodeQr(
     }
 
 private fun PlatformFile.decodeInvitationFromImage(): ListenTogetherInvitation? {
-    val image = runCatching { file.inputStream().use { ImageIO.read(it) } }.getOrNull() ?: return null
+    val image =
+        runCatching {
+            SkiaImage.makeFromEncoded(file.readBytes()).use { source ->
+                Bitmap().use { bitmap ->
+                    val info = ImageInfo(source.width, source.height, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL)
+                    bitmap.allocPixels(ImageInfo(source.width, source.height, ColorType.RGBA_8888, ColorAlphaType.PREMUL))
+                    Canvas(bitmap).use { it.drawImage(source, 0f, 0f) }
+                    val bytes = bitmap.readPixels(info, bitmap.rowBytes, 0, 0) ?: return null
+                    val pixels =
+                        IntArray(source.width * source.height) { index ->
+                            val offset = index / source.width * bitmap.rowBytes + index % source.width * 4
+                            ((bytes[offset + 3].toInt() and 0xff) shl 24) or
+                                ((bytes[offset].toInt() and 0xff) shl 16) or
+                                ((bytes[offset + 1].toInt() and 0xff) shl 8) or
+                                (bytes[offset + 2].toInt() and 0xff)
+                        }
+                    BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB).apply {
+                        setRGB(0, 0, source.width, source.height, pixels, 0, source.width)
+                    }
+                }
+            }
+        }.getOrNull() ?: return null
     val payload = decodeQr(image, MultiFormatReader()) ?: return null
     return parseListenTogetherInvitation(payload)
         ?: payload

@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,7 @@ fun ListenTogetherScreen(
     onNavigateBack: () -> Unit,
     onNavigateToSettings: () -> Unit,
     initialInvitation: ListenTogetherInvitation? = null,
+    onInvitationConsumed: (ListenTogetherInvitation) -> Unit = {},
 ) {
     val context = LocalContext.current
     val manager = LocalListenTogetherManager.current
@@ -66,8 +68,14 @@ fun ListenTogetherScreen(
     val invalidInvitationMessage = stringResource(Res.string.listen_together_invalid_qr_invitation)
     val cameraPermissionDeniedMessage = stringResource(Res.string.listen_together_qr_camera_permission_denied)
     val scanCancelledMessage = stringResource(Res.string.listen_together_qr_scan_cancelled)
-    var pendingInvitation by remember(initialInvitation) { mutableStateOf(initialInvitation) }
+    var pendingInvitation by remember { mutableStateOf(initialInvitation) }
     var scanId by remember { mutableStateOf(0) }
+    LaunchedEffect(initialInvitation) {
+        if (initialInvitation != null) {
+            pendingInvitation = initialInvitation
+            scanId++
+        }
+    }
     val scanLauncher =
         rememberLauncherForActivityResult(ScanContract()) { result ->
             val contents = result.contents
@@ -122,6 +130,7 @@ fun ListenTogetherScreen(
     key(scanId) {
         SharedListenTogetherScreen(
             initialInvitation = pendingInvitation,
+            onInvitationConsumed = onInvitationConsumed,
             manager = manager,
             onNavigateBack = onNavigateBack,
             onNavigateToSettings = onNavigateToSettings,

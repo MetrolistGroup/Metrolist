@@ -1761,6 +1761,18 @@ fun MetrolistApp(
                                                                         ListenTogetherInvitation(it[0], it[1], it[2], it[3])
                                                                     }
                                                                 },
+                                                                { invitation ->
+                                                                    if (pendingInvitationFields ==
+                                                                        listOf(
+                                                                            invitation.serverUrl,
+                                                                            invitation.roomCode,
+                                                                            invitation.maintainerName,
+                                                                            invitation.creatorName,
+                                                                        )
+                                                                    ) {
+                                                                        pendingInvitationFields = null
+                                                                    }
+                                                                },
                                                                 floatingActionsBottomInset,
                                                                 homeScrollToTopEvents,
                                                                 libraryScrollToTopEvents,
@@ -2608,6 +2620,7 @@ fun getEntryProvider(
     pendingSearchQuery: () -> String?,
     onSearchQueryConsumed: () -> Unit,
     pendingInvitation: () -> ListenTogetherInvitation?,
+    onInvitationConsumed: (ListenTogetherInvitation) -> Unit,
     floatingActionsBottomInset: State<Dp>,
     homeScrollToTopEvents: SharedFlow<Long>,
     libraryScrollToTopEvents: SharedFlow<Long>,
@@ -2900,6 +2913,7 @@ fun getEntryProvider(
         entry<Screen.ListenTogether>(metadata = navTabMetadata) {
             ListenTogetherScreen(
                 initialInvitation = pendingInvitation(),
+                onInvitationConsumed = onInvitationConsumed,
                 onNavigateBack = { navigator.goBack() },
                 onNavigateToSettings = { navigator.navigate(Screen.ListenTogetherSettings) },
             )

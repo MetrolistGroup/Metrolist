@@ -72,7 +72,7 @@ Invitation links support both legacy room-only forms and the QR format:
 - Legacy: `https://metrolist.cc/listen?code=<code>`, `https://metrolist.cc/party?r=<code>`, `metrolist://listen-together/<code>`.
 - QR invitation: `https://metrolist.cc/listen?server=<percent-encoded ws/wss URL>&code=<optional 8-char code>&maintainer=<optional name>&creator=<optional name>`.
 
-QR `maintainer` and `creator` names are display hints only and must be treated as unverified. Duplicate `server`/`code`/`maintainer`/`creator` parameters or invalid values are rejected. Server-only invitations include `server` without `code`; after the server consent prompt they stop without room join.
+QR `maintainer` and `creator` names are display hints only and must be treated as unverified. Duplicate `server`/`code`/`maintainer`/`creator` parameters or invalid values are rejected. Wrapped invitations retain their server and room details. Server-only invitations include `server` without `code`; after the server consent prompt they stop without room join.
 When an invitation server uses unencrypted `ws://`, the same explicit LAN warning used in server settings must be accepted before saving or selecting that server.
 
 Android and iOS validate room codes in HTTPS invitations and `metrolist://listen-together/<code>`. Android also accepts shared text. Active-room and server changes from invitations require confirmation; dismissing keeps the current room and server.

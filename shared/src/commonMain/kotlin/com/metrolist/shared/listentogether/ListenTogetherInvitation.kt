@@ -54,6 +54,16 @@ fun createListenTogetherInvitation(
 
 fun parseListenTogetherInvitation(value: String): ListenTogetherInvitation? {
     val uri = runCatching { Url(value) }.getOrNull() ?: return null
+    val isWrapper =
+        (uri.protocol.name == "metrolist" && uri.host.equals("open", ignoreCase = true)) ||
+            (
+                uri.protocol == URLProtocol.HTTPS && uri.host.equals("metrolist.cc", ignoreCase = true) &&
+                    uri.encodedPath.trim('/') == "open"
+            )
+    if (isWrapper) {
+        val target = uri.singleQueryParameter("url") ?: return null
+        return parseListenTogetherInvitation(target)
+    }
     return when {
         uri.protocol == URLProtocol.HTTPS &&
             uri.host.equals("metrolist.cc", ignoreCase = true) &&

@@ -370,7 +370,7 @@ private struct ListenTogetherQrScannerView: UIViewControllerRepresentable {
         }
 
         func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
-            guard !didFinish else { return }
+            guard !didFinish, !stopped else { return }
             let value = metadataObjects.compactMap { ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }.first
             guard let value else { return }
             didFinish = true

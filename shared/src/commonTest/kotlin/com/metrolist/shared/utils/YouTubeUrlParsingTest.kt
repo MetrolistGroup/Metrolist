@@ -197,6 +197,10 @@ class YouTubeUrlParsingTest {
             ),
             parsed,
         )
+        val wrapped =
+            "metrolist://open?url=https%3A%2F%2Fmetrolist.cc%2Flisten%3Fserver%3Dwss%253A%252F%252Fmetroserverx.meowery.eu%252Fws%26code%3Droom1234%26maintainer%3DNyx%26creator%3DHost"
+        assertEquals(parsed, parseListenTogetherInvitation(wrapped))
+        assertEquals(parsed, parseListenTogetherInvitation(wrapped.replace("metrolist://open", "https://metrolist.cc/open")))
     }
 
     @Test

@@ -554,7 +554,11 @@ class ListenTogetherManager(
         val requestGeneration =
             synchronized(participationLock) {
                 if (!Settings.shared.listenTogetherEnabled) return false
-                if (!playbackParticipationAllowed || hasActiveOrPendingRoom || username.isBlank() || closed) return false
+                if (!playbackParticipationAllowed || hasActiveOrPendingRoom || leavesInProgress > 0 || username.isBlank() ||
+                    closed
+                ) {
+                    return false
+                }
                 if (overrideUsername != null) setUsername(username)
                 pendingAction = PendingAction.Create
                 awaitingRoomResponse = false
@@ -574,7 +578,11 @@ class ListenTogetherManager(
         val requestGeneration =
             synchronized(participationLock) {
                 if (!Settings.shared.listenTogetherEnabled) return false
-                if (!playbackParticipationAllowed || hasActiveOrPendingRoom || username.isBlank() || closed) return false
+                if (!playbackParticipationAllowed || hasActiveOrPendingRoom || leavesInProgress > 0 || username.isBlank() ||
+                    closed
+                ) {
+                    return false
+                }
                 val code = sanitizeRoomCode(roomCode)
                 if (code.isBlank()) return false
                 if (overrideUsername != null) setUsername(username)
@@ -637,16 +645,23 @@ class ListenTogetherManager(
 
     suspend fun leaveRoomAndWait() =
         withContext(NonCancellable) {
-            val session = socket
-            val connection = connectJob
-            ++connectionGeneration
-            clearRoomRequest()
-            val leaveSent = runCatching { send(MessageTypes.LEAVE_ROOM) }.getOrDefault(false)
-            if (socket === session) socket = null
-            closeTransport(session, connection, "User disconnected".takeIf { leaveSent })
-            if (connectJob === connection) connectJob = null
-            cleanupRoom(clearSession = true)
-            _connectionState.value = ListenTogetherConnectionState.DISCONNECTED
+            synchronized(participationLock) { leavesInProgress++ }
+            try {
+                leaveMutex.withLock {
+                    val session = socket
+                    val connection = connectJob
+                    ++connectionGeneration
+                    clearRoomRequest()
+                    val leaveSent = runCatching { send(MessageTypes.LEAVE_ROOM) }.getOrDefault(false)
+                    if (socket === session) socket = null
+                    closeTransport(session, connection, "User disconnected".takeIf { leaveSent })
+                    if (connectJob === connection) connectJob = null
+                    cleanupRoom(clearSession = true)
+                    _connectionState.value = ListenTogetherConnectionState.DISCONNECTED
+                }
+            } finally {
+                synchronized(participationLock) { leavesInProgress-- }
+            }
         }
 
     fun requestSync() {
@@ -941,6 +956,8 @@ class ListenTogetherManager(
     private var restoredRoomCode: String? = null
     private val hostPublicationMutex = Mutex()
     private val participationLock = SynchronizedObject()
+    private val leaveMutex = Mutex()
+    private var leavesInProgress = 0
 
     @Volatile private var playbackParticipationAllowed = true
 

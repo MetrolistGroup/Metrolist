@@ -663,6 +663,10 @@ fun MobileApp(
             currentLyricsSettingsEntry != null
         ) {
             currentLyricsSettingsEntry.route = route
+        } else if (route is MobileRoute.ListenTogether && route.initialInvitation != null &&
+            routeStack.lastOrNull()?.route is MobileRoute.ListenTogether
+        ) {
+            routeStack[routeStack.lastIndex] = MobileRouteEntry(route)
         } else if (routeStack.lastOrNull()?.route != route) {
             routeStack += MobileRouteEntry(route)
         }

@@ -324,6 +324,7 @@ fun ListenTogetherScreen(
     bottomInset: Dp = 0.dp,
     onDebugUpload: (() -> Unit)? = null,
     initialInvitation: ListenTogetherInvitation? = null,
+    onInvitationConsumed: (ListenTogetherInvitation) -> Unit = {},
 ) {
     if (!Settings.shared.listenTogetherEnabled) {
         LaunchedEffect(Unit) { onNavigateBack?.invoke() }
@@ -350,6 +351,9 @@ fun ListenTogetherScreen(
     val invitedRoomCode = initialInvitation?.roomCode
     var roomCode by remember(manager, invitedRoomCode) { mutableStateOf(invitedRoomCode.orEmpty()) }
     var invitationHandled by remember(manager, initialInvitation) { mutableStateOf(false) }
+    LaunchedEffect(invitationHandled, initialInvitation) {
+        if (invitationHandled && initialInvitation != null) onInvitationConsumed(initialInvitation)
+    }
     var usernameError by remember { mutableStateOf<String?>(null) }
     var roomCodeError by remember { mutableStateOf<String?>(null) }
     val usernameRequired = stringResource(Res.string.listen_together_username_required)
@@ -422,7 +426,7 @@ fun ListenTogetherScreen(
     val serverAlreadySaved = invitationServerUrl?.let { target -> servers.any { it.url == target } } == true
     val mustPromptServer =
         invitationServerUrl != null &&
-            (!serverAlreadySaved || (invitationRoomCode == null && invitationServerUrl != serverUrl))
+            (!serverAlreadySaved || invitationServerUrl != serverUrl)
     val mustPromptRoom = invitationRoomCode != null
     val roomChangeRequested = invitationRoomCode != null && (!isInRoom || !invitationRoomCode.equals(currentRoomCode, ignoreCase = true))
     val serverChangeRequested = invitationServerUrl != null && invitationServerUrl != serverUrl
