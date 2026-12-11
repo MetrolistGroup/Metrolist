@@ -20,6 +20,7 @@ import com.metrolist.shared.playlist.addSongToStoredPlaylist
 import com.metrolist.shared.playlist.addSongsToLocalPlaylist
 import com.metrolist.shared.playlist.createStoredLocalPlaylist
 import com.metrolist.shared.playlist.createStoredPlaylist
+import com.metrolist.shared.playlist.removeSongFromStoredPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +38,7 @@ internal class MobilePlaylistWorkflow(
     private val create: suspend (String, Boolean) -> Result<PlaylistEntity>,
     private val canCreateRemote: () -> Boolean = { false },
     private val addLocalBatch: (suspend (PlaylistEntity, List<SongItem>, Boolean) -> PlaylistAddBatchResult)? = null,
+    private val remove: (suspend (PlaylistEntity, SongItem) -> Result<Unit>)? = null,
     private val add: suspend (PlaylistEntity, SongItem, Boolean) -> Result<Unit>,
 ) {
     private var batch by mutableStateOf<List<SongItem>>(emptyList())
@@ -58,6 +60,17 @@ internal class MobilePlaylistWorkflow(
     val completion: PlaylistAddCompletion? get() = completions.firstOrNull()
     var selectedPlaylists by mutableStateOf<List<PlaylistEntity>>(emptyList())
         private set
+
+    // Local playlists that already contain a single chosen song. They show as checked, and unchecking one removes the song.
+    private var removable by mutableStateOf<List<PlaylistEntity>>(emptyList())
+    private var deselectedIds by mutableStateOf<Set<String>>(emptySet())
+
+    // The latest membership, applied once the workflow is idle so updates that arrive while busy are not lost.
+    private var containing: List<PlaylistEntity> = emptyList()
+    val removableIds: Set<String> get() = removable.mapTo(mutableSetOf()) { it.id }
+    val selectedIds: Set<String>
+        get() = selectedPlaylists.mapTo(mutableSetOf()) { it.id } + (removableIds - deselectedIds)
+    private val removals: List<PlaylistEntity> get() = removable.filter { it.id in deselectedIds }
     var completedIds by mutableStateOf<Set<String>>(emptySet())
         private set
     var failedIds by mutableStateOf<Set<String>>(emptySet())
@@ -80,6 +93,9 @@ internal class MobilePlaylistWorkflow(
         batch = songs.toList()
         nextIndex = 0
         selectedPlaylists = emptyList()
+        removable = emptyList()
+        deselectedIds = emptySet()
+        containing = emptyList()
         completedIds = emptySet()
         failedIds = emptySet()
         progress.clear()
@@ -110,14 +126,38 @@ internal class MobilePlaylistWorkflow(
         name.clearText()
     }
 
+    fun showContainingPlaylists(playlists: List<PlaylistEntity>) {
+        containing = playlists
+        // An open duplicate prompt still needs its playlist selected; the snapshot is applied once it resolves.
+        if (busy || duplicate != null || remove == null || batch.size != 1) return
+        // Membership reloads start empty and fill in, so a known playlist leaves only when its removal succeeds.
+        val known = removableIds
+        removable = removable + playlists.filter { (it.isLocal || it.browseId == null) && it.isEditable && it.id !in known }
+        val ids = removableIds
+        selectedPlaylists = selectedPlaylists.filterNot { it.id in ids && it.id !in completedIds }
+    }
+
+    // A playlist deleted or hidden while the sheet is open can no longer be a removal target.
+    fun keepAvailablePlaylists(ids: Set<String>) {
+        removable = removable.filter { it.id in ids }
+        deselectedIds = deselectedIds intersect ids
+        containing = containing.filter { it.id in ids }
+    }
+
     fun togglePlaylist(playlist: PlaylistEntity) {
         if (busy || duplicate != null || playlist.id in completedIds) return
-        selectedPlaylists =
-            if (selectedPlaylists.any { it.id == playlist.id }) {
-                selectedPlaylists.filterNot { it.id == playlist.id }
-            } else {
-                selectedPlaylists + playlist
-            }
+        if (playlist.id in removableIds) {
+            deselectedIds = if (playlist.id in deselectedIds) deselectedIds - playlist.id else deselectedIds + playlist.id
+        } else {
+            // A tap during a membership reload is the latest choice, so it overrides an earlier uncheck.
+            deselectedIds = deselectedIds - playlist.id
+            selectedPlaylists =
+                if (selectedPlaylists.any { it.id == playlist.id }) {
+                    selectedPlaylists.filterNot { it.id == playlist.id }
+                } else {
+                    selectedPlaylists + playlist
+                }
+        }
         failedIds = failedIds - playlist.id
         failed = failedIds.isNotEmpty()
     }
@@ -140,16 +180,18 @@ internal class MobilePlaylistWorkflow(
         allowDuplicateIn: String? = null,
         retryFailed: Boolean = false,
     ) {
-        if (busy || batch.isEmpty() || selectedPlaylists.none { it.id !in completedIds }) return
+        if (busy || batch.isEmpty() || (selectedPlaylists.none { it.id !in completedIds } && removals.isEmpty())) return
         busy = true
         if (retryFailed) failedIds = emptySet()
         failed = failedIds.isNotEmpty()
         duplicate = null
         scope.launch {
             try {
+                removeDeselected()
                 finishSelected(allowDuplicateIn)
             } finally {
                 busy = false
+                showContainingPlaylists(containing)
             }
         }
     }
@@ -177,6 +219,7 @@ internal class MobilePlaylistWorkflow(
                 }
             } finally {
                 busy = false
+                showContainingPlaylists(containing)
             }
         }
     }
@@ -189,10 +232,29 @@ internal class MobilePlaylistWorkflow(
             if (duplicate != null) return
         }
         if (selectedPlaylists.all { it.id in completedIds }) {
-            batch = emptyList()
+            // A failed removal keeps the sheet open on the song so it can be retried.
+            if (failedIds.isEmpty()) batch = emptyList()
             nextIndex = 0
         } else {
             nextIndex = progress[selectedPlaylists.first { it.id !in completedIds }.id] ?: 0
+        }
+    }
+
+    private suspend fun removeDeselected() {
+        val song = batch.singleOrNull() ?: return
+        val remove = remove ?: return
+        for (playlist in removals) {
+            if (playlist.id in failedIds) continue
+            currentCoroutineContext().ensureActive()
+            if (remove(playlist, song).isSuccess) {
+                // The deferred snapshot predates the removal.
+                containing = containing.filterNot { it.id == playlist.id }
+                removable = removable.filterNot { it.id == playlist.id }
+                deselectedIds = deselectedIds - playlist.id
+            } else {
+                failedIds = failedIds + playlist.id
+                failed = true
+            }
         }
     }
 
@@ -265,6 +327,9 @@ internal fun rememberMobilePlaylistWorkflow(
             },
             addLocalBatch = { playlist, songs, allowDuplicate ->
                 addSongsToLocalPlaylist(database, playlist.id, songs, allowDuplicate)
+            },
+            remove = { playlist, song ->
+                removeSongFromStoredPlaylist(database, GlobalYouTubeRepository.instance, playlist.id, song)
             },
             add = { playlist, song, allowDuplicate ->
                 addSongToStoredPlaylist(database, GlobalYouTubeRepository.instance, playlist.id, song, allowDuplicate)

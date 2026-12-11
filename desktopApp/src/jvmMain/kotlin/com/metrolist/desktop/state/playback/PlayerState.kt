@@ -4739,6 +4739,13 @@ object PlayerState {
         onResult: (String?, Result<Unit>) -> Unit,
     ) = library.addToPlaylists(playlistIds, songs, onPlaylistAdded, onResult)
 
+    fun removeFromPlaylists(
+        playlistIds: List<String>,
+        song: SongItem,
+        onPlaylistRemoved: (String) -> Unit,
+        onResult: (String?, Result<Unit>) -> Unit,
+    ) = library.removeFromPlaylists(playlistIds, song, onPlaylistRemoved, onResult)
+
     val playlistAddCompleted get() = library.playlistAddCompleted
     val playlistAddTotal get() = library.playlistAddTotal
 

@@ -50,6 +50,7 @@ import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.done
 import com.metrolist.shared.generated.resources.playlist_update_failed
+import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.model.sortedForPlaylistPicker
 import com.metrolist.shared.settings.LibraryFilterType
@@ -78,6 +79,7 @@ internal fun PlaylistChooser(
     failed: Boolean = false,
     sheet: Boolean = false,
     readOnlyPlaylists: List<Playlist> = emptyList(),
+    removableIds: Set<String> = emptySet(),
 ) {
     val sort = Settings.shared.playlistPickerSort
     val direction = Settings.shared.playlistPickerSortDirection
@@ -125,6 +127,7 @@ internal fun PlaylistChooser(
         failed = failed,
         sheet = sheet,
         readOnlyIds = remember(readOnlyPlaylists) { readOnlyPlaylists.mapTo(mutableSetOf()) { it.id } },
+        removableIds = removableIds,
     )
 }
 
@@ -154,6 +157,8 @@ fun PlaylistChooserContent(
     disabledIds: Set<String> = emptySet(),
     // Shown for membership only: greyed out and never selectable.
     readOnlyIds: Set<String> = emptySet(),
+    // Already contain the song and start checked; confirming with one unchecked removes the song from it.
+    removableIds: Set<String> = emptySet(),
     onCancel: (() -> Unit)? = null,
     statusContent: @Composable () -> Unit = {},
     // A bottom sheet dismisses by drag, back or scrim, so it drops the close button and fills its full height.
@@ -312,13 +317,14 @@ fun PlaylistChooserContent(
                 )
             }
         }
+        val removing = removableIds.any { it !in selectedIds }
         Button(
             onClick = onAdd,
-            enabled = !busy && selectedIds.any { it !in completedIds },
+            enabled = !busy && (removing || selectedIds.any { it !in completedIds && it !in removableIds }),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             shapes = ButtonDefaults.shapes(),
         ) {
-            Text(stringResource(Res.string.add))
+            Text(stringResource(if (removing) Res.string.save else Res.string.add))
         }
         if (busy && onCancel != null) {
             TextButton(

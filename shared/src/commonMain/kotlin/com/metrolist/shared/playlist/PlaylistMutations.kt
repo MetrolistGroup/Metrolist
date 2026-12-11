@@ -75,6 +75,8 @@ suspend fun removeSongsFromStoredPlaylist(
     repository: YouTubeRepository,
     playlistId: String,
     songs: List<SongItem>,
+    // Removes every occurrence of each song, counted under the same lock as the removal.
+    allOccurrences: Boolean = false,
 ): Result<Unit> =
     playlistMutation {
         if (songs.isEmpty()) return@playlistMutation
@@ -98,9 +100,15 @@ suspend fun removeSongsFromStoredPlaylist(
                         } ?: emptyList()
                     }
                 val available = playlistSongs.toMutableList()
+                val targets =
+                    if (allOccurrences) {
+                        songs.flatMap { song -> List(available.count { it.map.songId == song.id }) { song } }
+                    } else {
+                        songs
+                    }
 
                 val matchedPairs =
-                    songs.map { song ->
+                    targets.map { song ->
                         val occurrence =
                             if (remoteId == null && song.playlistLocalMappingId != null) {
                                 available.firstOrNull { it.map.id == song.playlistLocalMappingId && it.map.songId == song.id }
@@ -153,7 +161,7 @@ suspend fun removeSongsFromStoredPlaylist(
                         dao.update(
                             currentEntity.copy(
                                 remoteSongCount =
-                                    if (remoteId != null && currentMappings.size != songs.size) {
+                                    if (remoteId != null && currentMappings.size != targets.size) {
                                         null
                                     } else {
                                         currentEntity.remoteSongCount?.let { (it - currentMappings.size).coerceAtLeast(0) }
@@ -166,6 +174,20 @@ suspend fun removeSongsFromStoredPlaylist(
                 remoteId ?: localId
             }
         PlaylistChanges.notifyChanged(changedId)
+    }
+
+// Removes every occurrence, so a playlist the chooser leaves unchecked no longer contains the song.
+suspend fun removeSongFromStoredPlaylist(
+    database: MusicDatabase,
+    repository: YouTubeRepository,
+    playlistId: String,
+    song: SongItem,
+): Result<Unit> =
+    playlistMutation {
+        val entity = checkNotNull(database.dao().findPlaylistEntity(playlistId))
+        // The song may come from another playlist's screen, whose item identifiers would match nothing here.
+        val plain = song.copy(playlistLocalMappingId = null, playlistSetVideoId = null)
+        removeSongsFromStoredPlaylist(database, repository, entity.id, listOf(plain), allOccurrences = true).getOrThrow()
     }
 
 suspend fun moveSongInLocalPlaylist(
