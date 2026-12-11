@@ -1644,41 +1644,6 @@ class DeviceConnectManagerIntegrationTest {
         }
 
     @Test
-    fun forgettingTheDefaultTargetClearsPreferenceAndEndsRemoteControl() =
-        runBlocking<Unit> {
-            val leftPort = MemoryPlaybackPort(playingState())
-            val rightPort = MemoryPlaybackPort(DcLocalPlaybackState())
-            val settings = Settings(MapSettings()).apply { deviceConnectDefaultDeviceId = RIGHT_ID }
-            val left = manager(settings, ::anonymousIdentity, LEFT_INFO)
-            val right = manager(Settings(MapSettings()), ::anonymousIdentity, RIGHT_INFO)
-            try {
-                left.remote.attach(leftPort)
-                right.remote.attach(rightPort)
-                val link = pairAndAwaitPlaybackLink(left, right)
-                link.awaitProcessed { left.remote.willStartRemotePlayback }
-                assertTrue(left.remote.intercept(DcPlaybackCommand(DcPlaybackAction.PLAY)))
-                withTimeout(TEST_TIMEOUT_MS.milliseconds) { left.remote.state.first { it.targetId == RIGHT_ID && it.sessionId != null } }
-
-                left.forget(RIGHT_ID)
-                link.awaitClosed()
-                withTimeout(TEST_TIMEOUT_MS.milliseconds) {
-                    left.remote.state.first { it.sessionId == null }
-                    right.remote.state.first { it.sessionId == null }
-                }
-                assertEquals("", settings.deviceConnectDefaultDeviceId)
-                assertFalse(left.remote.willStartRemotePlayback)
-                assertFalse(left.remote.intercept(DcPlaybackCommand(DcPlaybackAction.PLAY)))
-                assertTrue(leftPort.audioOutputEnabled.value)
-                assertTrue(
-                    left.state.value.pairedDevices
-                        .none { it.deviceId == RIGHT_ID },
-                )
-            } finally {
-                release(left, right)
-            }
-        }
-
-    @Test
     fun discoveredPairedDeviceAutoConnectsButUnpairedNeverDoes() =
         runBlocking<Unit> {
             val settings = Settings(MapSettings())

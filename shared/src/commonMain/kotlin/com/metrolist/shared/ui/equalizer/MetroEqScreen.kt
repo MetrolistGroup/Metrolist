@@ -304,7 +304,11 @@ private fun ProfilesPage(
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
+            top = 16.dp,
+            bottom =
+                16.dp + LocalSettingsPageBottomPadding.current,
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Surface(
@@ -1163,7 +1167,7 @@ private fun AutoEqPage(
         }
     }
 
-    Column(Modifier.padding(vertical = 24.dp)) {
+    Column(Modifier.padding(top = 24.dp, bottom = 24.dp + LocalSettingsPageBottomPadding.current)) {
         val shownModel = model
         DialogHeader(
             title = shownModel?.name ?: stringResource(Res.string.eq_wizard),
