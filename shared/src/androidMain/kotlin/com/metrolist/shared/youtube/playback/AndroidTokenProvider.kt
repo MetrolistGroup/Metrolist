@@ -42,10 +42,24 @@ class AndroidTokenProvider(
     private var unavailableCookie: String? = null
     private var unavailableUntilMs = 0L
 
-    suspend fun prewarm() {
+    suspend fun prewarm(
+        visitorData: String? = null,
+        cookie: String? = null,
+    ) {
         withContext(Dispatchers.Main.immediate) {
             try {
-                remote.prewarm()
+                if (visitorData.isNullOrBlank()) {
+                    remote.prewarm()
+                } else {
+                    mutex.withLock {
+                        if (minterVisitorData != null && (minterVisitorData != visitorData || minterCookie != cookie)) resetMinter()
+                        remote.prewarm(visitorData, cookie)
+                        minterVisitorData = visitorData
+                        minterCookie = cookie
+                    }
+                }
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 remote.close()
                 YtLogger.d(TAG, "PoToken prewarm failed type=${error::class.simpleName}")

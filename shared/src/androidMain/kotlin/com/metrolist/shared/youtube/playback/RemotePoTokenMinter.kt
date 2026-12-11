@@ -98,6 +98,49 @@ internal class RemotePoTokenMinter(
         handler.postDelayed(idleUnbind, IDLE_TIMEOUT_MS)
     }
 
+    suspend fun prewarm(
+        visitorData: String,
+        cookie: String?,
+    ) {
+        handler.removeCallbacks(idleUnbind)
+        var succeeded = false
+        var stage = "binding"
+        try {
+            val expiresAtMs =
+                withTimeoutOrNull(REQUEST_TIMEOUT_MS) {
+                    val active = connect()
+                    val service = active.ready.await()
+                    stage = "prewarm-reply"
+                    val response = CompletableDeferred<Bundle>()
+                    pending = response
+                    service.send(
+                        Message.obtain(null, PoTokenIpc.PREWARM, ++requestId, 0).apply {
+                            replyTo = replies
+                            data =
+                                Bundle().apply {
+                                    putString(PoTokenIpc.VISITOR_DATA, visitorData)
+                                    putString(PoTokenIpc.COOKIE, cookie)
+                                }
+                        },
+                    )
+                    val data = response.await()
+                    data.getString(PoTokenIpc.FAILURE_STAGE)?.let { failureStage ->
+                        YtLogger.w("RemotePoTokenMinter", "PoToken service prewarm failed stage=$failureStage")
+                        throw PoTokenException("PoToken service prewarm failed")
+                    }
+                    data.getLong(PoTokenIpc.EXPIRES_AT)
+                } ?: run {
+                    YtLogger.w("RemotePoTokenMinter", "PoToken service prewarm timed out stage=$stage")
+                    throw PoTokenException("PoToken service prewarm timed out")
+                }
+            handler.postDelayed(idleUnbind, minOf(IDLE_TIMEOUT_MS, (expiresAtMs - System.currentTimeMillis()).coerceAtLeast(0)))
+            succeeded = true
+        } finally {
+            pending = null
+            if (!succeeded) close()
+        }
+    }
+
     private fun connect(): Connection =
         connection ?: Connection().also {
             connection = it
