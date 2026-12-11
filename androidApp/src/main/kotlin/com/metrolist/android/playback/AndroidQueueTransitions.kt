@@ -586,9 +586,11 @@ internal class AndroidQueueTransitions(
                 val startPositionMs = player.getRealtimePositionMs()
                 var progress = if (crossfadeCompletionGuard.hasConsumedCompletion) 1f else 0f
                 // The incoming song becomes current once it is audible; the outgoing player only fades out.
-                // Podcast SponsorBlock skips follow only the current song, so an outgoing episode keeps the swap at the fade's end.
+                // Podcast SponsorBlock skips seek the current episode, which would cut the fade short, so a fade from or into
+                // an episode keeps the swap at the fade's end.
                 if (player.canFadeOutAfterPromotion &&
                     player.currentSong.value?.isPodcast != true &&
+                    !nextSong.isPodcast &&
                     expectedInstanceId == player.currentPlaybackInstanceId &&
                     player.swapToPreloadedQueueNext(
                         token,
