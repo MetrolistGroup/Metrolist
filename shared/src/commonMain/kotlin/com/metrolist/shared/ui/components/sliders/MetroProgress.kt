@@ -84,42 +84,47 @@ internal fun MetroProgress(
     LaunchedEffect(songId) {
         val prev = transitionState.previousSongId
         transitionState.previousSongId = songId
-        if (prev != null && songId != null && prev != songId && animate && !isDragging) {
+        if (prev != null && songId != null && prev != songId) {
             val (direction, seenSequence) = MetroEasterEggState.skipDirectionFor(transitionState.lastSeenSkipSequence)
             transitionState.lastSeenSkipSequence = seenSequence
-            transitionState.isTransitioning = true
-            try {
-                if (direction == MetroSkipDirection.BACKWARD) {
-                    // Going back to a previous track: fade out cleanly in place without shooting forward or moonwalking.
-                    transitionState.headFraction.snapTo(transitionState.lastSongProgress.coerceIn(0f, 1f))
-                    transitionState.alpha.snapTo(1f)
-                    transitionState.alpha.animateTo(
-                        targetValue = 0f,
-                        animationSpec = tween(durationMillis = 200),
-                    )
-                    transitionState.headFraction.snapTo(0f)
-                    transitionState.alpha.snapTo(1f)
-                } else {
-                    // Track completion or skip forward: continue forward from current position, exit right, start at 0.0f.
-                    val trackWidthPx = transitionState.trackWidthPx
-                    val trainWidthFraction = if (trackWidthPx > 0f) trainWidthPx / trackWidthPx else 0.75f
-                    val start = transitionState.lastSongProgress.coerceIn(0f, 1f)
-                    val target = 1.0f + trainWidthFraction
-                    val distance = (target - start).coerceAtLeast(0.15f)
-                    val duration = (distance * 450f).toInt().coerceIn(280, 650)
+            if (animate && !isDragging) {
+                transitionState.isTransitioning = true
+                try {
+                    if (direction == MetroSkipDirection.BACKWARD) {
+                        // Going back to a previous track: fade out cleanly in place without shooting forward or moonwalking.
+                        transitionState.headFraction.snapTo(transitionState.lastSongProgress.coerceIn(0f, 1f))
+                        transitionState.alpha.snapTo(1f)
+                        transitionState.alpha.animateTo(
+                            targetValue = 0f,
+                            animationSpec = tween(durationMillis = 200),
+                        )
+                        transitionState.headFraction.snapTo(0f)
+                        transitionState.alpha.snapTo(1f)
+                    } else {
+                        // Track completion or skip forward: continue forward from current position, exit right, start at 0.0f.
+                        val trackWidthPx = transitionState.trackWidthPx
+                        val trainWidthFraction = if (trackWidthPx > 0f) trainWidthPx / trackWidthPx else 0.75f
+                        val start = transitionState.lastSongProgress.coerceIn(0f, 1f)
+                        val target = 1.0f + trainWidthFraction
+                        val distance = (target - start).coerceAtLeast(0.15f)
+                        val duration = (distance * 450f).toInt().coerceIn(280, 650)
 
-                    transitionState.alpha.snapTo(1f)
-                    transitionState.headFraction.snapTo(start)
-                    transitionState.headFraction.animateTo(
-                        targetValue = target,
-                        animationSpec = tween(durationMillis = duration, easing = FastOutLinearInEasing),
-                    )
-                    transitionState.headFraction.snapTo(0f)
+                        transitionState.alpha.snapTo(1f)
+                        transitionState.headFraction.snapTo(start)
+                        transitionState.headFraction.animateTo(
+                            targetValue = target,
+                            animationSpec = tween(durationMillis = duration, easing = FastOutLinearInEasing),
+                        )
+                        transitionState.headFraction.snapTo(0f)
+                    }
+                } finally {
+                    transitionState.currentTrackSongId = songId
+                    transitionState.lastSongProgress = 0f
+                    transitionState.isTransitioning = false
                 }
-            } finally {
+            } else {
                 transitionState.currentTrackSongId = songId
                 transitionState.lastSongProgress = 0f
-                transitionState.isTransitioning = false
             }
         } else {
             transitionState.currentTrackSongId = songId
