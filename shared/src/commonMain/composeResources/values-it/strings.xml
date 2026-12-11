@@ -2592,7 +2592,7 @@
     <string name="density_huge">Enorme (175%)</string>
     <string name="density_extra_large">Molto grande (150%)</string>
     <string name="learn_more">Scopri di più</string>
-    <string name="cast_stream_unreachable">Lo speaker non ha richiesto il flusso audio. Controlla che il tuo firewall abbia abilitato TCP alla porta 57643 dallo speaker e che entrambi i dispositivi siano sulla stessa rete.</string>
+    <string name="cast_stream_unreachable">Lo speaker non ha richiesto il flusso audio. Verifica che il firewall consenta le connessioni in ingresso per lo streaming dallo speaker e che entrambi i dispositivi siano sulla stessa rete.</string>
     <string name="listen_together_location_custom">Personalizzata</string>
     <string name="auto_download_saved_collections">Scarica automaticamente album e playlist salvate</string>
     <string name="desktop_tray_toggle_on_click_desc_mac">Un clic con il tasto destro sull'icona della barra di sistema aprirà o chiuderà la finestra di Metrolist</string>
@@ -2616,7 +2616,7 @@
     <string name="lyrics_romanization_larger_text_description">Scegli se mostrare con un carattere più grande il testo originale o la romanizzazione quando sono visualizzati entrambi.</string>
     <string name="lyrics_romanization_show_original_description">Mostra il verso originale sotto</string>
     <string name="playlist_lock">Blocca</string>
-    <string name="cast_stream_port_unavailable">Impossibile aprire la porta TCP 57643 per la trasmissione. Verifica che la connessione internet sia disponibile e che nessun'altra app stia usando la porta.</string>
+    <string name="cast_stream_port_unavailable">Impossibile aprire una porta locale di streaming per la trasmissione. Verifica che la connessione internet sia disponibile.</string>
     <string name="lyrics_romanization_show_original">Mostra originale</string>
     <string name="lyrics_romanization_show_romanization_description">Mostra la romanizzazione sotto i versi</string>
     <string name="sync_playlist">Sincronizza playlist</string>
@@ -2829,7 +2829,7 @@
     <string name="updates_install_status_invalid">Il file APK scaricato non è valido o è danneggiato.</string>
     <string name="updates_install_status_storage">Spazio di archiviazione insufficiente per installare l'aggiornamento.</string>
     <string name="clipboard_copy_failed">Impossibile copiare negli appunti</string>
-    <string name="external_activity_unavailable">Nessuna app può eseguire questa azione, oppure l'accesso è stato negato.</string>
+    <string name="external_activity_unavailable">Nessuna app disponibile per questa azione, oppure l'accesso è stato negato.</string>
     <string name="theme_palette_dynamic">Dinamico</string>
     <string name="go_forward">Vai avanti</string>
     <string name="youtube_request_failed">Impossibile caricare il contenuto da YouTube Music. Riprova.</string>
@@ -2891,4 +2891,7 @@
     <string name="cast_add_device_url">Aggiungi dispositivo tramite URL</string>
     <string name="cast_keep_app_open">Mantieni Metrolist aperto per una trasmissione senza interruzioni.</string>
     <string name="cast_background_expired">Trasmissione in background terminata. Riconnetti e mantieni aperto Metrolist.</string>
+    <string name="cast_listen_together_active">Esci da Listen Together prima di avviare la trasmissione.</string>
+    <string name="cast_device_description_url">URL di descrizione del dispositivo</string>
+    <string name="cast_device_description_url_hint">Usa l'URL HTTP di descrizione del renderer con il suo indirizzo IPv4 privato. I nomi host non sono supportati.</string>
 </resources>
