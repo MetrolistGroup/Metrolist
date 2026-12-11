@@ -2376,7 +2376,6 @@
     <string name="lyrics_youtube_captions">Sottotitoli YouTube</string>
     <string name="sleep_timer_hour">Ore</string>
     <string name="sleep_timer_minute">Minuti</string>
-    <string name="sleep_timer_advanced_options">Opzioni avanzate</string>
     <string name="sleep_timer_finish_current_song">Ferma il timer alla fine del brano attuale</string>
     <string name="sleep_timer_set_default">Imposta come predefinito</string>
     <string name="edit_in_metroeq">Modifica in MetroEQ</string>

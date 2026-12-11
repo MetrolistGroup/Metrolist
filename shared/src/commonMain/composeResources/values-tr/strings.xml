@@ -2037,7 +2037,6 @@
     <string name="playlist_cover_update_failed">Çalma listesi kapağı güncellenemedi</string>
     <string name="sleep_timer_hour">Saat</string>
     <string name="sleep_timer_minute">Dakika</string>
-    <string name="sleep_timer_advanced_options">Gelişmiş seçenekler</string>
     <string name="sleep_timer_finish_current_song">Zamanlayıcı bittiğinde çalan şarkının sonunda zamanlayıcıyı durdur</string>
     <string name="sleep_timer_set_default">Varsayılan olarak ayarla</string>
     <string name="player_canvas_desc">Kullanılabilir olduğunda genişletilmiş oynatıcının arkasında Spotify ve YouTube Canvas videolarını oynatın. Daha fazla depolama alanı ve mobil veri kullanır.</string>

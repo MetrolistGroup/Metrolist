@@ -2293,7 +2293,6 @@
     <string name="lyrics_youtube_captions">Legendas do YouTube</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minuto</string>
-    <string name="sleep_timer_advanced_options">Opções avançadas</string>
     <string name="sleep_timer_finish_current_song">Parar o temporizador ao final da música atual quando o temporizador terminar</string>
     <string name="sleep_timer_set_default">Definir como padrão</string>
     <string name="navigation">Navegação</string>

@@ -2135,7 +2135,6 @@
     <string name="linear">Linier</string>
     <string name="sleep_timer_hour">Jam</string>
     <string name="sleep_timer_minute">Menit</string>
-    <string name="sleep_timer_advanced_options">Opsi lanjutan</string>
     <string name="sleep_timer_finish_current_song">Stop timer di akhir lagu ketika timer habis</string>
     <string name="sleep_timer_set_default">Atur sebagai default</string>
     <string name="genre">Genre</string>

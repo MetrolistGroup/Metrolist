@@ -2195,7 +2195,6 @@
     <string name="lyrics_youtube_captions">Youtube-tekstitykset</string>
     <string name="sleep_timer_hour">Tunti</string>
     <string name="sleep_timer_minute">Minuutti</string>
-    <string name="sleep_timer_advanced_options">Lisäasetukset</string>
     <string name="sleep_timer_finish_current_song">Pysäytä ajastin vasta kappaleen lopussa, kun ajastin loppuu</string>
     <string name="sleep_timer_set_default">Aseta oletukseksi</string>
     <string name="lyrics_curated_by">(Lisännyt %1$s)</string>

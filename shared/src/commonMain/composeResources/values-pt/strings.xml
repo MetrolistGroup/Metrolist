@@ -906,7 +906,6 @@
     <string name="playlist_cover_update_failed">Não foi possível atualizar a capa da lista de reprodução</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minuto</string>
-    <string name="sleep_timer_advanced_options">Opções avançadas</string>
     <string name="sleep_timer_set_default">Definir como padrão</string>
     <string name="density_extra_large">Muito grande (150%)</string>
     <string name="density_large">Grande (125%)</string>

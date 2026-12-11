@@ -1195,7 +1195,6 @@
     <string name="lyrics_youtube_captions">युट्युब क्याप्सन</string>
     <string name="sleep_timer_hour">घण्टा</string>
     <string name="sleep_timer_minute">मिनेट</string>
-    <string name="sleep_timer_advanced_options">उन्नत विकल्पहरू</string>
     <string name="sleep_timer_finish_current_song">टाइमर समाप्त हुँदा हालको गीत सकिएपछि रोक्नुहोस्</string>
     <string name="sleep_timer_set_default">पूर्वनिर्धारितको रूपमा सेट गर्नुहोस्</string>
     <string name="player_canvas_desc">उपलब्ध हुँदा विस्तारित प्लेयरको पछाडि Spotify र YouTube Canvas भिडियोहरू बजाउनुहोस्, यसले बढी भण्डारण र मोबाइल डेटा प्रयोग गर्छ</string>

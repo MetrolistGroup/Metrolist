@@ -2230,7 +2230,6 @@
     <string name="lyrics_youtube_captions">Subtítols de YouTube</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_advanced_options">Opcions avançades</string>
     <string name="sleep_timer_finish_current_song">Quan s’esgoti el temporitzador, espera que acabi la cançó actual abans d’aturar la reproducció</string>
     <string name="sleep_timer_set_default">Estableix com a predeterminat</string>
     <plurals name="queue_track_count_duration">

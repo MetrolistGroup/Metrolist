@@ -2463,7 +2463,6 @@
     <string name="lyrics_youtube_captions">Subtitrări YouTube</string>
     <string name="sleep_timer_hour">Oră</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_advanced_options">Opțiuni avansate</string>
     <string name="sleep_timer_finish_current_song">Oprește redarea la sfârșitul melodiei curente</string>
     <string name="sleep_timer_set_default">Setează ca implicit</string>
     <string name="player_canvas_desc">Redă videoclipurile Canvas de pe Spotify și YouTube în fundalul playerului extins, atunci când sunt disponibile. Utilizează mai mult spațiu de stocare și trafic de date mobile.</string>

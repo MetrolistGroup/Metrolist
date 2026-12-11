@@ -771,7 +771,6 @@
     <plurals name="downloads_failed_banner">
         <item quantity="other">%1$d 首下载失败</item>
     </plurals>
-    <string name="sleep_timer_advanced_options">高级选项</string>
     <string name="credits_windows_developer">Windows 开发者</string>
     <string name="lyrics_curated_by">（由 %1$s 提交）</string>
     <string name="lyrics_song_artist">歌曲艺人</string>

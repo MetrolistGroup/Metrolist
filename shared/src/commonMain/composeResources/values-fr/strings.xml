@@ -2134,7 +2134,6 @@
     <string name="lyrics_youtube_captions">Sous-titres YouTube</string>
     <string name="sleep_timer_hour">Heure</string>
     <string name="sleep_timer_minute">Minute</string>
-    <string name="sleep_timer_advanced_options">Options avancées</string>
     <string name="sleep_timer_set_default">Définir par défaut</string>
     <string name="integration_on_signed_out">Activé : non connecté</string>
     <string name="discord_integration_description">Affichez la musique que vous écoutez sur votre profil Discord</string>
