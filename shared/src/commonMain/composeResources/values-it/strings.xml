@@ -2844,8 +2844,8 @@
     <string name="wrapped_longest_streak">La tua serie più lunga</string>
     <string name="wrapped_longest_session">La tua sessione più lunga</string>
     <string name="wrapped_biggest_day">Il tuo giorno migliore</string>
-    <string name="app_icon_gradient_dark">Gradiente scuro</string>
-    <string name="app_icon_gradient_light">Gradiente chiaro</string>
+    <string name="app_icon_gradient_dark">Gradiente Scuro</string>
+    <string name="app_icon_gradient_light">Gradiente Chiaro</string>
     <string name="app_icon_train_black">Train Black</string>
     <string name="app_icon_train_white">Train White</string>
     <string name="discord_browsing">Navigazione</string>
@@ -2857,7 +2857,7 @@
     <string name="monochrome_player_controls">Controlli lettore monocromatico</string>
     <string name="monochrome_player_controls_description">Utilizza i pulsanti bianchi in modalità scura e quelli neri in modalità chiara al posto dei colori del tema</string>
     <string name="listen_together_invalid_server_url">Inserisci un indirizzo wss:// o un indirizzo ws:// nella tua rete locale</string>
-    <string name="listen_together_insecure_server_title">Usare una connessione non crittografata?</string>
+    <string name="listen_together_insecure_server_title">Utilizzare una connessione non crittografata?</string>
     <string name="listen_together_insecure_server_message">Chi può monitorare o modificare il traffico su questa rete può entrare nella tua stanza al posto tuo e controllare la riproduzione. Usa questo server solo su una rete di cui ti fidi.</string>
     <string name="android_auto_templates_desc">Mostra le sezioni della schermata iniziale e la schermata di riproduzione completa in Android Auto. Disattiva questa opzione per utilizzare il browser multimediale standard. Ricollega il telefono per applicare le modifiche.</string>
     <string name="android_auto_templates">Schermi per auto orientati alla guida</string>
