@@ -2374,7 +2374,7 @@
     <string name="sync_playlist">Synchronizovat playlist</string>
     <string name="auto_download_saved_collections">Automaticky stahovat uložená alba a playlisty</string>
     <string name="artist_subscriber_count">%1$s odběratelů</string>
-    <string name="cast_stream_port_unavailable">Nepodařilo se otevřít TCP port 57643 pro odesílání obsahu. Zkontrolujte, zda je tato síť dostupná a zda port nepoužívá jiná aplikace.</string>
+    <string name="cast_stream_port_unavailable">Nepodařilo se otevřít místní port pro odesílání obsahu. Zkontrolujte, zda je tato síť dostupná.</string>
     <string name="cast_stream_unreachable">Reproduktor si nevyžádal zvukový stream. Zkontrolujte, zda brána firewall povoluje příchozí provoz na TCP portu 57643 z reproduktoru a zda jsou obě zařízení ve stejné síti.</string>
     <string name="lyrics_text_color">Barva textu skladby</string>
     <string name="listen_together_server_name">Název serveru</string>
@@ -2943,4 +2943,10 @@
     <string name="listen_together_insecure_server_title">Chcete použít nešifrované připojení?</string>
     <string name="listen_together_insecure_server_message">Kdokoli, kdo může sledovat nebo měnit síťový provoz, se může připojit do vaší místnosti za vás a ovládat přehrávání. Tento server používejte jen v důvěryhodné síti.</string>
     <string name="recognition_listening_internal_hint">Poslouchám zvuk zařízení</string>
+    <string name="cast_add_device_url">Přidat zařízení pomocí URL</string>
+    <string name="cast_keep_app_open">Pro nepřerušené odesílání ponechte Metrolist otevřený.</string>
+    <string name="cast_background_expired">Odesílání na pozadí bylo ukončeno. Znovu se připojte a ponechte Metrolist otevřený.</string>
+    <string name="cast_listen_together_active">Před odesíláním opusťte Listen Together.</string>
+    <string name="cast_device_description_url">URL popisu zařízení</string>
+    <string name="cast_device_description_url_hint">Použijte adresu URL popisu zařízení (HTTP) daného přehrávače s jeho privátní adresou IPv4. Názvy hostitelů nejsou podporovány.</string>
 </resources>
