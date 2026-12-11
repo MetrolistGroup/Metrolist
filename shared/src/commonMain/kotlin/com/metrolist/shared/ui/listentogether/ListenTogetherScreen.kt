@@ -491,7 +491,11 @@ fun ListenTogetherScreen(
         }
         if (roomAccepted && invitationRoomCode != null) {
             roomCode = invitationRoomCode
-            if (!manager.joinRoom(invitationRoomCode)) {
+            val alreadyInInvitedRoom =
+                manager.isInRoom.value &&
+                    invitationRoomCode.equals(manager.roomState.value?.roomCode, ignoreCase = true) &&
+                    (invitationServerUrl == null || invitationServerUrl == manager.serverUrl.value)
+            if (!alreadyInInvitedRoom && !manager.joinRoom(invitationRoomCode)) {
                 if (username.isBlank()) {
                     usernameError = usernameRequired
                 } else {

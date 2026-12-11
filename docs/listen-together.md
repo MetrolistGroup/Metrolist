@@ -76,6 +76,7 @@ QR `maintainer` and `creator` names are display hints only and must be treated a
 When an invitation server uses unencrypted `ws://`, the same explicit LAN warning used in server settings must be accepted before saving or selecting that server.
 
 Android and iOS validate room codes in HTTPS invitations and `metrolist://listen-together/<code>`. Android also accepts shared text. Active-room and server changes from invitations require confirmation; dismissing keeps the current room and server.
+Accepting an invitation to the current room and server keeps the existing session.
 
 Android, iOS and desktop provide in-app QR camera scanning for invitations, and desktop can import a QR image file. Camera permission denial, unavailable cameras and invalid QR payloads are surfaced with explicit errors. Cancelling the desktop image picker leaves the current screen unchanged.
 
