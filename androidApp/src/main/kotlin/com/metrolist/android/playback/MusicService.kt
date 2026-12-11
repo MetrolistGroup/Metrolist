@@ -4214,6 +4214,8 @@ class MusicService :
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
             serviceScope.future {
                 (application as App).startup.await()
+                // Legacy controllers can connect before the saved queue is available for item lookup.
+                awaitPlaybackRestore()
                 if (!canResolveMediaSessionItems(
                         canBrowse = canBrowseLibrary(session, controller),
                         isAssistant = isAssistantController(controller),
