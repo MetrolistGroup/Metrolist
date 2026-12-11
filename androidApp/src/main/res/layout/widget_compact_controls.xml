@@ -58,7 +58,7 @@
 
             <FrameLayout
                 android:id="@+id/widget_play_pause_container"
-                android:layout_width="52dp"
+                android:layout_width="48dp"
                 android:layout_height="match_parent"
                 android:clickable="true"
                 android:contentDescription="@string/play"
