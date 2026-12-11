@@ -297,18 +297,26 @@ fun HomeContent(
     }
 }
 
-private class HomeScrollConnection :
-    NestedScrollConnection,
+private class HomeScrollConnection(
+    private val listState: LazyListState,
+) : NestedScrollConnection,
     LazyLayoutCacheWindow {
     var scrollRevision by mutableLongStateOf(0L)
     private var distance = 0f
     private var returnDistance = 0f
+    private var lastIndex = 0
+    private var lastOffset = 0
+    override val isNonScrollCachingEnabled = false
 
     override fun onPreScroll(
         available: Offset,
         source: NestedScrollSource,
     ): Offset {
         if (available.y < 0f) scrollRevision++
+        // A programmatic jump bypasses nested scrolling and clears the list's cache.
+        if (listState.firstVisibleItemIndex != lastIndex || listState.firstVisibleItemScrollOffset != lastOffset) {
+            distance = 0f
+        }
         returnDistance = if (available.y * distance < 0f) abs(distance) else 0f
         return Offset.Zero
     }
@@ -319,6 +327,8 @@ private class HomeScrollConnection :
         source: NestedScrollSource,
     ): Offset {
         distance = if (consumed.y * distance < 0f) consumed.y else distance + consumed.y
+        lastIndex = listState.firstVisibleItemIndex
+        lastOffset = listState.firstVisibleItemScrollOffset
         return Offset.Zero
     }
 
@@ -337,7 +347,7 @@ private fun rememberHomePagination(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentState by rememberUpdatedState(uiState)
     val loadMore by rememberUpdatedState(onLoadMore)
-    val connection = remember(listState) { HomeScrollConnection() }
+    val connection = remember(listState) { HomeScrollConnection(listState) }
 
     // Desktop mouse dragging and arrow keys scroll the list directly, without nested scroll events.
     LaunchedEffect(listState) {
