@@ -18,7 +18,7 @@ Linux backup, restore and playlist-file imports keep FileKit when the XDG file-c
 
 ## Player state
 
-The main desktop window remembers separate preferred widths for the Queue and Lyrics side panels. Drag a panel's resize handle to change its preference or double-click the handle to reset that panel to 360 dp. When both panels are docked, each can use half the space beside the main content plus any unused space from the other panel. The window can temporarily display either panel at a smaller width and restores its preferred width as space becomes available. When the window can only fit one panel, the most recently opened panel stays visible.
+The main desktop window remembers separate preferred widths for the Queue and Lyrics side panels. Drag a panel's resize handle to change its preference or double-click the handle to reset that panel to 360 dp. When both panels are docked, each can use half the space beside the main content plus any unused space from the other panel. The window can temporarily display either panel at a smaller width and restores its preferred width as space becomes available. When the window can only fit one panel, the most recently opened panel stays visible. An overlay uses the panel's saved width up to the available window space.
 
 The desktop queue caches metadata, row labels and total duration until queue entries, metadata or artist aliases change. Like and download selectors publish only IDs in the queue or its suggestions. Flag updates reuse unchanged rows; skipping and selecting tracks reuse the cached presentation.
 

@@ -672,8 +672,16 @@ private fun ColumnScope.MainLayoutContent(
 
             if (playerDrawersOverlayContent) {
                 Row(Modifier.align(Alignment.CenterEnd).fillMaxHeight()) {
-                    PersistentPlayerDrawer(colorScheme = colorScheme, availableWidth = minOf(overlayWidth, preferredQueueWidth))
-                    LyricsDrawer(colorScheme = colorScheme, availableWidth = minOf(overlayWidth, preferredLyricsWidth))
+                    PersistentPlayerDrawer(
+                        colorScheme = colorScheme,
+                        preferredWidth = preferredQueueWidth,
+                        availableWidth = overlayWidth,
+                    )
+                    LyricsDrawer(
+                        colorScheme = colorScheme,
+                        preferredWidth = preferredLyricsWidth,
+                        availableWidth = overlayWidth,
+                    )
                 }
             }
 
