@@ -11,7 +11,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 
 class NavigationInputState {
-    private var backInProgress by mutableStateOf(false)
+    var backInProgress by mutableStateOf(false)
+        private set
 
     fun reset() {
         backInProgress = false

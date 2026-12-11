@@ -79,8 +79,9 @@ fun NavigationDestination(
         LocalAlbumArtworkSource provides (route as? Screen.Album)?.artworkSource,
     ) {
         // Pages are transparent at rest; an opaque page while it animates keeps the other page from showing through
-        // everything but this page's images during the crossfade.
-        val animating = visibility.transition.currentState != visibility.transition.targetState
+        // everything but this page's images during the crossfade. NavDisplay defers its transition during a
+        // predictive back drag, so the transition states only diverge once the gesture commits.
+        val animating = visibility.transition.currentState != visibility.transition.targetState || input?.backInProgress == true
         Box(
             Modifier
                 .fillMaxSize()
