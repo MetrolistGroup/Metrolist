@@ -59,6 +59,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.backup_filename_prefix
 import com.metrolist.shared.generated.resources.import_playlist
+import com.metrolist.shared.generated.resources.listen_together_invalid_qr_invitation
 import com.metrolist.shared.generated.resources.playlist_imports_title
 import com.metrolist.shared.listentogether.IosListenTogetherPlayback
 import com.metrolist.shared.listentogether.ListenTogetherLogLevel
@@ -66,6 +67,8 @@ import com.metrolist.shared.listentogether.ListenTogetherLogger
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherPresentationText
 import com.metrolist.shared.listentogether.ListenTogetherTrackResolver
+import com.metrolist.shared.listentogether.isListenTogetherServerBackedInvitation
+import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.listentogether.toSongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.network.createHttpClient
@@ -112,6 +115,7 @@ import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.update.IosUpdateNotice
 import com.metrolist.shared.utils.ArtworkSizingInterceptor
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import com.metrolist.shared.utils.formatHistoryMonth
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.widget.IosNowPlayingWidget
@@ -176,6 +180,12 @@ private val oauthCallbackUrls = oauthCallbackUrlChannel.receiveAsFlow()
 fun handleOpenUrl(url: String) {
     oauthCallbackUrlChannel.trySend(url)
 }
+
+fun isValidListenTogetherQrPayload(value: String): Boolean =
+    parseListenTogetherInvitation(value) != null ||
+        (!isListenTogetherServerBackedInvitation(value) && extractListenTogetherRoomCode(value) != null)
+
+suspend fun listenTogetherInvalidQrMessage(): String = getString(Res.string.listen_together_invalid_qr_invitation)
 
 fun requestListenTogetherQrScan() {
     NSNotificationCenter.defaultCenter.postNotificationName(

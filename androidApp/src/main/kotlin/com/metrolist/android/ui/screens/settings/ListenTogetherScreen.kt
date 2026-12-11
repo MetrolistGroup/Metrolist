@@ -34,6 +34,7 @@ import com.metrolist.shared.generated.resources.listen_together_qr_camera_permis
 import com.metrolist.shared.generated.resources.listen_together_qr_scan_cancelled
 import com.metrolist.shared.generated.resources.listen_together_share_logs
 import com.metrolist.shared.listentogether.ListenTogetherInvitation
+import com.metrolist.shared.listentogether.isListenTogetherServerBackedInvitation
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import kotlinx.coroutines.CancellationException
@@ -72,9 +73,14 @@ fun ListenTogetherScreen(
                 Toast.makeText(context, scanCancelledMessage, Toast.LENGTH_SHORT).show()
                 return@rememberLauncherForActivityResult
             }
+            val parsedInvitation = parseListenTogetherInvitation(contents)
             val invitation =
-                parseListenTogetherInvitation(contents)
-                    ?: extractListenTogetherRoomCode(contents)?.let { ListenTogetherInvitation(roomCode = it) }
+                parsedInvitation
+                    ?: if (!isListenTogetherServerBackedInvitation(contents)) {
+                        extractListenTogetherRoomCode(contents)?.let { ListenTogetherInvitation(roomCode = it) }
+                    } else {
+                        null
+                    }
             if (invitation == null) {
                 Toast.makeText(context, invalidInvitationMessage, Toast.LENGTH_LONG).show()
                 return@rememberLauncherForActivityResult

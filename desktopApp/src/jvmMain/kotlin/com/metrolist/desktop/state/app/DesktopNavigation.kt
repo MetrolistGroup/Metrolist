@@ -28,9 +28,7 @@ object DesktopNavigation {
         navigator.navigate(route)
     }
 
-    fun openListenTogetherInvitation(
-        invitation: ListenTogetherInvitation,
-    ) {
+    fun openListenTogetherInvitation(invitation: ListenTogetherInvitation) {
         listenTogetherInvitation = invitation
         navigate(Screen.ListenTogether)
     }

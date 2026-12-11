@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.dp
+import com.github.sarxos.webcam.Webcam
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.NotFoundException
@@ -31,39 +32,43 @@ import com.metrolist.shared.generated.resources.listen_together_import_qr_image
 import com.metrolist.shared.generated.resources.listen_together_invalid_qr_invitation
 import com.metrolist.shared.generated.resources.listen_together_qr_camera_init_failed
 import com.metrolist.shared.generated.resources.listen_together_qr_camera_read_failed
+import com.metrolist.shared.generated.resources.listen_together_qr_camera_scanner_hint
 import com.metrolist.shared.generated.resources.listen_together_qr_camera_unavailable
 import com.metrolist.shared.generated.resources.listen_together_qr_open_camera
 import com.metrolist.shared.generated.resources.scan
 import com.metrolist.shared.listentogether.ListenTogetherInvitation
 import com.metrolist.shared.listentogether.ListenTogetherManager
+import com.metrolist.shared.listentogether.isListenTogetherServerBackedInvitation
 import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
-import com.github.sarxos.webcam.Webcam
+import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.openFilePicker
-import java.awt.image.BufferedImage
-import javax.imageio.ImageIO
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
 import com.metrolist.shared.ui.listentogether.ListenTogetherScreen as SharedListenTogetherScreen
 
 @Composable
 fun ListenTogetherScreen(manager: ListenTogetherManager) {
     var showSettings by remember { mutableStateOf(false) }
     var pendingInvitation by remember { mutableStateOf<ListenTogetherInvitation?>(DesktopNavigation.listenTogetherInvitation) }
+    LaunchedEffect(DesktopNavigation.listenTogetherInvitation) {
+        pendingInvitation = DesktopNavigation.listenTogetherInvitation
+    }
     var cameraScanVisible by remember { mutableStateOf(false) }
     var cameraFrame by remember { mutableStateOf<BufferedImage?>(null) }
     var cameraErrorMessage by remember { mutableStateOf<String?>(null) }
     DisposableEffect(Unit) {
         onDispose {
             DesktopNavigation.listenTogetherInvitation = null
-            Webcam.getDefault()?.close()
         }
     }
 
@@ -135,7 +140,6 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
             AlertDialog(
                 onDismissRequest = {
                     cameraScanVisible = false
-                    Webcam.getDefault()?.close()
                 },
                 title = { Text(openCameraLabel) },
                 text = {
@@ -161,9 +165,11 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
                             }
                             val payload = decodeQr(frame, MultiFormatReader())
                             val invitation =
-                                payload
-                                    ?.let(::parseListenTogetherInvitation)
-                                    ?: payload?.let(::extractListenTogetherRoomCode)?.let { ListenTogetherInvitation(roomCode = it) }
+                                payload?.let(::parseListenTogetherInvitation)
+                                    ?: payload
+                                        ?.takeUnless(::isListenTogetherServerBackedInvitation)
+                                        ?.let(::extractListenTogetherRoomCode)
+                                        ?.let { ListenTogetherInvitation(roomCode = it) }
                             if (invitation != null) {
                                 pendingInvitation = invitation
                                 cameraScanVisible = false
@@ -179,7 +185,6 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
                     TextButton(
                         onClick = {
                             cameraScanVisible = false
-                            Webcam.getDefault()?.close()
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(cancelLabel) }
@@ -197,7 +202,7 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
             onImportInvitationImage = {
                 AppState.scope.launch {
                     val picked =
-                        openFilePicker(
+                        FileKit.openFilePicker(
                             type = FileKitType.File(listOf("png", "jpg", "jpeg", "webp")),
                             dialogSettings = FileKitDialogSettings(title = importQrLabel),
                         )
@@ -228,7 +233,11 @@ private fun decodeQr(
     }
 
 private fun PlatformFile.decodeInvitationFromImage(): ListenTogetherInvitation? {
-    val image = runCatching { inputStream().use(ImageIO::read) }.getOrNull() ?: return null
+    val image = runCatching { file.inputStream().use { ImageIO.read(it) } }.getOrNull() ?: return null
     val payload = decodeQr(image, MultiFormatReader()) ?: return null
-    return parseListenTogetherInvitation(payload) ?: extractListenTogetherRoomCode(payload)?.let { ListenTogetherInvitation(roomCode = it) }
+    return parseListenTogetherInvitation(payload)
+        ?: payload
+            .takeUnless(::isListenTogetherServerBackedInvitation)
+            ?.let(::extractListenTogetherRoomCode)
+            ?.let { ListenTogetherInvitation(roomCode = it) }
 }

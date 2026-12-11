@@ -64,7 +64,7 @@ object DesktopUrlHandler {
         if (rawInput.isNullOrBlank()) return false
         val normalized = normalizeUrl(rawInput) ?: return false
         if (parseDiscordLoginCallback(normalized) != null) return true
-        if (isListenTogetherUrl(normalized)) return true
+        if (parseListenTogetherInvitation(normalized) != null || isListenTogetherUrl(normalized)) return true
         return parseYouTubePodcastId(normalized) != null || parseYouTubeUrl(normalized) != null
     }
 

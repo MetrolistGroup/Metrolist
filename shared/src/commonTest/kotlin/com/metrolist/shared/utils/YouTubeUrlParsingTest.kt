@@ -207,7 +207,9 @@ class YouTubeUrlParsingTest {
                 "https://metrolist.cc/listen?server=wss%3A%2F%2Fmetroserverx.meowery.eu%2Fws&server=wss%3A%2F%2Fother.example%2Fws&code=ROOM1234",
             ),
         )
-        assertNull(parseListenTogetherInvitation("https://metrolist.cc/listen?server=wss%3A%2F%2Fmetroserverx.meowery.eu%2Fws&code=bad-code"))
+        assertNull(
+            parseListenTogetherInvitation("https://metrolist.cc/listen?server=wss%3A%2F%2Fmetroserverx.meowery.eu%2Fws&code=bad-code"),
+        )
     }
 
     @Test

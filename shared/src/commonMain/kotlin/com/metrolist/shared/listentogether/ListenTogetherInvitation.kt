@@ -1,8 +1,8 @@
 package com.metrolist.shared.listentogether
 
+import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
-import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 
 private val roomCodePattern = Regex("^[A-Za-z0-9]{8}$")
 private val invitationNamePattern = Regex("^[^\\r\\n]{1,120}$")
@@ -67,10 +67,22 @@ fun parseListenTogetherInvitation(value: String): ListenTogetherInvitation? {
             val rawCreatorName = uri.singleQueryParameter("creator")
             val maintainerName = normalizeInvitationName(rawMaintainerName)
             val creatorName = normalizeInvitationName(rawCreatorName)
-            if (uri.parameters.getAll("code")?.size?.let { it > 1 } == true ||
-                uri.parameters.getAll("server")?.size?.let { it > 1 } == true ||
-                uri.parameters.getAll("maintainer")?.size?.let { it > 1 } == true ||
-                uri.parameters.getAll("creator")?.size?.let { it > 1 } == true
+            if (uri.parameters
+                    .getAll("code")
+                    ?.size
+                    ?.let { it > 1 } == true ||
+                uri.parameters
+                    .getAll("server")
+                    ?.size
+                    ?.let { it > 1 } == true ||
+                uri.parameters
+                    .getAll("maintainer")
+                    ?.size
+                    ?.let { it > 1 } == true ||
+                uri.parameters
+                    .getAll("creator")
+                    ?.size
+                    ?.let { it > 1 } == true
             ) {
                 null
             } else if (rawCode != null && roomCode == null) {
@@ -94,7 +106,11 @@ fun parseListenTogetherInvitation(value: String): ListenTogetherInvitation? {
         }
 
         uri.protocol.name == "metrolist" && uri.host == "listen-together" -> {
-            val roomCode = uri.encodedPath.trim('/').takeIf(roomCodePattern::matches)?.uppercase() ?: return null
+            val roomCode =
+                uri.encodedPath
+                    .trim('/')
+                    .takeIf(roomCodePattern::matches)
+                    ?.uppercase() ?: return null
             ListenTogetherInvitation(roomCode = roomCode)
         }
 
@@ -102,6 +118,22 @@ fun parseListenTogetherInvitation(value: String): ListenTogetherInvitation? {
             null
         }
     }
+}
+
+fun isListenTogetherServerBackedInvitation(value: String): Boolean {
+    val target =
+        if (value.startsWith("metrolist://open?", ignoreCase = true)) {
+            val query = value.substringAfter('?')
+            runCatching { Url("https://internal/?$query").parameters["url"] }.getOrNull()
+                ?: return false
+        } else {
+            value
+        }
+    val uri = runCatching { Url(target) }.getOrNull() ?: return false
+    return uri.protocol == URLProtocol.HTTPS &&
+        uri.host.equals("metrolist.cc", ignoreCase = true) &&
+        uri.encodedPath.trim('/') == "listen" &&
+        uri.parameters.getAll("server") != null
 }
 
 private fun encodeURLParameter(value: String): String =
@@ -113,7 +145,10 @@ private fun encodeURLParameter(value: String): String =
                 code in 'A'.code..'Z'.code ||
                     code in 'a'.code..'z'.code ||
                     code in '0'.code..'9'.code ||
-                    char in "-._~" -> append(char)
+                    char in "-._~" -> {
+                    append(char)
+                }
+
                 else -> {
                     append('%')
                     append(code.toString(16).uppercase().padStart(2, '0'))
@@ -123,15 +158,18 @@ private fun encodeURLParameter(value: String): String =
     }
 
 fun parseListenTogetherRoomCode(value: String): String? =
-    parseListenTogetherInvitation(value)?.roomCode ?:
-        runCatching { Url(value) }.getOrNull()?.let { uri ->
-        when {
-            uri.protocol == URLProtocol.HTTPS &&
-                uri.host.equals("metrolist.cc", ignoreCase = true) &&
-                uri.encodedPath.trim('/') == "listen" -> uri.parameters["code"]
+    parseListenTogetherInvitation(value)?.roomCode
+        ?: runCatching { Url(value) }
+            .getOrNull()
+            ?.let { uri ->
+                when {
+                    uri.protocol == URLProtocol.HTTPS &&
+                        uri.host.equals("metrolist.cc", ignoreCase = true) &&
+                        uri.encodedPath.trim('/') == "listen" -> uri.parameters["code"]
 
-            uri.protocol.name == "metrolist" && uri.host == "listen-together" -> uri.encodedPath.trim('/')
+                    uri.protocol.name == "metrolist" && uri.host == "listen-together" -> uri.encodedPath.trim('/')
 
-            else -> null
-        }
-    }?.takeIf(roomCodePattern::matches)?.uppercase()
+                    else -> null
+                }
+            }?.takeIf(roomCodePattern::matches)
+            ?.uppercase()

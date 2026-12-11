@@ -210,16 +210,30 @@ private struct ListenTogetherQrScannerSheet: View {
     let onScanned: (String) -> Void
     let onDismiss: () -> Void
     @State private var errorMessage: String?
+    @State private var scannerId = 0
 
     var body: some View {
-        NavigationStack {
+        NavigationView {
             ListenTogetherQrScannerView(
-                onScanned: onScanned,
+                onScanned: { value in
+                    if (MainViewControllerKt.isValidListenTogetherQrPayload(value: value)) {
+                        onScanned(value)
+                    } else {
+                        MainViewControllerKt.listenTogetherInvalidQrMessage { message, error in
+                            if let message {
+                                errorMessage = message
+                            } else if let error {
+                                errorMessage = error.localizedDescription
+                            }
+                        }
+                    }
+                },
                 onDismiss: onDismiss,
                 onError: { message in
                     errorMessage = message
                 }
             )
+                .id(scannerId)
                 .navigationTitle("Scan QR code")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -230,7 +244,7 @@ private struct ListenTogetherQrScannerSheet: View {
                     get: { errorMessage != nil },
                     set: { showing in if !showing { errorMessage = nil } }
                 )) {
-                    Button("OK", role: .cancel) {}
+                    Button("OK", role: .cancel) { scannerId += 1 }
                 } message: {
                     Text(errorMessage ?? "")
                 }

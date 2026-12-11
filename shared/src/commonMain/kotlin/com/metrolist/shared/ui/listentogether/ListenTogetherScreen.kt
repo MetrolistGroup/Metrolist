@@ -94,6 +94,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -167,6 +169,7 @@ import com.metrolist.shared.generated.resources.listen_together_host_card_title
 import com.metrolist.shared.generated.resources.listen_together_how_it_works
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_body
 import com.metrolist.shared.generated.resources.listen_together_how_it_works_bullets
+import com.metrolist.shared.generated.resources.listen_together_import_qr_image
 import com.metrolist.shared.generated.resources.listen_together_insecure_server_message
 import com.metrolist.shared.generated.resources.listen_together_insecure_server_title
 import com.metrolist.shared.generated.resources.listen_together_invalid_server_url
@@ -178,9 +181,9 @@ import com.metrolist.shared.generated.resources.listen_together_invitation_maint
 import com.metrolist.shared.generated.resources.listen_together_invitation_qr_title
 import com.metrolist.shared.generated.resources.listen_together_invitation_server_prompt_message
 import com.metrolist.shared.generated.resources.listen_together_invitation_server_prompt_title
-import com.metrolist.shared.generated.resources.listen_together_invitation_unverified_name
 import com.metrolist.shared.generated.resources.listen_together_invitation_unknown_creator
 import com.metrolist.shared.generated.resources.listen_together_invitation_unknown_maintainer
+import com.metrolist.shared.generated.resources.listen_together_invitation_unverified_name
 import com.metrolist.shared.generated.resources.listen_together_join_tab
 import com.metrolist.shared.generated.resources.listen_together_leave
 import com.metrolist.shared.generated.resources.listen_together_lobby_code
@@ -208,6 +211,7 @@ import com.metrolist.shared.generated.resources.listen_together_reconnecting
 import com.metrolist.shared.generated.resources.listen_together_room
 import com.metrolist.shared.generated.resources.listen_together_room_code
 import com.metrolist.shared.generated.resources.listen_together_room_created
+import com.metrolist.shared.generated.resources.listen_together_scan_qr
 import com.metrolist.shared.generated.resources.listen_together_server
 import com.metrolist.shared.generated.resources.listen_together_server_label
 import com.metrolist.shared.generated.resources.listen_together_server_maintainer
@@ -215,8 +219,6 @@ import com.metrolist.shared.generated.resources.listen_together_server_name
 import com.metrolist.shared.generated.resources.listen_together_server_url
 import com.metrolist.shared.generated.resources.listen_together_servers
 import com.metrolist.shared.generated.resources.listen_together_settings_description
-import com.metrolist.shared.generated.resources.listen_together_import_qr_image
-import com.metrolist.shared.generated.resources.listen_together_scan_qr
 import com.metrolist.shared.generated.resources.listen_together_share_logs
 import com.metrolist.shared.generated.resources.listen_together_submitting_join
 import com.metrolist.shared.generated.resources.listen_together_suggest_tracks_to_host
@@ -347,6 +349,7 @@ fun ListenTogetherScreen(
     var roomCodeError by remember { mutableStateOf<String?>(null) }
     val usernameRequired = stringResource(Res.string.listen_together_username_required)
     val invalidRoomCode = stringResource(Res.string.invalid_room_code)
+    val invitationJoinFailed = stringResource(Res.string.listen_together_error)
 
     ListenTogetherEvents(manager, onEventMessage)
 
@@ -448,7 +451,6 @@ fun ListenTogetherScreen(
         roomAccepted,
         roomDeclined,
         unencryptedServerAccepted,
-        isInRoom,
     ) {
         if (invitationHandled || invitation == null || invitationApplying) return@LaunchedEffect
         val leaveOk = !requiresLeaveConfirmation || leaveConfirmed
@@ -463,15 +465,26 @@ fun ListenTogetherScreen(
         if (!roomDecisionReady) return@LaunchedEffect
 
         invitationApplying = true
+        if (roomDeclined) {
+            invitationHandled = true
+            invitationApplying = false
+            return@LaunchedEffect
+        }
         if (requiresLeaveConfirmation && isInRoom) {
-            manager.leaveRoom()
+            manager.leaveRoomAndWait()
         }
         if (serverAccepted) {
             applyInvitationServerSelection()
         }
         if (roomAccepted && invitationRoomCode != null) {
-            manager.joinRoom(invitationRoomCode)
             roomCode = invitationRoomCode
+            if (!manager.joinRoom(invitationRoomCode)) {
+                if (username.isBlank()) {
+                    usernameError = usernameRequired
+                } else {
+                    onEventMessage(invitationJoinFailed, true)
+                }
+            }
         }
         invitationHandled = true
         invitationApplying = false
@@ -526,7 +539,9 @@ fun ListenTogetherScreen(
                 }
             },
         )
-    } else if (!invitationHandled && invitation != null && requiresUnencryptedServerWarning && serverAccepted && !unencryptedServerAccepted) {
+    } else if (!invitationHandled && invitation != null && requiresUnencryptedServerWarning && serverAccepted &&
+        !unencryptedServerAccepted
+    ) {
         AlertDialog(
             onDismissRequest = { invitationHandled = true },
             title = { Text(stringResource(Res.string.listen_together_insecure_server_title)) },
@@ -2202,83 +2217,84 @@ private fun RoomCodeCard(
                 Text(stringResource(Res.string.listen_together_copy_code))
             }
         }
+    }
+}
 
-        @Composable
-        private fun RoomInvitationQrCard(
-            invitationUrl: String,
-            serverUrl: String,
-            maintainerName: String?,
-            creatorName: String?,
-            onCopyInvitation: () -> Unit,
+@Composable
+private fun RoomInvitationQrCard(
+    invitationUrl: String,
+    serverUrl: String,
+    maintainerName: String?,
+    creatorName: String?,
+    onCopyInvitation: () -> Unit,
+) {
+    val qr =
+        remember(invitationUrl) {
+            runCatching { QrCode.encodeText(invitationUrl, QrCode.Ecc.MEDIUM) }.getOrNull()
+        }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            val qr =
-                remember(invitationUrl) {
-                    runCatching { QrCode.encodeText(invitationUrl, QrCode.Ecc.MEDIUM) }.getOrNull()
-                }
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+            Text(
+                stringResource(Res.string.listen_together_invitation_qr_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (qr != null) {
+                Canvas(
+                    modifier =
+                        Modifier
+                            .size(220.dp)
+                            .background(Color.White, RoundedCornerShape(12.dp))
+                            .padding(10.dp),
                 ) {
-                    Text(
-                        stringResource(Res.string.listen_together_invitation_qr_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    if (qr != null) {
-                        Canvas(
-                            modifier =
-                                Modifier
-                                    .size(220.dp)
-                                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-                                    .padding(10.dp),
-                        ) {
-                            val moduleSize = size.minDimension / qr.size
-                            for (y in 0 until qr.size) {
-                                for (x in 0 until qr.size) {
-                                    if (qr[x, y]) {
-                                        drawRect(
-                                            color = Color.Black,
-                                            topLeft = androidx.compose.ui.geometry.Offset(x * moduleSize, y * moduleSize),
-                                            size = androidx.compose.ui.geometry.Size(moduleSize, moduleSize),
-                                        )
-                                    }
-                                }
+                    val moduleSize = size.minDimension / qr.size
+                    drawRect(color = Color.White, topLeft = Offset.Zero, size = size)
+                    for (y in 0 until qr.size) {
+                        for (x in 0 until qr.size) {
+                            if (qr[x, y]) {
+                                drawRect(
+                                    color = Color.Black,
+                                    topLeft = Offset(x * moduleSize, y * moduleSize),
+                                    size = Size(moduleSize, moduleSize),
+                                )
                             }
                         }
                     }
-                    Text(
-                        text = "${stringResource(Res.string.listen_together_server_url)}: $serverUrl",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                    maintainerName?.takeIf(String::isNotBlank)?.let {
-                        Text(
-                            text = stringResource(Res.string.listen_together_invitation_maintainer_label, it),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    creatorName?.takeIf(String::isNotBlank)?.let {
-                        Text(
-                            text = stringResource(Res.string.listen_together_invitation_creator_label, it),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    ExpressiveOutlinedButton(onClick = onCopyInvitation) {
-                        Text(stringResource(Res.string.listen_together_copy_link))
-                    }
                 }
+            }
+            Text(
+                text = "${stringResource(Res.string.listen_together_server_url)}: $serverUrl",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            maintainerName?.takeIf(String::isNotBlank)?.let {
+                Text(
+                    text = stringResource(Res.string.listen_together_invitation_maintainer_label, it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            creatorName?.takeIf(String::isNotBlank)?.let {
+                Text(
+                    text = stringResource(Res.string.listen_together_invitation_creator_label, it),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            ExpressiveOutlinedButton(onClick = onCopyInvitation) {
+                Text(stringResource(Res.string.listen_together_copy_link))
             }
         }
     }
