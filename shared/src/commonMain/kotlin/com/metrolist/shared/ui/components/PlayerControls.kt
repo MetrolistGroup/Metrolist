@@ -122,6 +122,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
@@ -655,6 +656,7 @@ private class SingleLineAutoSize(
 ) : TextAutoSize {
     private class Fit(
         val fontSize: TextUnit,
+        val naturalWidth: Int,
         val fromWidth: Int,
         val untilWidth: Int,
     )
@@ -673,7 +675,15 @@ private class SingleLineAutoSize(
             cachedFontScale = fontScale
         }
         val width = constraints.maxWidth
-        fits[text]?.let { if (width >= it.fromWidth && width < it.untilWidth) return finalLayout(constraints, text, it.fontSize) }
+        fits[text]?.let { fit ->
+            if (width >= fit.fromWidth && width < fit.untilWidth) {
+                // Compose reuses the last performLayout result when its font size matches, so lay out with the real constraints.
+                val layout = performLayout(constraints, text, fit.fontSize)
+                if (ceil(layout.multiParagraph.intrinsics.maxIntrinsicWidth).toInt() == fit.naturalWidth) return fit.fontSize
+                // The font finished loading after this fit was measured.
+                fits.clear()
+            }
+        }
 
         // Step in sp so every candidate lands on the sp grid under Android's non-linear font scaling.
         val smallest = minFontSize.value
@@ -702,22 +712,14 @@ private class SingleLineAutoSize(
         val fit =
             Fit(
                 fontSize = (smallest + index * step).sp,
+                naturalWidth = naturalWidth(index),
                 fromWidth = if (best < 0) 0 else naturalWidth(best),
                 untilWidth = if (best == lastIndex) Int.MAX_VALUE else naturalWidth(best + 1),
             )
         if (fits.size >= 8) fits.clear()
         fits[text] = fit
-        return finalLayout(constraints, text, fit.fontSize)
-    }
-
-    // Compose reuses the last performLayout result when its font size matches, so lay out once with the real constraints.
-    private fun TextAutoSizeLayoutScope.finalLayout(
-        constraints: Constraints,
-        text: AnnotatedString,
-        fontSize: TextUnit,
-    ): TextUnit {
-        performLayout(constraints, text, fontSize)
-        return fontSize
+        performLayout(constraints, text, fit.fontSize)
+        return fit.fontSize
     }
 
     override fun equals(other: Any?): Boolean =
