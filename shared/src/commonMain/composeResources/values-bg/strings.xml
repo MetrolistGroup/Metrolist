@@ -12,9 +12,9 @@
     <string name="history">История</string>
     <string name="mood_and_genres">Настроения и жанрове</string>
     <string name="account">Профил</string>
-    <string name="quick_picks">Бърз избор</string>
-    <string name="forgotten_favorites">Забравени любими</string>
-    <string name="keep_listening">Продължи да слушаш</string>
+    <string name="quick_picks">Бързи избори</string>
+    <string name="forgotten_favorites">Забравени фаворити</string>
+    <string name="keep_listening">Продължете да слушате</string>
     <string name="similar_to">Подобно на</string>
     <string name="today">Днес</string>
     <string name="yesterday">Вчера</string>
@@ -121,14 +121,14 @@
     <string name="auto_skip_next_on_error_desc">Премини към следващата песен при грешка във възпроизвеждането</string>
     <string name="stop_music_on_task_clear">Спри музиката при премахване на приложението от последните приложения</string>
     <string name="storage">Съхранение</string>
-    <string name="image_cache">Кеш на изображение</string>
-    <string name="song_cache">Кеш на песен</string>
+    <string name="image_cache">Кеш на изображенията</string>
+    <string name="song_cache">Кеш на песените</string>
     <string name="unlimited">Неограничен</string>
     <string name="clear_all_downloads">Изчисти всички изтегляния</string>
-    <string name="max_image_cache_size">Максимален размер на кеша за изображение</string>
-    <string name="clear_image_cache">Изчисти кеша на изображение</string>
-    <string name="max_song_cache_size">Максимален размер на кеша на песен</string>
-    <string name="clear_song_cache">Изчисти кеша на песен</string>
+    <string name="max_image_cache_size">Максимален размер на кеша за изображения</string>
+    <string name="clear_image_cache">Изчисти кеша на изображенията</string>
+    <string name="max_song_cache_size">Максимален размер на кеша на песни</string>
+    <string name="clear_song_cache">Изтрий кеша на песни</string>
     <string name="size_used">%1$s използвани</string>
     <string name="pause_listen_history">Пауза на историята на слушане</string>
     <string name="search_history">История на търсене</string>
@@ -192,9 +192,9 @@
     <string name="animated_cover_resolution_low">Ниска (360p)</string>
     <string name="animated_cover_resolution_medium">Средна (720p)</string>
     <string name="animated_cover_resolution_high">Висока (1080p)</string>
-    <string name="animated_cover_resolution_original">Оригинална</string>
+    <string name="animated_cover_resolution_original">Оригиналнa</string>
     <string name="apple_music_artist_images_title">Изображения на изпълнители от Apple Music</string>
-    <string name="apple_music_artist_images_description">Използвайте профилни изображения от Apple Music с висока разделителна способност на страниците на изпълнители</string>
+    <string name="apple_music_artist_images_description">Използвайте профилни снимки от Apple Music с висока резолюция на страницитена изпълнителите</string>
     <string name="apple_music_artist_videos_title">Видеоклипове в профила на изпълнител на Apple Music</string>
     <string name="apple_music_artist_videos_description">Възпроизвеждане на анимирани видеоклипове в профила на Apple Music на страниците на изпълнители, когато има такива</string>
     <string name="apple_music_artist_video_quality_title">Качество на видеоклипа в профила на изпълнителя</string>
@@ -290,7 +290,7 @@
     <string name="dislike_all">Премахни всички харесвания</string>
     <string name="import_error_playlist_tracks_unavailable">Песните от плейлиста в %1$s не можаха да бъдат заредени. Експортирайте плейлиста и поставете списъка с песни.</string>
     <string name="import_error_album_tracks_unavailable">Песните от албума в %1$s не можаха да бъдат заредени. Експортирайте албума и поставете списъка с песни.</string>
-    <string name="verified_artists">Потвърдени изпълнители</string>
+    <string name="verified_artists">Верифицирани изпълнители</string>
     <string name="onboarding_welcome_privacy_description">Задайте предпочитанията си за поверителност, преди да започнете да слушате.</string>
     <string name="import_notification_progress_channel_name">Напредък на внасянето на плейлист</string>
     <string name="cast_discovery_failed">Неуспешно търсене на Cast устройства. Затворете и отворете отново списъка с устройства, за да опитате пак.</string>
@@ -561,7 +561,7 @@
     <string name="ai_setup_privacy_hint"></string>
     <string name="ai_translation"></string>
     <string name="updates_changelogs"></string>
-    <string name="discord_refresh_error"></string>
+    <string name="discord_refresh_error">Неуспех при обновяване на подробния статус</string>
     <string name="listen_together_log_host_changed"></string>
     <string name="device_connect_sync_conflict"></string>
     <string name="song_already_in_named_playlist"></string>
@@ -629,7 +629,7 @@
     <string name="track_transition_fade_desc">Преливане плавно между текущата и следващата песен</string>
     <string name="settings_content_country"></string>
     <string name="failed_to_load_logs"></string>
-    <string name="music_video_quality" tools:ignore="MissingTranslation">Качество на музикалното видео</string>
+    <string name="music_video_quality" tools:ignore="MissingTranslation">Качество на видеото</string>
     <string name="lyrics_romanization_larger_text"></string>
     <string name="playback_error_no_music_video"></string>
     <string name="spotify_webview_not_writable"></string>
@@ -656,7 +656,7 @@
     <string name="ai_translation_failed_minute"></string>
     <string name="player_canvas_desc">Възпроизвеждай Canvas видеа от Spotify и YouTube при наличие. Това ще използва повече място и мобилни данни.</string>
     <string name="import_status_fetching_metadata"></string>
-    <string name="discord_rich_presence">Разширено присъствие</string>
+    <string name="discord_rich_presence">Подробен статус</string>
     <string name="lyrics_editor_revert"></string>
     <string name="settings_floating_search"></string>
     <string name="listen_together_server"></string>
@@ -719,7 +719,7 @@
     <string name="import_provider_spotify_desc"></string>
     <string name="settings_view_application_logs"></string>
     <string name="ai_setup_privacy_settings"></string>
-    <string name="discord_button2_url"></string>
+    <string name="discord_button2_url">Линк на бутон 2</string>
     <string name="scrobble_max_delay"></string>
     <string name="density_compact"></string>
     <string name="history_also_delete_from_youtube"></string>
@@ -970,7 +970,7 @@
     <string name="updates_date"></string>
     <string name="listenbrainz_description"></string>
     <string name="import_provider_apple_music_desc"></string>
-    <string name="clear_all_downloads_dialog">Изчисти всички изтеглени аудио файлове?</string>
+    <string name="clear_all_downloads_dialog">Изтрий всички изтеглени аудио файлове?</string>
     <string name="menu_library"></string>
     <string name="select_track_by_artist"></string>
     <string name="menu_sign_in"></string>
@@ -1030,7 +1030,7 @@
     <string name="or"></string>
     <string name="tray_tooltip_playing"></string>
     <string name="metroeq"></string>
-    <string name="discord_refresh_rpc_description"></string>
+    <string name="discord_refresh_rpc_description">Изпрати подробният статус на Discord отново</string>
     <string name="menu_create_station"></string>
     <string name="listen_together_log_user_joined"></string>
     <string name="artist_actions"></string>
@@ -1148,7 +1148,7 @@
     <string name="select_songs">Избери песни</string>
     <string name="youtube_playlists">YouTube плейлисти</string>
     <string name="no_recognized_songs_yet"></string>
-    <string name="advanced"></string>
+    <string name="advanced">Разширени</string>
     <string name="repeat"></string>
     <string name="signin_cleanup_failed"></string>
     <string name="auto_download_saved_collections"></string>
@@ -1165,7 +1165,7 @@
     <string name="artist_type"></string>
     <string name="home_load_item_failed"></string>
     <string name="ai_provider_default"></string>
-    <string name="discord_button2_label"></string>
+    <string name="discord_button2_label">Надпис на бутон 2</string>
     <string name="mysterious_fourth_tab_description"></string>
     <string name="show_again">Покажи отново</string>
     <string name="back"></string>
@@ -1177,7 +1177,7 @@
     <string name="cast_permission_required"></string>
     <string name="lyrics_provider_lrcred_description"></string>
     <string name="video_stats_na"></string>
-    <string name="queue_youtube_history_when_offline"></string>
+    <string name="queue_youtube_history_when_offline">Записване на историята на YouTube в опашката, когато сте офлайн</string>
     <string name="loudness_level"></string>
     <string name="menu_window"></string>
     <string name="ai_model_api_key_needed"></string>
@@ -1304,7 +1304,7 @@
     <string name="recognize_nearby_music"></string>
     <string name="import_cancel"></string>
     <string name="romanize_track"></string>
-    <string name="history_playlist_weekly"></string>
+    <string name="history_playlist_weekly">Топ песни на седмицата</string>
     <string name="link_copied_to_clipboard"></string>
     <string name="updates_pending_parenthetical"></string>
     <string name="settings_home_section_dynamic"></string>
@@ -1440,7 +1440,7 @@
     <string name="lyrics_editor_save_error"></string>
     <string name="no_provider_results_found"></string>
     <string name="updates_available_title"></string>
-    <string name="history_playlist_monthly"></string>
+    <string name="history_playlist_monthly">Топ песни на месеца</string>
     <string name="device_connect_default_device_description"></string>
     <string name="import_deezer_selected_count"></string>
     <string name="token_login_saving"></string>
@@ -1463,7 +1463,7 @@
     <string name="recognize">Разпознай</string>
     <string name="seek_duration_description_android"></string>
     <string name="ai_test_translation_result"></string>
-    <string name="discord_refresh_rpc"></string>
+    <string name="discord_refresh_rpc">Обнови RPC</string>
     <string name="local"></string>
     <string name="microphone_unavailable"></string>
     <string name="hide_short_songs_desc"></string>
@@ -1480,7 +1480,7 @@
     <string name="updates_changelog_preview"></string>
     <string name="app_font_downloads"></string>
     <string name="lyrics_editor_import"></string>
-    <string name="up_next"></string>
+    <string name="up_next">Следва</string>
     <string name="ai_test_connection_success"></string>
     <string name="video_type"></string>
     <string name="lyrics_romanization_syllable_title"></string>
@@ -1497,7 +1497,7 @@
     <string name="manual_translate_this_track"></string>
     <string name="login_helper_not_found"></string>
     <string name="required"></string>
-    <string name="integration_on_signed_out"></string>
+    <string name="integration_on_signed_out">Включено · Не сте влезли в профила си</string>
     <string name="menu_show_artist_in_library"></string>
     <string name="app_font_choose"></string>
     <string name="exit_expanded_mode"></string>
@@ -1510,7 +1510,7 @@
     <string name="suggested_tracks">Предложени</string>
     <string name="statistics_top_tracks"></string>
     <string name="appearance_mini_player_swipe_sensitivity"></string>
-    <string name="integration_on_account"></string>
+    <string name="integration_on_account">Включено · %1$s</string>
     <string name="saved_to_library"></string>
     <string name="no_bio_title"></string>
     <string name="app_font_downloading"></string>
@@ -1583,7 +1583,7 @@
     <string name="completed_downloads">Приключени изтегляния</string>
     <string name="favorites"></string>
     <string name="listen_together_server_label"></string>
-    <string name="integration_off"></string>
+    <string name="integration_off">Изключено</string>
     <string name="background"></string>
     <string name="sleep_timer_end_of_song"></string>
     <string name="queue_move_hint"></string>
@@ -1720,7 +1720,7 @@
     <string name="you"></string>
     <string name="settings_playback">Възпроизвеждане</string>
     <string name="updates_title"></string>
-    <string name="discord_button1_label">Бутон 1 етикет</string>
+    <string name="discord_button1_label">Надпис на бутон 1</string>
     <string name="go_back"></string>
     <string name="history_duration_desc"></string>
     <string name="channel_switch_unavailable"></string>
@@ -1850,7 +1850,7 @@
     <string name="device_connect_summary"></string>
     <string name="lyrics_behavior"></string>
     <string name="listen_together_custom_server_maintainer"></string>
-    <string name="discord_refresh_rate_limited"></string>
+    <string name="discord_refresh_rate_limited">Изчакайте момент преди да обновите отново</string>
     <string name="listen_together_log_reconnected_to_room"></string>
     <string name="spotify_import_choose_destination"></string>
     <string name="listen_together_blocked_by_host"></string>
@@ -2143,13 +2143,13 @@
     <string name="appearance_player_style_description"></string>
     <string name="profile"></string>
     <string name="lyrics_share_save_image"></string>
-    <string name="discord_button1_url">Бутон 1 връзка</string>
+    <string name="discord_button1_url">Линк на бутон 2</string>
     <string name="device_connect_title"></string>
     <string name="statistics_no_data"></string>
     <string name="appearance_floating_top_bar_description"></string>
     <string name="devtools_render_backend_metal"></string>
     <string name="webview_cleanup_failed"></string>
-    <string name="integration_on"></string>
+    <string name="integration_on">Включено</string>
     <string name="ai_setup_sign_in"></string>
     <string name="subtitles"></string>
     <string name="recognition_microphone_permission_not_granted"></string>
