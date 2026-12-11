@@ -2375,7 +2375,7 @@
     <string name="auto_download_saved_collections">Automaticky stahovat uložená alba a playlisty</string>
     <string name="artist_subscriber_count">%1$s odběratelů</string>
     <string name="cast_stream_port_unavailable">Nepodařilo se otevřít místní port pro odesílání obsahu. Zkontrolujte, zda je tato síť dostupná.</string>
-    <string name="cast_stream_unreachable">Reproduktor si nevyžádal zvukový stream. Zkontrolujte, zda brána firewall povoluje příchozí provoz na TCP portu 57643 z reproduktoru a zda jsou obě zařízení ve stejné síti.</string>
+    <string name="cast_stream_unreachable">Reproduktor si nevyžádal zvukový stream. Zkontrolujte, zda brána firewall povoluje příchozí streamovací připojení z reproduktoru a zda jsou obě zařízení ve stejné síti.</string>
     <string name="lyrics_text_color">Barva textu skladby</string>
     <string name="listen_together_server_name">Název serveru</string>
     <string name="listen_together_location_poland">Polsko</string>
