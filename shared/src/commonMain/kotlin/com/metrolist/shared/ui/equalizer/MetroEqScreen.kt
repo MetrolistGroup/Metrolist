@@ -1167,7 +1167,7 @@ private fun AutoEqPage(
         }
     }
 
-    Column(Modifier.padding(vertical = 24.dp)) {
+    Column(Modifier.padding(top = 24.dp, bottom = 24.dp + LocalSettingsPageBottomPadding.current)) {
         val shownModel = model
         DialogHeader(
             title = shownModel?.name ?: stringResource(Res.string.eq_wizard),
