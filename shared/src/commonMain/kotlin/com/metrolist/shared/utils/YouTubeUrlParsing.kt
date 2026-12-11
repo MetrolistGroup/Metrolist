@@ -1,6 +1,7 @@
 package com.metrolist.shared.utils
 
 import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.metrolist.shared.listentogether.parseListenTogetherInvitation
 import io.ktor.http.Url
 
 private val youtubeVideoId = Regex("^[A-Za-z0-9_-]+$")
@@ -117,6 +118,17 @@ fun extractListenTogetherRoomCode(value: String?): String? {
 
         if (isMetrolistHost) {
             val path = url.encodedPath.trim('/')
+            if (path == "listen" &&
+                (
+                    url.parameters.contains("server") ||
+                        url.parameters.contains("creator") ||
+                        url.parameters.contains("maintainer") ||
+                        (url.parameters.getAll("code")?.size ?: 0) > 1
+                ) &&
+                parseListenTogetherInvitation(url.toString()) == null
+            ) {
+                return null
+            }
             val rParam = url.parameters["r"] ?: url.parameters["code"]
             if (path == "party" || path.startsWith("party/")) {
                 val candidate = rParam ?: if (path == "party") "" else path.removePrefix("party/").substringBefore('/')

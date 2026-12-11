@@ -23,7 +23,7 @@ private fun Url.singleQueryParameter(name: String): String? {
     return values.first()
 }
 
-private fun normalizeInvitationName(value: String?): String? =
+fun normalizeInvitationName(value: String?): String? =
     value
         ?.trim()
         ?.takeIf { invitationNamePattern.matches(it) }

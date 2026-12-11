@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -60,6 +61,7 @@ import com.metrolist.shared.ui.listentogether.ListenTogetherScreen as SharedList
 fun ListenTogetherScreen(manager: ListenTogetherManager) {
     var showSettings by remember { mutableStateOf(false) }
     var pendingInvitation by remember { mutableStateOf<ListenTogetherInvitation?>(DesktopNavigation.listenTogetherInvitation) }
+    var scanId by remember { mutableStateOf(0) }
     LaunchedEffect(DesktopNavigation.listenTogetherInvitation) {
         pendingInvitation = DesktopNavigation.listenTogetherInvitation
     }
@@ -172,6 +174,7 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
                                         ?.let { ListenTogetherInvitation(roomCode = it) }
                             if (invitation != null) {
                                 pendingInvitation = invitation
+                                scanId++
                                 cameraScanVisible = false
                             } else {
                                 AppState.scope.launch { AppState.snackbarHostState.showSnackbar(invalidInvitationMessage) }
@@ -191,30 +194,33 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
                 },
             )
         }
-        SharedListenTogetherScreen(
-            manager = manager,
-            initialInvitation = pendingInvitation,
-            onNavigateBack = null,
-            onNavigateToSettings = { showSettings = true },
-            onCopyText = { _, text -> AppState.copyToClipboard(text) },
-            onEventMessage = { message, _ -> AppState.scope.launch { AppState.snackbarHostState.showSnackbar(message) } },
-            onScanInvitationFromCamera = { cameraScanVisible = true },
-            onImportInvitationImage = {
-                AppState.scope.launch {
-                    val picked =
-                        FileKit.openFilePicker(
-                            type = FileKitType.File(listOf("png", "jpg", "jpeg", "webp")),
-                            dialogSettings = FileKitDialogSettings(title = importQrLabel),
-                        )
-                    val invitation = picked?.decodeInvitationFromImage()
-                    if (invitation == null) {
-                        AppState.snackbarHostState.showSnackbar(invalidInvitationMessage)
-                    } else {
-                        pendingInvitation = invitation
+        key(scanId) {
+            SharedListenTogetherScreen(
+                manager = manager,
+                initialInvitation = pendingInvitation,
+                onNavigateBack = null,
+                onNavigateToSettings = { showSettings = true },
+                onCopyText = { _, text -> AppState.copyToClipboard(text) },
+                onEventMessage = { message, _ -> AppState.scope.launch { AppState.snackbarHostState.showSnackbar(message) } },
+                onScanInvitationFromCamera = { cameraScanVisible = true },
+                onImportInvitationImage = {
+                    AppState.scope.launch {
+                        val picked =
+                            FileKit.openFilePicker(
+                                type = FileKitType.File(listOf("png", "jpg", "jpeg", "webp")),
+                                dialogSettings = FileKitDialogSettings(title = importQrLabel),
+                            ) ?: return@launch
+                        val invitation = withContext(Dispatchers.IO) { picked.decodeInvitationFromImage() }
+                        if (invitation == null) {
+                            AppState.snackbarHostState.showSnackbar(invalidInvitationMessage)
+                        } else {
+                            pendingInvitation = invitation
+                            scanId++
+                        }
                     }
-                }
-            },
-        )
+                },
+            )
+        }
     }
 }
 

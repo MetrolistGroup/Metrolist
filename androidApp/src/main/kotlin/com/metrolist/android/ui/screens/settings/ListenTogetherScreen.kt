@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,6 +67,7 @@ fun ListenTogetherScreen(
     val cameraPermissionDeniedMessage = stringResource(Res.string.listen_together_qr_camera_permission_denied)
     val scanCancelledMessage = stringResource(Res.string.listen_together_qr_scan_cancelled)
     var pendingInvitation by remember(initialInvitation) { mutableStateOf(initialInvitation) }
+    var scanId by remember { mutableStateOf(0) }
     val scanLauncher =
         rememberLauncherForActivityResult(ScanContract()) { result ->
             val contents = result.contents
@@ -86,6 +88,7 @@ fun ListenTogetherScreen(
                 return@rememberLauncherForActivityResult
             }
             pendingInvitation = invitation
+            scanId++
         }
     val cameraPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -116,41 +119,43 @@ fun ListenTogetherScreen(
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
-    SharedListenTogetherScreen(
-        initialInvitation = pendingInvitation,
-        manager = manager,
-        onNavigateBack = onNavigateBack,
-        onNavigateToSettings = onNavigateToSettings,
-        onCopyText = { label, text -> context.copyToClipboard(label, text, copiedMessage) },
-        onEventMessage = { message, isFailure ->
-            Toast.makeText(context, message, if (isFailure) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
-        },
-        onScanInvitationFromCamera = startScan,
-        bottomInset = LocalMiniPlayerBottomInset.current,
-        onDebugUpload =
-            manager?.let { listenTogether ->
-                {
-                    if (!uploading) {
-                        uploading = true
-                        Toast.makeText(context, uploadingMessage, Toast.LENGTH_SHORT).show()
-                        scope.launch {
-                            try {
-                                val report = buildListenTogetherDebugReport(context, listenTogether)
-                                val paste = CrashLogUploader().upload(report)
-                                context.copyToClipboard(clipLabel, paste.url, linkCopiedMessage)
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                Timber.w(e, "Listen Together log upload failed")
-                                Toast.makeText(context, uploadFailedMessage, Toast.LENGTH_LONG).show()
-                            } finally {
-                                uploading = false
+    key(scanId) {
+        SharedListenTogetherScreen(
+            initialInvitation = pendingInvitation,
+            manager = manager,
+            onNavigateBack = onNavigateBack,
+            onNavigateToSettings = onNavigateToSettings,
+            onCopyText = { label, text -> context.copyToClipboard(label, text, copiedMessage) },
+            onEventMessage = { message, isFailure ->
+                Toast.makeText(context, message, if (isFailure) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+            },
+            onScanInvitationFromCamera = startScan,
+            bottomInset = LocalMiniPlayerBottomInset.current,
+            onDebugUpload =
+                manager?.let { listenTogether ->
+                    {
+                        if (!uploading) {
+                            uploading = true
+                            Toast.makeText(context, uploadingMessage, Toast.LENGTH_SHORT).show()
+                            scope.launch {
+                                try {
+                                    val report = buildListenTogetherDebugReport(context, listenTogether)
+                                    val paste = CrashLogUploader().upload(report)
+                                    context.copyToClipboard(clipLabel, paste.url, linkCopiedMessage)
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    Timber.w(e, "Listen Together log upload failed")
+                                    Toast.makeText(context, uploadFailedMessage, Toast.LENGTH_LONG).show()
+                                } finally {
+                                    uploading = false
+                                }
                             }
                         }
                     }
-                }
-            },
-    )
+                },
+        )
+    }
 }
 
 @Composable

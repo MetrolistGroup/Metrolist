@@ -210,6 +210,15 @@ class YouTubeUrlParsingTest {
         assertNull(
             parseListenTogetherInvitation("https://metrolist.cc/listen?server=wss%3A%2F%2Fmetroserverx.meowery.eu%2Fws&code=bad-code"),
         )
+        for (url in listOf(
+            "https://metrolist.cc/listen?server=invalid&code=ROOM1234",
+            "https://metrolist.cc/listen?creator=&code=ROOM1234",
+            "https://metrolist.cc/listen?code=ROOM1234&code=ROOM5678",
+            "metrolist://listen?server=invalid&code=ROOM1234",
+        )) {
+            assertNull(extractListenTogetherRoomCode(url), url)
+            assertNull(resolveMobileDeepLink(url), url)
+        }
     }
 
     @Test

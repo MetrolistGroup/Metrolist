@@ -179,6 +179,7 @@ import com.metrolist.shared.generated.resources.listen_together_invitation_join_
 import com.metrolist.shared.generated.resources.listen_together_invitation_leave_message
 import com.metrolist.shared.generated.resources.listen_together_invitation_maintainer_label
 import com.metrolist.shared.generated.resources.listen_together_invitation_qr_title
+import com.metrolist.shared.generated.resources.listen_together_invitation_select_server_prompt_message
 import com.metrolist.shared.generated.resources.listen_together_invitation_server_prompt_message
 import com.metrolist.shared.generated.resources.listen_together_invitation_server_prompt_title
 import com.metrolist.shared.generated.resources.listen_together_invitation_unknown_creator
@@ -244,6 +245,7 @@ import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.scrobble_connecting
 import com.metrolist.shared.generated.resources.scrobble_connection_failed
+import com.metrolist.shared.generated.resources.select
 import com.metrolist.shared.generated.resources.server_logs
 import com.metrolist.shared.generated.resources.server_logs_desc
 import com.metrolist.shared.generated.resources.settings
@@ -273,6 +275,7 @@ import com.metrolist.shared.listentogether.network.RoomState
 import com.metrolist.shared.listentogether.network.TrackInfo
 import com.metrolist.shared.listentogether.network.UserInfo
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
+import com.metrolist.shared.listentogether.normalizeInvitationName
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
@@ -298,6 +301,8 @@ import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.ShareUrls
 import io.github.goquati.qr.QrCode
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -415,7 +420,9 @@ fun ListenTogetherScreen(
     val invitationRoomCode = invitation?.roomCode
     val invitationServerUrl = invitation?.serverUrl
     val serverAlreadySaved = invitationServerUrl?.let { target -> servers.any { it.url == target } } == true
-    val mustPromptServer = invitationServerUrl != null && !serverAlreadySaved
+    val mustPromptServer =
+        invitationServerUrl != null &&
+            (!serverAlreadySaved || (invitationRoomCode == null && invitationServerUrl != serverUrl))
     val mustPromptRoom = invitationRoomCode != null
     val roomChangeRequested = invitationRoomCode != null && (!isInRoom || !invitationRoomCode.equals(currentRoomCode, ignoreCase = true))
     val serverChangeRequested = invitationServerUrl != null && invitationServerUrl != serverUrl
@@ -472,6 +479,7 @@ fun ListenTogetherScreen(
         }
         if (requiresLeaveConfirmation && isInRoom) {
             manager.leaveRoomAndWait()
+            currentCoroutineContext().ensureActive()
         }
         if (serverAccepted) {
             applyInvitationServerSelection()
@@ -522,7 +530,11 @@ fun ListenTogetherScreen(
             text = {
                 Text(
                     stringResource(
-                        Res.string.listen_together_invitation_server_prompt_message,
+                        if (serverAlreadySaved) {
+                            Res.string.listen_together_invitation_select_server_prompt_message
+                        } else {
+                            Res.string.listen_together_invitation_server_prompt_message
+                        },
                         invitationServerUrl ?: "",
                         invitationMaintainerLabel ?: stringResource(Res.string.listen_together_invitation_unknown_maintainer),
                     ),
@@ -530,7 +542,11 @@ fun ListenTogetherScreen(
             },
             confirmButton = {
                 TextButton(onClick = { serverAccepted = true }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.listen_together_invitation_add_server))
+                    Text(
+                        stringResource(
+                            if (serverAlreadySaved) Res.string.select else Res.string.listen_together_invitation_add_server,
+                        ),
+                    )
                 }
             },
             dismissButton = {
@@ -1768,8 +1784,8 @@ private fun ListenTogetherRoomScreen(
                 createListenTogetherInvitation(
                     serverUrl = currentServerUrl,
                     roomCode = roomState.roomCode,
-                    maintainerName = selectedServer?.operator,
-                    creatorName = hostUser?.username,
+                    maintainerName = normalizeInvitationName(selectedServer?.operator),
+                    creatorName = normalizeInvitationName(hostUser?.username),
                 )
             }.getOrNull()
         }

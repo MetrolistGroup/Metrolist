@@ -181,9 +181,12 @@ fun handleOpenUrl(url: String) {
     oauthCallbackUrlChannel.trySend(url)
 }
 
-fun isValidListenTogetherQrPayload(value: String): Boolean =
-    parseListenTogetherInvitation(value) != null ||
-        (!isListenTogetherServerBackedInvitation(value) && extractListenTogetherRoomCode(value) != null)
+fun normalizeListenTogetherQrPayload(value: String): String? {
+    if (parseListenTogetherInvitation(value) != null) return value
+    if (isListenTogetherServerBackedInvitation(value)) return null
+    val roomCode = extractListenTogetherRoomCode(value) ?: return null
+    return "https://metrolist.cc/party?r=$roomCode"
+}
 
 suspend fun listenTogetherInvalidQrMessage(): String = getString(Res.string.listen_together_invalid_qr_invitation)
 

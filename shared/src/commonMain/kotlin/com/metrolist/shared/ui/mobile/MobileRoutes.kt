@@ -12,6 +12,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import com.metrolist.shared.utils.parseYouTubePodcastId
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
@@ -202,7 +203,7 @@ internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
             uri?.protocol == URLProtocol.HTTPS && (host == "metrolist.cc" || host?.endsWith(".metrolist.cc") == true)
         return if (isMetrolistHost) {
             when (path) {
-                "listen" -> listenTogetherInvitation(uri.parameters["code"])
+                "listen" -> listenTogetherInvitation(extractListenTogetherRoomCode(callback))
                 "party" -> partyInvitation(uri.parameters["r"] ?: uri.parameters["code"])
                 "watch" -> uri.parameters["v"]?.takeIf(String::isNotBlank)?.let { MobileDeepLink.Video(it) }
                 else -> null

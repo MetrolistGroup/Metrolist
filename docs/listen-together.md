@@ -77,7 +77,7 @@ When an invitation server uses unencrypted `ws://`, the same explicit LAN warnin
 
 Android and iOS validate room codes in HTTPS invitations and `metrolist://listen-together/<code>`. Android also accepts shared text. Active-room and server changes from invitations require confirmation; dismissing keeps the current room and server.
 
-Android, iOS and desktop provide in-app QR camera scanning for invitations, and desktop can import a QR image file. Camera permission denial, unavailable cameras, cancellation and invalid QR payloads are surfaced with explicit errors instead of silent failure.
+Android, iOS and desktop provide in-app QR camera scanning for invitations, and desktop can import a QR image file. Camera permission denial, unavailable cameras and invalid QR payloads are surfaced with explicit errors. Cancelling the desktop image picker leaves the current screen unchanged.
 
 Packaged Windows launches register `metrolist://` per user and forward URLs to an existing instance. Both `metrolist://listen?code=ABCDEFGH` and `metrolist://listen-together/ABCDEFGH` reach the invitation handler. Development runs do not register. Relaunch after moving a portable directory to update its path. Installer registration and uninstall cleanup need companion MetrolistManager support.
 

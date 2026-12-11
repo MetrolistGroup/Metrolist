@@ -874,6 +874,8 @@ compose.desktop {
                         """
                         <key>NSLocalNetworkUsageDescription</key>
                         <string>Metrolist uses the local network to find and control casting devices.</string>
+                        <key>NSCameraUsageDescription</key>
+                        <string>Metrolist uses the camera to scan Listen Together invitations.</string>
                         <key>NSBonjourServices</key>
                         <array>
                             <string>_fcast._tcp</string>

@@ -77,6 +77,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
@@ -634,18 +635,19 @@ class ListenTogetherManager(
         scope.launch { leaveRoomAndWait() }
     }
 
-    suspend fun leaveRoomAndWait() {
-        val session = socket
-        val connection = connectJob
-        ++connectionGeneration
-        clearRoomRequest()
-        val leaveSent = runCatching { send(MessageTypes.LEAVE_ROOM) }.getOrDefault(false)
-        if (socket === session) socket = null
-        closeTransport(session, connection, "User disconnected".takeIf { leaveSent })
-        if (connectJob === connection) connectJob = null
-        cleanupRoom(clearSession = true)
-        _connectionState.value = ListenTogetherConnectionState.DISCONNECTED
-    }
+    suspend fun leaveRoomAndWait() =
+        withContext(NonCancellable) {
+            val session = socket
+            val connection = connectJob
+            ++connectionGeneration
+            clearRoomRequest()
+            val leaveSent = runCatching { send(MessageTypes.LEAVE_ROOM) }.getOrDefault(false)
+            if (socket === session) socket = null
+            closeTransport(session, connection, "User disconnected".takeIf { leaveSent })
+            if (connectJob === connection) connectJob = null
+            cleanupRoom(clearSession = true)
+            _connectionState.value = ListenTogetherConnectionState.DISCONNECTED
+        }
 
     fun requestSync() {
         if (

@@ -586,7 +586,7 @@ fun MetrolistApp(
             )
         }
         var pendingSearchQuery by remember { mutableStateOf<String?>(null) }
-        var pendingInvitation by remember { mutableStateOf<ListenTogetherInvitation?>(null) }
+        var pendingInvitationFields by rememberSaveable { mutableStateOf<List<String?>?>(null) }
         var continuePlaybackPromptHandled by rememberSaveable { mutableStateOf(false) }
         var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
 
@@ -1253,7 +1253,7 @@ fun MetrolistApp(
                             }
 
                             IncomingDestination.ListenTogetherRoom -> {
-                                pendingInvitation = null
+                                pendingInvitationFields = null
                                 navigator.navigate(Screen.ListenTogether)
                             }
 
@@ -1336,7 +1336,10 @@ fun MetrolistApp(
                             }
 
                             is IncomingDestination.ListenTogether -> {
-                                pendingInvitation = destination.invitation
+                                pendingInvitationFields =
+                                    destination.invitation.let {
+                                        listOf(it.serverUrl, it.roomCode, it.maintainerName, it.creatorName)
+                                    }
                                 pendingOpenPlayer = false
                                 if (hasMedia) playerBottomSheetState.collapseSoft()
                                 navigator.navigate(Screen.ListenTogether)
@@ -1753,7 +1756,11 @@ fun MetrolistApp(
                                                                 coroutineScope,
                                                                 { pendingSearchQuery },
                                                                 { pendingSearchQuery = null },
-                                                                { pendingInvitation },
+                                                                {
+                                                                    pendingInvitationFields?.let {
+                                                                        ListenTogetherInvitation(it[0], it[1], it[2], it[3])
+                                                                    }
+                                                                },
                                                                 floatingActionsBottomInset,
                                                                 homeScrollToTopEvents,
                                                                 libraryScrollToTopEvents,

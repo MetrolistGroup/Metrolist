@@ -211,14 +211,16 @@ private struct ListenTogetherQrScannerSheet: View {
     let onDismiss: () -> Void
     @State private var errorMessage: String?
     @State private var scannerId = 0
+    @State private var retryScan = false
 
     var body: some View {
         NavigationView {
             ListenTogetherQrScannerView(
                 onScanned: { value in
-                    if (MainViewControllerKt.isValidListenTogetherQrPayload(value: value)) {
-                        onScanned(value)
+                    if let invitation = MainViewControllerKt.normalizeListenTogetherQrPayload(value: value) {
+                        onScanned(invitation)
                     } else {
+                        retryScan = true
                         MainViewControllerKt.listenTogetherInvalidQrMessage { message, error in
                             if let message {
                                 errorMessage = message
@@ -230,6 +232,7 @@ private struct ListenTogetherQrScannerSheet: View {
                 },
                 onDismiss: onDismiss,
                 onError: { message in
+                    retryScan = false
                     errorMessage = message
                 }
             )
@@ -244,7 +247,13 @@ private struct ListenTogetherQrScannerSheet: View {
                     get: { errorMessage != nil },
                     set: { showing in if !showing { errorMessage = nil } }
                 )) {
-                    Button("OK", role: .cancel) { scannerId += 1 }
+                    Button("OK", role: .cancel) {
+                        if retryScan {
+                            scannerId += 1
+                        } else {
+                            onDismiss()
+                        }
+                    }
                 } message: {
                     Text(errorMessage ?? "")
                 }
@@ -280,6 +289,8 @@ private struct ListenTogetherQrScannerView: UIViewControllerRepresentable {
         private var session: AVCaptureSession?
         private var previewLayer: AVCaptureVideoPreviewLayer?
         private var didFinish = false
+        private var stopped = false
+        private let sessionQueue = DispatchQueue(label: "ListenTogetherQrScanner.session")
 
         init(onScanned: @escaping (String) -> Void, onDismiss: @escaping () -> Void, onError: @escaping (String) -> Void) {
             self.onScanned = onScanned
@@ -294,6 +305,7 @@ private struct ListenTogetherQrScannerView: UIViewControllerRepresentable {
             case .notDetermined:
                 AVCaptureDevice.requestAccess(for: .video) { granted in
                     DispatchQueue.main.async {
+                        guard !self.stopped else { return }
                         if granted {
                             self.startSession(on: controller)
                         } else {
@@ -307,12 +319,13 @@ private struct ListenTogetherQrScannerView: UIViewControllerRepresentable {
         }
 
         private func startSession(on controller: UIViewController) {
-            DispatchQueue.global(qos: .userInitiated).async {
+            sessionQueue.async {
                 let session = AVCaptureSession()
                 guard let device = AVCaptureDevice.default(for: .video),
                       let input = try? AVCaptureDeviceInput(device: device),
                       session.canAddInput(input) else {
                     DispatchQueue.main.async {
+                        guard !self.stopped else { return }
                         self.onError("No camera is available for QR scanning.")
                     }
                     return
@@ -321,6 +334,7 @@ private struct ListenTogetherQrScannerView: UIViewControllerRepresentable {
                 let output = AVCaptureMetadataOutput()
                 guard session.canAddOutput(output) else {
                     DispatchQueue.main.async {
+                        guard !self.stopped else { return }
                         self.onError("Could not start camera scanning.")
                     }
                     return
@@ -329,13 +343,14 @@ private struct ListenTogetherQrScannerView: UIViewControllerRepresentable {
                 output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
                 output.metadataObjectTypes = [.qr]
                 DispatchQueue.main.async {
+                    guard !self.stopped else { return }
                     let preview = AVCaptureVideoPreviewLayer(session: session)
                     preview.videoGravity = .resizeAspectFill
                     preview.frame = controller.view.layer.bounds
                     controller.view.layer.addSublayer(preview)
                     self.previewLayer = preview
                     self.session = session
-                    DispatchQueue.global(qos: .userInitiated).async {
+                    self.sessionQueue.async {
                         session.startRunning()
                     }
                 }
@@ -343,7 +358,12 @@ private struct ListenTogetherQrScannerView: UIViewControllerRepresentable {
         }
 
         func stopSession() {
-            session?.stopRunning()
+            stopped = true
+            if let session {
+                sessionQueue.async {
+                    session.stopRunning()
+                }
+            }
             session = nil
             previewLayer?.removeFromSuperlayer()
             previewLayer = nil
