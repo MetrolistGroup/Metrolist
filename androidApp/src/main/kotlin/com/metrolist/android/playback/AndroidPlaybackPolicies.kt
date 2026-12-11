@@ -586,25 +586,30 @@ class AutomotivePlaybackRequestGate internal constructor(
         val songPlaybackMode: AutomotiveSongPlaybackMode? = null,
     )
 
+    private var lastIssuedGeneration = 0L
     private var generation = 0L
     private var pendingApplication: PendingApplication? = null
 
     @Synchronized
     internal fun cancelPendingRequests() {
-        generation++
+        generation = ++lastIssuedGeneration
         pendingApplication = null
     }
 
     @Synchronized
-    internal fun currentGeneration(): Long = generation
+    internal fun reserveGeneration(): Long = ++lastIssuedGeneration
+
+    @Synchronized
+    internal fun isCurrentGeneration(requestGeneration: Long): Boolean = requestGeneration == generation
 
     @Synchronized
     internal fun start(
         isGuestPlaybackLocked: Boolean,
-        expectedGeneration: Long? = null,
+        reservedGeneration: Long? = null,
     ): Long {
-        if (expectedGeneration != null && expectedGeneration != generation) throw CancellationException()
-        val requestGeneration = ++generation
+        val requestGeneration = reservedGeneration ?: ++lastIssuedGeneration
+        if (requestGeneration <= generation) throw CancellationException()
+        generation = requestGeneration
         pendingApplication = null
         if (isGuestPlaybackLocked) throw CancellationException()
         return requestGeneration

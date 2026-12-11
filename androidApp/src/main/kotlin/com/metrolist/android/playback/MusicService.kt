@@ -4215,18 +4215,17 @@ class MusicService :
             serviceScope.future {
                 val canBrowse = canBrowseLibrary(session, controller)
                 val isAssistant = isAssistantController(controller)
-                // Authorized selections supersede older requests immediately and can be cancelled during startup.
-                val registeredGeneration =
-                    if (canBrowse || isAssistant) {
+                val canReplaceQueue = canBrowse || isAssistant
+                val requestGeneration =
+                    if (canReplaceQueue) {
                         automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked)
                     } else {
-                        null
+                        // Preserve arrival order without superseding playback before the queue entry is verified.
+                        automotivePlaybackRequestGate.reserveGeneration()
                     }
-                val generationBeforeRestore = registeredGeneration ?: automotivePlaybackRequestGate.currentGeneration()
                 (application as App).startup.await()
                 // Legacy controllers can connect before the saved queue is available for item lookup.
                 awaitPlaybackRestore()
-                if (generationBeforeRestore != automotivePlaybackRequestGate.currentGeneration()) throw CancellationException()
                 if (!canResolveMediaSessionItems(
                         canBrowse = canBrowse,
                         isAssistant = isAssistant,
@@ -4236,12 +4235,13 @@ class MusicService :
                 ) {
                     throw CancellationException()
                 }
-                // Transport-only controllers can supersede a request once their queue entry is verified.
-                val requestGeneration =
-                    registeredGeneration ?: automotivePlaybackRequestGate.start(
+                if (!canReplaceQueue) {
+                    automotivePlaybackRequestGate.start(
                         AndroidListenTogetherManager.isGuestPlaybackLocked,
-                        expectedGeneration = generationBeforeRestore,
+                        reservedGeneration = requestGeneration,
                     )
+                }
+                if (!automotivePlaybackRequestGate.isCurrentGeneration(requestGeneration)) throw CancellationException()
                 val requestedItem = mediaItems.singleOrNull()
                 val searchQuery = requestedItem?.requestMetadata?.searchQuery
                 if (searchQuery != null) {

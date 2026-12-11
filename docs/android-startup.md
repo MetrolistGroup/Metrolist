@@ -34,7 +34,7 @@ Widget refreshes and Android Auto library refreshes use ordinary service starts.
 
 Keep playback ownership in the service. Screen, activity and rendering visibility must not stop audio. Use the common player factory so primary, preloaded and replacement players retain noisy-audio handling.
 
-Android Auto projection disconnection pauses local playback and invalidates pending automotive playback requests, including track selections waiting for startup or queue restoration. A new selection from a controller with library access or the system assistant supersedes older requests before restoration finishes. Initial disconnected state and unavailable provider results do not pause. Cast and Device Connect remote playback retain their own ownership.
+Android Auto projection disconnection pauses local playback and invalidates pending automotive playback requests, including track selections waiting for startup or queue restoration. A new selection from a controller with library access or the system assistant supersedes older requests before restoration finishes. Transport-only selections keep their arrival order and can supersede older requests after the saved queue confirms the selected entry. Initial disconnected state and unavailable provider results do not pause. Cast and Device Connect remote playback retain their own ownership.
 
 Media3 owns audio focus. Transient loss suppresses playback until focus returns, while permanent loss clears playback intent and requires an explicit Play command. Screen state and the absence of other local music do not authorize a new focus request. Keep [audio output recovery](audio-processing.md#silence-and-recovery) separate from focus handling.
 
