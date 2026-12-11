@@ -324,6 +324,7 @@ fun ListenTogetherScreen(
     bottomInset: Dp = 0.dp,
     onDebugUpload: (() -> Unit)? = null,
     initialInvitation: ListenTogetherInvitation? = null,
+    initialInvitationHandled: Boolean = false,
     onInvitationConsumed: (ListenTogetherInvitation) -> Unit = {},
 ) {
     if (!Settings.shared.listenTogetherEnabled) {
@@ -350,7 +351,7 @@ fun ListenTogetherScreen(
     val servers by manager.servers.collectAsState()
     val invitedRoomCode = initialInvitation?.roomCode
     var roomCode by remember(manager, invitedRoomCode) { mutableStateOf(invitedRoomCode.orEmpty()) }
-    var invitationHandled by remember(manager, initialInvitation) { mutableStateOf(false) }
+    var invitationHandled by remember(manager, initialInvitation) { mutableStateOf(initialInvitationHandled) }
     LaunchedEffect(invitationHandled, initialInvitation) {
         if (invitationHandled && initialInvitation != null) onInvitationConsumed(initialInvitation)
     }

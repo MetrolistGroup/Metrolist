@@ -66,13 +66,18 @@ import org.jetbrains.skia.Image as SkiaImage
 @Composable
 fun ListenTogetherScreen(manager: ListenTogetherManager) {
     var showSettings by remember { mutableStateOf(false) }
-    var pendingInvitation by remember { mutableStateOf<ListenTogetherInvitation?>(DesktopNavigation.listenTogetherInvitation) }
+    var pendingInvitation by remember { mutableStateOf(DesktopNavigation.listenTogetherInvitation?.invitation) }
+    var invitationHandled by remember { mutableStateOf(false) }
     var scanId by remember { mutableStateOf(0) }
     var importGeneration by remember { mutableStateOf(0) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(DesktopNavigation.listenTogetherInvitation) {
-        pendingInvitation = DesktopNavigation.listenTogetherInvitation
-        importGeneration++
+        DesktopNavigation.listenTogetherInvitation?.let {
+            pendingInvitation = it.invitation
+            invitationHandled = false
+            scanId++
+            importGeneration++
+        }
     }
     var cameraScanVisible by remember { mutableStateOf(false) }
     var cameraFrame by remember { mutableStateOf<BufferedImage?>(null) }
@@ -184,6 +189,7 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
                             if (invitation != null) {
                                 importGeneration++
                                 pendingInvitation = invitation
+                                invitationHandled = false
                                 scanId++
                                 cameraScanVisible = false
                             } else {
@@ -208,6 +214,8 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
             SharedListenTogetherScreen(
                 manager = manager,
                 initialInvitation = pendingInvitation,
+                initialInvitationHandled = invitationHandled,
+                onInvitationConsumed = { invitationHandled = true },
                 onNavigateBack = null,
                 onNavigateToSettings = { showSettings = true },
                 onCopyText = { _, text -> AppState.copyToClipboard(text) },
@@ -228,6 +236,7 @@ fun ListenTogetherScreen(manager: ListenTogetherManager) {
                             AppState.snackbarHostState.showSnackbar(invalidInvitationMessage)
                         } else {
                             pendingInvitation = invitation
+                            invitationHandled = false
                             scanId++
                         }
                     }
@@ -258,6 +267,7 @@ private fun PlatformFile.decodeInvitationFromImage(): ListenTogetherInvitation? 
                 Bitmap().use { bitmap ->
                     val info = ImageInfo(source.width, source.height, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL)
                     bitmap.allocPixels(ImageInfo(source.width, source.height, ColorType.RGBA_8888, ColorAlphaType.PREMUL))
+                    bitmap.erase(0xFFFFFFFF.toInt())
                     Canvas(bitmap).use { it.drawImage(source, 0f, 0f) }
                     val bytes = bitmap.readPixels(info, bitmap.rowBytes, 0, 0) ?: return null
                     val pixels =

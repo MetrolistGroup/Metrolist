@@ -38,6 +38,7 @@ internal fun MobileListenTogetherScreen(
             else -> ListenTogetherPage.ROOM
         }
     var page by remember(manager, initialInvitation, initialSettings, initialBlockedUsers) { mutableStateOf(rootPage) }
+    var invitationHandled by remember(manager, initialInvitation) { mutableStateOf(false) }
     val back = {
         when {
             initialBlockedUsers && page == ListenTogetherPage.BLOCKED_USERS -> onBack()
@@ -59,6 +60,8 @@ internal fun MobileListenTogetherScreen(
                 onImportInvitationImage = onImportInvitationImage,
                 bottomInset = bottomInset,
                 initialInvitation = initialInvitation,
+                initialInvitationHandled = invitationHandled,
+                onInvitationConsumed = { invitationHandled = true },
             )
         }
 
