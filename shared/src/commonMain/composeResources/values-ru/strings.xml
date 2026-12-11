@@ -273,7 +273,7 @@
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <string name="discord_listen_to_metrolist">Слушает в Metrolist</string>
     <string name="discord_login_description">Подключите свой аккаунт Discord</string>
-    <string name="discord_rich_presence">Rich presence</string>
+    <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Состояние</string>
     <string name="discord_button1_text_default">Слушать в YouTube Music</string>
     <string name="discord_button2_text_default">Посетить Metrolist</string>
