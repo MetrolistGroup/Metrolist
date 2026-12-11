@@ -1819,4 +1819,12 @@
     <string name="listen_together_log_room_created">房间已创建</string>
     <string name="listen_together_add_queue_title">要添加 %1$s 吗？</string>
     <string name="statistics_no_data">无数据</string>
+    <plurals name="hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+    <string name="loudness_level_aggressive">强劲（-7 分贝）</string>
+    <string name="loudness_level_loud">响亮（-11 分贝）</string>
+    <string name="loudness_level_balanced">均衡（-14 分贝）</string>
+    <string name="loudness_level_quiet">轻柔（-19 分贝）</string>
 </resources>
