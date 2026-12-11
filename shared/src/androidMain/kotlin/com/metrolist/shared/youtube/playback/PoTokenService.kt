@@ -46,7 +46,7 @@ class PoTokenService : Service() {
             val requestId = message.arg1
             val data = message.data
             val requestedVisitor = data.getString(PoTokenIpc.VISITOR_DATA) ?: return true
-            val videoId = if (isPrewarm) "prewarm" else data.getString(PoTokenIpc.VIDEO_ID) ?: return true
+            val videoId = if (isPrewarm) null else data.getString(PoTokenIpc.VIDEO_ID) ?: return true
 
             fun reply(response: Bundle) {
                 val _ =
