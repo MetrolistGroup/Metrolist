@@ -267,6 +267,7 @@ class DeviceConnectManager
 
         private suspend fun enableRuntime(context: Any?) =
             lifecycleMutex.withLock {
+                if (!scope.isActive) return@withLock
                 if (!settings.deviceConnectEnabled) return@withLock
                 if (_state.value.enabled) return@withLock
                 stateMutex.withLock {
@@ -283,32 +284,37 @@ class DeviceConnectManager
                 val local = localInfoProvider()
                 this.localInfo = local
                 localAddresses = localAddressProvider()
-                val actualPort = startServer(requestedServerPort)
-                if (actualPort <= 0) {
-                    stateMutex.withLock { _state.value = _state.value.copy(serverFailed = true) }
-                    logError("Failed to start local server.")
-                    return@withLock
-                }
-                val pairedDevices = pairedDevicesFor(identity)
+                try {
+                    val actualPort = withContext(Dispatchers.Default) { startServer(requestedServerPort) }
+                    if (actualPort <= 0) {
+                        stateMutex.withLock { _state.value = _state.value.copy(serverFailed = true) }
+                        logError("Failed to start local server.")
+                        return@withLock
+                    }
+                    val pairedDevices = pairedDevicesFor(identity)
 
-                stateMutex.withLock {
-                    _state.value =
-                        _state.value.copy(
-                            enabled = true,
-                            anonymous = identity.anonymous,
-                            localDeviceId = local.deviceId,
-                            localDeviceName = local.deviceName,
-                            localDeviceType = DeviceConnectDeviceType.fromWireName(local.deviceType),
-                            serverRunning = true,
-                            serverPort = actualPort,
-                            localAddress = localAddresses.sorted().firstOrNull().orEmpty(),
-                            requiresPermission = false,
-                            pairedDevices = pairedDevices,
-                        )
+                    stateMutex.withLock {
+                        _state.value =
+                            _state.value.copy(
+                                enabled = true,
+                                anonymous = identity.anonymous,
+                                localDeviceId = local.deviceId,
+                                localDeviceName = local.deviceName,
+                                localDeviceType = DeviceConnectDeviceType.fromWireName(local.deviceType),
+                                serverRunning = true,
+                                serverPort = actualPort,
+                                localAddress = localAddresses.sorted().firstOrNull().orEmpty(),
+                                requiresPermission = false,
+                                pairedDevices = pairedDevices,
+                            )
+                    }
+                    startDiscovery(local, actualPort)
+                    startHeartbeat()
+                    logInfo("DeviceConnect enabled on port $actualPort (id=${local.deviceId}).")
+                } catch (cancelled: CancellationException) {
+                    withContext(NonCancellable) { disposeLocked() }
+                    throw cancelled
                 }
-                startDiscovery(local, actualPort)
-                startHeartbeat()
-                logInfo("DeviceConnect enabled on port $actualPort (id=${local.deviceId}).")
             }
 
         fun disable() {
@@ -712,11 +718,17 @@ class DeviceConnectManager
                         logDebug("Discovery result for $advertisedName ignored: discovery is stale or Device Connect is off.")
                         return false
                     }
-                    discoveredEndpoints.discover(device)
                     val existing = peerById[device.deviceId]
+                    val paired = _state.value.pairedDevices.firstOrNull { it.deviceId == device.deviceId }
+                    if (
+                        existing == null && paired == null &&
+                        peerById.values.count { !isTrustedDiscoveryPeer(it) } >= MAX_DISCOVERED_PEERS
+                    ) {
+                        return false
+                    }
+                    discoveredEndpoints.discover(device)
                     val endpoint = discoveredEndpoints.first(device.deviceId) ?: device
                     val retainEndpoint = existing?.state?.isLiveConnectionState() == true
-                    val paired = _state.value.pairedDevices.firstOrNull { it.deviceId == device.deviceId }
                     val name =
                         paired
                             ?.deviceName
@@ -768,13 +780,13 @@ class DeviceConnectManager
         ) {
             stateMutex.withLock {
                 if (!_state.value.enabled || generation != discoveryGeneration) return
+                val current = peerById[device.deviceId] ?: return
                 discoveredEndpoints.lost(device)
-                val current = peerById[device.deviceId]
-                val updated = current?.let { peerAfterLostDeviceConnectEndpoint(it, device) }
+                val updated = peerAfterLostDeviceConnectEndpoint(current, device)
                 when {
                     updated == null -> {
                         val alternative = discoveredEndpoints.first(device.deviceId)
-                        if (alternative != null && current != null) {
+                        if (alternative != null) {
                             peerById[device.deviceId] =
                                 current.copy(
                                     host = alternative.host,
@@ -2635,8 +2647,20 @@ class DeviceConnectManager
         }
 
         private fun rebuildPeers() {
+            var untrusted = 0
+            val peers = peerById.iterator()
+            while (peers.hasNext()) {
+                val peer = peers.next().value
+                if (!isTrustedDiscoveryPeer(peer) && ++untrusted > MAX_DISCOVERED_PEERS) peers.remove()
+            }
+            discoveredEndpoints.retain(peerById.keys)
             _state.value = _state.value.copy(peers = peerById.values.toList())
         }
+
+        private fun isTrustedDiscoveryPeer(peer: PeerDevice): Boolean =
+            peer.state.isLiveConnectionState() ||
+                _state.value.pairedDevices.any { it.deviceId == peer.id } ||
+                connections.values.any { it.device.id == peer.id && !it.closing }
 
         private fun autoConnectNowMs(): Long = autoConnectTimeSource.elapsedNow().inWholeMilliseconds
 
@@ -2729,11 +2753,14 @@ class DeviceConnectManager
         }
 
         suspend fun release() {
-            logInfo("Device Connect release started.")
-            lifecycleMutex.withLock { disposeLocked() }
-            logInfo("Device Connect release completed.")
-            remote.close()
-            scope.cancel()
+            lifecycleMutex.withLock {
+                if (!scope.isActive) return@withLock
+                logInfo("Device Connect release started.")
+                disposeLocked()
+                logInfo("Device Connect release completed.")
+                remote.close()
+                scope.cancel()
+            }
         }
 
         companion object {
@@ -2753,6 +2780,7 @@ class DeviceConnectManager
             private const val REJECT_PAIRING_REJECTED = "pairing-rejected"
             private const val REJECT_STORAGE_FAILED = "pairing-storage-failed"
             private const val MAX_CONNECTIONS = 8
+            private const val MAX_DISCOVERED_PEERS = 128
             private const val MAX_LOG_ENTRIES = 200
             private const val MAX_LOG_MESSAGE_CHARS = 4_096
             private const val MAX_LOG_CHARS = 64 * 1_024

@@ -31,6 +31,8 @@ Live YouTube tests are opt-in and never run in CI. See [InnerTube live tests](in
 
 Backup restore on Android, desktop and iOS rejects persistent triggers before conversion or migration. The staged database then migrates without app repair callbacks and must match a fresh Room schema before restore-specific writes. Check current and older backups, and reject backups with altered columns, indices or views without changing the live library or settings. `BackupDatabaseValidationTest` covers schema validation and migration.
 
+For iOS Device Connect, run the common crypto suite and `DeviceCryptoIosTest` with the simulator task above. Use an Android or desktop peer to check mutual approval, reconnect, direct IPv4/IPv6 endpoints, transfer in both directions, pull-back, paused disconnect, duplicate queue reordering and queue undo. Confirm speed and pitch changes preserve each other and transfer keeps the target's volume. A controller must produce no local audio, video, preloads, history, scrobbles or Discord presence. Deny local-network access, grant it in system Settings, and reopen the app. Disable and re-enable Device Connect, background and resume both peers, then restore a backup and check that the old listener and Bonjour registration are gone.
+
 ## Manual checks
 
 The [PR disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) checks the PR body when it opens or changes. It posts one reminder for a missing or unfilled `AI usage:` declaration and updates that comment after the author supplies one. This is a comment-only check; review must verify the model names before approval or merge. See [PR disclosure](development.md#pr-disclosure) for the required declaration.

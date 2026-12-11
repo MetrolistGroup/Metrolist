@@ -5,9 +5,11 @@ package com.metrolist.shared.deviceconnect
 import com.metrolist.shared.utils.Logger
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
+import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.readBytes
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.toKString
+import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSData
@@ -15,6 +17,7 @@ import platform.Foundation.NSNetService
 import platform.Foundation.NSNetServiceDelegateProtocol
 import platform.Foundation.NSRunLoop
 import platform.Foundation.NSRunLoopCommonModes
+import platform.Foundation.create
 import platform.Network.nw_browse_descriptor_create_bonjour_service
 import platform.Network.nw_browse_descriptor_set_include_txt_record
 import platform.Network.nw_browse_result_change_identical
@@ -42,9 +45,12 @@ import platform.darwin.NSObject
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 import platform.posix.sockaddr
+import kotlin.concurrent.Volatile
 
 private const val BONJOUR_RESOLVE_TIMEOUT_SECONDS = 5.0
 private const val BONJOUR_RESOLVE_MAX_ATTEMPTS = 3
+private const val BONJOUR_MAX_SERVICES = 128
+private const val BONJOUR_MAX_RESOLVERS = 32
 
 // kDNSServiceErr_PolicyDenied (TN3179); Kotlin/Native does not expose it.
 private const val DNS_SERVICE_ERR_POLICY_DENIED = -65570
@@ -56,28 +62,76 @@ actual class DeviceDiscoveryController actual constructor(
     private val onClosed: () -> Unit,
     private val onFailure: () -> Unit,
 ) {
+    @Volatile private var closed = false
     private var browser: nw_browser_t = null
     private var onFound: (DiscoveredDevice) -> Unit = {}
     private var onLost: (DiscoveredDevice) -> Unit = {}
     private val devices = mutableMapOf<String, DiscoveredDevice>()
     private val resolvers = mutableMapOf<String, Resolver>()
+    private val pendingServices = linkedMapOf<String, BonjourService>()
+    private var registration: NSNetService? = null
+    private val registrationDelegate =
+        object : NSObject(), NSNetServiceDelegateProtocol {
+            @ObjCSignatureOverride
+            override fun netService(
+                sender: NSNetService,
+                didNotPublish: Map<Any?, *>,
+            ) {
+                if (sender === registration) fail("iOS Bonjour registration failed.")
+            }
+        }
 
-    // Registration stays off until iOS Device Connect crypto exists; onError here would mark discovery failed.
     actual fun registerService(
         deviceId: String,
         deviceName: String,
         port: Int,
         deviceType: DeviceConnectDeviceType,
-    ) {}
+    ) {
+        require(port in 1..65535)
+        dispatch_async(dispatch_get_main_queue()) {
+            if (closed) return@dispatch_async
+            stopRegistration()
+            val records =
+                buildMap<Any?, NSData> {
+                    for ((key, value) in deviceConnectDiscoveryTxtRecords(deviceId, deviceName, deviceType)) {
+                        val bytes = value.encodeToByteArray()
+                        put(
+                            key,
+                            bytes.usePinned {
+                                NSData.create(
+                                    bytes = if (bytes.isEmpty()) null else it.addressOf(0),
+                                    length = bytes.size.toULong(),
+                                )
+                            },
+                        )
+                    }
+                }
+            registration =
+                NSNetService("local.", DeviceConnectManager.SERVICE_TYPE, "Metrolist-$deviceId", port).apply {
+                    delegate = registrationDelegate
+                    scheduleInRunLoop(NSRunLoop.mainRunLoop, NSRunLoopCommonModes)
+                    setTXTRecordData(NSNetService.dataFromTXTRecordDictionary(records))
+                    publish()
+                }
+        }
+    }
 
-    actual suspend fun unregisterService() {}
+    actual suspend fun unregisterService() {
+        withContext(Dispatchers.Main) { stopRegistration() }
+    }
+
+    private fun stopRegistration() {
+        registration?.delegate = null
+        registration?.stop()
+        registration = null
+    }
 
     actual fun startDiscovery(
         onFound: (DiscoveredDevice) -> Unit,
         onLost: (DiscoveredDevice) -> Unit,
     ) {
         dispatch_async(dispatch_get_main_queue()) {
-            if (browser != null) return@dispatch_async
+            if (closed || browser != null) return@dispatch_async
             this.onFound = onFound
             this.onLost = onLost
             val descriptor = nw_browse_descriptor_create_bonjour_service(DeviceConnectManager.SERVICE_TYPE, null)
@@ -114,20 +168,44 @@ actual class DeviceDiscoveryController actual constructor(
         new: nw_browse_result_t,
     ) {
         if (old != null && new != null && nw_browse_result_get_changes(old, new) == nw_browse_result_change_identical.toULong()) return
-        serviceName(old)?.let(::forget)
-        val service = bonjourService(new) ?: return
-        forget(service.serviceName)
-        resolvers[service.serviceName] =
-            Resolver(service) { device ->
-                resolvers.remove(service.serviceName)
-                device?.let {
-                    devices[service.serviceName] = it
-                    onFound(it)
+        val service = bonjourService(new)
+        if (service == null) {
+            serviceName(old)?.let(::forget)
+            resolvePendingServices()
+            return
+        }
+        val replacedNames = setOfNotNull(serviceName(old), service.serviceName)
+        val pending = pendingServices.keys.count { it !in replacedNames }
+        val resolving = resolvers.keys.count { it !in replacedNames }
+        val resolved = devices.keys.count { it !in replacedNames }
+        if (pending + resolving + resolved >= BONJOUR_MAX_SERVICES) return
+        replacedNames.forEach(::forget)
+        pendingServices[service.serviceName] = service
+        resolvePendingServices()
+    }
+
+    private fun resolvePendingServices() {
+        while (!closed && browser != null && resolvers.size < BONJOUR_MAX_RESOLVERS && pendingServices.isNotEmpty()) {
+            val service = pendingServices.values.first()
+            pendingServices.remove(service.serviceName)
+            lateinit var resolver: Resolver
+            resolver =
+                Resolver(service) { device ->
+                    if (closed || resolvers[service.serviceName] !== resolver) return@Resolver
+                    resolvers.remove(service.serviceName)
+                    device?.let {
+                        devices[service.serviceName] = it
+                        onFound(it)
+                    }
+                    resolvePendingServices()
                 }
-            }.also { it.start() }
+            resolvers[service.serviceName] = resolver
+            resolver.start()
+        }
     }
 
     private fun forget(serviceName: String) {
+        pendingServices.remove(serviceName)
         resolvers.remove(serviceName)?.stop()
         devices.remove(serviceName)?.let(onLost)
     }
@@ -136,6 +214,7 @@ actual class DeviceDiscoveryController actual constructor(
         withContext(Dispatchers.Main) {
             browser?.let { nw_browser_cancel(it) }
             browser = null
+            pendingServices.clear()
             resolvers.values.forEach { it.stop() }
             resolvers.clear()
             devices.clear()
@@ -143,6 +222,8 @@ actual class DeviceDiscoveryController actual constructor(
     }
 
     actual suspend fun close() {
+        closed = true
+        unregisterService()
         stopDiscovery()
         onClosed()
     }

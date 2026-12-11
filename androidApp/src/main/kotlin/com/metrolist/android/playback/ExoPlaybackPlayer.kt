@@ -1147,7 +1147,12 @@ class ExoPlaybackPlayer(
         playback.pitch?.let(::setPlaybackPitch)
         _wantsPlayback.value = playback.playing
         _isPlaying.value = playback.playing && playback.ready
-        _playbackState.value = if (playback.ready) Player.STATE_READY else Player.STATE_BUFFERING
+        _playbackState.value =
+            when {
+                playback.playbackError != null -> Player.STATE_IDLE
+                playback.ready -> Player.STATE_READY
+                else -> Player.STATE_BUFFERING
+            }
     }
 
     override fun pause() {

@@ -12,6 +12,7 @@ import coil3.size.Size
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.isEnabled
+import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
 import com.metrolist.shared.equalizer.AudioSpectrumMeter
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.generated.resources.Res
@@ -223,6 +224,8 @@ class MusicPlayer internal constructor(
     internal var playbackCache: IosPlaybackCache? = null
     internal var onRemotePlay: (() -> Boolean)? = null
     internal var onRemotePause: (() -> Boolean)? = null
+    internal var onRemoteTogglePlayPause: (() -> Boolean)? = null
+    internal var isDeviceConnectFollower: () -> Boolean = { false }
     internal var canResumeOnBluetoothConnect: () -> Boolean = { false }
     internal val sabrPreparationFailures = MutableSharedFlow<IosAudioCaptureFailure>(extraBufferCapacity = 8)
     private val playbackCommandEvents = MutableStateFlow(0L)
@@ -332,6 +335,9 @@ class MusicPlayer internal constructor(
     private var metadataDurationSeconds: Long? = null
     private var artworkJob: Job? = null
     private var animatedArtworkJob: Job? = null
+    private var nowPlayingArtworkGeneration = 0L
+    private val nowPlayingSong = MutableStateFlow<SongItem?>(null)
+    private var deviceConnectPlayback: DcLocalPlaybackState? = null
     private var hasActiveNowPlayingSession = false
     private var nowPlayingArtwork: MPMediaItemArtwork? = null
     private var nowPlayingArtworkImage: UIImage? = null
@@ -515,7 +521,7 @@ class MusicPlayer internal constructor(
 
         scope.launch {
             combine(
-                _currentSong,
+                nowPlayingSong,
                 SongLikeState.likedSongIdsForDisplay,
                 snapshotFlow { Settings.shared.appLanguage },
             ) { song, likedIds, language -> (song != null && song.id in likedIds) to language }
@@ -612,7 +618,7 @@ class MusicPlayer internal constructor(
                         return@collect
                     }
                     if (!hasActiveNowPlayingSession) return@collect
-                    val song = _currentSong.value ?: return@collect
+                    val song = nowPlayingSong.value ?: return@collect
                     if (!allowed || !isNowPlayingAnimatedArtworkEnabled()) {
                         clearNowPlayingAnimatedArtwork(updateInfo = true)
                     } else {
@@ -853,6 +859,15 @@ class MusicPlayer internal constructor(
                 audioSessionEventGeneration++
                 val userInfo = notification?.userInfo ?: return@addObserverForName
                 val typeNumber = userInfo[AVAudioSessionInterruptionTypeKey] as? NSNumber ?: return@addObserverForName
+                if (isDeviceConnectFollower()) {
+                    when (typeNumber.unsignedLongValue) {
+                        AVAudioSessionInterruptionTypeBegan -> audioSessionInterrupted = true
+                        AVAudioSessionInterruptionTypeEnded -> audioSessionInterrupted = false
+                    }
+                    wasPlayingBeforeInterruption = false
+                    pendingInterruptionRecovery = false
+                    return@addObserverForName
+                }
                 if (typeNumber.unsignedLongValue == AVAudioSessionInterruptionTypeBegan) {
                     audioSessionInterrupted = true
                     val pausedPending = onRemotePause?.invoke() == true
@@ -890,6 +905,11 @@ class MusicPlayer internal constructor(
                 val userInfo = notification?.userInfo ?: return@addObserverForName
                 val reasonNumber = userInfo[AVAudioSessionRouteChangeReasonKey] as? NSNumber ?: return@addObserverForName
                 logAudioSession("iOS audio route changed", reasonNumber.unsignedLongValue.toString())
+                if (isDeviceConnectFollower()) {
+                    wasPlayingBeforeInterruption = false
+                    pendingInterruptionRecovery = false
+                    return@addObserverForName
+                }
                 if (reasonNumber.unsignedLongValue == AVAudioSessionRouteChangeReasonOldDeviceUnavailable) {
                     wasPlayingBeforeInterruption = false
                     pendingInterruptionRecovery = false
@@ -1407,13 +1427,22 @@ class MusicPlayer internal constructor(
         wantsPlayback = false
         _isPlaying.value = false
         _currentPosition.value = 0L
-        hasActiveNowPlayingSession = false
-        artworkJob?.cancel()
-        artworkJob = null
-        nowPlayingArtwork = null
-        nowPlayingArtworkImage = null
-        clearNowPlayingAnimatedArtwork(updateInfo = false)
-        MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = null
+        deviceConnectPlayback = null
+        clearNowPlayingInfo()
+    }
+
+    internal fun clearSelection() {
+        stop()
+        metadataDurationSeconds = null
+        publishedDurationMs = -1L
+        _duration.value = 0L
+        _bufferedPosition.value = 0L
+        _isWaitingToPlay.value = false
+        _loadError.value = null
+        audioCaptureFailure = null
+        failedPlaybackCategory = PlaybackFailureCategory.UNKNOWN
+        failedPlaybackWanted = false
+        _currentSong.value = null
     }
 
     fun seekTo(
@@ -2299,13 +2328,8 @@ class MusicPlayer internal constructor(
         player.pause()
         remoteTargets.forEach { (command, target) -> command.removeTarget(target) }
         remoteTargets.clear()
-        hasActiveNowPlayingSession = false
-        artworkJob?.cancel()
-        artworkJob = null
-        nowPlayingArtwork = null
-        nowPlayingArtworkImage = null
-        clearNowPlayingAnimatedArtwork(updateInfo = false)
-        MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = null
+        deviceConnectPlayback = null
+        clearNowPlayingInfo()
         scope.cancel()
     }
 
@@ -2523,6 +2547,10 @@ class MusicPlayer internal constructor(
         }
         register(center.togglePlayPauseCommand) {
             if (isListenTogetherGuest()) return@register MPRemoteCommandHandlerStatusCommandFailed
+            if (onRemoteTogglePlayPause?.invoke() == true) {
+                playbackCommandEvents.update { it + 1 }
+                return@register MPRemoteCommandHandlerStatusSuccess
+            }
             Settings.shared.pendingContinuePlayback = false
             if (_isPlaying.value) {
                 wasPlayingBeforeInterruption = false
@@ -2539,7 +2567,7 @@ class MusicPlayer internal constructor(
             MPRemoteCommandHandlerStatusSuccess
         }
         register(center.likeCommand) {
-            val song = _currentSong.value ?: return@register MPRemoteCommandHandlerStatusCommandFailed
+            val song = nowPlayingSong.value ?: return@register MPRemoteCommandHandlerStatusCommandFailed
             SongLikeState.toggleLike(song)
             MPRemoteCommandHandlerStatusSuccess
         }
@@ -2600,19 +2628,57 @@ class MusicPlayer internal constructor(
         remoteTargets += command to command.addTargetWithHandler(handler)
     }
 
+    internal fun updateDeviceConnectPlayback(playback: DcLocalPlaybackState?) {
+        val previous = deviceConnectPlayback
+        deviceConnectPlayback = playback
+        val song = playback?.queue?.let { it.displayedItems.getOrNull(it.currentIndex) }
+        if (song == null) {
+            if (previous != null || playback != null) clearNowPlayingInfo()
+            return
+        }
+        if (!hasActiveNowPlayingSession || nowPlayingSong.value != song) {
+            if (!hasActiveNowPlayingSession) configureAudioSession()
+            loadNowPlayingArtwork(song)
+        }
+        updateNowPlayingInfo()
+    }
+
+    private fun clearNowPlayingInfo() {
+        hasActiveNowPlayingSession = false
+        nowPlayingSong.value = null
+        nowPlayingArtworkGeneration++
+        artworkJob?.cancel()
+        artworkJob = null
+        nowPlayingArtwork = null
+        nowPlayingArtworkImage = null
+        clearNowPlayingAnimatedArtwork(updateInfo = false)
+        MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = null
+    }
+
     private fun updateNowPlayingInfo() {
-        val song = _currentSong.value ?: return
+        if (!hasActiveNowPlayingSession) return
+        val song = nowPlayingSong.value ?: return
+        val followed = deviceConnectPlayback
         publishedDurationMs = _duration.value
-        val queueList = queue.songs.value
-        val queueIndex = queue.currentIndex.value
+        val queueList = followed?.queue?.displayedItems ?: queue.songs.value
+        val queueIndex = followed?.queue?.currentIndex ?: queue.currentIndex.value
         MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo =
             mutableMapOf<Any?, Any?>(
                 MPMediaItemPropertyTitle to song.title,
                 MPMediaItemPropertyArtist to song.artists.joinToString { it.name },
-                MPMediaItemPropertyPlaybackDuration to _duration.value / 1000.0,
-                MPNowPlayingInfoPropertyElapsedPlaybackTime to currentPositionMs() / 1000.0,
+                MPMediaItemPropertyPlaybackDuration to (followed?.durationMs ?: _duration.value) / 1000.0,
+                MPNowPlayingInfoPropertyElapsedPlaybackTime to (followed?.positionMs ?: currentPositionMs()) / 1000.0,
                 MPNowPlayingInfoPropertyPlaybackRate to
-                    if (_isPlaying.value && player.timeControlStatus == AVPlayerTimeControlStatusPlaying) _playbackSpeed.value else 0f,
+                    (
+                        followed?.let { if (it.playing && it.ready) it.speed else 0f }
+                            ?: if (_isPlaying.value &&
+                                player.timeControlStatus == AVPlayerTimeControlStatusPlaying
+                            ) {
+                                _playbackSpeed.value
+                            } else {
+                                0f
+                            }
+                    ),
                 MPNowPlayingInfoPropertyMediaType to 1L,
                 MPNowPlayingInfoPropertyPlaybackQueueIndex to if (queueIndex >= 0) queueIndex else 0,
                 MPNowPlayingInfoPropertyPlaybackQueueCount to queueList.size,
@@ -2626,6 +2692,8 @@ class MusicPlayer internal constructor(
     @OptIn(BetaInteropApi::class)
     private fun loadNowPlayingArtwork(song: SongItem) {
         hasActiveNowPlayingSession = true
+        nowPlayingSong.value = song
+        val generation = ++nowPlayingArtworkGeneration
         artworkJob?.cancel()
         nowPlayingArtwork = null
         nowPlayingArtworkImage = null
@@ -2655,7 +2723,11 @@ class MusicPlayer internal constructor(
                             }
                         }
                     } ?: return@launch
-                if (_currentSong.value?.id != song.id) return@launch
+                if (!isActive || !hasActiveNowPlayingSession || generation != nowPlayingArtworkGeneration ||
+                    nowPlayingSong.value != song
+                ) {
+                    return@launch
+                }
                 nowPlayingArtworkImage = image
                 nowPlayingArtwork = MPMediaItemArtwork(CGSizeMake(600.0, 600.0)) { image }
                 updateNowPlayingInfo()
@@ -2713,6 +2785,7 @@ class MusicPlayer internal constructor(
             return
         }
         clearNowPlayingAnimatedArtwork(updateInfo = true)
+        val generation = nowPlayingArtworkGeneration
         animatedArtworkSettingsKey = settingsKey
         animatedArtworkJob =
             scope.launch {
@@ -2731,7 +2804,11 @@ class MusicPlayer internal constructor(
                     } catch (_: Exception) {
                         null
                     }
-                if (!hasActiveNowPlayingSession || _currentSong.value?.id != song.id || !isNowPlayingAnimatedArtworkEnabled()) return@launch
+                if (!isActive || !hasActiveNowPlayingSession || generation != nowPlayingArtworkGeneration || nowPlayingSong.value != song ||
+                    !isNowPlayingAnimatedArtworkEnabled()
+                ) {
+                    return@launch
+                }
                 if (result == null) {
                     clearNowPlayingAnimatedArtwork(updateInfo = true)
                     return@launch
@@ -2767,7 +2844,11 @@ class MusicPlayer internal constructor(
                             squareDeferred?.await() to tallDeferred?.await()
                         }
                     } ?: (null to null)
-                if (!hasActiveNowPlayingSession || _currentSong.value?.id != song.id || !isNowPlayingAnimatedArtworkEnabled()) return@launch
+                if (!isActive || !hasActiveNowPlayingSession || generation != nowPlayingArtworkGeneration || nowPlayingSong.value != song ||
+                    !isNowPlayingAnimatedArtworkEnabled()
+                ) {
+                    return@launch
+                }
                 val spec =
                     IosNowPlayingAnimatedArtworkSpec(
                         squareArtworkId = squareId,

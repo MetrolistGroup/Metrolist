@@ -38,6 +38,7 @@ class PlaybackControllerPlayerSession(
     }
 
     private var pendingRemovals = emptyList<QueueRemoval>()
+    private var controllerOwnsPendingRemovals = false
     private var nextQueueKey = 0L
     private var queuedSongs = emptyList<SongItem>()
     private var queuedEntries = emptyList<MusicQueueEntry>()
@@ -75,7 +76,7 @@ class PlaybackControllerPlayerSession(
     override val isPlaying = derive { it.isPlaying }
     override val isReconnecting = derive { it.isReconnecting }
     override val isPlaybackLoading = derive { it.isLoading }
-    override val volume: StateFlow<Float> = MutableStateFlow(1f).asStateFlow()
+    override val volume: StateFlow<Float> = controller.playbackVolume ?: MutableStateFlow(1f).asStateFlow()
     override val playbackSpeedFlow = derive { it.playbackSpeed }
     override val currentPosition: StateFlow<Long> = sourcePositionFlow ?: derive { it.positionMs }
     override val bufferedPosition: StateFlow<Long> = sourceBufferedPositionFlow ?: derive { it.bufferedPositionMs }
@@ -168,7 +169,7 @@ class PlaybackControllerPlayerSession(
         source: PlaybackSeekSource,
     ) = controller.seekTo(position, source)
 
-    override fun setVolume(volume: Float) = Unit
+    override fun setVolume(volume: Float) = controller.setPlaybackVolume(volume)
 
     override fun setPlaybackSpeed(speed: Float) = controller.setPlaybackSpeed(speed)
 
@@ -239,17 +240,23 @@ class PlaybackControllerPlayerSession(
                 .filter { it.value.key in entryKeys }
                 .mapTo(mutableSetOf()) { it.index }
         if (indices.isEmpty()) return null
-        return controller.removeQueueItems(indices)?.also { pendingRemovals = pendingRemovals + it }
+        return controller.removeQueueItems(indices)?.also {
+            val controllerRemovals = controller.pendingQueueRemovals()
+            pendingRemovals =
+                controllerRemovals ?: if (controllerOwnsPendingRemovals) listOf(it) else pendingRemovals + it
+            controllerOwnsPendingRemovals = controllerRemovals != null
+        }
     }
 
     override fun pendingQueueRemovals(): List<QueueRemoval> = pendingRemovals
 
     override fun discardQueueUndo(removals: List<QueueRemoval>) {
         pendingRemovals = pendingRemovals - removals.toSet()
+        controller.discardQueueUndo(removals)
     }
 
     override fun restoreQueueItems(removals: List<QueueRemoval>) {
-        discardQueueUndo(removals)
+        pendingRemovals = pendingRemovals - removals.toSet()
         controller.restoreQueueItems(removals)
     }
 

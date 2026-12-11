@@ -599,6 +599,7 @@ object PlayerState {
                         finite = syncSession.finite,
                         explicitRadioQueue = syncSession.explicitRadioQueue,
                         recommendationsLocked = syncSession.recommendationsLocked,
+                        canExtendQueue = currentTrack?.let(::canLoadRecommendations) == true,
                         scrobbleSession = scrobbleManager.session(),
                     )
                 }
@@ -623,7 +624,7 @@ object PlayerState {
                         beginPlaybackTransition(allowAutomaticCache = false)
                         stopVideo()
                     }
-                    isPlaybackResolving = !playback.ready
+                    isPlaybackResolving = !playback.ready && playback.playbackError == null
                     if (controllerPlayback?.queue != playback.queue) {
                         queue.restore(playback.queue)
                         shuffleEnabled = playback.queue.isShuffled
@@ -695,16 +696,34 @@ object PlayerState {
                     updateVideoAudioRouting()
                 }
 
-            override suspend fun extendQueue(shouldCommit: () -> Boolean): DcLocalPlaybackState? {
-                if (!shouldCommit()) return null
+            override suspend fun extendQueue(
+                shouldCommit: () -> Boolean,
+                acceptCandidate: (DcLocalPlaybackState) -> Boolean,
+            ): DcLocalPlaybackState? =
                 withContext(Dispatchers.Main) {
-                    loadRecommendations(candidateLimit = 6, playImmediately = false, shouldCommit = shouldCommit)
+                    if (!shouldCommit()) return@withContext null
+                    loadRecommendations(
+                        candidateLimit = 6,
+                        playImmediately = false,
+                        shouldCommit = shouldCommit,
+                        acceptCandidate = { candidate -> acceptCandidate(snapshot().copy(queue = candidate)) },
+                    )
+                    snapshot().takeIf { shouldCommit() }
                 }
-                return snapshot().takeIf { shouldCommit() }
-            }
 
             override suspend fun acknowledge(snapshot: DcPlaybackSnapshot) =
                 withContext(Dispatchers.Main) {
+                    if (syncSession.sessionId == null) {
+                        syncSession.setReady(
+                            deviceConnectCanReusePlayback(
+                                queue.snapshots.value,
+                                snapshot.playback.queue,
+                                player.currentSong.value?.id,
+                                player.playbackReady && player.loadFailure.value == null,
+                                player.currentPlaybackResource.value?.let { it.musicVideoId ?: it.videoId } ?: player.currentSong.value?.id,
+                            ),
+                        )
+                    }
                     syncSession.acknowledge(snapshot)
                 }
 
@@ -3945,11 +3964,12 @@ object PlayerState {
         playImmediately: Boolean,
         startPlaying: Boolean = player.wantsPlayback,
         shouldCommit: () -> Boolean = { true },
+        acceptCandidate: (suspend (MusicQueueSnapshot) -> Boolean)? = null,
     ) {
         val seed = currentTrack ?: return
         val generation = playbackTransitionGeneration
         val canCommit = { shouldCommit() && isCurrentPlaybackTransition(generation) && canLoadRecommendations(seed) }
-        val next = radio.load(candidateLimit, seed, playImmediately, canCommit) ?: return
+        val next = radio.load(candidateLimit, seed, playImmediately, canCommit, acceptCandidate) ?: return
 
         fun canPlay() =
             shouldCommit() && isCurrentPlaybackTransition(generation) &&
@@ -4042,7 +4062,16 @@ object PlayerState {
         if (advanceGeneration && !isListenTogetherGuest() && filteredSongs.isNotEmpty()) {
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
-        if (deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.ADD, songs = filteredSongs))) return
+        if (deviceConnect.intercept(
+                DcPlaybackCommand(
+                    DcPlaybackAction.ADD,
+                    songs = filteredSongs,
+                    preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                ),
+            )
+        ) {
+            return
+        }
         if (isListenTogetherGuest() || filteredSongs.isEmpty()) return
 
         enqueueSongs(filteredSongs, playNext = false, expectedReplacementGeneration = expectedReplacementGeneration)
@@ -4164,7 +4193,16 @@ object PlayerState {
         if (advanceGeneration && !isListenTogetherGuest() && filteredSongs.isNotEmpty()) {
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
-        if (deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PLAY_NEXT, songs = filteredSongs))) return
+        if (deviceConnect.intercept(
+                DcPlaybackCommand(
+                    DcPlaybackAction.PLAY_NEXT,
+                    songs = filteredSongs,
+                    preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                ),
+            )
+        ) {
+            return
+        }
         if (isListenTogetherGuest() || filteredSongs.isEmpty()) return
 
         enqueueSongs(filteredSongs, playNext = true, expectedReplacementGeneration = expectedReplacementGeneration)

@@ -3512,8 +3512,6 @@ class MusicService :
     private suspend fun advanceQueueAfterCurrent(completedPlaybackInstanceId: Long? = null) =
         queueCoordinator.advanceQueueAfterCurrent(completedPlaybackInstanceId)
 
-    private suspend fun extendRadioQueue(shouldCommit: () -> Boolean): Boolean = queueCoordinator.extendRadioQueue(shouldCommit)
-
     fun toggleVideoMode() = videoMode.toggleVideoMode()
 
     fun setVideoMode(wantVideo: Boolean) = videoMode.setVideoMode(wantVideo)

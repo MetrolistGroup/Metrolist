@@ -1509,7 +1509,12 @@ class PlayerConnection(
                 }
             }
         val action = if (playNext) DcPlaybackAction.PLAY_NEXT else DcPlaybackAction.ADD
-        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(action, songs = preparedSongs))) return
+        if (AndroidDeviceConnect.intercept(
+                DcPlaybackCommand(action, songs = preparedSongs, preventDuplicates = Settings.shared.preventDuplicateTracksInQueue),
+            )
+        ) {
+            return
+        }
         val service = musicService
         if (service == null) return
         if (service.player.currentSong.value == null) {
