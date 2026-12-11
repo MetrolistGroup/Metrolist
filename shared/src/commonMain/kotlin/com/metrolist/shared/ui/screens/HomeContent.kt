@@ -71,6 +71,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -128,6 +129,7 @@ import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.viewmodels.HomePaginationTrigger
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 
 enum class HomeShelfStyle {
     CAROUSEL,
@@ -229,7 +231,7 @@ fun HomeContent(
             derivedStateOf { currentSongId.value.takeUnless { Settings.shared.uiEnhancements } }
         }
     val localShelfCache = remember { HomeShelfCache() }
-    val paginationScrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
+    val scrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
         val horizontalShelves = prefersHorizontalShelves(maxWidth, maxHeight)
@@ -238,16 +240,8 @@ fun HomeContent(
 
         DragScrollableColumn(
             state = listState,
-            // Reuse nested carousels when a swipe reverses direction.
-            cacheWindow =
-                if (isDesktop) {
-                    LazyListDefaults.cacheWindow(listState)
-                } else {
-                    remember {
-                        LazyLayoutCacheWindow(aheadFraction = 2f, behindFraction = 2f)
-                    }
-                },
-            modifier = Modifier.fillMaxSize().nestedScroll(paginationScrollConnection).desktopArrowScroll(listState),
+            cacheWindow = if (isDesktop) LazyListDefaults.cacheWindow(listState) else scrollConnection,
+            modifier = Modifier.fillMaxSize().nestedScroll(scrollConnection).desktopArrowScroll(listState),
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
         ) {
@@ -303,28 +297,47 @@ fun HomeContent(
     }
 }
 
+private class HomeScrollConnection :
+    NestedScrollConnection,
+    LazyLayoutCacheWindow {
+    var scrollRevision by mutableLongStateOf(0L)
+    private var distance = 0f
+    private var returnDistance = 0f
+
+    override fun onPreScroll(
+        available: Offset,
+        source: NestedScrollSource,
+    ): Offset {
+        if (available.y < 0f) scrollRevision++
+        returnDistance = if (available.y * distance < 0f) abs(distance) else 0f
+        return Offset.Zero
+    }
+
+    override fun onPostScroll(
+        consumed: Offset,
+        available: Offset,
+        source: NestedScrollSource,
+    ): Offset {
+        distance = if (consumed.y * distance < 0f) consumed.y else distance + consumed.y
+        return Offset.Zero
+    }
+
+    // On reversal, retain only the shelves we crossed. Avoid building new carousels during a fling.
+    override fun Density.calculateAheadWindow(viewport: Int): Int = minOf(returnDistance.toInt(), calculateBehindWindow(viewport))
+
+    override fun Density.calculateBehindWindow(viewport: Int): Int = viewport * 4
+}
+
 @Composable
 private fun rememberHomePagination(
     uiState: HomeUiState,
     listState: LazyListState,
     onLoadMore: (() -> Unit)?,
-): NestedScrollConnection {
+): HomeScrollConnection {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentState by rememberUpdatedState(uiState)
     val loadMore by rememberUpdatedState(onLoadMore)
-    var scrollRevision by remember(listState) { mutableLongStateOf(0L) }
-    val connection =
-        remember(listState) {
-            object : NestedScrollConnection {
-                override fun onPreScroll(
-                    available: Offset,
-                    source: NestedScrollSource,
-                ): Offset {
-                    if (available.y < 0f) scrollRevision++
-                    return Offset.Zero
-                }
-            }
-        }
+    val connection = remember(listState) { HomeScrollConnection() }
 
     // Desktop mouse dragging and arrow keys scroll the list directly, without nested scroll events.
     LaunchedEffect(listState) {
@@ -332,7 +345,7 @@ private fun rememberHomePagination(
         var previous = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { position ->
             if (position.first > previous.first || (position.first == previous.first && position.second > previous.second)) {
-                scrollRevision++
+                connection.scrollRevision++
             }
             previous = position
         }
@@ -348,7 +361,7 @@ private fun rememberHomePagination(
                         .lastOrNull()
                         ?.index
                         ?.let { it >= layout.totalItemsCount - 3 } == true
-                Triple(currentState, nearEnd, scrollRevision)
+                Triple(currentState, nearEnd, connection.scrollRevision)
             }.collect { (state, nearEnd, revision) ->
                 if (trigger.shouldLoad(state, nearEnd, revision)) loadMore?.invoke()
             }
