@@ -194,7 +194,8 @@ jobs:
           BUILD_VARIANT: ${{ inputs.variant }}
           ASSEMBLE: ${{ inputs.assemble }}
           VERIFICATION_ONLY: ${{ inputs.variant == 'debug' && !inputs.upload-artifact && inputs.staging-release-tag == '' }}
-          KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          # Keep Izzy's reproducible Gradle package. Release APKs are compressed before signing.
+          KEYSTORE_PATH: ${{ inputs.variant == 'izzy' && steps.signing.outputs.keystore_path || '' }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -255,6 +256,27 @@ jobs:
           if [[ "$BUILD_VARIANT" == release ]]; then
             cp androidApp/build/outputs/mapping/release/mapping.txt dist/Metrolist-KMP-mapping.txt
           fi
+
+      - name: Compress and sign the universal APK
+        if: inputs.assemble && inputs.variant == 'release'
+        shell: bash
+        env:
+          KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          aligners=("$ANDROID_HOME"/build-tools/*/zipalign)
+          tools=$(dirname "${aligners[-1]}")
+          apk=dist/Metrolist.apk
+          "$tools/zipalign" -z 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+          mv "$RUNNER_TEMP/aligned.apk" "$apk"
+          if [[ -n "$KEYSTORE_PATH" ]]; then
+            "$tools/apksigner" sign --ks "$KEYSTORE_PATH" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false "$apk"
+          fi
+          "$tools/zipalign" -c 4 "$apk"
 
       - name: Verify APK signature
         if: inputs.variant != 'debug' && inputs.require-signing

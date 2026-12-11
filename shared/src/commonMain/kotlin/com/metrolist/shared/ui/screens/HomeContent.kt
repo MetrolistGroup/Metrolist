@@ -23,11 +23,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListDefaults
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
@@ -236,6 +238,15 @@ fun HomeContent(
 
         DragScrollableColumn(
             state = listState,
+            // Reuse nested carousels when a swipe reverses direction.
+            cacheWindow =
+                if (isDesktop) {
+                    LazyListDefaults.cacheWindow(listState)
+                } else {
+                    remember {
+                        LazyLayoutCacheWindow(aheadFraction = 2f, behindFraction = 2f)
+                    }
+                },
             modifier = Modifier.fillMaxSize().nestedScroll(paginationScrollConnection).desktopArrowScroll(listState),
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
@@ -694,7 +705,11 @@ private fun HomeShelfHeader(
     isWide: Boolean,
     onPlaySongs: ((List<SongItem>) -> Unit)?,
 ) {
-    val songs = shelf.items.filterIsInstance<SongItem>().filter(isItemEnabled)
+    val songs =
+        when (shelf.headerAction) {
+            HomeShelfHeaderAction.PLAY_ALL, HomeShelfHeaderAction.SHUFFLE -> shelf.items.filterIsInstance<SongItem>().filter(isItemEnabled)
+            else -> emptyList()
+        }
     val isLibraryAlbums = shelf.headerAction == HomeShelfHeaderAction.LIBRARY && shelf.browseId?.startsWith("FEmusic_library") == true
     SectionTitle(
         title = shelf.headerTitle ?: shelf.title,

@@ -8,9 +8,11 @@ Agents and contributors edit only `values/strings.xml`. Never add, remove, renam
 
 Desktop and shared Compose code use `com.metrolist.shared.generated.resources.Res`. Android's `generateAndroidStrings` scans non-test sources in `androidApp/src` and `shared/src/androidMain` for `R.string`, `R.plurals`, `@string` and `@plurals` references. It generates only those keys for each locale. Missing referenced base keys fail the build. Do not create platform-local catalogs or translation tables.
 
-Gradle derives bundled language tags from resource directories containing translated entries. Empty Weblate catalogs stay in the repository but do not appear in app-language choices. Desktop uses the same generated tags. Hinglish uses `values-b+hi+Latn` and `hi-Latn`; saved `hin` selections migrate to that tag. `prepareComposeResourceAliases` generates `values-id` from `values-in` and `values-he` from `values-iw` for Compose. Weblate edits the original catalogs, not generated aliases.
+Gradle derives bundled language tags from resource directories containing translated entries. Empty Weblate catalogs stay in the repository but do not appear in app-language choices. Desktop uses the same generated tags. Hinglish uses `values-b+hi+Latn` and `hi-Latn`; saved `hin` selections migrate to that tag. The Compose qualifiers `id` and `he` use the same packaged files as `in` and `iw`, respectively. Weblate maintains the original catalogs.
 
 Content-language and country preferences use the selected code or system locale. UI resource fallback does not authorize a hardcoded content-language default.
+
+After Compose generates the shared string and plural accessors, Gradle shares each catalog's path and locale qualifiers across keys. The accessors store the catalog index, byte offset and length for each translation. Compose still selects the locale and reads the original `.cvr` files. When updating Compose, check that `generateResourceAccessorsForCommonMain` still produces `stringItems` calls and that the packaged catalogs match their accessors.
 
 ## Escapes
 

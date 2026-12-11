@@ -76,8 +76,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
 enum class DownloadState { NOT_DOWNLOADED, QUEUED, DOWNLOADING, DOWNLOADED, FAILED }
 
-private fun playlistSongIds(songs: List<SongItem>): List<String> = songs.map(SongItem::id).distinct()
-
 internal fun cancelDownloadJobs(
     songIds: Set<String>,
     jobs: MutableMap<String, Job>,
@@ -86,24 +84,21 @@ internal fun cancelDownloadJobs(
 }
 
 internal fun playlistDownloadState(
-    songs: List<SongItem>,
+    songIds: Set<String>,
     states: Map<String, DownloadState>,
-): DownloadState {
-    val songIds = playlistSongIds(songs)
-    return when {
+): DownloadState =
+    when {
         songIds.isEmpty() -> DownloadState.NOT_DOWNLOADED
         songIds.all { states[it] == DownloadState.DOWNLOADED } -> DownloadState.DOWNLOADED
         songIds.any { states[it] == DownloadState.QUEUED || states[it] == DownloadState.DOWNLOADING } -> DownloadState.DOWNLOADING
         else -> DownloadState.NOT_DOWNLOADED
     }
-}
 
 internal fun playlistDownloadProgress(
-    songs: List<SongItem>,
+    songIds: Set<String>,
     states: Map<String, DownloadState>,
     progress: Map<String, Float>,
 ): Int {
-    val songIds = playlistSongIds(songs)
     if (songIds.isEmpty()) return 0
     return (
         songIds.sumOf { songId ->

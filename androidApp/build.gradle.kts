@@ -193,6 +193,8 @@ java {
 
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = providers.gradleProperty("appVersion").get()
+// Match isCrashReportingAvailable. Nightlies never initialize Sentry.
+val includeCrashReporting = '+' !in appVersion
 val bundledLanguageParser =
     DocumentBuilderFactory
         .newInstance()
@@ -241,6 +243,7 @@ sentry {
         enabled.set(false)
     }
     ignoredBuildTypes.set(setOf("debug", "benchmark", "izzy"))
+    if (!includeCrashReporting) ignoredBuildTypes.add("release")
     tracingInstrumentation.enabled.set(false)
     org.set("metrolistgroup")
     projectName.set("metrolist-kmp")
@@ -349,10 +352,9 @@ android {
                 .dir("generated/assets/copyAndroidMainComposeResourcesToAndroidAssets")
                 .get()
                 .asFile.absolutePath
-        getByName("benchmark") {
-            kotlin.directories += "src/release/kotlin"
-            manifest.srcFile("src/benchmark/AndroidManifest.xml")
-        }
+        val reporters = if (includeCrashReporting) "src/sentry/kotlin" else "src/debug/kotlin"
+        getByName("release").kotlin.directories += reporters
+        getByName("benchmark").kotlin.directories += reporters
         // The debug source set holds the no-op Sentry reporters.
         getByName("izzy").kotlin.directories += "src/debug/kotlin"
     }
@@ -492,7 +494,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.splashscreen)
 
-    releaseImplementation(libs.sentry.android.ndk)
+    if (includeCrashReporting) releaseImplementation(libs.sentry.android.ndk)
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.junit4)

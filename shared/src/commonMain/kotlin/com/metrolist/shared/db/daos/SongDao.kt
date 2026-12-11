@@ -584,6 +584,9 @@ interface SongDao {
     )
     fun albumsByPlayTimeAsc(): Flow<List<Album>>
 
+    @Query("SELECT id FROM album WHERE bookmarkedAt IS NOT NULL")
+    fun bookmarkedAlbumIds(): Flow<List<String>>
+
     @Transaction
     @Query(
         """

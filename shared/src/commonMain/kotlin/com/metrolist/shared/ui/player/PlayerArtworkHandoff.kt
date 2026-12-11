@@ -42,9 +42,9 @@ internal fun ShareMiniPlayerArtwork(
     result: SuccessResult?,
 ) {
     val handoff = LocalPlayerArtworkHandoff.current ?: return
-    val expectedUrl = handoff.url
-    LaunchedEffect(handoff, url, result, expectedUrl) {
-        if (url != null && url == expectedUrl && result != null && miniPlayerArtworkMatches(url, result.request.data as? String)) {
+    if (url == null || result == null || url != handoff.url) return
+    LaunchedEffect(handoff, url, result) {
+        if (miniPlayerArtworkMatches(url, result.request.data as? String)) {
             val image = result.image
             val artwork = withContext(Dispatchers.IO) { PlayerTrackArtwork(url, image, image.toImageBitmap()) }
             handoff.publish(artwork)

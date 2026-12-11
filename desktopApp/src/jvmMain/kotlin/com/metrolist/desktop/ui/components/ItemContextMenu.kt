@@ -506,14 +506,6 @@ fun PlaylistContextMenu(
     var showExportDialog by remember(playlist.id) { mutableStateOf(false) }
     val removal = remember(playlist.id) { DownloadRemovalState() }
     val isDownloadedCollection = playlist.id == "auto:downloaded"
-    val actionSongs =
-        if (isDownloadedCollection && songs.isEmpty()) LibraryState.downloadedFiles.map { it.toSongItem() } else songs
-    val downloadActionSongs =
-        if (isDownloadedCollection && downloadSongs.isEmpty()) {
-            LibraryState.downloadedFiles.map { it.toSongItem() }
-        } else {
-            downloadSongs.ifEmpty { actionSongs }
-        }
     MediaContextMenu(expanded = expanded, offset = offset, onDismiss = onDismiss) {
         val playback = LocalPlaybackController.current
         val isPinned = HomeState.uiState.speedDialPinnedIds.any { speedDialItemId(it) == speedDialItemId(playlist.id) }
@@ -531,8 +523,14 @@ fun PlaylistContextMenu(
         }
         val isAuto = playlist.id.startsWith("auto:")
         val isLocal = playlist.isLocal || isAuto
-        val loadedSongs = downloadActionSongs.takeIf { it.isNotEmpty() }
-        val loadedDownloadState = loadedSongs?.let { playlistDownloadState(it, LibraryState.downloadStates) }
+        val downloadActionSongs = if (isDownloadedCollection) downloadSongs else downloadSongs.ifEmpty { songs }
+        val songIds =
+            if (isDownloadedCollection && downloadActionSongs.isEmpty()) {
+                LibraryState.downloadedFiles.mapTo(mutableSetOf()) { it.songId }
+            } else {
+                downloadActionSongs.mapTo(mutableSetOf(), SongItem::id)
+            }
+        val loadedDownloadState = playlistDownloadState(songIds, LibraryState.downloadStates)
         val downloadKey = "playlist:${playlist.id.removePrefix("VL")}"
         val downloadedKeys =
             if (isAuto) {
@@ -549,7 +547,7 @@ fun PlaylistContextMenu(
             }
         val isDownloaded =
             if (isAuto) {
-                loadedDownloadState == DownloadState.DOWNLOADED || (loadedSongs == null && playlist.isDownloaded)
+                loadedDownloadState == DownloadState.DOWNLOADED || (songIds.isEmpty() && playlist.isDownloaded)
             } else {
                 downloadKey in downloadedKeys
             }
@@ -560,7 +558,7 @@ fun PlaylistContextMenu(
                 else -> MediaDownloadState.NOT_DOWNLOADED
             }
         val downloadProgress =
-            loadedSongs?.let { playlistDownloadProgress(it, LibraryState.downloadStates, LibraryState.downloadProgress) } ?: 0
+            playlistDownloadProgress(songIds, LibraryState.downloadStates, LibraryState.downloadProgress)
         playlistMediaMenuModel(
             playlist = playlist,
             isFavorite = isFavorite,
@@ -573,7 +571,7 @@ fun PlaylistContextMenu(
             onPlay = {
                 launchTrackedMenuPlayback(
                     playlist,
-                    actionSongs,
+                    songs,
                     playback,
                     pendingPlayState = pendingPlayState,
                     onPlaybackAction = onPlaybackAction,
@@ -583,7 +581,7 @@ fun PlaylistContextMenu(
             onShuffle = {
                 launchTrackedMenuPlayback(
                     playlist,
-                    actionSongs,
+                    songs,
                     playback,
                     pendingPlayState = pendingPlayState,
                     onPlaybackAction = onPlaybackAction,
@@ -597,24 +595,24 @@ fun PlaylistContextMenu(
                     { AppState.copyToClipboard(ShareUrls.playlist(playlist.id)) }
                 },
             onPlayNext = {
-                launchTrackedMenuQueueAction(playlist, actionSongs, playback, MediaMenuPlaybackActions::playNext)
+                launchTrackedMenuQueueAction(playlist, songs, playback, MediaMenuPlaybackActions::playNext)
             },
             onAddToQueue = {
-                launchTrackedMenuQueueAction(playlist, actionSongs, playback, MediaMenuPlaybackActions::addToQueue)
+                launchTrackedMenuQueueAction(playlist, songs, playback, MediaMenuPlaybackActions::addToQueue)
             },
             onTogglePin = {
                 if (isPinned) HomeState.unpinSpeedDialItem(playlist.id) else HomeState.pinSpeedDialItem(playlist)
             },
             onDownload = {
-                withMediaSongs(playlist, downloadActionSongs) { playlistSongs ->
-                    if (downloadState == MediaDownloadState.DOWNLOADED) {
-                        if (isDownloadedCollection) {
-                            removal.request(playlistSongs.map(SongItem::id))
-                        } else {
+                if (isDownloadedCollection && downloadState == MediaDownloadState.DOWNLOADED) {
+                    removal.request(songIds)
+                } else {
+                    withMediaSongs(playlist, downloadActionSongs) { playlistSongs ->
+                        if (downloadState == MediaDownloadState.DOWNLOADED) {
                             DownloadManager.removePlaylistDownloads(playlist.id, playlistSongs)
+                        } else {
+                            DownloadManager.downloadPlaylist(playlist.id, playlistSongs)
                         }
-                    } else {
-                        DownloadManager.downloadPlaylist(playlist.id, playlistSongs)
                     }
                 }
             },
@@ -690,10 +688,10 @@ fun PlaylistContextMenu(
                     onClick = {
                         showExportDialog = false
                         exportCollection(playlist.title, format) {
-                            if (playlist.id == "auto:liked" && actionSongs.isEmpty()) {
+                            if (playlist.id == "auto:liked" && songs.isEmpty()) {
                                 checkNotNull(SongLikeState.awaitCompleteLikes()) { "Could not load complete liked songs" }
                             } else {
-                                loadMediaSongs(playlist, actionSongs)
+                                loadMediaSongs(playlist, songs)
                             }
                         }
                     },
