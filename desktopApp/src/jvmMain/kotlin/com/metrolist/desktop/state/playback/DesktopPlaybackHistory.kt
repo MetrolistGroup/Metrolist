@@ -108,10 +108,14 @@ internal class DesktopPlaybackHistory(
                 Triple(song, elapsed, tail)
             }
         withContext(NonCancellable) {
-            tail?.let { (tailSong, tailElapsed) ->
-                recordPreviousSong(tailSong, tailElapsed, reportingEnabled, minDurationMs, pauseHistory)
+            // A failed tail write must not cost the current song its own entry.
+            try {
+                tail?.let { (tailSong, tailElapsed) ->
+                    recordPreviousSong(tailSong, tailElapsed, reportingEnabled, minDurationMs, pauseHistory)
+                }
+            } finally {
+                recordPreviousSong(song, elapsed, reportingEnabled, minDurationMs, pauseHistory)
             }
-            recordPreviousSong(song, elapsed, reportingEnabled, minDurationMs, pauseHistory)
         }
     }
 
