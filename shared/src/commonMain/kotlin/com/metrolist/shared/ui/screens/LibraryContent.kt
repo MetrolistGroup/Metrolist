@@ -306,9 +306,11 @@ fun LibraryContent(
 
             LibraryFilter.DOWNLOADED -> {
                 remember(items, albumItems, downloadedItems, downloadedAlbums) {
-                    (items + albumItems.orEmpty() + downloadedAlbums).filter {
-                        (it is AlbumItem && it.isDownloaded) || (it is PlaylistItem && it.isDownloaded)
-                    } + downloadedItems
+                    // downloadedAlbums includes partly downloaded albums, which keep isDownloaded false.
+                    downloadedAlbums +
+                        (items + albumItems.orEmpty()).filter {
+                            (it is AlbumItem && it.isDownloaded) || (it is PlaylistItem && it.isDownloaded)
+                        } + downloadedItems
                 }
             }
 

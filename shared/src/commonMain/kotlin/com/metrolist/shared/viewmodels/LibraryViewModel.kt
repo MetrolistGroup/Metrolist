@@ -1041,9 +1041,7 @@ class LibraryViewModel(
         val stored = dao.getAlbumsByIds((completeIds + partialSongs.keys).toList()).associateBy { it.album.id }
         localDownloadedAlbums =
             completeIds.mapNotNull { stored[it]?.toLibraryAlbumItem() } +
-            partialSongs.mapNotNull { (id, songs) ->
-                (stored[id]?.toLibraryAlbumItem() ?: songs.toSongAlbumItem(id))?.copy(isDownloaded = true)
-            }
+            partialSongs.mapNotNull { (id, songs) -> stored[id]?.toLibraryAlbumItem() ?: songs.toSongAlbumItem(id) }
         localDownloadedAlbumSongIds = completeSongIds + partialSongs.mapValues { (_, songs) -> songs.map(SongItem::id) }
     }
 
