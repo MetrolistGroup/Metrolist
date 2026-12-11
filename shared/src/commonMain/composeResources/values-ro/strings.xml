@@ -1947,7 +1947,7 @@
     <string name="ai_model_same_as_translation">Același ca modelul de traducere</string>
     <string name="ai_model_search">Caută modele</string>
     <string name="ai_model_custom_id">Folosește ID personalizat al modelului</string>
-    <string name="ai_model_price">%1$s intrați %2$s ieșiți per 1M tokeni</string>
+    <string name="ai_model_price">%1$s intrați / %2$s ieșiți per 1M tokeni</string>
     <string name="ai_model_free">Gratuit</string>
     <string name="ai_model_speed">~%1$s tokeni/s</string>
     <string name="ai_model_load_failed">Nu s-au putut încărca modelele</string>
