@@ -335,7 +335,11 @@ private class HomeScrollConnection(
     // On reversal, retain only the shelves we crossed. Avoid building new carousels during a fling.
     override fun Density.calculateAheadWindow(viewport: Int): Int = minOf(returnDistance.toInt(), calculateBehindWindow(viewport))
 
-    override fun Density.calculateBehindWindow(viewport: Int): Int = viewport * 4
+    override fun Density.calculateBehindWindow(viewport: Int): Int {
+        // Keep one fling for a quick reversal, then release those shelves as the scroll continues.
+        val window = viewport * 4
+        return (window * 2 - abs(distance).toInt()).coerceIn(0, window)
+    }
 }
 
 @Composable
