@@ -81,7 +81,7 @@ class PoTokenService : Service() {
                     response.putString(PoTokenIpc.PLAYER_TOKEN, sessionToken)
                     if (!isPrewarm) {
                         stage = "video-token"
-                        val videoToken = activeMinter.generate(videoId)
+                        val videoToken = activeMinter.generate(requireNotNull(videoId))
                         response.putString(PoTokenIpc.VIDEO_TOKEN, videoToken)
                     }
                     response.putString(PoTokenIpc.VISITOR_DATA, requestedVisitor)
