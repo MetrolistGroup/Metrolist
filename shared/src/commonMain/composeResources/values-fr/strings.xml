@@ -338,7 +338,7 @@
     <string name="app_font_reset_description">Retire la police importée et utilise celle par défaut</string>
     <string name="app_font_downloading">Téléchargement de %1$s…</string>
     <string name="app_font_active">Active</string>
-    <string name="app_font_installed">Installée · Appuyez pour utiliser</string>
+    <string name="app_font_installed">Installée · Appuyez pour utiliser</string>
     <string name="app_font_download_and_use">Appuyez pour télécharger et utiliser</string>
     <string name="app_font_download_error">Impossible de télécharger %1$s. Vérifiez votre connexion puis réessayez.</string>
     <string name="app_font_import_custom">Importer un fichier TTF ou OTF</string>
@@ -1676,7 +1676,7 @@
     <string name="shortcut_toggle_captions">Afficher les paroles / sous-titres</string>
     <string name="shortcut_open_search">Ouvrir la recherche</string>
     <string name="shortcut_toggle_lyrics">Afficher les paroles</string>
-    <string name="shortcut_toggle_queue">Afficher la file d\u0027attente</string>
+    <string name="shortcut_toggle_queue">Afficher la file d'attente</string>
     <string name="shortcut_toggle_device_connect">Afficher les appareils connectés</string>
     <string name="shortcut_open_settings">Ouvrir les paramètres</string>
     <string name="shortcut_toggle_shortcuts">Ouvrir la liste des raccourcis</string>
