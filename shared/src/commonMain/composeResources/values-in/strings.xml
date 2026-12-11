@@ -913,7 +913,7 @@
     <string name="import_error_invalid_youtube_url">URL playlist YouTube tidak valid</string>
     <string name="import_error_no_tracks_recognized">Tidak ada lagu yang dapat dikenali dari teks atau tautan yang diberikan</string>
     <string name="import_default_imported_playlist_title">Playlist yang diimpor</string>
-    <string name="import_source_text_file">Teks / file</string>
+    <string name="import_source_text_file">Teks /*file</string>
     <string name="import_error_no_tracks_to_import">Tidak ada lagu untuk diimpor</string>
     <string name="import_error_generic">Impor gagal</string>
     <string name="import_source_youtube_music">YouTube Music</string>
@@ -1285,9 +1285,9 @@
     <string name="shortcut_previous_track">Lagu sebelumnya</string>
     <string name="shortcut_toggle_shuffle">Aktifkan/nonaktifkan mode acak</string>
     <string name="shortcut_cycle_repeat">Mode pengulangan siklus</string>
-    <string name="shortcut_volume_up_down">Volume naik/turun 10%</string>
+    <string name="shortcut_volume_up_down">Volume naik/*turun 10%</string>
     <string name="shortcut_volume_step">Naikkan / turunkan volume</string>
-    <string name="shortcut_mute_unmute">Bisukan / bunyikan</string>
+    <string name="shortcut_mute_unmute">Bisukan /*bunyikan</string>
     <string name="shortcut_toggle_video">Mode video / penampil</string>
     <string name="tempo_and_pitch">Tempo dan nada</string>
     <string name="playback_pitch">Nada (semiton)</string>
@@ -1485,7 +1485,7 @@
     <string name="shortcut_seek_backward_forward">Lompat mundur / maju 5s</string>
     <string name="shortcut_toggle_captions">Caption / subtitle</string>
     <string name="shortcut_toggle_lyrics">Panel lirik / drawer</string>
-    <string name="shortcut_toggle_queue">Panel antrean / drawer</string>
+    <string name="shortcut_toggle_queue">Panel antrean /*drawer</string>
     <string name="shortcut_toggle_device_connect">Panel Device Connect</string>
     <string name="shortcut_open_settings">Buka pengaturan</string>
     <string name="shortcut_developer_log">Penampil log pengembang</string>
@@ -2157,7 +2157,7 @@
     <string name="api_key">Kunci API</string>
     <string name="credits">Kredit</string>
     <string name="video_stats_media_stream">Stream media</string>
-    <string name="video_stats_position_vol">Posisi / volume</string>
+    <string name="video_stats_position_vol">Posisi /*volume</string>
     <string name="device_connect_pair_hint">Untuk menghubungkan perangkat baru, buka Integrasi di Pengaturan.</string>
     <string name="audio_track_playback_params_description">Gunakan AudioTrack Android untuk perubahan kecepatan/pitch alih-alih pemrosesan software. Membutuhkan mulai ulang app.</string>
     <string name="album_order_original">Urutan album</string>
@@ -2247,10 +2247,10 @@
     <string name="podcast_actions">Aksi podcast</string>
     <string name="no_episode_description">Deskripsi tidak tersedia untuk episode ini.</string>
     <plurals name="episode_duration_hours">
-        <item quantity="other">%1$d j</item>
+        <item quantity="other">%1$d*jam</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="other">%1$d m</item>
+        <item quantity="other">%1$d*menit</item>
     </plurals>
     <string name="discord_sign_in_unavailable">Masuk ke Discord tidak tersedia</string>
     <string name="webview_cleanup_failed">Profil login WebView tidak dapat dihapus.</string>
@@ -2550,7 +2550,7 @@
     <string name="devtools_playback_log_cleared">Log aplikasi telah dihapus</string>
     <string name="devtools_playback_log_export_failed">Tidak dapat mengekspor log aplikasi</string>
     <string name="devtools_playback_log_share_title">Ekspor log aplikasi</string>
-    <string name="appearance_swipe_song_gesture_queue">Gestur geser lagu dalam antrean</string>
+    <string name="appearance_swipe_song_gesture_queue">Gestur geser lagu dalam antrian</string>
     <string name="appearance_swipe_song_gesture_queue_description">Geser lagu ke tepi awal untuk menghapusnya dari antrean, bahkan saat layar terkunci</string>
     <string name="automatic_backup_description">Simpan cadangan lokal secara otomatis dan simpan 10 salinan terbaru.</string>
     <string name="automatic_backup_frequency">Frekuensi cadangan</string>
@@ -2686,4 +2686,25 @@
     <string name="car_lights_roles_section">Warna tema</string>
     <string name="car_lights_vivid">Warna cerah</string>
     <string name="car_lights_send_now">Kirim warna sekarang</string>
+    <string name="download_cancel_all_confirmation">Batalkan seluruh pengunduhan yang masih dalam antrian? Unduhan yang telah selesai akan tetap tersimpan.</string>
+    <string name="app_icon_gradient_dark">Gradien Gelap</string>
+    <string name="app_icon_gradient_light">Gradien Terang</string>
+    <string name="open_lyrics_settings">Pengaturan lirik</string>
+    <string name="android_auto_voice_search_prefer_song">Utamakan lagu</string>
+    <string name="android_auto_voice_search_prefer_artist">Utamakan artis</string>
+    <string name="scrobbling">Scrobbling</string>
+    <string name="scrobble_connected_as">Terhubung sebagai %1$s</string>
+    <string name="sonosphere_enable_description">Kirim lagu yang diputar ke Sonosphere</string>
+    <string name="sonosphere_now_playing_description">Tampilkan lagu yang sedang diputar di Sonosphere</string>
+    <string name="sonosphere_connect_token">Hubungkan dengan menggunakan token Sonosphere</string>
+    <string name="sonosphere_connect_title">Hubungkan Sonosphere</string>
+    <string name="sonosphere_token">Token</string>
+    <string name="teal_now_playing_description">Tampilkan lagu yang sedang diputar di teal.fm</string>
+    <string name="teal_connect_account">Hubungkan akun Atmosphere anda</string>
+    <string name="teal_connect_title">Hubungkan teal.fm</string>
+    <string name="wrapped_biggest_day">Hari terbesarmu</string>
+    <string name="wrapped_longest_session">Sesi terpanjangmu</string>
+    <string name="cast_add_device_url">Tambahkan perangkat melalui URL</string>
+    <string name="cast_keep_app_open">Biarkan Metrolist tetap terbuka agar casting tetap berjalan tanpa hambatan.</string>
+    <string name="wrapped_short">Wrapped</string>
 </resources>
