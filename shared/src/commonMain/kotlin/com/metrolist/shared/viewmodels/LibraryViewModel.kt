@@ -1047,7 +1047,10 @@ class LibraryViewModel(
 
     private fun List<SongItem>.toSongAlbumItem(id: String): AlbumItem? {
         val first = minBy { it.libraryAddedAt ?: Long.MAX_VALUE }
-        val title = first.album?.name?.takeIf(String::isNotBlank) ?: return null
+        val title =
+            first.album?.name?.takeIf(String::isNotBlank)
+                ?: firstNotNullOfOrNull { it.album?.name?.takeIf(String::isNotBlank) }
+                ?: return null
         return AlbumItem(
             id = id,
             isDownloaded = "album:$id" in downloadedKeys,
