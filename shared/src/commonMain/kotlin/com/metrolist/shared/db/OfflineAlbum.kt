@@ -67,7 +67,11 @@ private fun offlineAlbumHeader(
 ): AlbumItem? {
     val firstSong = songs.firstOrNull() ?: return null
     val album = stored?.album
-    val title = album?.title ?: firstSong.song.albumName ?: return null
+    val title =
+        album?.title
+            ?: songs.firstNotNullOfOrNull { it.song.albumName?.takeIf(String::isNotBlank) }
+            ?: firstSong.song.albumName
+            ?: return null
     return AlbumItem(
         id = albumId,
         title = title,
