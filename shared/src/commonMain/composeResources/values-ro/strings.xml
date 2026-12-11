@@ -84,7 +84,7 @@
     <string name="bitrate">Rată de biți</string>
     <string name="sample_rate">Rată de eșantionare</string>
     <string name="loudness">Intensitate sonoră</string>
-    <string name="loudness_value">%1$s dB</string>
+    <string name="loudness_value">%1$s° dB</string>
     <string name="volume">Volum</string>
     <string name="file_size">Dimensiune fișier</string>
     <string name="unknown">Necunoscut</string>
@@ -112,19 +112,19 @@
         <item quantity="other">%1$d de albume</item>
     </plurals>
     <plurals name="n_week">
-        <item quantity="one">%1$d săptămână</item>
-        <item quantity="few">%1$d săptămâni</item>
-        <item quantity="other">%1$d de săptămâni</item>
+        <item quantity="one">%1$d° săptămână</item>
+        <item quantity="few">%1$d° săptămâni</item>
+        <item quantity="other">%1$d° de săptămâni</item>
     </plurals>
     <plurals name="n_month">
-        <item quantity="one">%1$d lună</item>
-        <item quantity="few">%1$d luni</item>
-        <item quantity="other">%1$d de luni</item>
+        <item quantity="one">%1$d° lună</item>
+        <item quantity="few">%1$d° luni</item>
+        <item quantity="other">%1$d° de luni</item>
     </plurals>
     <plurals name="n_year">
-        <item quantity="one">%1$d an</item>
-        <item quantity="few">%1$d ani</item>
-        <item quantity="other">%1$d de ani</item>
+        <item quantity="one">%1$d° an</item>
+        <item quantity="few">%1$d° ani</item>
+        <item quantity="other">%1$d° de ani</item>
     </plurals>
     <string name="undo">Anulează</string>
     <string name="lyrics_not_found">Nu s-au găsit versuri</string>
@@ -143,9 +143,9 @@
     <string name="queue_loading">Se încarcă coada…</string>
     <string name="calculating">Se calculează…</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="one">O piesă · %2$s</item>
-        <item quantity="few">%1$d piese · %2$s</item>
-        <item quantity="other">%1$d de piese · %2$s</item>
+        <item quantity="one">O piesă · °%2$s</item>
+        <item quantity="few">%1$d piese · °%2$s</item>
+        <item quantity="other">%1$d de piese · °%2$s</item>
     </plurals>
     <string name="suggested_tracks">Sugerate</string>
     <string name="playback_notification_channel_name">Redare</string>
@@ -332,14 +332,14 @@
     <string name="app_font_picker_desc">Selectează un fișier TTF sau OTF. Metrolist îl va copia în stocarea privată a aplicației.</string>
     <string name="app_font_system">Prestabilit de sistem</string>
     <string name="app_font_applied">Se folosește %1$s</string>
-    <string name="app_font_invalid">Nu s-a putut folosi acel font. Alege un fișier TTF sau OTF mai mic de 20 MB.</string>
+    <string name="app_font_invalid">Nu s-a putut folosi acel font. Alege un fișier TTF sau OTF mai mic de 20 °MB.</string>
     <string name="app_font_downloads">Descărcare rapidă fonturi</string>
     <string name="app_font_checking">Se verifică fontul instalat…</string>
     <string name="app_font_reset">Resetează fontul</string>
     <string name="app_font_reset_description">Folosește fontul sistemului și elimină fontul importat</string>
     <string name="app_font_downloading">Se descarcă %1$s…</string>
     <string name="app_font_active">Activ</string>
-    <string name="app_font_installed">Instalat · Atinge pentru a-l utiliza</string>
+    <string name="app_font_installed">Instalat · °Atinge pentru a-l utiliza</string>
     <string name="app_font_download_and_use">Atinge pentru a-l descărca și utiliza</string>
     <string name="app_font_download_error">Nu s-a putut descărca %1$s. Verifică-ți conexiunea și încearcă din nou.</string>
     <string name="app_font_import_custom">Importă un fișier TTF sau OTF</string>
@@ -2882,4 +2882,5 @@
     <string name="listen_together_insecure_server_message">Persoanele care pot monitoriza sau modifica traficul din această rețea pot să se alăture camerei tale în numele tău și să modifice redarea. Folosește acest server doar într-o rețea în care ai încredere.</string>
     <string name="recognition_listening_internal_hint">Ascultă audioul dispozitivului</string>
     <string name="android_auto_templates">Ecrane de mașină axate pe șofer</string>
+    <string name="download_cancel_all_confirmation">Anulezi toate descărcările din coadă? Descărcările finalizate vor fi păstrate.</string>
 </resources>
