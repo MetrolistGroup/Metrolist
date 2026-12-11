@@ -688,8 +688,19 @@ class ExoPlaybackPlayer(
         private var playedMs = 0L
         private var playingSinceMs: Long? = null
 
+        // Rendering changes are applied when they happen, so buffering that starts between fade ticks adds nothing.
+        private val renderingListener =
+            object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) = setRendering(isPlaying)
+            }
+
+        fun startSampling() {
+            setRendering(player.isPlaying)
+            player.addListener(renderingListener)
+        }
+
         @Synchronized
-        fun setRendering(rendering: Boolean) {
+        private fun setRendering(rendering: Boolean) {
             playedMs()
             if (!rendering) {
                 playingSinceMs = null
@@ -711,6 +722,7 @@ class ExoPlaybackPlayer(
 
         @Synchronized
         fun stopSampling(): Long {
+            player.removeListener(renderingListener)
             playedMs()
             playingSinceMs = null
             return playedMs
@@ -2604,7 +2616,7 @@ class ExoPlaybackPlayer(
                     audioSource = outgoingAudioSource,
                     startPositionMs = previousPosition,
                     endPositionMs = requireNotNull(fadeOutEndPositionMs),
-                )
+                ).also(FadingOutPlayer::startSampling)
         } else {
             outgoingAudioSource?.closePlaybackSource()
         }
@@ -2721,7 +2733,6 @@ class ExoPlaybackPlayer(
             val tailStopped = !tail.player.isPlaying && tail.player.playbackState != Player.STATE_BUFFERING
             val nowMs = SystemClock.elapsedRealtime()
             val tailPositionMs = tail.positionMs()
-            tail.setRendering(tail.player.isPlaying)
             if (tailPositionMs > tail.lastProgressPositionMs) {
                 tail.lastProgressPositionMs = tailPositionMs
                 tail.stalledSinceMs = null
