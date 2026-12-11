@@ -64,7 +64,7 @@ fun AsyncImage(
 
     val saturationFilter =
         remember(saturation) {
-            ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation) })
+            if (saturation == 1f) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(saturation) })
         }
 
     Box(
@@ -79,7 +79,7 @@ fun AsyncImage(
             } else {
                 ImageLoadingPlaceholder(
                     modifier = Modifier.fillMaxSize(),
-                    animated = state !is AsyncImagePainter.State.Error,
+                    animated = state is AsyncImagePainter.State.Loading,
                 )
             }
         }

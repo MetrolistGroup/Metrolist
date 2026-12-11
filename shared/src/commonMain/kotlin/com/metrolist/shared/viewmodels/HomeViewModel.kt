@@ -264,10 +264,9 @@ class HomeViewModel(
             _uiState,
             database
                 .dao()
-                .albumsLikedByCreateDateAsc()
-                .map { albums ->
-                    albums.mapTo(mutableSetOf()) { it.album.id }
-                }.distinctUntilChanged(),
+                .bookmarkedAlbumIds()
+                .map { it.toSet() }
+                .distinctUntilChanged(),
             snapshotFlow { Settings.shared.hiddenHomeItemsJson }.map { HomeContentFilter(HiddenHomeItems.all()) },
         ) { state, savedAlbumIds, homeFilter ->
             state

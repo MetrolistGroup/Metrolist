@@ -545,24 +545,79 @@ tasks.named<Test>("desktopTest") {
     )
 }
 
-val prepareComposeResourceAliases =
-    tasks.register<Sync>("prepareComposeResourceAliases") {
-        val catalog = layout.projectDirectory.dir("src/commonMain/composeResources")
-        from(catalog)
-        mapOf("in" to "id", "iw" to "he").forEach { (legacy, modern) ->
-            from(catalog.dir("values-$legacy")) { into("values-$modern") }
-        }
-        into(layout.buildDirectory.dir("generated/composeResourceAliases"))
-    }
-
 compose.resources {
     packageOfResClass = "com.metrolist.shared.generated.resources"
     publicResClass = true
-    customDirectory("commonMain", layout.dir(prepareComposeResourceAliases.map { it.destinationDir }))
 }
 
 tasks.matching { it.name == "generateResourceAccessorsForCommonMain" }.configureEach {
     outputs.cacheIf { true }
+    // Compose repeats the same qualifier sets and paths for every translated string.
+    // Share those constants and keep the original byte ranges for each translation.
+    doLast {
+        val catalogs = linkedMapOf<String, Int>()
+        val aliases = mapOf("in" to "id", "iw" to "he")
+        val block = Regex("""setOf\(\n((?: +ResourceItem\(.+\),\n)+) +\)""")
+        val item = Regex("""ResourceItem\((setOf\(.*\)), ("[^"]+\.cvr"), (\d+), (\d+)\),""")
+        val sources =
+            outputs.files.asFileTree
+                .matching { include("**/String*.commonMain.kt", "**/Plurals*.commonMain.kt") }
+                .sortedBy { it.name }
+        sources.forEach { source ->
+            val code = source.readText()
+            val compact =
+                block.replace(code) { match ->
+                    val entries =
+                        match.groupValues[1].trim().lines().map { line ->
+                            val (qualifiers, path, offset, size) =
+                                requireNotNull(item.matchEntire(line.trim())) { "Unexpected Compose resource in ${source.name}" }
+                                    .destructured
+                            val typed = qualifiers.replaceFirst("setOf(", "setOf<Qualifier>(")
+
+                            fun entry(locale: String): String {
+                                val index = catalogs.getOrPut("$locale to $path") { catalogs.size }
+                                return "$index, $offset, $size"
+                            }
+                            // The JVM and Apple platforms can use different names for the same locale.
+                            val legacy = path.substringAfter("values-").substringBefore('/')
+                            val modern = aliases[legacy]
+                            if (modern == null) {
+                                entry(typed)
+                            } else {
+                                val alternate = typed.replace("\"$legacy\"", "\"$modern\"")
+                                check(alternate != typed) { "Missing language qualifier for $path" }
+                                entry(alternate) + ", " + entry(typed)
+                            }
+                        }
+                    entries.joinToString(prefix = "stringItems(", postfix = ")")
+                }
+            check("ResourceItem(" !in compact) { "Unrecognized Compose string accessor in ${source.name}" }
+            source.writeText(compact)
+        }
+        check(catalogs.isNotEmpty()) { "No Compose string catalogs found" }
+        val first = sources.first()
+        val code =
+            first.readText().replace(
+                "import org.jetbrains.compose.resources.ResourceItem",
+                "import org.jetbrains.compose.resources.Qualifier\nimport org.jetbrains.compose.resources.ResourceItem",
+            )
+        first.writeText(
+            code +
+                """
+
+                private val stringCatalogs = arrayOf<Pair<Set<Qualifier>, String>>(
+                    ${catalogs.keys.joinToString(",\n                    ")}
+                )
+
+                internal fun stringItems(vararg entries: Int): Set<ResourceItem> = buildSet(entries.size / 3) {
+                    for (i in entries.indices step 3) {
+                        val (qualifiers, path) = stringCatalogs[entries[i]]
+                        add(ResourceItem(qualifiers, path, entries[i + 1].toLong(), entries[i + 2].toLong()))
+                    }
+                }
+                """.trimIndent(),
+        )
+    }
 }
 
 val localPropertiesFile = rootProject.file("local.properties")

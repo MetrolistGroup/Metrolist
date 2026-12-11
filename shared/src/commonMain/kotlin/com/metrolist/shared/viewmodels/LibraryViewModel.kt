@@ -802,7 +802,7 @@ class LibraryViewModel(
                     if (repository.canManagePlaylists()) {
                         albums
                     } else {
-                        val likedIds = dao.albumsLikedByCreateDateAsc().first().mapTo(mutableSetOf()) { it.album.id }
+                        val likedIds = dao.bookmarkedAlbumIds().first().toSet()
                         albums.filter { it.id in likedIds }
                     }
                 }

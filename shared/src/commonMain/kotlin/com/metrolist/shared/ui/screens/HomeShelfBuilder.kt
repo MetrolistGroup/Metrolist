@@ -66,8 +66,8 @@ object HomeShelfBuilder {
 
         fun sourceFor(shelf: HomeShelf): HomeSection? {
             if (shelf.style == HomeShelfStyle.SPEED_DIAL) return null
-            val itemIds = shelf.items.mapTo(mutableSetOf(), ::canonicalHomeItemId)
             if (shelf.key == "quick_picks") {
+                val itemIds = shelf.items.mapTo(mutableSetOf(), ::canonicalHomeItemId)
                 val candidates =
                     sourceSections.filter { section ->
                         section.hasTitle &&
@@ -81,6 +81,7 @@ object HomeShelfBuilder {
                     section.hasTitle && section.title == shelf.title && section.browseId == shelf.browseId &&
                         section.params == shelf.params && section.subtitle == shelf.label && section.items.containsAll(shelf.items)
                 }?.let { return it }
+            val itemIds = shelf.items.mapTo(mutableSetOf(), ::canonicalHomeItemId)
             val candidates =
                 sourceSections.filter { section ->
                     section.hasTitle && section.items.any { canonicalHomeItemId(it) in itemIds }
@@ -471,21 +472,25 @@ object HomeShelfBuilder {
                     isPersonal = source.isPersonal,
                 )
             }
-        }.sortedBy { shelf ->
-            if (shelf.key == "speed_dial") {
-                -1
-            } else if (shelf.style == HomeShelfStyle.MOOD_AND_GENRES) {
-                sourceSections.size + 1
-            } else {
-                sourceFor(shelf)?.let { source ->
-                    sourceSections
-                        .indexOfFirst {
-                            it.title == source.title && it.browseId == source.browseId && it.params == source.params &&
-                                it.subtitle == source.subtitle
-                        }.takeIf { it >= 0 }
-                } ?: sourceSections.size
-            }
-        }.filterRenderable(pageWidth)
+        }.map { shelf ->
+            val rank =
+                if (shelf.key == "speed_dial") {
+                    -1
+                } else if (shelf.style == HomeShelfStyle.MOOD_AND_GENRES) {
+                    sourceSections.size + 1
+                } else {
+                    sourceFor(shelf)?.let { source ->
+                        sourceSections
+                            .indexOfFirst {
+                                it.title == source.title && it.browseId == source.browseId && it.params == source.params &&
+                                    it.subtitle == source.subtitle
+                            }.takeIf { it >= 0 }
+                    } ?: sourceSections.size
+                }
+            rank to shelf
+        }.sortedBy { it.first }
+            .map { it.second }
+            .filterRenderable(pageWidth)
             .filter { isVisible(it.visibilityKey, it.title, it.legacyVisibilityKey) } +
             state.chipFeeds.flatMapIndexed { feedIndex, feed ->
                 feed.sections

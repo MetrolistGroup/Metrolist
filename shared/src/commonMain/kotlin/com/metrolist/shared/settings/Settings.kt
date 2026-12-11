@@ -1415,7 +1415,8 @@ class Settings(
                     .sortedBy(PortableSetting::key),
         )
 
-    internal fun getHomeSectionVisibilityMap(): Map<String, Boolean> =
+    private val sectionVisibility by derivedStateOf {
+        if (homeSectionVisibility.isBlank()) return@derivedStateOf emptyMap<String, Boolean>()
         if (homeSectionVisibility.trimStart().startsWith("{")) {
             runCatching { Json.decodeFromString<Map<String, Boolean>>(homeSectionVisibility) }.getOrDefault(emptyMap())
         } else {
@@ -1423,13 +1424,14 @@ class Settings(
                 .findAll(homeSectionVisibility)
                 .associate { it.groupValues[1] to (it.groupValues[2] == "true") }
         }
+    }
 
     fun shouldShowHomeSection(
         sectionKey: String,
         legacyTitle: String = sectionKey,
         legacyKey: String? = null,
     ): Boolean {
-        val current = getHomeSectionVisibilityMap()
+        val current = sectionVisibility
         current[sectionKey]?.let { return it }
         val legacy = legacyKey?.let(current::get) ?: current[legacyTitle] ?: return true
         homeSectionVisibility = Json.encodeToString(current + (sectionKey to legacy))
@@ -1440,7 +1442,7 @@ class Settings(
         sectionTitle: String,
         visible: Boolean,
     ) {
-        homeSectionVisibility = Json.encodeToString(getHomeSectionVisibilityMap() + (sectionTitle to visible))
+        homeSectionVisibility = Json.encodeToString(sectionVisibility + (sectionTitle to visible))
     }
 
     fun getBlockedSongIdSet(): Set<String> =
