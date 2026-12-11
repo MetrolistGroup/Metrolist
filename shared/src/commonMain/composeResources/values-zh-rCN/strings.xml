@@ -2758,4 +2758,10 @@
     <string name="song_share_link_description">song.link 会打开一个页面，其中包含该歌曲在其他音乐服务上的链接。带有时间戳的链接和播客节目链接始终使用 YouTube Music。</string>
     <string name="library_albums_liked_empty">没有收藏的专辑。请选择“资料库”查看您资料库中的专辑。</string>
     <string name="webview_runtime_unavailable">嵌入式浏览器无法启动。请安装或修复 Microsoft Edge WebView2 运行时环境，然后重启 Metrolist。</string>
+    <string name="download_cancel_all_confirmation">确定要取消所有排队中的下载吗？已完成的下载將會保留。</string>
+    <string name="open_lyrics_settings">歌词设置</string>
+    <string name="android_auto_templates">车载专用界面</string>
+    <string name="android_auto_templates_desc">在 Android Auto 中显示首页分区和完整播放界面。关闭以使用标准媒体浏览器。重新连接手机以生效。</string>
+    <string name="android_auto_voice_search_name_conflict">语音点歌重名偏好</string>
+    <string name="android_auto_voice_search_name_conflict_desc">选择当名称同时匹配歌曲和歌手时，播放该歌曲或该歌手的歌曲。</string>
 </resources>
