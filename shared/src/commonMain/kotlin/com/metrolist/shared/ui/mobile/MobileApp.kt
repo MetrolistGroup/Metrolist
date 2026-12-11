@@ -1497,6 +1497,7 @@ fun MobileApp(
                                 SharedSettingsScreen(
                                     SharedSettingsHost(
                                         platform = SettingsPlatform.IOS,
+                                        bottomContentPadding = playerContentPadding,
                                         lyricsPreview = { modifier -> PlayerLyricsSettingsPreview(playerViewModel, modifier) },
                                         initialPage = route.initialPage,
                                         isAudioProcessingAvailable = playerState.isAudioProcessingAvailable,
@@ -1686,7 +1687,7 @@ fun MobileApp(
                                     ),
                                     Modifier
                                         .fillMaxSize()
-                                        .padding(bottom = padding.calculateBottomPadding())
+                                        .padding(bottom = padding.calculateBottomPadding() - playerContentPadding)
                                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
                                 )
                             }
