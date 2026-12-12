@@ -250,6 +250,7 @@ class PlaylistViewModel(
             _playlistTrackCount.intValue = 0
             _isFavorite.value = false
         }
+        val refreshingEditablePlaylist = _playlistInfo.value?.isEditable == true
         _playlistId.value = playlistId
         cancelSearchLoad()
         pageLoadJob?.cancel()
@@ -314,7 +315,8 @@ class PlaylistViewModel(
                             withContext(Dispatchers.IO) {
                                 val repository = repositoryProvider()
                                 val first = repository.getPlaylistPageData(localEntity?.browseId ?: id, applyContentFilters = false)
-                                if (!first.isOffline && stored != null && stored.remoteHeader == null &&
+                                // Keep the full list visible while fetching the added song's YouTube item ID.
+                                if (!first.isOffline && stored != null && (stored.remoteHeader == null || refreshingEditablePlaylist) &&
                                     stored.browseId?.isSyncablePlaylistId() == true &&
                                     stored.remoteSongCount?.let { _durationSongs.value.size >= it } == true
                                 ) {
@@ -489,7 +491,7 @@ class PlaylistViewModel(
                 playlist.playlist.isLocal || playlist.playlist.isEditable ||
                     playlist.playlist.browseId == null
             }
-        publishLoadedSongs(songs) {
+        publishLoadedSongs(songs, _suggestions.value) {
             _hasCompleteStoredSnapshot.value =
                 PlaybackNetworkStateStore.current.connected && playlist.playlist.hasCompleteStoredSongs(songs)
             _playlistTrackCount.intValue = playlistSongs.size
@@ -652,7 +654,7 @@ class PlaylistViewModel(
                         } else if (remoteId != null) {
                             repositoryProvider().addToPlaylist(remoteId, song.id, allowDuplicate = allowDuplicate).getOrThrow()
                         }
-                        if (remoteId != null && _playlistId.value == playlistId) loadPlaylist(remoteId, forceRefresh = true)
+                        if (remoteId != null && _playlistId.value == playlistId) loadPlaylist(playlistId, forceRefresh = true)
                     }
                     _operationState.value =
                         PlaylistOperationState(
