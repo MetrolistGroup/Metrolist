@@ -44,6 +44,10 @@ The Android workflow runs `zipalign -z 4` on the unsigned universal APK before s
 
 The `foss` product flavor is the free build: no Sentry, no in-app updater, no install permission and no Lyprio credentials. F-Droid builds it with `gradle: [foss]`, and the next stable release will publish it as `Metrolist-foss.apk`, built with `:androidApp:assembleFossRelease`. Its Last.fm API key and shared secret come only from the committed `lastfm.properties`; FOSS builds never use CI, environment or `local.properties` overrides, so F-Droid can reproduce the same APK. Standard release and desktop builds may still use Last.fm overrides, but keep them identical to the committed values. Shared `BuildConfig` is generated once per invocation, so it keeps Lyprio only when every requested task that can produce an APK names the standard flavor; a foss build, `assembleRelease` or a mixed request leaves it empty.
 
+Use Temurin 25 as described in [Development](development.md#set-up-a-checkout). Gradle no longer uses Foojay to download missing toolchains. Requests that name a FOSS task disable Sentry plugin telemetry and Develocity build scan publication, even on CI.
+
+Set `submodules: true` in the F-Droid build recipe for Metroproto and libopus. Add `shared/src/jvmSharedTest/resources/glyphmind/mandarin.bin` to `rm` before scanning. This [dictionary fixture](test-fixtures.md#glyphmind-dictionary-downloads) is only used by JVM tests.
+
 For a signed FOSS APK without publishing a release, dispatch `gh workflow run build-android.yml --ref <branch> -f variant=foss`. Download `Metrolist-foss.apk` from the run's `android-build` artifact.
 
 `buildOpusJni` strips libopus with the pinned NDK's linker. APK packaging must preserve those bytes: a second, optional NDK strip rewrites the ELF section-name table, which caused the v14.1.0 reproducibility failure. `keepDebugSymbols` excludes libopus from that second pass; the library already has no debug symbols.
