@@ -3,6 +3,8 @@ package com.metrolist.shared.deviceconnect
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
+import com.metrolist.shared.playback.asManuallyAddedQueueItem
+import com.metrolist.shared.playback.isRecommendedQueueSource
 
 internal data class DcPlaybackChange(
     val playback: DcLocalPlaybackState,
@@ -190,7 +192,13 @@ internal fun reduceDcPlayback(
             ) {
                 return null
             }
-            if (command.toIndex >= 0) queue.move(command.index, command.toIndex)
+            if (command.promoteSuggestion) {
+                val song = queue.items.value[command.index]
+                if (command.toIndex !in 0..command.index || !song.queueSourceTitle.isRecommendedQueueSource()) return null
+                queue.move(command.index, command.toIndex, song.asManuallyAddedQueueItem())
+            } else if (command.toIndex >= 0) {
+                queue.move(command.index, command.toIndex)
+            }
             select(command.toIndex.takeIf { it >= 0 } ?: command.index, command.positionMs, command.startPlaying ?: true)
         }
 

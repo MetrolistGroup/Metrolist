@@ -2,6 +2,8 @@ package com.metrolist.shared.deviceconnect
 
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueSnapshot
+import com.metrolist.shared.playback.QUEUE_SOURCE_ADDED_MANUALLY
+import com.metrolist.shared.playback.QUEUE_SOURCE_RECOMMENDED
 import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -157,6 +159,45 @@ class DeviceConnectPitchCodecTest {
 
         assertEquals(message, DcJson.decodeFromString<DcSyncMessage>(DcJson.encodeToString(message)))
         assertFalse(DcJson.decodeFromString<DcLocalPlaybackState>("""{"finite":true}""").recommendationsLocked)
+    }
+
+    @Test
+    fun remoteSelectionPromotesOnlyTheChosenSuggestion() {
+        val suggested = seed.copy(id = "suggested", queueSourceTitle = QUEUE_SOURCE_RECOMMENDED)
+        val chosen = suggested.copy(playlistOccurrenceId = "chosen")
+        val queued = seed.copy(id = "queued")
+        val promoted = chosen.copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY)
+        val cases =
+            listOf(
+                listOf(seed, queued, suggested, chosen) to listOf(seed, promoted, queued, suggested),
+                listOf(seed, chosen, suggested) to listOf(seed, promoted, suggested),
+            )
+        for ((songs, expected) in cases) {
+            val queue = MusicQueueSnapshot(displayedItems = songs, originalItems = songs, currentIndex = 0)
+            val state = DcLocalPlaybackState(queue = queue, canExtendQueue = true)
+            val command = DcPlaybackCommand(DcPlaybackAction.SELECT, index = songs.indexOf(chosen), toIndex = 1, promoteSuggestion = true)
+            val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(command))
+            val advanced = reduceDcPlayback(state, DcPlaybackCommand(DcPlaybackAction.NEXT))!!.playback
+            val selected = reduceDcPlayback(advanced, received)!!.playback
+            val previous = reduceDcPlayback(selected, DcPlaybackCommand(DcPlaybackAction.PREVIOUS))!!.playback
+            val next = reduceDcPlayback(previous, DcPlaybackCommand(DcPlaybackAction.NEXT))!!.playback
+
+            assertEquals(1, selected.queue.currentIndex)
+            assertEquals(0, previous.queue.currentIndex)
+            assertEquals(expected, previous.queue.displayedItems)
+            assertEquals(promoted, next.queue.displayedItems[next.queue.currentIndex])
+            assertTrue(next.canExtendQueue)
+        }
+    }
+
+    @Test
+    fun ordinarySelectionLeavesTheSourceIntactAndInvalidPromotionIsRejected() {
+        val songs = listOf(seed, seed.copy(id = "suggested", queueSourceTitle = QUEUE_SOURCE_RECOMMENDED))
+        val state = DcLocalPlaybackState(queue = MusicQueueSnapshot(displayedItems = songs, originalItems = songs, currentIndex = 0))
+        val select = DcJson.decodeFromString<DcPlaybackCommand>("""{"action":"SELECT","index":1,"toIndex":1}""")
+
+        assertEquals(songs, reduceDcPlayback(state, select)!!.playback.queue.displayedItems)
+        assertNull(reduceDcPlayback(state, select.copy(index = 0, toIndex = 0, promoteSuggestion = true)))
     }
 
     @Test

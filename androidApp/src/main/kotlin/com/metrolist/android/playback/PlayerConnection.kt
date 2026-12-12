@@ -125,12 +125,6 @@ internal fun preparePlayerDismissal(
     }
 }
 
-internal fun queueSelectionTargetIndex(
-    index: Int,
-    currentIndex: Int,
-    isSuggested: Boolean,
-): Int = if (isSuggested && index > currentIndex) currentIndex + 1 else index
-
 internal fun queueEntryIndex(
     state: MusicQueueState,
     entryKey: Long,
@@ -898,11 +892,7 @@ class PlayerConnection(
         val currentIndex = state.currentIndex.takeIf { it >= 0 } ?: return
         if (index == currentIndex) return
         val targetIndex = if (index < currentIndex) currentIndex else (currentIndex + 1).coerceAtMost(state.entries.lastIndex)
-        val song = state.entries[index].song
-        val updatedSong =
-            song
-                .copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY)
-                .takeIf { song.queueSourceTitle.isRecommendedQueueSource() && index > currentIndex }
+        val updatedSong = state.promotedSuggestion(index)
         if (index == targetIndex && updatedSong == null) return
         moveQueueEntry(entryKey, state.entries[targetIndex].key, updatedSong)
     }
@@ -1333,24 +1323,22 @@ class PlayerConnection(
         val player = musicService?.player ?: return
         val state = player.queueState.value
         val index = queueEntryIndex(state, entryKey) ?: return
-        val targetIndex =
-            queueSelectionTargetIndex(
-                index = index,
-                currentIndex = state.currentIndex,
-                isSuggested =
-                    state.entries[index]
-                        .song.queueSourceTitle
-                        .isRecommendedQueueSource(),
-            )
+        val updatedSong = state.promotedSuggestion(index)
+        val targetIndex = if (updatedSong != null) state.currentIndex + 1 else index
         val expectedQueue = player.queueSnapshot()
         if (AndroidDeviceConnect.intercept(
-                DcPlaybackCommand(DcPlaybackAction.SELECT, index = index, toIndex = targetIndex),
+                DcPlaybackCommand(
+                    DcPlaybackAction.SELECT,
+                    index = index,
+                    toIndex = targetIndex,
+                    promoteSuggestion = updatedSong != null,
+                ),
                 expectedQueue = expectedQueue,
             )
         ) {
             return
         }
-        if (targetIndex != index) player.moveQueueItem(index, targetIndex)
+        if (updatedSong != null) player.moveQueueItem(index, targetIndex, updatedSong)
         player.skipToQueueItem(targetIndex, resumePlayback = localSongChangeStartsPlayback())
     }
 
