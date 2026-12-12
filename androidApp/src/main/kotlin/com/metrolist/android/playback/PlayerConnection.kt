@@ -196,8 +196,6 @@ class PlayerConnection(
 
     private var musicService: MusicService? = null
     val playbackCommandGeneration: Long get() = musicService?.playbackCommandGeneration ?: 0L
-    internal var explicitPlaybackGeneration = 0L
-        private set
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val playbackCommands: Flow<Long> get() = _isConnected.flatMapLatest { musicService?.playbackCommands ?: flowOf(0L) }
@@ -207,7 +205,7 @@ class PlayerConnection(
     private var playlistRequestJob: Job? = null
 
     private fun cancelPlaylistRequest() {
-        explicitPlaybackGeneration++
+        MusicService.explicitPlaybackGeneration.incrementAndGet()
         playlistRequestGeneration++
         playlistRequestJob?.cancel()
         playlistRequestJob = null
@@ -1259,7 +1257,7 @@ class PlayerConnection(
 
     private fun skipToNext(expectedSongId: String?) {
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        explicitPlaybackGeneration++
+        MusicService.explicitPlaybackGeneration.incrementAndGet()
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
         skipToNextInternal(local = true, expectedSongId = expectedSongId)
     }
@@ -1285,7 +1283,7 @@ class PlayerConnection(
 
     override fun skipToPrevious() {
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        explicitPlaybackGeneration++
+        MusicService.explicitPlaybackGeneration.incrementAndGet()
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
         skipToPreviousInternal(local = true)
     }
@@ -1312,7 +1310,7 @@ class PlayerConnection(
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val player = musicService?.player ?: return
         if (player.queueSnapshot() != expectedQueue) return
-        explicitPlaybackGeneration++
+        MusicService.explicitPlaybackGeneration.incrementAndGet()
         if (AndroidDeviceConnect.intercept(
                 DcPlaybackCommand(DcPlaybackAction.SELECT, index = index, toIndex = toIndex),
                 expectedQueue = expectedQueue,
@@ -1333,7 +1331,7 @@ class PlayerConnection(
         val updatedSong = state.promotedSuggestion(index)
         val targetIndex = if (updatedSong != null) state.currentIndex + 1 else index
         val expectedQueue = player.queueSnapshot()
-        explicitPlaybackGeneration++
+        MusicService.explicitPlaybackGeneration.incrementAndGet()
         if (AndroidDeviceConnect.intercept(
                 DcPlaybackCommand(
                     DcPlaybackAction.SELECT,

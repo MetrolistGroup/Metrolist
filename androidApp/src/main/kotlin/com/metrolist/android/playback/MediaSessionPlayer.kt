@@ -382,7 +382,18 @@ class MediaSessionPlayer(
     private fun interceptDeviceConnect(
         command: DcPlaybackCommand,
         expectedQueue: MusicQueueSnapshot? = null,
-    ): Boolean = deviceConnectInterceptor(command, expectedQueue)
+    ): Boolean {
+        when (command.action) {
+            DcPlaybackAction.NEXT,
+            DcPlaybackAction.PREVIOUS,
+            DcPlaybackAction.SELECT,
+            DcPlaybackAction.CLEAR,
+            -> MusicService.explicitPlaybackGeneration.incrementAndGet()
+
+            else -> Unit
+        }
+        return deviceConnectInterceptor(command, expectedQueue)
+    }
 
     private var terminalError: PlaybackException? = null
 
@@ -1217,6 +1228,7 @@ class MediaSessionPlayer(
             } else {
                 playableStartIndex
             }
+        MusicService.explicitPlaybackGeneration.incrementAndGet()
         if (applyQueueSelection(playableMediaItems, startPositionMs, automotiveSelection != null)) return
         val stateBeforeReorder = musicPlayer.queueState.value
         if (reorderExistingQueue(playableMediaItems)) {
@@ -1297,6 +1309,11 @@ class MediaSessionPlayer(
         mutation()
         val currentState = musicPlayer.queueState.value
         if (currentState == previousState) return false
+        if (previousState.entries.getOrNull(previousState.currentIndex)?.key !=
+            currentState.entries.getOrNull(currentState.currentIndex)?.key
+        ) {
+            MusicService.explicitPlaybackGeneration.incrementAndGet()
+        }
         onQueueChanged(replacesQueue || previousState.entries.isEmpty())
         val cleared = previousState.entries.isNotEmpty() && currentState.entries.isEmpty()
         if (cleared) {
