@@ -1,5 +1,6 @@
 package com.metrolist.desktop.backup
 
+import com.metrolist.desktop.storage.DownloadMetadataStore
 import com.metrolist.desktop.utils.desktopRestartCommand
 import com.metrolist.shared.backup.BACKUP_DATABASE_ENTRY
 import com.metrolist.shared.backup.BACKUP_MANIFEST_ENTRY
@@ -31,12 +32,14 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
 import java.sql.DriverManager
 import java.util.Properties
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -66,6 +69,43 @@ class DesktopBackupRestoreManagerTest {
         DesktopBackupRestoreManager.restoreDirOverride = null
         root.deleteRecursively()
         restore.parentFile?.deleteRecursively()
+    }
+
+    @Test
+    fun damagedDownloadCatalogPreservesOriginalAndCompleteRecordsAcrossSaves() {
+        val catalog = File(root, "downloads.json")
+        val audio = File(root, "song.opus").apply { writeText("audio") }
+        val record =
+            """
+            {"songId":"one","title":"Song","artist":"Artist","thumbnailUrl":null,
+             "audioFilePath":${Json.encodeToString(audio.path)},"thumbnailFilePath":null,"duration":null,"downloadDate":1}
+            """.trimIndent()
+        val damaged = """[{},$record,{"songId":"cut""".toByteArray()
+        catalog.writeBytes(damaged)
+
+        val store = DownloadMetadataStore(catalog)
+        val song = store.load().single()
+        assertEquals("one", song.songId)
+        assertEquals(listOf(song), DownloadMetadataStore(catalog).load())
+        val next = song.copy(songId = "two")
+        store.mutate { it.add(next) }
+        assertEquals(listOf(song, next), DownloadMetadataStore(catalog).load())
+        assertContentEquals(damaged, root.listFiles()!!.single { it.name.startsWith("downloads-unreadable-") }.readBytes())
+        assertEquals("audio", audio.readText())
+    }
+
+    @Test
+    fun downloadCatalogRetriesReadErrorsAndPreservesNullBytesBeforeSaving() {
+        val catalog = File(root, "downloads.json").apply { mkdir() }
+        val store = DownloadMetadataStore(catalog)
+        assertFailsWith<IOException> { store.mutate { it.clear() } }
+        assertTrue(catalog.isDirectory)
+        assertTrue(catalog.delete())
+        val damaged = ByteArray(128)
+        catalog.writeBytes(damaged)
+        store.mutate { it.clear() }
+        assertContentEquals(damaged, root.listFiles()!!.single { it.name.startsWith("downloads-unreadable-") }.readBytes())
+        assertTrue(DownloadMetadataStore(catalog).load().isEmpty())
     }
 
     @Test
