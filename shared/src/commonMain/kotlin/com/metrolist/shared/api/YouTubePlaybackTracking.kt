@@ -13,6 +13,7 @@ import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlin.time.Clock
 
 internal class YouTubePlaybackTracking(
     private val innerTube: InnerTube,
@@ -79,19 +80,7 @@ internal class YouTubePlaybackTracking(
                 }
             YtLogger.w("HistorySync", "Tracking status=${httpResponse.status.value}")
             val response = httpResponse.bodyLimited<PlayerResponse>(PLAYER_NEXT_RESPONSE_LIMIT)
-            response.playbackTracking?.let { tracking ->
-                PlaybackTrackingData(
-                    clientPlaybackNonce = clientPlaybackNonce,
-                    playbackUrl = tracking.videostatsPlaybackUrl?.baseUrl,
-                    watchtimeUrl = tracking.videostatsWatchtimeUrl?.baseUrl,
-                    scheduledFlushWalltimeSeconds = tracking.videostatsScheduledFlushWalltimeSeconds,
-                    defaultFlushIntervalSeconds = tracking.videostatsDefaultFlushIntervalSeconds,
-                    resolvedAtEpochMs =
-                        kotlin.time.Clock.System
-                            .now()
-                            .toEpochMilliseconds(),
-                )
-            }
+            response.toPlaybackTrackingData(clientPlaybackNonce)
         } catch (e: CancellationException) {
             throw e
         } catch (error: Exception) {
@@ -166,3 +155,15 @@ internal class YouTubePlaybackTracking(
         }
     }
 }
+
+internal fun PlayerResponse.toPlaybackTrackingData(clientPlaybackNonce: String): PlaybackTrackingData? =
+    playbackTracking?.let { tracking ->
+        PlaybackTrackingData(
+            clientPlaybackNonce = clientPlaybackNonce,
+            playbackUrl = tracking.videostatsPlaybackUrl?.baseUrl,
+            watchtimeUrl = tracking.videostatsWatchtimeUrl?.baseUrl,
+            scheduledFlushWalltimeSeconds = tracking.videostatsScheduledFlushWalltimeSeconds,
+            defaultFlushIntervalSeconds = tracking.videostatsDefaultFlushIntervalSeconds,
+            resolvedAtEpochMs = Clock.System.now().toEpochMilliseconds(),
+        )
+    }
