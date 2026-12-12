@@ -2097,8 +2097,14 @@ object PlayerState {
                 scrobbleManager.finishFadingOutSession()
                 history.takeTail()?.let { tail ->
                     scope.launch(start = CoroutineStart.ATOMIC) {
-                        recordHistoryTail(tail)
-                        refreshHistory()
+                        try {
+                            recordHistoryTail(tail)
+                            refreshHistory()
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            Logger.e("PlayerState", "Failed to record the outgoing song's listening session", error)
+                        }
                     }
                 }
             }

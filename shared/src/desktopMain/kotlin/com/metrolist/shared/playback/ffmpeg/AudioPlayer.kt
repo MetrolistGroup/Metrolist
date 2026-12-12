@@ -600,10 +600,13 @@ class AudioPlayer(
         }
     }
 
-    fun setVolume(volume: Float) {
+    fun setVolume(
+        volume: Float,
+        endOfFade: Boolean = false,
+    ) {
         synchronized(preparationLock) {
             currentVolume = volume
-            renderer?.setVolume(effectiveVolume())
+            renderer?.setVolume(effectiveVolume(), endOfFade)
         }
     }
 
@@ -695,8 +698,6 @@ class AudioPlayer(
     fun queuedOutputMs(): Long = renderer?.queuedOutputMs() ?: 0L
 
     fun renderedOutputMs(): Long = renderer?.renderedOutputMs() ?: 0L
-
-    fun writtenOutputMs(): Long = renderer?.writtenOutputMs() ?: 0L
 
     fun isPlaying(): Boolean = isRunning && !isPaused && (renderer?.isPlaying() ?: false)
 
