@@ -1308,16 +1308,16 @@ fun PlayerScreen(
                 )
             // Without the TV drag handle, the bottom controls with the moved actions fit the plain peek height.
             val usesCompactQueuePeek = playerActionsAtBottom && !isTv
-            val queuePeekHeight =
+            val queueCollapsedBound =
                 when {
                     useLandscapeLayout -> 0.dp
                     usesCompactQueuePeek -> QueuePeekHeight + navigationBarBottomPadding
                     else -> QueuePeekHeight + 16.dp + navigationBarBottomPadding
-                }
+                } + 1.dp
             val queueSheetState =
                 rememberBottomSheetState(
                     dismissedBound = 0.dp,
-                    collapsedBound = queuePeekHeight + 1.dp,
+                    collapsedBound = queueCollapsedBound,
                     expandedBound = if (useLandscapeLayout) maxHeight else maxHeight - queueSheetTopPadding,
                     initialAnchor = COLLAPSED_ANCHOR,
                 )
@@ -1820,6 +1820,7 @@ fun PlayerScreen(
                                     viewModel = viewModel,
                                     artworkOverlay = artworkOverlay,
                                     onToggleFullscreen = onToggleFullscreen,
+                                    adaptControlsToWidth = useTwoPanesOnLargePortrait,
                                     canExpandLyrics = canExpandLandscapeLyrics,
                                     showLyricsOffsetEditor = showLyricsOffsetEditor,
                                     onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
@@ -2998,7 +2999,7 @@ fun PlayerScreen(
                                         modifier =
                                             Modifier.height(
                                                 when {
-                                                    compactLyrics -> queuePeekHeight - navigationBarBottomPadding
+                                                    compactLyrics -> queueCollapsedBound - navigationBarBottomPadding
                                                     usesCompactQueuePeek -> QueuePeekHeight
                                                     else -> QueuePeekHeight + 32.dp
                                                 },

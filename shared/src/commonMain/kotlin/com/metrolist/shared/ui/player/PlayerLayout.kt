@@ -903,6 +903,7 @@ internal fun LandscapePlayerContent(
     viewModel: PlayerViewModel,
     artworkOverlay: @Composable (Modifier) -> Unit,
     onToggleFullscreen: (() -> Unit)?,
+    adaptControlsToWidth: Boolean,
     canExpandLyrics: Boolean,
     showLyricsOffsetEditor: Boolean,
     onLyricsOffsetChange: (Int) -> Unit,
@@ -990,7 +991,7 @@ internal fun LandscapePlayerContent(
         val centerControls = !isTv
         val controlWidth = if (readingLyrics) (maxWidth * 0.4f).coerceAtLeast(268.dp).coerceAtMost(maxWidth / 2) else maxWidth / 2
         // Include the pane gaps and Vintage row padding when sizing the controls.
-        val compactControlPane = !isTv && controlWidth < if (readingLyrics) 400.dp else 456.dp
+        val compactControlPane = adaptControlsToWidth && controlWidth < if (readingLyrics) 400.dp else 456.dp
         val paneStartGap = if (compactControlPane) 12.dp else LandscapeRightPaneStartGap
         val paneEndGap = if (compactControlPane) 16.dp else LandscapeRightPaneEndGap
         val compactControls = compactHeight || compactControlPane
@@ -1223,6 +1224,7 @@ internal fun LandscapePlayerContent(
 
         onClose?.let { close ->
             LandscapePlayerCollapseButton(
+                isClassic = isClassic,
                 buttonSize = topButtonSize,
                 onClick = {
                     hapticManager.perform(HapticEvent.PRESS)
