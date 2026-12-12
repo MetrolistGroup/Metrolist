@@ -2482,7 +2482,6 @@
     <string name="lyrics_song_artist">Wykonawca utworu</string>
     <string name="sleep_timer_hour">Godzina</string>
     <string name="sleep_timer_minute">Minuta</string>
-    <string name="sleep_timer_advanced_options">Zaawansowane opcje</string>
     <string name="sleep_timer_set_default">Ustaw jako domyślne</string>
     <string name="lyrics_capability_line_syllable">Wersy i sylaby</string>
     <string name="lyrics_capability_line_syllable_unsynced">Wersy, sylaby i tekst niesynchronizowany</string>

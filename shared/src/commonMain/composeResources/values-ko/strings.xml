@@ -1677,7 +1677,6 @@
     <string name="add_to_library">보관함에 추가</string>
     <string name="downloading_count">다운로드 중 (%1$d)</string>
     <string name="completed_downloads">완료된 다운로드</string>
-    <string name="sleep_timer_advanced_options">고급 옵션</string>
     <string name="favorites">좋아요 표시한 노래</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integration_off">꺼짐</string>

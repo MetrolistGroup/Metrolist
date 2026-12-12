@@ -273,7 +273,7 @@
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <string name="discord_listen_to_metrolist">Слушает в Metrolist</string>
     <string name="discord_login_description">Подключите свой аккаунт Discord</string>
-    <string name="discord_rich_presence">Rich presence</string>
+    <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Состояние</string>
     <string name="discord_button1_text_default">Слушать в YouTube Music</string>
     <string name="discord_button2_text_default">Посетить Metrolist</string>
@@ -543,7 +543,7 @@
     <string name="minimum_song_duration_desc">Скрывает песни короче %1$d секунд</string>
     <string name="block_ai_slop_artists">Блокировать известных ИИ-исполнителей</string>
     <string name="block_ai_slop_artists_desc">Скрывать каналы из списка Override92/AiSList. Он распространяется под лицензией CC BY-NC 4.0, обновляется ежедневно и остаётся доступным офлайн.</string>
-    <string name="listen_together_entry_subtitle">Слушайте музыку с друзьями в реальном времени.</string>
+    <string name="listen_together_entry_subtitle">Слушайте музыку вместе с друзьями в реальном времени.</string>
     <string name="listen_together_create_room_title">Создать комнату</string>
     <string name="listen_together_username_required">Имя пользователя обязательно</string>
     <string name="listen_together_lobby_code">Код лобби</string>
@@ -554,7 +554,7 @@
     <string name="listen_together_pending_suggestions">Ожидающие предложения</string>
     <string name="listen_together_end_session">Закончить сессию</string>
     <string name="listen_together_leave">Выйти</string>
-    <string name="listen_together_guest_choice_title">Слушать Вместе</string>
+    <string name="listen_together_guest_choice_title">Listen Together</string>
     <string name="listen_together_guest_choice_message">Добавить эту музыку в очередь комнаты или выйти из «Слушать Вместе» и слушать самостоятельно?</string>
     <string name="listen_together_guest_queue">Добавить в очередь комнаты</string>
     <string name="listen_together_guest_solo">Выйти и слушать одному</string>
@@ -767,7 +767,7 @@
     <string name="listen_together_add_queue_title">Добавить %1$s?</string>
     <string name="listen_together_server">Сервер</string>
     <string name="listen_together_servers">Сервера</string>
-    <string name="listen_together_share_logs">Поделиться логами «Слушать Вместе»</string>
+    <string name="listen_together_share_logs">Поделиться журналом Listen Together</string>
     <string name="listen_together_users">Пользователи</string>
     <string name="listen_together_android_user">Android пользователь</string>
     <string name="listen_together_blocked_by_host">Заблокирован хостом</string>
@@ -1167,7 +1167,7 @@
     <string name="turntable_widget_description">Виджет круглой обложки с управлением воспроизведения</string>
     <string name="widget_music_player">Музыкальный плеер</string>
     <string name="widget_turntable">Виниловый проигрыватель</string>
-    <string name="listen_together">Слушать Вместе</string>
+    <string name="listen_together">Listen Together</string>
     <string name="listen_together_server_url">URL сервера</string>
     <string name="listen_together_connected">Подключено</string>
     <string name="listen_together_reconnecting">Переподключение…</string>
@@ -1178,12 +1178,12 @@
     <string name="unmute">Вкл. звук</string>
     <string name="listen_together_logs">Логи подключения</string>
     <string name="listen_together_no_logs">Пока нет логов</string>
-    <string name="listen_together_auto_approval_joins">Авто-одобрение запросов на присоединение</string>
-    <string name="listen_together_auto_approval_suggestions">Авто-одобрение предложений песни</string>
+    <string name="listen_together_auto_approval_joins">Автоматически одобрять запросы на вход</string>
+    <string name="listen_together_auto_approval_suggestions">Автоматически одобрять предложенные треки</string>
     <string name="listen_together_auto_approval_suggestions_desc">Автоматически одобрять и добавлять в очередь предложения песен от гостей</string>
     <string name="listen_together_sync_volume">Синхронизировать с громкостью хоста</string>
     <string name="listen_together_sync_volume_desc">Гости следуют уровню громкости хоста</string>
-    <string name="listen_together_not_configured">Слушать Вместе не настроен. Установите URL сервера в Настройках → Интеграции → Слушать Вместе.</string>
+    <string name="listen_together_not_configured">Listen Together не настроен. Укажите URL сервера в разделе «Настройки» → «Интеграции» → Listen Together.</string>
     <string name="listen_together_room_created">Комната создана: %1$s</string>
     <string name="invalid_room_code">Неверный код комнаты</string>
     <string name="connect">Подключиться</string>
@@ -1539,7 +1539,7 @@
     <string name="shortcut_open_settings">Открыть настройки</string>
     <string name="shortcut_toggle_shortcuts">Переключить список сочетаний клавиш</string>
     <string name="shortcut_developer_log">Просмотр лога разработчика</string>
-    <string name="shortcut_dismiss_dialogs">Закрыть диалоги или полноэкранный режим</string>
+    <string name="shortcut_dismiss_dialogs">Закрыть диалоговые окна или выйти из полноэкранного режима</string>
     <string name="shortcut_reload_app">Перезагрузить приложение</string>
     <string name="add_romanization_below_lyrics">Добавить романизацию под текстом</string>
     <string name="ai_translation">AI перевод</string>
@@ -2139,7 +2139,6 @@
     <string name="playlist_cover_update_failed">Не удалось обновить обложку альбома</string>
     <string name="sleep_timer_hour">Часы</string>
     <string name="sleep_timer_minute">Минуты</string>
-    <string name="sleep_timer_advanced_options">Дополнительные настройки</string>
     <string name="sleep_timer_finish_current_song">Остановить таймер в конце текущей песни, когда время таймера истечет</string>
     <string name="sleep_timer_set_default">Установить по умолчанию</string>
     <string name="player_canvas_desc">Воспроизводить видео из Spotify и YouTube Canvas в фоновом режиме за раскрытым проигрывателем. Это приводит к увеличению объёма используемого места на устройстве и расходу мобильного трафика.</string>
@@ -2161,7 +2160,7 @@
     <string name="integration_on_signed_out">Включено · Не авторизовано</string>
     <string name="discord_integration_description">Покажите музыку, которую вы слушаете, в своём профиле Discord</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
-    <string name="listen_together_server_label">%1$s ·%2$s</string>
+    <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="settings_sound">Звук</string>
     <string name="ui_enhancements">Улучшения UI</string>
     <string name="ui_enhancements_description">Более скруглённые обложки, выразительные формы для аватаров исполнителей и индикаторы проигрывания вместо кнопок воспроизведения</string>
@@ -2182,7 +2181,7 @@
     <string name="foreign_import_unsupported">Этот файл не является резервной копией поддерживаемого музыкального приложения</string>
     <string name="foreign_import_failed">Ошибка импорта: %1$s</string>
     <string name="scrobble_create_account">Создать аккаунт</string>
-    <string name="listen_together_description">Слушайте музыку с друзьями в реальном времени. Создайте комнату, чтобы стать хостом, или присоединитесь к существующей комнате с помощью кода</string>
+    <string name="listen_together_description">Слушайте музыку с друзьями в реальном времени. Создайте свою комнату или присоединитесь к существующей по коду</string>
     <string name="listen_together_host_card_title">Создать комнату</string>
     <string name="listen_together_host_card_desc">Начните сессию и поделитесь кодом. Друзья услышат то, что у вас играет, в реальном времени.</string>
     <string name="listen_together_join_tab">Присоединиться</string>
@@ -2254,7 +2253,7 @@
     <string name="seek_seconds_addup">Прогрессивная перемотка</string>
     <string name="seek_seconds_addup_desc">Увеличивать шаг перемотки при каждом быстром нажатии</string>
     <string name="skip_silence_instant">Мгновенный пропуск тишины</string>
-    <string name="skip_silence_instant_desc">После 2 секунд тишины перейти вперёд на срок до 15 секунд. Может пропустить участки с тихим звуком.</string>
+    <string name="skip_silence_instant_desc">После 2 секунд тишины перематывает вперёд максимум на 15 секунд. Может пропускать тихие фрагменты.</string>
     <string name="token_login_sensitive_warning_generic">НИКОМУ не передавайте этот токен.</string>
     <string name="legacy_shuffle">Классический режим перемешивания треков</string>
     <string name="legacy_shuffle_desc">Устаревшее перемешивание ставит текущий трек первым, а также перемешивает уже прослушанные. Отключите эту опцию, чтобы перемешивать только следующие треки. Элементы с пометкой «Автомикс» или «Рекомендации» сохраняют свой порядок в обоих режимах.</string>
@@ -2382,7 +2381,7 @@
     <string name="lyrics_share_failed">Не удалось создать или экспортировать изображение. Повторите попытку.</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">Сохранить в формате PNG</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Изменить исполнителя</string>
     <string name="artist_name">Имя исполнителя</string>
     <string name="clear_artist_alias">Очистить псевдоним исполнителя</string>
@@ -2465,7 +2464,7 @@
     <string name="navigation">Навигация</string>
     <string name="import_youtube_playlist">Импортировать плейлист из YouTube</string>
     <string name="scrobble_login_failed">Не удалось войти</string>
-    <string name="together">Вместе</string>
+    <string name="together">Together</string>
     <string name="equalizer_create_custom">Создать свой эквалайзер</string>
     <string name="equalizer_band_gain">%1$s Гц · %2$s дБ</string>
     <string name="api_key">Ключ API</string>
@@ -2654,8 +2653,8 @@
     <string name="lyrics_romanization_show_romanization">Показывать романизацию</string>
     <string name="lyrics_romanization_show_romanization_description">Отображать романизацию под текстом песни</string>
     <string name="sync_playlist">Синхронизировать плейлист</string>
-    <string name="cast_stream_port_unavailable">Не удалось открыть TCP-порт 57643 для трансляции. Убедитесь, что эта сеть доступна и порт не используется другим приложением.</string>
-    <string name="cast_stream_unreachable">Колонка не запросила аудиопоток. Убедитесь, что брандмауэр разрешает входящие подключения от колонки на TCP-порт 57643 и оба устройства находятся в одной сети.</string>
+    <string name="cast_stream_port_unavailable">Не удалось открыть локальный порт для потоковой трансляции. Убедитесь, что эта сеть доступна.</string>
+    <string name="cast_stream_unreachable">Колонка не запросила аудиопоток. Убедитесь, что брандмауэр разрешает входящие потоковые подключения от колонки и оба устройства находятся в одной сети.</string>
     <string name="listen_together_location_poland">Польша</string>
     <string name="listen_together_location_custom">Свой</string>
     <string name="listen_together_custom_server_name">Свой сервер</string>
@@ -2783,7 +2782,7 @@
     <string name="song_share_link">Ссылки на трек</string>
     <string name="song_share_link_description">song.link открывает страницу трека в других музыкальных сервисах. Для ссылок с меткой времени и выпусков подкастов всегда используется YouTube Music.</string>
     <string name="resume_on_bluetooth_connect">Возобновлять при подключении Bluetooth</string>
-    <string name="resume_on_bluetooth_connect_desc">Возобновлять приостановленное воспроизведение при подключении аудиоустройства Bluetooth, пока работает служба воспроизведения.</string>
+    <string name="resume_on_bluetooth_connect_desc">Возобновлять приостановленное воспроизведение при подключении аудиоустройства Bluetooth, пока запущен плеер.</string>
     <string name="cast_volume_step">Шаг громкости при трансляции</string>
     <string name="cast_volume_step_description">На сколько изменяется громкость колонки или телевизора при каждом нажатии кнопок громкости на телефоне во время трансляции</string>
     <string name="search_online_short">Онлайн</string>
@@ -2937,4 +2936,19 @@
     <string name="teal_app_password">Пароль приложения</string>
     <string name="teal_public_notice">teal.fm сохраняет прослушивания в вашем аккаунте, где их могут видеть все.</string>
     <string name="teal_invalid_credentials">Проверьте псевдоним и пароль приложения</string>
+    <string name="open_lyrics_settings">Настройки текста песни</string>
+    <string name="android_auto_voice_search_name_conflict">Конфликты названий в голосовом поиске</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Выберите, что воспроизводить, если запрос совпадает с названием трека и именем исполнителя: этот трек или треки исполнителя.</string>
+    <string name="android_auto_voice_search_prefer_song">Предпочитать трек</string>
+    <string name="android_auto_voice_search_prefer_artist">Предпочитать исполнителя</string>
+    <string name="cast_add_device_url">Добавить устройство по URL</string>
+    <string name="cast_keep_app_open">Не закрывайте Metrolist для непрерывной трансляции.</string>
+    <string name="cast_background_expired">Фоновая трансляция завершена. Подключитесь заново и не закрывайте Metrolist.</string>
+    <string name="cast_listen_together_active">Выйдите из Listen Together перед трансляцией.</string>
+    <string name="cast_device_description_url">URL описания устройства</string>
+    <string name="cast_device_description_url_hint">Укажите URL HTTP-описания устройства, используя его внутренний IPv4-адрес. Имена хостов не поддерживаются.</string>
+    <string name="device_connect_server_port_label">Фиксированный порт сервера</string>
+    <string name="device_connect_server_port_hint">Введите от 1024 до 65535 или 0 для автовыбора.</string>
+    <string name="device_connect_server_port_auto">Авто (случайный)</string>
+    <string name="device_connect_server_port_auto_active">Авто (%1$d)</string>
 </resources>

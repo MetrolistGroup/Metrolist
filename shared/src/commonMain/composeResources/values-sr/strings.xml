@@ -1136,7 +1136,6 @@
     <string name="remove_custom_image">Ukloni prilagođenu sliku</string>
     <string name="sleep_timer_hour">Sat</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_advanced_options">Napredne opcije</string>
     <string name="sleep_timer_finish_current_song">Sačekaj kraj pesme kada tajmer istekne</string>
     <string name="sleep_timer_set_default">Postavi kao podrazumevano</string>
     <string name="lyrics_curated_by">(dodao/la: %1$s)</string>
