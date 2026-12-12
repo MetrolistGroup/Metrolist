@@ -242,7 +242,9 @@ sentry {
     autoInstallation {
         enabled.set(false)
     }
-    ignoredBuildTypes.set(setOf("debug", "benchmark", "izzy"))
+    ignoredBuildTypes.set(setOf("debug", "benchmark"))
+    // The foss flavor ships without Sentry, so it is ignored by flavor rather than by build type.
+    ignoredFlavors.set(setOf("foss"))
     if (!includeCrashReporting) ignoredBuildTypes.add("release")
     tracingInstrumentation.enabled.set(false)
     org.set("metrolistgroup")
@@ -276,6 +278,20 @@ android {
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
+    }
+
+    // Distribution channels: every build type combines with one store flavor, so the foss APK keeps
+    // its own Gradle variant (assembleFossRelease) and its own build/outputs/apk/foss/release directory.
+    flavorDimensions += "store"
+    productFlavors {
+        create("standard") {
+            dimension = "store"
+        }
+        // The free build ships without Sentry, the in-app updater or install permissions.
+        create("foss") {
+            dimension = "store"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+        }
     }
 
     val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
@@ -320,12 +336,6 @@ android {
             isProfileable = true
             matchingFallbacks += "release"
         }
-        // IzzyOnDroid ships updates itself and must not carry Sentry or Lyprio credentials.
-        create("izzy") {
-            initWith(getByName("release"))
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
-            matchingFallbacks += "release"
-        }
         debug {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
@@ -352,11 +362,8 @@ android {
                 .dir("generated/assets/copyAndroidMainComposeResourcesToAndroidAssets")
                 .get()
                 .asFile.absolutePath
-        val reporters = if (includeCrashReporting) "src/sentry/kotlin" else "src/debug/kotlin"
-        getByName("release").kotlin.directories += reporters
-        getByName("benchmark").kotlin.directories += reporters
-        // The debug source set holds the no-op Sentry reporters.
-        getByName("izzy").kotlin.directories += "src/debug/kotlin"
+        // The debug source set holds the no-op Sentry reporters; the foss flavor ships without crash reporting.
+        getByName("foss").kotlin.directories += "src/debug/kotlin"
     }
 
     packaging {
@@ -414,25 +421,42 @@ val generateAndroidStrings =
         outputDirectory.set(layout.buildDirectory.dir("generated/androidStrings/res"))
     }
 
+val composeStringsResource =
+    "assets/composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
+
 androidComponents {
+    beforeVariants { variantBuilder ->
+        // The foss flavor exists for one artifact: the release APK F-Droid and IzzyOnDroid redistribute. Its
+        // debug and benchmark variants stay disabled so a build tree only ever holds that one foss APK;
+        // with them enabled, assembleDebug and assemble would drop extra foss APKs next to it.
+        if (variantBuilder.flavorName == "foss" && variantBuilder.buildType != "release") {
+            variantBuilder.enable = false
+        }
+    }
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateAndroidStrings, GenerateAndroidStringsTask::outputDirectory)
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
-    }
-}
-
-val composeStringsResource =
-    "assets/composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
-
-listOf("debug", "release", "benchmark", "izzy").forEach { variant ->
-    val verification =
-        tasks.register<VerifyComposeResourcesTask>("verify${variant.replaceFirstChar(Char::uppercaseChar)}ComposeResources") {
-            apkDirectory.set(layout.buildDirectory.dir("outputs/apk/$variant"))
-            resourcePath.set(composeStringsResource)
+        // Debug builds and the foss flavor keep the no-op reporters from src/debug/kotlin, so only the
+        // shipping store builds take the crash-reporting implementations.
+        if (variant.flavorName == "standard" && variant.buildType != "debug") {
+            val kotlinSources =
+                checkNotNull(variant.sources.kotlin) { "Kotlin sources are not registered for ${variant.name}" }
+            kotlinSources.addStaticSourceDirectory(if (includeCrashReporting) "src/sentry/kotlin" else "src/debug/kotlin")
         }
-    tasks.configureEach {
-        if (name == "assemble${variant.replaceFirstChar(Char::uppercaseChar)}") finalizedBy(verification)
+        val variantName = variant.name.replaceFirstChar(Char::uppercaseChar)
+        val verification =
+            tasks.register<VerifyComposeResourcesTask>("verify${variantName}ComposeResources") {
+                apkDirectory.set(
+                    layout.buildDirectory.dir(
+                        "outputs/apk/" + listOfNotNull(variant.flavorName, variant.buildType).joinToString("/"),
+                    ),
+                )
+                resourcePath.set(composeStringsResource)
+            }
+        tasks.configureEach {
+            if (name == "assemble$variantName") finalizedBy(verification)
+        }
     }
 }
 
@@ -441,10 +465,21 @@ configurations["benchmarkImplementation"].extendsFrom(configurations["releaseImp
 
 configurations
     .matching {
-        it.name in setOf("debugRuntimeClasspath", "releaseRuntimeClasspath", "benchmarkRuntimeClasspath", "izzyRuntimeClasspath")
+        it.name in
+            setOf(
+                "standardDebugRuntimeClasspath",
+                "standardReleaseRuntimeClasspath",
+                "standardBenchmarkRuntimeClasspath",
+                "fossReleaseRuntimeClasspath",
+            )
     }.configureEach {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
     }
+
+// AGP creates a dependency configuration for a flavor and a build type together only when the build
+// initializes it, so the crash-reporting SDK is declared per variant instead of per build type.
+val standardReleaseImplementation = configurations.create("standardReleaseImplementation")
+val standardBenchmarkImplementation = configurations.create("standardBenchmarkImplementation")
 
 dependencies {
     implementation(project(":shared"))
@@ -494,7 +529,10 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.splashscreen)
 
-    if (includeCrashReporting) releaseImplementation(libs.sentry.android.ndk)
+    if (includeCrashReporting) {
+        standardReleaseImplementation(libs.sentry.android.ndk)
+        standardBenchmarkImplementation(libs.sentry.android.ndk)
+    }
 
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.junit4)

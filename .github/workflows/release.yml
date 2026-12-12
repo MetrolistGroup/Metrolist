@@ -101,19 +101,19 @@ jobs:
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
 
-  android-izzy:
-    name: Android (IzzyOnDroid)
+  android-foss:
+    name: Android (FOSS)
     needs: prepare
     uses: ./.github/workflows/reusable-android-build.yml
     permissions:
       contents: read
     with:
       run-verification: false
-      variant: izzy
+      variant: foss
       upload-artifact: true
-      artifact-name: release-android-izzy
+      artifact-name: release-android-foss
       require-signing: true
-    # No Sentry or Lyprio secrets: the IzzyOnDroid APK must not carry them.
+    # No Sentry or Lyprio secrets: the FOSS APK must not carry them.
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
@@ -256,7 +256,7 @@ jobs:
     needs:
       - prepare
       - android
-      - android-izzy
+      - android-foss
       - windows-native
       - windows
       - windows-manager
@@ -311,6 +311,7 @@ jobs:
           expected=(
             "release-assets/Metrolist.apk"
             "release-assets/Metrolist-with-Google-Cast.apk"
+            # The FOSS APK keeps the asset name the IzzyOnDroid repository downloads.
             "release-assets/Metrolist-izzy.apk"
             "release-assets/Metrolist-KMP-mapping.txt"
             "release-assets/Metrolist.ipa"
@@ -586,7 +587,7 @@ jobs:
     needs:
       - prepare
       - android
-      - android-izzy
+      - android-foss
       - windows-native
       - windows
       - windows-manager

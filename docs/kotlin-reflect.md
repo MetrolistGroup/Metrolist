@@ -22,7 +22,7 @@ Optional Ktor code still references `kotlin.reflect.full.KCallables`, `kotlin.re
 Desktop package verification rejects reflection JARs or repackaged implementations. Check Android resolution with:
 
 ```bash
-./gradlew :androidApp:dependencyInsight --configuration releaseRuntimeClasspath --dependency kotlin-reflect
+./gradlew :androidApp:dependencyInsight --configuration standardReleaseRuntimeClasspath --dependency kotlin-reflect
 ```
 
 It should find no dependency. After changing server behavior, also test Device Connect pairing/reconnect and Listen Together on a minified Android release. JVM tests cannot establish ART runtime behavior.

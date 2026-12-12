@@ -655,10 +655,28 @@ val generateBuildConfig =
                 .orElse(providers.provider { "" })
                 .get()
                 .trim()
-        val isIzzyTask = gradle.startParameter.taskNames.any { it.contains("Izzy", ignoreCase = true) }
+        // BuildConfig is generated once per invocation, so the Lyprio credentials cannot follow the
+        // flavor: they are kept only when every requested task that can produce an APK names the
+        // standard flavor. Root aggregate builds include foss; unrelated platform builds do not
+        // produce an APK and must retain the shared credentials.
+        val apkTaskPrefixes = listOf("assemble", "bundle", "package", "install", "build")
+        val rootAggregateApkTasks = setOf("assemble", ":assemble", "build", ":build")
+        val apkTasks =
+            gradle.startParameter.taskNames
+                .filter { taskPath ->
+                    val name = taskPath.substringAfterLast(':')
+                    val isAndroidAppTask =
+                        taskPath.startsWith(":androidApp:") ||
+                            taskPath.startsWith("androidApp:") ||
+                            name.contains("standard", ignoreCase = true) ||
+                            name.contains("foss", ignoreCase = true)
+                    taskPath in rootAggregateApkTasks ||
+                        (isAndroidAppTask && apkTaskPrefixes.any { name.startsWith(it, ignoreCase = true) })
+                }.map { it.substringAfterLast(':') }
+        val shipsLyprio = apkTasks.isEmpty() || apkTasks.all { it.contains("standard", ignoreCase = true) }
         val isReleaseTask =
             gradle.startParameter.taskNames.any { name ->
-                name.contains("Izzy", ignoreCase = true) ||
+                name.contains("Foss", ignoreCase = true) ||
                     name.contains("Release", ignoreCase = true) ||
                     name.contains("Benchmark", ignoreCase = true) ||
                     (name.contains("package", ignoreCase = true) && !name.contains("Debug", ignoreCase = true)) ||
@@ -714,9 +732,8 @@ val generateBuildConfig =
         }
         inputs.property("lastFmKey", lastFmKey)
         inputs.property("lastFmSecret", lastFmSecret)
-        // shortcut: BuildConfig is per invocation, so an Izzy build leaves Lyprio out of every APK it assembles; build Izzy alone.
-        inputs.property("lyprioBaseUrl", if (isIzzyTask) "" else lyprioBaseUrl)
-        inputs.property("lyprioHmacKey", if (isIzzyTask) "" else lyprioHmacKey)
+        inputs.property("lyprioBaseUrl", if (shipsLyprio) lyprioBaseUrl else "")
+        inputs.property("lyprioHmacKey", if (shipsLyprio) lyprioHmacKey else "")
         val sourceRevision =
             providers
                 .gradleProperty("metrolist.sourceRevision")

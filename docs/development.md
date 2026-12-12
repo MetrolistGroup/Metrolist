@@ -30,8 +30,8 @@ Install Android SDK Platform 37.2, as required by the Android modules and Naviga
 ### Android
 
 ```bash
-./gradlew :androidApp:assembleDebug
-adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+./gradlew :androidApp:assembleStandardDebug
+adb install -r androidApp/build/outputs/apk/standard/debug/androidApp-standard-debug.apk
 ```
 
 Use a connected device or booted emulator running Android 7 or later. Releases use one universal APK; ABI splits are unsupported.

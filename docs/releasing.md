@@ -42,15 +42,15 @@ Android 14.0.0 uses `versionCode = 154` in `androidApp/build.gradle.kts`, one ab
 
 The Android workflow runs `zipalign -z 4` on the unsigned universal APK before signing it with `apksigner`. This recompresses the archive without changing its contents. Local Gradle release builds skip this extra compression step.
 
-IzzyOnDroid takes `Metrolist-izzy.apk`, built from the `izzy` build type in its own Gradle invocation. It has no Sentry, no in-app updater or install permission, and receives no Lyprio credentials; shared `BuildConfig` leaves Lyprio empty whenever an Izzy task is requested.
+The `foss` product flavor is the free build: no Sentry, no in-app updater, no install permission and no Lyprio credentials. F-Droid builds it with `gradle: [foss]`, and IzzyOnDroid downloads it as `Metrolist-izzy.apk`, the asset name that repository reads today, from its own Gradle invocation (`:androidApp:assembleFossRelease`). Shared `BuildConfig` is generated once per invocation, so it keeps Lyprio only when every requested task that can produce an APK names the standard flavor; a foss build, `assembleRelease` or a mixed request leaves it empty.
 
 For a signed Izzy APK without publishing a release, dispatch `gh workflow run build-android.yml --ref <branch> -f variant=izzy`. Download `Metrolist-izzy.apk` from the run's `android-build` artifact.
 
 `buildOpusJni` strips libopus with the pinned NDK's linker. APK packaging must preserve those bytes: a second, optional NDK strip rewrites the ELF section-name table, which caused the v14.1.0 reproducibility failure. `keepDebugSymbols` excludes libopus from that second pass; the library already has no debug symbols.
 
-For unsigned rebuilds, unset `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` first; `izzy` inherits the release signing configuration when these variables are set.
+For unsigned rebuilds, unset `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` first; the `foss` variant uses the release build type, so it is signed with the same configuration when these variables are set.
 
-To check reproducibility, build the same committed source in two fresh recursive clones with `./gradlew clean assembleIzzy --no-build-cache --no-configuration-cache --no-daemon`. Use separate Gradle user homes, the pinned toolchains and identical Last.fm configuration, then compare the unsigned APKs with `sha256sum` and `cmp`. To compare a signed APK with an unsigned rebuild, use IzzyOnDroid's [signature verification procedure](https://izzyondroid.org/docs/reproducibleBuilds/DebugFailedRBs/); matching extracted files alone does not prove that the APK can reproduce the signature.
+To check reproducibility, build the same committed source in two fresh recursive clones with `./gradlew clean assembleFossRelease --no-build-cache --no-configuration-cache --no-daemon`. Use separate Gradle user homes, the pinned toolchains and identical Last.fm configuration, then compare the unsigned APKs with `sha256sum` and `cmp`. To compare a signed APK with an unsigned rebuild, use IzzyOnDroid's [signature verification procedure](https://izzyondroid.org/docs/reproducibleBuilds/DebugFailedRBs/); matching extracted files alone does not prove that the APK can reproduce the signature.
 
 1. Run the affected [checks](checks.md) before tagging.
 2. Supply Android signing, Last.fm and Lyprio credentials. The workflow checks the APK with `apksigner`.
