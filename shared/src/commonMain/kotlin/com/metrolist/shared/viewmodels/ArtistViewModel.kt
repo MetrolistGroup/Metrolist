@@ -210,6 +210,7 @@ class ArtistViewModel(
                 when (val result = animatedArtworkService.fetchArtistArtwork(artistName)) {
                     is ArtistArtworkFetchResult.Found -> {
                         if (appleMusicArtworkRequestKey != requestKey) return@launch
+                        if (result.videoFailed) appleMusicArtworkRequestKey = null
                         _uiState.update {
                             it.copy(
                                 appleMusicArtworkUrl = result.artwork.imageUrl,

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ fun AsyncImage(
     previewUrl: String? = null,
     saturation: Float = 1f,
     showPlaceholderBackground: Boolean = true,
+    onImageLoaded: ((Boolean) -> Unit)? = null,
 ) {
     val context = LocalPlatformContext.current
     val sizeResolver = rememberConstraintsSizeResolver()
@@ -62,6 +64,9 @@ fun AsyncImage(
     ShareMiniPlayerArtwork(url, (state as? AsyncImagePainter.State.Success)?.result)
     val errorPainter = error.takeIf { state is AsyncImagePainter.State.Error }
     val showImage = state is AsyncImagePainter.State.Success || errorPainter != null
+    LaunchedEffect(url, state) {
+        onImageLoaded?.invoke(state is AsyncImagePainter.State.Success)
+    }
 
     val saturationFilter =
         remember(saturation) {

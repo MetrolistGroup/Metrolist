@@ -388,14 +388,14 @@ class AnimatedArtworkService internal constructor(
                 cacheGeneration
             }
 
-        val result =
+        val fetchResult =
             try {
                 val artistId =
                     withContext(Dispatchers.Default) {
                         resolveArtistId(artist, preserveFullName = true, country = country, propagateFailures = true)
                     }
                 if (artistId == null) {
-                    null
+                    ArtistAssetsFetch(null, videoFailed = false)
                 } else {
                     val token = withContext(Dispatchers.Default) { getDevToken(country) } ?: return ArtistArtworkFetchResult.Unavailable
                     withContext(Dispatchers.Default) {
@@ -413,6 +413,11 @@ class AnimatedArtworkService internal constructor(
                 YtLogger.w(TAG, "Artist artwork fetch failed (${e::class.simpleName})")
                 return ArtistArtworkFetchResult.Unavailable
             }
+        if (fetchResult.videoFailed) {
+            return fetchResult.artwork?.let { ArtistArtworkFetchResult.Found(it, videoFailed = true) }
+                ?: ArtistArtworkFetchResult.Unavailable
+        }
+        val result = fetchResult.artwork
         val shouldSave =
             cacheMutex.withLock {
                 if (cacheGeneration != generation) return@withLock false
@@ -1089,7 +1094,7 @@ class AnimatedArtworkService internal constructor(
         includeImage: Boolean,
         includeVideo: Boolean,
         videoResolution: AnimatedCoverResolution,
-    ): ArtistArtworkResult? {
+    ): ArtistAssetsFetch {
         val response =
             withTimeout(15_000.milliseconds) {
                 httpClient
@@ -1132,16 +1137,22 @@ class AnimatedArtworkService internal constructor(
                     ?.let { it as? JsonObject }
                     ?.get("attributes")
                     ?.let { it as? JsonObject }
-                ?: return null
+                ?: return ArtistAssetsFetch(null, videoFailed = false)
 
         val artwork = attributes["artwork"] as? JsonObject
         val imageUrl = if (includeImage) artwork?.let(::resolveArtistImageUrl) else null
         val editorialArtwork = attributes["editorialArtwork"] as? JsonObject
-        val artistLogoObject =
-            listOf("musicContentColorLogoTrimmed", "musicContentColorLogo", "artistLogo")
-                .firstNotNullOfOrNull { key -> editorialArtwork?.get(key) as? JsonObject }
-                ?: (attributes["artistLogo"] as? JsonObject)
-        val logoUrl = if (includeImage || includeVideo) artistLogoObject?.let(::resolveArtistLogoUrl) else null
+        val logoUrl =
+            if (includeImage || includeVideo) {
+                sequenceOf(
+                    editorialArtwork?.get("musicContentColorLogoTrimmed") as? JsonObject,
+                    editorialArtwork?.get("musicContentColorLogo") as? JsonObject,
+                    editorialArtwork?.get("artistLogo") as? JsonObject,
+                    attributes["artistLogo"] as? JsonObject,
+                ).firstNotNullOfOrNull { obj -> obj?.let(::resolveArtistLogoUrl) }
+            } else {
+                null
+            }
         val editorialVideo = if (includeVideo) attributes["editorialVideo"] as? JsonObject else null
         val videoAsset =
             listOf("motionArtistWide16x9", "motionArtistFullscreen16x9", "motionArtistSquare1x1")
@@ -1151,12 +1162,30 @@ class AnimatedArtworkService internal constructor(
                     }
                 }
         val masterUrl = (videoAsset?.get("video") as? JsonPrimitive)?.content
-        val videoUrl = masterUrl?.let { resolveBestVariant(it, videoResolution) }
-        return if (imageUrl != null || videoUrl != null || logoUrl != null) {
-            ArtistArtworkResult(imageUrl, videoUrl, logoUrl)
-        } else {
-            null
-        }
+        var videoFailed = false
+        val videoUrl =
+            masterUrl?.let { url ->
+                try {
+                    resolveBestVariant(url, videoResolution)
+                } catch (e: TimeoutCancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    videoFailed = true
+                    null
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    videoFailed = true
+                    null
+                }
+            }
+        val resolved =
+            if (imageUrl != null || videoUrl != null || logoUrl != null) {
+                ArtistArtworkResult(imageUrl, videoUrl, logoUrl)
+            } else {
+                null
+            }
+        return ArtistAssetsFetch(resolved, videoFailed)
     }
 
     private fun resolveArtistLogoUrl(artwork: JsonObject): String? {
@@ -1499,9 +1528,15 @@ data class ArtistArtworkResult(
     val logoUrl: String? = null,
 )
 
+private data class ArtistAssetsFetch(
+    val artwork: ArtistArtworkResult?,
+    val videoFailed: Boolean,
+)
+
 sealed interface ArtistArtworkFetchResult {
     data class Found(
         val artwork: ArtistArtworkResult,
+        val videoFailed: Boolean = false,
     ) : ArtistArtworkFetchResult
 
     data object Missing : ArtistArtworkFetchResult

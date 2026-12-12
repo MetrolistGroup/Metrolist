@@ -76,6 +76,7 @@ class HttpRangeInputStream(
     private val onStreamExpired: ((Int?) -> Unit)? = null,
     private val cacheCapture: DirectPlaybackCache.Capture? = null,
     private val cacheCapturePrefetch: Boolean = false,
+    private val onRangeDownloaded: ((start: Long, bytes: ByteArray) -> Unit)? = null,
     private val targetRequestDurationMs: Long? = null,
     // Returns a new URL and headers for the same media bytes after the server rejected the current URL
     // with HTTP 403, or null when there is none. Lets playback continue without reopening the decoder.
@@ -538,6 +539,7 @@ class HttpRangeInputStream(
                                     val verifiedTotal = total ?: bytes.size.toLong().takeIf { response.code == 200 }
                                     verifiedTotal?.let { mediaSize = it }
                                     cacheCapture?.record(start, bytes, verifiedTotal ?: -1L)
+                                    onRangeDownloaded?.invoke(start, bytes)
                                     bytes
                                 }
                             } finally {

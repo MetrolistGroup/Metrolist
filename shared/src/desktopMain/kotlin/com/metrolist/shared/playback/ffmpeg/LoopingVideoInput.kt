@@ -4,11 +4,11 @@ import coil3.disk.DiskCache
 import com.metrolist.shared.api.artwork.isHlsArtworkUrl
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import okhttp3.Call
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
@@ -19,6 +19,9 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
+
+private const val MAX_CONCURRENT_SEGMENT_DOWNLOADS = 6
 
 internal class LoopingVideoInput(
     private val url: String,
@@ -32,16 +35,32 @@ internal class LoopingVideoInput(
     private var file: File? = null
     private var reader: RandomAccessFile? = null
     private var rangeDelegate: HttpRangeInputStream? = null
+    private var rangeLimitBytes: Long? = null
+    private var rangeCacheCollector: RangeCacheCollector? = null
     private var snapshot: DiskCache.Snapshot? = null
     private val cacheKey = url + "\n" + headers.toSortedMap(String.CASE_INSENSITIVE_ORDER).entries.joinToString("\n")
     private var closed = false
 
     override val mediaSize: Long?
-        get() = rangeDelegate?.mediaSize ?: synchronized(lock) { reader?.length() }
+        get() =
+            synchronized(lock) {
+                rangeDelegate?.let { delegate ->
+                    rangeLimitBytes?.let { minOf(delegate.mediaSize, it) } ?: delegate.mediaSize
+                } ?: reader?.length()
+            }
     override val mediaPosition: Long
-        get() = rangeDelegate?.mediaPosition ?: synchronized(lock) { reader?.filePointer ?: 0L }
+        get() =
+            synchronized(lock) {
+                rangeDelegate?.mediaPosition ?: reader?.filePointer ?: 0L
+            }
     override val bufferedBytePosition: Long
-        get() = rangeDelegate?.bufferedBytePosition ?: (mediaSize ?: 0L)
+        get() =
+            synchronized(lock) {
+                rangeDelegate?.let { delegate ->
+                    val buffered = delegate.bufferedBytePosition
+                    rangeLimitBytes?.let { minOf(buffered, it) } ?: buffered
+                }
+            } ?: (mediaSize ?: 0L)
 
     fun prepare(): Boolean {
         val generation = cache?.generation() ?: 0L
@@ -69,6 +88,8 @@ internal class LoopingVideoInput(
                 transfer(url, playlist, 256 * 1024L, deadline)
                 val segments = artworkSegments(playlist.toString(Charsets.UTF_8), url.toHttpUrl()) ?: return false
                 contiguousByteRangeSource(segments)?.let { (mp4Url, totalBytes) ->
+                    if (totalBytes > maxBytes) throw IOException("Artwork exceeds file limit")
+                    val collector = cache?.let { RangeCacheCollector(totalBytes, it, cacheKey, generation) }
                     val delegate =
                         HttpRangeInputStream(
                             httpClient = sharedOkHttpClient,
@@ -78,13 +99,17 @@ internal class LoopingVideoInput(
                             chunkSize = 4 * 1024 * 1024,
                             initialChunkSize = 2 * 1024 * 1024,
                             prefetchAhead = true,
+                            onRangeDownloaded = collector?.let { it::record },
                         )
                     synchronized(lock) {
                         if (closed) {
                             delegate.close()
+                            collector?.close()
                             return false
                         }
                         rangeDelegate = delegate
+                        rangeLimitBytes = totalBytes
+                        rangeCacheCollector = collector
                     }
                     return true
                 }
@@ -97,23 +122,19 @@ internal class LoopingVideoInput(
                         }
                     } else {
                         runBlocking(Dispatchers.IO) {
-                            val semaphore = Semaphore(6)
-                            val downloads =
-                                segments.map { segment ->
-                                    async {
-                                        semaphore.withPermit {
-                                            val buffer = ByteArrayOutputStream()
-                                            transfer(segment.url.toString(), buffer, maxBytes, deadline, segment)
-                                            buffer.toByteArray()
-                                        }
-                                    }
-                                }
-                            var total = 0L
-                            for (download in downloads) {
-                                val bytes = download.await()
-                                total += bytes.size
-                                if (total > maxBytes) throw IOException("Artwork exceeds file limit")
+                            val remainingBudget = AtomicLong(maxBytes)
+                            val windowSize = minOf(MAX_CONCURRENT_SEGMENT_DOWNLOADS, segments.size)
+                            val inFlight = ArrayDeque<Deferred<ByteArray>>(windowSize)
+                            var nextToLaunch = 0
+                            while (nextToLaunch < windowSize) {
+                                inFlight.addLast(launchSegmentDownload(segments[nextToLaunch++], remainingBudget, deadline))
+                            }
+                            while (inFlight.isNotEmpty()) {
+                                val bytes = inFlight.removeFirst().await()
                                 output.write(bytes)
+                                if (nextToLaunch < segments.size) {
+                                    inFlight.addLast(launchSegmentDownload(segments[nextToLaunch++], remainingBudget, deadline))
+                                }
                             }
                         }
                     }
@@ -150,15 +171,29 @@ internal class LoopingVideoInput(
         }
     }
 
+    private fun CoroutineScope.launchSegmentDownload(
+        segment: ArtworkSegment,
+        remainingBudget: AtomicLong,
+        deadline: Long,
+    ): Deferred<ByteArray> =
+        async {
+            val buffer = ByteArrayOutputStream()
+            transfer(segment.url.toString(), buffer, maxBytes, deadline, segment, remainingBudget)
+            buffer.toByteArray()
+        }
+
     private fun transfer(
         target: String,
         output: OutputStream,
         limit: Long,
         deadline: Long,
         segment: ArtworkSegment? = null,
+        sharedBudget: AtomicLong? = null,
     ): Long {
         val remaining = deadline - System.nanoTime()
-        if (remaining <= 0 || limit <= 0) throw IOException("Artwork download limit reached")
+        if (remaining <= 0 || limit <= 0 || (sharedBudget != null && sharedBudget.get() <= 0)) {
+            throw IOException("Artwork download limit reached")
+        }
         val request =
             Request
                 .Builder()
@@ -183,7 +218,12 @@ internal class LoopingVideoInput(
                 if (!isHlsArtworkUrl(url) && body.contentType()?.toString()?.contains("mpegurl", ignoreCase = true) == true) {
                     throw IOException("Unexpected artwork playlist")
                 }
-                if (body.contentLength() > limit) throw IOException("Artwork exceeds file limit")
+                if (body.contentLength() > limit || (sharedBudget != null && body.contentLength() > sharedBudget.get())) {
+                    throw IOException("Artwork exceeds file limit")
+                }
+                if (segment?.length != null && (segment.length > limit || (sharedBudget != null && segment.length > sharedBudget.get()))) {
+                    throw IOException("Artwork exceeds file limit")
+                }
                 if (segment?.offset != null && segment.length != null) {
                     val expected = "bytes ${segment.offset}-${segment.offset + segment.length - 1}/"
                     if (response.code != 206 || response.header("Content-Range")?.startsWith(expected) != true) {
@@ -200,6 +240,9 @@ internal class LoopingVideoInput(
                         if (count < 0) break
                         total += count
                         if (total > limit) throw IOException("Artwork exceeds file limit")
+                        if (sharedBudget != null && !tryConsumeBudget(sharedBudget, count.toLong())) {
+                            throw IOException("Artwork exceeds file limit")
+                        }
                         output.write(buffer, 0, count)
                     }
                     if (total == 0L || (body.contentLength() >= 0 && total != body.contentLength()) ||
@@ -212,6 +255,17 @@ internal class LoopingVideoInput(
             }
         } finally {
             synchronized(lock) { activeCalls -= download }
+        }
+    }
+
+    private fun tryConsumeBudget(
+        budget: AtomicLong,
+        bytes: Long,
+    ): Boolean {
+        while (true) {
+            val current = budget.get()
+            if (bytes > current) return false
+            if (budget.compareAndSet(current, current - bytes)) return true
         }
     }
 
@@ -229,34 +283,69 @@ internal class LoopingVideoInput(
         return if (expectedOffset > 0L) firstUrl to expectedOffset else null
     }
 
-    override fun read(): Int = rangeDelegate?.read() ?: synchronized(lock) { reader?.read() ?: -1 }
+    override fun read(): Int {
+        val (delegate, _) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
+        if (delegate != null) {
+            val single = ByteArray(1)
+            return if (read(single, 0, 1) < 0) -1 else single[0].toInt() and 0xff
+        }
+        return synchronized(lock) { reader?.read() ?: -1 }
+    }
 
     override fun read(
         buffer: ByteArray,
         offset: Int,
         length: Int,
-    ): Int = rangeDelegate?.read(buffer, offset, length) ?: synchronized(lock) { reader?.read(buffer, offset, length) ?: -1 }
+    ): Int {
+        val (delegate, limit) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
+        if (delegate != null) {
+            if (length == 0) return 0
+            if (limit != null) {
+                val position = delegate.mediaPosition
+                if (position >= limit) return -1
+                val boundedLength = minOf(length.toLong(), limit - position).toInt()
+                return delegate.read(buffer, offset, boundedLength)
+            }
+            return delegate.read(buffer, offset, length)
+        }
+        return synchronized(lock) { reader?.read(buffer, offset, length) ?: -1 }
+    }
 
     override fun readAtMediaPosition(
         position: Long,
         buffer: ByteArray,
         offset: Int,
         length: Int,
-    ): Int =
-        rangeDelegate?.readAtMediaPosition(position, buffer, offset, length)
-            ?: synchronized(lock) {
-                val input = reader ?: return -1
-                input.seek(position)
-                input.read(buffer, offset, length)
+    ): Int {
+        val (delegate, limit) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
+        if (delegate != null) {
+            if (position < 0L || length == 0) return delegate.readAtMediaPosition(position, buffer, offset, length)
+            if (limit != null) {
+                if (position >= limit) return -1
+                val boundedLength = minOf(length.toLong(), limit - position).toInt()
+                return delegate.readAtMediaPosition(position, buffer, offset, boundedLength)
             }
+            return delegate.readAtMediaPosition(position, buffer, offset, length)
+        }
+        return synchronized(lock) {
+            val input = reader ?: return -1
+            input.seek(position)
+            input.read(buffer, offset, length)
+        }
+    }
 
-    override fun seekToMediaPosition(position: Long): Long =
-        rangeDelegate?.seekToMediaPosition(position)
-            ?: synchronized(lock) {
-                val input = checkNotNull(reader)
-                input.seek(position.coerceIn(0L, input.length()))
-                input.filePointer
-            }
+    override fun seekToMediaPosition(position: Long): Long {
+        val (delegate, limit) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
+        if (delegate != null) {
+            val boundedPosition = if (position >= 0L && limit != null) position.coerceAtMost(limit) else position
+            return delegate.seekToMediaPosition(boundedPosition)
+        }
+        return synchronized(lock) {
+            val input = checkNotNull(reader)
+            input.seek(position.coerceIn(0L, input.length()))
+            input.filePointer
+        }
+    }
 
     override fun updatePlaybackPosition(positionMs: Long) {
         rangeDelegate?.updatePlaybackPosition(positionMs)
@@ -264,10 +353,14 @@ internal class LoopingVideoInput(
 
     override fun close() {
         val delegateToClose: HttpRangeInputStream?
+        val collectorToClose: RangeCacheCollector?
         synchronized(lock) {
             closed = true
             delegateToClose = rangeDelegate
             rangeDelegate = null
+            rangeLimitBytes = null
+            collectorToClose = rangeCacheCollector
+            rangeCacheCollector = null
             activeCalls.toList().forEach(Call::cancel)
             activeCalls.clear()
             try {
@@ -283,6 +376,92 @@ internal class LoopingVideoInput(
                 }
             }
         }
-        delegateToClose?.close()
+        try {
+            delegateToClose?.close()
+        } finally {
+            collectorToClose?.close()
+        }
+    }
+
+    private class RangeCacheCollector(
+        private val totalBytes: Long,
+        private val cache: DesktopAnimatedArtworkCache,
+        private val cacheKey: String,
+        private val generation: Long,
+    ) {
+        private val lock = Any()
+        private var tempFile: File? = null
+        private var writer: RandomAccessFile? = null
+        private val covered = mutableListOf<LongRange>()
+        private var committed = false
+        private var closed = false
+
+        fun record(
+            start: Long,
+            bytes: ByteArray,
+        ) {
+            val clippedStart = start.coerceAtLeast(0L)
+            val clippedEnd = (start + bytes.size.toLong()).coerceAtMost(totalBytes)
+            if (clippedEnd <= clippedStart) return
+            synchronized(lock) {
+                if (closed || committed) return
+                try {
+                    val file =
+                        tempFile ?: File.createTempFile("metrolist-loop-", ".media").also { tempFile = it }
+                    val raf = writer ?: RandomAccessFile(file, "rw").also { writer = it }
+                    raf.seek(clippedStart)
+                    raf.write(bytes, (clippedStart - start).toInt(), (clippedEnd - clippedStart).toInt())
+                    mergeRange(clippedStart until clippedEnd)
+                    if (covered.size == 1 && covered[0].first == 0L && covered[0].last == totalBytes - 1L) {
+                        raf.close()
+                        writer = null
+                        try {
+                            cache.store(cacheKey, file, generation)?.close()
+                        } catch (_: Exception) {
+                        }
+                        file.delete()
+                        tempFile = null
+                        covered.clear()
+                        committed = true
+                    }
+                } catch (_: Exception) {
+                    cleanupLocked()
+                }
+            }
+        }
+
+        private fun mergeRange(range: LongRange) {
+            covered.add(range)
+            covered.sortBy { it.first }
+            var writeIndex = 0
+            for (index in 1 until covered.size) {
+                val current = covered[writeIndex]
+                val next = covered[index]
+                if (current.last + 1L >= next.first) {
+                    covered[writeIndex] = current.first..maxOf(current.last, next.last)
+                } else {
+                    covered[++writeIndex] = next
+                }
+            }
+            while (covered.size > writeIndex + 1) {
+                covered.removeAt(covered.lastIndex)
+            }
+        }
+
+        fun close() {
+            synchronized(lock) { cleanupLocked() }
+        }
+
+        private fun cleanupLocked() {
+            closed = true
+            try {
+                writer?.close()
+            } catch (_: Exception) {
+            }
+            writer = null
+            tempFile?.delete()
+            tempFile = null
+            covered.clear()
+        }
     }
 }

@@ -289,6 +289,7 @@ object ArtistState {
                 when (val result = AppState.animatedArtworkService.fetchArtistArtwork(artistName)) {
                     is ArtistArtworkFetchResult.Found -> {
                         if (retainedArtistId != artistId || artistArtworkRequestKey != requestKey) return@launch
+                        if (result.videoFailed) artistArtworkRequestKey = null
                         appleMusicArtworkUrl = result.artwork.imageUrl
                         appleMusicVideoUrl = result.artwork.videoUrl
                         appleMusicLogoUrl = result.artwork.logoUrl
