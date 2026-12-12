@@ -386,9 +386,8 @@ class MediaSessionPlayer(
         when (command.action) {
             DcPlaybackAction.NEXT,
             DcPlaybackAction.PREVIOUS,
-            DcPlaybackAction.SELECT,
             DcPlaybackAction.CLEAR,
-            -> MusicService.explicitPlaybackGeneration.incrementAndGet()
+            -> PlaybackSelections.select()
 
             else -> Unit
         }
@@ -688,6 +687,7 @@ class MediaSessionPlayer(
         if (cancelPendingSelections) automotivePlaybackRequestGate?.cancelPendingRequests()
         val position = positionMs.coerceAtLeast(0L)
         val action = if (mediaItemIndex == getCurrentMediaItemIndex()) DcPlaybackAction.SEEK else DcPlaybackAction.SELECT
+        if (cancelPendingSelections && action == DcPlaybackAction.SELECT) PlaybackSelections.select()
         if (interceptDeviceConnect(
                 DcPlaybackCommand(action, index = mediaItemIndex, positionMs = position),
                 expectedQueue = musicPlayer.queueSnapshot(),
@@ -1228,7 +1228,7 @@ class MediaSessionPlayer(
             } else {
                 playableStartIndex
             }
-        MusicService.explicitPlaybackGeneration.incrementAndGet()
+        if (automotiveSelection == null) PlaybackSelections.select()
         if (applyQueueSelection(playableMediaItems, startPositionMs, automotiveSelection != null)) return
         val stateBeforeReorder = musicPlayer.queueState.value
         if (reorderExistingQueue(playableMediaItems)) {
@@ -1312,7 +1312,7 @@ class MediaSessionPlayer(
         if (previousState.entries.getOrNull(previousState.currentIndex)?.key !=
             currentState.entries.getOrNull(currentState.currentIndex)?.key
         ) {
-            MusicService.explicitPlaybackGeneration.incrementAndGet()
+            PlaybackSelections.select()
         }
         onQueueChanged(replacesQueue || previousState.entries.isEmpty())
         val cleared = previousState.entries.isNotEmpty() && currentState.entries.isEmpty()
