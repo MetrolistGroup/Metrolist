@@ -599,7 +599,8 @@ class PlaylistViewModel(
                             publishLoadedSongs(liked) { _playlistTrackCount.intValue = liked.size }
                         }
                     } else {
-                        if (needsItemId && songs.any { isMissingRemoteItemId(it) }) {
+                        val removals = if (needsItemId) resolveRemovalIds(songs) else songs
+                        if (removals == null) {
                             val message = getString(Res.string.playlist_update_failed)
                             _errorMessage.value = message
                             _operationState.value = PlaylistOperationState(message = message)
@@ -609,7 +610,7 @@ class PlaylistViewModel(
                             database = database,
                             repository = repositoryProvider(),
                             playlistId = playlistId,
-                            songs = songs,
+                            songs = removals,
                         ).getOrThrow()
 
                         if (_playlistId.value == playlistId) {
@@ -659,11 +660,15 @@ class PlaylistViewModel(
         }
     }
 
-    private suspend fun isMissingRemoteItemId(song: SongItem): Boolean {
-        if (song.playlistSetVideoId != null) return false
-        val mappingId = song.playlistLocalMappingId ?: return true
-        // An offline add can still be removed locally before YouTube receives it.
-        return database.dao().playlistSongMaps(song.id).none { it.id == mappingId && it.pendingAccountKey != null }
+    private suspend fun resolveRemovalIds(songs: List<SongItem>): List<SongItem>? {
+        // A refresh can cache item IDs without replacing the order being dragged.
+        return songs.map { song ->
+            if (song.playlistSetVideoId != null) return@map song
+            val mappingId = song.playlistLocalMappingId ?: return null
+            val mapping = database.dao().playlistSongMaps(song.id).firstOrNull { it.id == mappingId } ?: return null
+            if (mapping.pendingAccountKey != null) return@map song
+            song.copy(playlistSetVideoId = mapping.setVideoId ?: return null)
+        }
     }
 
     private fun currentOccurrences(requested: List<SongItem>): List<SongItem> =
