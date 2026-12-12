@@ -776,7 +776,7 @@
     <string name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">迷你播放器關閉時，仍然顯示音樂影片</string>
     <string name="appearance_mini_player_swipe_sensitivity">滑動敏感度</string>
     <string name="remove_from_speed_dial"></string>
-    <string name="lyrics_auto_scroll_desc"></string>
+    <string name="lyrics_auto_scroll_desc">隨播放進度自動捲動同步歌詞</string>
     <string name="listen_together_how_it_works_body"></string>
     <string name="statistics_time"></string>
     <string name="create_backup_countdown"></string>
@@ -865,7 +865,7 @@
     <string name="scrobble_login_failed"></string>
     <string name="menu_reload"></string>
     <string name="playback_error"></string>
-    <string name="lyrics_source_preference"></string>
+    <string name="lyrics_source_preference">手動歌詞來源</string>
     <string name="exporting_collection"></string>
     <string name="backup_restore_busy"></string>
     <string name="menu_shuffle"></string>
@@ -883,7 +883,7 @@
     <string name="lyrics_editor_later"></string>
     <string name="lock_queue"></string>
     <string name="auto_playlist_liked_subtitle"></string>
-    <string name="lyrics_show_on_player_desc"></string>
+    <string name="lyrics_show_on_player_desc">在播放器中顯示目前的歌詞行</string>
     <string name="import_error_details_title"></string>
     <string name="settings_system_window_frame"></string>
     <string name="top_results"></string>
@@ -958,7 +958,7 @@
     <string name="follow_agent_positioning_hints"></string>
     <string name="menu_download"></string>
     <string name="podcast"></string>
-    <string name="lyrics_provider_better_lyrics_description"></string>
+    <string name="lyrics_provider_better_lyrics_description">支援逐字同步的 TTML 格式，並於可用時提供演唱者標示、背景和聲及音譯</string>
     <string name="restoring_backup"></string>
     <string name="settings_library_grid_columns"></string>
     <string name="spotify_import_alert_title"></string>
@@ -1104,7 +1104,7 @@
     <string name="menu_show_playing_next"></string>
     <string name="auto_approve_suggestions"></string>
     <string name="import_duplicate_playlist_import_anyway"></string>
-    <string name="lyrics_provider_lrclib_description"></string>
+    <string name="lyrics_provider_lrclib_description">提供逐行同步或純文字歌詞的社群資料庫</string>
     <string name="desktop_tray_toggle_on_click"></string>
     <string name="recognition_failed"></string>
     <string name="no"></string>
@@ -1246,7 +1246,7 @@
     <string name="device_connect_forget"></string>
     <string name="playback_reconnecting"></string>
     <string name="theme_mode_dark"></string>
-    <string name="lyrics_provider_unison_description"></string>
+    <string name="lyrics_provider_unison_description">此群眾協作來源會透過 YouTube ID 或中繼資料進行比對，可提供逐字同步、逐行同步或純文字歌詞。</string>
     <string name="ai_translation_failed_key"></string>
     <string name="listen_together_log_kicked_from_room"></string>
     <string name="appearance_slim_bottom_nav">精簡底部導覽列</string>
@@ -1275,14 +1275,14 @@
     <string name="delete_selected_count"></string>
     <string name="stored_sort_last_used"></string>
     <string name="menu_show_lyrics"></string>
-    <string name="active_lyrics_alignment"></string>
+    <string name="active_lyrics_alignment">目前歌詞行對齊方式</string>
     <string name="auto_playlist_cached_title"></string>
     <string name="lyrics_editor_redo"></string>
     <string name="update_available"></string>
     <string name="player_type_vintage"></string>
     <string name="album_type"></string>
     <string name="import_provider_file_desc"></string>
-    <string name="lyrics_provider_paxsenix_description"></string>
+    <string name="lyrics_provider_paxsenix_description">Paxsenix 會搜尋 Apple Music 並取得逐字同步歌詞、背景和聲及音譯</string>
     <string name="lyrics_active_by_real_timing"></string>
     <string name="spotify_import_limit_warning"></string>
     <string name="device_connect_discovered"></string>
@@ -1409,13 +1409,13 @@
     <string name="more_options_for"></string>
     <string name="lyrics_settings_title">歌詞</string>
     <string name="cast_permission_required"></string>
-    <string name="lyrics_provider_lrcred_description"></string>
+    <string name="lyrics_provider_lrcred_description">提供包含時間戳記或自動同步之逐行與逐字歌詞的資料庫</string>
     <string name="video_stats_na"></string>
     <string name="menu_window"></string>
     <string name="ai_model_api_key_needed"></string>
     <string name="updates_share_apk_error"></string>
     <string name="recognition_match_found"></string>
-    <string name="lyrics_hide_status_bar_fullscreen"></string>
+    <string name="lyrics_hide_status_bar_fullscreen">全螢幕時隱藏媒體控制項</string>
     <string name="device_connect_grant_permission"></string>
     <string name="ai_translation_trigger_manual_description"></string>
     <string name="density_large"></string>
@@ -1464,7 +1464,7 @@
     <string name="history_no_search_results"></string>
     <string name="detail_remove_token"></string>
     <string name="pinned"></string>
-    <string name="lyrics_respect_agent_positioning"></string>
+    <string name="lyrics_respect_agent_positioning">依演唱者對齊歌詞</string>
     <string name="settings_artist_banner_source"></string>
     <plurals name="listen_together_add_tracks_to_queue">
         <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
@@ -1629,7 +1629,7 @@
     <string name="stored_clear_cache_title"></string>
     <string name="move_to_bottom"></string>
     <string name="menu_switch_account"></string>
-    <string name="lyrics_provider_unknown_description"></string>
+    <string name="lyrics_provider_unknown_description">其他歌詞來源</string>
     <plurals name="n_time">
         <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d раз</item>
@@ -1678,7 +1678,7 @@
     <string name="ai_translation_failed_busy"></string>
     <string name="updates_changelog"></string>
     <string name="collapse"></string>
-    <string name="lyrics_show_on_player"></string>
+    <string name="lyrics_show_on_player">顯示目前歌詞行</string>
     <string name="metroeq_unsaved_changes"></string>
     <string name="browse"></string>
     <string name="listen_together_waiting_for_approval"></string>
@@ -1843,7 +1843,7 @@
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
     </plurals>
-    <string name="lyrics_change_on_tap_desc"></string>
+    <string name="lyrics_change_on_tap_desc">開啟時，點擊歌詞會跳轉至該行開頭；關閉時，點擊則無任何動作。</string>
     <string name="playlist_cover_removed"></string>
     <string name="statistics_duration_minutes"></string>
     <string name="playlist_lock"></string>
@@ -2080,7 +2080,7 @@
     <string name="username_to_block"></string>
     <string name="ai_openrouter_oauth_active"></string>
     <string name="device_connect_summary"></string>
-    <string name="lyrics_behavior"></string>
+    <string name="lyrics_behavior">歌詞顯示行為</string>
     <string name="listen_together_custom_server_maintainer"></string>
     <string name="listen_together_log_reconnected_to_room"></string>
     <string name="spotify_import_choose_destination"></string>
@@ -2162,7 +2162,7 @@
     <string name="mini_player_shape_motion"></string>
     <string name="lastfm_profile_hint"></string>
     <string name="device_connect_pair_title"></string>
-    <string name="lyrics_respect_agent_positioning_desc"></string>
+    <string name="lyrics_respect_agent_positioning_desc">依據演唱者標示對齊歌詞行，包含背景和聲</string>
     <string name="artist_photo_view_author"></string>
     <string name="add_romanization_below_lyrics"></string>
     <string name="auto_playlist_cached_subtitle"></string>
@@ -2184,7 +2184,7 @@
     <string name="suggest_track"></string>
     <string name="uploading_action"></string>
     <string name="genres"></string>
-    <string name="lyrics_alignment"></string>
+    <string name="lyrics_alignment">歌詞對齊方式</string>
     <string name="device_connect_direct_title"></string>
     <string name="enter_focus_mode"></string>
     <string name="listenbrainz_connected_as"></string>
@@ -2199,7 +2199,7 @@
     <string name="ai_test_connection_running"></string>
     <string name="replace"></string>
     <string name="device_connect_pair_hint"></string>
-    <string name="lyrics_provider_kugou_description"></string>
+    <string name="lyrics_provider_kugou_description">支援曲長比對的逐行同步 LRC 格式，特別適合華語及亞洲音樂</string>
     <string name="listen_together_android_user"></string>
     <string name="sign_in_on_tv"></string>
     <string name="video_stats_render_latency"></string>
@@ -2219,9 +2219,9 @@
     <string name="spotify_import_existing_playlists"></string>
     <string name="android_auto_pinned_playlist_mode_desc"></string>
     <string name="ai_setup_step"></string>
-    <string name="appearance_show_uploaded_playlist"></string>
+    <string name="appearance_show_uploaded_playlist">已上傳播放清單</string>
     <string name="windows_login_helper"></string>
-    <string name="appearance_show_cached_playlist"></string>
+    <string name="appearance_show_cached_playlist">已快取播放清單</string>
     <string name="lyrics_share_auto_fit"></string>
     <string name="delete_playlist_confirm"></string>
     <string name="video_stats_date"></string>
@@ -2347,7 +2347,7 @@
     <string name="updates_nightly_builds"></string>
     <string name="album_charts"></string>
     <string name="lyrics_text_color"></string>
-    <string name="lyrics_hide_status_bar_fullscreen_desc"></string>
+    <string name="lyrics_hide_status_bar_fullscreen_desc">歌詞全螢幕顯示時隱藏媒體控制項</string>
     <string name="hide_queue"></string>
     <string name="playlist_direction_descending"></string>
     <string name="uploaded_songs_empty_hint"></string>
@@ -2379,7 +2379,7 @@
     <string name="listen_together_guest_choice_message"></string>
     <string name="ai_translation_failed_privacy"></string>
     <string name="discord_logout"></string>
-    <string name="lyrics_provider_lyrics_plus_description"></string>
+    <string name="lyrics_provider_lyrics_plus_description">整合多後端的歌詞來源，支援逐字或逐行同步、演唱者標示、背景和聲及音譯</string>
     <string name="credits"></string>
     <string name="android_auto_pinned_playlists_count"></string>
     <string name="done"></string>
@@ -2387,7 +2387,7 @@
     <string name="menu_back"></string>
     <string name="spotify_session_read_failed"></string>
     <string name="unknown_artist"></string>
-    <string name="lyrics_change_on_tap"></string>
+    <string name="lyrics_change_on_tap">點擊歌詞跳轉進度</string>
     <string name="settings_artist_icon_source"></string>
     <string name="menu_view"></string>
     <string name="sign_in"></string>
@@ -2427,7 +2427,7 @@
     <string name="re_listen"></string>
     <string name="export_playlist"></string>
     <string name="remember_shuffle_and_repeat"></string>
-    <string name="lyrics_auto_scroll"></string>
+    <string name="lyrics_auto_scroll">自動捲動歌詞</string>
     <string name="listen_together_logs"></string>
     <string name="lyrics_line_spacing"></string>
     <string name="listen_together_not_configured"></string>
@@ -2583,4 +2583,27 @@
     <string name="lyrics_search_online_query">%1$s%2$s歌詞</string>
     <string name="go_forward">往後</string>
     <string name="recently_played">最近播放</string>
+    <string name="download_cancel_all_confirmation">確定要取消所有佇列中的下載嗎？已完成的下載將會保留。</string>
+    <string name="view_artists">查看演出者</string>
+    <string name="playlist_cover_local">僅限於 Metrolist</string>
+    <string name="playlist_cover_local_description">僅在此裝置上變更封面，不會同步變更 YouTube Music 上的封面。</string>
+    <string name="playlist_cover_youtube">與 YouTube Music 同步</string>
+    <string name="clipboard_copy_failed">無法複製到剪貼簿</string>
+    <string name="external_activity_unavailable">沒有可用的應用程式可執行此操作，或存取權限遭拒。</string>
+    <string name="discord_browsing">瀏覽</string>
+    <string name="app_icon_aurum_light">亮金淺色</string>
+    <string name="app_icon_leap_dark">躍動深色</string>
+    <string name="app_icon_leap_light">躍動淺色</string>
+    <string name="app_icon_pride_aurora">彩虹極光</string>
+    <string name="app_icon_pride_spectrum">彩虹光譜</string>
+    <string name="app_icon_zenith_dark">天頂深色</string>
+    <string name="app_icon_zenith_light">天頂淺色</string>
+    <string name="app_icon_gradient_dark">漸層深色</string>
+    <string name="app_icon_gradient_light">漸層淺色</string>
+    <string name="app_icon_train_white">列車純白</string>
+    <string name="appearance_floating_top_bar_description">將頂部列顯示為獨立的懸浮圓角按鈕，而非貼齊螢幕頂端的橫列。</string>
+    <string name="appearance_swipe_song_gesture_queue">在佇列中滑動歌曲的手勢</string>
+    <string name="appearance_swipe_song_gesture_queue_description">將歌曲滑向起始側即可從佇列中移除，即使已鎖定也適用</string>
+    <string name="open_lyrics_settings">歌詞設定</string>
+    <string name="lyrics_active_line_above_artwork">歌詞顯示於封面之上</string>
 </resources>
