@@ -33,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.currentCoroutineContext
@@ -272,10 +273,15 @@ class DeviceConnectManager
             if (port != 0 && port !in FIXED_SERVER_PORTS) return
             if (settings.deviceConnectServerPort == port) return
             settings.deviceConnectServerPort = port
-            scope.launch { enableRuntime(changedPort = port) }
+            scope.launch { startOrRestartRuntime(changedPort = port) }
         }
 
-        private suspend fun enableRuntime(
+        private suspend fun enableRuntime(context: Any?) {
+            // Closing the settings screen must not cancel a restart between shutdown and binding.
+            scope.async { startOrRestartRuntime(context) }.await()
+        }
+
+        private suspend fun startOrRestartRuntime(
             context: Any? = null,
             changedPort: Int? = null,
         ) {
