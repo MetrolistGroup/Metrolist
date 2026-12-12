@@ -164,6 +164,7 @@ class PlaylistViewModel(
         suggestions: List<SongItem> = emptyList(),
         hasMore: Boolean = false,
         expectedSongs: List<SongItem>? = null,
+        durationSongs: List<SongItem> = songs,
         metadata: () -> Unit,
     ) {
         val options = presentationOptions.value
@@ -181,7 +182,7 @@ class PlaylistViewModel(
             reorderOriginalSongs = null
             reorderMovingIndices = emptySet()
             _songs.value = loaded.songs
-            _durationSongs.value = songs
+            _durationSongs.value = durationSongs
             _suggestions.value = loaded.suggestions
             if (presentationOptions.value == options) {
                 sourceIndices = loaded.sourceIndices
@@ -623,9 +624,14 @@ class PlaylistViewModel(
                                 }
                             if (remoteId != null) {
                                 val removed = songs.toSet()
-                                val remaining = _durationSongs.value.filterNot { it in removed }
-                                publishLoadedSongs(remaining, _suggestions.value, _page.value?.hasMore == true) {
-                                    _playlistTrackCount.intValue = remaining.size
+                                val remainingTracks = _durationSongs.value.filterNot { it in removed }
+                                publishLoadedSongs(
+                                    _songs.value.filterNot { it in removed },
+                                    _suggestions.value,
+                                    _page.value?.hasMore == true,
+                                    durationSongs = remainingTracks,
+                                ) {
+                                    _playlistTrackCount.intValue = remainingTracks.size
                                 }
                                 loadPlaylist(playlistId)
                             } else {
