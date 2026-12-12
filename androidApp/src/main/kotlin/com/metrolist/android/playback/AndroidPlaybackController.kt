@@ -23,7 +23,10 @@ class AndroidPlaybackController(
     override val playbackVolume = connection.volume
     override val playbackCommandGeneration: Long get() = connection.playbackCommandGeneration
     override val playbackCommands = connection.playbackCommands
-    override val explicitPlaybackGeneration: Long get() = MusicService.explicitPlaybackGeneration.get()
+    override val explicitPlaybackGeneration: Long get() = connection.explicitPlaybackGeneration
+
+    override fun reserveExplicitPlaybackGeneration(): Long = connection.reserveExplicitPlaybackGeneration()
+
     override val wrappedSoundtrackAllowed =
         combine(
             connection.castState,
