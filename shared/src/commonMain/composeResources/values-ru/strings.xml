@@ -2160,7 +2160,7 @@
     <string name="integration_on_signed_out">Включено · Не авторизовано</string>
     <string name="discord_integration_description">Покажите музыку, которую вы слушаете, в своём профиле Discord</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
-    <string name="listen_together_server_label">%1$s ·%2$s</string>
+    <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="settings_sound">Звук</string>
     <string name="ui_enhancements">Улучшения UI</string>
     <string name="ui_enhancements_description">Более скруглённые обложки, выразительные формы для аватаров исполнителей и индикаторы проигрывания вместо кнопок воспроизведения</string>
