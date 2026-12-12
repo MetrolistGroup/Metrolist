@@ -254,7 +254,7 @@
     <string name="credits_macos_developer">Développeur·euse macOS</string>
     <string name="credits_windows_developer">Développeur Windows</string>
     <string name="credits_lyrics_ui_services">Interface et services d\u0027affichage des paroles</string>
-    <string name="credits_android_designer">Designer d'interface</string>
+    <string name="credits_android_designer">UI designer</string>
     <string name="credits_wearos_designer">Designer WearOS</string>
     <string name="open_website">Site web</string>
     <string name="open_github_profile">GitHub</string>
@@ -743,7 +743,7 @@
         <item quantity="many">%1$d secondes</item>
         <item quantity="other">%1$d secondes</item>
     </plurals>
-    <string name="settings_seconds_value">%1$d secondes</string>
+    <string name="settings_seconds_value">%1$d sec</string>
     <string name="crossfade">Fondu enchaîné</string>
     <string name="crossfade_duration">Durée du fondu enchaîné</string>
     <string name="persistent_shuffle_title">Lecture aléatoire persistante</string>
@@ -1059,7 +1059,7 @@
     <string name="export_format_m3u_description">Fichier de playlist avec les liens YouTube Music</string>
     <string name="export_saved">Exportation terminée</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Picture-in-Picture</string>
-    <string name="enter_fullscreen" tools:ignore="MissingTranslation">Plein écran</string>
+    <string name="enter_fullscreen" tools:ignore="MissingTranslation">Mode plein écran</string>
     <string name="hidden_item_type_auto">Playlist automatique</string>
     <string name="hidden_item_type_other">Autre</string>
     <string name="history_also_delete_from_youtube">Supprimer aussi de YouTube</string>
@@ -1557,7 +1557,7 @@
     <string name="settings_view_application_logs">Voir les journaux</string>
     <string name="settings_open_log_folder">Ouvrir le dossier des journaux</string>
     <string name="menu_increase_volume">Augmenter le volume</string>
-    <string name="menu_decrease_volume">Réduire le volume</string>
+    <string name="menu_decrease_volume">Diminuer le volume</string>
     <string name="menu_mute">Couper le son</string>
     <string name="menu_unmute">Réactiver le son</string>
     <string name="menu_switch_account">Changement de compte…</string>
@@ -1821,7 +1821,7 @@
     <string name="tray_previous_track">Titre précédent</string>
     <string name="tray_hide_window">Réduire la fenêtre</string>
     <string name="tray_show_window">Afficher la fenêtre</string>
-    <string name="tray_show_miniplayer">Mini-lecteur</string>
+    <string name="tray_show_miniplayer">Afficher le mini-lecteur</string>
     <string name="tray_settings">Paramètres</string>
     <string name="tray_quit_metrolist">Quitter Metrolist</string>
     <string name="webview_cleanup_failed">Le profil d\u0027authentification WebView n\u0027a pas pu être supprimé.</string>
@@ -1918,7 +1918,7 @@
     <string name="csv_url_column">URL ou ID YouTube</string>
     <string name="csv_mapping_hint">Choisissez une colonne pour le titre ou l\u0027URL YouTube. L\u0027artiste et l\u0027album sont facultatifs. Utilisez une colonne différente pour chaque champ.</string>
     <string name="lyrics_share_scroll_options">Faites défiler pour personnaliser votre image.</string>
-    <string name="playlist_order_original">Manuel</string>
+    <string name="playlist_order_original">Personnalisé</string>
     <string name="tap_to_recognize">Appuyez pour écouter</string>
     <string name="processing">Traitement…</string>
     <string name="no_match_found">Aucune correspondance</string>
@@ -2727,4 +2727,5 @@
     <string name="resume_on_open_nothing">Ne rien faire</string>
     <string name="theme_palette_dynamic">Dynamique</string>
     <string name="app_icon_haze_dark">Brume Sombre</string>
+    <string name="widget_expressive_player">Lecteur expressif</string>
 </resources>
