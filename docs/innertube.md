@@ -94,7 +94,7 @@ Isolated playlist edits and search-history clearing retain the selected account 
 
 For signed-in Android playback, the player requests the episode through WEB_REMIX with the watch page signature timestamp while normal extraction runs. If YouTube Music returns publisher audio for that episode, Media3 streams it over HTTPS without YouTube cookies. The player checks each redirect and requires public addresses. Publishers that ignore range requests can still play, but resuming may require reading the skipped audio.
 
-Casting and downloads still require supported YouTube streams or local files.
+Android skips automatic caching for publisher audio. Casting and downloads still require supported YouTube streams or local files.
 
 ## Audio counterparts
 

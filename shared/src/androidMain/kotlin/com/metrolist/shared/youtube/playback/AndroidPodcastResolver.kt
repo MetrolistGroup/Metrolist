@@ -176,6 +176,9 @@ private val publisherClient by lazy {
         .build()
 }
 
+val PlaybackResource.isPublisherPodcast: Boolean
+    get() = profileId == PUBLISHER_PROFILE
+
 @UnstableApi
 fun PlaybackResource.publisherPodcastDataSource(): HttpDataSource.Factory? =
-    if (profileId == PUBLISHER_PROFILE) OkHttpDataSource.Factory(publisherClient) else null
+    if (isPublisherPodcast) OkHttpDataSource.Factory(publisherClient) else null
