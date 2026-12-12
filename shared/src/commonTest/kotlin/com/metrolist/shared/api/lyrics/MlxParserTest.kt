@@ -9,6 +9,21 @@ import kotlin.test.assertTrue
 
 class MlxParserTest {
     @Test
+    fun sparseLimusicRomanizationKeepsLongLyricsReadable() {
+        val lines = (1..2499).joinToString(",") { """{"time_ms":${it * 1000},"text":"Line"}""" }
+        val response =
+            """
+            {"video_id":"J42CQsVbEGU","lines":[
+                $lines,{"time_ms":2500000,"text":"朝","romanized":"asa"}
+            ]}
+            """.trimIndent()
+        val mlx = requireNotNull(limusicToMlx(response, "J42CQsVbEGU", "Song", "Artist", false))
+        val parsed = MlxParser.parse(mlx).lines
+        assertEquals(2500, parsed.size)
+        assertEquals("asa", parsed.last().romanizedText)
+    }
+
+    @Test
     fun limusicKeepsSyllableTimingAndSeparatesBackingVocalsForTheExactVideo() {
         val response =
             """

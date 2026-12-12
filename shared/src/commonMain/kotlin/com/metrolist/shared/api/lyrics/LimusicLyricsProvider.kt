@@ -52,7 +52,7 @@ internal fun limusicToMlx(
     for ((id, name) in result.singers) {
         builder.agent(id, if (id == "v1000") AgentType.GROUP else AgentType.PERSON, name)
     }
-    val hasRomanization = result.lines.any { !it.romanized.isNullOrBlank() }
+    val skippedReadings = mutableMapOf<Long, Int>()
     for (line in result.lines) {
         val words = line.words.orEmpty()
         val start = line.start ?: words.minOfOrNull { it.start }
@@ -85,8 +85,14 @@ internal fun limusicToMlx(
                 )
             }
         }
-        // MLX pairs lines with the same timestamp by occurrence, including empty readings.
-        if (hasRomanization) builder.romanLine(start ?: 0L, line.romanized.orEmpty())
+        // MLX pairs simultaneous lines by occurrence. Only pad earlier gaps at this timestamp.
+        val time = start ?: 0L
+        if (line.romanized.isNullOrBlank()) {
+            skippedReadings[time] = (skippedReadings[time] ?: 0) + 1
+        } else {
+            repeat(skippedReadings.remove(time) ?: 0) { builder.romanLine(time, "") }
+            builder.romanLine(time, line.romanized)
+        }
     }
     return builder.build()
 }
