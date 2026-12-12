@@ -353,7 +353,12 @@ private fun buildIntegrationsRegistry(
                 notifyDiscordChanged()
             }
         }
-        group("discordAccount", stringResource(Res.string.account), enabled = settings.enableDiscordIntegration) {
+        group(
+            "discordAccount",
+            stringResource(Res.string.account),
+            enabled = settings.enableDiscordIntegration,
+            footer = if (discordSettingsEnabled) stringResource(Res.string.discord_activity_sharing_hint) else null,
+        ) {
             if (discordError != null) {
                 custom("discordError", stringResource(Res.string.error_title)) {
                     DiscordErrorPanel(discordError, host, enabled = settings.enableDiscordIntegration)
