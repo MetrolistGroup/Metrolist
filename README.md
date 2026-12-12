@@ -31,22 +31,40 @@
 >
 > YouTube Music is region-restricted. If the service is unavailable in your region, you need a [VPN or proxy in a supported region](https://one.one.one.one/) to use the app. [Changing your DNS](https://developers.cloudflare.com/1.1.1.1/setup/) can bypass some blocks.
 
-<!---
-
-DO NOT REMOVE THIS SECTION, I WANT TO ADD IT LATER!!!
----
 <div align="center">
 
-<h1><a id="screenshots"></a>Screenshots</h1>
+<h1><a id="screenshots"></a>Android screenshots</h1>
 
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_1.png" alt="Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_2.png" alt="Artist screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_3.png" alt="Recognize music screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_4.png" alt="Listen together screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_5.png" alt="Player screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/screenshots/screenshot_6.png" alt="Player lyrics screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/1.png" alt="Home screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/2.png" alt="library screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/3.png" alt="Recognize music screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/4.png" alt="Listen together screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/5.png" alt="Player screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/6.png" alt="Account menu" width="30%" />
 
 </div>
+
+<div align="center">
+
+<h1><a id="screenshots"></a>Desktop screenshot</h1>
+
+<img src="fastlane/metadata/android/en-US/images/Screenshots/7.png" alt="Home screen" width="30%" />
+
+</div>
+
+<div align="center">
+
+<h1><a id="screenshots"></a>ios screenshots</h1>
+
+<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-1.png" alt="Home screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-2.png" alt="library screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-3.png" alt="Listen together screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-4.png" alt="Player screen screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-5.png" alt="Artist screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-6.png" alt="Account menu" width="30%" />
+
+</div>
+
 -->
 
 <div align="center">
