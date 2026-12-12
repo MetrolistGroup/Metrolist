@@ -2613,11 +2613,11 @@
     <string name="lyrics_romanization_show_romanization">Mostra romanizzazione</string>
     <string name="lyrics_romanization_larger_text">Testo più grande: Romanizzazione o versi</string>
     <string name="lyrics_romanization_larger_text_description">Scegli se mostrare con un carattere più grande il testo originale o la romanizzazione quando sono visualizzati entrambi.</string>
-    <string name="lyrics_romanization_show_original_description">Mostra il verso originale sotto</string>
+    <string name="lyrics_romanization_show_original_description">Mostra i versi originali sotto la pronuncia in lettere latine</string>
     <string name="playlist_lock">Blocca</string>
     <string name="cast_stream_port_unavailable">Impossibile aprire una porta locale di streaming per la trasmissione. Verifica che la connessione internet sia disponibile.</string>
     <string name="lyrics_romanization_show_original">Mostra originale</string>
-    <string name="lyrics_romanization_show_romanization_description">Mostra la romanizzazione sotto i versi</string>
+    <string name="lyrics_romanization_show_romanization_description">Mostra la pronuncia in lettere latine sotto i versi originali</string>
     <string name="sync_playlist">Sincronizza playlist</string>
     <plurals name="days">
         <item quantity="one">%1$d giorno</item>
@@ -2897,4 +2897,6 @@
     <string name="device_connect_server_port_hint">Immetti un numero da 1024 a 65535 oppure 0 per automatico.</string>
     <string name="device_connect_server_port_auto">Automatico (casuale)</string>
     <string name="device_connect_server_port_auto_active">Automatico (%1$d)</string>
+    <string name="discord_activity_sharing_hint">Se gli altri non possono vedere la tua musica, controlla Privacy attività nelle impostazioni di questo account Discord.</string>
+    <string name="artist_about_title">Biografia</string>
 </resources>
