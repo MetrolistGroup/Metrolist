@@ -591,8 +591,20 @@ private fun MiniplayerLyrics(
                 isCasting = castStatus.first,
                 isBuffering = castStatus.second,
             )
-        val activeIndex by remember(lyrics, position, hasTiming) {
+        val selectedIndex by remember(lyrics, position, hasTiming) {
             derivedStateOf(structuralEqualityPolicy()) { if (hasTiming) LyricsUtils.findCurrentLineIndex(lyrics, position.value) else -1 }
+        }
+        val activeIndex by remember(lyrics, position, selectedIndex) {
+            val line = lyrics.getOrNull(selectedIndex)
+            val next = lyrics.getOrNull(selectedIndex + 1)
+            val end = line?.let { LyricsUtils.getLineEndTime(it, next) } ?: 0L
+            val visibleUntil =
+                when {
+                    next == null -> end + 2_000L
+                    next.time - end > 5_000L -> end
+                    else -> Long.MAX_VALUE
+                }
+            derivedStateOf(structuralEqualityPolicy()) { if (position.value <= visibleUntil) selectedIndex else -1 }
         }
         if (hasTiming && maxHeight < 72.dp) {
             lyrics.getOrNull(activeIndex)?.let { line ->
