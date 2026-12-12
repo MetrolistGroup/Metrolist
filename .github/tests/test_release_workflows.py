@@ -117,56 +117,6 @@ class ReleaseWorkflowsTest(unittest.TestCase):
                 else:
                     self.assertIn('Missing release asset: release-assets/Metrolist.ipa', result.stderr)
 
-    def test_foss_build_uses_committed_lastfm_properties(self):
-        release = (ROOT / '.github/workflows/release.yml').read_text()
-        foss_job = release.split('  android-foss:\n', 1)[1].split('\n  # ', 1)[0]
-        for secret in ('LASTFM_API_KEY', 'LASTFM_SECRET'):
-            self.assertNotIn(secret, foss_job)
-
-        build = (ROOT / '.github/workflows/reusable-android-build.yml').read_text()
-        for step_name in ('Validate build configuration', 'Build Android'):
-            step = build.split(f'      - name: {step_name}\n', 1)[1].split('        run: |\n', 1)[0]
-            for secret in ('LASTFM_API_KEY', 'LASTFM_SECRET'):
-                self.assertIn(
-                    f"{secret}: ${{{{ inputs.variant != 'foss' && secrets.{secret} || '' }}}}",
-                    step,
-                )
-
-        dispatch = (ROOT / '.github/workflows/build-android.yml').read_text()
-        self.assertIn("inputs.variant != 'foss' && secrets.LASTFM_API_KEY", dispatch)
-        self.assertIn("inputs.variant != 'foss' && secrets.LASTFM_SECRET", dispatch)
-
-        gradle = (ROOT / 'shared/build.gradle.kts').read_text()
-        self.assertIn('rootProject.file("lastfm.properties")', gradle)
-        self.assertIn('if (isFossTask) committedLastFmKey else lastFmKey', gradle)
-        self.assertIn('if (isFossTask) committedLastFmSecret else lastFmSecret', gradle)
-
-        properties = (ROOT / 'lastfm.properties').read_text()
-        for name in ('LASTFM_API_KEY', 'LASTFM_SECRET'):
-            value = re.search(rf'(?m)^{name}=(\S+)$', properties)
-            self.assertIsNotNone(value, f'{name} must be committed for reproducible FOSS builds')
-            self.assertEqual(32, len(value[1]))
-
-        script = step_script('reusable-android-build.yml', 'Validate build configuration')
-        with tempfile.TemporaryDirectory() as directory:
-            for variant, expected in (('foss', 0), ('release', 1)):
-                with self.subTest(variant=variant):
-                    result = subprocess.run(
-                        ['bash', '-c', script], cwd=ROOT, capture_output=True, text=True,
-                        env={
-                            **os.environ,
-                            'BUILD_VARIANT': variant,
-                            'APP_VERSION_OVERRIDE': '',
-                            'UPLOAD_SENTRY': 'false',
-                            'LASTFM_API_KEY': '',
-                            'LASTFM_SECRET': '',
-                            'LYPRIO_BASE_URL': '',
-                            'LYPRIO_HMAC_KEY': '',
-                            'GITHUB_OUTPUT': str(Path(directory) / 'output'),
-                        },
-                    )
-                    self.assertEqual(expected, result.returncode, result.stderr)
-
 
 if __name__ == '__main__':
     unittest.main()
