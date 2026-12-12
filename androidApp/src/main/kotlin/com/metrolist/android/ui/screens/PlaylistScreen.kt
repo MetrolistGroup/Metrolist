@@ -631,10 +631,13 @@ fun PlaylistScreen(
         viewModel.consumeOperationMessage()
     }
 
-    fun downloadSongs(targetSongs: List<SongItem>) {
+    fun downloadSongs(
+        targetSongs: List<SongItem>,
+        trackedPlaylistId: String? = null,
+    ) {
         requireDownloadNotifications {
             coroutineScope.launch {
-                val completed = downloadManager.downloadAll(targetSongs)
+                val completed = downloadManager.downloadAll(targetSongs, trackedPlaylistId)
                 val total = targetSongs.distinctBy { it.id }.size
                 Toast
                     .makeText(
@@ -1059,6 +1062,7 @@ fun PlaylistScreen(
                                         sortDirection,
                                         listeningTimes = listeningTimes,
                                     ).filterForPlaylistSearch(searchQuery),
+                                trackedPlaylistId = playlist.id,
                             )
                         }
                     },

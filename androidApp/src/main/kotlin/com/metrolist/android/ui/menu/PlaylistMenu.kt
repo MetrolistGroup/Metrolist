@@ -2,14 +2,20 @@ package com.metrolist.android.ui.menu
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.metrolist.android.playback.SongDownloadManager
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.stop_downloading
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.ui.menu.playlistMediaMenuModel
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 @Composable
 fun PlaylistMenu(
@@ -35,6 +41,16 @@ fun PlaylistMenu(
 ) {
     val playlist = localizedBuiltinPlaylist(playlist)
     val download = rememberMediaDownloadAction(playlist, onDismiss, onDownload, loadSongs)
+    val downloadManager: SongDownloadManager = koinInject()
+    val stopDownload =
+        if (!download.isDownloaded && downloadManager.isTrackingPlaylist(playlist.id)) {
+            PlayerMenuAction(MetrolistIcons.Default.Close, stringResource(Res.string.stop_downloading)) {
+                downloadManager.stopTrackingPlaylist(playlist.id)
+                onDismiss()
+            }
+        } else {
+            null
+        }
     val pin = rememberSpeedDialToggle(playlist)
     val model =
         playlistMediaMenuModel(
@@ -57,7 +73,7 @@ fun PlaylistMenu(
             hideFromLibraryLabel = hideFromLibraryLabel,
             onExport = onExport,
             onRename = onRename,
-            additionalActions = additionalActions,
+            additionalActions = listOfNotNull(stopDownload) + additionalActions,
             onDelete = onDelete,
         )
     MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !download.isConfirming() }) {
