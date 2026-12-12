@@ -73,7 +73,7 @@ import com.metrolist.shared.model.LyricsWithProvider as LyricsWithProviderModel
 internal const val LYRICS_PREVIEW_VIDEO_ID = "dQw4w9WgXcQ"
 internal const val LYRICS_PREVIEW_DURATION_MS = 213_000L
 private val VIDEO_SPECIFIC_LYRICS_PROVIDERS =
-    listOf(LyricsProvider.YOUTUBESUBTITLE, LyricsProvider.YOUTUBE, LyricsProvider.SIMPMUSIC)
+    listOf(LyricsProvider.YOUTUBESUBTITLE, LyricsProvider.YOUTUBE, LyricsProvider.SIMPMUSIC, LyricsProvider.LIMUSIC)
 
 // Keep saved lyrics from retired providers available offline.
 private fun isRetiredLyricsProvider(provider: String): Boolean =

@@ -1212,6 +1212,7 @@
     <!-- Translators: Supporting text beneath the upstream providers option in the lyrics. -->
     <!-- Translators: Supporting text beneath the provider better lyrics option in the lyrics. -->
     <string name="lyrics_provider_better_lyrics_description">Word-synced TTML with singer roles, background vocals, and transliterations when available</string>
+    <string name="lyrics_provider_limusic_description">Community lyrics synced to the exact YouTube video</string>
     <!-- Translators: Supporting text beneath the provider unison option in the lyrics. -->
     <string name="lyrics_provider_unison_description">This crowdsourced source matches by YouTube ID or metadata. It can return word-synced, line-synced or plain lyrics.</string>
     <!-- Translators: Supporting text beneath the provider LrcLib option in the lyrics. -->
@@ -2110,6 +2111,7 @@
     <string name="brand_lyprio" translatable="false">Lyprio</string>
     <!-- Translators: Option or section label for better lyrics in the settings. -->
     <string name="brand_better_lyrics" translatable="false">BetterLyrics</string>
+    <string name="brand_limusic" translatable="false">Limusic</string>
     <!-- Translators: Option or section label for unison in the settings. -->
     <string name="brand_unison" translatable="false">Unison</string>
     <!-- Translators: Option or section label for LrcLib in the settings. -->

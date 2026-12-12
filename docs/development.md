@@ -353,6 +353,8 @@ Android accepts TTF and OTF imports from document providers regardless of their 
 
 Prefer word-synced lyrics is on by default. Automatic lookup searches enabled Lyprio, lrc.red and LRCLIB in that order, then the remaining enabled providers in their configured order. It displays usable lyrics as soon as they arrive, including plain text and line timing, while continuing to search for word timing. The first word-synced result stops all further provider lookups. If none has word timing, lookup keeps the best result, preferring line timing over plain text and provider order for ties.
 
+Limusic looks up [community lyrics](https://limusic.app/lyrics/) by YouTube video ID. The source picker can select a submission for that exact video even when another provider wins automatic lookup. A custom title or artist search skips Limusic.
+
 This primary order also applies to live-lyrics videos. `preferVideoProviders` moves caption and YouTube sources ahead of only the remaining providers, after Lyprio, lrc.red and LRCLIB.
 
 Automatic lrc.red and LRCLIB lookups each make one attempt, without retrying failed requests or broadening their metadata query. Turning off Prefer word-synced lyrics allows lookup to stop at line timing. User edits and explicit source choices always take priority. Cached automatic results are used offline only while their provider is enabled. Changing the source order reloads the current song's lyrics.

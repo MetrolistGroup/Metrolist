@@ -9,6 +9,59 @@ import kotlin.test.assertTrue
 
 class MlxParserTest {
     @Test
+    fun sparseLimusicRomanizationKeepsLongLyricsReadable() {
+        val lines = (1..2499).joinToString(",") { """{"time_ms":${it * 1000},"text":"Line"}""" }
+        val response =
+            """
+            {"video_id":"J42CQsVbEGU","lines":[
+                $lines,{"time_ms":2500000,"text":"朝","romanized":"asa"}
+            ]}
+            """.trimIndent()
+        val mlx = requireNotNull(limusicToMlx(response, "J42CQsVbEGU", "Song", "Artist", false))
+        val parsed = MlxParser.parse(mlx).lines
+        assertEquals(2500, parsed.size)
+        assertEquals("asa", parsed.last().romanizedText)
+    }
+
+    @Test
+    fun limusicKeepsSyllableTimingAndSeparatesBackingVocalsForTheExactVideo() {
+        val response =
+            """
+            {
+              "video_id":"J42CQsVbEGU","revision":2,"origin":"community","authors":["alex","sam"],
+              "singers":{"v2":"Guest"},
+              "lines":[
+                {"time_ms":16977,"end_time_ms":18821,"agent":"v2","text":"Good morning Echo","words":[
+                  {"text":"Good ","start_ms":16977,"end_ms":17194},
+                  {"text":"morn","start_ms":17327,"end_ms":17577},
+                  {"text":"ing","start_ms":17577,"end_ms":18821},
+                  {"text":"Echo","start_ms":17113,"end_ms":17930,"bg":true}
+                ]},
+                {"time_ms":19600,"agent":"v2","text":"Next line"},
+                {"time_ms":19600,"agent":"v1","text":"朝","romanized":"asa"}
+              ]
+            }
+            """.trimIndent()
+        assertNull(limusicToMlx(response, "otherVideo1", "Song", "Artist", true))
+        val mlx = requireNotNull(limusicToMlx(response, "J42CQsVbEGU", "Song", "Artist", true))
+        val document = MlxParser.parse(mlx)
+        assertTrue(document.meta.ignoreRetiming)
+        assertEquals("alex, sam", document.meta.lyricsCurator)
+        assertEquals("Guest", document.agents["v2"]?.name)
+        val first = document.lines.first()
+        assertEquals("v2", first.agent)
+        assertEquals("Good morning", first.text)
+        assertEquals("Echo", first.backgroundText)
+        val words = requireNotNull(first.words)
+        assertEquals(17.194, words.first().endTime)
+        assertEquals(17.327, words[1].startTime)
+        assertTrue(words.last().isBackground)
+        assertEquals(19_600L, document.lines.last().time)
+        assertEquals("v1", document.lines.last().agent)
+        assertEquals(listOf(null, null, "asa"), document.lines.map { it.romanizedText })
+    }
+
+    @Test
     fun rejectsKugouChineseTranslationInRomanizationWithoutChangingOtherFields() {
         for (translation in listOf("你好", "Hello 世界", "\uD840\uDC00", "\uFA11")) {
             val mlx =
