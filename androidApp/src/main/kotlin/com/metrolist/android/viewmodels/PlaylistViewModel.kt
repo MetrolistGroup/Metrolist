@@ -13,7 +13,6 @@ import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.PlaylistSongAlreadyPresentException
 import com.metrolist.shared.api.YouTubeRepository
-import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.api.playlistSuggestions
 import com.metrolist.shared.api.shouldLoadPlaylistPage
 import com.metrolist.shared.db.MusicDatabase
@@ -37,6 +36,7 @@ import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.playlist_metadata_unavailable
 import com.metrolist.shared.generated.resources.playlist_removed_from_youtube
 import com.metrolist.shared.generated.resources.playlist_unavailable
+import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.removed_songs_from_playlist
 import com.metrolist.shared.generated.resources.skipped_duplicate
 import com.metrolist.shared.generated.resources.you
@@ -144,6 +144,7 @@ class PlaylistViewModel(
     private val mutationMutex = Mutex()
     private val reorderMutex = mutationMutex
     private var playlistLoadJob: Job? = null
+    private var editableRefreshJob: Job? = null
 
     val presentationOptions = mutableStateOf(PlaylistPresentationOptions())
     private val _presentation = mutableStateOf(PlaylistPresentation())
@@ -162,6 +163,8 @@ class PlaylistViewModel(
         songs: List<SongItem>,
         suggestions: List<SongItem> = emptyList(),
         hasMore: Boolean = false,
+        expectedSongs: List<SongItem>? = null,
+        durationSongs: List<SongItem> = songs,
         metadata: () -> Unit,
     ) {
         val options = presentationOptions.value
@@ -170,6 +173,8 @@ class PlaylistViewModel(
             withContext(Dispatchers.Default) {
                 prepareLoadedPlaylist(BlockedContent.filterSongs(songs), BlockedContent.filterSongs(suggestions), options, hasMore)
             }
+        // A drag can change the displayed order while the remote item IDs are being cached.
+        if (expectedSongs != null && _songs.value !== expectedSongs) return
         Snapshot.withMutableSnapshot {
             _hasCompleteStoredSnapshot.value = false
             metadata()
@@ -177,7 +182,7 @@ class PlaylistViewModel(
             reorderOriginalSongs = null
             reorderMovingIndices = emptySet()
             _songs.value = loaded.songs
-            _durationSongs.value = songs
+            _durationSongs.value = durationSongs
             _suggestions.value = loaded.suggestions
             if (presentationOptions.value == options) {
                 sourceIndices = loaded.sourceIndices
@@ -250,12 +255,14 @@ class PlaylistViewModel(
             _playlistTrackCount.intValue = 0
             _isFavorite.value = false
         }
+        val refreshingEditablePlaylist = _playlistInfo.value?.isEditable == true
         _playlistId.value = playlistId
         cancelSearchLoad()
         pageLoadJob?.cancel()
         _page.value = null
         _hasCompleteStoredSnapshot.value = false
         playlistLoadJob?.cancel()
+        editableRefreshJob = null
         playlistLoadJob =
             viewModelScope.launch {
                 mutationMutex.withLock {
@@ -306,43 +313,26 @@ class PlaylistViewModel(
                         ) {
                             return@launch
                         }
+                        val remoteId = localEntity?.browseId ?: id
+                        val hasAllStoredTracks =
+                            stored?.browseId?.isSyncablePlaylistId() == true &&
+                                stored.remoteSongCount?.let { _durationSongs.value.size >= it } == true
+                        if (refreshingEditablePlaylist && hasAllStoredTracks && PlaybackNetworkStateStore.current.connected) {
+                            // A later edit cancels this load without waiting for every continuation.
+                            editableRefreshJob = launch { refreshEditablePlaylist(id, remoteId) }
+                            return@withLock
+                        }
                         if (!hadCachedPlaylist || _songs.value.isEmpty()) {
                             _isLoading.value = true
                         }
 
-                        val page =
-                            withContext(Dispatchers.IO) {
-                                val repository = repositoryProvider()
-                                val first = repository.getPlaylistPageData(localEntity?.browseId ?: id, applyContentFilters = false)
-                                if (!first.isOffline && stored != null && stored.remoteHeader == null &&
-                                    stored.browseId?.isSyncablePlaylistId() == true &&
-                                    stored.remoteSongCount?.let { _durationSongs.value.size >= it } == true
-                                ) {
-                                    repository.completePlaylistPage(first, applyContentFilters = false)
-                                } else {
-                                    first
-                                }
-                            }
-                        val data = page.sections
-                        if (data.isEmpty()) {
+                        val page = fetchPlaylistPage(remoteId, complete = hasAllStoredTracks && stored?.remoteHeader == null)
+                        if (page.sections.isEmpty()) {
                             if (!hadCachedPlaylist) _errorMessage.value = getString(Res.string.playlist_unavailable)
                             return@launch
                         }
 
-                        val customCover = database.dao().findPlaylistEntity(id)?.customThumbnailUrl
-                        val playlistInfo =
-                            data["header"]
-                                ?.filterIsInstance<PlaylistItem>()
-                                ?.firstOrNull()
-                                ?.withNavigationThumbnail(thumbnailHint)
-                                ?.copy(customThumbnail = customCover)
-                        val songs = data.playlistSongs().preservePlaylistOccurrenceMappings(_songs.value)
-                        if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs)
-                        publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore) {
-                            _playlistInfo.value = playlistInfo
-                            _page.value = page
-                            _playlistTrackCount.intValue = songs.size
-                        }
+                        publishRemotePlaylist(id, page)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (t: Throwable) {
@@ -356,6 +346,64 @@ class PlaylistViewModel(
                     }
                 }
             }
+    }
+
+    private suspend fun fetchPlaylistPage(
+        remoteId: String,
+        complete: Boolean,
+    ): PlaylistPage =
+        withContext(Dispatchers.IO) {
+            val repository = repositoryProvider()
+            val first = repository.getPlaylistPageData(remoteId, applyContentFilters = false)
+            if (complete && !first.isOffline) repository.completePlaylistPage(first, applyContentFilters = false) else first
+        }
+
+    private suspend fun refreshEditablePlaylist(
+        id: String,
+        remoteId: String,
+    ) {
+        val originalSongs = _songs.value
+        val originalTracks = _durationSongs.value
+        try {
+            val page = fetchPlaylistPage(remoteId, complete = true)
+            mutationMutex.withLock {
+                if (_playlistId.value != id || _durationSongs.value !== originalTracks) return
+                if (page.isOffline || page.sections.isEmpty()) {
+                    _errorMessage.value = getString(Res.string.error_unknown)
+                    return
+                }
+                publishRemotePlaylist(id, page, originalSongs)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            mutationMutex.withLock {
+                if (_playlistId.value != id || showMissingPlaylist(e, id)) return
+                _errorMessage.value = getString(Res.string.error_unknown)
+            }
+        }
+    }
+
+    private suspend fun publishRemotePlaylist(
+        id: String,
+        page: PlaylistPage,
+        expectedSongs: List<SongItem>? = null,
+    ) {
+        val data = page.sections
+        val customCover = database.dao().findPlaylistEntity(id)?.customThumbnailUrl
+        val playlistInfo =
+            data["header"]
+                ?.filterIsInstance<PlaylistItem>()
+                ?.firstOrNull()
+                ?.withNavigationThumbnail(thumbnailHint)
+                ?.copy(customThumbnail = customCover)
+        val songs = page.songs.preservePlaylistOccurrenceMappings(expectedSongs ?: _songs.value)
+        if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs)
+        publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore, expectedSongs) {
+            _playlistInfo.value = playlistInfo
+            _page.value = page
+            _playlistTrackCount.intValue = songs.size
+        }
     }
 
     fun loadForSearch() {
@@ -489,7 +537,7 @@ class PlaylistViewModel(
                 playlist.playlist.isLocal || playlist.playlist.isEditable ||
                     playlist.playlist.browseId == null
             }
-        publishLoadedSongs(songs) {
+        publishLoadedSongs(songs, _suggestions.value) {
             _hasCompleteStoredSnapshot.value =
                 PlaybackNetworkStateStore.current.connected && playlist.playlist.hasCompleteStoredSongs(songs)
             _playlistTrackCount.intValue = playlistSongs.size
@@ -528,6 +576,16 @@ class PlaylistViewModel(
         if (songs.isEmpty() || _operationState.value.inProgressSongIds.isNotEmpty()) return
         _operationState.value = PlaylistOperationState(inProgressSongIds = songs.mapTo(mutableSetOf()) { it.id })
         applicationScope.launch(Dispatchers.Main.immediate) {
+            val needsItemId =
+                _playlistInfo.value?.isLocal == false &&
+                    songs.any { it.playlistLocalMappingId != null && it.playlistSetVideoId == null }
+            if (needsItemId) {
+                // The refresh needs the mutation lock to publish the new occurrence IDs.
+                do {
+                    val load = playlistLoadJob
+                    load?.join()
+                } while (_playlistId.value == playlistId && load !== playlistLoadJob)
+            }
             mutationMutex.withLock {
                 try {
                     val songs = if (_playlistId.value == playlistId) currentOccurrences(songs) else emptyList()
@@ -542,11 +600,18 @@ class PlaylistViewModel(
                             publishLoadedSongs(liked) { _playlistTrackCount.intValue = liked.size }
                         }
                     } else {
+                        val removals = if (needsItemId) resolveRemovalIds(songs) else songs
+                        if (removals == null) {
+                            val message = getString(Res.string.playlist_update_failed)
+                            _errorMessage.value = message
+                            _operationState.value = PlaylistOperationState(message = message)
+                            return@withLock
+                        }
                         removeSongsFromStoredPlaylist(
                             database = database,
                             repository = repositoryProvider(),
                             playlistId = playlistId,
-                            songs = songs,
+                            songs = removals,
                         ).getOrThrow()
 
                         if (_playlistId.value == playlistId) {
@@ -559,9 +624,14 @@ class PlaylistViewModel(
                                 }
                             if (remoteId != null) {
                                 val removed = songs.toSet()
-                                val remaining = _durationSongs.value.filterNot { it in removed }
-                                publishLoadedSongs(remaining, _suggestions.value, _page.value?.hasMore == true) {
-                                    _playlistTrackCount.intValue = remaining.size
+                                val remainingTracks = _durationSongs.value.filterNot { it in removed }
+                                publishLoadedSongs(
+                                    _songs.value.filterNot { it in removed },
+                                    _suggestions.value,
+                                    _page.value?.hasMore == true,
+                                    durationSongs = remainingTracks,
+                                ) {
+                                    _playlistTrackCount.intValue = remainingTracks.size
                                 }
                                 loadPlaylist(playlistId)
                             } else {
@@ -596,6 +666,17 @@ class PlaylistViewModel(
         }
     }
 
+    private suspend fun resolveRemovalIds(songs: List<SongItem>): List<SongItem>? {
+        // A refresh can cache item IDs without replacing the order being dragged.
+        return songs.map { song ->
+            if (song.playlistSetVideoId != null) return@map song
+            val mappingId = song.playlistLocalMappingId ?: return null
+            val mapping = database.dao().playlistSongMaps(song.id).firstOrNull { it.id == mappingId } ?: return null
+            if (mapping.pendingAccountKey != null) return@map song
+            song.copy(playlistSetVideoId = mapping.setVideoId ?: return null)
+        }
+    }
+
     private fun currentOccurrences(requested: List<SongItem>): List<SongItem> =
         requested
             .mapNotNull { song ->
@@ -603,6 +684,7 @@ class PlaylistViewModel(
                     current.id == song.id &&
                         when {
                             song.playlistSetVideoId != null -> current.playlistSetVideoId == song.playlistSetVideoId
+                            song.playlistOccurrenceId != null && current.playlistOccurrenceId == song.playlistOccurrenceId -> true
                             song.playlistLocalMappingId != null -> current.playlistLocalMappingId == song.playlistLocalMappingId
                             else -> current == song
                         }
@@ -652,7 +734,7 @@ class PlaylistViewModel(
                         } else if (remoteId != null) {
                             repositoryProvider().addToPlaylist(remoteId, song.id, allowDuplicate = allowDuplicate).getOrThrow()
                         }
-                        if (remoteId != null && _playlistId.value == playlistId) loadPlaylist(remoteId, forceRefresh = true)
+                        if (remoteId != null && _playlistId.value == playlistId) loadPlaylist(playlistId, forceRefresh = true)
                     }
                     _operationState.value =
                         PlaylistOperationState(
@@ -767,10 +849,22 @@ class PlaylistViewModel(
             preview.add(to, preview.removeAt(from))
             preparedMoves += prepareSongMove(playlistId, movingSong, targetSong, from < to, preview.getOrNull(to + 1))
         }
+        val refresh = editableRefreshJob?.takeIf { _page.value == null }
         pendingReorder = {
+            // Moving a new row or inserting before it requires its YouTube item ID.
+            refresh?.join()
             reorderMutex.withLock {
                 try {
                     preparedMoves.forEach { it() }
+                    val remoteId = _playlistInfo.value?.id
+                    if (refresh != null && refresh === editableRefreshJob && _playlistId.value == playlistId &&
+                        preparationGeneration == remoteMovePreparationGeneration && remoteId != null
+                    ) {
+                        // Reloading cached rows here could discard the next drag before it finishes.
+                        _errorMessage.value = null
+                        editableRefreshJob = viewModelScope.launch { refreshEditablePlaylist(playlistId, remoteId) }
+                        playlistLoadJob = editableRefreshJob
+                    }
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
