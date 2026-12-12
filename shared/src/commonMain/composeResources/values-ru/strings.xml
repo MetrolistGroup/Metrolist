@@ -554,7 +554,7 @@
     <string name="listen_together_end_session">Закончить сессию</string>
     <string name="listen_together_leave">Выйти</string>
     <string name="listen_together_guest_choice_title">Listen Together</string>
-    <string name="listen_together_guest_choice_message">Добавить эту музыку в очередь комнаты или выйти из «Слушать Вместе» и слушать самостоятельно?</string>
+    <string name="listen_together_guest_choice_message">Добавить эту музыку в очередь комнаты или выйти из Listen Together и слушать самостоятельно?</string>
     <string name="listen_together_guest_queue">Добавить в очередь комнаты</string>
     <string name="listen_together_guest_solo">Выйти и слушать одному</string>
     <string name="listen_together_waiting_for_approval">Ожидание одобрения вашего запроса хостом…</string>
@@ -1342,7 +1342,7 @@
     <string name="settings_artist_banner_source">Источник баннера исполнителя</string>
     <string name="settings_artist_source_custom">Пользовательский</string>
     <string name="settings_seconds_value">%1$d секунд</string>
-    <string name="settings_playback_speed_locked_listen_together">Скорость воспроизведения фиксирована при использовании Слушать Вместе</string>
+    <string name="settings_playback_speed_locked_listen_together">Скорость воспроизведения фиксирована при использовании Listen Together</string>
     <string name="settings_diagnostic_logging">Диагностическое логирование</string>
     <string name="settings_diagnostic_logging_description">Записывать диагностику приложения в локальный лог</string>
     <string name="settings_view_application_logs">Просмотреть логи приложения</string>
@@ -1461,7 +1461,7 @@
     <string name="app_logs">Логи приложения</string>
     <string name="no_logs_available">Нет доступных логов</string>
     <string name="export_logs">Экспорт логов</string>
-    <string name="create_backup">Создать бэкап</string>
+    <string name="create_backup">Создать резервную копию</string>
     <string name="create_backup_desc">Экспортировать все настройки, аккаунты, учётные данные и данные библиотеки</string>
     <string name="restore_backup">Восстановить резервную копию</string>
     <string name="restore_backup_desc">Импортировать резервную копию Metrolist с Android или компьютера и перезапустить приложение</string>
@@ -1583,8 +1583,8 @@
     <string name="restore_replaces_data">Это заменяет ваши данные настройки, учетные данные, аккаунты и данные библиотеки. Metrolist перезапустится автоматически.</string>
     <string name="create_backup_countdown">Создание резервной копии (%1$d)</string>
     <string name="listen_together_how_it_works">Как это работает</string>
-    <string name="listen_together_how_it_works_body">Слушать Вместе синхронизирует воспроизведение музыки с друзьями. Хост управляет воспроизведением, а у гостей оно синхронизируется автоматически.</string>
-    <string name="listen_together_how_it_works_bullets">• Создайте комнату чтобы стать хостом\n• Поделитесь вашим кодом комнаты с друзьями\n• Гости могут присоединиться, используя код комнаты\n• Только хост может управлять воспроизведением</string>
+    <string name="listen_together_how_it_works_body">Listen Together синхронизирует воспроизведение музыки с друзьями. Хост управляет воспроизведением, а у гостей оно синхронизируется автоматически.</string>
+    <string name="listen_together_how_it_works_bullets">• Создайте комнату, чтобы стать хостом\n• Поделитесь вашим кодом комнаты с друзьями\n• Гости могут присоединиться, используя код комнаты\n• Только хост может управлять воспроизведением</string>
     <string name="remove_server">Удалить сервер</string>
     <string name="discord_disconnected">Отключено</string>
     <string name="discord_logged_in">Авторизован</string>
