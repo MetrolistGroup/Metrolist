@@ -353,7 +353,14 @@ private fun rememberHomePagination(
     val loadMore by rememberUpdatedState(onLoadMore)
     var scrollRevision by remember(listState) { mutableLongStateOf(0L) }
     val connection =
-        remember(listState, uiState.selectedChip, uiState.sessionKey, uiState.contentLocaleSignature) {
+        remember(
+            listState,
+            uiState.selectedChip,
+            uiState.sessionKey,
+            uiState.contentLocaleSignature,
+            uiState.chipFeedGeneration,
+            uiState.isRefreshing || uiState.isRevalidating,
+        ) {
             HomeScrollConnection(listState) { scrollRevision++ }
         }
 
