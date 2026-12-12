@@ -246,7 +246,7 @@
     <string name="preview">Prévisualisation</string>
     <string name="about">À propos</string>
     <string name="credits_android_lead">Développeur·euse Android principal·e</string>
-    <string name="credits_desktop_lead">Développeur desktop principal</string>
+    <string name="credits_desktop_lead">Développeur principal de la version du bureau</string>
     <string name="credits_creator">Créateur de Metrolist</string>
     <string name="credits_android_developer">Développeur Android</string>
     <string name="credits_desktop_developer">Développeur desktop</string>
@@ -2745,4 +2745,6 @@
     <string name="resume_on_bluetooth_connect">Reprendre la lecture à la connexion Bluetooth</string>
     <string name="wrapped_home_card_dismissed">Votre Wrapped %1$s apparaît dans les Statistiques jusqu'au 31 décembre.</string>
     <string name="car_lights_title"></string>
+    <string name="download_cancel_all_confirmation">Annuler tous les téléchargements en attente ? Les téléchargements complétés seront conservés.</string>
+    <string name="discord_activity_sharing_hint">Si votre activité n'est pas visible aux autres, vérifiez si l'option "Partager mon activité" est activée dans vos préférences sur Discord.</string>
 </resources>
