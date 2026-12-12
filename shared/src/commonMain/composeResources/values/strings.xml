@@ -713,10 +713,10 @@
     <string name="explicit_only">Explicit songs only</string>
     <!-- Translators: Supporting text beneath the explicit only option in the settings. -->
     <string name="explicit_only_desc">Hide songs that are not marked explicit</string>
-    <!-- Translators: Label for the setting that plays the uncut audio of explicit Russian-language songs whose streaming release has words muted. -->
-    <string name="uncut_russian_audio">Uncut audio for Russian songs</string>
-    <!-- Translators: Supporting text beneath the uncut audio for Russian songs option in the settings. -->
-    <string name="uncut_russian_audio_desc">Play the official music video audio of explicit Russian songs when it is the same recording, so muted words are intact</string>
+    <!-- Translators: Label for the setting that plays explicit Russian-language songs without the words muted in their streaming release. -->
+    <string name="uncensored_russian_songs">Uncensored Russian songs</string>
+    <!-- Translators: Supporting text beneath the uncensored Russian songs option in the settings. -->
+    <string name="uncensored_russian_songs_desc">Play the audio of the official music video, which has no muted words, when it is within 3 seconds of the album track</string>
 
     <!-- Translators: Imperative action label for backup in the Backup & Restore. -->
     <string name="action_backup">Back up</string>
@@ -3256,10 +3256,6 @@
     <string name="details_desc">View song information</string>
     <!-- Translators: Supporting text beneath the play next option in the media item menus and playback queue. -->
     <string name="play_next_desc">Add to the top of your queue</string>
-    <!-- Translators: Song menu option, shown only for Russian-language songs, that plays the official music video's audio because the streaming release has words muted. -->
-    <string name="play_uncut_version">Play uncut version</string>
-    <!-- Translators: Supporting text beneath the play uncut version option in the song menu. -->
-    <string name="play_uncut_version_desc">Play the music video audio, where muted words are intact</string>
     <!-- Translators: Supporting text beneath the add to queue option in the media item menus and playback queue. -->
     <string name="add_to_queue_desc">Add to the bottom of your queue</string>
     <!-- Translators: Supporting text beneath the download option in the downloads. -->
