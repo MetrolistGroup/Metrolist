@@ -2893,4 +2893,8 @@
     <string name="cast_listen_together_active">Esci da Listen Together prima di avviare la trasmissione.</string>
     <string name="cast_device_description_url">URL di descrizione del dispositivo</string>
     <string name="cast_device_description_url_hint">Usa l'URL HTTP di descrizione del renderer con il suo indirizzo IPv4 privato. I nomi host non sono supportati.</string>
+    <string name="device_connect_server_port_label">Porta fissa del server</string>
+    <string name="device_connect_server_port_hint">Immetti un numero da 1024 a 65535 oppure 0 per automatico.</string>
+    <string name="device_connect_server_port_auto">Automatico (casuale)</string>
+    <string name="device_connect_server_port_auto_active">Automatico (%1$d)</string>
 </resources>
