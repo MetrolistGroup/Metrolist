@@ -63,7 +63,6 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -136,7 +135,6 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.SongDetailsContent
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
-import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.uiEnhanced
@@ -154,15 +152,10 @@ import com.metrolist.shared.ui.components.SleepTimerDialog as SharedSleepTimerDi
 @Composable
 fun PersistentPlayerDrawer(
     colorScheme: ColorScheme,
+    preferredWidth: Dp,
     availableWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val preferredWidth =
-        when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
-            AdaptiveWidthBreakpoint.COMPACT -> 300.dp
-            AdaptiveWidthBreakpoint.MEDIUM, AdaptiveWidthBreakpoint.EXPANDED -> 320.dp
-            else -> 400.dp
-        }
     val drawerOpen =
         UiState.showPersistentPlayerDrawer &&
             PlayerState.currentTrack != null &&
@@ -190,15 +183,10 @@ fun PersistentPlayerDrawer(
 @Composable
 fun LyricsDrawer(
     colorScheme: ColorScheme,
+    preferredWidth: Dp,
     availableWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
-    val preferredWidth =
-        when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
-            AdaptiveWidthBreakpoint.COMPACT -> 300.dp
-            AdaptiveWidthBreakpoint.MEDIUM, AdaptiveWidthBreakpoint.EXPANDED -> 320.dp
-            else -> 420.dp
-        }
     val drawerOpen =
         UiState.showLyricsDrawer &&
             PlayerState.currentTrack != null &&

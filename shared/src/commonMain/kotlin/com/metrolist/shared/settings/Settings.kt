@@ -78,6 +78,8 @@ import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DeletedPlaylistIdsJsonKey
 import com.metrolist.shared.constants.DensityScaleKey
+import com.metrolist.shared.constants.DesktopLyricsPaneWidthKey
+import com.metrolist.shared.constants.DesktopQueuePaneWidthKey
 import com.metrolist.shared.constants.DesktopRenderBackendKey
 import com.metrolist.shared.constants.DesktopStoppedDownloadIdsJsonKey
 import com.metrolist.shared.constants.DesktopWindowPlacementKey
@@ -1064,6 +1066,8 @@ class Settings(
             NavItem(NavigationId.LISTEN_TOGETHER),
         ).joinToString(",") { "${it.id}:${it.visible}" },
     )
+    var desktopQueuePaneWidth by preference(DesktopQueuePaneWidthKey, 360f)
+    var desktopLyricsPaneWidth by preference(DesktopLyricsPaneWidthKey, 360f)
     var desktopWindowPosition by preference(DesktopWindowPositionKey, "")
     var desktopWindowPlacement by preference(DesktopWindowPlacementKey, "")
     var savedWidth by preference(1080)

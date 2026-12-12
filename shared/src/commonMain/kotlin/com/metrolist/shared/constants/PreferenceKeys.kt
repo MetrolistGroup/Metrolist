@@ -16,6 +16,8 @@ val DelegatedSessionDataSyncIdKey = "delegatedSessionDataSyncId"
 
 val DiscordPendingAuthSessionKey = "discordPendingAuthSession"
 val DiscordAlbumTemplateKey = "discordAlbumTemplate"
+val DesktopQueuePaneWidthKey = "desktopQueuePaneWidth"
+val DesktopLyricsPaneWidthKey = "desktopLyricsPaneWidth"
 val DesktopWindowPositionKey = "desktopWindowPosition"
 val DesktopWindowPlacementKey = "desktopWindowPlacement"
 

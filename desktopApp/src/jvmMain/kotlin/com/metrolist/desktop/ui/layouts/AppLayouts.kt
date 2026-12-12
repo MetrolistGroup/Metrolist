@@ -61,6 +61,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
@@ -119,6 +123,7 @@ import com.metrolist.shared.ui.navigation.navigationId
 import com.metrolist.shared.ui.navigation.screenForNavigationId
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Cursor
+import kotlin.reflect.KMutableProperty0
 
 data class LayoutState(
     val searchText: String,
@@ -471,30 +476,51 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
     }
 }
 
+private val MainContentPadding = 8.dp
+private val ResizeHandleWidth = 12.dp
+private val MinimumPlayerPaneWidth = 280.dp
+
+private fun KMutableProperty0<Float>.preferredPaneWidth(): Dp {
+    val width = get().dp
+    return if (width.value.isFinite() && width >= MinimumPlayerPaneWidth) width else Settings.shared.defaultValue(this).dp
+}
+
 @Composable
 private fun PaneResizeHandle(
-    onDrag: (Float) -> Unit,
-    onReset: () -> Unit,
-    modifier: Modifier = Modifier,
+    widthPreference: KMutableProperty0<Float>,
+    maxWidth: Dp,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val resizeCursor = remember { PointerIcon(Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR)) }
+    val currentMaxWidth by rememberUpdatedState(maxWidth)
+    val currentWidthPreference by rememberUpdatedState(widthPreference)
+    val currentDensity by rememberUpdatedState(LocalDensity.current)
+    val dragState =
+        rememberDraggableState { deltaPx ->
+            val maxAllowedWidth = currentMaxWidth
+            val preference = currentWidthPreference
+            val width = preference.preferredPaneWidth().coerceAtMost(maxAllowedWidth)
+            val delta = with(currentDensity) { deltaPx.toDp() }
+            val resizedWidth = (width + delta).coerceIn(MinimumPlayerPaneWidth, maxAllowedWidth)
+            if (resizedWidth != width) preference.set(resizedWidth.value)
+        }
 
     Box(
         modifier =
-            modifier
+            Modifier
                 .fillMaxHeight()
-                .width(12.dp)
+                .width(ResizeHandleWidth)
                 .pointerHoverIcon(resizeCursor)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
-                    onDoubleClick = onReset,
+                    onDoubleClick = { widthPreference.set(Settings.shared.defaultValue(widthPreference)) },
                     onClick = {},
                 ).draggable(
                     orientation = Orientation.Horizontal,
                     interactionSource = interactionSource,
-                    state = rememberDraggableState { delta -> onDrag(delta) },
+                    state = dragState,
+                    reverseDirection = LocalLayoutDirection.current == LayoutDirection.Ltr,
                 ),
         contentAlignment = Alignment.Center,
     ) {
@@ -513,37 +539,42 @@ private fun ColumnScope.MainLayoutContent(
     onLibraryScrollStateChange: (LazyGridState) -> Unit,
 ) {
     BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxSize()) {
-        val availableSupportingWidth = (maxWidth - LayoutConstants.MinimumPrimaryPaneWidth).coerceAtLeast(0.dp)
-        val playerDrawersOverlayContent = availableSupportingWidth < 280.dp
         val overlayWidth = maxWidth
+        val availableSupportingWidth = overlayWidth - LayoutConstants.MinimumPrimaryPaneWidth - MainContentPadding * 2
+        val playerDrawersOverlayContent = availableSupportingWidth < MinimumPlayerPaneWidth + ResizeHandleWidth
+        val canShowBoth = availableSupportingWidth >= (MinimumPlayerPaneWidth + ResizeHandleWidth) * 2
         val deviceConnectWidth = deviceConnectSideSheetWidth(maxWidth)
         val deviceConnectOverlaysContent = maxWidth - deviceConnectWidth < LayoutConstants.MinimumPrimaryPaneWidth
 
         SideEffect {
             if (!PlayerState.isExpanded) {
-                UiState.playerPanels.canShowBoth = availableSupportingWidth >= 560.dp
+                UiState.playerPanels.canShowBoth = canShowBoth
             }
             UiState.isDeviceConnectPanelModal = deviceConnectOverlaysContent
         }
 
         val isQueueOpen = UiState.showPersistentPlayerDrawer && PlayerState.currentTrack != null
         val isLyricsOpen = UiState.showLyricsDrawer && PlayerState.currentTrack != null
-        val density = LocalDensity.current
+        val queueWidthPreference = Settings.shared::desktopQueuePaneWidth
+        val lyricsWidthPreference = Settings.shared::desktopLyricsPaneWidth
+        val preferredQueueWidth = queueWidthPreference.preferredPaneWidth()
+        val preferredLyricsWidth = lyricsWidthPreference.preferredPaneWidth()
+        val singlePaneWidth = (availableSupportingWidth - ResizeHandleWidth).coerceAtLeast(MinimumPlayerPaneWidth)
+        val combinedPaneWidth = (availableSupportingWidth - ResizeHandleWidth * 2).coerceAtLeast(MinimumPlayerPaneWidth * 2)
+        val splitPanes = isQueueOpen && isLyricsOpen
 
-        var queuePaneWidth by remember { mutableStateOf(360.dp) }
-        var lyricsPaneWidth by remember { mutableStateOf(360.dp) }
-
+        // Give each pane half the available space, plus any space the other pane doesn't need.
         val maxQueueWidth =
-            if (isQueueOpen && isLyricsOpen) {
-                (availableSupportingWidth - lyricsPaneWidth).coerceAtLeast(280.dp)
+            if (splitPanes) {
+                maxOf(combinedPaneWidth / 2, combinedPaneWidth - preferredLyricsWidth)
             } else {
-                availableSupportingWidth.coerceAtLeast(280.dp)
+                singlePaneWidth
             }
         val maxLyricsWidth =
-            if (isQueueOpen && isLyricsOpen) {
-                (availableSupportingWidth - queuePaneWidth).coerceAtLeast(280.dp)
+            if (splitPanes) {
+                maxOf(combinedPaneWidth / 2, combinedPaneWidth - preferredQueueWidth)
             } else {
-                availableSupportingWidth.coerceAtLeast(280.dp)
+                singlePaneWidth
             }
 
         Box(Modifier.fillMaxSize()) {
@@ -552,7 +583,7 @@ private fun ColumnScope.MainLayoutContent(
                     Modifier
                         .fillMaxSize()
                         .background(colorScheme.surfaceContainer)
-                        .padding(8.dp),
+                        .padding(MainContentPadding),
             ) {
                 StandardContentSurface(
                     route = route,
@@ -587,20 +618,13 @@ private fun ColumnScope.MainLayoutContent(
                     ) {
                         Row(modifier = Modifier.fillMaxHeight()) {
                             PaneResizeHandle(
-                                onDrag = { deltaPx ->
-                                    val deltaDp = with(density) { -deltaPx.toDp() }
-                                    queuePaneWidth = (queuePaneWidth + deltaDp).coerceIn(280.dp, maxQueueWidth)
-                                },
-                                onReset = { queuePaneWidth = 360.dp },
+                                widthPreference = queueWidthPreference,
+                                maxWidth = maxQueueWidth,
                             )
                             DesktopQueueContent(
                                 onDismiss = { UiState.showPersistentPlayerDrawer = false },
                                 colorScheme = colorScheme,
-                                modifier =
-                                    Modifier
-                                        .width(
-                                            queuePaneWidth.coerceIn(280.dp, maxQueueWidth),
-                                        ).fillMaxHeight(),
+                                modifier = Modifier.width(preferredQueueWidth.coerceAtMost(maxQueueWidth)).fillMaxHeight(),
                             )
                         }
                     }
@@ -628,20 +652,13 @@ private fun ColumnScope.MainLayoutContent(
                     ) {
                         Row(modifier = Modifier.fillMaxHeight()) {
                             PaneResizeHandle(
-                                onDrag = { deltaPx ->
-                                    val deltaDp = with(density) { -deltaPx.toDp() }
-                                    lyricsPaneWidth = (lyricsPaneWidth + deltaDp).coerceIn(280.dp, maxLyricsWidth)
-                                },
-                                onReset = { lyricsPaneWidth = 360.dp },
+                                widthPreference = lyricsWidthPreference,
+                                maxWidth = maxLyricsWidth,
                             )
                             DesktopLyricsContent(
                                 onClose = { UiState.showLyricsDrawer = false },
                                 colorScheme = colorScheme,
-                                modifier =
-                                    Modifier
-                                        .width(
-                                            lyricsPaneWidth.coerceIn(280.dp, maxLyricsWidth),
-                                        ).fillMaxHeight(),
+                                modifier = Modifier.width(preferredLyricsWidth.coerceAtMost(maxLyricsWidth)).fillMaxHeight(),
                                 isVisible = !PlayerState.isExpanded && !UiState.videoFullscreenObscuresPlayer,
                             )
                         }
@@ -655,8 +672,16 @@ private fun ColumnScope.MainLayoutContent(
 
             if (playerDrawersOverlayContent) {
                 Row(Modifier.align(Alignment.CenterEnd).fillMaxHeight()) {
-                    PersistentPlayerDrawer(colorScheme = colorScheme, availableWidth = overlayWidth)
-                    LyricsDrawer(colorScheme = colorScheme, availableWidth = overlayWidth)
+                    PersistentPlayerDrawer(
+                        colorScheme = colorScheme,
+                        preferredWidth = preferredQueueWidth,
+                        availableWidth = overlayWidth,
+                    )
+                    LyricsDrawer(
+                        colorScheme = colorScheme,
+                        preferredWidth = preferredLyricsWidth,
+                        availableWidth = overlayWidth,
+                    )
                 }
             }
 
