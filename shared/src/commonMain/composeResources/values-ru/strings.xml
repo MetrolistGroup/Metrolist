@@ -1178,8 +1178,8 @@
     <string name="unmute">Вкл. звук</string>
     <string name="listen_together_logs">Логи подключения</string>
     <string name="listen_together_no_logs">Пока нет логов</string>
-    <string name="listen_together_auto_approval_joins">Автоодобрение запросов на присоединение</string>
-    <string name="listen_together_auto_approval_suggestions">Автоодобрение предложений песни</string>
+    <string name="listen_together_auto_approval_joins">Автоматически одобрять запросы на вход</string>
+    <string name="listen_together_auto_approval_suggestions">Автоматически одобрять предложенные треки</string>
     <string name="listen_together_auto_approval_suggestions_desc">Автоматически одобрять и добавлять в очередь предложения песен от гостей</string>
     <string name="listen_together_sync_volume">Синхронизировать с громкостью хоста</string>
     <string name="listen_together_sync_volume_desc">Гости следуют уровню громкости хоста</string>
