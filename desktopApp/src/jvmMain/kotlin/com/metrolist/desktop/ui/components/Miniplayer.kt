@@ -595,7 +595,12 @@ private fun MiniplayerLyrics(
             derivedStateOf(structuralEqualityPolicy()) { lineSync.activeLineIndices.lastOrNull() ?: -1 }
         }
         if (hasTiming && maxHeight < 72.dp) {
-            lyrics.getOrNull(activeIndex)?.let { line ->
+            val compactIndex by remember(lineSync) {
+                derivedStateOf(structuralEqualityPolicy()) {
+                    if (lineSync.gapRange != null) -1 else lineSync.displayedLineIndex
+                }
+            }
+            lyrics.getOrNull(compactIndex)?.let { line ->
                 Text(
                     text = contextLyricsText(line),
                     modifier = Modifier.fillMaxWidth(),
