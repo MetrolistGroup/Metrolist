@@ -328,9 +328,6 @@ class MusicService :
 
         internal val running = MutableStateFlow(false)
 
-        // App connections and media-session clients can select playback independently.
-        internal val explicitPlaybackGeneration = AtomicLong()
-
         // Car App 1.9 still requires a MediaSessionCompat token for templated playback controls.
         @Suppress("DEPRECATION")
         internal val compatSessionToken = MutableStateFlow<MediaSessionCompat.Token?>(null)
@@ -3652,8 +3649,9 @@ class MusicService :
         }
 
     internal fun playFromSearch(request: VoiceSearchRequest) {
+        val generation = PlaybackSelections.reserve()
         serviceScope.launch {
-            val generation = automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked)
+            automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked, generation)
             val result =
                 try {
                     resolveVoicePlayback(request, generation)
@@ -4223,10 +4221,10 @@ class MusicService :
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             isForPlayback: Boolean,
-        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
-            serviceScope.future {
-                val generation =
-                    if (isForPlayback) automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked) else null
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val generation = if (isForPlayback) PlaybackSelections.reserve() else null
+            return serviceScope.future {
+                if (generation != null) automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked, generation)
                 (application as App).startup.await()
                 if (generation != null) return@future resolveVoicePlayback(VoiceSearchRequest(""), generation)
 
@@ -4239,6 +4237,7 @@ class MusicService :
                     player.currentPosition.value,
                 )
             }
+        }
 
         override fun onSetMediaItems(
             session: MediaSession,
@@ -4246,18 +4245,16 @@ class MusicService :
             mediaItems: MutableList<MediaItem>,
             startIndex: Int,
             startPositionMs: Long,
-        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
-            serviceScope.future {
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            // Reserve arrival order now. Untrusted controllers must pass queue validation before taking over.
+            val requestGeneration = PlaybackSelections.reserve()
+            return serviceScope.future {
                 val canBrowse = canBrowseLibrary(session, controller)
                 val isAssistant = isAssistantController(controller)
                 val canReplaceQueue = canBrowse || isAssistant
-                val requestGeneration =
-                    if (canReplaceQueue) {
-                        automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked)
-                    } else {
-                        // Preserve arrival order without superseding playback before the queue entry is verified.
-                        automotivePlaybackRequestGate.reserveGeneration()
-                    }
+                if (canReplaceQueue) {
+                    automotivePlaybackRequestGate.start(AndroidListenTogetherManager.isGuestPlaybackLocked, requestGeneration)
+                }
                 (application as App).startup.await()
                 // Legacy controllers can connect before the saved queue is available for item lookup.
                 awaitPlaybackRestore()
@@ -4369,6 +4366,7 @@ class MusicService :
                     canApply = playable != null && !AndroidListenTogetherManager.isGuestPlaybackLocked,
                 )
             }
+        }
     }
 
     private fun syncDiscordState() {

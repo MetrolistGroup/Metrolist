@@ -70,6 +70,8 @@ class DeviceConnectRemote(
 
     @Volatile private var canonical: DcPlaybackSnapshot? = null
     private var controllerAnchorMs = 0L
+    private var selectionRevision = 0L
+    private var selectionSender: String? = null
     private var awaitingTarget: String? = null
     private var awaitingPull = false
     private var pullAfterConfirmation = false
@@ -535,6 +537,9 @@ class DeviceConnectRemote(
         val current = canonical
         if (current != null && current.sessionId == snapshot.sessionId) {
             if (snapshot.revision < current.revision || (snapshot.revision == current.revision && applyJob?.isActive == true)) return
+            if (message.selectionRevision > current.revision && message.selectionRevision <= snapshot.revision) {
+                port?.onRemoteSelection()
+            }
         }
         clearPending()
         val accepted =
@@ -599,6 +604,9 @@ class DeviceConnectRemote(
             return
         }
         val updated = current.copy(revision = message.revision, trackRevision = message.trackRevision, playback = playback)
+        if (message.selectionRevision > current.revision && message.selectionRevision <= updated.revision) {
+            port?.onRemoteSelection()
+        }
         canonical = updated
         controllerAnchorMs = monotonicClockMs()
         updatePlaybackError(current.playback.playbackError, playback.playbackError)
@@ -648,6 +656,8 @@ class DeviceConnectRemote(
             sendError(requester, DcSyncError.TOO_LARGE)
             return false
         }
+        selectionRevision = 0L
+        selectionSender = null
         canonical = initial
         return true
     }
@@ -688,6 +698,9 @@ class DeviceConnectRemote(
                 queueStateId = newId(),
             )
         if (!fitsTransport(DcSyncMessageType.STATE, adopted)) return sendError(peerId, DcSyncError.TOO_LARGE)
+        selectionRevision = adopted.revision
+        selectionSender = peerId
+        port?.onRemoteSelection()
         canonical = adopted
         controllers += peerId
         publishState()
@@ -698,6 +711,7 @@ class DeviceConnectRemote(
 
     private suspend fun receiveTransferBack(snapshot: DcPlaybackSnapshot) {
         if (!validDcPlayback(snapshot.playback) || !snapshot.playback.isShareableDeviceConnectState()) return
+        port?.onRemoteSelection()
         if (pullAfterConfirmation) state.value.targetId?.let { completedPullSessions[it] = snapshot.sessionId }
         clearPending()
         cancelApplyAndWait()
@@ -765,6 +779,7 @@ class DeviceConnectRemote(
         command: DcPlaybackCommand,
         expectedQueue: Long,
         allowExtend: Boolean = true,
+        natural: Boolean = false,
     ) {
         val current = canonical ?: return
         if ((command.isQueueIndexed() && expectedQueue != current.queueRevision) ||
@@ -816,10 +831,12 @@ class DeviceConnectRemote(
             commandError(sender, DcSyncError.TOO_LARGE)
             return
         }
-        // Count a peer's selection once, before a possible queue extension. Natural advances use the local device ID.
+        // Count a peer's selection once, before a possible queue extension.
         val selection =
-            change.trackChanged || command.action == DcPlaybackAction.NEXT ||
-                command.action == DcPlaybackAction.PREVIOUS || command.action == DcPlaybackAction.REPLACE_QUEUE
+            !natural && (
+                change.trackChanged || command.action == DcPlaybackAction.NEXT ||
+                    command.action == DcPlaybackAction.PREVIOUS || command.action == DcPlaybackAction.REPLACE_QUEUE
+            )
         if (allowExtend && selection && sender != localDeviceId()) port?.onRemoteSelection()
         val seek = change.trackChanged || command.action in setOf(DcPlaybackAction.SEEK, DcPlaybackAction.PREVIOUS)
         if (allowExtend && (
@@ -844,6 +861,10 @@ class DeviceConnectRemote(
             target.setVolume(playback.volume)
         }
         if (command.action == DcPlaybackAction.REPLACE_QUEUE && command.explicitRadioQueue) port?.onExplicitRadioRequest()
+        if (selection) {
+            selectionRevision = updated.revision
+            selectionSender = sender
+        }
         canonical = updated
         updatePlaybackError(current.playback.playbackError, playback.playbackError)
         publishState()
@@ -1063,7 +1084,7 @@ class DeviceConnectRemote(
                             return@enqueue
                         }
                     }
-                    handleCommand(sender, command, canonical?.queueRevision ?: return@enqueue, allowExtend = false)
+                    handleCommand(sender, command, canonical?.queueRevision ?: return@enqueue, allowExtend = false, natural = natural)
                 }
             }
         return true
@@ -1078,7 +1099,7 @@ class DeviceConnectRemote(
                 DcPlaybackCommand(DcPlaybackAction.NEXT)
             }
         if (command.action == DcPlaybackAction.NEXT && extendQueueBeforeNext(localDeviceId(), command, current, natural = true)) return
-        handleCommand(localDeviceId(), command, current.queueRevision, allowExtend = false)
+        handleCommand(localDeviceId(), command, current.queueRevision, allowExtend = false, natural = true)
     }
 
     private fun startTicker() {
@@ -1301,15 +1322,31 @@ class DeviceConnectRemote(
         snapshot: DcPlaybackSnapshot,
     ): Boolean =
         DcJson
-            .encodeToString(DcSyncMessage(type, sessionId = snapshot.sessionId, snapshot = snapshot, queueStateId = snapshot.queueStateId))
-            .encodeToByteArray()
+            .encodeToString(
+                DcSyncMessage(
+                    type,
+                    sessionId = snapshot.sessionId,
+                    snapshot = snapshot,
+                    queueStateId = snapshot.queueStateId,
+                    selectionRevision = if (type == DcSyncMessageType.STATE) snapshot.revision else 0L,
+                ),
+            ).encodeToByteArray()
             .size <= DEVICE_CONNECT_MAX_PLAYBACK_BYTES
 
     private suspend fun sendChecked(
         peerId: String,
         message: DcSyncMessage,
     ) {
-        if (!send(peerId, message)) _state.value = _state.value.copy(error = DcSyncError.UNAVAILABLE)
+        // Repeat the revision on snapshots and clock updates so a resync cannot lose the selection.
+        val outgoing =
+            if (selectionRevision != 0L && peerId != selectionSender &&
+                (message.type == DcSyncMessageType.STATE || message.type == DcSyncMessageType.UPDATE)
+            ) {
+                message.copy(selectionRevision = selectionRevision)
+            } else {
+                message
+            }
+        if (!send(peerId, outgoing)) _state.value = _state.value.copy(error = DcSyncError.UNAVAILABLE)
     }
 
     private suspend fun sendError(
