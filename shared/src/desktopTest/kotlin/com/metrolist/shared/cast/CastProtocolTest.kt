@@ -644,6 +644,7 @@ class CastProtocolTest {
             val address = InetAddress.getLoopbackAddress()
             val server = ServerSocket(0, 1, address).apply { soTimeout = 5_000 }
             val finishReplay = CompletableDeferred<Unit>()
+            val playbackConfirmed = CompletableDeferred<Unit>()
             val replaySeek = CompletableDeferred<Unit>()
             val replayAsserted = CompletableDeferred<Unit>()
             val receiver =
@@ -664,8 +665,14 @@ class CastProtocolTest {
                         sendPacket(output, 19, """{"event":{"type":1,"item":{"url":"http://localhost/first"}}}""")
                         assertEquals(1, readPacket(input).first)
                         sendPacket(output, 19, """{"event":{"type":1,"item":{"url":"http://localhost/first"}}}""")
+                        sendPacket(output, 15, """{"generationTime":100,"playData":{"url":"http://localhost/first"}}""")
+                        sendPacket(output, 6, """{"generationTime":101,"state":1}""")
+                        sendPacket(output, 15, """{"generationTime":200,"playData":{"url":"http://localhost/second"}}""")
+                        sendPacket(output, 6, """{"generationTime":199,"state":1}""")
                         sendPacket(output, 7, """{"volume":0.25}""")
                         finishReplay.await()
+                        sendPacket(output, 6, """{"generationTime":201,"state":1}""")
+                        playbackConfirmed.await()
                         sendPacket(output, 19, """{"event":{"type":1,"item":{"url":"http://localhost/second"}}}""")
                         replaySeek.await()
                         sendPacket(output, 19, """{"event":{"type":1,"item":{"url":"http://localhost/second"}}}""")
@@ -726,6 +733,8 @@ class CastProtocolTest {
                     assertFalse(session.state.value.hasEnded)
                     assertTrue(session.state.value.isBuffering)
                     finishReplay.complete(Unit)
+                    session.state.first { it.isPlaying && !it.isBuffering }
+                    playbackConfirmed.complete(Unit)
                     session.state.first { it.hasEnded }
                     assertFalse(session.state.value.isBuffering)
                     session.seekTo(12_000)
