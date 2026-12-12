@@ -19,6 +19,7 @@ import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_failed
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.error_unknown
+import com.metrolist.shared.generated.resources.history
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.HistoryEntryUi
 import com.metrolist.shared.model.toSongItem
@@ -56,6 +57,7 @@ fun HistoryScreen(
     var deleteEntry by remember { mutableStateOf<HistoryEntryUi?>(null) }
     val entries = uiState.uiEntries
     val displayedEntries = uiState.uiDisplayedEntries
+    val historyTitle = stringResource(Res.string.history)
 
     HistoryContent(
         headerActions = { BuiltinPlaylistMenuButton(BuiltinPlaylist.HISTORY, koinInject<MusicDatabase>()) },
@@ -79,7 +81,18 @@ fun HistoryScreen(
         onQueryChange = viewModel::setQuery,
         onSortChange = viewModel::setSortMode,
         onRefresh = viewModel::retry,
-        onPlay = { playerConnection.playSong(it.toSongItem(), url = "") },
+        onPlay = { entry ->
+            val index = displayedEntries.indexOfFirst { it.id == entry.id }
+            if (index >= 0) {
+                playerConnection.playQueue(
+                    songs = displayedEntries.map(HistoryEntryUi::toSongItem),
+                    startIndex = index,
+                    queueTitle = historyTitle,
+                    finite = true,
+                    shuffleModeEnabled = false,
+                )
+            }
+        },
         onSongMenu = { menuEntry = it },
         onToggleSelection = { viewModel.toggleSelection(it.toLong()) },
         onSelectAll = { viewModel.selectAll(it.mapTo(mutableSetOf(), String::toLong)) },
