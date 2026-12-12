@@ -144,6 +144,7 @@ class PlaylistViewModel(
     private val mutationMutex = Mutex()
     private val reorderMutex = mutationMutex
     private var playlistLoadJob: Job? = null
+    private var editableRefreshJob: Job? = null
 
     val presentationOptions = mutableStateOf(PlaylistPresentationOptions())
     private val _presentation = mutableStateOf(PlaylistPresentation())
@@ -257,6 +258,7 @@ class PlaylistViewModel(
         _page.value = null
         _hasCompleteStoredSnapshot.value = false
         playlistLoadJob?.cancel()
+        editableRefreshJob = null
         playlistLoadJob =
             viewModelScope.launch {
                 mutationMutex.withLock {
@@ -313,7 +315,7 @@ class PlaylistViewModel(
                                 stored.remoteSongCount?.let { _durationSongs.value.size >= it } == true
                         if (refreshingEditablePlaylist && hasAllStoredTracks && PlaybackNetworkStateStore.current.connected) {
                             // A later edit cancels this load without waiting for every continuation.
-                            launch { refreshEditablePlaylist(id, remoteId) }
+                            editableRefreshJob = launch { refreshEditablePlaylist(id, remoteId) }
                             return@withLock
                         }
                         if (!hadCachedPlaylist || _songs.value.isEmpty()) {
@@ -360,8 +362,8 @@ class PlaylistViewModel(
         try {
             val page = fetchPlaylistPage(remoteId, complete = true)
             mutationMutex.withLock {
-                if (_playlistId.value != id) return
-                if (page.isOffline || page.sections.isEmpty() || _songs.value !== originalSongs) {
+                if (_playlistId.value != id || _songs.value !== originalSongs) return
+                if (page.isOffline || page.sections.isEmpty()) {
                     _errorMessage.value = getString(Res.string.error_unknown)
                     return
                 }
@@ -812,6 +814,8 @@ class PlaylistViewModel(
         if (fromIndex !in currentSongs.indices || toIndex !in currentSongs.indices || fromIndex == toIndex) return
         val order = currentSongs.indices.toList().moveSelection(fromIndex, toIndex, selectedIndices)
         if (order == currentSongs.indices.toList()) return
+        // The in-flight refresh has the old order. Restart it after the last move is saved.
+        editableRefreshJob?.cancel()
         val reorderedSongs = order.map(currentSongs::get)
         if (reorderOriginalSongs == null) reorderOriginalSongs = currentSongs
         applyMoveToPresentation(currentSongs, reorderedSongs, order)
@@ -835,6 +839,11 @@ class PlaylistViewModel(
             reorderMutex.withLock {
                 try {
                     preparedMoves.forEach { it() }
+                    if (editableRefreshJob?.isCancelled == true && _playlistId.value == playlistId &&
+                        preparationGeneration == remoteMovePreparationGeneration
+                    ) {
+                        loadPlaylist(forceRefresh = true)
+                    }
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
