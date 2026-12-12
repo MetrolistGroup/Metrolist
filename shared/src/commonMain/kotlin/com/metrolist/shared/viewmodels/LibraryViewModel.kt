@@ -242,7 +242,8 @@ class LibraryViewModel(
     private var playlistDeletionVersion = 0L
     private var cachedRemoteItems: List<YTItem> = emptyList()
     private var cachedRemoteAccountKey: String? = null
-    private var observedAccountKey = currentLibraryAccountKey()
+    private var observedAccountKey = Settings.shared.lastLibraryRefreshAccount.ifBlank { currentLibraryAccountKey() }
+    private var observedPageId = currentLibraryPageId()
     private var cachedBookmarkSnapshot = LibraryBookmarkMutations.capture()
 
     fun setActive(active: Boolean) {
@@ -355,22 +356,12 @@ class LibraryViewModel(
             }
         }
         scope.launch {
-            val accountKey = currentLibraryAccountKey()
-            val cachedAccount = Settings.shared.lastLibraryRefreshAccount
-            val accountChanged = cachedAccount.isNotBlank() && cachedAccount != accountKey
-            if (accountChanged) {
-                LibraryDeletionTracker.clear()
-                cachedRemoteItems = emptyList()
-                Settings.shared.lastLibraryRefreshEpoch = 0L
-                _uiState.update { it.copy(isLoading = true, items = emptyList()) }
-            }
-            if (cachedAccount.isBlank()) Settings.shared.lastLibraryRefreshAccount = accountKey
             var initialSession = true
             GlobalYouTube.innerTube.sessionFlow
                 .map { it.delegatedSessionId }
                 .distinctUntilChanged()
                 .collect { pageId ->
-                    refresh(force = !initialSession || accountChanged || pageId != null)
+                    refresh(force = !initialSession || pageId != null)
                     initialSession = false
                 }
         }
@@ -470,34 +461,38 @@ class LibraryViewModel(
         syncRetryJob?.cancel()
         syncRetryJob = null
         val accountKey = currentLibraryAccountKey()
-        val accountChanged =
-            observedAccountKey != accountKey ||
-                Settings.shared.lastLibraryRefreshAccount.let { it.isNotBlank() && it != accountKey }
+        val pageId = currentLibraryPageId()
+        // A retry before the first complete sync is still on the same account.
+        val accountChanged = observedAccountKey != accountKey || observedPageId != pageId
         if (accountChanged) {
+            if (observedAccountKey != accountKey) LibraryDeletionTracker.clear()
             observedAccountKey = accountKey
+            observedPageId = pageId
             cachedRemoteItems = emptyList()
             cachedRemoteAccountKey = null
             reconciliationFilter = null
-            LibraryDeletionTracker.clear()
+            Settings.shared.lastLibraryRefreshAccount = ""
             Settings.shared.lastLibraryRefreshEpoch = 0L
-            _uiState.update { it.copy(items = emptyList(), albums = emptyList(), isLoading = true) }
+            _uiState.update { state ->
+                state.copy(
+                    items = state.items.filter { it is PlaylistItem && it.isLocal },
+                    albums = emptyList(),
+                    isLoading = true,
+                    isRefreshing = false,
+                )
+            }
         }
         if (refreshInProgress) {
-            if (accountChanged) {
-                _uiState.update { it.copy(items = emptyList(), albums = emptyList(), isLoading = true, isRefreshing = false) }
-            }
             if (force || accountChanged) pendingRefresh = true
             return
         }
-        if (!force && !accountChanged &&
+        if (!force && !accountChanged && Settings.shared.lastLibraryRefreshAccount == accountKey &&
             !shouldRefreshLibrary(Clock.System.now().toEpochMilliseconds(), Settings.shared.lastLibraryRefreshEpoch)
         ) {
             return
         }
         refreshInProgress = true
         val generation = ++refreshGeneration
-        // Installing a brand page keeps the account key, so results fetched before it must also match the page.
-        val pageId = currentLibraryPageId()
 
         fun isCurrentRefresh() =
             generation == refreshGeneration && currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId
@@ -567,8 +562,12 @@ class LibraryViewModel(
                     return@launch
                 }
                 cachedRemoteItems =
-                    (if (completeRefresh) hydratedRemote else mergeLibraryItems(cachedRemoteItems, hydratedRemote))
-                        .let(LibraryDeletionTracker::filterDeleted)
+                    if (completeRefresh) {
+                        hydratedRemote
+                    } else {
+                        val retained = LibraryBookmarkMutations.filterRemoved(cachedRemoteItems, cachedBookmarkSnapshot)
+                        mergeLibraryItems(retained, hydratedRemote)
+                    }.let(LibraryDeletionTracker::filterDeleted)
                 cachedRemoteAccountKey = accountKey
                 cachedBookmarkSnapshot = bookmarkSnapshot
                 if (canReconcile && completeRefresh) {
@@ -740,11 +739,19 @@ class LibraryViewModel(
     private suspend fun loadLocal(requested: Set<LocalLibraryCollection>) {
         val deletionVersion = playlistDeletionVersion
         val accountKey = currentLibraryAccountKey()
+        val pageId = currentLibraryPageId()
+        val useStoredPlaylists =
+            (Settings.shared.lastLibraryRefreshAccount == accountKey && observedPageId == pageId) ||
+                (!repository.canManagePlaylists() && Settings.shared.innerTubeCookie.isBlank())
+
+        fun isCurrentRead() =
+            deletionVersion == playlistDeletionVersion && currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId
+
         // Some collections depend on the account, so a partial reload must not keep another account's cache.
         val collections = if (accountKey == localItemsAccountKey) requested else LocalLibraryCollection.entries.toSet()
         val localReadSnapshot = LibraryBookmarkMutations.capture()
         val loaded = database?.let { loadLocalItemsWithHistory(it, collections) }.orEmpty()
-        if (deletionVersion != playlistDeletionVersion || currentLibraryAccountKey() != accountKey) {
+        if (!isCurrentRead()) {
             // The discarded read consumed these requests; queue them again so the cached collections do not stay stale.
             requestLocalReload(collections)
             return
@@ -766,11 +773,24 @@ class LibraryViewModel(
         val loadedLocal = LocalLibraryCollection.entries.flatMap { localItems[it].orEmpty() }.let(LibraryDeletionTracker::filterDeleted)
         val accountRemoteItems =
             LibraryBookmarkMutations.filterRemoved(
-                cachedRemoteItems.takeIf { cachedRemoteAccountKey == accountKey }.orEmpty(),
+                cachedRemoteItems
+                    .takeIf { cachedRemoteAccountKey == accountKey && cachedBookmarkSnapshot.session.delegatedSessionId == pageId }
+                    .orEmpty(),
                 cachedBookmarkSnapshot,
             )
         val currentLocal = LibraryBookmarkMutations.filterRemoved(loadedLocal, localReadSnapshot)
-        val local = reconciliationFilter?.filter(currentLocal, accountKey) ?: currentLocal
+        val reconciled = reconciliationFilter?.filter(currentLocal, accountKey) ?: currentLocal
+        val local =
+            if (useStoredPlaylists) {
+                reconciled
+            } else {
+                // Stored remote bookmarks have no owner. Only reuse rows confirmed for this account.
+                val remoteKeys = accountRemoteItems.filterIsInstance<PlaylistItem>().mapTo(mutableSetOf(), ::libraryItemKey)
+                reconciled.filter { item ->
+                    item !is PlaylistItem || item.isLocal || libraryItemKey(item) in remoteKeys ||
+                        LibraryBookmarkMutations.choice(libraryItemKey(item)) == true
+                }
+            }
         val localKeys = local.mapTo(mutableSetOf(), ::libraryItemKey)
         val remote =
             accountRemoteItems.filterNot {
@@ -785,7 +805,7 @@ class LibraryViewModel(
                 local
             }
         val albums = database?.let { loadAlbumPageItems(it, items) }.orEmpty()
-        if (deletionVersion != playlistDeletionVersion || currentLibraryAccountKey() != accountKey) return
+        if (!isCurrentRead()) return
         publishRefreshedItems(items, deletionVersion, albums, localCollectionSongs)
     }
 
