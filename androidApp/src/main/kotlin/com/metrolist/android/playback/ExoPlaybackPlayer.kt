@@ -810,7 +810,11 @@ class ExoPlaybackPlayer(
     override val isNextPlaybackRendering: Boolean
         get() = nextPlayer?.isPlaying == true
     override val canFadeOutAfterPromotion: Boolean
-        get() = nextPlaylistIndex == C.INDEX_UNSET && activeVideoSource == null && activeVideoSurface == null
+        get() =
+            nextPlaylistIndex == C.INDEX_UNSET &&
+                !Settings.shared.videoViewerVisible &&
+                activeVideoSource == null && activeVideoSurface == null &&
+                nextVideoSource == null && nextResource?.hasVideo != true
     override val bufferedPosition: StateFlow<Long> = _bufferedPosition.asStateFlow()
     override val duration: StateFlow<Long> = _duration.asStateFlow()
     override val currentPlaybackResource: StateFlow<PlaybackResource?> = _currentPlaybackResource.asStateFlow()
@@ -2743,7 +2747,7 @@ class ExoPlaybackPlayer(
     private suspend fun runFadeOut(tail: FadingOutPlayer) {
         while (currentCoroutineContext().isActive && fadingOut === tail) {
             val promotedHeld = !exo.playWhenReady || exo.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE
-            val tailStopped = !tail.player.isPlaying && tail.player.playbackState != Player.STATE_BUFFERING
+            val tailStopped = !tail.player.isPlaying
             val nowMs = SystemClock.elapsedRealtime()
             val tailPositionMs = tail.positionMs()
             tail.audioSource?.updatePlaybackPosition(tailPositionMs)
