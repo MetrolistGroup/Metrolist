@@ -4382,7 +4382,7 @@ class MusicService :
         val cast = castManager.state.value.takeIf { it.isConnected }
         val isLoading =
             isPlaybackLoading.value ||
-                (cast?.isBuffering ?: (player.wantsPlayback && player.playbackState == Player.STATE_BUFFERING))
+                (cast?.isBuffering ?: (player.wantsPlaybackState.value && player.playbackStateFlow.value == Player.STATE_BUFFERING))
         val isPlaying = !isLoading && (cast?.isPlaying ?: player.isPlaying.value)
 
         val timestamps =
