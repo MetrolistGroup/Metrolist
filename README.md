@@ -36,7 +36,7 @@
 <h1><a id="screenshots"></a>Android screenshots</h1>
 
 <img src="fastlane/metadata/android/en-US/images/Screenshots/1.png" alt="Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/2.png" alt="library screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/2.png" alt="Library screen" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/Screenshots/3.png" alt="Recognize music screen" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/Screenshots/4.png" alt="Listen together screen" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/Screenshots/5.png" alt="Player screen" width="30%" />
@@ -46,26 +46,26 @@
 
 <div align="center">
 
-<h1><a id="screenshots"></a>Desktop screenshot</h1>
+<h1><a id="screenshots"></a>Desktop screenshots</h1>
 
-<img src="fastlane/metadata/android/en-US/images/Screenshots/7.png" alt="Home screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/desktop-1.png" alt="Home screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/desktop-2.png" alt="Library screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/desktop-3.png" alt="Player screen" width="30%" />
 
 </div>
 
 <div align="center">
 
-<h1><a id="screenshots"></a>ios screenshots</h1>
+<h1><a id="screenshots"></a>iOS screenshots</h1>
 
 <img src="fastlane/metadata/android/en-US/images/Screenshots/ios-1.png" alt="Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-2.png" alt="library screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-2.png" alt="Library screen" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/Screenshots/ios-3.png" alt="Listen together screen" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/Screenshots/ios-4.png" alt="Player screen screen" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/Screenshots/ios-5.png" alt="Artist screen" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/Screenshots/ios-6.png" alt="Account menu" width="30%" />
 
 </div>
-
--->
 
 <div align="center">
 <h1>Features</h1>
