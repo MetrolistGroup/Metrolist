@@ -4,7 +4,9 @@ Metrolist uses [glyphmind 0.2.0](https://github.com/nyxiereal/glyphmind) for com
 
 ## Display and timing
 
-`lyricsRomanizationEnabled` remains the generation and display gate. The Larger text setting, original-script toggle, enabled language list and `cyrillicByLine` retain their behavior. Provider romanization remains authoritative. Glyphmind aligns generated text with the original word boundaries; the adapter preserves all timestamps, background flags and spacing flags.
+`lyricsRomanizationEnabled` remains the generation and display gate. The Larger text setting, original-script toggle, enabled language list and `cyrillicByLine` retain their behavior. Provider romanization remains authoritative.
+
+For word-synced lyrics, Metrolist sends lead and backing vocals to Glyphmind separately so syllables stay with their singer. It puts the romanized words back in their original order and preserves timestamps, background flags and spacing flags.
 
 Japanese uses the NORMAL-mode Kuromoji 0.9.0 lattice algorithm ported to Kotlin. Kana rules and sokuon splitting retain Metrolist's output. Mandarin uses the former JVM MPY1 table on every platform. Arabic, Thai, Hangul, Devanagari, Gurmukhi and Cyrillic use the downloaded core tables.
 

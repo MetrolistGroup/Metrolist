@@ -80,12 +80,31 @@ object LyricsRomanizer {
         words: List<WordTimestamp>,
         enabledLanguages: Set<String>,
         cyrillicByLine: Boolean,
-    ): Pair<String, List<WordTimestamp>>? =
-        engine()
-            .romanizeWords(fullText, line, words.map(WordTimestamp::toGlyphmind), enabledLanguages, cyrillicByLine)
+    ): Pair<String, List<WordTimestamp>>? {
+        val romanizer = engine()
+
+        suspend fun romanizeVocal(
+            source: String,
+            vocal: List<WordTimestamp>,
+        ) = romanizer
+            .romanizeWords(fullText, source, vocal.map(WordTimestamp::toGlyphmind), enabledLanguages, cyrillicByLine)
             ?.let { (text, romanized) ->
-                text to words.mapIndexed { index, word -> word.copy(text = romanized[index].text) }
+                text to vocal.mapIndexed { index, word -> word.copy(text = romanized[index].text) }
             }
+
+        if (words.none { it.isBackground } || words.all { it.isBackground }) return romanizeVocal(line, words)
+
+        // Glyphmind joins all input words before aligning syllables, even across vocal boundaries.
+        val (backing, lead) = words.partition(WordTimestamp::isBackground)
+        val leadRoman = romanizeVocal(line, lead)
+        val backingLine = backing.joinToString("") { it.text + if (it.hasTrailingSpace) " " else "" }.trim()
+        val backingRoman = romanizeVocal(backingLine, backing)
+        if (leadRoman == null && backingRoman == null) return null
+
+        val leadWords = (leadRoman?.second ?: lead).iterator()
+        val backingWords = (backingRoman?.second ?: backing).iterator()
+        return (leadRoman?.first ?: line) to words.map { if (it.isBackground) backingWords.next() else leadWords.next() }
+    }
 
     fun alignRomanizationAnchors(
         fullText: String,
