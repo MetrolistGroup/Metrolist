@@ -8,6 +8,7 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
@@ -35,6 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -54,8 +59,11 @@ import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.model.sortedForPlaylistPicker
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.tv.RequestTvFocus
+import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -159,7 +167,20 @@ fun PlaylistChooserContent(
     // A bottom sheet dismisses by drag, back or scrim, so it drops the close button and fills its full height.
     sheet: Boolean = false,
 ) {
-    Column(modifier.fillMaxWidth()) {
+    val isTv = LocalIsTv.current
+    val chooserModifier =
+        if (isTv) {
+            val focusRequester = remember { FocusRequester() }
+            if (!busy) RequestTvFocus(focusRequester)
+            // Keep the D-pad on the chooser controls instead of the sheet's scrim and drag handle.
+            modifier
+                .focusRequester(focusRequester)
+                .focusProperties { onExit = { cancelFocusChange() } }
+                .focusGroup()
+        } else {
+            modifier
+        }
+    Column(chooserModifier.fillMaxWidth()) {
         Row(
             modifier =
                 Modifier
@@ -303,7 +324,10 @@ fun PlaylistChooserContent(
                                     checked = playlist.id in selectedIds,
                                     enabled = !busy && !readOnly && playlist.id !in completedIds && playlist.id !in disabledIds,
                                     onCheckedChange = { onChoosePlaylist(playlist.id) },
-                                    modifier = Modifier.semantics { contentDescription = playlist.title },
+                                    modifier =
+                                        Modifier
+                                            .focusProperties { if (isTv) canFocus = false }
+                                            .semantics { contentDescription = playlist.title },
                                 )
                             },
                         ),
@@ -315,7 +339,11 @@ fun PlaylistChooserContent(
         Button(
             onClick = onAdd,
             enabled = !busy && selectedIds.any { it !in completedIds },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .then(if (isTv) Modifier.tvFocusHighlight(CircleShape) else Modifier),
             shapes = ButtonDefaults.shapes(),
         ) {
             Text(stringResource(Res.string.add))
