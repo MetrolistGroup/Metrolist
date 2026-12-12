@@ -114,7 +114,7 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.sound.playMetroHonk
+import com.metrolist.shared.ui.sound.playMetroHonkIfEnabled
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -463,9 +463,7 @@ fun PlayerPrimaryControls(
 
             PlayerPrimaryControlButton(
                 onClick = {
-                    if (honkOnTogglePlay && Settings.shared.sliderStyle == SliderStyle.METRO) {
-                        playMetroHonk()
-                    }
+                    playMetroHonkIfEnabled(honkOnTogglePlay)
                     haptics.toggle(!isPlaying)
                     onTogglePlay()
                 },
