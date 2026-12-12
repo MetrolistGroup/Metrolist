@@ -188,9 +188,7 @@ class PlayerConnection(
 ) : PlayerSession {
     internal fun playFromSearch(request: VoiceSearchRequest) {
         Settings.shared.pendingContinuePlayback = false
-        if (deferUntilConnected { playFromSearch(request) }) return
-        reserveExplicitPlaybackGeneration()
-        musicService?.playFromSearch(request)
+        playWhenConnected(reserveExplicitPlaybackGeneration()) { musicService?.playFromSearch(request) }
     }
 
     private var musicService: MusicService? = null
@@ -413,6 +411,14 @@ class PlayerConnection(
         if (!pendingCommands.defer(command)) return false
         ensureConnected()
         return true
+    }
+
+    private fun playWhenConnected(
+        generation: Long,
+        command: () -> Unit,
+    ) {
+        val play: () -> Unit = { if (generation == explicitPlaybackGeneration) command() }
+        if (!deferUntilConnected(play)) play()
     }
 
     suspend fun awaitConnected() {
@@ -809,7 +815,7 @@ class PlayerConnection(
     ) {
         Settings.shared.pendingContinuePlayback = false
         if (song.isUnavailable) return
-        reserveExplicitPlaybackGeneration()
+        val generation = reserveExplicitPlaybackGeneration()
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) {
             listenTogetherPlaybackRequestsState.tryEmit(ListenTogetherPlaybackRequest(song = song))
             return
@@ -827,7 +833,7 @@ class PlayerConnection(
         ) {
             return
         }
-        playSongInternal(song, url, startPositionMs, startVideo)
+        playWhenConnected(generation) { playSongInternal(song, url, startPositionMs, startVideo) }
     }
 
     private fun localSongChangeStartsPlayback(): Boolean =
@@ -844,7 +850,6 @@ class PlayerConnection(
         startPositionMs: Long = 0L,
         startVideo: Boolean = false,
     ) {
-        if (deferUntilConnected { playSongInternal(song, url, startPositionMs, startVideo) }) return
         if (url.isBlank() && song.startsRadio) {
             musicService?.playSongRadio(
                 song,
@@ -1041,13 +1046,23 @@ class PlayerConnection(
             }
             return
         }
-        if (deferUntilConnected {
-                playQueue(songs, startIndex, queueTitle, finite, shuffleModeEnabled, playlistPage, songsOnly, startVideo)
-            }
-        ) {
-            return
-        }
         val generation = reserveExplicitPlaybackGeneration()
+        playWhenConnected(generation) {
+            playConnectedQueue(generation, songs, startIndex, queueTitle, finite, shuffleModeEnabled, playlistPage, songsOnly, startVideo)
+        }
+    }
+
+    private fun playConnectedQueue(
+        generation: Long,
+        songs: List<SongItem>,
+        startIndex: Int,
+        queueTitle: String?,
+        finite: Boolean,
+        shuffleModeEnabled: Boolean?,
+        playlistPage: PlaylistPage?,
+        songsOnly: Boolean,
+        startVideo: Boolean,
+    ) {
         // Synced queue snapshots have no continuation cursor in the wire protocol.
         if (playlistPage?.hasMore == true &&
             (AndroidListenTogetherManager.isGuestPlaybackLocked || AndroidDeviceConnect.manager.remote.willStartRemotePlayback)
@@ -1418,14 +1433,14 @@ class PlayerConnection(
     }
 
     override fun startRadio(song: SongItem) {
-        if (deferUntilConnected { startRadio(song) }) return
         if (song.isUnavailable) return
-        reserveExplicitPlaybackGeneration()
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked) {
-            listenTogetherPlaybackRequestsState.tryEmit(ListenTogetherPlaybackRequest(song = song))
-            return
+        playWhenConnected(reserveExplicitPlaybackGeneration()) {
+            if (AndroidListenTogetherManager.isGuestPlaybackLocked) {
+                listenTogetherPlaybackRequestsState.tryEmit(ListenTogetherPlaybackRequest(song = song))
+            } else {
+                musicService?.playMix(song, startPlaying = localSongChangeStartsPlayback())
+            }
         }
-        musicService?.playMix(song, startPlaying = localSongChangeStartsPlayback())
     }
 
     override fun selectQueueChip(chipId: String) {
@@ -1727,7 +1742,7 @@ class PlayerConnection(
     }
 
     fun stop() {
-        reserveExplicitPlaybackGeneration()
+        val generation = reserveExplicitPlaybackGeneration()
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.CLEAR))) return
         if (musicService == null && !bindingRequested) {
             previewJob?.cancel()
@@ -1743,8 +1758,7 @@ class PlayerConnection(
             updateProgress()
             return
         }
-        if (deferUntilConnected { stop() }) return
-        musicService?.player?.stop()
+        playWhenConnected(generation) { musicService?.player?.stop() }
     }
 
     fun prepareDismissal(): () -> Unit {

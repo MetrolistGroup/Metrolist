@@ -530,9 +530,10 @@ fun MobileApp(
     fun playVideo(videoId: String) = videoLookup.play(videoId)
 
     fun playAlbum(album: AlbumItem) {
+        val generation = playbackController.reserveExplicitPlaybackGeneration()
         scope.launch {
             val songs = runCatching { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
-            if (songs.isNotEmpty()) playbackController.play(songs.first(), songs)
+            if (songs.isNotEmpty()) playbackController.playAtGeneration(generation, songs.first(), songs)
         }
     }
     var showAccountMenu by remember { mutableStateOf(false) }
