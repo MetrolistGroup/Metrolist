@@ -17,9 +17,9 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import meow.nyx.glyphmind.Dictionaries
 import meow.nyx.glyphmind.DictionaryPacks
 import meow.nyx.glyphmind.LanguageDetector
+import meow.nyx.glyphmind.containsJapaneseKanji
 import meow.nyx.glyphmind.LyricsRomanizer as GlyphmindRomanizer
 import meow.nyx.glyphmind.WordTimestamp as GlyphmindWord
 
@@ -103,17 +103,14 @@ object LyricsRomanizer {
         val backingRoman = romanizeVocal(backingLine, backing)
         if (leadRoman == null && backingRoman == null) return null
 
-        fun unchangedVocal(
-            source: String,
-            vocal: List<WordTimestamp>,
-        ): List<WordTimestamp> {
-            // The other vocal converted, so core is loaded. A separate dictionary may still be missing.
-            if (dictionariesReady || romanizer.requiredDictionaries(source, enabledLanguages).all { it == Dictionaries.core }) return vocal
-            return vocal.map { it.copy(romanizationPending = true) }
+        fun vocalWords(result: List<WordTimestamp>): List<WordTimestamp> {
+            // A partial reading can shift syllables, so retry the whole vocal if Han characters remain.
+            if (dictionariesReady || result.none { containsJapaneseKanji(it.text) }) return result
+            return result.map { it.copy(romanizationPending = true) }
         }
 
-        val leadWords = (leadRoman?.second ?: unchangedVocal(line, lead)).iterator()
-        val backingWords = (backingRoman?.second ?: unchangedVocal(backingLine, backing)).iterator()
+        val leadWords = vocalWords(leadRoman?.second ?: lead).iterator()
+        val backingWords = vocalWords(backingRoman?.second ?: backing).iterator()
         return (leadRoman?.first ?: line) to words.map { if (it.isBackground) backingWords.next() else leadWords.next() }
     }
 
