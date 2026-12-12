@@ -765,12 +765,14 @@ fun StatisticsDetailScreen(
         if (detail != StatisticsDetail.ALBUMS || loadingAlbums) return
 
         val generation = playback.reserveExplicitPlaybackGeneration()
+        val command = playback.playbackCommandGeneration
         pendingPlay.track(
             scope.launch {
                 loadingAlbums = true
                 noPlayableAlbums = false
                 try {
                     val songs = statisticsAlbumSongs(items.mapNotNull { it.album })
+                    if (command != playback.playbackCommandGeneration || generation != playback.explicitPlaybackGeneration) return@launch
                     when {
                         songs.isEmpty() -> noPlayableAlbums = true
                         shuffle -> playback.shuffleQueueAtGeneration(generation, songs)
