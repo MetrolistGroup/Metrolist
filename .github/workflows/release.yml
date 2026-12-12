@@ -113,15 +113,13 @@ jobs:
       upload-artifact: true
       artifact-name: release-android-foss
       require-signing: true
-    # No Sentry or Lyprio secrets: the FOSS APK must not carry them.
+    # No Sentry, Lyprio or Last.fm secrets: FOSS uses reproducible values from lastfm.properties.
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
 
   # x64 desktop packages are native images; ARM64 and macOS keep the JVM runtime.
   windows-native:

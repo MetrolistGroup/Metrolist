@@ -627,6 +627,14 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { localProperties.load(it) }
 }
 
+val lastFmPropertiesFile = rootProject.file("lastfm.properties")
+val lastFmProperties = Properties()
+if (lastFmPropertiesFile.exists()) {
+    lastFmPropertiesFile.inputStream().use { lastFmProperties.load(it) }
+}
+val committedLastFmKey = lastFmProperties.getProperty("LASTFM_API_KEY").orEmpty().trim()
+val committedLastFmSecret = lastFmProperties.getProperty("LASTFM_SECRET").orEmpty().trim()
+
 val generateBuildConfig =
     tasks.register("generateBuildConfig") {
         val outputDir =
@@ -635,7 +643,7 @@ val generateBuildConfig =
                 .get()
                 .asFile
 
-        inputs.files(localPropertiesFile)
+        inputs.files(localPropertiesFile, lastFmPropertiesFile)
 
         val lastFmKey =
             providers
@@ -643,7 +651,7 @@ val generateBuildConfig =
                 .filter { it.isNotEmpty() }
                 .orElse(providers.environmentVariable("LASTFM_API_KEY").filter { it.isNotEmpty() })
                 .orElse(providers.provider { localProperties.getProperty("LASTFM_API_KEY").orEmpty() }.filter { it.isNotEmpty() })
-                .orElse(providers.provider { "" })
+                .orElse(committedLastFmKey)
                 .get()
                 .trim()
         val lastFmSecret =
@@ -652,9 +660,15 @@ val generateBuildConfig =
                 .filter { it.isNotEmpty() }
                 .orElse(providers.environmentVariable("LASTFM_SECRET").filter { it.isNotEmpty() })
                 .orElse(providers.provider { localProperties.getProperty("LASTFM_SECRET").orEmpty() }.filter { it.isNotEmpty() })
-                .orElse(providers.provider { "" })
+                .orElse(committedLastFmSecret)
                 .get()
                 .trim()
+        val isFossTask = gradle.startParameter.taskNames.any { it.contains("Foss", ignoreCase = true) }
+        if (isFossTask) {
+            require(committedLastFmKey.isNotEmpty() && committedLastFmSecret.isNotEmpty()) {
+                "lastfm.properties must define LASTFM_API_KEY and LASTFM_SECRET for the FOSS build"
+            }
+        }
         // BuildConfig is generated once per invocation, so the Lyprio credentials cannot follow the
         // flavor: they are kept only when every requested task that can produce an APK names the
         // standard flavor. Root aggregate builds include foss; unrelated platform builds do not
@@ -730,8 +744,8 @@ val generateBuildConfig =
                 "LYPRIO_HMAC_KEY must be a base64-encoded 32-byte key"
             }
         }
-        inputs.property("lastFmKey", lastFmKey)
-        inputs.property("lastFmSecret", lastFmSecret)
+        inputs.property("lastFmKey", if (isFossTask) committedLastFmKey else lastFmKey)
+        inputs.property("lastFmSecret", if (isFossTask) committedLastFmSecret else lastFmSecret)
         inputs.property("lyprioBaseUrl", if (shipsLyprio) lyprioBaseUrl else "")
         inputs.property("lyprioHmacKey", if (shipsLyprio) lyprioHmacKey else "")
         val sourceRevision =

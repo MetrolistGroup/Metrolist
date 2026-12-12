@@ -106,8 +106,8 @@ jobs:
           BUILD_VARIANT: ${{ inputs.variant }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           UPLOAD_SENTRY: ${{ inputs.upload-sentry }}
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          LASTFM_API_KEY: ${{ inputs.variant != 'foss' && secrets.LASTFM_API_KEY || '' }}
+          LASTFM_SECRET: ${{ inputs.variant != 'foss' && secrets.LASTFM_SECRET || '' }}
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
         run: |
@@ -137,7 +137,8 @@ jobs:
           if [[ "$UPLOAD_SENTRY" == "true" ]]; then
             test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
           fi
-          if [[ "$BUILD_VARIANT" != "debug" ]]; then
+          # FOSS reads Last.fm constants from lastfm.properties for reproducible builds.
+          if [[ "$BUILD_VARIANT" == "release" ]]; then
             test -n "$LASTFM_API_KEY" || { echo "LASTFM_API_KEY is required for release builds" >&2; exit 1; }
             test -n "$LASTFM_SECRET" || { echo "LASTFM_SECRET is required for release builds" >&2; exit 1; }
           fi
@@ -202,8 +203,9 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          # FOSS compiles committed Last.fm constants and must not see CI overrides.
+          LASTFM_API_KEY: ${{ inputs.variant != 'foss' && secrets.LASTFM_API_KEY || '' }}
+          LASTFM_SECRET: ${{ inputs.variant != 'foss' && secrets.LASTFM_SECRET || '' }}
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
         run: |
