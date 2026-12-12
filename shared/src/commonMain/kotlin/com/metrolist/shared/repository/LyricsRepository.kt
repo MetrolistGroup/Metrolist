@@ -200,11 +200,16 @@ internal fun needsDictionaryForAiAlignment(
 private fun mergeRomanizedWords(
     entry: LyricsEntry,
     generated: List<WordTimestamp>,
+    includesBacking: Boolean = false,
 ): List<WordTimestamp> {
     val existing = entry.romanizedWords ?: return generated
     if (existing.size > generated.size && hasCompleteRomanizedWords(entry)) {
         return existing
     }
+
+    fun keep(word: WordTimestamp): Boolean =
+        word.text.isNotBlank() && (!word.romanizationPending || (word.isBackground && !includesBacking))
+
     val isAlignedPrefix =
         existing.size <= generated.size &&
             existing.indices.all { index ->
@@ -215,10 +220,10 @@ private fun mergeRomanizedWords(
             }
     if (isAlignedPrefix) {
         return generated.mapIndexed { index, word ->
-            existing.getOrNull(index)?.takeIf { !it.romanizationPending && it.text.isNotBlank() } ?: word
+            existing.getOrNull(index)?.takeIf(::keep) ?: word
         }
     }
-    val preservedBackground = existing.filter { it.isBackground && !it.romanizationPending && it.text.isNotBlank() }
+    val preservedBackground = existing.filter { it.isBackground && keep(it) }
     if (preservedBackground.isEmpty()) return generated
     val generatedMain = generated.filterNot(WordTimestamp::isBackground)
     val uncoveredGeneratedBackground =
@@ -1243,7 +1248,9 @@ class LyricsRepository(
                     val romanized = enriched.toMutableList()
                     nonEmpty.forEachIndexed { i, (index, entry) ->
                         coroutineContext.ensureActive()
-                        if (!romanized[index].romanizedText.isNullOrBlank()) {
+                        if (!romanized[index].romanizedText.isNullOrBlank() &&
+                            romanized[index].romanizedWords.orEmpty().none { it.isBackground && it.romanizationPending }
+                        ) {
                             return@forEachIndexed
                         }
                         if (hasCompleteRomanizedWords(romanized[index])) {
@@ -1264,7 +1271,7 @@ class LyricsRepository(
                                     dictionariesReady = dictionariesReady,
                                 )
                             if (wordRoman != null) {
-                                val romanizedWords = mergeRomanizedWords(romanized[index], wordRoman.second)
+                                val romanizedWords = mergeRomanizedWords(romanized[index], wordRoman.second, includesBacking = true)
                                 val mainRomanText =
                                     romanizedWords
                                         .filter { !it.isBackground }
@@ -1273,7 +1280,9 @@ class LyricsRepository(
                                         .ifBlank { wordRoman.first }
                                 romanized[index] =
                                     romanized[index].copy(
-                                        romanizedText = mainRomanText.takeUnless { romanizedWords.any(WordTimestamp::romanizationPending) },
+                                        romanizedText =
+                                            romanized[index].romanizedText?.takeIf(String::isNotBlank)
+                                                ?: mainRomanText.takeUnless { romanizedWords.any(WordTimestamp::romanizationPending) },
                                         romanizedWords = romanizedWords,
                                     )
                             }
