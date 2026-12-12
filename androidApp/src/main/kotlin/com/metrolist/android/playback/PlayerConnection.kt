@@ -1327,7 +1327,12 @@ class PlayerConnection(
         val targetIndex = if (updatedSong != null) state.currentIndex + 1 else index
         val expectedQueue = player.queueSnapshot()
         if (AndroidDeviceConnect.intercept(
-                DcPlaybackCommand(DcPlaybackAction.SELECT, index = index, toIndex = targetIndex),
+                DcPlaybackCommand(
+                    DcPlaybackAction.SELECT,
+                    index = index,
+                    toIndex = targetIndex,
+                    promoteSuggestion = updatedSong != null,
+                ),
                 expectedQueue = expectedQueue,
             )
         ) {

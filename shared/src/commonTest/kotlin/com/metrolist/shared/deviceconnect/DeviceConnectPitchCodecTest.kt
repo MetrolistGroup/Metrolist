@@ -175,9 +175,10 @@ class DeviceConnectPitchCodecTest {
         for ((songs, expected) in cases) {
             val queue = MusicQueueSnapshot(displayedItems = songs, originalItems = songs, currentIndex = 0)
             val state = DcLocalPlaybackState(queue = queue, canExtendQueue = true)
-            val command = DcPlaybackCommand(DcPlaybackAction.SELECT, index = songs.indexOf(chosen), toIndex = 1)
+            val command = DcPlaybackCommand(DcPlaybackAction.SELECT, index = songs.indexOf(chosen), toIndex = 1, promoteSuggestion = true)
             val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(command))
-            val selected = reduceDcPlayback(state, received)!!.playback
+            val advanced = reduceDcPlayback(state, DcPlaybackCommand(DcPlaybackAction.NEXT))!!.playback
+            val selected = reduceDcPlayback(advanced, received)!!.playback
             val previous = reduceDcPlayback(selected, DcPlaybackCommand(DcPlaybackAction.PREVIOUS))!!.playback
             val next = reduceDcPlayback(previous, DcPlaybackCommand(DcPlaybackAction.NEXT))!!.playback
 
@@ -187,6 +188,16 @@ class DeviceConnectPitchCodecTest {
             assertEquals(promoted, next.queue.displayedItems[next.queue.currentIndex])
             assertTrue(next.canExtendQueue)
         }
+    }
+
+    @Test
+    fun ordinarySelectionLeavesTheSourceIntactAndInvalidPromotionIsRejected() {
+        val songs = listOf(seed, seed.copy(id = "suggested", queueSourceTitle = QUEUE_SOURCE_RECOMMENDED))
+        val state = DcLocalPlaybackState(queue = MusicQueueSnapshot(displayedItems = songs, originalItems = songs, currentIndex = 0))
+        val select = DcJson.decodeFromString<DcPlaybackCommand>("""{"action":"SELECT","index":1,"toIndex":1}""")
+
+        assertEquals(songs, reduceDcPlayback(state, select)!!.playback.queue.displayedItems)
+        assertNull(reduceDcPlayback(state, select.copy(index = 0, toIndex = 0, promoteSuggestion = true)))
     }
 
     @Test
