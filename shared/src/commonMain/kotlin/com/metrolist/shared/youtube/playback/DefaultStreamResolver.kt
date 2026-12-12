@@ -121,7 +121,7 @@ class DefaultStreamResolver(
         val excludedProfiles: Set<String>,
         val sourceDurationSeconds: Long?,
         val sourceIsLive: Boolean,
-        val allowUncutVersion: Boolean,
+        val allowUncensoredVersion: Boolean,
     )
 
     private data class FailureKey(
@@ -457,7 +457,7 @@ class DefaultStreamResolver(
                 excludedProfiles,
                 sourceSong?.duration?.takeIf { it > 0L },
                 sourceSong?.isLive == true,
-                !keepCanonicalMedia && Settings.shared.uncutRussianAudio,
+                !keepCanonicalMedia && Settings.shared.uncensoredRussianSongs,
             )
         val nowMs = Clock.System.now().toEpochMilliseconds()
         var flightMap = if (refresh) refreshFlights else normalFlights
@@ -572,7 +572,7 @@ class DefaultStreamResolver(
                                     sourceSong,
                                     sessionFingerprint,
                                     key.excludedProfiles,
-                                    allowUncutVersion = key.allowUncutVersion,
+                                    allowUncensoredVersion = key.allowUncensoredVersion,
                                 )
                             }
                         } catch (error: TimeoutCancellationException) {
@@ -694,12 +694,12 @@ class DefaultStreamResolver(
         sourceSong: SongItem?,
         sessionFingerprint: String,
         excludedProfiles: Set<String>,
-        allowUncutVersion: Boolean,
+        allowUncensoredVersion: Boolean,
     ): PlaybackResource {
-        val uncutVersion =
-            if (allowUncutVersion && !hints.wantVideo && sourceSong?.isExplicit == true) {
+        val uncensoredVersion =
+            if (allowUncensoredVersion && !hints.wantVideo && sourceSong?.isExplicit == true) {
                 try {
-                    musicVideoResolver?.findUncutVersion(sourceSong)
+                    musicVideoResolver?.findUncensoredVersion(sourceSong)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -708,17 +708,18 @@ class DefaultStreamResolver(
             } else {
                 null
             }
-        if (uncutVersion == null) {
-            return resolveExtraction(videoId, hints, audioQuality, sourceSong, sessionFingerprint, excludedProfiles, uncutVersion = null)
-        }
+
+        suspend fun extract(version: SongItem?) =
+            resolveExtraction(videoId, hints, audioQuality, sourceSong, sessionFingerprint, excludedProfiles, version)
+        if (uncensoredVersion == null) return extract(null)
         return try {
-            resolveExtraction(videoId, hints, audioQuality, sourceSong, sessionFingerprint, excludedProfiles, uncutVersion)
+            extract(uncensoredVersion)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // A cached music video can become unavailable while the album track still plays.
-            YtLogger.w(TAG, "uncut music video failed type=${e::class.simpleName ?: "unknown"}; retrying the album track")
-            resolveExtraction(videoId, hints, audioQuality, sourceSong, sessionFingerprint, excludedProfiles, uncutVersion = null)
+            YtLogger.w(TAG, "uncensored music video failed type=${e::class.simpleName ?: "unknown"}; retrying the album track")
+            extract(null)
         }
     }
 
@@ -729,7 +730,7 @@ class DefaultStreamResolver(
         sourceSong: SongItem?,
         sessionFingerprint: String,
         excludedProfiles: Set<String>,
-        uncutVersion: SongItem?,
+        uncensoredVersion: SongItem?,
     ): PlaybackResource {
         val startTime = Clock.System.now().toEpochMilliseconds()
         val failureKey = FailureKey(videoId, sessionFingerprint, networkState().cacheScope())
@@ -802,9 +803,9 @@ class DefaultStreamResolver(
                     extractWantVideo = false
                 }
             }
-        } else if (uncutVersion != null) {
-            YtLogger.d(TAG, "playing uncut music video audio")
-            extractVideoId = uncutVersion.id
+        } else if (uncensoredVersion != null) {
+            YtLogger.d(TAG, "playing uncensored music video audio")
+            extractVideoId = uncensoredVersion.id
         } else {
             extractVideoId = videoId
             if (sourceSong?.isVideoSong == true) {
