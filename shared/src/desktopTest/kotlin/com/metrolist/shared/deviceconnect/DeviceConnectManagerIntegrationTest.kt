@@ -1425,6 +1425,22 @@ class DeviceConnectManagerIntegrationTest {
             val song = first.queue.displayedItems.single()
             val songs = listOf(song, song.copy(id = "second"))
             val port = MemoryPlaybackPort(first.copy(queue = MusicQueueSnapshot(songs, songs, 0)))
+            val extension = CompletableDeferred<Unit>()
+            val playback =
+                object : DeviceConnectPlaybackPort by port {
+                    override val canExtendFiniteQueue = true
+
+                    override suspend fun extendQueue(
+                        shouldCommit: () -> Boolean,
+                        acceptCandidate: (DcLocalPlaybackState) -> Boolean,
+                    ): DcLocalPlaybackState? {
+                        extension.await()
+                        val next = port.state.value.copy(queue = MusicQueueSnapshot(songs, songs, 0))
+                        if (!acceptCandidate(next) || !shouldCommit()) return null
+                        port.state.value = next
+                        return next
+                    }
+                }
             val sent = mutableListOf<DcSyncMessage>()
             val target =
                 DeviceConnectRemote(
@@ -1436,7 +1452,7 @@ class DeviceConnectManagerIntegrationTest {
                     },
                 )
             try {
-                target.attach(port)
+                target.attach(playback)
                 target.onPeerConnected(RIGHT_ID, supportsPlaybackClock = true)
                 target.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.ATTACH))
                 testScheduler.runCurrent()
@@ -1447,19 +1463,29 @@ class DeviceConnectManagerIntegrationTest {
                 assertEquals(1, advance.index)
                 assertEquals(0L, advance.selectionRevision)
 
-                // Removing the playing entry on the target selects the remaining song.
+                // Pause is queued but has not applied when a media-session edit removes the playing entry.
+                assertTrue(target.intercept(DcPlaybackCommand(DcPlaybackAction.PAUSE)))
                 port.state.value = first
-                target.localSelectionChanged()
+                target.localSelectionChanged(first.queue)
                 testScheduler.runCurrent()
                 val edit = sent.last { it.type == DcSyncMessageType.STATE }
-                assertEquals(
-                    first.queue.displayedItems,
-                    edit.snapshot
-                        ?.playback
-                        ?.queue
-                        ?.displayedItems,
-                )
+                val edited = requireNotNull(edit.snapshot)
+                assertEquals(first.queue.displayedItems, edited.playback.queue.displayedItems)
+                assertFalse(edited.playback.playing)
                 assertTrue(edit.selectionRevision > advance.revision)
+
+                assertTrue(target.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT)))
+                testScheduler.runCurrent()
+                val pending = sent.last { it.type == DcSyncMessageType.UPDATE }
+                assertTrue(pending.selectionRevision > edited.revision)
+                assertEquals(edited.queueRevision, pending.queueRevision)
+
+                extension.complete(Unit)
+                testScheduler.runCurrent()
+                val completed = sent.last { it.type == DcSyncMessageType.UPDATE }
+                assertEquals(1, completed.index)
+                assertTrue(completed.queueRevision > pending.queueRevision)
+                assertEquals(pending.selectionRevision, completed.selectionRevision)
             } finally {
                 target.close()
             }

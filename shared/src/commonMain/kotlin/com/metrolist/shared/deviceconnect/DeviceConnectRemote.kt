@@ -254,13 +254,27 @@ class DeviceConnectRemote(
     }
 
     // A media-session edit can select a new queue entry without going through handleCommand.
-    fun localSelectionChanged() {
-        if (!isActive || isFollowing) return
+    fun localSelectionChanged(queue: MusicQueueSnapshot) {
+        val session = state.value.sessionId ?: return
+        if (isFollowing) return
         val generation = applyGeneration
+        val wasApplying = applying
         enqueue {
-            if (generation != applyGeneration || !isActive || isFollowing) return@enqueue
-            if (applying) cancelApplyAndWait()
-            observeLocal(forceTrackChanged = true, explicitSelection = true)
+            val current = canonical ?: return@enqueue
+            if (current.sessionId != session || isFollowing) return@enqueue
+            if (!wasApplying && generation == applyGeneration) {
+                observeLocal(forceTrackChanged = true, explicitSelection = true)
+                return@enqueue
+            }
+
+            // An earlier command may have restored its queue. Replay the edit in order, preserving pause.
+            val edit =
+                if (queue.displayedItems.isEmpty()) {
+                    DcPlaybackCommand(DcPlaybackAction.CLEAR)
+                } else {
+                    DcPlaybackCommand(DcPlaybackAction.RESTORE_QUEUE, queue = queue, indices = setOf(queue.currentIndex))
+                }
+            handleCommand(localDeviceId(), edit, current.queueRevision)
         }
     }
 
@@ -790,7 +804,6 @@ class DeviceConnectRemote(
         command: DcPlaybackCommand,
         expectedQueue: Long,
         allowExtend: Boolean = true,
-        natural: Boolean = false,
     ) {
         val current = canonical ?: return
         if ((command.isQueueIndexed() && expectedQueue != current.queueRevision) ||
@@ -842,13 +855,13 @@ class DeviceConnectRemote(
             commandError(sender, DcSyncError.TOO_LARGE)
             return
         }
-        // Count a peer's selection once, before a possible queue extension.
+        // Automatic advances and extension completions re-enter without a new selection.
         val selection =
-            !natural && (
+            allowExtend && (
                 change.trackChanged || command.action == DcPlaybackAction.NEXT ||
                     command.action == DcPlaybackAction.PREVIOUS || command.action == DcPlaybackAction.REPLACE_QUEUE
             )
-        if (allowExtend && selection && sender != localDeviceId()) port?.onRemoteSelection()
+        if (selection && sender != localDeviceId()) port?.onRemoteSelection()
         val seek = change.trackChanged || command.action in setOf(DcPlaybackAction.SEEK, DcPlaybackAction.PREVIOUS)
         if (allowExtend && (
                 queueChanged || seek ||
@@ -998,7 +1011,7 @@ class DeviceConnectRemote(
         }
     }
 
-    private fun extendQueueBeforeNext(
+    private suspend fun extendQueueBeforeNext(
         sender: String,
         command: DcPlaybackCommand,
         current: DcPlaybackSnapshot,
@@ -1012,6 +1025,14 @@ class DeviceConnectRemote(
             return false
         }
         if (extendJob?.isActive == true) return true
+        // Publish the choice now. Only a successful append can advance the queue revision.
+        val pending = if (natural) current else current.copy(revision = current.revision + 1)
+        if (!natural) {
+            canonical = pending
+            selectionRevision = pending.revision
+            selectionSender = sender
+            broadcastUpdate()
+        }
         val selectedIndex = current.playback.queue.currentIndex
         val selectedId =
             current.playback.queue.displayedItems[selectedIndex]
@@ -1047,8 +1068,8 @@ class DeviceConnectRemote(
 
                                             !fitsTransport(
                                                 DcSyncMessageType.STATE,
-                                                current.copy(
-                                                    revision = current.revision + 1,
+                                                pending.copy(
+                                                    revision = pending.revision + 1,
                                                     queueRevision = current.queueRevision + 1,
                                                     playback = staged,
                                                     anchorTimeMs = monotonicClockMs(),
@@ -1102,7 +1123,7 @@ class DeviceConnectRemote(
                             return@enqueue
                         }
                     }
-                    handleCommand(sender, command, canonical?.queueRevision ?: return@enqueue, allowExtend = false, natural = natural)
+                    handleCommand(sender, command, canonical?.queueRevision ?: return@enqueue, allowExtend = false)
                 }
             }
         return true
@@ -1117,7 +1138,7 @@ class DeviceConnectRemote(
                 DcPlaybackCommand(DcPlaybackAction.NEXT)
             }
         if (command.action == DcPlaybackAction.NEXT && extendQueueBeforeNext(localDeviceId(), command, current, natural = true)) return
-        handleCommand(localDeviceId(), command, current.queueRevision, allowExtend = false, natural = true)
+        handleCommand(localDeviceId(), command, current.queueRevision, allowExtend = false)
     }
 
     private fun startTicker() {
