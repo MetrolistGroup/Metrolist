@@ -161,7 +161,7 @@ private fun romanizedWordText(words: List<WordTimestamp>?): String? =
 
 internal fun hasCompleteRomanizedWords(entry: LyricsEntry): Boolean {
     val romanizedWords = entry.romanizedWords ?: return false
-    if (romanizedWordText(romanizedWords) == null || romanizedWords.any { it.text.isBlank() }) return false
+    if (romanizedWordText(romanizedWords) == null || romanizedWords.any { it.romanizationPending || it.text.isBlank() }) return false
     return entry.words?.let { romanizedWords.size >= it.size } ?: true
 }
 
@@ -215,10 +215,10 @@ private fun mergeRomanizedWords(
             }
     if (isAlignedPrefix) {
         return generated.mapIndexed { index, word ->
-            existing.getOrNull(index)?.takeIf { it.text.isNotBlank() } ?: word
+            existing.getOrNull(index)?.takeIf { !it.romanizationPending && it.text.isNotBlank() } ?: word
         }
     }
-    val preservedBackground = existing.filter { it.isBackground && it.text.isNotBlank() }
+    val preservedBackground = existing.filter { it.isBackground && !it.romanizationPending && it.text.isNotBlank() }
     if (preservedBackground.isEmpty()) return generated
     val generatedMain = generated.filterNot(WordTimestamp::isBackground)
     val uncoveredGeneratedBackground =
@@ -243,7 +243,12 @@ private fun mergeRomanizedWords(
 
 internal fun romanizationDetectionText(entries: List<LyricsEntry>): String =
     entries.joinToString("\n") { entry ->
-        entry.text + entry.words.orEmpty().joinToString("") { it.text }
+        val words = entry.words
+        if (words.isNullOrEmpty()) return@joinToString entry.text
+        // Glyphmind selects dictionaries per line, so each vocal needs its own line here too.
+        words.groupBy(WordTimestamp::isBackground).values.joinToString("\n") { vocal ->
+            vocal.joinToString("") { it.text + if (it.hasTrailingSpace) " " else "" }.trim()
+        }
     }
 
 internal fun alignRomanizedWords(
@@ -1249,10 +1254,9 @@ class LyricsRepository(
                         }
                         val lineToRomanize = sourceLines[i]
                         if (!entry.words.isNullOrEmpty()) {
-                            val mixedVocals = entry.words.any { it.isBackground } && entry.words.any { !it.isBackground }
                             val wordRoman =
                                 LyricsRomanizer.romanizeWords(
-                                    fullText = if (mixedVocals) dictionaryDetectionText else fullText,
+                                    fullText = dictionaryDetectionText,
                                     line = lineToRomanize,
                                     words = entry.words,
                                     enabledLanguages = enabledLanguages,
@@ -1269,7 +1273,7 @@ class LyricsRepository(
                                         .ifBlank { wordRoman.first }
                                 romanized[index] =
                                     romanized[index].copy(
-                                        romanizedText = mainRomanText,
+                                        romanizedText = mainRomanText.takeUnless { romanizedWords.any(WordTimestamp::romanizationPending) },
                                         romanizedWords = romanizedWords,
                                     )
                             }

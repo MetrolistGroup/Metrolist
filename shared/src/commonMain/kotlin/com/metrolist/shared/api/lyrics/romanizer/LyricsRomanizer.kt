@@ -102,14 +102,18 @@ object LyricsRomanizer {
         val backingLine = backing.joinToString("") { it.text + if (it.hasTrailingSpace) " " else "" }.trim()
         val backingRoman = romanizeVocal(backingLine, backing)
         if (leadRoman == null && backingRoman == null) return null
-        if (!dictionariesReady && (leadRoman == null || backingRoman == null)) {
-            // The converted vocal proves core is loaded. Only a separate dictionary can still be missing.
-            val unchanged = if (leadRoman == null) line else backingLine
-            if (romanizer.requiredDictionaries(unchanged, enabledLanguages).any { it != Dictionaries.core }) return null
+
+        fun unchangedVocal(
+            source: String,
+            vocal: List<WordTimestamp>,
+        ): List<WordTimestamp> {
+            // The other vocal converted, so core is loaded. A separate dictionary may still be missing.
+            if (dictionariesReady || romanizer.requiredDictionaries(source, enabledLanguages).all { it == Dictionaries.core }) return vocal
+            return vocal.map { it.copy(romanizationPending = true) }
         }
 
-        val leadWords = (leadRoman?.second ?: lead).iterator()
-        val backingWords = (backingRoman?.second ?: backing).iterator()
+        val leadWords = (leadRoman?.second ?: unchangedVocal(line, lead)).iterator()
+        val backingWords = (backingRoman?.second ?: unchangedVocal(backingLine, backing)).iterator()
         return (leadRoman?.first ?: line) to words.map { if (it.isBackground) backingWords.next() else leadWords.next() }
     }
 

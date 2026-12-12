@@ -1,6 +1,7 @@
 package com.metrolist.shared.model
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class WordTimestamp(
@@ -10,6 +11,7 @@ data class WordTimestamp(
     val hasTrailingSpace: Boolean = true,
     val isBackground: Boolean = false,
     val isLineTimed: Boolean = false,
+    @Transient val romanizationPending: Boolean = false,
 )
 
 @Serializable
