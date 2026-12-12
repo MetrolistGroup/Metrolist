@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -47,6 +46,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
+import com.metrolist.shared.ui.components.lyrics.rememberLyricsLineSyncState
 import com.metrolist.shared.ui.components.lyrics.rememberSmoothLyricsPositionState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -91,35 +91,59 @@ fun ActiveLyricsLine(
             .collectAsState()
             .value
 
+    val lineSync =
+        if (inMiniplayer) {
+            rememberLyricsLineSyncState(
+                lyrics = lyrics,
+                currentPositionFlow = PlayerState.playbackPosition,
+                positionReader = PlayerState::currentMediaPositionMs,
+                playbackSpeed = playbackSpeed,
+                isPlaying = isPlaying,
+                songId = PlayerState.currentTrack?.id,
+                timingOffsetMs = timingOffsetMs,
+                isCasting = castStatus.first,
+                isBuffering = castStatus.second,
+            )
+        } else {
+            null
+        }
     val lyricsPositionState =
-        rememberCaptionLyricsPositionState(
-            lyrics = lyrics,
-            currentPositionFlow = PlayerState.playbackPosition,
-            positionReader = PlayerState::currentMediaPositionMs,
-            playbackSpeed = playbackSpeed,
-            isPlaying = isPlaying,
-            songId = PlayerState.currentTrack?.id,
-            timingOffsetMs = timingOffsetMs,
-            isCasting = castStatus.first,
-            isBuffering = castStatus.second,
-            enabled = inMiniplayer || !UiState.videoFullscreenObscuresPlayer,
-        )
-    val currentLineIndex by remember(lyrics, lyricsPositionState) {
-        derivedStateOf(structuralEqualityPolicy()) { LyricsUtils.findCurrentLineIndex(lyrics, lyricsPositionState.value) }
+        if (lineSync != null) {
+            lineSync.position
+        } else {
+            rememberCaptionLyricsPositionState(
+                lyrics = lyrics,
+                currentPositionFlow = PlayerState.playbackPosition,
+                positionReader = PlayerState::currentMediaPositionMs,
+                playbackSpeed = playbackSpeed,
+                isPlaying = isPlaying,
+                songId = PlayerState.currentTrack?.id,
+                timingOffsetMs = timingOffsetMs,
+                isCasting = castStatus.first,
+                isBuffering = castStatus.second,
+                enabled = !UiState.videoFullscreenObscuresPlayer,
+            )
+        }
+    val lines = lineSync?.lines ?: lyrics
+    val currentLineIndex by remember(lines, lyricsPositionState, lineSync) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            lineSync?.displayedLineIndex ?: LyricsUtils.findCurrentLineIndex(lines, lyricsPositionState.value)
+        }
     }
 
-    val currentLine = lyrics.getOrNull(currentLineIndex)
-    val nextLine = lyrics.getOrNull(currentLineIndex + 1)
+    val currentLine = lines.getOrNull(currentLineIndex)
+    val nextLine = lines.getOrNull(currentLineIndex + 1)
 
     val lineEndTime =
         currentLine?.let {
             LyricsUtils.getLineEndTime(it, nextLine)
         } ?: 0L
 
-    val gapRange by remember(lyrics, currentLineIndex, currentLine, nextLine, lineEndTime, lyricsPositionState) {
+    val gapRange by remember(lines, currentLineIndex, currentLine, nextLine, lineEndTime, lyricsPositionState, lineSync) {
         derivedStateOf(structuralEqualityPolicy()) {
+            if (lineSync != null) return@derivedStateOf lineSync.gapRange?.let { it.first to it.last }
             val lyricsPosition = lyricsPositionState.value
-            val firstLineTime = lyrics.firstOrNull()?.time ?: 0L
+            val firstLineTime = lines.firstOrNull()?.time ?: 0L
             when {
                 currentLine != null && nextLine != null &&
                     lyricsPosition > lineEndTime && (nextLine.time - lineEndTime) > 5000L -> lineEndTime to nextLine.time
@@ -131,10 +155,10 @@ fun ActiveLyricsLine(
         }
     }
 
-    val isLineVisible by remember(lyrics, currentLineIndex, currentLine, nextLine, lineEndTime, lyricsPositionState, lyricsDrawerOpen) {
+    val isLineVisible by remember(currentLine, nextLine, lineEndTime, lyricsPositionState, lyricsDrawerOpen, lineSync) {
         derivedStateOf(structuralEqualityPolicy()) {
             val afterLastLine =
-                currentLine != null && nextLine == null &&
+                lineSync == null && currentLine != null && nextLine == null &&
                     lyricsPositionState.value > lineEndTime + 2000L
 
             !lyricsDrawerOpen && currentLine != null && gapRange == null && !afterLastLine
@@ -243,8 +267,14 @@ fun ActiveLyricsLine(
                                 modifier = Modifier.size(32.dp),
                             )
                         } else if (line != null) {
-                            val isActive by remember(line, displayedLineEndTime, lyricsPositionState) {
-                                derivedStateOf(structuralEqualityPolicy()) { lyricsPositionState.value in line.time..displayedLineEndTime }
+                            val isActive by remember(line, displayedLineEndTime, lyricsPositionState, lineSync, lines) {
+                                derivedStateOf(structuralEqualityPolicy()) {
+                                    if (lineSync != null) {
+                                        lineSync.activeLineIndices.any { lines.getOrNull(it) == line }
+                                    } else {
+                                        lyricsPositionState.value in line.time..displayedLineEndTime
+                                    }
+                                }
                             }
                             ActiveLyricsLineContent(
                                 entry = line,
@@ -259,15 +289,10 @@ fun ActiveLyricsLine(
                                 alignment = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
                                 fillWidth = false,
                                 mainLineOnly = inMiniplayer,
-                                mainLineAutoSize =
-                                    if (inMiniplayer) {
-                                        TextAutoSize.StepBased(
-                                            minFontSize = MaterialTheme.typography.titleSmall.fontSize,
-                                            maxFontSize = style.fontSize,
-                                        )
-                                    } else {
-                                        null
-                                    },
+                                animateWords = true,
+                                mainLineMinFontSize =
+                                    MaterialTheme.typography.titleSmall.fontSize
+                                        .takeIf { inMiniplayer },
                             )
                         }
                     }
