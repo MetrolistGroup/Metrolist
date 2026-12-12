@@ -1880,6 +1880,9 @@ class MusicPlayer(
             synchronized(playerLock) {
                 val tail = fadingOut ?: return
                 if (expected != null && tail !== expected) return
+                // Clearing the tail lets history and scrobbling consume its final reading.
+                tail.player.pause()
+                tail.stopSampling()
                 fadingOut = null
                 transitionGain = 1f
                 applyPlaybackGains()
@@ -1887,7 +1890,6 @@ class MusicPlayer(
             }
         // The fade job finishes its own tail, so only an external stop cancels it.
         if (expected == null) tail.job?.cancel()
-        tail.stopSampling()
         tail.reporter?.let { reporter ->
             if (tail.instanceId > 0L) reporter.onPlaybackStopped(tail.instanceId, tail.player.getCurrentPosition())
             retirePlaybackReporter(reporter)
