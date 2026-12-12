@@ -300,15 +300,12 @@ jobs:
           mv \
             release-assets/Metrolist-Desktop-Windows-arm64.zip \
             "release-assets/metrolist-desktop-windows-arm64-${APP_VERSION}.zip"
-          # Legacy v13 GMS builds only update from this asset name; the app has one variant.
-          cp release-assets/Metrolist.apk release-assets/Metrolist-with-Google-Cast.apk
           if [[ -f release-assets/Metrolist.ipa ]]; then
             python3 scripts/generate_altstore_source.py \
               "$GITHUB_REPOSITORY" "$APP_VERSION" release-assets/Metrolist.ipa release-assets/metrolist-altstore.json
           fi
           expected=(
             "release-assets/Metrolist.apk"
-            "release-assets/Metrolist-with-Google-Cast.apk"
             # Publish the FOSS APK with a flavor-specific asset name.
             "release-assets/Metrolist-foss.apk"
             "release-assets/Metrolist-KMP-mapping.txt"

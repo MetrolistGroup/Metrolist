@@ -24,12 +24,24 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
+// Every build configures this project, and its packaging settings resolve the desktop JDK eagerly, so Android-only
+// builds drop the vendor pin and F-Droid can build with Debian's OpenJDK.
+val isAndroidOnlyBuild =
+    gradle.startParameter.taskNames.let { names ->
+        names.isNotEmpty() &&
+            names.all { name ->
+                name.startsWith(":androidApp:") ||
+                    name.startsWith("androidApp:") ||
+                    name.substringAfterLast(':').let { it.contains("Foss") || it.contains("Standard") }
+            }
+    }
+
 // Adoptium publishes no Windows ARM64 JDK 25; Microsoft's OpenJDK build is the one available there.
 val jdkVendor =
-    if (System.getProperty("os.name").startsWith("Windows") && System.getProperty("os.arch") == "aarch64") {
-        JvmVendorSpec.MICROSOFT
-    } else {
-        JvmVendorSpec.ADOPTIUM
+    when {
+        isAndroidOnlyBuild -> null
+        System.getProperty("os.name").startsWith("Windows") && System.getProperty("os.arch") == "aarch64" -> JvmVendorSpec.MICROSOFT
+        else -> JvmVendorSpec.ADOPTIUM
     }
 
 val currentOperatingSystem =
@@ -254,7 +266,7 @@ val arm64WebViewJar =
 kotlin {
     jvmToolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
-        vendor.set(jdkVendor)
+        jdkVendor?.let(vendor::set)
     }
     jvm {
         compilerOptions.jvmTarget.set(JvmTarget.JVM_21)

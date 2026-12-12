@@ -112,7 +112,6 @@ class ReleaseWorkflowsTest(unittest.TestCase):
                 if include_ipa:
                     sums = (output / 'SHA256SUMS').read_text()
                     self.assertIn('Metrolist.ipa', sums)
-                    self.assertIn('Metrolist-with-Google-Cast.apk', sums)
                     self.assertIn('metrolist-altstore.json', sums)
                 else:
                     self.assertIn('Missing release asset: release-assets/Metrolist.ipa', result.stderr)

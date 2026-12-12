@@ -38,15 +38,15 @@ Apps on the nightly update channel, the default for nightly builds and a switch 
 
 `release.yml` runs on `v*.*.*` tags. The tag must be exactly `vMAJOR.MINOR.PATCH` and equal the suffix-free `appVersion`.
 
-Android 14.0.0 uses `versionCode = 154` in `androidApp/build.gradle.kts`, one above legacy 13.7.0's 153. Raise it above the previous stable release before later tags. Legacy v13 apps update from `MetrolistGroup/Metrolist` `releases/latest`: they read the release title as a dotted version and download `Metrolist.apk` or, for Google Cast builds, `Metrolist-with-Google-Cast.apk`. Keep the title as the bare version and both asset names.
+Android 14.0.0 uses `versionCode = 154` in `androidApp/build.gradle.kts`, one above legacy 13.7.0's 153. Raise it above the previous stable release before later tags. Legacy v13 apps update from `MetrolistGroup/Metrolist` `releases/latest`: they read the release title as a dotted version and download `Metrolist.apk`. Keep the title as the bare version and that asset name. Releases no longer publish `Metrolist-with-Google-Cast.apk`, so legacy v13 Google Cast builds stop receiving in-app updates.
 
 The Android workflow runs `zipalign -z 4` on the unsigned universal APK before signing it with `apksigner`. This recompresses the archive without changing its contents. Local Gradle release builds skip this extra compression step.
 
 The `foss` product flavor is the free build: no Sentry, no in-app updater, no install permission and no Lyprio credentials. F-Droid builds it with `gradle: [foss]`, and the next stable release will publish it as `Metrolist-foss.apk`, built with `:androidApp:assembleFossRelease`. Its Last.fm API key and shared secret come only from the committed `lastfm.properties`; FOSS builds never use CI, environment or `local.properties` overrides, so F-Droid can reproduce the same APK. Standard release and desktop builds may still use Last.fm overrides, but keep them identical to the committed values. Shared `BuildConfig` is generated once per invocation, so it keeps Lyprio only when every requested task that can produce an APK names the standard flavor; a foss build, `assembleRelease` or a mixed request leaves it empty.
 
-Use Temurin 25 as described in [Development](development.md#set-up-a-checkout). Gradle no longer uses Foojay to download missing toolchains. Requests that name a FOSS task disable Sentry plugin telemetry and Develocity build scan publication, even on CI.
+Use Temurin 25 as described in [Development](development.md#set-up-a-checkout). Gradle no longer uses Foojay to download missing toolchains. Android-only builds accept any JDK 25; desktop packaging still requires Temurin. Requests that name a FOSS task disable Sentry plugin telemetry and Develocity build scan publication, even on CI.
 
-Set `submodules: true` in the F-Droid build recipe for Metroproto and libopus. Add `shared/src/jvmSharedTest/resources/glyphmind/mandarin.bin` to `rm` before scanning. This [dictionary fixture](test-fixtures.md#glyphmind-dictionary-downloads) is only used by JVM tests.
+Set `submodules: true` in the F-Droid build recipe for Metroproto and libopus, install `openjdk-25-jdk-headless` with `sudo`, set `ndk: 30.0.16248370` and run `sdkmanager 'cmake;4.1.2'` in `prebuild` for the libopus build. Add `shared/src/jvmSharedTest/resources/glyphmind/mandarin.bin` to `rm` before scanning. This [dictionary fixture](test-fixtures.md#glyphmind-dictionary-downloads) is only used by JVM tests.
 
 For a signed FOSS APK without publishing a release, dispatch `gh workflow run build-android.yml --ref <branch> -f variant=foss`. Download `Metrolist-foss.apk` from the run's `android-build` artifact.
 
