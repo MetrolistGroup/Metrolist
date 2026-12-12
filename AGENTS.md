@@ -8,10 +8,9 @@ Metrolist is a YouTube Music client for Android, desktop and iOS.
 - Include necessary strings and documentation, and tests only where [Tests](#tests) allows them. Leave unrelated features, refactors, formatting, dependency updates and opportunistic fixes out.
 - Agree on separate changes for independent goals before implementing them. Ask about unclear behavior; do not invent requirements.
 - Check `git status` first. Preserve existing work; never stage, revert or format unrelated files.
-- Do not commit, push, open a PR, merge or rewrite history without explicit human approval. Do not change `appVersion` unless release work is explicitly authorized.
-
-- Do **not** commit, push, merge, or rewrite git history unless a human explicitly asks
-- Never force push to `main`. On other branches, use `--force-with-lease` when an authorized history rewrite requires a force push.
+- Commit, push, open PRs, merge and rewrite branch history as needed to complete the requested task without separate human approval. Follow the review and verification requirements below.
+- Do not change `appVersion` unless release work is explicitly authorized.
+- Never force push to `main`. On other branches, use `--force-with-lease` when rewriting history requires a force push.
 - Prefer a PR over a direct push to the target branch, including when write permissions allow direct pushes. Permission to write is not permission to bypass review.
 - Do **not** bump app version
 - Build before requesting review; ask humans when requirements are unclear
