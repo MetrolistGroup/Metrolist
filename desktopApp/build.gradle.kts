@@ -27,7 +27,7 @@ import java.util.zip.ZipOutputStream
 // Every build configures this project, and its packaging settings resolve the desktop JDK eagerly, so Android-only
 // builds drop the vendor pin and F-Droid can build with Debian's OpenJDK.
 val isAndroidOnlyBuild =
-    gradle.startParameter.taskNames.let { names ->
+    gradle.startParameter.taskNames.filterNot { it.substringAfterLast(':') == "clean" }.let { names ->
         names.isNotEmpty() &&
             names.all { name ->
                 name.startsWith(":androidApp:") ||

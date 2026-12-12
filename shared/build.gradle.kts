@@ -663,18 +663,11 @@ val generateBuildConfig =
                 .orElse(committedLastFmSecret)
                 .get()
                 .trim()
-        val isFossTask = gradle.startParameter.taskNames.any { it.contains("Foss", ignoreCase = true) }
-        if (isFossTask) {
-            require(committedLastFmKey.isNotEmpty() && committedLastFmSecret.isNotEmpty()) {
-                "lastfm.properties must define LASTFM_API_KEY and LASTFM_SECRET for the FOSS build"
-            }
-        }
-        // BuildConfig is generated once per invocation, so the Lyprio credentials cannot follow the
-        // flavor: they are kept only when every requested task that can produce an APK names the
-        // standard flavor. Root aggregate builds include foss; unrelated platform builds do not
-        // produce an APK and must retain the shared credentials.
+        // BuildConfig is generated once per invocation, so the Lyprio credentials and Last.fm overrides
+        // cannot follow the flavor: they are kept only when every requested task that can produce an APK
+        // names the standard flavor. Unqualified names such as assembleRelease run in every project and
+        // build the foss APK too; unrelated platform builds do not produce an APK and keep the credentials.
         val apkTaskPrefixes = listOf("assemble", "bundle", "package", "install", "build")
-        val rootAggregateApkTasks = setOf("assemble", ":assemble", "build", ":build")
         val apkTasks =
             gradle.startParameter.taskNames
                 .filter { taskPath ->
@@ -684,10 +677,17 @@ val generateBuildConfig =
                             taskPath.startsWith("androidApp:") ||
                             name.contains("standard", ignoreCase = true) ||
                             name.contains("foss", ignoreCase = true)
-                    taskPath in rootAggregateApkTasks ||
-                        (isAndroidAppTask && apkTaskPrefixes.any { name.startsWith(it, ignoreCase = true) })
+                    // Desktop packaging tasks are also named package*, so only qualified package tasks count.
+                    val selectsEveryProject = ':' !in taskPath.removePrefix(":") && !name.startsWith("package", ignoreCase = true)
+                    (isAndroidAppTask || selectsEveryProject) && apkTaskPrefixes.any { name.startsWith(it, ignoreCase = true) }
                 }.map { it.substringAfterLast(':') }
-        val shipsLyprio = apkTasks.isEmpty() || apkTasks.all { it.contains("standard", ignoreCase = true) }
+        val isFossTask = apkTasks.any { !it.contains("standard", ignoreCase = true) }
+        if (isFossTask) {
+            require(committedLastFmKey.isNotEmpty() && committedLastFmSecret.isNotEmpty()) {
+                "lastfm.properties must define LASTFM_API_KEY and LASTFM_SECRET for the FOSS build"
+            }
+        }
+        val shipsLyprio = !isFossTask
         val isReleaseTask =
             gradle.startParameter.taskNames.any { name ->
                 name.contains("Foss", ignoreCase = true) ||
