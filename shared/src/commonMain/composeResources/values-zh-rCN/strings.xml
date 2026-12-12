@@ -1906,10 +1906,10 @@
     <string name="listen_together_insecure_server_message">能够监控或更改此网络流量的人员可以像您一样加入您的房间并更改播放内容。请仅在您信任的网络上使用此服务器。</string>
     <string name="discord_logout_message">您将退出登录 Discord，Rich Presence 将停止更新。</string>
     <string name="account_logout_message">您将在此设备上退出登录您的 YouTube Music 账号。下载的内容和本地内容将仍然可用。</string>
-    <string name="account_keyring_required"></string>
-    <string name="account_linux_keyring_required"></string>
-    <string name="account_login_with_token"></string>
-    <string name="account_retry_cleanup"></string>
-    <string name="account_login_with_token_hint"></string>
-    <string name="account_logout_webview_failed"></string>
+    <string name="account_keyring_required">Metrolist 需要访问您的系统密钥环才能恢复您的账号。请解锁密钥环。Metrolist 将自动重试。</string>
+    <string name="account_linux_keyring_required">Metrolist 需要系统密钥环才能恢复您的账号。请安装 libsecret-tools 或提供 secret-tool 的发行版软件包，并确保您的密钥环正在运行且已解锁。Metrolist 将自动重试。</string>
+    <string name="account_login_with_token">使用令牌登录</string>
+    <string name="account_retry_cleanup">重试清理</string>
+    <string name="account_login_with_token_hint">点击即可查看或编辑令牌</string>
+    <string name="account_logout_webview_failed">已退出登录，但无法移除 WebView 登录配置文件。</string>
 </resources>
