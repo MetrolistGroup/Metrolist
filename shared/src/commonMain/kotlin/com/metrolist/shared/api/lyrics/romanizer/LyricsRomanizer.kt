@@ -80,6 +80,7 @@ object LyricsRomanizer {
         words: List<WordTimestamp>,
         enabledLanguages: Set<String>,
         cyrillicByLine: Boolean,
+        dictionariesReady: Boolean,
     ): Pair<String, List<WordTimestamp>>? {
         val romanizer = engine()
 
@@ -100,6 +101,11 @@ object LyricsRomanizer {
         val backingLine = backing.joinToString("") { it.text + if (it.hasTrailingSpace) " " else "" }.trim()
         val backingRoman = romanizeVocal(backingLine, backing)
         if (leadRoman == null && backingRoman == null) return null
+        // A complete word list prevents retries after a failed dictionary download.
+        if (!dictionariesReady) {
+            if (leadRoman == null && romanizer.requiredDictionaries(line, enabledLanguages).isNotEmpty()) return null
+            if (backingRoman == null && romanizer.requiredDictionaries(backingLine, enabledLanguages).isNotEmpty()) return null
+        }
 
         val leadWords = (leadRoman?.second ?: lead).iterator()
         val backingWords = (backingRoman?.second ?: backing).iterator()

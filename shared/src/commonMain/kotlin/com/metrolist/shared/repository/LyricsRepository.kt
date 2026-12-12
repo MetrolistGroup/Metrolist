@@ -1223,10 +1223,13 @@ class LyricsRepository(
 
         val needsDictionary =
             nonEmpty.any { (index, _) -> needsDictionaryPreparation(enriched[index], romanizationEnabled) }
-        if (enabledLanguages.isNotEmpty() && needsDictionary) {
-            currentCoroutineContext().ensureActive()
-            LyricsRomanizer.prepareDictionariesIfNeeded(dictionaryDetectionText, enabledLanguages, prepareDictionary)
-        }
+        val dictionariesReady =
+            if (enabledLanguages.isNotEmpty() && needsDictionary) {
+                currentCoroutineContext().ensureActive()
+                LyricsRomanizer.prepareDictionariesIfNeeded(dictionaryDetectionText, enabledLanguages, prepareDictionary)
+            } else {
+                false
+            }
         if (romanizationEnabled && enabledLanguages.isNotEmpty()) {
             val fullText = sourceLines.joinToString("\n")
             enriched =
@@ -1253,6 +1256,7 @@ class LyricsRepository(
                                     words = entry.words,
                                     enabledLanguages = enabledLanguages,
                                     cyrillicByLine = Settings.shared.lyricsRomanizeCyrillicByLine,
+                                    dictionariesReady = dictionariesReady,
                                 )
                             if (wordRoman != null) {
                                 val romanizedWords = mergeRomanizedWords(romanized[index], wordRoman.second)
