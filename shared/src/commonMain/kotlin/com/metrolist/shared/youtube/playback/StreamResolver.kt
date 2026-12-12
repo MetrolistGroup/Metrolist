@@ -6,11 +6,16 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.PlaybackFailureCategory
 
 interface StreamResolver {
+    /**
+     * [keepCanonicalMedia] keeps the requested [videoId] as the audio source, for synchronized sessions where
+     * every participant must play the same media.
+     */
     suspend fun resolve(
         videoId: String,
         hints: ContentHints = ContentHints(),
         audioQuality: AudioQuality = AudioQuality.AUTO,
         sourceSong: SongItem? = null,
+        keepCanonicalMedia: Boolean = false,
     ): PlaybackResource
 
     suspend fun refresh(
@@ -18,6 +23,7 @@ interface StreamResolver {
         hints: ContentHints = ContentHints(),
         audioQuality: AudioQuality = AudioQuality.AUTO,
         sourceSong: SongItem? = null,
+        keepCanonicalMedia: Boolean = false,
     ): PlaybackResource
 
     suspend fun resolveRemote(
@@ -27,8 +33,13 @@ interface StreamResolver {
         sourceSong: SongItem? = null,
         refresh: Boolean = false,
         excludedProfiles: Set<String> = emptySet(),
+        keepCanonicalMedia: Boolean = false,
     ): PlaybackResource =
-        if (refresh) refresh(videoId, hints, audioQuality, sourceSong) else resolve(videoId, hints, audioQuality, sourceSong)
+        if (refresh) {
+            refresh(videoId, hints, audioQuality, sourceSong, keepCanonicalMedia)
+        } else {
+            resolve(videoId, hints, audioQuality, sourceSong, keepCanonicalMedia)
+        }
 
     suspend fun prewarm() {}
 
