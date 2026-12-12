@@ -2947,4 +2947,8 @@
     <string name="cast_listen_together_active">Выйдите из Listen Together перед трансляцией.</string>
     <string name="cast_device_description_url">URL описания устройства</string>
     <string name="cast_device_description_url_hint">Укажите URL HTTP-описания устройства, используя его внутренний IPv4-адрес. Имена хостов не поддерживаются.</string>
+    <string name="device_connect_server_port_label">Фиксированный порт сервера</string>
+    <string name="device_connect_server_port_hint">Введите от 1024 до 65535 или 0 для автовыбора.</string>
+    <string name="device_connect_server_port_auto">Авто (случайный)</string>
+    <string name="device_connect_server_port_auto_active">Авто (%1$d)</string>
 </resources>
