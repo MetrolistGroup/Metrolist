@@ -543,7 +543,7 @@
     <string name="minimum_song_duration_desc">Скрывает песни короче %1$d секунд</string>
     <string name="block_ai_slop_artists">Блокировать известных ИИ-исполнителей</string>
     <string name="block_ai_slop_artists_desc">Скрывать каналы из списка Override92/AiSList. Он распространяется под лицензией CC BY-NC 4.0, обновляется ежедневно и остаётся доступным офлайн.</string>
-    <string name="listen_together_entry_subtitle">Слушайте музыку с друзьями в реальном времени.</string>
+    <string name="listen_together_entry_subtitle">Слушайте музыку вместе с друзьями в реальном времени.</string>
     <string name="listen_together_create_room_title">Создать комнату</string>
     <string name="listen_together_username_required">Имя пользователя обязательно</string>
     <string name="listen_together_lobby_code">Код лобби</string>
@@ -2181,7 +2181,7 @@
     <string name="foreign_import_unsupported">Этот файл не является резервной копией поддерживаемого музыкального приложения</string>
     <string name="foreign_import_failed">Ошибка импорта: %1$s</string>
     <string name="scrobble_create_account">Создать аккаунт</string>
-    <string name="listen_together_description">Слушайте музыку с друзьями в реальном времени. Создайте комнату, чтобы стать хостом, или присоединитесь к существующей комнате с помощью кода</string>
+    <string name="listen_together_description">Слушайте музыку с друзьями в реальном времени. Создайте свою комнату или присоединитесь к существующей по коду</string>
     <string name="listen_together_host_card_title">Создать комнату</string>
     <string name="listen_together_host_card_desc">Начните сессию и поделитесь кодом. Друзья услышат то, что у вас играет, в реальном времени.</string>
     <string name="listen_together_join_tab">Присоединиться</string>
