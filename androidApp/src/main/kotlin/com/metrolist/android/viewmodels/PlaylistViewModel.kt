@@ -13,7 +13,6 @@ import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.PlaylistSongAlreadyPresentException
 import com.metrolist.shared.api.YouTubeRepository
-import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.api.playlistSuggestions
 import com.metrolist.shared.api.shouldLoadPlaylistPage
 import com.metrolist.shared.db.MusicDatabase
@@ -307,44 +306,26 @@ class PlaylistViewModel(
                         ) {
                             return@launch
                         }
+                        val remoteId = localEntity?.browseId ?: id
+                        val hasAllStoredTracks =
+                            stored?.browseId?.isSyncablePlaylistId() == true &&
+                                stored.remoteSongCount?.let { _durationSongs.value.size >= it } == true
+                        if (refreshingEditablePlaylist && hasAllStoredTracks && PlaybackNetworkStateStore.current.connected) {
+                            // A later edit cancels this load without waiting for every continuation.
+                            launch { refreshEditablePlaylist(id, remoteId) }
+                            return@withLock
+                        }
                         if (!hadCachedPlaylist || _songs.value.isEmpty()) {
                             _isLoading.value = true
                         }
 
-                        val page =
-                            withContext(Dispatchers.IO) {
-                                val repository = repositoryProvider()
-                                val first = repository.getPlaylistPageData(localEntity?.browseId ?: id, applyContentFilters = false)
-                                // Keep the full list visible while fetching the added song's YouTube item ID.
-                                if (!first.isOffline && stored != null && (stored.remoteHeader == null || refreshingEditablePlaylist) &&
-                                    stored.browseId?.isSyncablePlaylistId() == true &&
-                                    stored.remoteSongCount?.let { _durationSongs.value.size >= it } == true
-                                ) {
-                                    repository.completePlaylistPage(first, applyContentFilters = false)
-                                } else {
-                                    first
-                                }
-                            }
-                        val data = page.sections
-                        if (data.isEmpty()) {
+                        val page = fetchPlaylistPage(remoteId, complete = hasAllStoredTracks && stored?.remoteHeader == null)
+                        if (page.sections.isEmpty()) {
                             if (!hadCachedPlaylist) _errorMessage.value = getString(Res.string.playlist_unavailable)
                             return@launch
                         }
 
-                        val customCover = database.dao().findPlaylistEntity(id)?.customThumbnailUrl
-                        val playlistInfo =
-                            data["header"]
-                                ?.filterIsInstance<PlaylistItem>()
-                                ?.firstOrNull()
-                                ?.withNavigationThumbnail(thumbnailHint)
-                                ?.copy(customThumbnail = customCover)
-                        val songs = data.playlistSongs().preservePlaylistOccurrenceMappings(_songs.value)
-                        if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs)
-                        publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore) {
-                            _playlistInfo.value = playlistInfo
-                            _page.value = page
-                            _playlistTrackCount.intValue = songs.size
-                        }
+                        publishRemotePlaylist(id, page)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (t: Throwable) {
@@ -358,6 +339,62 @@ class PlaylistViewModel(
                     }
                 }
             }
+    }
+
+    private suspend fun fetchPlaylistPage(
+        remoteId: String,
+        complete: Boolean,
+    ): PlaylistPage =
+        withContext(Dispatchers.IO) {
+            val repository = repositoryProvider()
+            val first = repository.getPlaylistPageData(remoteId, applyContentFilters = false)
+            if (complete && !first.isOffline) repository.completePlaylistPage(first, applyContentFilters = false) else first
+        }
+
+    private suspend fun refreshEditablePlaylist(
+        id: String,
+        remoteId: String,
+    ) {
+        val originalSongs = _songs.value
+        try {
+            val page = fetchPlaylistPage(remoteId, complete = true)
+            mutationMutex.withLock {
+                if (_playlistId.value != id) return
+                if (page.isOffline || page.sections.isEmpty() || _songs.value !== originalSongs) {
+                    _errorMessage.value = getString(Res.string.error_unknown)
+                    return
+                }
+                publishRemotePlaylist(id, page)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            mutationMutex.withLock {
+                if (_playlistId.value != id || showMissingPlaylist(e, id)) return
+                _errorMessage.value = getString(Res.string.error_unknown)
+            }
+        }
+    }
+
+    private suspend fun publishRemotePlaylist(
+        id: String,
+        page: PlaylistPage,
+    ) {
+        val data = page.sections
+        val customCover = database.dao().findPlaylistEntity(id)?.customThumbnailUrl
+        val playlistInfo =
+            data["header"]
+                ?.filterIsInstance<PlaylistItem>()
+                ?.firstOrNull()
+                ?.withNavigationThumbnail(thumbnailHint)
+                ?.copy(customThumbnail = customCover)
+        val songs = page.songs.preservePlaylistOccurrenceMappings(_songs.value)
+        if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs)
+        publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore) {
+            _playlistInfo.value = playlistInfo
+            _page.value = page
+            _playlistTrackCount.intValue = songs.size
+        }
     }
 
     fun loadForSearch() {
