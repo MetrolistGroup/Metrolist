@@ -348,6 +348,7 @@ class MediaSessionPlayer(
     private val onRemoteVolumeChange: (Float) -> Unit = {},
     private val onQueueChanged: (replacesQueue: Boolean) -> Unit = {},
     private val onQueueCleared: () -> Unit = {},
+    private val onLocalSelection: () -> Unit = {},
     private val onExplicitPlay: () -> Unit = {},
     private val onExplicitPause: () -> Unit = {},
     private val artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
@@ -1213,6 +1214,7 @@ class MediaSessionPlayer(
             if (musicPlayer.queueState.value != stateBeforeReorder) onQueueChanged(false)
             if (musicPlayer.currentMediaItemIndex.value != appliedStartIndex) {
                 musicPlayer.skipToQueueItem(appliedStartIndex, startPositionMs)
+                onLocalSelection()
             } else {
                 if (musicPlayer.currentPosition.value != startPositionMs) {
                     seekTo(getCurrentMediaItemIndex(), startPositionMs, cancelPendingSelections = automotiveSelection == null)
@@ -1232,6 +1234,7 @@ class MediaSessionPlayer(
             )
             if (automotiveSelection?.replacesQueue != true && musicPlayer.queueState.value != previousState) {
                 onQueueChanged(true)
+                onLocalSelection()
             }
         }
         if (automotiveSelection?.replacesQueue == true) {
@@ -1291,6 +1294,7 @@ class MediaSessionPlayer(
             currentState.entries.getOrNull(currentState.currentIndex)?.key
         ) {
             PlaybackSelections.select()
+            onLocalSelection()
         }
         onQueueChanged(replacesQueue || previousState.entries.isEmpty())
         val cleared = previousState.entries.isNotEmpty() && currentState.entries.isEmpty()

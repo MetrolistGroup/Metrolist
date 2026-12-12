@@ -1419,6 +1419,53 @@ class DeviceConnectManagerIntegrationTest {
         }
 
     @Test
+    fun targetQueueEditsReportExplicitSelectionsWhileNaturalAdvancesKeepTheRevision() =
+        runTest {
+            val first = playingState()
+            val song = first.queue.displayedItems.single()
+            val songs = listOf(song, song.copy(id = "second"))
+            val port = MemoryPlaybackPort(first.copy(queue = MusicQueueSnapshot(songs, songs, 0)))
+            val sent = mutableListOf<DcSyncMessage>()
+            val target =
+                DeviceConnectRemote(
+                    backgroundScope,
+                    localDeviceId = { LEFT_ID },
+                    send = { _, message ->
+                        sent += message
+                        true
+                    },
+                )
+            try {
+                target.attach(port)
+                target.onPeerConnected(RIGHT_ID, supportsPlaybackClock = true)
+                target.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.ATTACH))
+                testScheduler.runCurrent()
+
+                target.playbackEnded()
+                testScheduler.runCurrent()
+                val advance = sent.last { it.type == DcSyncMessageType.UPDATE }
+                assertEquals(1, advance.index)
+                assertEquals(0L, advance.selectionRevision)
+
+                // Removing the playing entry on the target selects the remaining song.
+                port.state.value = first
+                target.localSelectionChanged()
+                testScheduler.runCurrent()
+                val edit = sent.last { it.type == DcSyncMessageType.STATE }
+                assertEquals(
+                    first.queue.displayedItems,
+                    edit.snapshot
+                        ?.playback
+                        ?.queue
+                        ?.displayedItems,
+                )
+                assertTrue(edit.selectionRevision > advance.revision)
+            } finally {
+                target.close()
+            }
+        }
+
+    @Test
     fun delayedTransferBackCannotEndANewerSessionWithTheSameTarget() =
         runTest {
             val initial = playingState()
