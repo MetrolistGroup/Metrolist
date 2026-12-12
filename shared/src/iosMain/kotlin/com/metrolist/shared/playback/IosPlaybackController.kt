@@ -204,7 +204,8 @@ internal class IosPlaybackController(
         }
     override val playbackCommandGeneration: Long get() = player.playbackCommands.value
     override val playbackCommands = player.playbackCommands
-    override val explicitPlaybackGeneration: Long get() = requestGeneration
+    private var remotePlaybackGeneration = 0L
+    override val explicitPlaybackGeneration: Long get() = requestGeneration + remotePlaybackGeneration
     internal val guestLocked: Boolean get() = listenTogether?.isGuestPlaybackLocked == true
     private val inListenTogether: Boolean get() = listenTogether?.isInRoom?.value == true
     internal var deviceConnectRemote: DeviceConnectRemote? = null
@@ -254,7 +255,23 @@ internal class IosPlaybackController(
     private fun interceptDeviceCommand(
         command: DcPlaybackCommand,
         expectedQueue: MusicQueueSnapshot = connectedQueue(),
-    ): Boolean = !castOwnsPlayback && deviceConnectRemote?.intercept(command, expectedQueue = expectedQueue) == true
+    ): Boolean {
+        if (castOwnsPlayback || deviceConnectRemote?.intercept(command, expectedQueue = expectedQueue) != true) return false
+        // Remote commands bypass requestPlayback. Invalidate pending selections without canceling local playback resolution.
+        when (command.action) {
+            DcPlaybackAction.PLAY,
+            DcPlaybackAction.PAUSE,
+            DcPlaybackAction.SEEK,
+            DcPlaybackAction.NEXT,
+            DcPlaybackAction.PREVIOUS,
+            DcPlaybackAction.SELECT,
+            DcPlaybackAction.REPLACE_QUEUE,
+            -> remotePlaybackGeneration++
+
+            else -> Unit
+        }
+        return true
+    }
 
     internal fun bindListenTogether(manager: ListenTogetherManager) {
         listenTogether = manager
