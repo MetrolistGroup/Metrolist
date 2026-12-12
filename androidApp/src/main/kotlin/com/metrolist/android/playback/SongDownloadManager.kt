@@ -156,7 +156,10 @@ class SongDownloadManager(
             !hasRunnableDownloads() || DownloadService.start(context)
         }
 
-    suspend fun downloadAll(songs: List<SongItem>): Int =
+    suspend fun downloadAll(
+        songs: List<SongItem>,
+        playlistId: String? = null,
+    ): Int =
         withContext(Dispatchers.IO) {
             val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
             val validSongs =
@@ -164,7 +167,7 @@ class SongDownloadManager(
                     .filter { it.id.isNotBlank() }
                     .distinctBy { it.id }
                     .filterNot { it.id in downloadedIds }
-            val added = enqueue(validSongs)
+            val added = enqueue(validSongs, playlistId?.let(::trackedDownloadPlaylistId))
             persistence.flush()
             if (added > 0 && hasRunnableDownloads() && !DownloadService.start(context)) return@withContext 0
             added
@@ -181,7 +184,28 @@ class SongDownloadManager(
 
     fun trackPlaylist(playlistId: String) = synchronized(queueLock) { DownloadedPlaylists.track(playlistId) }
 
-    fun stopTrackingPlaylist(playlistId: String) = synchronized(queueLock) { DownloadedPlaylists.stop(playlistId) }
+    fun stopTrackingPlaylist(playlistId: String) =
+        workerScope.launch {
+            val id = trackedDownloadPlaylistId(playlistId) ?: return@launch
+            queueRestored.await()
+            synchronized(queueLock) {
+                DownloadedPlaylists.stop(id)
+                val remaining =
+                    readQueue().mapNotNull { request ->
+                        if (id !in request.playlistIds || !request.isPending) return@mapNotNull request
+                        val owners = request.playlistIds - id
+                        if (owners.isEmpty() && !request.requestedSeparately) {
+                            activeDownloads[request.song.id]?.control?.cancel()
+                            null
+                        } else {
+                            request.copy(playlistIds = owners)
+                        }
+                    }
+                writeQueue(remaining)
+            }
+            persistence.flush()
+            showAggregateNotification(force = true)
+        }
 
     suspend fun syncTrackedPlaylists(): Boolean =
         withContext(Dispatchers.IO) {
@@ -387,10 +411,12 @@ class SongDownloadManager(
             queueRestored.await()
             synchronized(queueLock) {
                 cancellationRevision++
-                // shortcut: Cancelled IDs stay durable; prune them if queue storage grows too large.
+                val pending = readQueue().filter { it.isPending }
+                pending.flatMapTo(mutableSetOf()) { it.playlistIds }.forEach(DownloadedPlaylists::stop)
                 writeQueue(cancelDownloadQueue(readQueue()))
-                activeDownloads.values.forEach { it.control.cancel() }
+                pending.forEach { activeDownloads[it.song.id]?.control?.cancel() }
             }
+            persistence.flush()
         }
 
     private suspend fun enqueue(
@@ -402,22 +428,17 @@ class SongDownloadManager(
         if (songs.isEmpty()) return 0
         val added =
             synchronized(queueLock) {
-                if (trackedPlaylistId != null && (trackedPlaylistId !in readTrackedPlaylistIds() || syncRevision != cancellationRevision)) {
-                    return 0
-                }
+                if (trackedPlaylistId != null && trackedPlaylistId !in readTrackedPlaylistIds()) return 0
+                if (syncRevision != null && syncRevision != cancellationRevision) return 0
                 val queue = readQueue()
                 val starts = queue.filterNot { it.state == DownloadQueueState.CANCELLED }.map { it.state }.isTerminalBatch()
                 val retained = if (starts) queue.filter { it.state == DownloadQueueState.CANCELLED } else queue
                 val merged =
-                    if (trackedPlaylistId == null) {
-                        mergeDownloadQueue(retained, songs, System.currentTimeMillis())
-                    } else {
-                        mergeTrackedPlaylistDownloads(retained, songs, System.currentTimeMillis())
-                    }
+                    mergeDownloadQueue(retained, songs, System.currentTimeMillis(), trackedPlaylistId, syncing = syncRevision != null)
                 if (merged == retained) return 0
                 writeQueue(merged)
                 val previous = retained.associateBy { it.song.id }
-                merged.count { it != previous[it.song.id] }
+                merged.count { it.state != previous[it.song.id]?.state }
             }
         return added
     }
@@ -757,46 +778,40 @@ internal fun retryDownloadQueue(
         }
     }
 
-internal fun mergeTrackedPlaylistDownloads(
-    queue: List<DownloadRequest>,
-    songs: List<SongItem>,
-    enqueuedAt: Long,
-): List<DownloadRequest> {
-    val blockedIds =
-        queue
-            .filter { it.state == DownloadQueueState.PAUSED || it.state == DownloadQueueState.CANCELLED }
-            .mapTo(mutableSetOf()) { it.song.id }
-    val eligible = songs.filterNot { it.id in blockedIds }
-    val merged = mergeDownloadQueue(queue, eligible, enqueuedAt)
-    if (queue.none { it.state == DownloadQueueState.PAUSED }) return merged
-    val newIds = eligible.mapTo(mutableSetOf()) { it.id }
-    return merged.map {
-        if (it.song.id in newIds &&
-            it.state == DownloadQueueState.QUEUED
-        ) {
-            it.copy(state = DownloadQueueState.PAUSED)
-        } else {
-            it
-        }
-    }
-}
-
 internal fun mergeDownloadQueue(
     queue: List<DownloadRequest>,
     songs: List<SongItem>,
     enqueuedAt: Long,
+    playlistId: String?,
+    syncing: Boolean,
 ): List<DownloadRequest> {
     val requests = queue.toMutableList()
     val indexes = mutableMapOf<String, Int>()
     requests.forEachIndexed { index, request -> indexes.putIfAbsent(request.song.id, index) }
+    val paused = syncing && queue.any { it.state == DownloadQueueState.PAUSED }
     songs.filterNot { it.isUnavailable || it.isLocal }.forEach { song ->
         val index = indexes[song.id]
-        val request = DownloadRequest(song = song, enqueuedAt = enqueuedAt)
+        val previous = index?.let { requests[it] }
+        if (syncing && previous?.state == DownloadQueueState.CANCELLED) return@forEach
+        val pending = previous?.takeIf { it.isPending }
+        val request =
+            pending?.takeIf { it.state.isRunnable || (syncing && it.state == DownloadQueueState.PAUSED) }
+                ?: DownloadRequest(
+                    song = song,
+                    enqueuedAt = enqueuedAt,
+                    state = if (paused) DownloadQueueState.PAUSED else DownloadQueueState.QUEUED,
+                )
+        val owners = pending?.playlistIds.orEmpty()
+        val updated =
+            request.copy(
+                playlistIds = if (playlistId == null) owners else owners + playlistId,
+                requestedSeparately = playlistId == null || pending?.requestedSeparately == true,
+            )
         if (index == null) {
             indexes[song.id] = requests.size
-            requests += request
-        } else if (!requests[index].state.isRunnable) {
-            requests[index] = request
+            requests += updated
+        } else {
+            requests[index] = updated
         }
     }
     return requests
@@ -812,7 +827,13 @@ internal data class DownloadRequest(
     val totalBytes: Long? = null,
     val attemptCount: Int = 0,
     val lastError: String? = null,
-)
+    val playlistIds: Set<String> = emptySet(),
+    // Older queues did not record ownership. Keep those requests when stopping one playlist.
+    val requestedSeparately: Boolean = true,
+) {
+    val isPending: Boolean
+        get() = state != DownloadQueueState.CANCELLED && state != DownloadQueueState.COMPLETED
+}
 
 @Serializable
 internal enum class DownloadQueueState {

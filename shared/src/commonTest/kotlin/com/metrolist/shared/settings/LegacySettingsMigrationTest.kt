@@ -2,6 +2,7 @@ package com.metrolist.shared.settings
 
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
+import com.metrolist.shared.constants.KeepDownloadedPlaylistsJsonKey
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.SortDirection
@@ -91,6 +92,26 @@ class LegacySettingsMigrationTest {
         assertTrue(values.all { (key, value) -> backing.getString(key, "") == value })
         settings.importBackupSettings(settings.portableSettingsFromLegacy(values))
         assertTrue(values.all { (key, value) -> backing.getString(key, "") == value })
+    }
+
+    @Test
+    fun restoringOlderBackupsLeavesPlaylistDownloadsOnTheirOriginalDevice() {
+        val settings = Settings(MapSettings())
+        val source = """["PLsource"]"""
+        val destination = """["PLlocal"]"""
+        settings.keepDownloadedPlaylistsJson = source
+        assertFalse(settings.exportBackupSettings().entries.any { it.key == KeepDownloadedPlaylistsJsonKey })
+
+        val portable = PortableSettings(entries = listOf(PortableSetting(KeepDownloadedPlaylistsJsonKey, SettingType.STRING, source)))
+        val legacy = settings.portableSettingsFromLegacy(mapOf(KeepDownloadedPlaylistsJsonKey to source))
+        for (backup in listOf(portable, legacy)) {
+            val restored = Settings(MapSettings())
+            restored.importBackupSettings(backup)
+            assertEquals("", restored.keepDownloadedPlaylistsJson)
+            restored.keepDownloadedPlaylistsJson = destination
+            restored.importBackupSettings(backup)
+            assertEquals(destination, restored.keepDownloadedPlaylistsJson)
+        }
     }
 
     @Test

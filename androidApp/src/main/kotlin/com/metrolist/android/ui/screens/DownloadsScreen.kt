@@ -348,5 +348,5 @@ private fun DownloadQueueRow(
 private const val PANEL_ROWS = 3
 
 private fun List<DownloadRequest>.pendingDownloads(): List<DownloadRequest> =
-    filter { it.state != DownloadQueueState.CANCELLED && it.state != DownloadQueueState.COMPLETED }
+    filter { it.isPending }
         .sortedWith(compareBy({ it.state != DownloadQueueState.RUNNING }, { it.state.ordinal }, { it.enqueuedAt }))

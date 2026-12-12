@@ -108,8 +108,8 @@ internal fun rememberMediaDownloadAction(
     var pendingRemovalIds by remember(item.id) { mutableStateOf<Set<String>?>(null) }
 
     fun remove(ids: Set<String>) {
-        if (item is PlaylistItem) downloadManager.stopTrackingPlaylist(item.id)
         scope.launch {
+            if (item is PlaylistItem) downloadManager.stopTrackingPlaylist(item.id).join()
             val removed =
                 removeMediaDownloads(ids) { id ->
                     if (item is SongItem) downloadManager.removeDownload(item) else audioCacheManager.removeDownload(id)
@@ -178,7 +178,7 @@ internal fun rememberMediaDownloadAction(
                                     } else {
                                         loadSongs()
                                     }
-                                val count = downloadManager.downloadAll(songs)
+                                val count = downloadManager.downloadAll(songs, (item as? PlaylistItem)?.id)
                                 Toast
                                     .makeText(
                                         context,
