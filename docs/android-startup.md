@@ -22,7 +22,7 @@ Browsing creates `PlayerConnection` without `MusicService`. It restores paused m
 
 Playback commands request one `BIND_AUTO_CREATE` connection and preserve their order until queue restoration finishes. Android Auto, Media3, room recovery and authenticated Device Connect peers can also require binding. Restoring a saved queue does not start playback by itself unless `resumeOnOpenMode` is `CONTINUE` and playback was active before the previous close (in `ASK` mode, the UI prompts before starting playback). When `MusicService` restores the queue before the activity binds, it preserves that saved resume intent until the UI consumes it or live playback changes.
 
-Keep legacy browser connection authorization immediate. Those browsers can block the main thread waiting for a result; waiting on main-thread startup deadlocks. Modern connections retain their startup gate. Preserve pending widget and notification actions.
+Keep legacy browser connection authorization immediate. Those browsers can block the main thread waiting for a result; waiting on main-thread startup deadlocks. Wait for the saved queue in the asynchronous media item selection callback so early Android Auto requests can resolve queue entries. Modern connections retain their startup gate. Preserve pending widget and notification actions.
 
 Read Listen Together guest-lock state without constructing its network manager. Create the manager for room screens, invitations or saved sessions. Position synchronization reads the player on demand rather than forwarding an idle UI clock.
 
@@ -34,7 +34,7 @@ Widget refreshes and Android Auto library refreshes use ordinary service starts.
 
 Keep playback ownership in the service. Screen, activity and rendering visibility must not stop audio. Use the common player factory so primary, preloaded and replacement players retain noisy-audio handling.
 
-Android Auto projection disconnection pauses local playback and invalidates pending automotive playback requests. Initial disconnected state and unavailable provider results do not pause. Cast and Device Connect remote playback retain their own ownership.
+Android Auto projection disconnection pauses local playback and invalidates pending automotive playback requests, including track selections and resumptions waiting for startup or queue restoration. Playback resumptions and selections from controllers with library access or the system assistant supersede older requests before restoration finishes. Transport-only selections keep their arrival order and can supersede older requests after the saved queue confirms the selected entry. An explicit seek cancels pending selections. Applying an accepted selection preserves newer pending selections. Initial disconnected state and unavailable provider results do not pause. Cast and Device Connect remote playback retain their own ownership.
 
 Media3 owns audio focus. Transient loss suppresses playback until focus returns, while permanent loss clears playback intent and requires an explicit Play command. Screen state and the absence of other local music do not authorize a new focus request. Keep [audio output recovery](audio-processing.md#silence-and-recovery) separate from focus handling.
 
@@ -111,6 +111,8 @@ Preference writes update memory immediately and persist on one ordered worker. `
 ## Verification
 
 Run Android [platform checks](checks.md#platform-checks). On a device, check cold browsing without service creation, playback before queue restoration finishes, process recreation, deep links, Android Auto browsing and projection disconnection, background playback, recovery startup, and `resumeOnOpenMode` (`NOTHING`, `ASK`, `CONTINUE`) across cold launches, Android Auto service-only starts, and process death. Use disposable data for backup and downgrade checks. Backend tests do not establish OS lifecycle behavior.
+
+With a saved queue, disconnect Android Auto and kill the idle app process. Reconnect and play a saved track from the standard Android Auto player while the phone app stays closed. Verify that playback starts at the selected entry and retains the rest of the queue.
 
 On Android 13+, check cold startup and recognition status changes with the Quick Settings tile added and absent, in the current user and any available secondary, work or cloned profiles. If Android denies a refresh, startup and recognition must continue, and ownership denials must appear in logs. After switching back to a user that can host the tile, verify listening, processing and idle tile states still update.
 
