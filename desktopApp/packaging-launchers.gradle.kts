@@ -290,7 +290,16 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     export METROLIST_WAYLAND_SUPERVISOR_PID="$$"
     export METROLIST_WAYLAND_ATTEMPT_FILE="$attempt_file"
     trap 'rm -f -- "$attempt_file"' EXIT
-    env --default-signal=INT sh -c 'exec "$@"' metrolist-launch "$DIR/Metrolist.bin" "$@" &
+    (
+        # Reset SIGINT for the background process and its restarts. Ubuntu ships GNU env as gnuenv.
+        for env_cmd in env gnuenv; do
+            if "$env_cmd" --default-signal=INT true 2>/dev/null; then
+                exec "$env_cmd" --default-signal=INT sh -c 'exec "$@"' metrolist-launch "$DIR/Metrolist.bin" "$@"
+            fi
+        done
+        trap - INT
+        exec "$DIR/Metrolist.bin" "$@"
+    ) &
     child=$!
     trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 143' TERM
     trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 130' INT
