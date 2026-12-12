@@ -80,6 +80,7 @@ val sharedModule =
                 playerConfigRefresh = { get<YouTubeCipherService>().refreshAfterStreamRejection() },
                 musicVideoResolver = get(),
                 localAudioSource = getOrNull<LocalAudioSource>(),
+                configParser = get(),
             )
         }
 

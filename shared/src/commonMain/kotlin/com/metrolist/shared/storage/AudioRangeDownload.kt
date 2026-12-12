@@ -28,7 +28,9 @@ internal suspend fun downloadAudioWithRanges(
     maxBytes: Long,
     write: (offset: Long, bytes: ByteArray, length: Int) -> Unit,
 ): Pair<String?, Long> {
-    require(resource.isDirectFile && isTrustedAudioDownloadUrl(resource.url)) { "Audio resource is not a trusted media file" }
+    require(resource.isDirectFile && isTrustedAudioDownloadUrl(resource.url, resource.allowExternalHost)) {
+        "Audio resource is not a trusted media file"
+    }
     val chunkSize = resource.rangeChunkSizeBytes.coerceIn(1L, AUDIO_RANGE_BYTES)
     val writerMutex = Mutex()
 
@@ -76,7 +78,9 @@ internal suspend fun fetchAudioRange(
     onResponse: suspend (String?, Long?, Boolean) -> Unit = { _, _, _ -> },
     write: suspend (Long, ByteArray, Int) -> Unit,
 ): AudioRangeResult {
-    require(resource.isDirectFile && isTrustedAudioDownloadUrl(resource.url)) { "Audio resource is not a trusted media file" }
+    require(resource.isDirectFile && isTrustedAudioDownloadUrl(resource.url, resource.allowExternalHost)) {
+        "Audio resource is not a trusted media file"
+    }
     val chunkSize = resource.rangeChunkSizeBytes.coerceIn(1L, AUDIO_RANGE_BYTES)
     val end = start + minOf(chunkSize, (totalBytes ?: Long.MAX_VALUE) - start) - 1L
     var url = resource.url
@@ -154,7 +158,9 @@ internal suspend fun fetchAudioRange(
                     }
                 }
         val target = redirect ?: return requireNotNull(result)
-        check(canFollowAudioDownloadRedirect(redirects, target)) { "Audio redirect is untrusted or exceeded the redirect limit" }
+        check(canFollowAudioDownloadRedirect(redirects, target, resource.allowExternalHost)) {
+            "Audio redirect is untrusted or exceeded the redirect limit"
+        }
         redirects++
         url = target
     }

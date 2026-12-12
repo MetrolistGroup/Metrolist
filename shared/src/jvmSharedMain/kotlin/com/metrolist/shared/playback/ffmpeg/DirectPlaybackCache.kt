@@ -329,7 +329,11 @@ object DirectPlaybackCache {
     suspend fun awaitCompletion(
         resource: PlaybackResource,
         httpClient: OkHttpClient = directMediaHttpClient,
-    ): Boolean = (findComplete(resource) ?: find(resource))?.awaitCompletion(resource, httpClient) == true
+    ): Boolean =
+        (findComplete(resource) ?: find(resource))?.awaitCompletion(
+            resource,
+            if (resource.allowExternalHost && httpClient === directMediaHttpClient) directMediaExternalHttpClient else httpClient,
+        ) == true
 
     suspend fun copyComplete(
         resource: PlaybackResource,
@@ -344,7 +348,20 @@ object DirectPlaybackCache {
         resource: PlaybackResource,
         httpClient: OkHttpClient = directMediaHttpClient,
         awaitReady: suspend () -> Unit = {},
-    ): Boolean = resource.isDirectFile && find(resource)?.complete(resource, httpClient, awaitReady) == true
+    ): Boolean =
+        resource.isDirectFile &&
+            find(resource)?.complete(
+                resource,
+                if (resource.allowExternalHost &&
+                    httpClient === directMediaHttpClient
+                ) {
+                    directMediaExternalHttpClient
+                } else {
+                    httpClient
+                },
+                awaitReady,
+            ) ==
+            true
 
     // Share of the track's bytes captured so far, or null when no capture exists for the resource.
     fun coverage(resource: PlaybackResource): Flow<Float>? = find(resource)?.coverage()
@@ -574,7 +591,10 @@ object DirectPlaybackCache {
             }
             if (synchronized(this) { complete && !discarded }) return true
             if (synchronized(this) { discarded || !playbackCompleted } || resource == null) return false
-            return fillGaps(resource, httpClient)
+            return fillGaps(
+                resource,
+                if (resource.allowExternalHost && httpClient === directMediaHttpClient) directMediaExternalHttpClient else httpClient,
+            )
         }
 
         internal suspend fun complete(

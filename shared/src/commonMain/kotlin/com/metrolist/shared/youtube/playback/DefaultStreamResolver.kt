@@ -9,12 +9,14 @@ import com.metrolist.innertubex.extraction.StreamDiagnostics
 import com.metrolist.innertubex.extraction.StreamExtractor
 import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.extraction.TokenProvider
+import com.metrolist.innertubex.extraction.YtConfigParser
 import com.metrolist.innertubex.extraction.diagnosticSummary
 import com.metrolist.innertubex.extraction.strategy.ClientFailureKind
 import com.metrolist.innertubex.extraction.strategy.ClientHealthScope
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.extraction.strategy.PlaybackTransport
 import com.metrolist.innertubex.models.YouTubeClient
+import com.metrolist.innertubex.models.response.PlayerResponse
 import com.metrolist.shared.api.PLAYER_NEXT_RESPONSE_LIMIT
 import com.metrolist.shared.api.YouTubeResponseParser.asObject
 import com.metrolist.shared.api.YouTubeResponseParser.primitiveText
@@ -32,6 +34,7 @@ import com.metrolist.shared.model.isUploadedType
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.network.bodyAsTextLimited
 import com.metrolist.shared.network.createHttpClient
+import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.playback.PlaybackClientStats
 import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
@@ -40,8 +43,12 @@ import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.prepareGet
+import io.ktor.http.HttpHeaders
 import io.ktor.http.Url
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CancellationException
@@ -83,6 +90,7 @@ private val hlsRepeatedSlashPattern = Regex("(?<!:)//+")
 class DefaultStreamResolver(
     private val extractor: StreamExtractor,
     private val innerTube: InnerTube,
+    private val configParser: YtConfigParser? = null,
     private val tokenProvider: TokenProvider? = null,
     private val clientHealthTracker: ClientHealthTracker = ClientHealthTracker(),
     private val playerConfigRefresh: suspend () -> Boolean = { false },
@@ -110,6 +118,11 @@ class DefaultStreamResolver(
         private const val PREFERRED_CLIENT_TIMEOUT_MS = 20_000L
         private val CUTOFF_PROFILES = setOf("VISIONOS_0_1__nopo", "VISIONOS_SABR__nopo")
         private const val TOKENLESS_AUDIO_TIMEOUT_MS = 8_000L
+        private const val EXTERNAL_PODCAST_TIMEOUT_MS = 15_000L
+        private val EXTERNAL_CODECS_REGEX = Regex("codecs=\"([^\"]+)\"")
+        private const val WATCH_PAGE_MAX_BYTES = 4 * 1024 * 1024
+        private const val WATCH_PAGE_TIMEOUT_MS = 10_000L
+        private val WATCH_SIGNATURE_TIMESTAMP_REGEX = Regex("\"(?:signatureTimestamp|sts|STS)\"\\s*:\\s*(\\d{5})(?![0-9A-Za-z._])")
     }
 
     private data class CacheKey(
@@ -882,10 +895,26 @@ class DefaultStreamResolver(
                     sabr?.cancel()
                 }
             }
+        // RSS podcast episodes carry a single externally hosted audio format that the extractor's
+        // media allowlist rejects. Sequencing this attempt after the preferred extraction does not
+        // work: that extraction can hang in non-cooperative token minting and never return within
+        // the resolve budget. Try the hosted format first, but only accept it when it is not
+        // googlevideo-hosted so normal episodes keep the extractor's deciphering and client choice.
+        var externalStreamAttempted = false
+        var fromExternalPodcast = false
+        val earlyExternalStream =
+            if (!isLive && sourceSong?.isPodcast == true) {
+                externalStreamAttempted = true
+                resolveExternalPodcastStream(videoId, hostedOnly = true)
+            } else {
+                null
+            }
+
         var preferredTimedOut = deferredProfiles.isNotEmpty()
         // Prefer tokenless audio after rejected web tokens without bypassing video-capable clients.
         val tokenlessStream =
-            if (WebPoTokenHealth.tokensRejected() && !extractHints.wantVideo && !isLive && !extractHints.sabrFirst &&
+            if (earlyExternalStream == null && WebPoTokenHealth.tokensRejected() && !extractHints.wantVideo && !isLive &&
+                !extractHints.sabrFirst &&
                 extractHints.playbackClientOverrideId == null &&
                 extractHints.isUploaded != true && WebPoTokenHealth.TOKENLESS_AUDIO_PROFILE !in excludedClients
             ) {
@@ -905,7 +934,7 @@ class DefaultStreamResolver(
             }
         if (tokenlessStream != null) preferredTimedOut = false
         val preferredStream =
-            tokenlessStream ?: if (deferredProfiles.isEmpty()) {
+            earlyExternalStream ?: tokenlessStream ?: if (deferredProfiles.isEmpty()) {
                 extractPreferred()
             } else {
                 withTimeoutOrNull(PREFERRED_CLIENT_TIMEOUT_MS) {
@@ -965,21 +994,32 @@ class DefaultStreamResolver(
                         )
                         return hlsResource
                     }
-                    lastSelectionFailure?.afterPreferredClients(preferredFailure, preferredTimedOut)?.let { failure ->
-                        if (failure.reason == StreamResolveException.Reason.UNAVAILABLE) {
-                            clientHealthTracker.forgivePlayabilityFailuresSince(startTime)
+                    val externalStream =
+                        if (!isLive && !externalStreamAttempted) {
+                            resolveExternalPodcastStream(videoId)
+                        } else {
+                            null
                         }
-                        throw failure
+                    if (externalStream != null) {
+                        fromExternalPodcast = true
+                        externalStream
+                    } else {
+                        lastSelectionFailure?.afterPreferredClients(preferredFailure, preferredTimedOut)?.let { failure ->
+                            if (failure.reason == StreamResolveException.Reason.UNAVAILABLE) {
+                                clientHealthTracker.forgivePlayabilityFailuresSince(startTime)
+                            }
+                            throw failure
+                        }
+                        throw StreamResolveException(
+                            reason =
+                                if (hints.isExplicit == true) {
+                                    StreamResolveException.Reason.EXPLICIT_UNSUPPORTED
+                                } else {
+                                    StreamResolveException.Reason.NO_PLAYABLE_STREAM
+                                },
+                            message = "No playable stream found for this track.",
+                        )
                     }
-                    throw StreamResolveException(
-                        reason =
-                            if (hints.isExplicit == true) {
-                                StreamResolveException.Reason.EXPLICIT_UNSUPPORTED
-                            } else {
-                                StreamResolveException.Reason.NO_PLAYABLE_STREAM
-                            },
-                        message = "No playable stream found for this track.",
-                    )
                 }
         if (isLiveStreamUrl(stream.audioUrl)) {
             val hlsResource =
@@ -1029,6 +1069,7 @@ class DefaultStreamResolver(
         val attestationReported = atomic(false)
         val resource =
             stream.toPlaybackResource(videoId, sourceSong?.duration, confirmedLive = false, hints.isLive != false).copy(
+                allowExternalHost = fromExternalPodcast || stream === earlyExternalStream,
                 counterpartSource = counterpartSource,
                 musicVideoId = if (extractVideoId != videoId) extractVideoId else null,
                 musicVideoPositionMap = counterpartPositionMap.takeIf { extractVideoId != videoId },
@@ -1099,6 +1140,132 @@ class DefaultStreamResolver(
                 session.locale.gl,
             )
         return values.joinToString("|") { "${it.length}:$it" }.fingerprint()
+    }
+
+    private fun isGoogleVideoHost(url: String): Boolean {
+        val host =
+            url
+                .substringAfter("://", "")
+                .substringBefore("/")
+                .substringAfterLast("@")
+                .substringBefore(":")
+                .lowercase()
+        return host == "googlevideo.com" || host.endsWith(".googlevideo.com")
+    }
+
+    /**
+     * Podcast episodes published through RSS carry a single hosted audio format whose URL points at the
+     * publisher's CDN instead of googlevideo. The extractor's media URL allowlist rejects those, so when
+     * normal extraction produced nothing usable, accept the hosted format directly from the player response.
+     * With [hostedOnly], googlevideo-hosted formats are rejected so the attempt stays a fallback for
+     * externally hosted audio and normal episodes keep the extractor's deciphering and client choice.
+     */
+    private suspend fun resolveExternalPodcastStream(
+        videoId: String,
+        hostedOnly: Boolean = false,
+    ): ExtractedStream? {
+        val response =
+            try {
+                withTimeoutOrNull(EXTERNAL_PODCAST_TIMEOUT_MS) {
+                    val signatureTimestamp = fetchWatchSignatureTimestamp(videoId)
+                    val playerResponse =
+                        innerTube
+                            .player(
+                                YouTubeClient.WEB_REMIX,
+                                videoId,
+                                signatureTimestamp = signatureTimestamp,
+                            ).body<PlayerResponse>()
+                    playerResponse
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                YtLogger.w(TAG, "external podcast lookup failed videoId=$videoId error=${failure.javaClass.simpleName}")
+                null
+            } ?: return null
+        val streamingData = response.streamingData ?: return null
+        val allFormats = streamingData.formats.orEmpty() + streamingData.adaptiveFormats
+        val format =
+            allFormats
+                .filter { candidate ->
+                    val candidateUrl = candidate.url
+                    candidate.isAudio &&
+                        !candidateUrl.isNullOrBlank() &&
+                        candidateUrl.startsWith("https://", ignoreCase = true) &&
+                        candidate.mimeType.startsWith("audio/", ignoreCase = true) &&
+                        (!hostedOnly || !isGoogleVideoHost(candidateUrl))
+                }.maxByOrNull { it.bitrate }
+                ?: return null
+        val url = format.url ?: return null
+        val mimeType = format.mimeType.substringBefore(";").trim()
+        YtLogger.d(TAG, "resolve external podcast stream videoId=$videoId itag=${format.itag} mimeType=$mimeType")
+        return ExtractedStream(
+            videoId = videoId,
+            audioUrl = url,
+            headers = emptyMap(),
+            loudnessDb = response.playerConfig?.audioConfig?.loudnessDb ?: format.loudnessDb,
+            expiresAt = null,
+            contentLengthBytes = format.contentLength?.takeIf { it > 0L },
+            itag = format.itag,
+            mimeType = mimeType,
+            codecs = EXTERNAL_CODECS_REGEX.find(format.mimeType)?.groupValues?.getOrNull(1),
+            bitrate = format.bitrate.takeIf { it > 0 },
+            sampleRate = format.audioSampleRate,
+            clientName = YouTubeClient.WEB_REMIX.clientName,
+            profileId = YouTubeClient.WEB_REMIX.clientName,
+            requireBoundedRange = false,
+            rangeChunkSizeBytes = 1_048_576L,
+        )
+    }
+
+    // The watch-page player response is the only one that carries the hosted format, and WEB_REMIX
+    // only answers with streaming data when the request includes the page's signatureTimestamp.
+    private suspend fun fetchWatchSignatureTimestamp(videoId: String): Int? {
+        // Prefer the extractor's own config fetch: it requests the signed-in watch page with the
+        // shared client and session and already parses the timestamp out of the page. A bare
+        // music.youtube.com fetch returned a consent-sized page with no timestamp even signed in.
+        configParser
+            ?.let { parser ->
+                try {
+                    parser.fetchConfig(videoId, true).signatureTimestamp
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+            }?.let { timestamp -> return timestamp }
+        val client = liveHttpClientFactory()
+        try {
+            val snapshot = innerTube.sessionSnapshot()
+            // Send the session cookie so the signed-in watch page answers instead of redirecting
+            // to the consent page; fall back to the consent cookie when signed out.
+            val cookieHeader = snapshot.cookie ?: "SOCS=CAI"
+            // Read within execute via readTextLimited: an eager get would buffer the body outside
+            // any timeout scope, and coroutine cancellation cannot interrupt the buffered read.
+            val html =
+                client
+                    .prepareGet("https://www.youtube.com/watch?v=$videoId&app=desktop") {
+                        header("User-Agent", YouTubeClient.USER_AGENT_WEB)
+                        header(HttpHeaders.Accept, "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+                        header(HttpHeaders.Cookie, cookieHeader)
+                        snapshot.visitorData?.let { header("X-Goog-Visitor-Id", it) }
+                        timeout {
+                            requestTimeoutMillis = WATCH_PAGE_TIMEOUT_MS
+                            connectTimeoutMillis = WATCH_PAGE_TIMEOUT_MS
+                            socketTimeoutMillis = WATCH_PAGE_TIMEOUT_MS
+                        }
+                    }.readTextLimited(WATCH_PAGE_MAX_BYTES)
+                    .body ?: return null
+            return WATCH_SIGNATURE_TIMESTAMP_REGEX
+                .findAll(html)
+                .firstNotNullOfOrNull { match -> match.groupValues.getOrNull(1)?.toIntOrNull() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            return null
+        } finally {
+            client.close()
+        }
     }
 
     private suspend fun resolveHlsStream(

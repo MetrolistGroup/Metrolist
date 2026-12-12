@@ -97,7 +97,7 @@ internal class IosPlaybackCache(
         val required = resource.requiresIosAudioCapture
         val publish = Settings.shared.songCacheEnabled && Settings.shared.maxSongCacheSize != 0 && !resource.isSabr
         if ((!publish && !required) ||
-            (!resource.isSabr && (!resource.isDirectFile || !isTrustedAudioDownloadUrl(resource.url))) ||
+            (!resource.isSabr && (!resource.isDirectFile || !isTrustedAudioDownloadUrl(resource.url, resource.allowExternalHost))) ||
             (!remuxOpus && !isIosPlayableAudioMimeType(resource.mimeType))
         ) {
             return null

@@ -107,20 +107,31 @@ internal fun cancelAudioDownload(state: AudioDownloadState): AudioDownloadState 
 internal fun shouldKeepTrackedPlaylistRequest(state: AudioDownloadState): Boolean =
     state == AudioDownloadState.PAUSED || state == AudioDownloadState.CANCELLED
 
-internal fun isTrustedAudioDownloadUrl(value: String): Boolean {
+internal fun isTrustedAudioDownloadUrl(
+    value: String,
+    allowExternalHost: Boolean = false,
+): Boolean {
     val url = runCatching { Url(value) }.getOrNull() ?: return false
     return url.protocol == URLProtocol.HTTPS && url.port == 443 && url.user == null && url.password == null &&
-        (
-            url.host == "googlevideo.com" || url.host.endsWith(".googlevideo.com") ||
-                url.host == "youtube.com" || url.host.endsWith(".youtube.com")
-        ) &&
-        url.encodedPath == "/videoplayback"
+        if (allowExternalHost) {
+            // Publisher CDNs use DNS names; IP-literal hosts (loopback included) are never legitimate media endpoints.
+            url.host.isNotBlank() && url.host.any { it.isLetter() }
+        } else {
+            (
+                url.host == "googlevideo.com" || url.host.endsWith(".googlevideo.com") ||
+                    url.host == "youtube.com" || url.host.endsWith(".youtube.com")
+            ) &&
+                url.encodedPath == "/videoplayback"
+        }
 }
 
 internal fun canFollowAudioDownloadRedirect(
     redirectCount: Int,
     targetUrl: String,
-): Boolean = redirectCount in 0 until MAX_AUDIO_DOWNLOAD_REDIRECTS && isTrustedAudioDownloadUrl(targetUrl)
+    allowExternalHost: Boolean = false,
+): Boolean =
+    redirectCount in 0 until MAX_AUDIO_DOWNLOAD_REDIRECTS &&
+        isTrustedAudioDownloadUrl(targetUrl, allowExternalHost)
 
 @Serializable
 internal enum class AudioDownloadState {

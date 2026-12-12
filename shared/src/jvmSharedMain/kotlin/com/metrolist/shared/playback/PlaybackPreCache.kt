@@ -3,6 +3,8 @@ package com.metrolist.shared.playback
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
+import com.metrolist.shared.playback.ffmpeg.directMediaExternalHttpClient
+import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -42,6 +44,7 @@ object PlaybackPreCache {
         val stream =
             try {
                 HttpRangeInputStream(
+                    httpClient = if (resource.allowExternalHost) directMediaExternalHttpClient else directMediaHttpClient,
                     url = resource.url,
                     requestHeaders = resource.headers,
                     mediaSize = mediaSize,

@@ -53,12 +53,21 @@ private const val MAX_TRANSIENT_RETRIES = 4
 private const val TRANSIENT_RETRY_BASE_DELAY_MS = 200L
 private const val TRANSIENT_RETRY_MAX_DELAY_MS = 2_000L
 
-internal val directMediaHttpClient =
+val directMediaHttpClient =
     sharedOkHttpClient
         .newBuilder()
         .followRedirects(false)
         .followSslRedirects(false)
         .addInterceptor(DirectMediaRedirectInterceptor)
+        .retryOnConnectionFailure(true)
+        .build()
+
+val directMediaExternalHttpClient =
+    sharedOkHttpClient
+        .newBuilder()
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .addInterceptor(ExternalDirectMediaRedirectInterceptor)
         .retryOnConnectionFailure(true)
         .build()
 

@@ -16,8 +16,14 @@ internal suspend fun <T : Any> withQueuePlaybackResolveDeadline(
 internal fun queuePlaybackResolveBudget(
     nowMs: Long,
     clientOverrideId: String?,
+    isPodcastEpisode: Boolean = false,
 ): PlaybackRecoveryBudget {
     val budget = PlaybackRecoveryBudget.starting(nowMs)
     // Samsung can spend 30 seconds waiting for pre-roll before preparation starts.
-    return if (clientOverrideId == "TVHTML5_SAMSUNG") budget.copy(deadlineAtMs = nowMs + 55_000L) else budget
+    // Externally hosted podcast episodes first exhaust the normal extraction attempts, then need a
+    // second hosted-audio lookup, which does not fit the normal deadline.
+    if (clientOverrideId == "TVHTML5_SAMSUNG" || isPodcastEpisode) {
+        return budget.copy(deadlineAtMs = nowMs + 55_000L)
+    }
+    return budget
 }

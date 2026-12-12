@@ -79,6 +79,8 @@ import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
+import com.metrolist.shared.playback.ffmpeg.directMediaExternalHttpClient
+import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.playbackCrossfadeGains
 import com.metrolist.shared.playback.playbackCrossfadeProgress
@@ -4451,6 +4453,7 @@ private fun buildDirectDataSourceFactory(
     if ((boundedHttp || resource.requireBoundedRange || resource.useRangeChunks) && size != null && size > 0L) {
         val source =
             HttpRangeInputStream(
+                httpClient = if (!video && resource.allowExternalHost) directMediaExternalHttpClient else directMediaHttpClient,
                 url = url,
                 requestHeaders = resource.headers,
                 mediaSize = size,

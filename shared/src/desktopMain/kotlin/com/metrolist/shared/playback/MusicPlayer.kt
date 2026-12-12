@@ -18,6 +18,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.Frame
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
+import com.metrolist.shared.playback.ffmpeg.directMediaExternalHttpClient
 import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
@@ -2396,7 +2397,12 @@ class MusicPlayer(
         val mediaSize = contentLengthBytes?.takeIf { it > 0L } ?: return null
         // Native FFmpeg URL opening cannot reliably cancel; bound direct media through the HTTP stream.
         return HttpRangeInputStream(
-            httpClient = mediaHttpClient,
+            httpClient =
+                if (allowExternalHost && mediaHttpClient === directMediaHttpClient) {
+                    directMediaExternalHttpClient
+                } else {
+                    mediaHttpClient
+                },
             url = url,
             requestHeaders = headers,
             mediaSize = mediaSize,
