@@ -70,6 +70,8 @@ class DeviceConnectRemote(
 
     @Volatile private var canonical: DcPlaybackSnapshot? = null
     private var controllerAnchorMs = 0L
+    private var selectionRevision = 0L
+    private var selectionSender: String? = null
     private var awaitingTarget: String? = null
     private var awaitingPull = false
     private var pullAfterConfirmation = false
@@ -248,6 +250,31 @@ class DeviceConnectRemote(
         val generation = applyGeneration
         enqueue {
             if (generation == applyGeneration && isActive && !isFollowing && !applying) observeLocal(trackChanged)
+        }
+    }
+
+    // A media-session edit can select a new queue entry without going through handleCommand.
+    fun localSelectionChanged(queue: MusicQueueSnapshot) {
+        val session = state.value.sessionId ?: return
+        if (isFollowing) return
+        val generation = applyGeneration
+        val wasApplying = applying
+        enqueue {
+            val current = canonical ?: return@enqueue
+            if (current.sessionId != session || isFollowing) return@enqueue
+            if (!wasApplying && generation == applyGeneration) {
+                observeLocal(forceTrackChanged = true, explicitSelection = true)
+                return@enqueue
+            }
+
+            // An earlier command may have restored its queue. Replay the edit in order, preserving pause.
+            val edit =
+                if (queue.displayedItems.isEmpty()) {
+                    DcPlaybackCommand(DcPlaybackAction.CLEAR)
+                } else {
+                    DcPlaybackCommand(DcPlaybackAction.RESTORE_QUEUE, queue = queue, indices = setOf(queue.currentIndex))
+                }
+            handleCommand(localDeviceId(), edit, current.queueRevision)
         }
     }
 
@@ -535,6 +562,9 @@ class DeviceConnectRemote(
         val current = canonical
         if (current != null && current.sessionId == snapshot.sessionId) {
             if (snapshot.revision < current.revision || (snapshot.revision == current.revision && applyJob?.isActive == true)) return
+            if (message.selectionRevision > current.revision && message.selectionRevision <= snapshot.revision) {
+                port?.onRemoteSelection()
+            }
         }
         clearPending()
         val accepted =
@@ -599,6 +629,9 @@ class DeviceConnectRemote(
             return
         }
         val updated = current.copy(revision = message.revision, trackRevision = message.trackRevision, playback = playback)
+        if (message.selectionRevision > current.revision && message.selectionRevision <= updated.revision) {
+            port?.onRemoteSelection()
+        }
         canonical = updated
         controllerAnchorMs = monotonicClockMs()
         updatePlaybackError(current.playback.playbackError, playback.playbackError)
@@ -648,6 +681,8 @@ class DeviceConnectRemote(
             sendError(requester, DcSyncError.TOO_LARGE)
             return false
         }
+        selectionRevision = 0L
+        selectionSender = null
         canonical = initial
         return true
     }
@@ -688,6 +723,9 @@ class DeviceConnectRemote(
                 queueStateId = newId(),
             )
         if (!fitsTransport(DcSyncMessageType.STATE, adopted)) return sendError(peerId, DcSyncError.TOO_LARGE)
+        selectionRevision = adopted.revision
+        selectionSender = peerId
+        port?.onRemoteSelection()
         canonical = adopted
         controllers += peerId
         publishState()
@@ -698,6 +736,7 @@ class DeviceConnectRemote(
 
     private suspend fun receiveTransferBack(snapshot: DcPlaybackSnapshot) {
         if (!validDcPlayback(snapshot.playback) || !snapshot.playback.isShareableDeviceConnectState()) return
+        port?.onRemoteSelection()
         if (pullAfterConfirmation) state.value.targetId?.let { completedPullSessions[it] = snapshot.sessionId }
         clearPending()
         cancelApplyAndWait()
@@ -816,6 +855,13 @@ class DeviceConnectRemote(
             commandError(sender, DcSyncError.TOO_LARGE)
             return
         }
+        // Automatic advances and extension completions re-enter without a new selection.
+        val selection =
+            allowExtend && (
+                change.trackChanged || command.action == DcPlaybackAction.NEXT ||
+                    command.action == DcPlaybackAction.PREVIOUS || command.action == DcPlaybackAction.REPLACE_QUEUE
+            )
+        if (selection && sender != localDeviceId()) port?.onRemoteSelection()
         val seek = change.trackChanged || command.action in setOf(DcPlaybackAction.SEEK, DcPlaybackAction.PREVIOUS)
         if (allowExtend && (
                 queueChanged || seek ||
@@ -839,6 +885,10 @@ class DeviceConnectRemote(
             target.setVolume(playback.volume)
         }
         if (command.action == DcPlaybackAction.REPLACE_QUEUE && command.explicitRadioQueue) port?.onExplicitRadioRequest()
+        if (selection) {
+            selectionRevision = updated.revision
+            selectionSender = sender
+        }
         canonical = updated
         updatePlaybackError(current.playback.playbackError, playback.playbackError)
         publishState()
@@ -853,7 +903,10 @@ class DeviceConnectRemote(
         if (sender == localDeviceId()) _state.value = _state.value.copy(error = error) else sendError(sender, error)
     }
 
-    private suspend fun observeLocal(forceTrackChanged: Boolean) {
+    private suspend fun observeLocal(
+        forceTrackChanged: Boolean,
+        explicitSelection: Boolean = false,
+    ) {
         val current = canonical ?: return
         val observed = port?.snapshot()?.let(wireQueueCache::sanitize) ?: return
         val queueChanged = !sameDcQueue(current.playback.queue, observed.queue)
@@ -941,6 +994,10 @@ class DeviceConnectRemote(
             applyCanonical(current)
             return
         }
+        if (explicitSelection) {
+            selectionRevision = updated.revision
+            selectionSender = localDeviceId()
+        }
         canonical = updated
         updatePlaybackError(current.playback.playbackError, playback.playbackError)
         publishState()
@@ -954,7 +1011,7 @@ class DeviceConnectRemote(
         }
     }
 
-    private fun extendQueueBeforeNext(
+    private suspend fun extendQueueBeforeNext(
         sender: String,
         command: DcPlaybackCommand,
         current: DcPlaybackSnapshot,
@@ -968,6 +1025,14 @@ class DeviceConnectRemote(
             return false
         }
         if (extendJob?.isActive == true) return true
+        // Publish the choice now. Only a successful append can advance the queue revision.
+        val pending = if (natural) current else current.copy(revision = current.revision + 1)
+        if (!natural) {
+            canonical = pending
+            selectionRevision = pending.revision
+            selectionSender = sender
+            broadcastUpdate()
+        }
         val selectedIndex = current.playback.queue.currentIndex
         val selectedId =
             current.playback.queue.displayedItems[selectedIndex]
@@ -1003,8 +1068,8 @@ class DeviceConnectRemote(
 
                                             !fitsTransport(
                                                 DcSyncMessageType.STATE,
-                                                current.copy(
-                                                    revision = current.revision + 1,
+                                                pending.copy(
+                                                    revision = pending.revision + 1,
                                                     queueRevision = current.queueRevision + 1,
                                                     playback = staged,
                                                     anchorTimeMs = monotonicClockMs(),
@@ -1296,15 +1361,31 @@ class DeviceConnectRemote(
         snapshot: DcPlaybackSnapshot,
     ): Boolean =
         DcJson
-            .encodeToString(DcSyncMessage(type, sessionId = snapshot.sessionId, snapshot = snapshot, queueStateId = snapshot.queueStateId))
-            .encodeToByteArray()
+            .encodeToString(
+                DcSyncMessage(
+                    type,
+                    sessionId = snapshot.sessionId,
+                    snapshot = snapshot,
+                    queueStateId = snapshot.queueStateId,
+                    selectionRevision = if (type == DcSyncMessageType.STATE) snapshot.revision else 0L,
+                ),
+            ).encodeToByteArray()
             .size <= DEVICE_CONNECT_MAX_PLAYBACK_BYTES
 
     private suspend fun sendChecked(
         peerId: String,
         message: DcSyncMessage,
     ) {
-        if (!send(peerId, message)) _state.value = _state.value.copy(error = DcSyncError.UNAVAILABLE)
+        // Repeat the revision on snapshots and clock updates so a resync cannot lose the selection.
+        val outgoing =
+            if (selectionRevision != 0L && peerId != selectionSender &&
+                (message.type == DcSyncMessageType.STATE || message.type == DcSyncMessageType.UPDATE)
+            ) {
+                message.copy(selectionRevision = selectionRevision)
+            } else {
+                message
+            }
+        if (!send(peerId, outgoing)) _state.value = _state.value.copy(error = DcSyncError.UNAVAILABLE)
     }
 
     private suspend fun sendError(

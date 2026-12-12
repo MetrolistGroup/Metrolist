@@ -574,6 +574,10 @@ object PlayerState {
     private var controllerPlaybackProvisional = false
     private val deviceConnectPlayback =
         object : DeviceConnectPlaybackPort {
+            override fun onRemoteSelection() {
+                reserveExplicitPlaybackGeneration()
+            }
+
             override fun onExplicitRadioRequest() {
                 explicitRadioRequestGeneration++
                 pendingExplicitRadioRequest = true

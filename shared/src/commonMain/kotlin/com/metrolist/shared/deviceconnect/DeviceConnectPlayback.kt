@@ -122,6 +122,8 @@ data class DcSyncState(
 )
 
 interface DeviceConnectPlaybackPort {
+    fun onRemoteSelection() = Unit
+
     fun onExplicitRadioRequest() = Unit
 
     val canStartDefaultPlayback: Boolean get() = true
@@ -206,4 +208,5 @@ data class DcSyncMessage(
     val queueStateId: String = "",
     val canExtendQueue: Boolean = false,
     val playbackError: DcSyncError? = null,
+    val selectionRevision: Long = 0L,
 )

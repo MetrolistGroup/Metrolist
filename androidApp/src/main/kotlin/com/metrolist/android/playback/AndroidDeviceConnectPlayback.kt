@@ -77,6 +77,10 @@ internal class AndroidDeviceConnectPlayback(
             @Volatile private var pendingExplicitRadioRequest = false
             private var explicitRadioBootstrapPending = false
 
+            override fun onRemoteSelection() {
+                PlaybackSelections.select()
+            }
+
             override fun onExplicitRadioRequest() {
                 pendingExplicitRadioRequest = true
             }
