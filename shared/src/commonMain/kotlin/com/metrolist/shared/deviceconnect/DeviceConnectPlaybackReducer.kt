@@ -190,7 +190,9 @@ internal fun reduceDcPlayback(
             ) {
                 return null
             }
-            if (command.toIndex >= 0) queue.move(command.index, command.toIndex)
+            if (command.toIndex >= 0) {
+                queue.move(command.index, command.toIndex, queue.state.value.promotedSuggestion(command.index))
+            }
             select(command.toIndex.takeIf { it >= 0 } ?: command.index, command.positionMs, command.startPlaying ?: true)
         }
 
