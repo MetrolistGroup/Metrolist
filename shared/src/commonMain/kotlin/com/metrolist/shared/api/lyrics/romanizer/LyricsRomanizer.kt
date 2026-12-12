@@ -17,6 +17,7 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import meow.nyx.glyphmind.Dictionaries
 import meow.nyx.glyphmind.DictionaryPacks
 import meow.nyx.glyphmind.LanguageDetector
 import meow.nyx.glyphmind.LyricsRomanizer as GlyphmindRomanizer
@@ -101,10 +102,10 @@ object LyricsRomanizer {
         val backingLine = backing.joinToString("") { it.text + if (it.hasTrailingSpace) " " else "" }.trim()
         val backingRoman = romanizeVocal(backingLine, backing)
         if (leadRoman == null && backingRoman == null) return null
-        // A complete word list prevents retries after a failed dictionary download.
-        if (!dictionariesReady) {
-            if (leadRoman == null && romanizer.requiredDictionaries(line, enabledLanguages).isNotEmpty()) return null
-            if (backingRoman == null && romanizer.requiredDictionaries(backingLine, enabledLanguages).isNotEmpty()) return null
+        if (!dictionariesReady && (leadRoman == null || backingRoman == null)) {
+            // The converted vocal proves core is loaded. Only a separate dictionary can still be missing.
+            val unchanged = if (leadRoman == null) line else backingLine
+            if (romanizer.requiredDictionaries(unchanged, enabledLanguages).any { it != Dictionaries.core }) return null
         }
 
         val leadWords = (leadRoman?.second ?: lead).iterator()

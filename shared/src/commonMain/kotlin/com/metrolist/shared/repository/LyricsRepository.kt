@@ -1249,9 +1249,10 @@ class LyricsRepository(
                         }
                         val lineToRomanize = sourceLines[i]
                         if (!entry.words.isNullOrEmpty()) {
+                            val mixedVocals = entry.words.any { it.isBackground } && entry.words.any { !it.isBackground }
                             val wordRoman =
                                 LyricsRomanizer.romanizeWords(
-                                    fullText = fullText,
+                                    fullText = if (mixedVocals) dictionaryDetectionText else fullText,
                                     line = lineToRomanize,
                                     words = entry.words,
                                     enabledLanguages = enabledLanguages,
