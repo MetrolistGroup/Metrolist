@@ -253,6 +253,17 @@ class DeviceConnectRemote(
         }
     }
 
+    // A media-session edit can select a new queue entry without going through handleCommand.
+    fun localSelectionChanged() {
+        if (!isActive || isFollowing) return
+        val generation = applyGeneration
+        enqueue {
+            if (generation != applyGeneration || !isActive || isFollowing) return@enqueue
+            if (applying) cancelApplyAndWait()
+            observeLocal(forceTrackChanged = true, explicitSelection = true)
+        }
+    }
+
     fun playbackEnded() {
         val ended = canonical ?: return
         if (isFollowing || applyJob?.isActive == true) return
@@ -879,7 +890,10 @@ class DeviceConnectRemote(
         if (sender == localDeviceId()) _state.value = _state.value.copy(error = error) else sendError(sender, error)
     }
 
-    private suspend fun observeLocal(forceTrackChanged: Boolean) {
+    private suspend fun observeLocal(
+        forceTrackChanged: Boolean,
+        explicitSelection: Boolean = false,
+    ) {
         val current = canonical ?: return
         val observed = port?.snapshot()?.let(wireQueueCache::sanitize) ?: return
         val queueChanged = !sameDcQueue(current.playback.queue, observed.queue)
@@ -966,6 +980,10 @@ class DeviceConnectRemote(
             _state.value = _state.value.copy(error = DcSyncError.TOO_LARGE)
             applyCanonical(current)
             return
+        }
+        if (explicitSelection) {
+            selectionRevision = updated.revision
+            selectionSender = localDeviceId()
         }
         canonical = updated
         updatePlaybackError(current.playback.playbackError, playback.playbackError)
