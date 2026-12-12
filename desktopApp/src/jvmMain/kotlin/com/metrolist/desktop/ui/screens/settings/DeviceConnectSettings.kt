@@ -27,6 +27,7 @@ internal fun rememberDeviceConnectSettingsHost(): DeviceConnectSettingsHost {
             if (enabled) scope.launch { manager.enable(Unit) } else manager.disable()
         },
         onUpdateName = manager::updateDeviceName,
+        onUpdateServerPort = manager::updateServerPort,
         onRescan = manager::rescan,
         onConnectDirect = manager::connectDirect,
         onPair = manager::pair,

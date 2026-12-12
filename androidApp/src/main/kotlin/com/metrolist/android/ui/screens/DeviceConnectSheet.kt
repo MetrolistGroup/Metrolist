@@ -135,6 +135,7 @@ fun rememberDeviceConnectSettingsHost(): DeviceConnectSettingsHost {
         },
         onRequestPermission = { requiredPermission?.let(launcher::launch) },
         onUpdateName = manager::updateDeviceName,
+        onUpdateServerPort = manager::updateServerPort,
         onRescan = manager::rescan,
         onConnectDirect = manager::connectDirect,
         onPair = manager::pair,

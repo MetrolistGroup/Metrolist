@@ -81,7 +81,12 @@ internal fun selectDeviceConnectHost(
     return localPrefix?.let { prefix -> cleanHosts.firstOrNull { it.ipv424Prefix() == prefix } } ?: cleanHosts.first()
 }
 
-internal fun isDeviceConnectLanHost(value: String): Boolean {
+internal fun isDeviceConnectLanHost(value: String): Boolean = isDeviceConnectHost(value, allowLoopback = false)
+
+private fun isDeviceConnectHost(
+    value: String,
+    allowLoopback: Boolean,
+): Boolean {
     val host = value.substringBefore('%')
     if ('%' in value) {
         val zone = value.substringAfter('%')
@@ -100,7 +105,7 @@ internal fun isDeviceConnectLanHost(value: String): Boolean {
         val first = ipv4[0].toInt()
         val second = ipv4[1].toInt()
         return first == 10 || (first == 172 && second in 16..31) || (first == 192 && second == 168) ||
-            (first == 100 && second in 64..127)
+            (first == 100 && second in 64..127) || (allowLoopback && first == 127)
     }
     if (':' !in host || host.any { it !in "0123456789abcdefABCDEF:" }) return false
     val halves = host.split("::")
@@ -108,6 +113,11 @@ internal fun isDeviceConnectLanHost(value: String): Boolean {
     val hextets = halves.flatMap { if (it.isEmpty()) emptyList() else it.split(':') }
     if (hextets.any { it.length !in 1..4 }) return false
     if (if (halves.size == 2) hextets.size !in 1..7 else hextets.size != 8) return false
+    if (allowLoopback && host.substringAfterLast(':').toIntOrNull(16) == 1 &&
+        hextets.dropLast(1).all { it.toInt(16) == 0 }
+    ) {
+        return true
+    }
     val firstHextet = host.substringBefore(':').toIntOrNull(16) ?: return false
     return firstHextet and 0xfe00 == 0xfc00 || firstHextet and 0xffc0 == 0xfe80
 }
@@ -138,7 +148,7 @@ internal fun parseDeviceConnectEndpoint(value: String): DeviceConnectEndpoint? {
         host = input.substringBefore(':')
         portText = input.substringAfter(':')
     }
-    if (!isDeviceConnectLanHost(host) || portText.isEmpty() || portText.any { it !in '0'..'9' }) return null
+    if (!isDeviceConnectHost(host, allowLoopback = true) || portText.isEmpty() || portText.any { it !in '0'..'9' }) return null
     val port = portText.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
     return DeviceConnectEndpoint(host, port)
 }
