@@ -883,8 +883,8 @@ fun MetrolistApp(
         // Reserve navigation space while system bars return from immersive playback.
         val navigationBarBottomPadding = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding()
         val density = LocalDensity.current
-        var navigationBarContentInset by remember(navigationSuiteType, useFloatingNavBar) { mutableStateOf(0.dp) }
-        var floatingNavBarHeight by remember(navigationSuiteType, useFloatingNavBar) { mutableStateOf(0.dp) }
+        var navigationBarContentInset by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
+        var floatingNavBarHeight by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
         val safeBottomPadding =
             maxOf(
                 navigationBarBottomPadding,
@@ -1118,7 +1118,8 @@ fun MetrolistApp(
                             },
                         ),
                 ) {
-                    val maxHeight = this.maxHeight
+                    // BoxWithConstraints can still report the previous density's height when the pixel size stays the same.
+                    val maxHeight = with(density) { constraints.maxHeight.toDp() }
 
                     val playerBottomSheetState =
                         rememberBottomSheetState(
