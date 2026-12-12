@@ -1856,9 +1856,12 @@
     <string name="monochrome_player_controls_description">在深色模式下使用白色按钮，在浅色模式下使用黑色按钮，而不是主题颜色</string>
     <string name="seek_feedback_seconds">%1$d 秒</string>
     <string name="seek_duration_description">使用方向键跳过秒数</string>
-    <string name="pause_music_when_media_is_muted_desc"></string>
-    <string name="keep_screen_on_both"></string>
-    <string name="seek_duration">寻找持续时间</string>
-    <string name="keep_screen_on"></string>
-    <string name="seek_feedback_description"></string>
+    <string name="pause_music_when_media_is_muted_desc">当设备媒体音量静音时暂停播放。恢复音量后，应用将自动恢复播放。</string>
+    <string name="keep_screen_on_both">%1$s + %2$s</string>
+    <string name="seek_duration">快进/快退时长</string>
+    <string name="keep_screen_on">保持屏幕开启</string>
+    <string name="seek_feedback_description">%1$s，%2$s</string>
+    <string name="upload_date">上传日期</string>
+    <string name="resume_on_bluetooth_connect">蓝牙连接时恢复</string>
+    <string name="resume_on_bluetooth_connect_desc">当蓝牙音频设备在播放器运行时连接时，恢复暂停的播放。</string>
 </resources>
