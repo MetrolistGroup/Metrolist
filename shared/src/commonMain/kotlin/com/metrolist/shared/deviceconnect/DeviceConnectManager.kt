@@ -158,6 +158,9 @@ class DeviceConnectManager
         @Volatile private var context: Any? = null
 
         private var server: LocalDeviceServer? = null
+
+        // An automatic port request is zero even when the listener is bound to a specific port.
+        private var appliedServerPort = 0
         private var discovery: DeviceDiscoveryController? = null
         private var httpClient: HttpClient? = null
 
@@ -283,12 +286,19 @@ class DeviceConnectManager
                 if (changedPort != null) {
                     if (settings.deviceConnectServerPort != changedPort || current.requiresPermission) return@withLock
                     if (!current.enabled && !current.serverFailed) return@withLock
-                    if (current.enabled) disposeLocked()
-                    if (!settings.deviceConnectEnabled) return@withLock
-                } else {
-                    if (current.enabled) return@withLock
-                    this.context = context
                 }
+                val configuredPort =
+                    if (requestedServerPort > 0) {
+                        requestedServerPort
+                    } else {
+                        settings.deviceConnectServerPort.takeIf { it in FIXED_SERVER_PORTS } ?: 0
+                    }
+                if (current.enabled) {
+                    if (appliedServerPort == configuredPort) return@withLock
+                    disposeLocked()
+                    if (!settings.deviceConnectEnabled) return@withLock
+                }
+                if (changedPort == null) this.context = context
                 stateMutex.withLock {
                     autoConnectRetry.clear()
                     _state.value = _state.value.copy(requiresPermission = false, serverFailed = false)
@@ -302,12 +312,6 @@ class DeviceConnectManager
                 val local = localInfoProvider()
                 this.localInfo = local
                 localAddresses = localAddressProvider()
-                val configuredPort =
-                    if (requestedServerPort > 0) {
-                        requestedServerPort
-                    } else {
-                        settings.deviceConnectServerPort.takeIf { it in FIXED_SERVER_PORTS } ?: 0
-                    }
                 try {
                     val actualPort = withContext(Dispatchers.Default) { startServer(configuredPort) }
                     if (actualPort <= 0) {
@@ -315,6 +319,7 @@ class DeviceConnectManager
                         logError("Failed to start local server.")
                         return@withLock
                     }
+                    appliedServerPort = configuredPort
                     val pairedDevices = pairedDevicesFor(identity)
 
                     stateMutex.withLock {
