@@ -121,7 +121,7 @@ class DefaultStreamResolver(
         val excludedProfiles: Set<String>,
         val sourceDurationSeconds: Long?,
         val sourceIsLive: Boolean,
-        val keepCanonicalMedia: Boolean,
+        val allowUncutVersion: Boolean,
     )
 
     private data class FailureKey(
@@ -457,7 +457,7 @@ class DefaultStreamResolver(
                 excludedProfiles,
                 sourceSong?.duration?.takeIf { it > 0L },
                 sourceSong?.isLive == true,
-                keepCanonicalMedia,
+                !keepCanonicalMedia && Settings.shared.uncutRussianAudio,
             )
         val nowMs = Clock.System.now().toEpochMilliseconds()
         var flightMap = if (refresh) refreshFlights else normalFlights
@@ -572,7 +572,7 @@ class DefaultStreamResolver(
                                     sourceSong,
                                     sessionFingerprint,
                                     key.excludedProfiles,
-                                    allowUncutVersion = !key.keepCanonicalMedia,
+                                    allowUncutVersion = key.allowUncutVersion,
                                 )
                             }
                         } catch (error: TimeoutCancellationException) {
@@ -697,7 +697,7 @@ class DefaultStreamResolver(
         allowUncutVersion: Boolean,
     ): PlaybackResource {
         val uncutVersion =
-            if (allowUncutVersion && !hints.wantVideo && sourceSong?.isExplicit == true && Settings.shared.uncutRussianAudio) {
+            if (allowUncutVersion && !hints.wantVideo && sourceSong?.isExplicit == true) {
                 try {
                     musicVideoResolver?.findUncutVersion(sourceSong)
                 } catch (e: CancellationException) {
