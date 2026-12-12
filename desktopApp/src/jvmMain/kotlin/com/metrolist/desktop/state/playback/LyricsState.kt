@@ -170,14 +170,10 @@ open class DesktopLyricsState internal constructor(
         song: SongItem,
         cacheOnly: Boolean,
     ) {
-        if (currentLyricsSongId == song.id &&
-            (
-                providerSearch?.groups?.value?.any { it.loading } == true ||
-                    (
-                        manuallyRequestedLyricsSongId == song.id &&
-                            (lyricsFetchJob?.isActive == true || !currentLyrics.isNullOrBlank())
-                    )
-            )
+        // An automatic fetch clears the picker, even after its results have loaded.
+        if (providerSearch != null) return
+        if (manuallyRequestedLyricsSongId == song.id &&
+            (lyricsFetchJob?.isActive == true || !currentLyrics.isNullOrBlank())
         ) {
             return
         }

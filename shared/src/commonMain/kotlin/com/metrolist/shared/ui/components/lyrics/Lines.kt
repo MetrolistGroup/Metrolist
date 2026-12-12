@@ -543,7 +543,7 @@ fun ActiveLyricsLineContent(
 }
 
 @Composable
-internal fun contextLyricsText(entry: LyricsEntry): String {
+fun contextLyricsText(entry: LyricsEntry): String {
     if (!Settings.shared.isLyricsRomanizationActive || !Settings.shared.lyricsRomanizeAsMain) return entry.text
     return remember(entry) {
         entry.distinctRomanizedText(entry.timedRomanizedWords(), entry.originalMainText(entry.timedOriginalWords())) ?: entry.text

@@ -63,6 +63,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -125,6 +126,7 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ArtistSubtitle
 import com.metrolist.shared.ui.components.MetadataLink
+import com.metrolist.shared.ui.components.lyrics.contextLyricsText
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -165,6 +167,7 @@ fun MiniplayerWindow() {
         val network by PlaybackNetworkStateStore.state.collectAsState()
         LaunchedEffect(
             track?.id,
+            LyricsState.providerSearch,
             PlayerState.isSubtitleActive,
             Settings.shared.lyricsProviderOrder,
             Settings.shared.lyricsEnabledProviders,
@@ -589,15 +592,16 @@ private fun MiniplayerLyrics(
                 isBuffering = castStatus.second,
             )
         val activeIndex by remember(lyrics, position, hasTiming) {
-            derivedStateOf { if (hasTiming) LyricsUtils.findCurrentLineIndex(lyrics, position.value) else -1 }
+            derivedStateOf(structuralEqualityPolicy()) { if (hasTiming) LyricsUtils.findCurrentLineIndex(lyrics, position.value) else -1 }
         }
-        if (maxHeight < 72.dp) {
+        if (hasTiming && maxHeight < 72.dp) {
             lyrics.getOrNull(activeIndex)?.let { line ->
                 Text(
-                    text = line.text,
+                    text = contextLyricsText(line),
+                    modifier = Modifier.fillMaxWidth(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
+                    textAlign = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -607,7 +611,7 @@ private fun MiniplayerLyrics(
                 val autoScroll = Settings.shared.lyricsAutoScroll
                 LaunchedEffect(lyrics, activeIndex, autoScroll) {
                     if (autoScroll && activeIndex >= 0 && !listState.isScrollInProgress) {
-                        listState.scrollToItem((activeIndex - 1).coerceAtLeast(0))
+                        listState.scrollToItem(activeIndex, -listState.layoutInfo.viewportSize.height / 3)
                     }
                 }
                 DragScrollableColumn(
@@ -620,9 +624,9 @@ private fun MiniplayerLyrics(
                     items(lyrics.size) { index ->
                         val active = index == activeIndex
                         Text(
-                            text = lyrics[index].text,
+                            text = contextLyricsText(lyrics[index]),
                             modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
+                            textAlign = LyricsUtils.textAlignment(Settings.shared.lyricsTextPosition),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
