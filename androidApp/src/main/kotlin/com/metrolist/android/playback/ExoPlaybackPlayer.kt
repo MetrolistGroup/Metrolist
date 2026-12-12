@@ -1500,13 +1500,29 @@ class ExoPlaybackPlayer(
     override var startPreloadedNextAtEof: ((Long) -> Unit)? = null
 
     override fun skipToNext(resumePlayback: Boolean) {
-        if (resumePlayback && nextStarted && skipDuringCrossfade?.invoke() == true) return
+        skipToNext(resumePlayback = resumePlayback, backward = false)
+    }
+
+    private fun skipToNext(
+        resumePlayback: Boolean,
+        backward: Boolean,
+    ) {
+        if (resumePlayback && nextStarted && skipDuringCrossfade?.invoke() == true) {
+            if (backward) MetroEasterEggState.markBackwardSkip() else MetroEasterEggState.markForwardSkip()
+            return
+        }
         advanceWithPreloadedNext(
             ready =
                 resumePlayback && wantsPlayback && !nextStarted &&
                     (nextPlaylistIndex != C.INDEX_UNSET || nextPlayer?.playbackState == Player.STATE_READY),
-            consume = { consumePreloadedNext?.invoke() == true },
-            advance = { request(queue.next(), resumePlayback = resumePlayback) },
+            consume = {
+                val consumed = consumePreloadedNext?.invoke() == true
+                if (consumed) {
+                    if (backward) MetroEasterEggState.markBackwardSkip() else MetroEasterEggState.markForwardSkip()
+                }
+                consumed
+            },
+            advance = { request(queue.next(), resumePlayback = resumePlayback, backward = backward) },
         )
     }
 
@@ -1539,8 +1555,8 @@ class ExoPlaybackPlayer(
         resumePlayback: Boolean,
         backward: Boolean,
     ) {
-        if (!backward && resumePlayback && wantsPlayback && positionMs == 0L && index == queue.currentIndex.value + 1) {
-            skipToNext()
+        if (resumePlayback && wantsPlayback && positionMs == 0L && index == queue.currentIndex.value + 1) {
+            skipToNext(resumePlayback = resumePlayback, backward = backward)
         } else {
             request(queue.skipTo(index), positionMs, resumePlayback, backward)
         }

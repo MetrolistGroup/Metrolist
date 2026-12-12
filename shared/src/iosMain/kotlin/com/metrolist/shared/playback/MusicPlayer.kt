@@ -475,6 +475,7 @@ class MusicPlayer internal constructor(
 
     private val queue = MusicQueue()
     val songQueue: StateFlow<List<SongItem>> = queue.songs
+    val queueState: StateFlow<MusicQueueState> = queue.state
     val currentMediaItemIndex: StateFlow<Int> = queue.currentIndex
 
     var videoEnabled: Boolean = false

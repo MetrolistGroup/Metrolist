@@ -331,6 +331,7 @@ fun PlayerTransportControls(
                 ),
             isPlaying = isPlaying,
             isLoading = PlayerState.isPlaybackLoading,
+            honkOnTogglePlay = !ListenTogetherState.isListenTogetherGuest(),
             onSkipPrevious =
                 if (PlayerState.canSkipPrevious) {
                     { PlayerState.skipPrevious() }

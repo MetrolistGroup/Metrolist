@@ -45,8 +45,13 @@ class PlaybackControllerPlayerSession(
     private val suggestionKeys = mutableMapOf<String, Long>()
 
     private fun PlaybackUiState.queuedEntries(): List<MusicQueueEntry> {
+        val backendEntries = queueEntries
+        if (backendEntries != null) {
+            queuedSongs = queue
+            queuedEntries = backendEntries
+            return backendEntries
+        }
         if (queue != queuedSongs) {
-            // shortcut: Reordered duplicate songs may swap keys; use backend occurrence IDs to distinguish them.
             val previousKeys = queuedEntries.groupBy({ it.song.id }, { it.key }).mapValues { ArrayDeque(it.value) }
             queuedSongs = queue
             queuedEntries = queue.map { song -> MusicQueueEntry(previousKeys[song.id]?.removeFirstOrNull() ?: nextQueueKey++, song) }
@@ -145,7 +150,8 @@ class PlaybackControllerPlayerSession(
             stateSource.collect { state ->
                 fieldUpdates.forEach { it(state) }
                 val previous = previousQueueState
-                if (previous.queue != state.queue || previous.suggestedTracks != state.suggestedTracks ||
+                if (previous.queue != state.queue || previous.queueEntries != state.queueEntries ||
+                    previous.suggestedTracks != state.suggestedTracks ||
                     previous.currentSong?.id != state.currentSong?.id || previous.currentQueueIndex != state.currentQueueIndex
                 ) {
                     mutableQueueState.value = MusicQueueState(state.queueEntries(), state.currentQueueIndex, state.queue.size)
