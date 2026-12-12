@@ -90,6 +90,12 @@ Cookie-only restores recover their account identity in the background. Resolving
 
 Isolated playlist edits and search-history clearing retain the selected account when delegation installs. Completed edits stay successful, without retrying their writes, and membership caches use the accepted session. Duplicate checks retry their membership read once after that installation. Playlist deletion uses the isolated edit path so a successful remote deletion can complete local cleanup.
 
+## Publisher-hosted podcast episodes
+
+For signed-in Android playback, the player requests the episode through WEB_REMIX with the watch page signature timestamp while normal extraction runs. If YouTube Music returns publisher audio for that episode, Media3 streams it over HTTPS without YouTube cookies. The player checks each redirect and requires public addresses. Publishers that ignore range requests can still play, but resuming may require reading the skipped audio.
+
+Android skips automatic caching for publisher audio. Casting and downloads still require supported YouTube streams or local files.
+
 ## Audio counterparts
 
 Video-to-audio results stay in memory for five minutes when found and seven days when missing. Failed counterpart or metadata lookups do not create missing entries. Changes to the account, content locale or content filters invalidate these track results.

@@ -466,6 +466,7 @@ kotlin {
                 implementation(libs.media3.exoplayer)
                 implementation(libs.media3.common)
                 implementation(libs.media3.datasource)
+                implementation(libs.media3.okhttp)
             }
         }
         // Desktop and iOS both render through Skia.

@@ -98,6 +98,7 @@ import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.matchingLiveState
+import com.metrolist.shared.youtube.playback.publisherPodcastDataSource
 import com.metrolist.shared.youtube.playback.sabrAudioPlaybackChunks
 import com.metrolist.shared.youtube.playback.sabrVideoPlaybackChunks
 import com.metrolist.shared.youtube.playback.toPlaybackLogDetails
@@ -4447,6 +4448,9 @@ private fun buildDirectDataSourceFactory(
         val source = LegacyAudioSource(manifest).also(onSourceOpened)
         return DataSource.Factory { SeekableMediaDataSource(source) }
     }
+    if (!video) {
+        resource.publisherPodcastDataSource()?.let { return StatusReportingHttpDataSourceFactory(it, onResponseStatus) }
+    }
     val boundedHttp = url.startsWith("https://")
     if ((boundedHttp || resource.requireBoundedRange || resource.useRangeChunks) && size != null && size > 0L) {
         val source =
@@ -4690,7 +4694,7 @@ private class SeekableMediaDataSource(
 }
 
 private class StatusReportingHttpDataSourceFactory(
-    private val delegate: DefaultHttpDataSource.Factory,
+    private val delegate: HttpDataSource.Factory,
     private val onResponseStatus: (Int) -> Unit,
 ) : DataSource.Factory {
     override fun createDataSource(): DataSource {

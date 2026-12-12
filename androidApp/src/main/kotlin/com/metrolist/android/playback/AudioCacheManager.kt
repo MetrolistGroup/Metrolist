@@ -46,6 +46,7 @@ import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.audioCacheBudget
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import com.metrolist.shared.youtube.playback.isPublisherPodcast
 import com.metrolist.shared.youtube.playback.toCachedFormatEntity
 import com.metrolist.shared.youtube.playback.withCachedFormat
 import kotlinx.coroutines.CancellationException
@@ -176,7 +177,7 @@ internal fun cacheableAudioResource(
 ): PlaybackResource? =
     resource?.takeIf {
         (it.isDirectFile || it.isSabr) && !it.isMuxedProgressive && it.profileId != CACHED_AUDIO_PROFILE_ID &&
-            !it.url.startsWith("file:") &&
+            !it.isPublisherPodcast && !it.url.startsWith("file:") &&
             (DirectPlaybackCache.hasComplete(it) || it.expiresAt?.let { expiry -> expiry > now + 60.seconds } != false)
     }
 
@@ -187,7 +188,7 @@ internal fun playbackCaptureBudgetBytes(cacheSizeMb: Int): Long = if (cacheSizeM
 
 internal fun requireDownloadableAudioResource(resource: PlaybackResource) {
     if (resource.isSabr) return
-    if (!resource.isDirectFile || !resource.url.startsWith("https://", ignoreCase = true)) {
+    if (resource.isPublisherPodcast || !resource.isDirectFile || !resource.url.startsWith("https://", ignoreCase = true)) {
         throw DownloadTransferException(IllegalArgumentException("Resolved audio is not a downloadable file"))
     }
 }
