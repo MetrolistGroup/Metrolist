@@ -163,6 +163,7 @@ class PlaylistViewModel(
         songs: List<SongItem>,
         suggestions: List<SongItem> = emptyList(),
         hasMore: Boolean = false,
+        expectedSongs: List<SongItem>? = null,
         metadata: () -> Unit,
     ) {
         val options = presentationOptions.value
@@ -171,6 +172,8 @@ class PlaylistViewModel(
             withContext(Dispatchers.Default) {
                 prepareLoadedPlaylist(BlockedContent.filterSongs(songs), BlockedContent.filterSongs(suggestions), options, hasMore)
             }
+        // A drag can change the displayed order while the remote item IDs are being cached.
+        if (expectedSongs != null && _songs.value !== expectedSongs) return
         Snapshot.withMutableSnapshot {
             _hasCompleteStoredSnapshot.value = false
             metadata()
@@ -359,15 +362,16 @@ class PlaylistViewModel(
         remoteId: String,
     ) {
         val originalSongs = _songs.value
+        val originalTracks = _durationSongs.value
         try {
             val page = fetchPlaylistPage(remoteId, complete = true)
             mutationMutex.withLock {
-                if (_playlistId.value != id || _songs.value !== originalSongs) return
+                if (_playlistId.value != id || _durationSongs.value !== originalTracks) return
                 if (page.isOffline || page.sections.isEmpty()) {
                     _errorMessage.value = getString(Res.string.error_unknown)
                     return
                 }
-                publishRemotePlaylist(id, page)
+                publishRemotePlaylist(id, page, originalSongs)
             }
         } catch (e: CancellationException) {
             throw e
@@ -382,6 +386,7 @@ class PlaylistViewModel(
     private suspend fun publishRemotePlaylist(
         id: String,
         page: PlaylistPage,
+        expectedSongs: List<SongItem>? = null,
     ) {
         val data = page.sections
         val customCover = database.dao().findPlaylistEntity(id)?.customThumbnailUrl
@@ -391,9 +396,9 @@ class PlaylistViewModel(
                 ?.firstOrNull()
                 ?.withNavigationThumbnail(thumbnailHint)
                 ?.copy(customThumbnail = customCover)
-        val songs = page.songs.preservePlaylistOccurrenceMappings(_songs.value)
+        val songs = page.songs.preservePlaylistOccurrenceMappings(expectedSongs ?: _songs.value)
         if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs)
-        publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore) {
+        publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore, expectedSongs) {
             _playlistInfo.value = playlistInfo
             _page.value = page
             _playlistTrackCount.intValue = songs.size
@@ -814,8 +819,6 @@ class PlaylistViewModel(
         if (fromIndex !in currentSongs.indices || toIndex !in currentSongs.indices || fromIndex == toIndex) return
         val order = currentSongs.indices.toList().moveSelection(fromIndex, toIndex, selectedIndices)
         if (order == currentSongs.indices.toList()) return
-        // The in-flight refresh has the old order. Restart it after the last move is saved.
-        editableRefreshJob?.cancel()
         val reorderedSongs = order.map(currentSongs::get)
         if (reorderOriginalSongs == null) reorderOriginalSongs = currentSongs
         applyMoveToPresentation(currentSongs, reorderedSongs, order)
@@ -835,11 +838,14 @@ class PlaylistViewModel(
             preview.add(to, preview.removeAt(from))
             preparedMoves += prepareSongMove(playlistId, movingSong, targetSong, from < to, preview.getOrNull(to + 1))
         }
+        val refresh = editableRefreshJob?.takeIf { _page.value == null }
         pendingReorder = {
+            // Moving a new row or inserting before it requires its YouTube item ID.
+            refresh?.join()
             reorderMutex.withLock {
                 try {
                     preparedMoves.forEach { it() }
-                    if (editableRefreshJob?.isCancelled == true && _playlistId.value == playlistId &&
+                    if (refresh != null && refresh === editableRefreshJob && _playlistId.value == playlistId &&
                         preparationGeneration == remoteMovePreparationGeneration
                     ) {
                         loadPlaylist(forceRefresh = true)
