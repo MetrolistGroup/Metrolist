@@ -295,7 +295,7 @@ class DeviceConnectManager
                     }
                 if (current.enabled) {
                     if (appliedServerPort == configuredPort) return@withLock
-                    disposeLocked()
+                    withContext(NonCancellable) { disposeLocked() }
                     if (!settings.deviceConnectEnabled) return@withLock
                 }
                 if (changedPort == null) this.context = context
