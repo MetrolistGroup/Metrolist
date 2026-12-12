@@ -7,7 +7,9 @@ import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.runBlocking
 import okhttp3.Call
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -37,6 +39,9 @@ internal class LoopingVideoInput(
     private var rangeDelegate: HttpRangeInputStream? = null
     private var rangeLimitBytes: Long? = null
     private var rangeCacheCollector: RangeCacheCollector? = null
+    private var pendingLocalReader: RandomAccessFile? = null
+    private var pendingSnapshot: DiskCache.Snapshot? = null
+    private var pendingLocalFile: File? = null
     private var snapshot: DiskCache.Snapshot? = null
     private val cacheKey = url + "\n" + headers.toSortedMap(String.CASE_INSENSITIVE_ORDER).entries.joinToString("\n")
     private var closed = false
@@ -44,9 +49,11 @@ internal class LoopingVideoInput(
     override val mediaSize: Long?
         get() =
             synchronized(lock) {
-                rangeDelegate?.let { delegate ->
-                    rangeLimitBytes?.let { minOf(delegate.mediaSize, it) } ?: delegate.mediaSize
-                } ?: reader?.length()
+                pendingLocalReader?.length()
+                    ?: rangeDelegate?.let { delegate ->
+                        rangeLimitBytes?.let { minOf(delegate.mediaSize, it) } ?: delegate.mediaSize
+                    }
+                    ?: reader?.length()
             }
     override val mediaPosition: Long
         get() =
@@ -56,11 +63,15 @@ internal class LoopingVideoInput(
     override val bufferedBytePosition: Long
         get() =
             synchronized(lock) {
-                rangeDelegate?.let { delegate ->
-                    val buffered = delegate.bufferedBytePosition
-                    rangeLimitBytes?.let { minOf(buffered, it) } ?: buffered
+                if (pendingLocalReader != null || (reader != null && rangeDelegate == null)) {
+                    mediaSize ?: 0L
+                } else {
+                    rangeDelegate?.let { delegate ->
+                        val buffered = delegate.bufferedBytePosition
+                        rangeLimitBytes?.let { minOf(buffered, it) } ?: buffered
+                    } ?: (mediaSize ?: 0L)
                 }
-            } ?: (mediaSize ?: 0L)
+            }
 
     fun prepare(): Boolean {
         val generation = cache?.generation() ?: 0L
@@ -89,7 +100,20 @@ internal class LoopingVideoInput(
                 val segments = artworkSegments(playlist.toString(Charsets.UTF_8), url.toHttpUrl()) ?: return false
                 contiguousByteRangeSource(segments)?.let { (mp4Url, totalBytes) ->
                     if (totalBytes > maxBytes) throw IOException("Artwork exceeds file limit")
-                    val collector = cache?.let { RangeCacheCollector(totalBytes, it, cacheKey, generation) }
+                    val remainingStartupMs = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
+                    if (remainingStartupMs <= 0L) throw IOException("Artwork download limit reached")
+                    val collector =
+                        cache
+                            ?.takeIf { it.canStore(totalBytes) }
+                            ?.let { activeCache ->
+                                RangeCacheCollector(totalBytes, activeCache, cacheKey, generation) {
+                                    localReader,
+                                    cachedSnapshot,
+                                    fallbackFile,
+                                    ->
+                                    onRangeArtworkCompleted(localReader, cachedSnapshot, fallbackFile)
+                                }
+                            }
                     val delegate =
                         HttpRangeInputStream(
                             httpClient = sharedOkHttpClient,
@@ -98,8 +122,11 @@ internal class LoopingVideoInput(
                             mediaSize = totalBytes,
                             chunkSize = 4 * 1024 * 1024,
                             initialChunkSize = 2 * 1024 * 1024,
+                            startupRequestTimeoutMs = remainingStartupMs,
                             prefetchAhead = true,
                             onRangeDownloaded = collector?.let { it::record },
+                            maxMediaSize = totalBytes,
+                            startupDeadlineNs = deadline,
                         )
                     synchronized(lock) {
                         if (closed) {
@@ -167,9 +194,57 @@ internal class LoopingVideoInput(
             return false
         } finally {
             synchronized(lock) { activeCalls.clear() }
-            temporary?.delete()
+            temporary?.let { remainingFile ->
+                if (remainingFile.exists() && !remainingFile.delete()) {
+                    remainingFile.deleteOnExit()
+                }
+            }
         }
     }
+
+    private fun onRangeArtworkCompleted(
+        localReader: RandomAccessFile,
+        cachedSnapshot: DiskCache.Snapshot?,
+        fallbackFile: File?,
+    ) {
+        synchronized(lock) {
+            if (closed || reader != null || pendingLocalReader != null) {
+                try {
+                    localReader.close()
+                } catch (_: Exception) {
+                }
+                try {
+                    cachedSnapshot?.close()
+                } catch (_: Exception) {
+                }
+                if (fallbackFile != null && fallbackFile.exists() && !fallbackFile.delete()) {
+                    fallbackFile.deleteOnExit()
+                }
+                return
+            }
+            pendingLocalReader = localReader
+            pendingSnapshot = cachedSnapshot
+            pendingLocalFile = fallbackFile
+        }
+    }
+
+    private fun promoteCompletedLocalReaderIfReady(): HttpRangeInputStream? =
+        synchronized(lock) {
+            val localReader = pendingLocalReader ?: return@synchronized null
+            val currentPos = rangeDelegate?.mediaPosition ?: 0L
+            localReader.seek(currentPos.coerceIn(0L, localReader.length()))
+            reader = localReader
+            snapshot = pendingSnapshot
+            file = pendingLocalFile
+            pendingLocalReader = null
+            pendingSnapshot = null
+            pendingLocalFile = null
+            rangeLimitBytes = null
+            rangeCacheCollector = null
+            val finishedDelegate = rangeDelegate
+            rangeDelegate = null
+            finishedDelegate
+        }
 
     private fun CoroutineScope.launchSegmentDownload(
         segment: ArtworkSegment,
@@ -178,7 +253,8 @@ internal class LoopingVideoInput(
     ): Deferred<ByteArray> =
         async {
             val buffer = ByteArrayOutputStream()
-            transfer(segment.url.toString(), buffer, maxBytes, deadline, segment, remainingBudget)
+            val job = currentCoroutineContext()[Job]
+            transfer(segment.url.toString(), buffer, maxBytes, deadline, segment, remainingBudget, job)
             buffer.toByteArray()
         }
 
@@ -189,6 +265,7 @@ internal class LoopingVideoInput(
         deadline: Long,
         segment: ArtworkSegment? = null,
         sharedBudget: AtomicLong? = null,
+        job: Job? = null,
     ): Long {
         val remaining = deadline - System.nanoTime()
         if (remaining <= 0 || limit <= 0 || (sharedBudget != null && sharedBudget.get() <= 0)) {
@@ -207,8 +284,15 @@ internal class LoopingVideoInput(
                 }.build()
         val download = sharedOkHttpClient.newCall(request)
         download.timeout().timeout(remaining, TimeUnit.NANOSECONDS)
+        val cancellationHandle =
+            job?.invokeOnCompletion { cause ->
+                if (cause != null) download.cancel()
+            }
         synchronized(lock) {
-            if (closed) throw IOException("Artwork input closed")
+            if (closed) {
+                cancellationHandle?.dispose()
+                throw IOException("Artwork input closed")
+            }
             activeCalls += download
         }
         try {
@@ -254,6 +338,7 @@ internal class LoopingVideoInput(
                 }
             }
         } finally {
+            cancellationHandle?.dispose()
             synchronized(lock) { activeCalls -= download }
         }
     }
@@ -284,6 +369,7 @@ internal class LoopingVideoInput(
     }
 
     override fun read(): Int {
+        promoteCompletedLocalReaderIfReady()?.close()
         val (delegate, _) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
         if (delegate != null) {
             val single = ByteArray(1)
@@ -297,6 +383,7 @@ internal class LoopingVideoInput(
         offset: Int,
         length: Int,
     ): Int {
+        promoteCompletedLocalReaderIfReady()?.close()
         val (delegate, limit) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
         if (delegate != null) {
             if (length == 0) return 0
@@ -317,6 +404,7 @@ internal class LoopingVideoInput(
         offset: Int,
         length: Int,
     ): Int {
+        promoteCompletedLocalReaderIfReady()?.close()
         val (delegate, limit) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
         if (delegate != null) {
             if (position < 0L || length == 0) return delegate.readAtMediaPosition(position, buffer, offset, length)
@@ -335,6 +423,7 @@ internal class LoopingVideoInput(
     }
 
     override fun seekToMediaPosition(position: Long): Long {
+        promoteCompletedLocalReaderIfReady()?.close()
         val (delegate, limit) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
         if (delegate != null) {
             val boundedPosition = if (position >= 0L && limit != null) position.coerceAtMost(limit) else position
@@ -354,6 +443,9 @@ internal class LoopingVideoInput(
     override fun close() {
         val delegateToClose: HttpRangeInputStream?
         val collectorToClose: RangeCacheCollector?
+        val pendingReaderToClose: RandomAccessFile?
+        val pendingSnapshotToClose: DiskCache.Snapshot?
+        val pendingFileToDelete: File?
         synchronized(lock) {
             closed = true
             delegateToClose = rangeDelegate
@@ -361,6 +453,12 @@ internal class LoopingVideoInput(
             rangeLimitBytes = null
             collectorToClose = rangeCacheCollector
             rangeCacheCollector = null
+            pendingReaderToClose = pendingLocalReader
+            pendingLocalReader = null
+            pendingSnapshotToClose = pendingSnapshot
+            pendingSnapshot = null
+            pendingFileToDelete = pendingLocalFile
+            pendingLocalFile = null
             activeCalls.toList().forEach(Call::cancel)
             activeCalls.clear()
             try {
@@ -371,15 +469,34 @@ internal class LoopingVideoInput(
                     snapshot?.close()
                 } finally {
                     snapshot = null
-                    file?.delete()
-                    file = null
+                    file?.let { localFile ->
+                        if (!localFile.exists() || localFile.delete()) {
+                            file = null
+                        } else {
+                            localFile.deleteOnExit()
+                        }
+                    }
                 }
             }
         }
         try {
             delegateToClose?.close()
         } finally {
-            collectorToClose?.close()
+            try {
+                collectorToClose?.close()
+            } finally {
+                try {
+                    pendingReaderToClose?.close()
+                } catch (_: Exception) {
+                }
+                try {
+                    pendingSnapshotToClose?.close()
+                } catch (_: Exception) {
+                }
+                if (pendingFileToDelete != null && pendingFileToDelete.exists() && !pendingFileToDelete.delete()) {
+                    pendingFileToDelete.deleteOnExit()
+                }
+            }
         }
     }
 
@@ -388,6 +505,7 @@ internal class LoopingVideoInput(
         private val cache: DesktopAnimatedArtworkCache,
         private val cacheKey: String,
         private val generation: Long,
+        private val onCompleted: (RandomAccessFile, DiskCache.Snapshot?, File?) -> Unit,
     ) {
         private val lock = Any()
         private var tempFile: File? = null
@@ -403,6 +521,9 @@ internal class LoopingVideoInput(
             val clippedStart = start.coerceAtLeast(0L)
             val clippedEnd = (start + bytes.size.toLong()).coerceAtMost(totalBytes)
             if (clippedEnd <= clippedStart) return
+            var completedReader: RandomAccessFile? = null
+            var completedSnapshot: DiskCache.Snapshot? = null
+            var completedFallbackFile: File? = null
             synchronized(lock) {
                 if (closed || committed) return
                 try {
@@ -415,18 +536,39 @@ internal class LoopingVideoInput(
                     if (covered.size == 1 && covered[0].first == 0L && covered[0].last == totalBytes - 1L) {
                         raf.close()
                         writer = null
-                        try {
-                            cache.store(cacheKey, file, generation)?.close()
-                        } catch (_: Exception) {
+                        val stored =
+                            try {
+                                cache.store(cacheKey, file, generation)
+                            } catch (_: Exception) {
+                                null
+                            }
+                        if (stored != null) {
+                            completedSnapshot = stored
+                            completedReader = RandomAccessFile(stored.data.toFile(), "r")
+                            deleteTempFileLocked()
+                        } else {
+                            completedFallbackFile = file
+                            completedReader = RandomAccessFile(file, "r")
+                            tempFile = null
                         }
-                        file.delete()
-                        tempFile = null
                         covered.clear()
                         committed = true
                     }
                 } catch (_: Exception) {
+                    try {
+                        completedReader?.close()
+                    } catch (_: Exception) {
+                    }
+                    try {
+                        completedSnapshot?.close()
+                    } catch (_: Exception) {
+                    }
                     cleanupLocked()
+                    return
                 }
+            }
+            completedReader?.let { reader ->
+                onCompleted(reader, completedSnapshot, completedFallbackFile)
             }
         }
 
@@ -459,9 +601,17 @@ internal class LoopingVideoInput(
             } catch (_: Exception) {
             }
             writer = null
-            tempFile?.delete()
-            tempFile = null
+            deleteTempFileLocked()
             covered.clear()
+        }
+
+        private fun deleteTempFileLocked() {
+            val file = tempFile ?: return
+            if (!file.exists() || file.delete()) {
+                tempFile = null
+            } else {
+                file.deleteOnExit()
+            }
         }
     }
 }

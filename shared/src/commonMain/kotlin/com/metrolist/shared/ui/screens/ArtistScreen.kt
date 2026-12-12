@@ -1072,7 +1072,7 @@ private fun ArtistWideHeroHeader(
         ) {
             val titleModifier = Modifier.onGloballyPositioned { onTitleBottom(it.boundsInWindow().bottom) }
             val logoUrl = artistLogoUrl?.takeIf { !isLightSurface }
-            var loadedLogoUrl by remember { mutableStateOf<String?>(null) }
+            var loadedLogoUrl by remember(logoUrl) { mutableStateOf<String?>(null) }
             val showLogo = logoUrl != null && loadedLogoUrl == logoUrl
             if (isPlaceholder && artist.title.isBlank()) {
                 ArtistPlaceholderText(heroTitleStyle, titleModifier.loadingShimmer(), 0.45f)
@@ -1092,7 +1092,7 @@ private fun ArtistWideHeroHeader(
                     if (logoUrl != null) {
                         AsyncImage(
                             url = logoUrl,
-                            contentDescription = artist.displayTitle.takeIf { showLogo },
+                            contentDescription = artist.displayTitle.takeIf { showLogo && !isPlaceholder },
                             contentScale = ContentScale.Fit,
                             showPlaceholderBackground = false,
                             onImageLoaded = { loaded ->
@@ -1180,6 +1180,7 @@ private fun ArtistWideHeroHeader(
 
                     ButtonGroup(
                         overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+                        modifier = Modifier.weight(1f, fill = false),
                         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

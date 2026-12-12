@@ -21,6 +21,9 @@ class DesktopAnimatedArtworkCache internal constructor(
     internal fun generation(): Long = generation
 
     @Synchronized
+    internal fun canStore(bytes: Long): Boolean = bytes in 1..cache.maxSize
+
+    @Synchronized
     internal fun open(key: String): DiskCache.Snapshot? = cache.openSnapshot(key)
 
     @Synchronized
