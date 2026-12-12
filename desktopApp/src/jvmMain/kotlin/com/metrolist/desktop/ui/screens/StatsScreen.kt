@@ -214,6 +214,7 @@ fun StatsScreen() {
                     topAlbums.mapIndexed { index, item ->
                         StatisticsItem(
                             id = "album:$index:${item.name}",
+                            album = item,
                             title = item.name,
                             rankedTitle = "${index + 1}. ${item.name}",
                             subtitle = statisticsPlayCountDuration(item.playCount, item.playTimeMs),
@@ -321,7 +322,7 @@ fun StatsScreen() {
                 dateRange = null
             }
         },
-        onPlayAll = { shuffle ->
+        onPlayTracks = { shuffle ->
             playbackJob?.cancel()
             val ranking = topSongs
             playbackJob =
