@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okio.AsyncTimeout
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 import org.xml.sax.SAXException
@@ -28,6 +29,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URI
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.time.Duration.Companion.milliseconds
@@ -667,6 +669,19 @@ private data class LocalHttpResponse(
     }
 }
 
+private fun withDlnaSocket(request: (Socket) -> LocalHttpResponse): LocalHttpResponse =
+    Socket().use { socket ->
+        // A per-read timeout resets whenever the renderer sends another byte.
+        val deadline =
+            object : AsyncTimeout() {
+                override fun timedOut() {
+                    runCatching { socket.close() }
+                }
+            }
+        deadline.timeout(HTTP_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)
+        deadline.withTimeout { request(socket) }
+    }
+
 private fun localHttpRequest(
     uri: URI,
     method: String,
@@ -688,7 +703,7 @@ private fun localHttpRequest(
     // URI.host keeps the brackets around IPv6 literals.
     val bareHost = uri.host.removeSurrounding("[", "]")
     val host = if (bareHost.contains(':')) "[$bareHost]" else bareHost
-    return Socket().use { socket ->
+    return withDlnaSocket { socket ->
         socket.connect(InetSocketAddress(address, port), HTTP_TIMEOUT_MS)
         socket.soTimeout = HTTP_TIMEOUT_MS
         val output = BufferedOutputStream(socket.getOutputStream())
