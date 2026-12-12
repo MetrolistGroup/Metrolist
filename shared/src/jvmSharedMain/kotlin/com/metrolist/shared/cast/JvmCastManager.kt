@@ -331,6 +331,8 @@ class JvmCastManager(
 
                     suspend fun load() {
                         loadStarted = true
+                        // Session observation is suspended until the replacement finishes.
+                        _state.value = _state.value.copy(isBuffering = true)
                         activeSession.load(
                             mediaUrl = replacementUrl,
                             media = media,
@@ -867,6 +869,7 @@ internal fun CastState.afterDisconnect(
     copy(
         status = CastConnectionStatus.DISCONNECTED,
         device = null,
+        isBuffering = false,
         error = error,
         mediaGeneration = mediaGeneration,
     )

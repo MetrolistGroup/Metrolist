@@ -5099,7 +5099,7 @@ object PlayerState {
     ) {
         history.finalizeSession(
             nextSong = nextSong,
-            isPlaying = nextSong != null && isPlaybackActive(),
+            isPlaying = ::isPlaybackActive,
             reportingEnabled = externalReportingEnabled,
             minDurationMs = (Settings.shared.historyDuration * 1000).toLong(),
             pauseHistory = Settings.shared.pauseListenHistory,
