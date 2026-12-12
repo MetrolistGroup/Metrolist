@@ -202,7 +202,7 @@ fun MiniPlayer(
                 .padding(horizontal = if (isModern) ModernMiniPlayerHorizontalPadding else 0.dp)
                 .graphicsLayer {
                     translationX = dragOffsetX
-                }.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThreshold) {
+                }.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThreshold, Settings.shared.invertMiniPlayerSwipe) {
                     detectHorizontalDragGestures(
                         onDragStart = {
                             returnAnimation?.cancel()
@@ -210,9 +210,10 @@ fun MiniPlayer(
                         },
                         onDragEnd = {
                             val logicalOffset = if (layoutDirection == LayoutDirection.Rtl) -dragOffsetX else dragOffsetX
-                            if (logicalOffset < -swipeThreshold && canSkipNext) {
+                            val effectiveOffset = if (Settings.shared.invertMiniPlayerSwipe) -logicalOffset else logicalOffset
+                            if (effectiveOffset < -swipeThreshold && canSkipNext) {
                                 onSkipNext()
-                            } else if (logicalOffset > swipeThreshold && canSkipPrevious) {
+                            } else if (effectiveOffset > swipeThreshold && canSkipPrevious) {
                                 onSkipPrevious()
                             }
                             returnAnimation?.cancel()

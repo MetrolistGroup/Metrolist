@@ -1140,6 +1140,8 @@
     <string name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">Show music videos while the mini-player is collapsed</string>
         <!-- Translators: Option or section label for mini player swipe sensitivity in the Appearance settings. -->
         <string name="appearance_mini_player_swipe_sensitivity">Swipe sensitivity</string>
+        <!-- Translators: Option label for inverting the mini player swipe direction in the Appearance settings. -->
+        <string name="appearance_mini_player_invert_swipe">Invert mini-player swipe direction</string>
         <!-- Translators: Option or section label for misc in the Appearance settings. -->
         <string name="appearance_misc">Misc</string>
     <!-- Translators: Option or section label for default open tab in the Appearance settings. -->
@@ -5736,6 +5738,7 @@
     <string name="settings_bottom_navigation_summary">Keep navigation at the bottom on wide screens</string>
     <string name="settings_app_layout_summary">Choose how content and the player share the window</string>
     <string name="settings_swipe_sensitivity_summary">Adjust how easily a swipe changes tracks</string>
+    <string name="settings_invert_mini_player_swipe_summary">Swipe right for the next track and left for the previous track</string>
     <string name="settings_player_control_summary">Show this control in the expanded player</string>
     <string name="settings_mini_player_control_summary">Show this control in the mini player</string>
     <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>

@@ -171,14 +171,21 @@ fun ExpressiveMiniPlayer(
                     alpha = if (isVisible) 1f else 0f
                 }.then(
                     if (swipeEnabled) {
-                        Modifier.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThresholdPx) {
+                        Modifier.pointerInput(
+                            canSkipNext,
+                            canSkipPrevious,
+                            layoutDirection,
+                            swipeThresholdPx,
+                            settings.invertMiniPlayerSwipe,
+                        ) {
                             detectHorizontalDragGestures(
                                 onDragStart = { dragOffsetX = 0f },
                                 onDragEnd = {
                                     val logical = if (layoutDirection == LayoutDirection.Rtl) -dragOffsetX else dragOffsetX
-                                    if (logical < -swipeThresholdPx && canSkipNext) {
+                                    val effective = if (settings.invertMiniPlayerSwipe) -logical else logical
+                                    if (effective < -swipeThresholdPx && canSkipNext) {
                                         onSkipNext()
-                                    } else if (logical > swipeThresholdPx && canSkipPrevious) {
+                                    } else if (effective > swipeThresholdPx && canSkipPrevious) {
                                         onSkipPrevious()
                                     }
                                     val from = dragOffsetX

@@ -374,6 +374,7 @@ fun MiniPlayer(
                     swipeThreshold = swipeThreshold,
                     canSkipNext = canSkipNext && !isListenTogetherGuest,
                     canSkipPrevious = canSkipPrevious && !isListenTogetherGuest,
+                    invertSwipeDirection = Settings.shared.invertMiniPlayerSwipe,
                     onSkipNext = { playerConnection.skipToNext() },
                     onSkipPrevious = { playerConnection.skipToPrevious() },
                 ),
@@ -537,9 +538,10 @@ private fun Modifier.miniPlayerGestures(
     swipeThreshold: Float,
     canSkipNext: Boolean,
     canSkipPrevious: Boolean,
+    invertSwipeDirection: Boolean,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
-) = pointerInput(layoutDirection, swipeThreshold, canSkipNext, canSkipPrevious) {
+) = pointerInput(layoutDirection, swipeThreshold, canSkipNext, canSkipPrevious, invertSwipeDirection) {
     var accumulatedX = 0f
 
     detectHorizontalDragGestures(
@@ -555,12 +557,14 @@ private fun Modifier.miniPlayerGestures(
                 if (layoutDirection == LayoutDirection.Rtl) -dragAmount else dragAmount
             val tryingToSwipeRight = adjustedDragAmount > 0
             val tryingToSwipeLeft = adjustedDragAmount < 0
-            val allowLeft = tryingToSwipeLeft && canSkipNext
-            val allowRight = tryingToSwipeRight && canSkipPrevious
+            val leftSkipEnabled = if (invertSwipeDirection) canSkipPrevious else canSkipNext
+            val rightSkipEnabled = if (invertSwipeDirection) canSkipNext else canSkipPrevious
+            val allowLeft = tryingToSwipeLeft && leftSkipEnabled
+            val allowRight = tryingToSwipeRight && rightSkipEnabled
 
             val canReturnToCenter =
-                (tryingToSwipeRight && !canSkipPrevious && dragOffset.value.x < 0) ||
-                    (tryingToSwipeLeft && !canSkipNext && dragOffset.value.x > 0)
+                (tryingToSwipeRight && !rightSkipEnabled && dragOffset.value.x < 0) ||
+                    (tryingToSwipeLeft && !leftSkipEnabled && dragOffset.value.x > 0)
 
             if (allowLeft || allowRight || canReturnToCenter) {
                 accumulatedX += adjustedDragAmount
@@ -575,6 +579,7 @@ private fun Modifier.miniPlayerGestures(
                 hapticManager = hapticManager,
                 canSkipNext = canSkipNext,
                 canSkipPrevious = canSkipPrevious,
+                invertSwipeDirection = invertSwipeDirection,
                 onSkipNext = onSkipNext,
                 onSkipPrevious = onSkipPrevious,
             )
@@ -589,15 +594,17 @@ private fun onHorizontalDragEnd(
     hapticManager: MetrolistHaptics,
     canSkipNext: Boolean,
     canSkipPrevious: Boolean,
+    invertSwipeDirection: Boolean,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
 ) {
-    if (currentOffset.absoluteValue > swipeThreshold) {
-        if (currentOffset > 0 && canSkipPrevious) {
+    val effectiveOffset = if (invertSwipeDirection) -currentOffset else currentOffset
+    if (effectiveOffset.absoluteValue > swipeThreshold) {
+        if (effectiveOffset > 0 && canSkipPrevious) {
             Timber.tag("Haptics").d("Trigger MiniPlayer swipe previous")
             hapticManager.perform(HapticEvent.CONFIRM)
             onSkipPrevious()
-        } else if (currentOffset < 0 && canSkipNext) {
+        } else if (effectiveOffset < 0 && canSkipNext) {
             Timber.tag("Haptics").d("Trigger MiniPlayer swipe next")
             hapticManager.perform(HapticEvent.CONFIRM)
             onSkipNext()

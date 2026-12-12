@@ -410,6 +410,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     steps = 99,
                     description = stringResource(Res.string.settings_swipe_sensitivity_summary),
                 ) { settings.swipeSensitivity = it }
+                switch(
+                    id = "invertMiniPlayerSwipe",
+                    title = stringResource(Res.string.appearance_mini_player_invert_swipe),
+                    description = stringResource(Res.string.settings_invert_mini_player_swipe_summary),
+                    checked = settings.invertMiniPlayerSwipe,
+                ) { settings.invertMiniPlayerSwipe = it }
             }
             group("tabs", stringResource(Res.string.appearance_navigation_tabs)) {
                 switch(

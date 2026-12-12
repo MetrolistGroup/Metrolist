@@ -125,6 +125,7 @@ import com.metrolist.shared.constants.HistoryPlaylistsEnabledKey
 import com.metrolist.shared.constants.IosCustomFontFileKey
 import com.metrolist.shared.constants.IosCustomFontNameKey
 import com.metrolist.shared.constants.IosCustomFontRevisionKey
+import com.metrolist.shared.constants.InvertMiniPlayerSwipeKey
 import com.metrolist.shared.constants.IosOnboardingCompleteKey
 import com.metrolist.shared.constants.KeepDownloadedPlaylistsJsonKey
 import com.metrolist.shared.constants.KeepPausedOnSongChangeKey
@@ -799,6 +800,7 @@ class Settings(
 
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)
+    var invertMiniPlayerSwipe by preference(InvertMiniPlayerSwipeKey, false)
     var swipeToSong by preference(SwipeToSongKey, false)
     var swipeToRemoveSong by preference(SwipeToRemoveSongKey, false)
     var swipeToRemoveFromQueue by preference(SwipeToRemoveFromQueueKey, false)
