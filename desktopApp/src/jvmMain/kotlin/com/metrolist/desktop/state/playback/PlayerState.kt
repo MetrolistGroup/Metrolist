@@ -1734,7 +1734,13 @@ object PlayerState {
                                                     action,
                                                 )
                                         if (excluded.isEmpty()) {
-                                            resolver.refresh(videoId, retryHints, playbackAudioQuality(), sourceSong = track)
+                                            resolver.refresh(
+                                                videoId,
+                                                retryHints,
+                                                playbackAudioQuality(),
+                                                sourceSong = track,
+                                                keepCanonicalMedia = keepsCanonicalMedia(),
+                                            )
                                         } else {
                                             resolver.resolveRemote(
                                                 videoId,
@@ -1743,6 +1749,7 @@ object PlayerState {
                                                 sourceSong = track,
                                                 refresh = true,
                                                 excludedProfiles = excluded,
+                                                keepCanonicalMedia = keepsCanonicalMedia(),
                                             )
                                         }
                                     }
@@ -1838,7 +1845,13 @@ object PlayerState {
                                                         failure.playbackPositionMs,
                                                     )
                                             if (excluded.isEmpty()) {
-                                                resolver.refresh(videoId, hints, playbackAudioQuality(), sourceSong = track)
+                                                resolver.refresh(
+                                                    videoId,
+                                                    hints,
+                                                    playbackAudioQuality(),
+                                                    sourceSong = track,
+                                                    keepCanonicalMedia = keepsCanonicalMedia(),
+                                                )
                                             } else {
                                                 resolver.resolveRemote(
                                                     videoId,
@@ -1847,6 +1860,7 @@ object PlayerState {
                                                     sourceSong = track,
                                                     refresh = true,
                                                     excludedProfiles = excluded,
+                                                    keepCanonicalMedia = keepsCanonicalMedia(),
                                                 )
                                             }
                                         }

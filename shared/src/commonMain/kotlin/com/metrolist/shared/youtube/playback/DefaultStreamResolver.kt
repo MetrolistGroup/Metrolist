@@ -110,6 +110,7 @@ class DefaultStreamResolver(
         private const val PREFERRED_CLIENT_TIMEOUT_MS = 20_000L
         private val CUTOFF_PROFILES = setOf("VISIONOS_0_1__nopo", "VISIONOS_SABR__nopo")
         private const val TOKENLESS_AUDIO_TIMEOUT_MS = 8_000L
+        private const val UNCENSORED_LOOKUP_TIMEOUT_MS = 10_000L
     }
 
     private data class CacheKey(
@@ -699,7 +700,8 @@ class DefaultStreamResolver(
         val uncensoredVersion =
             if (allowUncensoredVersion && !hints.wantVideo && sourceSong?.isExplicit == true) {
                 try {
-                    musicVideoResolver?.findUncensoredVersion(sourceSong)
+                    // Leave the album track enough of the resolve deadline when the lookup is slow.
+                    withTimeoutOrNull(UNCENSORED_LOOKUP_TIMEOUT_MS) { musicVideoResolver?.findUncensoredVersion(sourceSong) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
