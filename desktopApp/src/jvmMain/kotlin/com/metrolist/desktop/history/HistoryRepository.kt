@@ -213,6 +213,7 @@ object HistoryRepository {
         remoteSynced: Boolean = false,
         playTimeMs: Long? = null,
     ) {
+        val utcOffsetMinutes = if (source == "LOCAL") localUtcOffsetMinutes(playedAt) else null
         initialize()
         database.recordHistoryPlay(
             song,
@@ -221,7 +222,7 @@ object HistoryRepository {
             remoteFeedbackToken,
             remoteSynced,
             playTimeMs,
-            utcOffsetMinutes = localUtcOffsetMinutes(playedAt).takeIf { source == "LOCAL" },
+            utcOffsetMinutes = utcOffsetMinutes,
         )
     }
 
