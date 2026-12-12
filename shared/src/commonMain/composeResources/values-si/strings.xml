@@ -289,7 +289,7 @@
     <string name="settings_search_placeholder"></string>
     <string name="tempo_pitch_save_preset"></string>
     <string name="log_in"></string>
-    <string name="filter_all"></string>
+    <string name="filter_all">සියල්ල</string>
     <string name="storage"></string>
     <string name="removed_download"></string>
     <string name="widget_recognizer_notification_text"></string>
@@ -440,7 +440,7 @@
     <string name="menu_play"></string>
     <string name="spotify_login_page_failed"></string>
     <string name="history_delete_item_title"></string>
-    <string name="filter_downloaded"></string>
+    <string name="filter_downloaded">බාගත කරන ලද</string>
     <string name="max_delay"></string>
     <string name="exit_focus_mode"></string>
     <string name="remove_from_queue"></string>
@@ -511,7 +511,7 @@
     <string name="spotify_import_imported_partial"></string>
     <string name="no_match_found"></string>
     <string name="navigation"></string>
-    <string name="last_week"></string>
+    <string name="last_week">පසුගිය සතියේ</string>
     <string name="integrations"></string>
     <string name="lastfm_now_playing_description"></string>
     <string name="account_picker_title"></string>
@@ -1234,7 +1234,7 @@
     <string name="song_cache_location_internal_desc"></string>
     <string name="about_play_favorite_song"></string>
     <string name="download_not_found"></string>
-    <string name="artists"></string>
+    <string name="artists">කලාකරුවන්</string>
     <string name="queue"></string>
     <string name="playback_error_unable_to_play_link"></string>
     <string name="playback_speed"></string>
@@ -1313,7 +1313,7 @@
     <string name="settings_mini_player_overview"></string>
     <string name="device_connect_permission_needed"></string>
     <string name="persistent_queue"></string>
-    <string name="albums"></string>
+    <string name="albums">ඇල්බම</string>
     <string name="keep_screen_on"></string>
     <string name="tracks"></string>
     <string name="recognition_history_earlier"></string>
@@ -1515,7 +1515,7 @@
     <string name="compact_rounded"></string>
     <string name="discord_error_invalid_scope"></string>
     <string name="show_queue"></string>
-    <string name="filter_videos"></string>
+    <string name="filter_videos">වීඩියෝ</string>
     <string name="apple_music_sign_in"></string>
     <string name="artwork_sources"></string>
     <string name="listen_together_entry_subtitle"></string>
@@ -1627,7 +1627,7 @@
     <string name="ai_translation_failed_incomplete"></string>
     <string name="player_settings_title"></string>
     <string name="cancel"></string>
-    <string name="yesterday"></string>
+    <string name="yesterday">ඊයේ</string>
     <string name="crossfade_gapless"></string>
     <string name="no_lyrics_for_this_track"></string>
     <string name="device_connect_this_device_label"></string>
@@ -1648,7 +1648,7 @@
     <string name="move_down"></string>
     <string name="settings_ai_lyrics_translation"></string>
     <string name="share_lyrics"></string>
-    <string name="most_viewed_videos"></string>
+    <string name="most_viewed_videos">වැඩිපුරම නරඹන ලද සංගීත වීඩියෝ</string>
     <string name="ai_setup_view_limits"></string>
     <string name="lyrics_romanization_syllable_description"></string>
     <string name="app_font_picker_desc"></string>
@@ -1797,7 +1797,7 @@
     <string name="max_song_cache_size"></string>
     <string name="import_deezer_picker_title"></string>
     <string name="lyrics_provider_user_description"></string>
-    <string name="search"></string>
+    <string name="search">සොයන්න</string>
     <string name="player_type"></string>
     <string name="listen_together_auto_approval_suggestions"></string>
     <string name="listen_together_join_tab"></string>
@@ -1844,7 +1844,7 @@
     <string name="music_video_unavailable"></string>
     <string name="retry_cleanup"></string>
     <string name="auto_playlist"></string>
-    <string name="this_week"></string>
+    <string name="this_week">මෙම සතියේ</string>
     <string name="edit_artist"></string>
     <string name="settings_layout_canvas"></string>
     <string name="remove_recent_search_question"></string>
@@ -2277,7 +2277,7 @@
     <string name="tray_unknown"></string>
     <string name="chip_content_description"></string>
     <string name="video_id"></string>
-    <string name="today"></string>
+    <string name="today">අද</string>
     <string name="privacy_diagnostics"></string>
     <string name="credits_creator"></string>
     <string name="theme_mode"></string>
