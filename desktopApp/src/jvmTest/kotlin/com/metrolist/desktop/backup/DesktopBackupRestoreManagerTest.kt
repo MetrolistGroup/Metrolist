@@ -103,9 +103,20 @@ class DesktopBackupRestoreManagerTest {
         assertTrue(catalog.delete())
         val damaged = ByteArray(128)
         catalog.writeBytes(damaged)
+        val previous = File(root, "downloads-unreadable-previous.json")
+        val other = ByteArray(damaged.size) { 1 }
+        previous.writeBytes(other)
         store.mutate { it.clear() }
-        assertContentEquals(damaged, root.listFiles()!!.single { it.name.startsWith("downloads-unreadable-") }.readBytes())
+        val preserved = root.listFiles()!!.single { it != previous && it.name.startsWith("downloads-unreadable-") }
+        assertContentEquals(damaged, preserved.readBytes())
+
+        // Simulate a restart after backup but before the replacement reached disk.
+        catalog.writeBytes(damaged)
         assertTrue(DownloadMetadataStore(catalog).load().isEmpty())
+        val backups = root.listFiles()!!.filter { it.name.startsWith("downloads-unreadable-") }
+        assertContentEquals(other, previous.readBytes())
+        assertEquals(preserved, backups.single { it != previous })
+        assertContentEquals(damaged, preserved.readBytes())
     }
 
     @Test

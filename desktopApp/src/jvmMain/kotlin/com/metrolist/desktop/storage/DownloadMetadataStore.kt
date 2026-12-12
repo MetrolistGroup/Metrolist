@@ -13,6 +13,8 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 
 internal class DownloadMetadataStore(
@@ -37,16 +39,32 @@ internal class DownloadMetadataStore(
             json.decodeFromString<List<DownloadedFile>>(bytes.decodeToString())
         } catch (_: SerializationException) {
             val recovered = recoverEntries(bytes)
-            val backup = Files.createTempFile(file.parentFile.toPath(), "downloads-unreadable-", ".json")
-            try {
-                Files.write(backup, bytes)
-            } catch (e: IOException) {
-                Files.deleteIfExists(backup)
-                throw e
-            }
-            AppLogger.warning("DownloadManager", "Saved ${backup.fileName} and recovered ${recovered.size} downloads")
+            val backup = preserveCatalog(bytes)
             save(recovered)
+            AppLogger.warning("DownloadManager", "Recovered ${recovered.size} downloads. Original catalog in ${backup.fileName}")
             recovered
+        }
+    }
+
+    private fun preserveCatalog(bytes: ByteArray): Path {
+        val directory = file.parentFile.toPath()
+        // A previous attempt may have backed up the catalog but failed to replace it.
+        Files.newDirectoryStream(directory, "downloads-unreadable-*.json").use { backups ->
+            for (backup in backups) {
+                if (!Files.isRegularFile(backup, LinkOption.NOFOLLOW_LINKS)) continue
+                try {
+                    if (Files.size(backup) == bytes.size.toLong() && Files.readAllBytes(backup).contentEquals(bytes)) return backup
+                } catch (_: IOException) {
+                    // An unreadable older backup cannot stand in for the current catalog.
+                }
+            }
+        }
+        val backup = Files.createTempFile(directory, "downloads-unreadable-", ".json")
+        try {
+            return Files.write(backup, bytes)
+        } catch (e: IOException) {
+            Files.deleteIfExists(backup)
+            throw e
         }
     }
 
