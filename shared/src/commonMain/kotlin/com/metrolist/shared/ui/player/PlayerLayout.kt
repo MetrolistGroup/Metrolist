@@ -608,6 +608,16 @@ internal fun TabletPlayerContent(
                                                 hapticManager.perform(HapticEvent.PRESS)
                                                 viewModel.next()
                                             },
+                                            onLongSkipPrevious = {
+                                                Logger.d("Haptics", "Trigger PlayerScreen previous long click")
+                                                hapticManager.perform(HapticEvent.PRESS)
+                                                viewModel.previousTrack()
+                                            },
+                                            onLongSkipNext = {
+                                                Logger.d("Haptics", "Trigger PlayerScreen next long click")
+                                                hapticManager.perform(HapticEvent.PRESS)
+                                                viewModel.nextTrack()
+                                            },
                                             sideButtonColor = playerAccentContentColor(),
                                             modifier = Modifier.fillMaxWidth(),
                                         )
@@ -1816,6 +1826,16 @@ internal fun LandscapePlayerContent(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     viewModel.next()
                                                 },
+                                                onLongSkipPrevious = {
+                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    viewModel.previousTrack()
+                                                },
+                                                onLongSkipNext = {
+                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    viewModel.nextTrack()
+                                                },
                                                 onToggleLike = {
                                                     Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")
                                                     hapticManager.perform(HapticEvent.PRESS)
@@ -1868,6 +1888,16 @@ internal fun LandscapePlayerContent(
                                                     Logger.d("Haptics", "Trigger PlayerScreen next click")
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     viewModel.next()
+                                                },
+                                                onLongSkipPrevious = {
+                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    viewModel.previousTrack()
+                                                },
+                                                onLongSkipNext = {
+                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    viewModel.nextTrack()
                                                 },
                                                 sideButtonColor = playerAccentContentColor(),
                                                 modifier = Modifier.fillMaxWidth(),

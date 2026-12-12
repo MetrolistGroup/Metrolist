@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.media3.common.Player
@@ -202,6 +203,12 @@ class PlayerConnection(
     private var queueUndo: QueueUndo? = null
     internal val explicitPlaybackGeneration: Long get() = PlaybackSelections.current
     private var playlistRequestJob: Job? = null
+
+    private var podcastPressSongId: String? = null
+    private var podcastNextPressCount = 0
+    private var podcastNextPressTimeMs = 0L
+    private var podcastPreviousPressCount = 0
+    private var podcastPreviousPressTimeMs = 0L
 
     internal fun reserveExplicitPlaybackGeneration(): Long {
         val generation = PlaybackSelections.select()
@@ -1295,7 +1302,8 @@ class PlayerConnection(
             expectedSongId == null &&
             Settings.shared.podcastSeekOnSkip &&
             player.currentSong.value?.isPodcast == true &&
-            !forceTrack
+            !forceTrack &&
+            !handlePodcastNextPress(player.currentSong.value?.id)
         ) {
             seekByPodcastSkipDelta(forward = true)
             return
@@ -1341,7 +1349,8 @@ class PlayerConnection(
             local &&
             Settings.shared.podcastSeekOnSkip &&
             player.currentSong.value?.isPodcast == true &&
-            !forceTrack
+            !forceTrack &&
+            !handlePodcastPreviousPress(player.currentSong.value?.id)
         ) {
             seekByPodcastSkipDelta(forward = false)
             return
@@ -1384,6 +1393,54 @@ class PlayerConnection(
             target,
             PlaybackSeekSource("podcast_seek", mapOf("command" to if (forward) "skip_next" else "skip_previous")),
         )
+    }
+
+    // Three quick presses of the same control change track. Returning true means
+    // the third press reached the count and the caller must fall through to the
+    // real skip instead of seeking. Counted here only; car controls keep their
+    // own counters in MediaSessionPlayer.
+    private fun handlePodcastNextPress(songId: String?): Boolean {
+        if (podcastPressSongId != songId) {
+            podcastPressSongId = songId
+            podcastNextPressCount = 0
+            podcastPreviousPressCount = 0
+        }
+        val now = SystemClock.elapsedRealtime()
+        podcastPreviousPressCount = 0
+        podcastNextPressCount =
+            if (podcastNextPressCount > 0 && now - podcastNextPressTimeMs <= PODCAST_TRIPLE_PRESS_WINDOW_MS) {
+                podcastNextPressCount + 1
+            } else {
+                1
+            }
+        podcastNextPressTimeMs = now
+        if (podcastNextPressCount >= PODCAST_TRIPLE_PRESS_COUNT) {
+            podcastNextPressCount = 0
+            return true
+        }
+        return false
+    }
+
+    private fun handlePodcastPreviousPress(songId: String?): Boolean {
+        if (podcastPressSongId != songId) {
+            podcastPressSongId = songId
+            podcastNextPressCount = 0
+            podcastPreviousPressCount = 0
+        }
+        val now = SystemClock.elapsedRealtime()
+        podcastNextPressCount = 0
+        podcastPreviousPressCount =
+            if (podcastPreviousPressCount > 0 && now - podcastPreviousPressTimeMs <= PODCAST_TRIPLE_PRESS_WINDOW_MS) {
+                podcastPreviousPressCount + 1
+            } else {
+                1
+            }
+        podcastPreviousPressTimeMs = now
+        if (podcastPreviousPressCount >= PODCAST_TRIPLE_PRESS_COUNT) {
+            podcastPreviousPressCount = 0
+            return true
+        }
+        return false
     }
 
     fun skipToQueueItem(index: Int) {
@@ -1954,5 +2011,10 @@ class PlayerConnection(
     fun setVolumeFromRemote(volume: Float) {
         if (deferUntilConnected { setVolumeFromRemote(volume) }) return
         musicService?.player?.setVolume(volume)
+    }
+
+    companion object {
+        private const val PODCAST_TRIPLE_PRESS_WINDOW_MS = 700L
+        private const val PODCAST_TRIPLE_PRESS_COUNT = 3
     }
 }

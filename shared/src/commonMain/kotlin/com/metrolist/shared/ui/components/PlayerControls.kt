@@ -6,6 +6,9 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -73,6 +76,7 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
@@ -116,6 +120,7 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
@@ -733,6 +738,33 @@ private fun PlayerPrimaryControlButton(
                                     onClick = onClick,
                                     onLongClick = onLongClick,
                                 )
+                        } else {
+                            Modifier
+                        },
+                    )
+                    // Outer combinedClickable never wins the long press: the Button's own clickable
+                    // consumes the down in the main pass. Watch in the initial pass instead and
+                    // tell the button to ignore the press once it turns into a long press.
+                    .then(
+                        if (onLongClick != null && enabled) {
+                            Modifier.pointerInput(onLongClick) {
+                                val longPress = onLongClick
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(pass = PointerEventPass.Initial)
+                                    // Null means no release arrived within the long press
+                                    // timeout (or the gesture was cancelled): long press.
+                                    val up =
+                                        withTimeoutOrNull<PointerInputChange?>(viewConfiguration.longPressTimeoutMillis) {
+                                            waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                                        }
+                                    if (up != null) return@awaitEachGesture
+                                    // Still held at timeout: long press. Swallow the down
+                                    // and the release so the button does not click too.
+                                    longPress.invoke()
+                                    down.consume()
+                                    waitForUpOrCancellation(pass = PointerEventPass.Initial)?.consume()
+                                }
+                            }
                         } else {
                             Modifier
                         },
