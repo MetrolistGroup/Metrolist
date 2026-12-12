@@ -14,13 +14,15 @@ Desktop renews mDNS sessions every 10 minutes, closing the old sockets and liste
 
 Desktop opens at most one IPv4 and one IPv6 mDNS instance per LAN interface, preferring ULA over link-local IPv6. It excludes virtual, tunnel and peer-to-peer adapters. Each instance has a separate host and service name, including its address family. An incomplete record gets one fallback TXT lookup per service appearance. Later TXT updates still arrive through JmDNS's collector.
 
-iOS publishes the same Bonjour service and TXT records with `NSNetService` and browses with `NWBrowser`. Its Network framework WebSocket listener binds an ephemeral port. Registration, resolvers and listeners stop when Device Connect is disabled or the app session closes, including before database restore. Pair grants stay in the existing Keychain-backed settings store. Session ECDH keys remain ephemeral and never enter preferences.
+iOS publishes the same Bonjour service and TXT records with `NSNetService` and browses with `NWBrowser`. Registration, resolvers and the Network framework WebSocket listener stop when Device Connect is disabled or the app session closes, including before database restore. Pair grants stay in the existing Keychain-backed settings store. Session ECDH keys remain ephemeral and never enter preferences.
 
 The native P-256, HKDF and AES-GCM implementation and interoperability fixtures derive from [Alessio Attilio's PR #5317](https://github.com/MetrolistGroup/Metrolist/pull/5317) at `439c4f7f8b35f63f79c20b1e3b005881dc6a7346`, under the project's GPL-3.0 license. iOS AES-GCM currently calls CommonCrypto's one-shot SPI through `deviceCrypto.def`. Simulator tests and a signed-device build must verify that these symbols link and authenticate the shared wire format.
 
 ## Direct connections
 
-Connect by IP address accepts the listener's current ephemeral port with `IPv4:port` or `[IPv6]:port`. It supports private IPv4, shared IPv4 space `100.64.0.0/10` and local IPv6. Public addresses and hostnames are blocked. Multicast discovery is unnecessary, but the firewall/VPN must permit peer traffic. Re-enter the endpoint after losing a manual connection.
+Device Connect picks a TCP port automatically by default. To keep the same port across restarts, set Fixed server port to a value between 1024 and 65535. Clear the field or enter `0` to return to automatic selection. Changing the port disconnects peers and restarts the listener. If the port is busy, choose another port or free it and tap Retry.
+
+Connect by IP address accepts `IPv4:port` or `[IPv6]:port`. It supports private IPv4, shared IPv4 space `100.64.0.0/10` and local IPv6. For a local tunnel, enter its loopback address and forwarded port. Public addresses and hostnames are blocked. Multicast discovery is unnecessary, but the firewall/VPN must permit peer traffic. Re-enter the endpoint after losing a manual connection.
 
 The same identity handshake, pairing proofs and encryption apply. A default playback device is used only when its authenticated connection is available and there is no active session. Unavailable defaults and local-file queues play locally. Cast and room ownership take precedence. Discovery alone never moves playback.
 
