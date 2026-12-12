@@ -203,14 +203,12 @@ Metrolist is free and open-source. Donations support its development.
 </p>
 
 <details>
-  <summary>Donate Monero to Mostafa Alagamy</summary>
+  <summary>Donate Monero to Mo Agamy</summary>
   <p>
     <img src="assets/XMR.png" alt="Monero QR code" width="150" />
   </p>
 
-```text
 44XjSELSWcgJTZiCKzjpCQWyXhokrH9RqH3rpp35FkSKi57T25hniHWHQNhLeXyFn3DDYqufmfRB1iEtENerZpJc7xJCcqt
-```
 
 </details>
 </div>
