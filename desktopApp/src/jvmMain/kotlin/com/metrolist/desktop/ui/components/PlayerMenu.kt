@@ -29,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -176,8 +177,14 @@ fun LyricsActionsMenuCard(
     }
 
     PopupVisibility(visible = showProviderDialog) {
+        val search = LyricsState.providerSearch
+        DisposableEffect(search) {
+            onDispose {
+                if (LyricsState.providerSearch === search) LyricsState.providerSearch = null
+            }
+        }
         LyricsProviderDialog(
-            search = LyricsState.providerSearch,
+            search = search,
             noResultsText = stringResource(Res.string.no_provider_results_found),
             onDismiss = { showProviderDialog = false },
             onSelect = { result ->
