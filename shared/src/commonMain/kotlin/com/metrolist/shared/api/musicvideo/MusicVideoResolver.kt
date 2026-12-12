@@ -143,8 +143,9 @@ class MusicVideoResolver(
      */
     suspend fun findUncensoredVersion(song: SongItem): SongItem? {
         val isRussian = (listOf(song.title) + song.artists.map { it.name }).any { text -> text.any { it in '\u0400'..'\u04FF' } }
-        val trackDuration = song.duration?.takeIf { it > 0L }
-        if (!isRussian || trackDuration == null) return null
+        if (!isRussian) return null
+        // Songs opened from search results carry no duration.
+        val trackDuration = (song.duration ?: songLookup(song.id)?.duration)?.takeIf { it > 0L } ?: return null
         val found = resolveMusicVideo(song) as? MusicVideoResult.Found ?: return null
         val video = found.targetSong ?: songLookup(found.videoId) ?: return null
         val videoDuration = video.duration ?: return null
