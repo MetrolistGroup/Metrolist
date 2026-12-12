@@ -1867,5 +1867,7 @@
     <string name="beta_tag">[BETA]</string>
     <string name="lyrics_offset">歌词偏移</string>
     <string name="lyrics_romanize_title">罗马化</string>
-    <string name="settings_ai_lyrics_translation"></string>
+    <string name="settings_ai_lyrics_translation">AI 歌词翻译</string>
+    <string name="cast_add_device_url">通过 URL 添加设备</string>
+    <string name="cast_keep_app_open">保持 Metrolist 打开以实现不间断投放。</string>
 </resources>
