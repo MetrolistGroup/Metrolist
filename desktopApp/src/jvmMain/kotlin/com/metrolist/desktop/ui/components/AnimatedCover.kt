@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.IntSize
 import com.metrolist.shared.playback.AnimatedCoverPlayer
@@ -60,7 +61,7 @@ fun AnimatedCover(
     }
 
     VideoRenderer(
-        modifier = modifier,
+        modifier = modifier.graphicsLayer(),
         contentScale = contentScale,
         frameProvider = { frame },
         onViewportSizeChanged = { width, height ->

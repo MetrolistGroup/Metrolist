@@ -279,6 +279,10 @@ fun ArtistScreenHost(
         onUnblockClick = { displayArtist?.let { BlockedContent.unblockArtist(it.id) } },
         description = displayArtist?.description?.takeIf(String::isNotBlank) ?: uiState.lastFmBio,
         aboutImageUrl = uiState.lastFmPhotoUrl ?: info?.thumbnail ?: info?.banner,
+        artistLogoUrl =
+            uiState.appleMusicLogoUrl.takeIf {
+                Settings.shared.enableAppleMusicArtistImages || Settings.shared.enableAppleMusicArtistVideos
+            },
         onAboutClick = { info?.let { onNavigateToAboutArtist(it) } },
         headerVideoLayer =
             uiState.appleMusicVideoUrl
