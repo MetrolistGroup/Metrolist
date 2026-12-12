@@ -44,7 +44,7 @@ The Android workflow runs `zipalign -z 4` on the unsigned universal APK before s
 
 The `foss` product flavor is the free build: no Sentry, no in-app updater, no install permission and no Lyprio credentials. F-Droid builds it with `gradle: [foss]`, and IzzyOnDroid downloads it as `Metrolist-izzy.apk`, the asset name that repository reads today, from its own Gradle invocation (`:androidApp:assembleFossRelease`). Shared `BuildConfig` is generated once per invocation, so it keeps Lyprio only when every requested task that can produce an APK names the standard flavor; a foss build, `assembleRelease` or a mixed request leaves it empty.
 
-For a signed Izzy APK without publishing a release, dispatch `gh workflow run build-android.yml --ref <branch> -f variant=izzy`. Download `Metrolist-izzy.apk` from the run's `android-build` artifact.
+For a signed Izzy APK without publishing a release, dispatch `gh workflow run build-android.yml --ref <branch> -f variant=foss`. Download `Metrolist-izzy.apk` from the run's `android-build` artifact.
 
 `buildOpusJni` strips libopus with the pinned NDK's linker. APK packaging must preserve those bytes: a second, optional NDK strip rewrites the ELF section-name table, which caused the v14.1.0 reproducibility failure. `keepDebugSymbols` excludes libopus from that second pass; the library already has no debug symbols.
 

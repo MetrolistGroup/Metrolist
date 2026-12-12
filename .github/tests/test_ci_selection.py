@@ -101,6 +101,13 @@ class CIWorkflowTest(unittest.TestCase):
         self.assertNotIn(":androidApp:testStandardDebugUnitTest", release_tasks)
         self.assertIn("--no-configuration-cache", release_tasks)
 
+    def test_manual_android_workflow_exposes_supported_variants(self):
+        text = (ROOT / ".github/workflows/build-android.yml").read_text()
+        options = re.search(r"(?m)^\s*options:\s*\[([^\]]+)\]\s*$", text)
+        self.assertIsNotNone(options)
+        choices = [value.strip() for value in options[1].split(",")]
+        self.assertEqual(choices, ["release", "debug", "foss"])
+
     def test_android_distribution_variants_map_to_store_flavors(self):
         for variant, task, subdir in (("debug", "StandardDebug", "standard/debug"),
                                       ("release", "StandardRelease", "standard/release"),
