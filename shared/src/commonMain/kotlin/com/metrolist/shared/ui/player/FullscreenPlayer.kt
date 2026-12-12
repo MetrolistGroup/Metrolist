@@ -102,6 +102,8 @@ import com.metrolist.shared.generated.resources.exit_fullscreen
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
+import com.metrolist.shared.generated.resources.podcast_skip_next_episode
+import com.metrolist.shared.generated.resources.podcast_skip_previous_episode
 import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.model.RepeatMode
@@ -259,6 +261,8 @@ fun FullscreenPlayerContent(
                     onTogglePlay = viewModel::togglePlayPause,
                     onSkipNext = viewModel::next,
                     onSkipPrevious = viewModel::previous,
+                    onLongSkipNext = viewModel::nextTrack,
+                    onLongSkipPrevious = viewModel::previousTrack,
                     onToggleLike = onToggleLike,
                     onShareSong = onShareSong,
                     onToggleFullscreen = onToggleFullscreen,
@@ -350,6 +354,8 @@ private fun FullscreenControlsOverlay(
     onTogglePlay: () -> Unit,
     onSkipNext: () -> Unit,
     onSkipPrevious: () -> Unit,
+    onLongSkipNext: () -> Unit,
+    onLongSkipPrevious: () -> Unit,
     onToggleLike: () -> Unit,
     onShareSong: () -> Unit,
     onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
@@ -504,6 +510,10 @@ private fun FullscreenControlsOverlay(
                             onSkipPrevious = onSkipPrevious,
                             onTogglePlay = onTogglePlay,
                             onSkipNext = onSkipNext,
+                            onLongSkipPrevious = onLongSkipPrevious,
+                            onLongSkipNext = onLongSkipNext,
+                            onLongSkipPreviousLabel = stringResource(Res.string.podcast_skip_previous_episode),
+                            onLongSkipNextLabel = stringResource(Res.string.podcast_skip_next_episode),
                             buttonHeight = 56.dp,
                             showLabels = true,
                             useRoundedRect = Settings.shared.useRoundedRectPlayButton,

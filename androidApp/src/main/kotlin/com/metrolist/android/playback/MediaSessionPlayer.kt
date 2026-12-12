@@ -2,6 +2,7 @@ package com.metrolist.android.playback
 
 import android.net.Uri
 import android.os.Looper
+import android.os.SystemClock
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -39,6 +40,7 @@ import com.metrolist.shared.deviceconnect.DcPlaybackAction
 import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.MusicQueueSnapshot
@@ -368,10 +370,19 @@ class MediaSessionPlayer(
 ) : Player {
     companion object {
         const val TAG = "MediaSessionPlayer"
+        const val PODCAST_TRIPLE_PRESS_WINDOW_MS = 700L
+        const val PODCAST_TRIPLE_PRESS_COUNT = 3
     }
 
     private val listeners = CopyOnWriteArraySet<Player.Listener>()
     private var publishedPlaybackState: PublishedPlaybackState? = null
+
+    // Three skips pressed quickly in podcast seek mode change the episode instead of seeking.
+    private var podcastPressSongId: String? = null
+    private var podcastNextPressCount = 0
+    private var podcastNextPressTimeMs = 0L
+    private var podcastPreviousPressCount = 0
+    private var podcastPreviousPressTimeMs = 0L
     private val remoteVolumeTracker = RemoteVolumeTracker(remotePlaybackState?.value?.volume)
     private val timelineCache = MediaSessionTimelineCache(artworkUri)
     private var publishedTimeline: Timeline? = null
@@ -1007,6 +1018,32 @@ class MediaSessionPlayer(
     override fun seekToNext() {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
+        if (handlePodcastNextPress { seekToNextTrackInternal() }) return
+        seekToNextTrackInternal()
+    }
+
+    override fun seekToPrevious() {
+        if (isPlaybackLockedProvider()) return
+        if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
+        if (handlePodcastPreviousPress { seekToPreviousTrackInternal() }) return
+        seekToPreviousTrackInternal()
+    }
+
+    override fun seekToNextMediaItem() {
+        if (isPlaybackLockedProvider()) return
+        if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
+        if (handlePodcastNextPress { seekToNextMediaItemInternal() }) return
+        seekToNextMediaItemInternal()
+    }
+
+    override fun seekToPreviousMediaItem() {
+        if (isPlaybackLockedProvider()) return
+        if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
+        if (handlePodcastPreviousPress { seekToPreviousMediaItemInternal() }) return
+        seekToPreviousMediaItemInternal()
+    }
+
+    private fun seekToNextTrackInternal() {
         if (extendPlaylistBeforeSkip()) return
         val mode = repeatMode.value
         val index = musicPlayer.currentMediaItemIndex.value
@@ -1018,15 +1055,20 @@ class MediaSessionPlayer(
         }
     }
 
-    override fun seekToPrevious() {
-        if (isPlaybackLockedProvider()) return
-        if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
+    private fun seekToNextMediaItemInternal() {
+        if (extendPlaylistBeforeSkip()) return
+        getNextMediaItemIndex().takeUnless { it == C.INDEX_UNSET }?.let {
+            musicPlayer.skipToQueueItem(it, resumePlayback = musicPlayer.wantsPlayback)
+        }
+    }
+
+    private fun seekToPreviousTrackInternal() {
         val remoteState = remotePlaybackState?.value?.takeIf { it.isConnected }
         if (remoteState == null) {
             musicPlayer.skipToPrevious(repeatAll = repeatMode.value == Player.REPEAT_MODE_ALL, resumePlayback = musicPlayer.wantsPlayback)
         } else if (isCurrentMediaItemLive) {
             val previousIndex = getPreviousMediaItemIndex()
-            if (previousIndex != C.INDEX_UNSET && previousIndex != getCurrentMediaItemIndex()) seekToPreviousMediaItem()
+            if (previousIndex != C.INDEX_UNSET && previousIndex != getCurrentMediaItemIndex()) seekToPreviousMediaItemInternal()
         } else {
             val currentIndex = musicPlayer.currentMediaItemIndex.value
             val shouldWrap =
@@ -1039,26 +1081,59 @@ class MediaSessionPlayer(
             if (!shouldWrap && shouldRestartCurrentItem(remoteState.positionMs, currentIndex)) {
                 onRemoteSeek(0L)
             } else {
-                seekToPreviousMediaItem()
+                seekToPreviousMediaItemInternal()
             }
         }
     }
 
-    override fun seekToNextMediaItem() {
-        if (isPlaybackLockedProvider()) return
-        if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
-        if (extendPlaylistBeforeSkip()) return
-        getNextMediaItemIndex().takeUnless { it == C.INDEX_UNSET }?.let {
-            musicPlayer.skipToQueueItem(it, resumePlayback = musicPlayer.wantsPlayback)
-        }
-    }
-
-    override fun seekToPreviousMediaItem() {
-        if (isPlaybackLockedProvider()) return
-        if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
+    private fun seekToPreviousMediaItemInternal() {
         getPreviousMediaItemIndex().takeUnless { it == C.INDEX_UNSET }?.let {
             musicPlayer.skipToQueueItem(it, resumePlayback = musicPlayer.wantsPlayback, backward = it != getCurrentMediaItemIndex())
         }
+    }
+
+    private fun handlePodcastNextPress(skipAction: () -> Unit): Boolean {
+        if (!Settings.shared.podcastSeekOnSkip || musicPlayer.currentSong.value?.isPodcast != true) return false
+        val now = SystemClock.elapsedRealtime()
+        val songId = musicPlayer.currentSong.value?.id
+        if (songId != podcastPressSongId) {
+            podcastPressSongId = songId
+            podcastNextPressCount = 0
+            podcastPreviousPressCount = 0
+        }
+        podcastPreviousPressCount = 0
+        podcastNextPressCount =
+            if (now - podcastNextPressTimeMs <= PODCAST_TRIPLE_PRESS_WINDOW_MS) podcastNextPressCount + 1 else 1
+        podcastNextPressTimeMs = now
+        if (podcastNextPressCount >= PODCAST_TRIPLE_PRESS_COUNT) {
+            podcastNextPressCount = 0
+            skipAction()
+        } else {
+            seekForward()
+        }
+        return true
+    }
+
+    private fun handlePodcastPreviousPress(skipAction: () -> Unit): Boolean {
+        if (!Settings.shared.podcastSeekOnSkip || musicPlayer.currentSong.value?.isPodcast != true) return false
+        val now = SystemClock.elapsedRealtime()
+        val songId = musicPlayer.currentSong.value?.id
+        if (songId != podcastPressSongId) {
+            podcastPressSongId = songId
+            podcastNextPressCount = 0
+            podcastPreviousPressCount = 0
+        }
+        podcastNextPressCount = 0
+        podcastPreviousPressCount =
+            if (now - podcastPreviousPressTimeMs <= PODCAST_TRIPLE_PRESS_WINDOW_MS) podcastPreviousPressCount + 1 else 1
+        podcastPreviousPressTimeMs = now
+        if (podcastPreviousPressCount >= PODCAST_TRIPLE_PRESS_COUNT) {
+            podcastPreviousPressCount = 0
+            skipAction()
+        } else {
+            seekBack()
+        }
+        return true
     }
 
     override fun setPlaybackSpeed(speed: Float) {

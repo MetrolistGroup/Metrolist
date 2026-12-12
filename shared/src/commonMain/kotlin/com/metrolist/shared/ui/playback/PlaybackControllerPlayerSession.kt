@@ -200,6 +200,10 @@ class PlaybackControllerPlayerSession(
 
     override fun skipToPrevious() = controller.skipToPrevious()
 
+    override fun skipToNextTrack() = controller.skipToNextTrack()
+
+    override fun skipToPreviousTrack() = controller.skipToPreviousTrack()
+
     override fun skipToQueueEntry(entryKey: Long) {
         val song = queueSong(entryKey) ?: return
         if (entryKey < 0) {

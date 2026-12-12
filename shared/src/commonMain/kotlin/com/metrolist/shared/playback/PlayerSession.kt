@@ -70,6 +70,14 @@ interface PlayerSession {
 
     fun skipToPrevious()
 
+    fun skipToNextTrack() {
+        skipToNext()
+    }
+
+    fun skipToPreviousTrack() {
+        skipToPrevious()
+    }
+
     fun skipToQueueEntry(entryKey: Long)
 
     fun cycleRepeatMode()

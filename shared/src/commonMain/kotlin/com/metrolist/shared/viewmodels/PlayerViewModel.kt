@@ -1136,6 +1136,14 @@ class PlayerViewModel(
         playerConnection.skipToPrevious()
     }
 
+    fun nextTrack() {
+        playerConnection.skipToNextTrack()
+    }
+
+    fun previousTrack() {
+        playerConnection.skipToPreviousTrack()
+    }
+
     fun playQueueEntry(entryKey: Long) {
         playerConnection.skipToQueueEntry(entryKey)
     }

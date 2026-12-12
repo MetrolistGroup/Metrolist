@@ -3106,6 +3106,12 @@
     <string name="seek_seconds_addup">Progressive seek</string>
     <!-- Translators: Supporting text beneath the progressive seek option in the settings. -->
     <string name="seek_seconds_addup_desc">Increase the skip amount with each rapid seek</string>
+    <!-- Translators: Settings option that makes next and previous seek within a podcast episode instead of changing track. -->
+    <string name="podcast_seek_on_skip">Podcast seek on skip</string>
+    <!-- Translators: Supporting text beneath the podcast seek on skip option in the settings. -->
+    <string name="podcast_seek_on_skip_desc">Next and previous seek by the seek duration in podcast episodes instead of changing track. Press and hold next or previous on screen, or press three times quickly with car controls, to change episode</string>
+    <string name="podcast_skip_next_episode">Skip to next episode</string>
+    <string name="podcast_skip_previous_episode">Skip to previous episode</string>
     <!-- Translators: Screen-reader description for the seek overlay; %1$s is the direction (e.g. "Forward") and %2$s is the amount (e.g. "10 s"). -->
     <string name="seek_feedback_description">%1$s, %2$s</string>
     <!-- Translators: Option or section label for gradient in the settings. -->

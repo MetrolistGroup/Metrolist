@@ -164,6 +164,10 @@ interface PlaybackController {
 
     fun skipToPrevious()
 
+    fun skipToNextTrack() = skipToNext()
+
+    fun skipToPreviousTrack() = skipToPrevious()
+
     fun setPlaybackSpeed(speed: Float)
 
     fun setPlaybackPitch(pitch: Float) = Unit

@@ -134,6 +134,8 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
+import com.metrolist.shared.generated.resources.podcast_skip_next_episode
+import com.metrolist.shared.generated.resources.podcast_skip_previous_episode
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.repeat
@@ -630,6 +632,19 @@ internal fun TabletPlayerContent(
                                                 hapticManager.perform(HapticEvent.PRESS)
                                                 viewModel.next()
                                             },
+                                            onLongSkipPrevious = {
+                                                Logger.d("Haptics", "Trigger PlayerScreen previous long click")
+                                                hapticManager.perform(HapticEvent.PRESS)
+                                                viewModel.previousTrack()
+                                            },
+                                            onLongSkipNext = {
+                                                Logger.d("Haptics", "Trigger PlayerScreen next long click")
+                                                hapticManager.perform(HapticEvent.PRESS)
+                                                viewModel.nextTrack()
+                                            },
+                                            onLongSkipPreviousLabel =
+                                                stringResource(Res.string.podcast_skip_previous_episode),
+                                            onLongSkipNextLabel = stringResource(Res.string.podcast_skip_next_episode),
                                             showLabels = true,
                                             sideButtonContainerColor = sideButtonContainerColor,
                                             sideButtonContentColor = sideButtonContentColor,
@@ -1880,6 +1895,19 @@ internal fun LandscapePlayerContent(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     viewModel.next()
                                                 },
+                                                onLongSkipPrevious = {
+                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    viewModel.previousTrack()
+                                                },
+                                                onLongSkipNext = {
+                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    viewModel.nextTrack()
+                                                },
+                                                onLongSkipPreviousLabel =
+                                                    stringResource(Res.string.podcast_skip_previous_episode),
+                                                onLongSkipNextLabel = stringResource(Res.string.podcast_skip_next_episode),
                                                 showLabels = true,
                                                 sideButtonContainerColor =
                                                     if (isTv) MaterialTheme.colorScheme.secondaryContainer else sideButtonContainerColor,

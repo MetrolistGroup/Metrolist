@@ -106,6 +106,10 @@ class AndroidPlaybackController(
 
     override fun skipToPrevious() = connection.skipToPrevious()
 
+    override fun skipToNextTrack() = connection.skipToNextTrack()
+
+    override fun skipToPreviousTrack() = connection.skipToPreviousTrack()
+
     override fun setPlaybackSpeed(speed: Float) = connection.setPlaybackSpeed(speed)
 
     override fun setPlaybackPitch(pitch: Float) = connection.setPlaybackPitch(pitch)

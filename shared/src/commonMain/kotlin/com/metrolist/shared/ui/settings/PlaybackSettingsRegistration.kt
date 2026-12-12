@@ -401,6 +401,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         settings.stopMusicOnTaskClear = it
                     }
                     switch(
+                        id = "podcastSeekOnSkip",
+                        title = stringResource(Res.string.podcast_seek_on_skip),
+                        description = stringResource(Res.string.podcast_seek_on_skip_desc),
+                        checked = settings.podcastSeekOnSkip,
+                    ) { settings.podcastSeekOnSkip = it }
+                    switch(
                         id = "replaceSystemPreviousWithLike",
                         title = stringResource(Res.string.replace_system_previous_with_like),
                         description = stringResource(Res.string.replace_system_previous_with_like_desc),

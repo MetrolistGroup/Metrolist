@@ -341,6 +341,10 @@ fun PlayerPrimaryControls(
     previousText: String = stringResource(Res.string.previous),
     nextText: String = stringResource(Res.string.next),
     showLoadingIndicator: Boolean = true,
+    onLongSkipPrevious: (() -> Unit)? = null,
+    onLongSkipNext: (() -> Unit)? = null,
+    onLongSkipPreviousLabel: String? = null,
+    onLongSkipNextLabel: String? = null,
 ) {
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = remember { MutableInteractionSource() }
@@ -432,6 +436,8 @@ fun PlayerPrimaryControls(
         { restingPlayWidth ->
             PlayerPrimaryControlButton(
                 onClick = { onSkipPrevious?.invoke() },
+                onLongClick = onLongSkipPrevious,
+                longClickLabel = onLongSkipPreviousLabel,
                 enabled = onSkipPrevious != null,
                 shapes = ButtonDefaults.shapes(shape = sideShape),
                 interactionSource = prevInteractionSource,
@@ -524,6 +530,8 @@ fun PlayerPrimaryControls(
 
             PlayerPrimaryControlButton(
                 onClick = { onSkipNext?.invoke() },
+                onLongClick = onLongSkipNext,
+                longClickLabel = onLongSkipNextLabel,
                 enabled = onSkipNext != null,
                 shapes = ButtonDefaults.shapes(shape = sideShape),
                 interactionSource = nextInteractionSource,
@@ -696,6 +704,8 @@ private fun PlayerPrimaryControlButton(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
+    longClickLabel: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val configuration = LocalRippleConfiguration.current
@@ -710,7 +720,23 @@ private fun PlayerPrimaryControlButton(
             interactionSource = interactionSource,
             colors = colors,
             contentPadding = contentPadding,
-            modifier = modifier,
+            modifier =
+                modifier
+                    .then(
+                        if (onLongClick != null && enabled) {
+                            Modifier
+                                .combinedClickable(
+                                    interactionSource = interactionSource,
+                                    indication = null,
+                                    enabled = true,
+                                    onLongClickLabel = longClickLabel,
+                                    onClick = onClick,
+                                    onLongClick = onLongClick,
+                                )
+                        } else {
+                            Modifier
+                        },
+                    ),
             enabled = enabled,
         ) {
             // Keep Material hover and focus feedback inside the animated surface clip.

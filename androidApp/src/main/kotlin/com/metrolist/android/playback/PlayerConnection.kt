@@ -1285,10 +1285,21 @@ class PlayerConnection(
     private fun skipToNextInternal(
         local: Boolean = false,
         expectedSongId: String? = null,
+        forceTrack: Boolean = false,
     ) {
-        if (deferUntilConnected { skipToNextInternal(local, expectedSongId) }) return
+        if (deferUntilConnected { skipToNextInternal(local, expectedSongId, forceTrack) }) return
         val player = musicService?.player ?: return
         if (expectedSongId != null && player.currentSong.value?.id != expectedSongId) return
+        if (
+            local &&
+            expectedSongId == null &&
+            Settings.shared.podcastSeekOnSkip &&
+            player.currentSong.value?.isPodcast == true &&
+            !forceTrack
+        ) {
+            seekByPodcastSkipDelta(forward = true)
+            return
+        }
         val resumePlayback = if (local && !_castState.value.isConnected) localSongChangeStartsPlayback() else player.wantsPlayback
         if (musicService?.extendPlaylistBeforeSkip(resumePlayback) == true) return
         val mode = _repeatMode.value
@@ -1308,12 +1319,70 @@ class PlayerConnection(
         skipToPreviousInternal(local = true)
     }
 
-    private fun skipToPreviousInternal(local: Boolean = false) {
-        if (deferUntilConnected { skipToPreviousInternal(local) }) return
+    override fun skipToNextTrack() {
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
+        skipToNextInternal(local = true, forceTrack = true)
+    }
+
+    override fun skipToPreviousTrack() {
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
+        skipToPreviousInternal(local = true, forceTrack = true)
+    }
+
+    private fun skipToPreviousInternal(
+        local: Boolean = false,
+        forceTrack: Boolean = false,
+    ) {
+        if (deferUntilConnected { skipToPreviousInternal(local, forceTrack) }) return
         val player = musicService?.player ?: return
+        if (
+            local &&
+            Settings.shared.podcastSeekOnSkip &&
+            player.currentSong.value?.isPodcast == true &&
+            !forceTrack
+        ) {
+            seekByPodcastSkipDelta(forward = false)
+            return
+        }
         player.skipToPrevious(
             repeatAll = _repeatMode.value == Player.REPEAT_MODE_ALL,
             resumePlayback = if (local && !_castState.value.isConnected) localSongChangeStartsPlayback() else player.wantsPlayback,
+        )
+    }
+
+    private fun seekByPodcastSkipDelta(forward: Boolean) {
+        val player = musicService?.player ?: return
+        if (_castState.value.isConnected) {
+            val current = _currentPosition.value
+            val delta = Settings.shared.seekDurationSeconds * 1000L
+            val target =
+                if (forward) {
+                    val duration = _duration.value
+                    if (duration > 0L) (current + delta).coerceAtMost(duration) else current + delta
+                } else {
+                    (current - delta).coerceAtLeast(0L)
+                }
+            seekToInternal(
+                target,
+                publishToRoom = true,
+                source = PlaybackSeekSource("podcast_seek", mapOf("command" to if (forward) "skip_next" else "skip_previous")),
+            )
+            return
+        }
+        val current = player.getRealtimePositionMs()
+        val delta = Settings.shared.seekDurationSeconds * 1000L
+        val target =
+            if (forward) {
+                val duration = player.duration.value
+                if (duration > 0L) (current + delta).coerceAtMost(duration) else current + delta
+            } else {
+                (current - delta).coerceAtLeast(0L)
+            }
+        player.seekTo(
+            target,
+            PlaybackSeekSource("podcast_seek", mapOf("command" to if (forward) "skip_next" else "skip_previous")),
         )
     }
 
