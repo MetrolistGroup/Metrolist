@@ -68,11 +68,10 @@ internal fun applyVideoDecoderConfiguration(
 ): Int {
     if (looping) {
         options.remove("hwaccel")
-        videoOptions["threads"] = "1"
     } else {
         options["hwaccel"] = "auto"
-        videoOptions["threads"] = optimalThreads
     }
+    videoOptions["threads"] = optimalThreads
     videoOptions["flags"] = "low_delay"
     return 1
 }

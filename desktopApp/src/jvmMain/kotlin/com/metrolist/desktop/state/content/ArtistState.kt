@@ -106,6 +106,7 @@ object ArtistState {
     var artistLastFmListeners by mutableStateOf<String?>(null)
     var appleMusicArtworkUrl by mutableStateOf<String?>(null)
     var appleMusicVideoUrl by mutableStateOf<String?>(null)
+    var appleMusicLogoUrl by mutableStateOf<String?>(null)
     var isAppleMusicImageLookupComplete by mutableStateOf(false)
     var lastFmImageUrl by mutableStateOf<String?>(null)
 
@@ -176,6 +177,7 @@ object ArtistState {
             artistSectionBrowseIds = emptyMap()
             appleMusicArtworkUrl = null
             appleMusicVideoUrl = null
+            appleMusicLogoUrl = null
             isAppleMusicImageLookupComplete = false
         }
         if (artistChanged) artistSubscription = ArtistSubscriptionState()
@@ -197,11 +199,17 @@ object ArtistState {
             AppState.scope.launch {
                 try {
                     val result = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.getArtist(id) }
+                    if (retainedArtistId != id) return@launch
+                    val headerItem = (result.sections["header"]?.firstOrNull() as? ArtistItem)
+                    headerItem?.title?.let { name ->
+                        loadArtistLastFmMetadata(name, headerItem.id)
+                        loadAppleMusicArtwork(id, name)
+                    }
                     val subscribed =
                         database.resolveArtistSubscribed(
                             GlobalYouTubeRepository.instance,
                             id,
-                            (result.sections["header"]?.firstOrNull() as? ArtistItem)?.isSubscribed == true,
+                            headerItem?.isSubscribed == true,
                         )
                     if (retainedArtistId != id) return@launch
                     unfilteredArtistData = result.sections
@@ -234,13 +242,7 @@ object ArtistState {
                             }
                         }
                     }
-                    val header = (artistData["header"]?.firstOrNull() as? ArtistItem)
                     subscription.applyBrowse(subscribed, subscriptionRevision)
-
-                    header?.title?.let { name ->
-                        loadArtistLastFmMetadata(name, header.id)
-                        loadAppleMusicArtwork(id, name)
-                    }
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
@@ -276,8 +278,10 @@ object ArtistState {
         artistArtworkRequestKey = requestKey
         artistArtworkLoadJob?.cancel()
         val includeImage = Settings.shared.enableAppleMusicArtistImages
+        val includeLogo = includeImage || Settings.shared.enableAppleMusicArtistVideos
         appleMusicArtworkUrl = appleMusicArtworkUrl.takeIf { includeImage }
         appleMusicVideoUrl = null
+        appleMusicLogoUrl = appleMusicLogoUrl.takeIf { includeLogo }
         isAppleMusicImageLookupComplete = !includeImage || appleMusicArtworkUrl != null
         updateAppleMusicBannerCache(artistId)
         artistArtworkLoadJob =
@@ -287,6 +291,7 @@ object ArtistState {
                         if (retainedArtistId != artistId || artistArtworkRequestKey != requestKey) return@launch
                         appleMusicArtworkUrl = result.artwork.imageUrl
                         appleMusicVideoUrl = result.artwork.videoUrl
+                        appleMusicLogoUrl = result.artwork.logoUrl
                         isAppleMusicImageLookupComplete = true
                         updateAppleMusicBannerCache(artistId)
                     }
@@ -295,6 +300,7 @@ object ArtistState {
                         if (retainedArtistId != artistId || artistArtworkRequestKey != requestKey) return@launch
                         appleMusicArtworkUrl = null
                         appleMusicVideoUrl = null
+                        appleMusicLogoUrl = null
                         isAppleMusicImageLookupComplete = true
                         updateAppleMusicBannerCache(artistId)
                     }

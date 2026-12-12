@@ -39,6 +39,7 @@ fun AsyncImage(
     error: Painter? = null,
     previewUrl: String? = null,
     saturation: Float = 1f,
+    showPlaceholderBackground: Boolean = true,
 ) {
     val context = LocalPlatformContext.current
     val sizeResolver = rememberConstraintsSizeResolver()
@@ -71,9 +72,15 @@ fun AsyncImage(
         modifier =
             (if (shape != null) modifier.clip(shape) else modifier)
                 .then(sizeResolver)
-                .then(if (isDesktop) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh) else Modifier),
+                .then(
+                    if (isDesktop && showPlaceholderBackground) {
+                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    } else {
+                        Modifier
+                    },
+                ),
     ) {
-        if (!url.isNullOrBlank() && !showImage && preview == null) {
+        if (showPlaceholderBackground && !url.isNullOrBlank() && !showImage && preview == null) {
             if (previewUrl != null && previewUrl != url) {
                 AsyncImage(previewUrl, Modifier.fillMaxSize(), contentScale = contentScale, alignment = alignment, saturation = saturation)
             } else {

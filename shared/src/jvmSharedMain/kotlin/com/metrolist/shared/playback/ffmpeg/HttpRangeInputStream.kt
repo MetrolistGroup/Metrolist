@@ -68,7 +68,7 @@ class HttpRangeInputStream(
     requestHeaders: Map<String, String>,
     mediaSize: Long = DEFAULT_ESTIMATED_MEDIA_SIZE,
     private val chunkSize: Int = DEFAULT_CHUNK_SIZE,
-    initialChunkSize: Int? = null,
+    private val initialChunkSize: Int? = null,
     private val startupRequestTimeoutMs: Long = DEFAULT_STARTUP_REQUEST_TIMEOUT_MS,
     private val requestTimeoutMs: Long = DEFAULT_REQUEST_TIMEOUT_MS,
     private val prefetchAhead: Boolean = false,
@@ -271,7 +271,7 @@ class HttpRangeInputStream(
                 prefetchJob?.cancel()
                 activeChunkBytes = byteArrayOf()
                 activeChunkStart = -1L
-                nextDemandChunkSize = minOf(STARTUP_PROBE_CHUNK_SIZE, chunkSize)
+                nextDemandChunkSize = minOf(initialChunkSize ?: STARTUP_PROBE_CHUNK_SIZE, chunkSize)
             }
         }
         return bounded
@@ -368,7 +368,7 @@ class HttpRangeInputStream(
                     activeChunkStart >= 0L && requestedPosition == activeChunkStart + activeChunkBytes.size
                 if (!sequential && hasFetchedChunk) {
                     prefetchJob?.cancel()
-                    nextDemandChunkSize = minOf(STARTUP_PROBE_CHUNK_SIZE, chunkSize)
+                    nextDemandChunkSize = minOf(initialChunkSize ?: STARTUP_PROBE_CHUNK_SIZE, chunkSize)
                 }
                 hasFetchedChunk = true
                 nextDemandChunkSize = minOf(nextDemandChunkSize, demandChunkLimit)

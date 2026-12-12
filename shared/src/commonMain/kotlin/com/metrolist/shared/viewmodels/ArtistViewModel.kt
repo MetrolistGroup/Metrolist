@@ -196,10 +196,12 @@ class ArtistViewModel(
         appleMusicArtworkRequestKey = requestKey
         appleMusicArtworkJob?.cancel()
         val includeImage = Settings.shared.enableAppleMusicArtistImages
+        val includeLogo = includeImage || Settings.shared.enableAppleMusicArtistVideos
         _uiState.update {
             it.copy(
                 appleMusicArtworkUrl = it.appleMusicArtworkUrl.takeIf { includeImage },
                 appleMusicVideoUrl = null,
+                appleMusicLogoUrl = it.appleMusicLogoUrl.takeIf { includeLogo },
                 isAppleMusicImageLookupComplete = !includeImage || it.appleMusicArtworkUrl != null,
             )
         }
@@ -212,6 +214,7 @@ class ArtistViewModel(
                             it.copy(
                                 appleMusicArtworkUrl = result.artwork.imageUrl,
                                 appleMusicVideoUrl = result.artwork.videoUrl,
+                                appleMusicLogoUrl = result.artwork.logoUrl,
                                 isAppleMusicImageLookupComplete = true,
                             )
                         }
@@ -223,6 +226,7 @@ class ArtistViewModel(
                             it.copy(
                                 appleMusicArtworkUrl = null,
                                 appleMusicVideoUrl = null,
+                                appleMusicLogoUrl = null,
                                 isAppleMusicImageLookupComplete = true,
                             )
                         }
@@ -280,6 +284,7 @@ class ArtistViewModel(
         val lastFmBio: String? = null,
         val appleMusicArtworkUrl: String? = null,
         val appleMusicVideoUrl: String? = null,
+        val appleMusicLogoUrl: String? = null,
         val isAppleMusicImageLookupComplete: Boolean = false,
     ) {
         val loadableSections: Set<String> =
