@@ -291,7 +291,6 @@ object DownloadManager {
         runCatching { synchronized(metadataLock) { loadMetadata() } }.onFailure {
             AppLogger.error("DownloadManager", "Download catalog is unavailable; metadata changes are blocked until it can be read", it)
         }
-        val loaded = _downloadedFiles.value
         val restoredQueue =
             runCatching { queueStore.load().also { requests -> persistedDownloadIds = requests.mapTo(mutableSetOf()) { it.song.id } } }
                 .getOrElse {
@@ -317,11 +316,9 @@ object DownloadManager {
                 }
             }
             database?.let {
-                restoreDownloadedSongs(it, loaded.filter { entry -> isDownloaded(entry.songId) })
                 DownloadedPlaylists.observe(scope, it, ::downloadMissing)
                 DownloadedPlaylists.sync(it, ::downloadMissing)
             }
-            lyricsEnricher.restore(_downloadedFiles.value.filter { isDownloaded(it.songId) }.map { it.toSongItem() })
         }
     }
 
@@ -679,7 +676,8 @@ object DownloadManager {
     private fun loadMetadata() {
         if (catalogLoaded) return
         val files = metadataStore.load().filter { isValidSongId(it.songId) }
-        val completed = files.filter { availableDownloadAudio(it) != null }.associate { it.songId to DownloadState.DOWNLOADED }
+        val available = files.filter { availableDownloadAudio(it) != null }
+        val completed = available.associate { it.songId to DownloadState.DOWNLOADED }
         _downloadedFiles.value = files
         _downloadStates.update { it + completed }
         catalogLoaded = true
@@ -689,6 +687,13 @@ object DownloadManager {
             _downloadTitles.update { it - completed.keys }
             runCatching { savePendingSongs() }.onFailure {
                 AppLogger.error("DownloadManager", "Could not remove recovered downloads from queue", it)
+            }
+        }
+        if (completed.isNotEmpty()) {
+            scope.launch {
+                val downloaded = synchronized(metadataLock) { available.filter { isDownloaded(it.songId) } }
+                database?.let { restoreDownloadedSongs(it, downloaded) }
+                lyricsEnricher.restore(downloaded.map { it.toSongItem() })
             }
         }
     }
