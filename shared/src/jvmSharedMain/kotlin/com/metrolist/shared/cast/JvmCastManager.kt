@@ -27,7 +27,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.net.BindException
 import java.net.DatagramPacket
@@ -748,7 +750,7 @@ class JvmCastManager(
         var lastSummary: Map<String, String>? = null
         ssdpScans().combine(sonosLocations) { scan, sonos -> scan to sonos }.collect { (scan, sonos) ->
             val ssdp = scan?.locations.orEmpty()
-            val devices = discoverDlna(sonos.values, ssdp, failedLocations)
+            val devices = discoverDlna(sonos.values, ssdp, failedLocations).take(MAX_DLNA_DEVICES)
             synchronized(devicesLock) {
                 if (!settings.castEnabled || !discovering.get() || generation != discoveryGeneration.get()) return@collect
                 if (sonos != sonosLocations.value) return@collect
@@ -805,14 +807,16 @@ class JvmCastManager(
         ssdpLocations: List<String>,
         failedLocations: MutableSet<String>,
     ): List<CastDevice> {
-        val locations = (sonosLocations + ssdpLocations).distinct().take(MAX_DLNA_DEVICES)
+        // Each source is capped separately. Failed descriptions must not cost the other source a slot.
+        val locations = (sonosLocations + ssdpLocations).distinct()
+        val requests = Semaphore(MAX_DLNA_DEVICES)
         val discovered =
             coroutineScope {
                 locations
                     .map { location ->
                         async(Dispatchers.IO) {
                             runCatching {
-                                val descriptor = fetchDlnaDescriptor(location)
+                                val descriptor = requests.withPermit { fetchDlnaDescriptor(location) }
                                 check(descriptor.isSonos || location in ssdpLocations) { "Unexpected Sonos device description" }
                                 val uri = URI(location)
                                 CastDevice(
