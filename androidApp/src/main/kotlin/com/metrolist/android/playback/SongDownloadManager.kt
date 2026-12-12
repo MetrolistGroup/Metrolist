@@ -433,11 +433,18 @@ class SongDownloadManager(
                 val queue = readQueue()
                 val starts = queue.filterNot { it.state == DownloadQueueState.CANCELLED }.map { it.state }.isTerminalBatch()
                 val retained = if (starts) queue.filter { it.state == DownloadQueueState.CANCELLED } else queue
+                val previous = queue.associateBy { it.song.id }
                 val merged =
-                    mergeDownloadQueue(retained, songs, System.currentTimeMillis(), trackedPlaylistId, syncing = syncRevision != null)
+                    mergeDownloadQueue(
+                        retained,
+                        previous,
+                        songs,
+                        System.currentTimeMillis(),
+                        trackedPlaylistId,
+                        syncing = syncRevision != null,
+                    )
                 if (merged == retained) return 0
                 writeQueue(merged)
-                val previous = retained.associateBy { it.song.id }
                 merged.count { it.state != previous[it.song.id]?.state }
             }
         return added
@@ -780,6 +787,7 @@ internal fun retryDownloadQueue(
 
 internal fun mergeDownloadQueue(
     queue: List<DownloadRequest>,
+    previousRequests: Map<String, DownloadRequest>,
     songs: List<SongItem>,
     enqueuedAt: Long,
     playlistId: String?,
@@ -791,7 +799,8 @@ internal fun mergeDownloadQueue(
     val paused = syncing && queue.any { it.state == DownloadQueueState.PAUSED }
     songs.filterNot { it.isUnavailable || it.isLocal }.forEach { song ->
         val index = indexes[song.id]
-        val previous = index?.let { requests[it] }
+        // A new batch clears failed rows, but a retried song still belongs to its earlier requesters.
+        val previous = index?.let { requests[it] } ?: previousRequests[song.id]
         if (syncing && previous?.state == DownloadQueueState.CANCELLED) return@forEach
         val pending = previous?.takeIf { it.isPending }
         val request =
