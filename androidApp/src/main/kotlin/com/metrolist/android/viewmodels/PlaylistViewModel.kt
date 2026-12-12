@@ -36,6 +36,7 @@ import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.playlist_metadata_unavailable
 import com.metrolist.shared.generated.resources.playlist_removed_from_youtube
 import com.metrolist.shared.generated.resources.playlist_unavailable
+import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.removed_songs_from_playlist
 import com.metrolist.shared.generated.resources.skipped_duplicate
 import com.metrolist.shared.generated.resources.you
@@ -567,6 +568,16 @@ class PlaylistViewModel(
         if (songs.isEmpty() || _operationState.value.inProgressSongIds.isNotEmpty()) return
         _operationState.value = PlaylistOperationState(inProgressSongIds = songs.mapTo(mutableSetOf()) { it.id })
         applicationScope.launch(Dispatchers.Main.immediate) {
+            val needsItemId =
+                _playlistInfo.value?.isLocal == false &&
+                    songs.any { it.playlistLocalMappingId != null && it.playlistSetVideoId == null }
+            if (needsItemId) {
+                // The refresh needs the mutation lock to publish the new occurrence IDs.
+                do {
+                    val load = playlistLoadJob
+                    load?.join()
+                } while (_playlistId.value == playlistId && load !== playlistLoadJob)
+            }
             mutationMutex.withLock {
                 try {
                     val songs = if (_playlistId.value == playlistId) currentOccurrences(songs) else emptyList()
@@ -581,6 +592,12 @@ class PlaylistViewModel(
                             publishLoadedSongs(liked) { _playlistTrackCount.intValue = liked.size }
                         }
                     } else {
+                        if (needsItemId && songs.any { isMissingRemoteItemId(it) }) {
+                            val message = getString(Res.string.playlist_update_failed)
+                            _errorMessage.value = message
+                            _operationState.value = PlaylistOperationState(message = message)
+                            return@withLock
+                        }
                         removeSongsFromStoredPlaylist(
                             database = database,
                             repository = repositoryProvider(),
@@ -635,6 +652,13 @@ class PlaylistViewModel(
         }
     }
 
+    private suspend fun isMissingRemoteItemId(song: SongItem): Boolean {
+        if (song.playlistSetVideoId != null) return false
+        val mappingId = song.playlistLocalMappingId ?: return true
+        // An offline add can still be removed locally before YouTube receives it.
+        return database.dao().playlistSongMaps(song.id).none { it.id == mappingId && it.pendingAccountKey != null }
+    }
+
     private fun currentOccurrences(requested: List<SongItem>): List<SongItem> =
         requested
             .mapNotNull { song ->
@@ -642,6 +666,7 @@ class PlaylistViewModel(
                     current.id == song.id &&
                         when {
                             song.playlistSetVideoId != null -> current.playlistSetVideoId == song.playlistSetVideoId
+                            song.playlistOccurrenceId != null && current.playlistOccurrenceId == song.playlistOccurrenceId -> true
                             song.playlistLocalMappingId != null -> current.playlistLocalMappingId == song.playlistLocalMappingId
                             else -> current == song
                         }
