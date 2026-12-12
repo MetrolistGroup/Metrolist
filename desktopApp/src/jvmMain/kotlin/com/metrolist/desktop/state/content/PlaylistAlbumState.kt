@@ -838,13 +838,22 @@ object PlaylistAlbumState {
     }
 
     fun playAlbum(albumId: String) {
+        val generation = PlayerState.reserveExplicitPlaybackGeneration()
+        val replacementGeneration = PlayerState.playbackReplacementGeneration
         AppState.scope.launch(Dispatchers.IO) {
             try {
                 val albumPage = GlobalYouTubeRepository.instance.getAlbum(albumId)
                 val songs = albumPage?.songs ?: emptyList()
                 if (songs.isNotEmpty()) {
                     withContext(Dispatchers.Main) {
-                        PlayerState.playTrack(songs.first(), songs)
+                        if (generation == PlayerState.explicitPlaybackGeneration) {
+                            PlayerState.playTrack(
+                                songs.first(),
+                                songs,
+                                advanceGeneration = false,
+                                expectedReplacementGeneration = replacementGeneration,
+                            )
+                        }
                     }
                 }
             } catch (e: Exception) {
