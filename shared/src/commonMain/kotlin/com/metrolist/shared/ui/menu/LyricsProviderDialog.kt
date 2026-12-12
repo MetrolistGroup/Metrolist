@@ -43,6 +43,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.brand_better_lyrics
 import com.metrolist.shared.generated.resources.brand_kugou
+import com.metrolist.shared.generated.resources.brand_limusic
 import com.metrolist.shared.generated.resources.brand_lrclib
 import com.metrolist.shared.generated.resources.brand_lrcred
 import com.metrolist.shared.generated.resources.brand_lyprio
@@ -290,6 +291,7 @@ private fun providerName(provider: LyricsProvider): String =
             LyricsProvider.BETTERLYRICS -> Res.string.brand_better_lyrics
             LyricsProvider.LRCRED -> Res.string.brand_lrcred
             LyricsProvider.UNISON -> Res.string.brand_unison
+            LyricsProvider.LIMUSIC -> Res.string.brand_limusic
             LyricsProvider.LRCLIB -> Res.string.brand_lrclib
             LyricsProvider.KUGOU -> Res.string.brand_kugou
             LyricsProvider.PAXSENIX -> Res.string.brand_paxsenix

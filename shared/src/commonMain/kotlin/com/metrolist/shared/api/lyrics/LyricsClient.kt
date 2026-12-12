@@ -46,6 +46,7 @@ class LyricsClient(
 ) : LyricsFetcher {
     private val betterLyricsProvider = BetterLyricsProvider(httpClient)
     private val unisonLyricsProvider = UnisonProvider(httpClient)
+    private val limusicLyricsProvider = LimusicLyricsProvider(httpClient)
     private val lrcLibProvider = LrcLibLyricsProvider(httpClient)
     private val lrcredLyricsProvider = LrcredLyricsProvider(httpClient)
     private val simpMusicProvider = SimpMusicLyricsProvider(httpClient)
@@ -99,6 +100,10 @@ class LyricsClient(
 
             LyricsProvider.UNISON -> {
                 result("Unison") { unisonLyricsProvider.getLyrics(title, artist, duration, album, videoId, isVideoContext) }
+            }
+
+            LyricsProvider.LIMUSIC -> {
+                result("Limusic") { videoId?.let { limusicLyricsProvider.getLyrics(it, title, artist, isVideoContext) } }
             }
 
             LyricsProvider.SIMPMUSIC -> {
