@@ -724,8 +724,10 @@ class CastProtocolTest {
                     session.load("http://localhost/second", media, 0, true, 1f, 2)
                     session.state.first { it.volume == 0.25f }
                     assertFalse(session.state.value.hasEnded)
+                    assertTrue(session.state.value.isBuffering)
                     finishReplay.complete(Unit)
                     session.state.first { it.hasEnded }
+                    assertFalse(session.state.value.isBuffering)
                     session.seekTo(12_000)
                     replaySeek.complete(Unit)
                     session.state.first { it.volume == 0.4f }
@@ -739,6 +741,7 @@ class CastProtocolTest {
                     session.seekTo(35_000)
                     session.state.first { it.volume == 0.75f }
                     assertEquals(35_000L, session.state.value.positionMs)
+                    assertFalse(session.state.value.isBuffering)
                     replayAsserted.complete(Unit)
                     receiver.await()
                 }

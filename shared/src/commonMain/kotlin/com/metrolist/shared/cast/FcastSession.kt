@@ -126,6 +126,7 @@ internal class FcastSession(
                 CastSessionState(
                     connected = true,
                     isPlaying = autoplay,
+                    isBuffering = true,
                     positionMs = positionMs,
                     durationMs = media.durationMs,
                     volume = _state.value.volume,
@@ -398,6 +399,7 @@ internal class FcastSession(
                     _state.value =
                         current.copy(
                             isPlaying = false,
+                            isBuffering = false,
                             positionMs = current.durationMs.takeIf { it > 0L } ?: current.positionMs,
                             hasEnded = true,
                             mediaGeneration = mediaGeneration,
