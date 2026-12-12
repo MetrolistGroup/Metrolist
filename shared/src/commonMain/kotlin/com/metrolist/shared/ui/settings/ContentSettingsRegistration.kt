@@ -134,6 +134,14 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 host.onSettingChanged(SettingsChangeEffect.CONTENT, null)
             }
             switch(
+                id = "uncensoredRussianSongs",
+                title = stringResource(Res.string.uncensored_russian_songs),
+                description = stringResource(Res.string.uncensored_russian_songs_desc),
+                checked = settings.uncensoredRussianSongs,
+            ) {
+                settings.uncensoredRussianSongs = it
+            }
+            switch(
                 id = "blockAiArtists",
                 title = stringResource(Res.string.block_ai_slop_artists),
                 description = blocklistDescription,

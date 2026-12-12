@@ -39,6 +39,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import kotlin.math.abs
 import kotlin.time.Clock
 
 private fun isOfficialOrLiveVideoType(type: String?): Boolean =
@@ -133,6 +134,24 @@ class MusicVideoResolver(
 
     init {
         loadCacheFromDisk()
+    }
+
+    /**
+     * Returns the official music video of a Russian-language [song] when it is the same recording, or null.
+     * Labels mute words in the streaming releases of Russian songs to comply with Russian law, while the
+     * music video usually keeps the original audio.
+     */
+    suspend fun findUncensoredVersion(song: SongItem): SongItem? {
+        val isRussian = (listOf(song.title) + song.artists.map { it.name }).any { text -> text.any { it in '\u0400'..'\u04FF' } }
+        if (!isRussian) return null
+        // Songs opened from search results carry no duration.
+        val trackDuration = (song.duration ?: songLookup(song.id)?.duration)?.takeIf { it > 0L } ?: return null
+        val found = resolveMusicVideo(song) as? MusicVideoResult.Found ?: return null
+        val video = found.targetSong ?: songLookup(found.videoId) ?: return null
+        val videoDuration = video.duration ?: return null
+        // A video with an intro, an outro or a different edit is not the same recording.
+        val sameRecording = abs(videoDuration - trackDuration) <= UNCENSORED_VERSION_MAX_DURATION_DIFF_SECONDS
+        return video.takeIf { isOfficialVideoType(it.musicVideoType) && sameRecording }
     }
 
     suspend fun resolveMusicVideo(song: SongItem): MusicVideoResult {
@@ -682,6 +701,7 @@ class MusicVideoResolver(
         private const val CACHE_FOUND_TTL_MS = 30L * 24 * 60 * 60 * 1000
         private const val CACHE_NEGATIVE_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val CACHE_MAX_ENTRIES = 200
+        private const val UNCENSORED_VERSION_MAX_DURATION_DIFF_SECONDS = 3L
         private const val TRACK_CACHE_TTL_MS = 5L * 60 * 1000
         private const val TRACK_NOT_FOUND_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val CACHE_SCHEMA_KEY = "_schema"

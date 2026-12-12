@@ -110,6 +110,8 @@ class DefaultStreamResolver(
         private const val PREFERRED_CLIENT_TIMEOUT_MS = 20_000L
         private val CUTOFF_PROFILES = setOf("VISIONOS_0_1__nopo", "VISIONOS_SABR__nopo")
         private const val TOKENLESS_AUDIO_TIMEOUT_MS = 8_000L
+        private const val UNCENSORED_LOOKUP_TIMEOUT_MS = 10_000L
+        private const val UNCENSORED_EXTRACTION_TIMEOUT_MS = 20_000L
     }
 
     private data class CacheKey(
@@ -121,6 +123,7 @@ class DefaultStreamResolver(
         val excludedProfiles: Set<String>,
         val sourceDurationSeconds: Long?,
         val sourceIsLive: Boolean,
+        val allowUncensoredVersion: Boolean,
     )
 
     private data class FailureKey(
@@ -246,16 +249,19 @@ class DefaultStreamResolver(
         hints: ContentHints,
         audioQuality: AudioQuality,
         sourceSong: SongItem?,
-    ): PlaybackResource = resolveInternal(videoId, hints, audioQuality, sourceSong, refresh = false)
+        keepCanonicalMedia: Boolean,
+    ): PlaybackResource =
+        resolveInternal(videoId, hints, audioQuality, sourceSong, refresh = false, keepCanonicalMedia = keepCanonicalMedia)
 
     override suspend fun refresh(
         videoId: String,
         hints: ContentHints,
         audioQuality: AudioQuality,
         sourceSong: SongItem?,
+        keepCanonicalMedia: Boolean,
     ): PlaybackResource {
         YtLogger.d(TAG, "refresh requested hints=${hints.diagnosticSummary()}")
-        return resolveInternal(videoId, hints, audioQuality, sourceSong, refresh = true)
+        return resolveInternal(videoId, hints, audioQuality, sourceSong, refresh = true, keepCanonicalMedia = keepCanonicalMedia)
     }
 
     override suspend fun resolveRemote(
@@ -265,7 +271,9 @@ class DefaultStreamResolver(
         sourceSong: SongItem?,
         refresh: Boolean,
         excludedProfiles: Set<String>,
-    ): PlaybackResource = resolveInternal(videoId, hints, audioQuality, sourceSong, refresh, preferLocal = false, excludedProfiles)
+        keepCanonicalMedia: Boolean,
+    ): PlaybackResource =
+        resolveInternal(videoId, hints, audioQuality, sourceSong, refresh, preferLocal = false, excludedProfiles, keepCanonicalMedia)
 
     override suspend fun reportPlaybackFailure(
         videoId: String,
@@ -381,6 +389,7 @@ class DefaultStreamResolver(
         refresh: Boolean,
         preferLocal: Boolean = true,
         excludedProfiles: Set<String> = emptySet(),
+        keepCanonicalMedia: Boolean = false,
     ): PlaybackResource =
         withTimeoutOrNull(resolveTimeoutMs.milliseconds) {
             var invalidations = 0
@@ -388,7 +397,17 @@ class DefaultStreamResolver(
             while (resource == null) {
                 val session = innerTube.sessionSnapshot()
                 try {
-                    resource = resolveAttempt(videoId, requestedHints, audioQuality, sourceSong, refresh, preferLocal, excludedProfiles)
+                    resource =
+                        resolveAttempt(
+                            videoId,
+                            requestedHints,
+                            audioQuality,
+                            sourceSong,
+                            refresh,
+                            preferLocal,
+                            excludedProfiles,
+                            keepCanonicalMedia,
+                        )
                 } catch (error: CancellationException) {
                     currentCoroutineContext().ensureActive()
                     val current = innerTube.sessionSnapshot()
@@ -418,6 +437,7 @@ class DefaultStreamResolver(
         refresh: Boolean,
         preferLocal: Boolean,
         excludedProfiles: Set<String>,
+        keepCanonicalMedia: Boolean,
     ): PlaybackResource {
         val uploaded = requestedHints.isUploaded == true || sourceSong?.isUploaded == true || isUploadedType(sourceSong?.musicVideoType)
         val hints = if (uploaded) requestedHints.copy(isUploaded = true, wantVideo = false) else requestedHints
@@ -439,6 +459,7 @@ class DefaultStreamResolver(
                 excludedProfiles,
                 sourceSong?.duration?.takeIf { it > 0L },
                 sourceSong?.isLive == true,
+                !keepCanonicalMedia && Settings.shared.uncensoredRussianSongs,
             )
         val nowMs = Clock.System.now().toEpochMilliseconds()
         var flightMap = if (refresh) refreshFlights else normalFlights
@@ -546,7 +567,15 @@ class DefaultStreamResolver(
                     .run {
                         try {
                             withTimeout(resolveTimeoutMs.milliseconds) {
-                                resolveUncached(videoId, hints, audioQuality, sourceSong, sessionFingerprint, key.excludedProfiles)
+                                resolveUncached(
+                                    videoId,
+                                    hints,
+                                    audioQuality,
+                                    sourceSong,
+                                    sessionFingerprint,
+                                    key.excludedProfiles,
+                                    allowUncensoredVersion = key.allowUncensoredVersion,
+                                )
                             }
                         } catch (error: TimeoutCancellationException) {
                             throw StreamResolveException(
@@ -667,6 +696,46 @@ class DefaultStreamResolver(
         sourceSong: SongItem?,
         sessionFingerprint: String,
         excludedProfiles: Set<String>,
+        allowUncensoredVersion: Boolean,
+    ): PlaybackResource {
+        val uncensoredVersion =
+            if (allowUncensoredVersion && !hints.wantVideo && sourceSong?.isExplicit == true) {
+                try {
+                    // Leave the album track enough of the resolve deadline when the lookup is slow.
+                    withTimeoutOrNull(UNCENSORED_LOOKUP_TIMEOUT_MS) { musicVideoResolver?.findUncensoredVersion(sourceSong) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            } else {
+                null
+            }
+
+        suspend fun extract(version: SongItem?) =
+            resolveExtraction(videoId, hints, audioQuality, sourceSong, sessionFingerprint, excludedProfiles, version)
+        if (uncensoredVersion == null) return extract(null)
+        // A cached music video can become unavailable or stall while the album track still plays.
+        val uncensored =
+            try {
+                withTimeoutOrNull(UNCENSORED_EXTRACTION_TIMEOUT_MS) { extract(uncensoredVersion) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                YtLogger.w(TAG, "uncensored music video failed type=${e::class.simpleName ?: "unknown"}; retrying the album track")
+                null
+            }
+        return uncensored ?: extract(null)
+    }
+
+    private suspend fun resolveExtraction(
+        videoId: String,
+        hints: ContentHints,
+        audioQuality: AudioQuality,
+        sourceSong: SongItem?,
+        sessionFingerprint: String,
+        excludedProfiles: Set<String>,
+        uncensoredVersion: SongItem?,
     ): PlaybackResource {
         val startTime = Clock.System.now().toEpochMilliseconds()
         val failureKey = FailureKey(videoId, sessionFingerprint, networkState().cacheScope())
@@ -739,6 +808,9 @@ class DefaultStreamResolver(
                     extractWantVideo = false
                 }
             }
+        } else if (uncensoredVersion != null) {
+            YtLogger.d(TAG, "playing uncensored music video audio")
+            extractVideoId = uncensoredVersion.id
         } else {
             extractVideoId = videoId
             if (sourceSong?.isVideoSong == true) {
