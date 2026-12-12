@@ -204,8 +204,8 @@ internal class IosPlaybackController(
         }
     override val playbackCommandGeneration: Long get() = player.playbackCommands.value
     override val playbackCommands = player.playbackCommands
-    private var remotePlaybackGeneration = 0L
-    override val explicitPlaybackGeneration: Long get() = requestGeneration + remotePlaybackGeneration
+    override var explicitPlaybackGeneration = 0L
+        private set
     internal val guestLocked: Boolean get() = listenTogether?.isGuestPlaybackLocked == true
     private val inListenTogether: Boolean get() = listenTogether?.isInRoom?.value == true
     internal var deviceConnectRemote: DeviceConnectRemote? = null
@@ -256,21 +256,17 @@ internal class IosPlaybackController(
         command: DcPlaybackCommand,
         expectedQueue: MusicQueueSnapshot = connectedQueue(),
     ): Boolean {
-        if (castOwnsPlayback || deviceConnectRemote?.intercept(command, expectedQueue = expectedQueue) != true) return false
-        // Remote commands bypass requestPlayback. Invalidate pending selections without canceling local playback resolution.
+        // Count selections before Device Connect can intercept them. Automatic advances go straight to requestPlayback.
         when (command.action) {
-            DcPlaybackAction.PLAY,
-            DcPlaybackAction.PAUSE,
-            DcPlaybackAction.SEEK,
             DcPlaybackAction.NEXT,
             DcPlaybackAction.PREVIOUS,
             DcPlaybackAction.SELECT,
             DcPlaybackAction.REPLACE_QUEUE,
-            -> remotePlaybackGeneration++
+            -> explicitPlaybackGeneration++
 
             else -> Unit
         }
-        return true
+        return !castOwnsPlayback && deviceConnectRemote?.intercept(command, expectedQueue = expectedQueue) == true
     }
 
     internal fun bindListenTogether(manager: ListenTogetherManager) {
@@ -2511,7 +2507,10 @@ internal class IosPlaybackController(
         queue.getOrNull(index)?.let { requestPlayback(it, queue, index, startPlaying = localSongChangeStartsPlayback()) }
     }
 
-    override fun playSuggestedTrack(song: SongItem) = playSuggestedTrack(song, startPlaying = localSongChangeStartsPlayback())
+    override fun playSuggestedTrack(song: SongItem) {
+        explicitPlaybackGeneration++
+        playSuggestedTrack(song, startPlaying = localSongChangeStartsPlayback())
+    }
 
     private fun playSuggestedTrack(
         song: SongItem,
