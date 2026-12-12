@@ -554,7 +554,7 @@
     <string name="listen_together_pending_suggestions">Ожидающие предложения</string>
     <string name="listen_together_end_session">Закончить сессию</string>
     <string name="listen_together_leave">Выйти</string>
-    <string name="listen_together_guest_choice_title">Слушать Вместе</string>
+    <string name="listen_together_guest_choice_title">Listen Together</string>
     <string name="listen_together_guest_choice_message">Добавить эту музыку в очередь комнаты или выйти из «Слушать Вместе» и слушать самостоятельно?</string>
     <string name="listen_together_guest_queue">Добавить в очередь комнаты</string>
     <string name="listen_together_guest_solo">Выйти и слушать одному</string>
@@ -767,7 +767,7 @@
     <string name="listen_together_add_queue_title">Добавить %1$s?</string>
     <string name="listen_together_server">Сервер</string>
     <string name="listen_together_servers">Сервера</string>
-    <string name="listen_together_share_logs">Поделиться логами «Слушать Вместе»</string>
+    <string name="listen_together_share_logs">Поделиться журналом Listen Together</string>
     <string name="listen_together_users">Пользователи</string>
     <string name="listen_together_android_user">Android пользователь</string>
     <string name="listen_together_blocked_by_host">Заблокирован хостом</string>
@@ -1167,7 +1167,7 @@
     <string name="turntable_widget_description">Виджет круглой обложки с управлением воспроизведения</string>
     <string name="widget_music_player">Музыкальный плеер</string>
     <string name="widget_turntable">Виниловый проигрыватель</string>
-    <string name="listen_together">Слушать Вместе</string>
+    <string name="listen_together">Listen Together</string>
     <string name="listen_together_server_url">URL сервера</string>
     <string name="listen_together_connected">Подключено</string>
     <string name="listen_together_reconnecting">Переподключение…</string>
