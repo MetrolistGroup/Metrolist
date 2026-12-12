@@ -816,6 +816,11 @@ class DeviceConnectRemote(
             commandError(sender, DcSyncError.TOO_LARGE)
             return
         }
+        // Count a peer's selection once, before a possible queue extension. Natural advances use the local device ID.
+        val selection =
+            change.trackChanged || command.action == DcPlaybackAction.NEXT ||
+                command.action == DcPlaybackAction.PREVIOUS || command.action == DcPlaybackAction.REPLACE_QUEUE
+        if (allowExtend && selection && sender != localDeviceId()) port?.onRemoteSelection()
         val seek = change.trackChanged || command.action in setOf(DcPlaybackAction.SEEK, DcPlaybackAction.PREVIOUS)
         if (allowExtend && (
                 queueChanged || seek ||

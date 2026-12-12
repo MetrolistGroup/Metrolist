@@ -90,7 +90,7 @@ interface PlaybackController {
     val explicitPlaybackGeneration: Long get() = 0L
     val playbackReplacementGeneration: Long get() = explicitPlaybackGeneration
 
-    fun reserveExplicitPlaybackGeneration(): Long = explicitPlaybackGeneration
+    fun reserveExplicitPlaybackGeneration(): Long = 0L
 
     fun reserveQueueAdditionGeneration(): Long = explicitPlaybackGeneration
 

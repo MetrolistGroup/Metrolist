@@ -101,6 +101,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -204,8 +205,11 @@ internal class IosPlaybackController(
         }
     override val playbackCommandGeneration: Long get() = player.playbackCommands.value
     override val playbackCommands = player.playbackCommands
-    override var explicitPlaybackGeneration = 0L
-        private set
+    private val selectionGeneration = MutableStateFlow(0L)
+    override val explicitPlaybackGeneration: Long get() = selectionGeneration.value
+
+    override fun reserveExplicitPlaybackGeneration(): Long = selectionGeneration.updateAndGet { it + 1 }
+
     internal val guestLocked: Boolean get() = listenTogether?.isGuestPlaybackLocked == true
     private val inListenTogether: Boolean get() = listenTogether?.isInRoom?.value == true
     internal var deviceConnectRemote: DeviceConnectRemote? = null
@@ -262,7 +266,7 @@ internal class IosPlaybackController(
             DcPlaybackAction.PREVIOUS,
             DcPlaybackAction.SELECT,
             DcPlaybackAction.REPLACE_QUEUE,
-            -> explicitPlaybackGeneration++
+            -> reserveExplicitPlaybackGeneration()
 
             else -> Unit
         }
@@ -321,6 +325,10 @@ internal class IosPlaybackController(
 
     private val deviceConnectPlayback =
         object : DeviceConnectPlaybackPort {
+            override fun onRemoteSelection() {
+                reserveExplicitPlaybackGeneration()
+            }
+
             override fun onExplicitRadioRequest() {
                 pendingExplicitDeviceRadio = true
                 radioJob?.cancel()
@@ -2508,7 +2516,7 @@ internal class IosPlaybackController(
     }
 
     override fun playSuggestedTrack(song: SongItem) {
-        explicitPlaybackGeneration++
+        reserveExplicitPlaybackGeneration()
         playSuggestedTrack(song, startPlaying = localSongChangeStartsPlayback())
     }
 
