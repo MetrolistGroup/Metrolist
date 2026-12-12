@@ -875,10 +875,13 @@ internal suspend fun sonosGroupDevices(speakers: List<CastDevice>): List<CastDev
                 check(response.status in 200..299) { "Sonos topology request failed with HTTP ${response.status}" }
                 val state = parseXml(response.body).text("ZoneGroupState") ?: error("Missing ZoneGroupState")
                 parseSonosZoneGroups(state).mapNotNull { zone ->
+                    val id = "dlna:${zone.coordinatorId}"
+                    // A known coordinator can still be reached when its topology entry omits Location.
+                    speakers.firstOrNull { it.id == id }?.let { return@mapNotNull it.copy(name = zone.name) }
                     runCatching {
                         val uri = validatedLocalHttpUri(zone.location)
                         CastDevice(
-                            id = "dlna:${zone.coordinatorId}",
+                            id = id,
                             name = zone.name,
                             protocol = CastProtocol.SONOS,
                             host = uri.host,

@@ -1,7 +1,6 @@
 package com.metrolist.shared.cast
 
 import com.metrolist.shared.utils.MdnsDiscoverySession
-import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
 import javax.jmdns.JmDNS
@@ -39,6 +38,7 @@ class JmDnsCastDiscovery(
                     configure = { jmDns ->
                         register(jmDns, FCAST_TYPE, CastProtocol.FCAST, onDeviceFound, onDeviceLost, current)
                         register(jmDns, GOOGLE_CAST_TYPE, CastProtocol.GOOGLE_CAST, onDeviceFound, onDeviceLost, current)
+                        register(jmDns, SONOS_TYPE, CastProtocol.SONOS, onDeviceFound, onDeviceLost, current)
                     },
                     beforeClose = { jmDns ->
                         listeners.remove(jmDns)?.forEach { (type, listener) -> jmDns.removeServiceListener(type, listener) }
@@ -70,7 +70,7 @@ class JmDnsCastDiscovery(
 
                 override fun serviceRemoved(event: ServiceEvent) {
                     if (generation === current && listeners[jmDns]?.get(serviceType) === this) {
-                        val id = deviceId(protocol, event.name)
+                        val id = mdnsCastDeviceId(protocol, event.name)
                         foundDevices.remove(id)
                         onDeviceLost(id)
                     }
@@ -78,24 +78,17 @@ class JmDnsCastDiscovery(
 
                 override fun serviceResolved(event: ServiceEvent) {
                     if (generation !== current || listeners[jmDns]?.get(serviceType) !== this) return
-                    val address =
-                        event.info.inet4Addresses.firstOrNull()
-                            ?: event.info.inetAddresses.firstOrNull { it is Inet4Address }
-                            ?: event.info.inet6Addresses.firstOrNull()
-                            ?: event.info.inetAddresses.firstOrNull()
-                            ?: return
-                    val name = event.info.getPropertyString("fn")?.takeIf(String::isNotBlank) ?: event.name
-                    val id = deviceId(protocol, event.name)
-                    foundDevices.add(id)
-                    onDeviceFound(
-                        CastDevice(
-                            id = id,
-                            name = name,
-                            protocol = protocol,
-                            host = address.hostAddress,
-                            port = event.info.port,
-                        ),
-                    )
+                    val device =
+                        mdnsCastDevice(
+                            protocol,
+                            event.name,
+                            event.info.inetAddresses.toList(),
+                            event.info.port,
+                            event.info.getPropertyString("fn"),
+                            event.info.getPropertyString("location"),
+                        ) ?: return
+                    foundDevices.add(device.id)
+                    onDeviceFound(device)
                 }
             }
         listeners.getOrPut(jmDns) { ConcurrentHashMap() }[serviceType] = listener
@@ -111,12 +104,8 @@ class JmDnsCastDiscovery(
         }
     }
 
-    private fun deviceId(
-        protocol: CastProtocol,
-        serviceName: String,
-    ): String = "${protocol.name.lowercase()}:$serviceName"
-
     private companion object {
+        const val SONOS_TYPE = "_sonos._tcp.local."
         const val FCAST_TYPE = "_fcast._tcp.local."
         const val GOOGLE_CAST_TYPE = "_googlecast._tcp.local."
     }
