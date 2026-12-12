@@ -237,7 +237,7 @@ internal fun isPlaybackActive(
 ): Boolean {
     val cast = castState?.value?.takeIf { it.isConnected } ?: return player.isPlaying.value
     // A restart reuses the queue key while the receiver still plays the previous occurrence.
-    return !player.playbackTransitionPending.value && cast.forQueueEntry(player.queueState.value)?.isActivelyPlaying == true
+    return !player.queueRequestPending.value && cast.forQueueEntry(player.queueState.value)?.isActivelyPlaying == true
 }
 
 internal suspend fun observeAndroidScrobbles(
@@ -264,7 +264,7 @@ internal suspend fun observeAndroidScrobbles(
         ) { _, _, _, _, _ -> Unit },
         player.repeatLoopCount.map { Unit },
         player.queuePlaybackRequests.map { Unit },
-        if (castState != null) player.playbackTransitionPending.map { Unit } else emptyFlow(),
+        if (castState != null) player.queueRequestPending.map { Unit } else emptyFlow(),
         castState?.map { Triple(it.isConnected, it.isActivelyPlaying, it.queueEntry?.key) }?.distinctUntilChanged()?.map { } ?: emptyFlow(),
     ).map {
         val queue = player.queueState.value

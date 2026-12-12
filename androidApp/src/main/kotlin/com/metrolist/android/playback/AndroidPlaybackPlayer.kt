@@ -53,6 +53,7 @@ interface AndroidPlaybackPlayer {
     val currentPlaybackResource: StateFlow<PlaybackResource?>
     val playbackStateFlow: StateFlow<Int>
     val playbackTransitionPending: StateFlow<Boolean>
+    val queueRequestPending: StateFlow<Boolean>
     val songQueue: StateFlow<List<SongItem>>
     val queueSnapshots: StateFlow<MusicQueueSnapshot>
     val queueState: StateFlow<MusicQueueState>
