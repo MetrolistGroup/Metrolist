@@ -231,8 +231,15 @@ internal class DesktopQueueTransitions(
         fadeDurationMs: Long,
     ) {
         player.setCrossfadeSampling(fadeDurationMs)
-        combine(player.currentPosition, player.duration, player.playbackSpeed, player.isPlaying) { position, duration, speed, playing ->
-            playing && desktopRemainingOutputMs(position, duration, speed) <= fadeDurationMs
+        // A new fade waits for the previous outgoing tail so it is not cut off.
+        combine(
+            player.currentPosition,
+            player.duration,
+            player.playbackSpeed,
+            player.isPlaying,
+            player.fadingOutSongId,
+        ) { position, duration, speed, playing, fadingOutSongId ->
+            playing && fadingOutSongId == null && desktopRemainingOutputMs(position, duration, speed) <= fadeDurationMs
         }.first { it }
         if (!allowed() || !hasCurrentTarget() || preloadToken != token || !player.isPreloadedNextActive(token)) {
             player.setCrossfadeSampling(null)
@@ -248,6 +255,38 @@ internal class DesktopQueueTransitions(
         player.setNextVolume(0f)
         if (!player.startNextPlayback(token)) {
             abortCrossfade()
+            return
+        }
+        // The incoming song becomes current as soon as it starts; the outgoing player then fades out on its own clock.
+        // Podcast SponsorBlock skips seek the current episode, which would cut the fade short, so a fade from or into an
+        // episode keeps the swap at the fade's end.
+        if (!pendingEof && crossfadeSkip.value == null && originalSong?.isPodcast != true && !next.isPodcast &&
+            player.swapToNext(
+                token,
+                resource,
+                initialTransitionGain = 0f,
+                // A natural end clears the playback intent before the end-of-file handler runs.
+                startPlaying = player.wantsPlayback || player.currentPlaybackReachedEnd,
+                fadeOutDurationMs = fadeDurationMs,
+                beforeResume = {
+                    queue.getNext()
+                    player.setCurrentSong(next)
+                },
+            )
+        ) {
+            preloadToken = null
+            preloadSong = null
+            preloadResource = null
+            targetKey = null
+            targetSongId = null
+            onSongChanged(next, resource, originalSong?.id)
+            player.setNextVolume(0f)
+            player.setCrossfadeSampling(null)
+            isCrossfading = false
+            player.isCrossfading = false
+            originalSong = null
+            originalInstanceId = 0L
+            crossfadeJob = null
             return
         }
         val startPosition = player.currentPosition.value

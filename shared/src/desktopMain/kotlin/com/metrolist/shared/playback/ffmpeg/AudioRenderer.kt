@@ -67,6 +67,8 @@ class AudioRenderer internal constructor(
     // Gain reaches written PCM through a 10 ms one-pole ramp, so stepped volume and crossfade updates do not click.
     private var appliedVolume = 1.0f
     private val volumeSmoothing = 1f - exp(-1.0 / (0.01 * sampleRate)).toFloat()
+    private var endingFade = false
+    private var fadeEndFrame = Long.MAX_VALUE
 
     @Volatile
     var normalizationGain = 1f
@@ -93,6 +95,7 @@ class AudioRenderer internal constructor(
     private var replayOutputChunks = emptyList<ByteArray>()
     private var replayOutputChunkIndex = 0
     private var replayOutputChunkOffset = 0
+    private var replayOutputFrame = 0L
     private var expectingOutput = false
     private var lastWriteAtNs = 0L
     private var lastUnderrunAtNs = 0L
@@ -342,6 +345,7 @@ class AudioRenderer internal constructor(
             }
         replayOutputChunkIndex = 0
         replayOutputChunkOffset = 0
+        replayOutputFrame = playedFrame
         expectingOutput = pendingOutputChunks.isNotEmpty()
     }
 
@@ -400,7 +404,7 @@ class AudioRenderer internal constructor(
         if (writableBytes <= 0) return 0
         val boost = normalizationGain
         val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
-        val outputData = if (scaled) applyVolume(chunk, replayOutputChunkOffset, writableBytes, boost) else chunk
+        val outputData = if (scaled) applyVolume(chunk, replayOutputChunkOffset, writableBytes, boost, replayOutputFrame) else chunk
         val writtenBytes =
             try {
                 line.write(outputData, if (scaled) 0 else replayOutputChunkOffset, writableBytes)
@@ -412,6 +416,7 @@ class AudioRenderer internal constructor(
                 throw error
             }
         if (writtenBytes > 0) {
+            replayOutputFrame += writtenBytes / audioFormat.frameSize
             replayOutputChunkOffset += writtenBytes
             if (replayOutputChunkOffset >= chunk.size) {
                 replayOutputChunkIndex++
@@ -467,6 +472,7 @@ class AudioRenderer internal constructor(
         offset: Int,
         length: Int,
         boost: Float,
+        firstFrame: Long = writtenFrameCount,
     ): ByteArray {
         if (volumeBuffer.size < length) {
             volumeBuffer = ByteArray(length)
@@ -475,12 +481,16 @@ class AudioRenderer internal constructor(
         val target = volume
         val frameSize = audioFormat.frameSize
         var gain = appliedVolume
+        var firstSilentByte = 0
         var byteIdx = 0
         val len = length - 1
         while (byteIdx < len) {
             if (gain != target && byteIdx % frameSize == 0) {
                 gain += (target - gain) * volumeSmoothing
-                if (abs(target - gain) < 0.0001f) gain = target
+                if (abs(target - gain) < 0.0001f) {
+                    gain = target
+                    if (gain == 0f) firstSilentByte = byteIdx
+                }
             }
             val low = data[offset + byteIdx].toInt() and 0xFF
             val high = data[offset + byteIdx + 1].toInt()
@@ -496,6 +506,8 @@ class AudioRenderer internal constructor(
             result[byteIdx + 1] = ((scaled shr 8) and 0xFF).toByte()
             byteIdx += 2
         }
+        // The ramp can still produce audible frames after the target reaches zero.
+        if (endingFade && gain == 0f) fadeEndFrame = minOf(fadeEndFrame, firstFrame + firstSilentByte / frameSize)
         appliedVolume = gain
         return result
     }
@@ -705,13 +717,17 @@ class AudioRenderer internal constructor(
         )
     }
 
-    fun setVolume(volume: Float) {
+    fun setVolume(
+        volume: Float,
+        endOfFade: Boolean = false,
+    ) {
         val clampedVol = volume.coerceIn(0.0f, 1.0f)
         synchronized(safeLock) {
             if (closed) return
             this.volume = clampedVol
             // Start a stream at its first requested gain instead of ramping from full volume.
             if (writtenFrameCount == 0L) appliedVolume = clampedVol
+            if (endOfFade) endingFade = true
         }
     }
 
@@ -725,6 +741,13 @@ class AudioRenderer internal constructor(
         }
 
     fun isPlaying(): Boolean = isPlaying && hasWrittenAudio
+
+    /** Count queued audio as the device consumes it, up to the first silent frame of a completed fade. */
+    fun renderedOutputMs(): Long =
+        synchronized(safeLock) {
+            if (closed) return 0L
+            minOf(currentOutputFrame(), fadeEndFrame) * 1_000L / sampleRate
+        }
 
     fun getAudioSessionId(): Int = 0
 
