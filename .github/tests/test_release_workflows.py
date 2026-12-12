@@ -86,7 +86,7 @@ class ReleaseWorkflowsTest(unittest.TestCase):
         script = step_script('release.yml', 'Validate and checksum release assets')
         assets = [
             'Metrolist.apk',
-            'Metrolist-izzy.apk',
+            'Metrolist-foss.apk',
             'Metrolist-KMP-mapping.txt',
             'metrolist-desktop-native-windows-x64-14.0.0.zip',
             'Metrolist-Desktop-Windows-arm64.zip',

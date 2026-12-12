@@ -311,8 +311,8 @@ jobs:
           expected=(
             "release-assets/Metrolist.apk"
             "release-assets/Metrolist-with-Google-Cast.apk"
-            # The FOSS APK keeps the asset name the IzzyOnDroid repository downloads.
-            "release-assets/Metrolist-izzy.apk"
+            # Publish the FOSS APK with a flavor-specific asset name.
+            "release-assets/Metrolist-foss.apk"
             "release-assets/Metrolist-KMP-mapping.txt"
             "release-assets/Metrolist.ipa"
             "release-assets/metrolist-altstore.json"

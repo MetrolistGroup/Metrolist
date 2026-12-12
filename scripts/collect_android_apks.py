@@ -11,8 +11,8 @@ from pathlib import Path
 VARIANTS = {
     "debug": ("standardDebug", "metrolist-android-{version}-debug.apk"),
     "release": ("standardRelease", "Metrolist.apk"),
-    # The FOSS build keeps the asset name the IzzyOnDroid repository downloads.
-    "foss": ("fossRelease", "Metrolist-izzy.apk"),
+    # Name the release artifact after its product flavor.
+    "foss": ("fossRelease", "Metrolist-foss.apk"),
 }
 
 

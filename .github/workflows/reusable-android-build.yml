@@ -195,7 +195,7 @@ jobs:
           BUILD_VARIANT: ${{ inputs.variant }}
           ASSEMBLE: ${{ inputs.assemble }}
           VERIFICATION_ONLY: ${{ inputs.variant == 'debug' && !inputs.upload-artifact && inputs.staging-release-tag == '' }}
-          # Keep the FOSS APK unsigned so IzzyOnDroid can rebuild and sign it. Release APKs are
+          # Keep the FOSS APK unsigned so downstream distributors can rebuild and sign it. Release APKs are
           # compressed before signing.
           KEYSTORE_PATH: ${{ inputs.variant == 'foss' && steps.signing.outputs.keystore_path || '' }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

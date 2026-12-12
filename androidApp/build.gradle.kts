@@ -426,9 +426,9 @@ val composeStringsResource =
 
 androidComponents {
     beforeVariants { variantBuilder ->
-        // The foss flavor exists for one artifact: the release APK F-Droid and IzzyOnDroid redistribute. Its
-        // debug and benchmark variants stay disabled so a build tree only ever holds that one foss APK;
-        // with them enabled, assembleDebug and assemble would drop extra foss APKs next to it.
+        // The foss flavor is distributed as one release APK. Its debug and benchmark variants stay
+        // disabled so a build tree only ever holds that one FOSS APK; with them enabled, assembleDebug
+        // and assemble would drop extra FOSS APKs next to it.
         if (variantBuilder.flavorName == "foss" && variantBuilder.buildType != "release") {
             variantBuilder.enable = false
         }

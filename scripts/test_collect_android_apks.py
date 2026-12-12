@@ -57,7 +57,7 @@ class CollectAndroidApksTest(unittest.TestCase):
             root = Path(directory)
             self.metadata(root, "fossRelease", ["universal"])
             collect(root, root / "dist", "14.0.0-rc0", "foss")
-            self.assertEqual({"Metrolist-izzy.apk"}, {path.name for path in (root / "dist").iterdir()})
+            self.assertEqual({"Metrolist-foss.apk"}, {path.name for path in (root / "dist").iterdir()})
 
     def test_nightly_build_metadata_version(self):
         with tempfile.TemporaryDirectory() as directory:
