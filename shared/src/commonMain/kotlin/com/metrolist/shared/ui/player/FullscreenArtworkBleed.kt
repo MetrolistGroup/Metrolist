@@ -204,6 +204,22 @@ internal fun FullscreenArtworkBleed(
         }
         val contrast =
             withContext(Dispatchers.Default) {
+                // Reads only the sampled region, once per bitmap: a full-size pixel copy ran small-heap phones out of
+                // memory, and on Android every readPixels call copies a whole hardware bitmap.
+                fun ImageBitmap.grid(
+                    xs: List<Int>,
+                    ys: List<Int>,
+                ): (Int, Int) -> Color {
+                    val cx = xs.map { it.coerceIn(0, width - 1) }
+                    val cy = ys.map { it.coerceIn(0, height - 1) }
+                    val left = cx.min()
+                    val top = cy.min()
+                    val regionWidth = cx.max() - left + 1
+                    val pixels = IntArray(regionWidth * (cy.max() - top + 1))
+                    readPixels(pixels, left, top, regionWidth, pixels.size / regionWidth)
+                    return { x, y -> Color(pixels[(cy[y] - top) * regionWidth + cx[x] - left]) }
+                }
+
                 fun samples(bounds: Rect): List<Color> {
                     val pxs =
                         List(8) { x ->
@@ -212,13 +228,13 @@ internal fun FullscreenArtworkBleed(
                         }
                     val pys = List(8) { y -> (bounds.top + bounds.height * (y + 0.5f) / 8 - coverTop) / displayScale }
                     val source =
-                        artwork.sampleGrid(
+                        artwork.grid(
                             pxs.map { (it * artwork.width / container.width).toInt() },
                             pys.map { (it * artwork.height / artHeight).toInt() },
                         )
                     val continuation =
                         pys.filter { it >= detailTop }.takeIf { it.isNotEmpty() }?.let { rows ->
-                            preview.sampleGrid(
+                            preview.grid(
                                 pxs.map { (it / SOFT_DIVISOR).toInt() },
                                 rows.map { ((it - detailTop) / SOFT_DIVISOR).toInt() },
                             )
@@ -239,9 +255,28 @@ internal fun FullscreenArtworkBleed(
                         }
                     }
                 }
-                computeFullscreenArtworkContrast(
-                    textBackgrounds = samples(textBounds),
-                    favoriteBackgrounds = favoriteBounds?.takeUnless { it.isEmpty }?.let(::samples),
+                val backgrounds = samples(textBounds)
+                val darkAlpha = lyricsContrastScrimAlpha(Color.Black, backgrounds)
+                val lightAlpha = lyricsContrastScrimAlpha(Color.White, backgrounds)
+                val lightText = lightAlpha <= darkAlpha
+                val favoriteContrast =
+                    favoriteBounds?.takeUnless { it.isEmpty }?.let { bounds ->
+                        val favoriteBackgrounds = samples(bounds)
+                        val foreground =
+                            if (favoriteBackgrounds.minOf { contrastRatio(Color.Black, it) } >
+                                favoriteBackgrounds.minOf { contrastRatio(Color.White, it) }
+                            ) {
+                                Color.Black
+                            } else {
+                                Color.White
+                            }
+                        val scrim = if (foreground == Color.Black) Color.White else Color.Black
+                        foreground to scrim.copy(alpha = lyricsContrastScrimAlpha(foreground, favoriteBackgrounds))
+                    }
+                FullscreenArtworkContrast(
+                    textColor = if (lightText) Color.White else Color.Black,
+                    favoriteColor = favoriteContrast?.first,
+                    favoriteScrimColor = favoriteContrast?.second,
                 )
             }
         onContrast(url, contrast)
@@ -272,166 +307,6 @@ internal fun FullscreenArtworkBleed(
             }
         }
     }
-}
-
-/**
- * Computes metadata and favorite contrast for wide static artwork rendered over a center-cropped blurred backdrop.
- */
-@Composable
-internal fun FullscreenBackdropContrastEffect(
-    url: String,
-    artwork: ImageBitmap?,
-    viewport: IntSize,
-    scrimAlpha: Float,
-    bottomGradientSeam: Float?,
-    textBounds: Rect?,
-    favoriteBounds: Rect?,
-    onContrastChanged: (String, FullscreenArtworkContrast?) -> Unit,
-) {
-    val onContrast by rememberUpdatedState(onContrastChanged)
-    if (artwork == null || artwork.width <= 0 || artwork.height <= 0 || textBounds == null || textBounds.isEmpty) {
-        LaunchedEffect(url, artwork, textBounds) { onContrast(url, null) }
-        return
-    }
-    if (viewport.width <= 0 || viewport.height <= 0) return
-
-    LaunchedEffect(url, artwork, viewport, scrimAlpha, bottomGradientSeam, textBounds, favoriteBounds) {
-        val contrast =
-            withContext(Dispatchers.Default) {
-                val ratio = artwork.width.toFloat() / artwork.height
-                val imageHeight = max(viewport.height.toFloat(), viewport.width / ratio)
-                val imageWidth = imageHeight * ratio
-                val cropX = (viewport.width - imageWidth) / 2f
-                val cropY = (viewport.height - imageHeight) / 2f
-                val blurRadius = (artwork.height / 32).coerceAtLeast(1)
-
-                fun samples(bounds: Rect): List<Color> {
-                    val vxs = List(8) { x -> bounds.left + bounds.width * (x + 0.5f) / 8f }
-                    val vys = List(8) { y -> bounds.top + bounds.height * (y + 0.5f) / 8f }
-                    val grid =
-                        artwork.sampleBlurredGrid(
-                            xs = vxs.map { ((it - cropX) / imageWidth * artwork.width).toInt() },
-                            ys = vys.map { ((it - cropY) / imageHeight * artwork.height).toInt() },
-                            radius = blurRadius,
-                        )
-                    return buildList(64) {
-                        repeat(8) { y ->
-                            val verticalFraction = (vys[y] / viewport.height).coerceIn(0f, 1f)
-                            val gradientAlpha =
-                                bottomGradientSeam?.let { seam ->
-                                    when {
-                                        verticalFraction <= seam -> {
-                                            0f
-                                        }
-
-                                        verticalFraction < 0.92f -> {
-                                            0.18f * (verticalFraction - seam) / (0.92f - seam).coerceAtLeast(0.001f)
-                                        }
-
-                                        else -> {
-                                            0.18f + 0.20f * (verticalFraction - 0.92f) / 0.08f
-                                        }
-                                    }
-                                } ?: 0f
-                            repeat(8) { x ->
-                                val baseColor = grid(x, y).compositeOver(Color.Black)
-                                val scrimmed = Color.Black.copy(alpha = scrimAlpha).compositeOver(baseColor)
-                                add(
-                                    if (gradientAlpha > 0f) {
-                                        Color.Black.copy(alpha = gradientAlpha).compositeOver(scrimmed)
-                                    } else {
-                                        scrimmed
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-
-                computeFullscreenArtworkContrast(
-                    textBackgrounds = samples(textBounds),
-                    favoriteBackgrounds = favoriteBounds?.takeUnless { it.isEmpty }?.let(::samples),
-                )
-            }
-        onContrast(url, contrast)
-    }
-}
-
-// Reads only the sampled region, once per bitmap: a full-size pixel copy ran small-heap phones out of
-// memory, and on Android every readPixels call copies a whole hardware bitmap.
-private fun ImageBitmap.sampleGrid(
-    xs: List<Int>,
-    ys: List<Int>,
-): (Int, Int) -> Color {
-    val cx = xs.map { it.coerceIn(0, width - 1) }
-    val cy = ys.map { it.coerceIn(0, height - 1) }
-    val left = cx.min()
-    val top = cy.min()
-    val regionWidth = cx.max() - left + 1
-    val pixels = IntArray(regionWidth * (cy.max() - top + 1))
-    readPixels(pixels, left, top, regionWidth, pixels.size / regionWidth)
-    return { x, y -> Color(pixels[(cy[y] - top) * regionWidth + cx[x] - left]) }
-}
-
-private fun ImageBitmap.sampleBlurredGrid(
-    xs: List<Int>,
-    ys: List<Int>,
-    radius: Int,
-): (Int, Int) -> Color {
-    val cx = xs.map { it.coerceIn(0, width - 1) }
-    val cy = ys.map { it.coerceIn(0, height - 1) }
-    val left = (cx.min() - radius).coerceAtLeast(0)
-    val top = (cy.min() - radius).coerceAtLeast(0)
-    val right = (cx.max() + radius).coerceAtMost(width - 1)
-    val bottom = (cy.max() + radius).coerceAtMost(height - 1)
-    val regionWidth = right - left + 1
-    val pixels = IntArray(regionWidth * (bottom - top + 1))
-    readPixels(pixels, left, top, regionWidth, pixels.size / regionWidth)
-    return { x, y ->
-        var rSum = 0f
-        var gSum = 0f
-        var bSum = 0f
-        var aSum = 0f
-        for (dy in -1..1) {
-            val py = (cy[y] + dy * radius).coerceIn(top, bottom) - top
-            for (dx in -1..1) {
-                val px = (cx[x] + dx * radius).coerceIn(left, right) - left
-                val c = Color(pixels[py * regionWidth + px])
-                rSum += c.red
-                gSum += c.green
-                bSum += c.blue
-                aSum += c.alpha
-            }
-        }
-        Color(rSum / 9f, gSum / 9f, bSum / 9f, aSum / 9f)
-    }
-}
-
-private fun computeFullscreenArtworkContrast(
-    textBackgrounds: List<Color>,
-    favoriteBackgrounds: List<Color>?,
-): FullscreenArtworkContrast {
-    val darkAlpha = lyricsContrastScrimAlpha(Color.Black, textBackgrounds)
-    val lightAlpha = lyricsContrastScrimAlpha(Color.White, textBackgrounds)
-    val lightText = lightAlpha <= darkAlpha
-    val favoriteContrast =
-        favoriteBackgrounds?.let { backgrounds ->
-            val foreground =
-                if (backgrounds.minOf { contrastRatio(Color.Black, it) } >
-                    backgrounds.minOf { contrastRatio(Color.White, it) }
-                ) {
-                    Color.Black
-                } else {
-                    Color.White
-                }
-            val scrim = if (foreground == Color.Black) Color.White else Color.Black
-            foreground to scrim.copy(alpha = lyricsContrastScrimAlpha(foreground, backgrounds))
-        }
-    return FullscreenArtworkContrast(
-        textColor = if (lightText) Color.White else Color.Black,
-        favoriteColor = favoriteContrast?.first,
-        favoriteScrimColor = favoriteContrast?.second,
-    )
 }
 
 internal fun fullscreenArtworkDetailTop(

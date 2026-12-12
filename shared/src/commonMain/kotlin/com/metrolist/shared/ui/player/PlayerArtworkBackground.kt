@@ -86,6 +86,7 @@ import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PrefetchPlayerArtwork
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.lyrics.lyricsContrastScrimAlpha
 import com.metrolist.shared.ui.components.playbackAnimationDelayMillis
 import com.metrolist.shared.ui.components.playbackAnimationOrigin
 import com.metrolist.shared.ui.utils.artworkHorizontalProgressiveBlur
@@ -427,30 +428,20 @@ internal fun FullscreenThumbnailBackground(
                 )
                 return@PlayerBackgroundArtwork
             }
-            if (fitWideArtwork) {
-                FullscreenBackdropContrastEffect(
-                    url = currentUrl,
-                    artwork = artworkBitmap,
-                    viewport = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) },
-                    scrimAlpha = effectiveBackdropScrimAlpha(BLURRED_ARTWORK_SCRIM_ALPHA),
-                    bottomGradientSeam = seam.takeIf { playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK },
-                    textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
-                    favoriteBounds = favoriteBounds.takeIf { currentUrl == thumbnailUrl },
-                    onContrastChanged = onContrastChanged,
-                )
+            if (fitWideArtwork && currentUrl == thumbnailUrl) {
+                LaunchedEffect(currentUrl) { onContrastChanged(currentUrl, WideArtworkContrast) }
             }
             val backdropBitmap = if (canvasTall) null else canvasFrame ?: artworkBitmap
             if (backdropBitmap != null && (hasVideo || fitWideArtwork)) {
                 FullscreenBlurredBackdropCanvas(
                     artwork = backdropBitmap,
-                    scrimAlpha = BLURRED_ARTWORK_SCRIM_ALPHA,
+                    scrimAlpha = if (fitWideArtwork) WideArtworkScrimAlpha else BLURRED_ARTWORK_SCRIM_ALPHA,
                 )
             }
 
             if (artworkBitmap != null) {
                 Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = 1f - videoVisible }) {
                     if (fitWideArtwork) {
-                        // The contrast sampler expects only the blurred backdrop behind the controls.
                         val fitHeight =
                             with(density) {
                                 minOf(
@@ -937,8 +928,6 @@ private fun DrawScope.drawFullscreenCrop(
     )
 }
 
-private fun effectiveBackdropScrimAlpha(scrimAlpha: Float): Float = if (supportsNativeBlur()) scrimAlpha else max(scrimAlpha, 0.34f)
-
 @Composable
 private fun FullscreenBlurredBackdropCanvas(
     artwork: ImageBitmap,
@@ -950,7 +939,7 @@ private fun FullscreenBlurredBackdropCanvas(
         artwork = artwork,
         modifier = Modifier.fillMaxSize(),
         blurRadiusPx = with(LocalDensity.current) { blurRadius.toPx() },
-        scrimAlpha = effectiveBackdropScrimAlpha(scrimAlpha),
+        scrimAlpha = if (supportsNativeBlur()) scrimAlpha else max(scrimAlpha, 0.34f),
         cropOverride = cropOverride,
     )
 }
@@ -1038,6 +1027,10 @@ internal val LandscapePlayerArtworkSize = 392.dp
 private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
 internal val PlayerArtworkCornerRadius = 12.dp
 val PlayerArtworkShape = RoundedCornerShape(PlayerArtworkCornerRadius)
+
+// Even a white poster must leave enough contrast behind the controls after platform blur.
+private val WideArtworkContrast = FullscreenArtworkContrast(Color.White, Color.White, Color.Transparent)
+private val WideArtworkScrimAlpha = lyricsContrastScrimAlpha(WideArtworkContrast.textColor, listOf(Color.White))
 private val FullscreenBackdropBlurRadius = 48.dp
 private val FullscreenBottomBlurRadius = 24.dp
 private const val BLURRED_ARTWORK_SCRIM_ALPHA = 0.12f
