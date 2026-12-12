@@ -328,6 +328,9 @@ class MusicService :
 
         internal val running = MutableStateFlow(false)
 
+        // App connections and media-session clients can select playback independently.
+        internal val explicitPlaybackGeneration = AtomicLong()
+
         // Car App 1.9 still requires a MediaSessionCompat token for templated playback controls.
         @Suppress("DEPRECATION")
         internal val compatSessionToken = MutableStateFlow<MediaSessionCompat.Token?>(null)
