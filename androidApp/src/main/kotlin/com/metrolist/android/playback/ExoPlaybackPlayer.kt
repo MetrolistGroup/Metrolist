@@ -2746,6 +2746,7 @@ class ExoPlaybackPlayer(
             val tailStopped = !tail.player.isPlaying && tail.player.playbackState != Player.STATE_BUFFERING
             val nowMs = SystemClock.elapsedRealtime()
             val tailPositionMs = tail.positionMs()
+            tail.audioSource?.updatePlaybackPosition(tailPositionMs)
             if (tailPositionMs > tail.lastProgressPositionMs) {
                 tail.lastProgressPositionMs = tailPositionMs
                 tail.stalledSinceMs = null
@@ -2758,7 +2759,7 @@ class ExoPlaybackPlayer(
                 playbackCrossfadeProgress(
                     tail.startPositionMs,
                     tail.endPositionMs,
-                    tail.positionMs(),
+                    tailPositionMs,
                     outgoingHasEnded = tail.player.playbackState == Player.STATE_ENDED,
                 )
             if (promotedHeld || tailStopped || tailStalled || progress >= 1f) {
@@ -2772,7 +2773,7 @@ class ExoPlaybackPlayer(
             tail.reporter.onPlaybackSample(
                 playbackInstanceId = tail.instanceId,
                 resource = tail.resource,
-                positionMs = tail.positionMs(),
+                positionMs = tailPositionMs,
                 isRendering = tail.player.isPlaying,
                 wantsPlayback = tail.player.playWhenReady,
                 playbackSpeed = _playbackSpeed.value,
