@@ -120,9 +120,9 @@ import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.CarouselItemSize
 import com.metrolist.shared.constants.CarouselItemSpacing
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.about
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.album_type
+import com.metrolist.shared.generated.resources.artist_about_title
 import com.metrolist.shared.generated.resources.artist_actions
 import com.metrolist.shared.generated.resources.artist_latest_release
 import com.metrolist.shared.generated.resources.artist_play_all
@@ -1786,7 +1786,7 @@ private fun ArtistAboutCard(
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Column(modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(top = 15.dp)) {
             SectionTitle(
-                title = stringResource(Res.string.about),
+                title = stringResource(Res.string.artist_about_title),
                 modifier = Modifier.padding(horizontal = if (isWide) 24.dp else 16.dp),
                 isWide = isWide,
             )
@@ -1882,7 +1882,7 @@ private fun ArtistAbout(
     ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
             Text(
-                stringResource(Res.string.about),
+                stringResource(Res.string.artist_about_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = contentColor.copy(alpha = 0.85f),

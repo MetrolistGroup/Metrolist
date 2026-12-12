@@ -5594,6 +5594,8 @@
     <string name="could_not_load_info">Couldn\u0027t load artist info</string>
     <string name="lastfm_profile_hint">You can help by adding information to their Last.fm profile.</string>
     <string name="lastfm_link_text">Last.fm profile</string>
+    <!-- Translators: Heading above the artist biography card on the Artist screen. Not the Settings About destination. -->
+    <string name="artist_about_title">About</string>
     <string name="artist_monthly_audience">Monthly audience</string>
     <string name="total_views">Total views</string>
     <string name="no_bio_title">No bio available</string>

@@ -90,7 +90,7 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.SuccessResult
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.about
+import com.metrolist.shared.generated.resources.artist_about_title
 import com.metrolist.shared.generated.resources.artist_lastfm_biography
 import com.metrolist.shared.generated.resources.artist_lastfm_listeners
 import com.metrolist.shared.generated.resources.artist_lastfm_read_more
@@ -475,7 +475,7 @@ fun AboutArtistContent(
             if (!info?.description.isNullOrBlank()) {
                 item(key = "description", contentType = "description") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 24.dp)) {
-                        Text(stringResource(Res.string.about), style = MaterialTheme.typography.titleLargeEmphasized)
+                        Text(stringResource(Res.string.artist_about_title), style = MaterialTheme.typography.titleLargeEmphasized)
                         Spacer(Modifier.height(12.dp))
                         ExpandableText(
                             text = info.description,
