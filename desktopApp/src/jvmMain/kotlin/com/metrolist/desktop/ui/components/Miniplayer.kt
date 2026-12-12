@@ -127,7 +127,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ArtistSubtitle
 import com.metrolist.shared.ui.components.MetadataLink
 import com.metrolist.shared.ui.components.lyrics.contextLyricsText
-import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
+import com.metrolist.shared.ui.components.lyrics.rememberLyricsLineSyncState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
@@ -579,8 +579,8 @@ private fun MiniplayerLyrics(
         val castState = PlayerState.castManager.state.value
         val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
         val playbackSpeed by PlayerState.player.playbackSpeed.collectAsState()
-        val position =
-            rememberCaptionLyricsPositionState(
+        val lineSync =
+            rememberLyricsLineSyncState(
                 lyrics = lyrics,
                 currentPositionFlow = PlayerState.playbackPosition,
                 positionReader = PlayerState::currentMediaPositionMs,
@@ -591,23 +591,16 @@ private fun MiniplayerLyrics(
                 isCasting = castStatus.first,
                 isBuffering = castStatus.second,
             )
-        val selectedIndex by remember(lyrics, position, hasTiming) {
-            derivedStateOf(structuralEqualityPolicy()) { if (hasTiming) LyricsUtils.findCurrentLineIndex(lyrics, position.value) else -1 }
-        }
-        val activeIndex by remember(lyrics, position, selectedIndex) {
-            val line = lyrics.getOrNull(selectedIndex)
-            val next = lyrics.getOrNull(selectedIndex + 1)
-            val end = line?.let { LyricsUtils.getLineEndTime(it, next) } ?: 0L
-            val visibleUntil =
-                when {
-                    next == null -> end + 2_000L
-                    next.time - end > 5_000L -> end
-                    else -> Long.MAX_VALUE
-                }
-            derivedStateOf(structuralEqualityPolicy()) { if (position.value <= visibleUntil) selectedIndex else -1 }
+        val activeIndex by remember(lineSync) {
+            derivedStateOf(structuralEqualityPolicy()) { lineSync.activeLineIndices.lastOrNull() ?: -1 }
         }
         if (hasTiming && maxHeight < 72.dp) {
-            lyrics.getOrNull(activeIndex)?.let { line ->
+            val compactIndex by remember(lineSync) {
+                derivedStateOf(structuralEqualityPolicy()) {
+                    if (lineSync.gapRange != null) -1 else lineSync.displayedLineIndex
+                }
+            }
+            lyrics.getOrNull(compactIndex)?.let { line ->
                 Text(
                     text = contextLyricsText(line),
                     modifier = Modifier.fillMaxWidth(),

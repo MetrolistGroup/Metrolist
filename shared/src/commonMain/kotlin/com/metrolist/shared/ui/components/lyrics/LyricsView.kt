@@ -380,54 +380,27 @@ fun LyricsView(
         }
     val isWordByWord =
         remember(lyrics, isLrcSynced, animStyle, Settings.shared.isLyricsRomanizationActive) {
-            isLrcSynced &&
-                animStyle != LyricsAnimationStyle.NONE &&
-                lyrics.any { it.hasAnimatedWordTiming(Settings.shared.isLyricsRomanizationActive) }
+            isWordByWordLyrics(lyrics, isLrcSynced, animStyle, Settings.shared.isLyricsRomanizationActive)
         }
 
     val clockEnabled = isVisible && lyrics.isNotEmpty() && isLrcSynced
-    val deadlines =
-        remember(timelineItems, lyrics, isWordByWord) {
-            if (isWordByWord) emptyList() else buildLineLyricsDeadlines(timelineItems, lyrics)
-        }
-    val deadlinePosition =
-        if (!isWordByWord) {
-            rememberDeadlineLyricsPositionState(
-                positionFlow = positionFlow,
-                deadlines = deadlines,
-                playbackSpeed = playbackSpeed,
-                positionReader = positionReader,
-                isPlaying = isPlaying,
-                songId = currentSongKey,
-                timingOffsetMs = effectiveOffsetMs,
-                isCasting = isCasting,
-                enabled = clockEnabled,
-                isBuffering = isBuffering,
-            )
-        } else {
-            null
-        }
-    val lyricsPositionState =
-        if (deadlinePosition != null) {
-            remember(deadlinePosition, effectiveOffsetMs) {
-                derivedStateOf { lyricsPositionForOffset(deadlinePosition.value.positionMs, effectiveOffsetMs) }
-            }
-        } else {
-            val smoothPosition =
-                rememberSmoothLyricsPositionState(
-                    positionFlow = positionFlow,
-                    playbackSpeed = playbackSpeed,
-                    positionReader = positionReader,
-                    isPlaying = isPlaying,
-                    songId = currentSongKey,
-                    isCasting = isCasting,
-                    isBuffering = isBuffering,
-                    enabled = clockEnabled,
-                )
-            remember(smoothPosition, effectiveOffsetMs) {
-                derivedStateOf { lyricsPositionForOffset(smoothPosition.longValue, effectiveOffsetMs) }
-            }
-        }
+    val viewPosition =
+        rememberLyricsViewPosition(
+            lyrics = lyrics,
+            timelineItems = timelineItems,
+            isWordByWord = isWordByWord,
+            positionFlow = positionFlow,
+            positionReader = positionReader,
+            playbackSpeed = playbackSpeed,
+            isPlaying = isPlaying,
+            songKey = currentSongKey,
+            effectiveOffsetMs = effectiveOffsetMs,
+            isCasting = isCasting,
+            isBuffering = isBuffering,
+            enabled = clockEnabled,
+        )
+    val deadlinePosition = viewPosition.deadlinePosition
+    val lyricsPositionState = viewPosition.position
 
     val stablePositionProvider: () -> Long =
         remember(lyricsPositionState) {
