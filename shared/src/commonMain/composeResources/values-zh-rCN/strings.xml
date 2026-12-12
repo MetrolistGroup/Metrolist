@@ -1870,4 +1870,8 @@
     <string name="settings_ai_lyrics_translation">AI 歌词翻译</string>
     <string name="cast_add_device_url">通过 URL 添加设备</string>
     <string name="cast_keep_app_open">保持 Metrolist 打开以实现不间断投放。</string>
+    <string name="cast_background_expired">后台投放已结束。请重新连接并保持 Metrolist 打开。</string>
+    <string name="cast_listen_together_active">投放前请先退出一起听。</string>
+    <string name="cast_device_description_url">设备描述 URL</string>
+    <string name="cast_device_description_url_hint">使用渲染器的 HTTP 设备描述 URL 及其私有 IPv4 地址。不支持主机名。</string>
 </resources>
