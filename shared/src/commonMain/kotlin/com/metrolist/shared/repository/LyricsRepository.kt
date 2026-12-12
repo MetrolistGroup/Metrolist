@@ -223,9 +223,17 @@ private fun mergeRomanizedWords(
             existing.getOrNull(index)?.takeIf(::keep) ?: word
         }
     }
+
+    // A provider can supply backing words out of order. Match each occurrence only once.
+    fun timing(word: WordTimestamp) = Triple(word.isBackground, word.startTime, word.endTime)
+
+    val byTiming = existing.filter(::keep).groupBy(::timing).mapValues { ArrayDeque(it.value) }
+    val merged = generated.map { word -> byTiming[timing(word)]?.removeFirstOrNull() ?: word }
+    if (byTiming.values.all { it.isEmpty() }) return merged
+
     val preservedBackground = existing.filter { it.isBackground && keep(it) }
-    if (preservedBackground.isEmpty()) return generated
-    val generatedMain = generated.filterNot(WordTimestamp::isBackground)
+    if (preservedBackground.isEmpty()) return merged
+    val generatedMain = merged.filterNot(WordTimestamp::isBackground)
     val uncoveredGeneratedBackground =
         generated.filter { word ->
             word.isBackground &&
