@@ -139,10 +139,7 @@ class SongDownloadManager(
     }
 
     suspend fun clearDownloads(): Boolean {
-        synchronized(queueLock) {
-            readTrackedPlaylistIds().forEach(DownloadedPlaylists::stop)
-        }
-        cancelAll().join()
+        cancelAll(clearHistory = true).join()
         persistence.flush()
         return audioCacheManager.clearDownloads()
     }
@@ -190,15 +187,12 @@ class SongDownloadManager(
             queueRestored.await()
             synchronized(queueLock) {
                 DownloadedPlaylists.stop(id)
+                val stopped = setOf(id)
                 val remaining =
                     readQueue().mapNotNull { request ->
-                        if (id !in request.playlistIds || !request.isPending) return@mapNotNull request
-                        val owners = request.playlistIds - id
-                        if (owners.isEmpty() && !request.requestedSeparately) {
+                        request.withoutPlaylists(stopped) ?: run {
                             activeDownloads[request.song.id]?.control?.cancel()
                             null
-                        } else {
-                            request.copy(playlistIds = owners)
                         }
                     }
                 writeQueue(remaining)
@@ -406,14 +400,25 @@ class SongDownloadManager(
             synchronized(queueLock) { writeQueue(readQueue().filterNot { it.state == DownloadQueueState.FAILED }) }
         }
 
-    fun cancelAll() =
+    fun cancelAll() = cancelAll(clearHistory = false)
+
+    private fun cancelAll(clearHistory: Boolean) =
         workerScope.launch {
             queueRestored.await()
             synchronized(queueLock) {
                 cancellationRevision++
-                val pending = readQueue().filter { it.isPending }
-                pending.flatMapTo(mutableSetOf()) { it.playlistIds }.forEach(DownloadedPlaylists::stop)
-                writeQueue(cancelDownloadQueue(readQueue()))
+                val queue = readQueue()
+                val pending = queue.filter { it.isPending }
+                val stopped = if (clearHistory) readTrackedPlaylistIds() else pending.flatMapTo(mutableSetOf()) { it.playlistIds }
+                stopped.forEach(DownloadedPlaylists::stop)
+                val cancelled = cancelDownloadQueue(queue)
+                val remaining =
+                    if (clearHistory) {
+                        cancelled.filterNot { it.state == DownloadQueueState.PREVIOUSLY_FAILED }
+                    } else {
+                        cancelled.mapNotNull { it.withoutPlaylists(stopped) }
+                    }
+                writeQueue(remaining)
                 pending.forEach { activeDownloads[it.song.id]?.control?.cancel() }
             }
             persistence.flush()
@@ -430,21 +435,12 @@ class SongDownloadManager(
             synchronized(queueLock) {
                 if (trackedPlaylistId != null && trackedPlaylistId !in readTrackedPlaylistIds()) return 0
                 if (syncRevision != null && syncRevision != cancellationRevision) return 0
-                val queue = readQueue()
-                val starts = queue.filterNot { it.state == DownloadQueueState.CANCELLED }.map { it.state }.isTerminalBatch()
-                val retained = if (starts) queue.filter { it.state == DownloadQueueState.CANCELLED } else queue
-                val previous = queue.associateBy { it.song.id }
+                val retained = prepareDownloadBatch(readQueue())
                 val merged =
-                    mergeDownloadQueue(
-                        retained,
-                        previous,
-                        songs,
-                        System.currentTimeMillis(),
-                        trackedPlaylistId,
-                        syncing = syncRevision != null,
-                    )
+                    mergeDownloadQueue(retained, songs, System.currentTimeMillis(), trackedPlaylistId, syncing = syncRevision != null)
                 if (merged == retained) return 0
                 writeQueue(merged)
+                val previous = retained.associateBy { it.song.id }
                 merged.count { it.state != previous[it.song.id]?.state }
             }
         return added
@@ -529,7 +525,7 @@ class SongDownloadManager(
     }
 
     internal fun aggregateNotification(): Notification {
-        val requests = queuedRequests().filterNot { it.state == DownloadQueueState.CANCELLED }
+        val requests = queuedRequests().filter { it.inCurrentBatch }
         val completedCount = requests.count { it.state == DownloadQueueState.COMPLETED }
         val failedCount = requests.count { it.state == DownloadQueueState.FAILED }
         val running = requests.firstOrNull { it.state == DownloadQueueState.RUNNING }
@@ -723,9 +719,7 @@ internal fun cancelDownloadQueue(
 ): List<DownloadRequest> {
     val updated =
         queue.map {
-            if ((song == null && it.state != DownloadQueueState.COMPLETED) ||
-                it.song.id == song?.id
-            ) {
+            if ((song == null && it.isPending) || it.song.id == song?.id) {
                 it.copy(state = DownloadQueueState.CANCELLED)
             } else {
                 it
@@ -785,9 +779,20 @@ internal fun retryDownloadQueue(
         }
     }
 
+internal fun prepareDownloadBatch(queue: List<DownloadRequest>): List<DownloadRequest> {
+    if (!queue.filter { it.inCurrentBatch }.map { it.state }.isTerminalBatch()) return queue
+    // Keep failed owners for later retries without counting old failures in a new batch.
+    return queue.mapNotNull {
+        when (it.state) {
+            DownloadQueueState.COMPLETED -> null
+            DownloadQueueState.FAILED -> it.copy(state = DownloadQueueState.PREVIOUSLY_FAILED)
+            else -> it
+        }
+    }
+}
+
 internal fun mergeDownloadQueue(
     queue: List<DownloadRequest>,
-    previousRequests: Map<String, DownloadRequest>,
     songs: List<SongItem>,
     enqueuedAt: Long,
     playlistId: String?,
@@ -799,10 +804,9 @@ internal fun mergeDownloadQueue(
     val paused = syncing && queue.any { it.state == DownloadQueueState.PAUSED }
     songs.filterNot { it.isUnavailable || it.isLocal }.forEach { song ->
         val index = indexes[song.id]
-        // A new batch clears failed rows, but a retried song still belongs to its earlier requesters.
-        val previous = index?.let { requests[it] } ?: previousRequests[song.id]
+        val previous = index?.let { requests[it] }
         if (syncing && previous?.state == DownloadQueueState.CANCELLED) return@forEach
-        val pending = previous?.takeIf { it.isPending }
+        val pending = previous?.takeIf { it.retainsOwnership }
         val request =
             pending?.takeIf { it.state.isRunnable || (syncing && it.state == DownloadQueueState.PAUSED) }
                 ?: DownloadRequest(
@@ -840,8 +844,21 @@ internal data class DownloadRequest(
     // Older queues did not record ownership. Keep those requests when stopping one playlist.
     val requestedSeparately: Boolean = true,
 ) {
+    val inCurrentBatch: Boolean
+        get() = state != DownloadQueueState.CANCELLED && state != DownloadQueueState.PREVIOUSLY_FAILED
+
     val isPending: Boolean
-        get() = state != DownloadQueueState.CANCELLED && state != DownloadQueueState.COMPLETED
+        get() = inCurrentBatch && state != DownloadQueueState.COMPLETED
+
+    val retainsOwnership: Boolean
+        get() = isPending || state == DownloadQueueState.PREVIOUSLY_FAILED
+
+    fun withoutPlaylists(stopped: Set<String>): DownloadRequest? {
+        if (!retainsOwnership || playlistIds.none { it in stopped }) return this
+        val owners = playlistIds - stopped
+        if (owners.isEmpty() && !requestedSeparately) return null
+        return copy(playlistIds = owners)
+    }
 }
 
 @Serializable
@@ -850,6 +867,7 @@ internal enum class DownloadQueueState {
     RUNNING,
     PAUSED,
     FAILED,
+    PREVIOUSLY_FAILED,
     COMPLETED,
     CANCELLED,
 }
@@ -866,7 +884,7 @@ internal val DownloadQueueState.isTerminal: Boolean
 internal fun Iterable<DownloadQueueState>.isTerminalBatch(): Boolean = any() && all { it.isTerminal }
 
 internal fun downloadCompletionSummary(queue: List<DownloadRequest>): Pair<Int, Int>? {
-    val requests = queue.filterNot { it.state == DownloadQueueState.CANCELLED }
+    val requests = queue.filter { it.inCurrentBatch }
     if (!requests.map { it.state }.isTerminalBatch()) return null
     val completed = requests.count { it.state == DownloadQueueState.COMPLETED }
     return completed to (requests.size - completed)

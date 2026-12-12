@@ -28,6 +28,8 @@ Playlist download subscriptions and download queues stay on each device. Restori
 
 On Android, Cancel all in the notification or download queue stops pending downloads and their playlist subscriptions. The queue asks for confirmation first. Dismissing the dialog leaves the queue running. Stop downloading in a partially downloaded playlist keeps completed files and requests shared with other playlists or queued separately. Requests saved before the app recorded their source are treated as separate downloads.
 
+Android remembers which playlists requested a failed song across later download batches. Earlier failures stay out of the current progress and notification counts. If another playlist retries the song, stopping that playlist leaves the original request intact.
+
 Desktop saves audio before fetching optional artwork. If saving the artwork path fails with an I/O error, it logs a warning, retains the completed audio and its previous catalog entry, and attempts to delete the unreferenced thumbnail. Cancellation still stops enrichment and runs its cleanup.
 
 Download queues stay on the device and are excluded from portable settings backups. Android stores the queue separately from the main settings file and migrates an existing queue on first use.
