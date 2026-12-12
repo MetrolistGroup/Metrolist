@@ -52,10 +52,12 @@ internal fun limusicToMlx(
     for ((id, name) in result.singers) {
         builder.agent(id, if (id == "v1000") AgentType.GROUP else AgentType.PERSON, name)
     }
+    val hasRomanization = result.lines.any { !it.romanized.isNullOrBlank() }
     for (line in result.lines) {
         val words = line.words.orEmpty()
         val start = line.start ?: words.minOfOrNull { it.start }
         val end = line.end ?: words.maxOfOrNull { it.end }
+        if (start == null && line.text.isBlank()) continue
         check(start == null || (start >= 0 && (end == null || end >= start))) { "Invalid Limusic line timing" }
         check(words.all { it.start >= 0 && it.end >= it.start }) { "Invalid Limusic word timing" }
         when {
@@ -64,7 +66,7 @@ internal fun limusicToMlx(
             }
 
             end == null -> {
-                builder.line(start, line.text)
+                builder.line(start, line.text, line.agent)
             }
 
             words.isEmpty() -> {
@@ -83,7 +85,8 @@ internal fun limusicToMlx(
                 )
             }
         }
-        if (start != null && !line.romanized.isNullOrBlank()) builder.romanLine(start, line.romanized)
+        // MLX pairs lines with the same timestamp by occurrence, including empty readings.
+        if (hasRomanization) builder.romanLine(start ?: 0L, line.romanized.orEmpty())
     }
     return builder.build()
 }

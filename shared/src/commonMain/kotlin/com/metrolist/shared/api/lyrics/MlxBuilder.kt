@@ -124,8 +124,9 @@ class MlxBuilder {
     fun line(
         startMs: Long,
         text: String,
+        agentId: String? = null,
     ): MlxBuilder {
-        lyricLines.append(ts(startMs))
+        lyricLines.append(ts(startMs, agentId))
         lyricLines.appendLine(text)
         return this
     }
@@ -270,7 +271,10 @@ class MlxBuilder {
             }
         }
 
-    private fun ts(ms: Long): String {
+    private fun ts(
+        ms: Long,
+        agentId: String? = null,
+    ): String {
         val m = ms / 60_000L
         val s = (ms % 60_000L) / 1_000L
         val mil = ms % 1_000L
@@ -281,6 +285,10 @@ class MlxBuilder {
             append(s.toString().padStart(2, '0'))
             append('.')
             append(mil.toString().padStart(3, '0'))
+            if (agentId != null) {
+                append('|')
+                append(agentId)
+            }
             append(']')
         }
     }

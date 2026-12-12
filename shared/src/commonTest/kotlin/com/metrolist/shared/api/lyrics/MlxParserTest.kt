@@ -22,7 +22,8 @@ class MlxParserTest {
                   {"text":"ing","start_ms":17577,"end_ms":18821},
                   {"text":"Echo","start_ms":17113,"end_ms":17930,"bg":true}
                 ]},
-                {"time_ms":19600,"text":"Next line"}
+                {"time_ms":19600,"agent":"v2","text":"Next line"},
+                {"time_ms":19600,"agent":"v1","text":"朝","romanized":"asa"}
               ]
             }
             """.trimIndent()
@@ -41,6 +42,8 @@ class MlxParserTest {
         assertEquals(17.327, words[1].startTime)
         assertTrue(words.last().isBackground)
         assertEquals(19_600L, document.lines.last().time)
+        assertEquals("v1", document.lines.last().agent)
+        assertEquals(listOf(null, null, "asa"), document.lines.map { it.romanizedText })
     }
 
     @Test
