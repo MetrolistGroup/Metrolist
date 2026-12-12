@@ -1134,7 +1134,8 @@ fun PlayerScreen(
     var canvasMinimalUi by rememberSaveable { mutableStateOf(false) }
     if (!isCanvasBackdropVisible || !allowArtworkExpansion) canvasMinimalUi = false
     val shouldFetchLyrics = playerContentState.isActive && (uiState.isLyricsVisible || uiState.isSubtitleActive)
-    val shouldLoadLyrics = shouldFetchLyrics || (playerContentState.isActive && (Settings.shared.showLyricsOnPlayer || canvasMinimalUi))
+    val showActiveLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi
+    val shouldLoadLyrics = shouldFetchLyrics || (playerContentState.isActive && showActiveLyrics)
 
     LaunchedEffect(
         currentSong?.id,
@@ -1244,8 +1245,12 @@ fun PlayerScreen(
                 if (isTv) {
                     (isLandscape || screenWidth > maxHeight) && screenWidth >= 600.dp && maxHeight >= 320.dp
                 } else {
-                    playerLayoutMode(screenWidth, maxHeight, useTwoPanesOnLargePortrait, uiState.isLyricsVisible) ==
-                        PlayerLayoutMode.LANDSCAPE
+                    playerLayoutMode(
+                        screenWidth,
+                        maxHeight,
+                        useTwoPanesOnLargePortrait,
+                        showingLyrics = uiState.isLyricsVisible || showActiveLyrics,
+                    ) == PlayerLayoutMode.LANDSCAPE
                 }
             val textBackgroundColor by animateColorAsState(
                 targetValue =
@@ -2315,7 +2320,6 @@ fun PlayerScreen(
                                                     Settings.shared.activeLyricsAboveArtwork &&
                                                         !usesCanvasThumbnail &&
                                                         !usesFullscreenThumbnail
-                                                val showActiveLyrics = Settings.shared.showLyricsOnPlayer || canvasMinimalUi
                                                 val hasTimedLyrics =
                                                     remember(uiState.lyrics) { LyricsUtils.hasPlaybackTiming(uiState.lyrics) }
                                                 // Beside the artwork card, synced lyrics take all the height the artwork leaves.
