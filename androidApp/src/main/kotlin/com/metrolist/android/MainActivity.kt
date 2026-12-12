@@ -175,6 +175,13 @@ class MainActivity : ComponentActivity() {
             recovery.capture(error)
         }
         super.onCreate(savedInstanceState)
+        lifecycleScope.launch(Dispatchers.IO) {
+            if (!awaitStartup()) return@launch
+            (get<TokenProvider>() as? AndroidTokenProvider)?.prewarm(
+                visitorData = Settings.shared.visitorData.takeIf { it.isNotBlank() },
+                cookie = Settings.shared.innerTubeCookie.takeIf { it.isNotBlank() },
+            )
+        }
         lifecycleScope.launch {
             recovery.report.collect { id -> if (id != null) showStartupRecovery() }
         }

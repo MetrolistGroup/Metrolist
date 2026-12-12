@@ -52,7 +52,7 @@ internal class BotGuardPoTokenMinter private constructor(
     private val webView: WebView,
     private val visitorData: String,
     private val cookie: String?,
-    private val challengeVideoId: String,
+    private val challengeVideoId: String?,
     private val initialization: CancellableContinuation<BotGuardPoTokenMinter>,
 ) {
     private val scope = MainScope()
@@ -309,7 +309,9 @@ internal class BotGuardPoTokenMinter private constructor(
                     .url(
                         requireNotNull(WEB_PAGE_URL.toHttpUrlOrNull())
                             .newBuilder()
-                            .addQueryParameter("v", challengeVideoId)
+                            .apply {
+                                if (!challengeVideoId.isNullOrBlank()) addQueryParameter("v", challengeVideoId)
+                            }
                             .addQueryParameter("app", "desktop")
                             .build(),
                     ).header("User-Agent", userAgent)
@@ -424,7 +426,7 @@ internal class BotGuardPoTokenMinter private constructor(
             context: Context,
             visitorData: String,
             cookie: String?,
-            videoId: String,
+            videoId: String?,
             prewarmedWebView: WebView? = null,
         ): BotGuardPoTokenMinter {
             var created: BotGuardPoTokenMinter? = null

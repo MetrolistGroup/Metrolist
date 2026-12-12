@@ -40,12 +40,13 @@ class PoTokenService : Service() {
         val messenger = Messenger(Handler(Looper.getMainLooper(), ::handleMessage))
 
         private fun handleMessage(message: Message): Boolean {
-            if (message.what != PoTokenIpc.MINT) return false
+            if (message.what != PoTokenIpc.MINT && message.what != PoTokenIpc.PREWARM) return false
+            val isPrewarm = message.what == PoTokenIpc.PREWARM
             val replyTo = message.replyTo ?: return true
             val requestId = message.arg1
             val data = message.data
             val requestedVisitor = data.getString(PoTokenIpc.VISITOR_DATA) ?: return true
-            val videoId = data.getString(PoTokenIpc.VIDEO_ID) ?: return true
+            val videoId = if (isPrewarm) null else data.getString(PoTokenIpc.VIDEO_ID) ?: return true
 
             fun reply(response: Bundle) {
                 val _ =
@@ -77,10 +78,12 @@ class PoTokenService : Service() {
                     val activeMinter = requireNotNull(minter)
                     stage = "session-token"
                     val sessionToken = playerRequestToken ?: activeMinter.generate(requestedVisitor).also { playerRequestToken = it }
-                    stage = "video-token"
-                    val videoToken = activeMinter.generate(videoId)
                     response.putString(PoTokenIpc.PLAYER_TOKEN, sessionToken)
-                    response.putString(PoTokenIpc.VIDEO_TOKEN, videoToken)
+                    if (!isPrewarm) {
+                        stage = "video-token"
+                        val videoToken = activeMinter.generate(requireNotNull(videoId))
+                        response.putString(PoTokenIpc.VIDEO_TOKEN, videoToken)
+                    }
                     response.putString(PoTokenIpc.VISITOR_DATA, requestedVisitor)
                     response.putLong(PoTokenIpc.EXPIRES_AT, activeMinter.expiresAtMs)
                 } catch (error: Exception) {
@@ -112,6 +115,7 @@ class PoTokenService : Service() {
 
 internal object PoTokenIpc {
     const val MINT = 1
+    const val PREWARM = 2
     const val VIDEO_ID = "videoId"
     const val VISITOR_DATA = "visitorData"
     const val COOKIE = "cookie"
