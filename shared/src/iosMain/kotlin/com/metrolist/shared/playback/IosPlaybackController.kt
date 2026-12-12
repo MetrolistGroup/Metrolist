@@ -19,6 +19,7 @@ import com.metrolist.shared.cast.shouldHandleCastPlaybackEnd
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.RelatedSongMap
+import com.metrolist.shared.db.localUtcOffsetMinutes
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
@@ -2940,6 +2941,8 @@ internal class IosPlaybackController(
         val (song, playTimeMs) = record ?: return
         if (!isQualifiedLocalPlay(playTimeMs, Settings.shared.historyDuration, Settings.shared.pauseListenHistory)) return
         try {
+            val playedAt = Clock.System.now()
+            val utcOffsetMinutes = localUtcOffsetMinutes(playedAt.toEpochMilliseconds())
             database.withDatabaseTransaction {
                 val dao = database.dao()
                 dao.upsertHistorySong(song)
@@ -2947,9 +2950,10 @@ internal class IosPlaybackController(
                 dao.insert(
                     Event(
                         songId = song.id,
-                        timestamp = Clock.System.now().toLocalDateTime(TimeZone.UTC),
+                        timestamp = playedAt.toLocalDateTime(TimeZone.UTC),
                         playTime = playTimeMs,
                         source = "LOCAL",
+                        utcOffsetMinutes = utcOffsetMinutes,
                     ),
                 )
             }

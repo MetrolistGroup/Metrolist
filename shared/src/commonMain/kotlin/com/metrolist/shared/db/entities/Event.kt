@@ -40,4 +40,6 @@ data class Event(
     val remoteDateLabel: String? = null,
     val remoteAccountKey: String? = null,
     @ColumnInfo(defaultValue = "0") val remoteOrder: Int = 0,
+    // The device's UTC offset when a local play was recorded; null when the play's local time is unknown.
+    val utcOffsetMinutes: Int? = null,
 )
