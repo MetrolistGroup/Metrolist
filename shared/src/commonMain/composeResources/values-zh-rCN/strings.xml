@@ -1885,4 +1885,5 @@
     <string name="lyrics_color_follow_theme">遵循主题</string>
     <string name="lyrics_text_color">歌词文本颜色</string>
     <string name="listen_together_invalid_server_url">输入 wss:// 地址，或本地网络上的 ws:// 地址</string>
+    <string name="listen_together_insecure_server_title">使用未加密的连接？</string>
 </resources>
