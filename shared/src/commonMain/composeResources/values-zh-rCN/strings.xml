@@ -1942,9 +1942,10 @@
     <string name="account_downloading_nightly_update">正在下载 Nightly 更新</string>
     <string name="account_nightly_update_available">新 Nightly 可用</string>
     <string name="video_stats_video_id_cpn">视频 ID / CPN</string>
-    <string name="video_stats_stream_source"></string>
-    <string name="video_stats_media_stream"></string>
-    <string name="video_stats_color_space"></string>
-    <string name="video_stats_render_latency"></string>
-    <string name="video_stats_av_sync"></string>
+    <string name="video_stats_stream_source">流媒体来源</string>
+    <string name="video_stats_media_stream">媒体流</string>
+    <string name="video_stats_color_space">色彩空间</string>
+    <string name="video_stats_render_latency">渲染延迟</string>
+    <string name="video_stats_av_sync">音视频同步（漂移）</string>
+    <string name="video_stats_position_vol">位置 / 音量</string>
 </resources>
