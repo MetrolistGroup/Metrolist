@@ -12,9 +12,8 @@ internal fun playerLayoutMode(
     width: Dp,
     height: Dp,
     useTwoPanesOnLargePortrait: Boolean = false,
-    showingLyrics: Boolean = false,
 ): PlayerLayoutMode =
-    if (width >= 600.dp && height >= 320.dp && (width > height || (useTwoPanesOnLargePortrait && !showingLyrics))) {
+    if (width >= 600.dp && height >= 320.dp && (width > height || useTwoPanesOnLargePortrait)) {
         PlayerLayoutMode.LANDSCAPE
     } else {
         PlayerLayoutMode.PORTRAIT

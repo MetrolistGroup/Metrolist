@@ -1248,8 +1248,9 @@ fun PlayerScreen(
                     playerLayoutMode(
                         screenWidth,
                         maxHeight,
-                        useTwoPanesOnLargePortrait,
-                        showingLyrics = uiState.isLyricsVisible || showActiveLyrics,
+                        useTwoPanesOnLargePortrait =
+                            useTwoPanesOnLargePortrait && !usesCanvasThumbnail &&
+                                !uiState.isLyricsVisible && !showActiveLyrics,
                     ) == PlayerLayoutMode.LANDSCAPE
                 }
             val textBackgroundColor by animateColorAsState(
