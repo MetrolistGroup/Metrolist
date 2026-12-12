@@ -1183,7 +1183,7 @@
     <string name="listen_together_auto_approval_suggestions_desc">Автоматически одобрять и добавлять в очередь предложения песен от гостей</string>
     <string name="listen_together_sync_volume">Синхронизировать с громкостью хоста</string>
     <string name="listen_together_sync_volume_desc">Гости следуют уровню громкости хоста</string>
-    <string name="listen_together_not_configured">Слушать Вместе не настроен. Установите URL сервера в Настройках → Интеграции → Слушать Вместе.</string>
+    <string name="listen_together_not_configured">Listen Together не настроен. Укажите URL сервера в разделе «Настройки» → «Интеграции» → Listen Together.</string>
     <string name="listen_together_room_created">Комната создана: %1$s</string>
     <string name="invalid_room_code">Неверный код комнаты</string>
     <string name="connect">Подключиться</string>
@@ -2464,7 +2464,7 @@
     <string name="navigation">Навигация</string>
     <string name="import_youtube_playlist">Импортировать плейлист из YouTube</string>
     <string name="scrobble_login_failed">Не удалось войти</string>
-    <string name="together">Вместе</string>
+    <string name="together">Together</string>
     <string name="equalizer_create_custom">Создать свой эквалайзер</string>
     <string name="equalizer_band_gain">%1$s Гц · %2$s дБ</string>
     <string name="api_key">Ключ API</string>
