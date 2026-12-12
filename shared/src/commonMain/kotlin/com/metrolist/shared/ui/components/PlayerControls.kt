@@ -2,20 +2,16 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -28,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
@@ -82,6 +77,8 @@ import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -97,11 +94,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.copied
@@ -122,8 +117,6 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.ceil
-import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -359,19 +352,17 @@ fun PlayerPrimaryControls(
     val isPlayPausePressed by playPauseInteractionSource.collectIsPressedAsState()
 
     val compactFactor = if (buttonHeight < 48.dp) 0.55f else 1f
+    val restingPlayWeight = 1.9f * compactFactor
+    val restingSideWeight = 0.6f
     // Read only during layout and drawing so the press animation does not recompose the buttons every frame.
     val playPauseWeight =
         animateFloatAsState(
             targetValue =
-                (
-                    if (isPlayPausePressed) {
-                        2.2f
-                    } else if (isPrevPressed || isNextPressed) {
-                        1.3f
-                    } else {
-                        1.9f
-                    }
-                ) * compactFactor,
+                when {
+                    isPlayPausePressed -> 2.2f * compactFactor
+                    isPrevPressed || isNextPressed -> 1.3f * compactFactor
+                    else -> restingPlayWeight
+                },
             animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
             label = "playPauseWeight",
         )
@@ -385,7 +376,7 @@ fun PlayerPrimaryControls(
                 } else if (isNextPressed) {
                     0.5f
                 } else {
-                    0.6f
+                    restingSideWeight
                 },
             animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
             label = "backButtonWeight",
@@ -400,7 +391,7 @@ fun PlayerPrimaryControls(
                 } else if (isPrevPressed) {
                     0.5f
                 } else {
-                    0.6f
+                    restingSideWeight
                 },
             animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
             label = "nextButtonWeight",
@@ -434,15 +425,11 @@ fun PlayerPrimaryControls(
         )
     val playShape = remember(playCorner) { AnimatedCornerShape(playCorner) }
     val iconSize = if (isCompact) 20.dp else 24.dp
-    val labelMinFontSize = MaterialTheme.typography.labelSmall.fontSize
-    val labelMaxFontSize = MaterialTheme.typography.titleLarge.fontSize
-    val labelAutoSize = remember(labelMinFontSize, labelMaxFontSize) { SingleLineAutoSize(labelMinFontSize, labelMaxFontSize) }
     val loadingText = stringResource(Res.string.loading)
 
     val gap = if (isCompact) 6.dp else 8.dp
-    Layout(
-        modifier = modifier.wrapContentWidth(Alignment.CenterHorizontally),
-        content = {
+    val buttons: @Composable (Int) -> Unit =
+        { restingPlayWidth ->
             PlayerPrimaryControlButton(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = onSkipPrevious != null,
@@ -515,64 +502,23 @@ fun PlayerPrimaryControls(
                             },
                         color = LocalContentColor.current,
                     )
+                } else if (showLabels) {
+                    PlayPauseLabel(
+                        isPlaying = isPlaying,
+                        playText = playText,
+                        pauseText = pauseText,
+                        isCompact = isCompact,
+                        restingWidth = restingPlayWidth,
+                    )
                 } else {
-                    Row(
-                        modifier = Modifier.padding(horizontal = if (isCompact) 0.dp else 8.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                            if (showLabels) {
-                                null
-                            } else if (isPlaying) {
-                                pauseText
-                            } else {
-                                playText
-                            },
-                            modifier =
-                                Modifier.size(
-                                    if (isCompact) {
-                                        20.dp
-                                    } else if (showLabels) {
-                                        28.dp
-                                    } else {
-                                        IconButtonDefaults.largeIconSize
-                                    },
-                                ),
-                        )
-                        if (showLabels) {
-                            val playPauseText = if (isPlaying) pauseText else playText
-                            val labelEffectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-                            val labelSpatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
-                            Spacer(Modifier.width(if (isCompact) 6.dp else 10.dp))
-                            AnimatedContent(
-                                targetState = playPauseText,
-                                modifier =
-                                    Modifier.weight(1f, fill = false).clearAndSetSemantics {
-                                        text = AnnotatedString(playPauseText)
-                                    },
-                                transitionSpec = {
-                                    (fadeIn(labelEffectsSpec) togetherWith fadeOut(labelEffectsSpec))
-                                        .using(SizeTransform { _, _ -> labelSpatialSpec })
-                                },
-                                contentAlignment = Alignment.Center,
-                                label = "playPauseLabel",
-                            ) { labelText ->
-                                Text(
-                                    labelText,
-                                    style =
-                                        (if (isCompact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge).copy(
-                                            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
-                                        ),
-                                    autoSize = if (isCompact) null else labelAutoSize,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
+                    Icon(
+                        if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                        if (isPlaying) pauseText else playText,
+                        modifier =
+                            Modifier
+                                .padding(horizontal = if (isCompact) 0.dp else 8.dp)
+                                .size(if (isCompact) 20.dp else IconButtonDefaults.largeIconSize),
+                    )
                 }
             }
 
@@ -603,31 +549,127 @@ fun PlayerPrimaryControls(
             ) {
                 Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
             }
+        }
+
+    BoxWithConstraints(modifier.wrapContentWidth(Alignment.CenterHorizontally)) {
+        val density = LocalDensity.current
+        val gapPx = with(density) { gap.roundToPx() }
+        val restingPlayWidth =
+            if (constraints.hasBoundedWidth) {
+                val available = (constraints.maxWidth - gapPx * 2).coerceAtLeast(0)
+                val side = (available * restingSideWeight / (restingPlayWeight + 2 * restingSideWeight)).roundToInt()
+                available - 2 * side
+            } else {
+                with(density) { minPlayWidth.roundToPx() }
+            }
+        Layout(content = { buttons(restingPlayWidth) }) { measurables, bounds ->
+            val backWeight = backButtonWeight.value
+            val playWeight = playPauseWeight.value
+            val nextWeight = nextButtonWeight.value
+            val total = backWeight + playWeight + nextWeight
+            val spacing = minOf(gapPx, bounds.maxWidth / 2)
+            val space =
+                if (bounds.hasBoundedWidth) {
+                    bounds.maxWidth - 2 * spacing
+                } else {
+                    (minPlayWidth.toPx() * total / playWeight).roundToInt()
+                }
+            val back = (space * backWeight / total).roundToInt()
+            val next = (space * nextWeight / total).roundToInt()
+            // The play button takes the rounding remainder so the row never exceeds its width.
+            val widths = intArrayOf(back, space - back - next, next)
+            val placeables =
+                measurables.mapIndexed { index, measurable ->
+                    measurable.measure(Constraints(minWidth = widths[index], maxWidth = widths[index], maxHeight = bounds.maxHeight))
+                }
+            val height = placeables.maxOf { it.height }
+            layout(space + spacing * 2, height) {
+                var x = 0
+                placeables.forEach {
+                    it.placeRelative(x, (height - it.height) / 2)
+                    x += it.width + spacing
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayPauseLabel(
+    isPlaying: Boolean,
+    playText: String,
+    pauseText: String,
+    isCompact: Boolean,
+    restingWidth: Int,
+) {
+    val target = if (isPlaying && playText != pauseText) 1f else 0f
+    val position = animateFloatAsState(target, MaterialTheme.motionScheme.fastSpatialSpec(), label = "playPausePosition")
+    val fade = animateFloatAsState(target, MaterialTheme.motionScheme.fastEffectsSpec(), label = "playPauseFade")
+    val labelAutoSize =
+        if (isCompact) {
+            null
+        } else {
+            TextAutoSize.StepBased(
+                minFontSize = MaterialTheme.typography.labelSmall.fontSize,
+                maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+            )
+        }
+    val style =
+        (if (isCompact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge).copy(
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+            fontWeight = FontWeight.SemiBold,
+        )
+    // Measure both labels up front. A toggle only moves the icon and fades the two text layers.
+    Layout(
+        modifier =
+            Modifier
+                .layout { measurable, bounds ->
+                    // Keep text layout independent of the press spring, including its rebound.
+                    val child = measurable.measure(Constraints(maxWidth = restingWidth, maxHeight = bounds.maxHeight))
+                    val width = minOf(child.width, bounds.maxWidth)
+                    layout(width, child.height) {
+                        val scale = if (child.width > width) width.toFloat() / child.width else 1f
+                        child.placeRelativeWithLayer((width - child.width) / 2, 0) {
+                            scaleX = scale
+                            scaleY = scale
+                            clip = true
+                        }
+                    }
+                }.padding(horizontal = if (isCompact) 0.dp else 8.dp)
+                .clearAndSetSemantics {
+                    text = AnnotatedString(if (isPlaying) pauseText else playText)
+                },
+        content = {
+            Icon(
+                if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                contentDescription = null,
+                modifier = Modifier.size(if (isCompact) 20.dp else 28.dp),
+            )
+            for (label in listOf(playText, pauseText)) {
+                Text(
+                    label,
+                    style = style,
+                    autoSize = labelAutoSize,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         },
     ) { measurables, constraints ->
-        val gapPx = if (constraints.hasBoundedWidth) minOf(gap.roundToPx(), constraints.maxWidth / 2) else gap.roundToPx()
-        val weights = floatArrayOf(backButtonWeight.value, playPauseWeight.value, nextButtonWeight.value)
-        val space =
-            if (constraints.hasBoundedWidth) {
-                constraints.maxWidth - gapPx * 2
-            } else {
-                (minPlayWidth.toPx() * weights.sum() / weights[1]).roundToInt()
-            }.coerceAtLeast(0)
-        val back = (space * weights[0] / weights.sum()).roundToInt()
-        val next = (space * weights[2] / weights.sum()).roundToInt()
-        // The play button takes the rounding remainder so the row never exceeds its width.
-        val widths = listOf(back, space - back - next, next)
-        val placeables =
-            measurables.mapIndexed { index, measurable ->
-                measurable.measure(Constraints(minWidth = widths[index], maxWidth = widths[index], maxHeight = constraints.maxHeight))
-            }
-        val height = placeables.maxOf { it.height }
-        layout(widths.sum() + gapPx * 2, height) {
-            var x = 0
-            placeables.forEach {
-                it.placeRelative(x, (height - it.height) / 2)
-                x += it.width + gapPx
-            }
+        val icon = measurables[0].measure(constraints)
+        val gap = (if (isCompact) 6.dp else 10.dp).roundToPx().coerceAtMost(constraints.maxWidth - icon.width)
+        val labelBounds = constraints.copy(maxWidth = constraints.maxWidth - icon.width - gap)
+        val play = measurables[1].measure(labelBounds)
+        val pause = measurables[2].measure(labelBounds)
+        val width = icon.width + gap + maxOf(play.width, pause.width)
+        val height = maxOf(icon.height, play.height, pause.height)
+        layout(width, height) {
+            val labelWidth = lerp(play.width, pause.width, position.value.coerceIn(0f, 1f))
+            val start = (width - icon.width - gap - labelWidth) / 2
+            icon.placeRelative(start, (height - icon.height) / 2)
+            val labelStart = start + icon.width + gap
+            play.placeRelativeWithLayer(labelStart, (height - play.height) / 2) { alpha = 1f - fade.value }
+            pause.placeRelativeWithLayer(labelStart, (height - pause.height) / 2) { alpha = fade.value }
         }
     }
 }
@@ -641,99 +683,6 @@ private class AnimatedCornerShape(
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline = RoundedCornerShape(radius.value).createOutline(size, layoutDirection, density)
-}
-
-/**
- * Step-based autosize for a single-line label inside a button whose width animates.
- * TextAutoSize.StepBased lays the text out about seven times on every width change, which stalled
- * every frame of the play/pause press animation. This keeps each label's size while the width
- * stays between the natural width of that size and of the next step.
- */
-private class SingleLineAutoSize(
-    private val minFontSize: TextUnit,
-    private val maxFontSize: TextUnit,
-    private val stepSize: TextUnit = 0.25.sp,
-) : TextAutoSize {
-    private class Fit(
-        val fontSize: TextUnit,
-        val naturalWidth: Int,
-        val fromWidth: Int,
-        val untilWidth: Int,
-    )
-
-    private val fits = HashMap<AnnotatedString, Fit>()
-    private var cachedDensity = 0f
-    private var cachedFontScale = 0f
-
-    override fun TextAutoSizeLayoutScope.getFontSize(
-        constraints: Constraints,
-        text: AnnotatedString,
-    ): TextUnit {
-        if (density != cachedDensity || fontScale != cachedFontScale) {
-            fits.clear()
-            cachedDensity = density
-            cachedFontScale = fontScale
-        }
-        val width = constraints.maxWidth
-        fits[text]?.let { fit ->
-            if (width >= fit.fromWidth && width < fit.untilWidth) {
-                // Compose reuses the last performLayout result when its font size matches, so lay out with the real constraints.
-                val layout = performLayout(constraints, text, fit.fontSize)
-                if (ceil(layout.multiParagraph.intrinsics.maxIntrinsicWidth).toInt() == fit.naturalWidth) return fit.fontSize
-                // The font finished loading after this fit was measured.
-                fits.clear()
-            }
-        }
-
-        // Step in sp so every candidate lands on the sp grid under Android's non-linear font scaling.
-        val smallest = minFontSize.value
-        val step = stepSize.value
-        val lastIndex = floor((maxFontSize.value - smallest) / step).toInt().coerceAtLeast(0)
-        val unbounded = Constraints(maxHeight = constraints.maxHeight)
-        val naturalWidths = HashMap<Int, Int>()
-
-        fun naturalWidth(index: Int) =
-            naturalWidths.getOrPut(index) { performLayout(unbounded, text, (smallest + index * step).sp).size.width }
-
-        // Largest step whose single-line width fits; -1 when even the smallest size is ellipsized.
-        var low = 0
-        var high = lastIndex
-        var best = -1
-        while (low <= high) {
-            val mid = (low + high) / 2
-            if (naturalWidth(mid) <= width) {
-                best = mid
-                low = mid + 1
-            } else {
-                high = mid - 1
-            }
-        }
-        val index = best.coerceAtLeast(0)
-        val fit =
-            Fit(
-                fontSize = (smallest + index * step).sp,
-                naturalWidth = naturalWidth(index),
-                fromWidth = if (best < 0) 0 else naturalWidth(best),
-                untilWidth = if (best == lastIndex) Int.MAX_VALUE else naturalWidth(best + 1),
-            )
-        if (fits.size >= 8) fits.clear()
-        fits[text] = fit
-        performLayout(constraints, text, fit.fontSize)
-        return fit.fontSize
-    }
-
-    override fun equals(other: Any?): Boolean =
-        other is SingleLineAutoSize &&
-            other.minFontSize == minFontSize &&
-            other.maxFontSize == maxFontSize &&
-            other.stepSize == stepSize
-
-    override fun hashCode(): Int {
-        var result = minFontSize.hashCode()
-        result = 31 * result + maxFontSize.hashCode()
-        result = 31 * result + stepSize.hashCode()
-        return result
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
