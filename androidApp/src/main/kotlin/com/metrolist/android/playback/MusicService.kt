@@ -90,6 +90,7 @@ import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastError
 import com.metrolist.shared.cast.CastMedia
 import com.metrolist.shared.cast.CastProtocol
+import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.cast.JvmCastManager
 import com.metrolist.shared.cast.createCastTemporaryFile
 import com.metrolist.shared.cast.deleteCastTemporaryFile
@@ -191,6 +192,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -227,8 +229,21 @@ private const val CONTENT_METADATA_TIMEOUT_MS = 2_000L
 private const val MAX_CAST_STAGED_BYTES = 512L * 1024 * 1024
 private const val MIN_CAST_FREE_BYTES = 16L * 1024 * 1024
 
+// The local player stays paused while a Cast receiver plays.
+// The receiver keeps playing the previous entry until it loads the selected one, so only its current entry counts.
+internal fun isPlaybackActive(
+    player: AndroidPlaybackPlayer,
+    castState: StateFlow<CastState>?,
+): Boolean {
+    val cast = castState?.value?.takeIf { it.isConnected } ?: return player.isPlaying.value
+    // A restart reuses the queue key while the receiver still plays the previous occurrence.
+    return !player.queueRequestPending.value && cast.forQueueEntry(player.queueState.value)?.isActivelyPlaying == true
+}
+
 internal suspend fun observeAndroidScrobbles(
     player: AndroidPlaybackPlayer,
+    castState: StateFlow<CastState>? = null,
+    continuesPlayback: (requestId: Long?) -> Boolean = { false },
     onState: (SongItem?, Boolean, Boolean) -> Unit,
 ) {
     var previousInstance = player.currentPlaybackInstanceId
@@ -249,6 +264,8 @@ internal suspend fun observeAndroidScrobbles(
         ) { _, _, _, _, _ -> Unit },
         player.repeatLoopCount.map { Unit },
         player.queuePlaybackRequests.map { Unit },
+        if (castState != null) player.queueRequestPending.map { Unit } else emptyFlow(),
+        castState?.map { Triple(it.isConnected, it.isActivelyPlaying, it.queueEntry?.key) }?.distinctUntilChanged()?.map { } ?: emptyFlow(),
     ).map {
         val queue = player.queueState.value
         val queueKey = queue.entries.getOrNull(queue.currentIndex)?.key
@@ -260,7 +277,7 @@ internal suspend fun observeAndroidScrobbles(
                         ?.div(1000L)
                         ?.takeIf { it > 0L }
                 if (!song.isLive && song.duration?.takeIf { it > 0L } == null && duration != null) song.copy(duration = duration) else song
-            } to player.isPlaying.value,
+            } to isPlaybackActive(player, castState),
             Triple(queueKey, queue.currentIndex, player.currentPlaybackInstanceId),
             player.queuePlaybackRequests.replayCache
                 .lastOrNull()
@@ -275,7 +292,7 @@ internal suspend fun observeAndroidScrobbles(
             val queueOccurrenceChanged = queueIndex != previousQueueIndex && queueKey != previousQueueKey
             val newPlayback =
                 repeatLoopChanged ||
-                    requestId != previousRequestId ||
+                    (requestId != previousRequestId && !continuesPlayback(requestId)) ||
                     (queueOccurrenceChanged && instance != previousInstance)
             onState(song, playing, newPlayback)
             previousRepeatLoopCount = repeatLoopCount
@@ -764,7 +781,8 @@ class MusicService :
                 awaitLikes = { (application as App).startup.await() },
             )
         scrobbleManager = ScrobbleManager(serviceScope)
-        listeningHistory = AndroidListeningHistory(player, serviceScope, getKoin().get<PlayHistoryRepository>()::recordLocalPlay)
+        listeningHistory =
+            AndroidListeningHistory(player, castManager.state, serviceScope, getKoin().get<PlayHistoryRepository>()::recordLocalPlay)
         syncPlayback =
             AndroidDeviceConnectPlayback(
                 player = player,
@@ -1399,7 +1417,11 @@ class MusicService :
     ) {
         // Returning from Cast while the TV app is in the background must not undo its pause-on-background rule.
         val resume = resumePlayback && !shouldPauseLocalPlaybackInBackground()
-        if (player.retryPendingQueuePlayback(positionMs, resume)) return
+        if (player.retryPendingQueuePlayback(positionMs, resume)) {
+            // Reloading the Cast song locally continues the same play in listening history.
+            listeningHistory.continueSessionOnRequest(player.latestQueuePlaybackRequestId)
+            return
+        }
         player.seekTo(positionMs, PlaybackSeekSource("queue_restore", mapOf("reason" to "cast_disconnect")))
         if (resume) player.resume() else player.pause()
     }

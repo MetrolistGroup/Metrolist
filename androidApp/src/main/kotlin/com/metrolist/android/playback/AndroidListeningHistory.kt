@@ -2,6 +2,7 @@ package com.metrolist.android.playback
 
 import android.os.SystemClock
 import androidx.compose.runtime.snapshotFlow
+import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.ListeningHistoryClock
 import com.metrolist.shared.settings.Settings
@@ -13,12 +14,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal class AndroidListeningHistory(
     private val player: AndroidPlaybackPlayer,
+    private val castState: StateFlow<CastState>,
     private val scope: CoroutineScope,
     private val recordPlay: suspend (SongItem, Long) -> Unit,
     private val nowMs: () -> Long = SystemClock::elapsedRealtime,
@@ -33,6 +36,7 @@ internal class AndroidListeningHistory(
     private var tailSong: SongItem? = null
     private var tailClock: ListeningHistoryClock? = null
     private var listeningIsPlaying: Boolean = false
+    private var continuedRequestId: Long? = null
 
     private val reportingEnabledState = MutableStateFlow(true)
     val reportingEnabled = reportingEnabledState.asStateFlow()
@@ -59,7 +63,7 @@ internal class AndroidListeningHistory(
             listeningSongId = song?.id
             lastListeningSong = song
             listeningClock.reset()
-            listeningIsPlaying = player.isPlaying.value
+            listeningIsPlaying = isPlaybackActive(player, castState)
             listeningClock.update(listeningIsPlaying, Settings.shared.pauseListenHistory)
         }
     }
@@ -69,11 +73,21 @@ internal class AndroidListeningHistory(
             snapshotFlow { Settings.shared.pauseListenHistory }.collect(::onHistoryPausedChanged)
         }
         scope.launch {
-            observeAndroidScrobbles(player, ::onPlaybackState)
+            observeAndroidScrobbles(
+                player,
+                castState,
+                continuesPlayback = { it != null && it == continuedRequestId },
+                onState = ::onPlaybackState,
+            )
         }
         scope.launch {
             player.fadingOutSongId.collect(::onFadingOutSongChanged)
         }
+    }
+
+    // A route change that reissues the current song keeps its session, so one play is not recorded twice.
+    fun continueSessionOnRequest(requestId: Long) {
+        continuedRequestId = requestId
     }
 
     @Synchronized

@@ -2019,8 +2019,9 @@ object PlayerState {
             var handledEndGeneration: Long? = null
             var checkpointSeekGeneration: Long? = null
             combine(castManager.state, playbackTransitions.pendingState) { _, _ -> castManager.state.value }.collect { castState ->
+                val disconnected = wasConnected && !castState.isConnected
                 val connectionLost =
-                    wasConnected && !castState.isConnected &&
+                    disconnected &&
                         (castState.error != null || !Settings.shared.castEnabled) &&
                         castPlayback.shouldResumeAfterDisconnect(castState)
                 if (castState.isConnected && !wasConnected && sleepTimerGain < 1f) applySleepTimerGain(sleepTimerGain)
@@ -2031,9 +2032,12 @@ object PlayerState {
                 if (!castState.isConnected) {
                     handledEndGeneration = null
                     castTimerVolume.setGain(castState, 1f)
+                    // The local isPlaying collector ignores changes while casting, so resync history from the local player.
+                    if (disconnected) history.onPlayingChanged(player.isPlaying.value)
                 }
                 if (castState.isConnected) {
                     isPlaying = castState.isPlaying
+                    history.onPlayingChanged(castState.isActivelyPlaying)
                     playbackPosition.value = castState.positionMs
                     playbackDuration.value = castState.durationMs
                     progress =
@@ -3721,6 +3725,7 @@ object PlayerState {
         positionMs: Long = 0L,
         resource: PlaybackResource? = null,
         canCommit: () -> Boolean = { true },
+        onLoaded: suspend () -> Unit = {},
     ): Boolean {
         return when (
             castPlayback.replaceTrack(song, positionMs, startPlaying, resource) {
@@ -3743,6 +3748,7 @@ object PlayerState {
                 pendingResumePosition = null
                 isPlaybackResolving = false
                 playbackTransitions.finish(generation)
+                onLoaded()
                 true
             }
         }
@@ -3761,7 +3767,18 @@ object PlayerState {
             if (!isCurrentPlaybackTransition(generation)) return
             pendingResumePosition = song.id to (position ?: 0L)
             handedOff = true
-            if (playCastTrack(song, generation, startPlaying, position ?: 0L, resource)) return
+            // The song observer only closes a play when the song ID changes, so a duplicate queue entry closes it here.
+            if (playCastTrack(
+                    song,
+                    generation,
+                    startPlaying,
+                    position ?: 0L,
+                    resource,
+                    onLoaded = { if (previousSongId == song.id) finalizeHistory(nextSong = song) },
+                )
+            ) {
+                return
+            }
             val localResource =
                 if (resource.isCastTemporaryFile()) {
                     var fallbackFailure: Throwable? = null
@@ -3893,7 +3910,16 @@ object PlayerState {
                     )
                 if (decision.action == PlaybackQueueAction.REPLAY_CURRENT) {
                     val replaySong = decision.song ?: return@launch
-                    if (playCastTrack(replaySong, generation, startPlaying)) return@launch
+                    // The song ID does not change on a replay, so the song observer cannot close the previous play.
+                    if (playCastTrack(
+                            replaySong,
+                            generation,
+                            startPlaying,
+                            onLoaded = { finalizeHistory(nextSong = replaySong) },
+                        )
+                    ) {
+                        return@launch
+                    }
                     val resource = withContext(Dispatchers.IO) { fetchSelectedPlaybackResource(replaySong, generation) }
                     if (resource != null && isCurrentPlaybackTransition(generation)) {
                         withContext(Dispatchers.IO) {
@@ -5022,7 +5048,7 @@ object PlayerState {
 
     internal fun resetPlaybackTimeTracking(song: SongItem?) {
         history.reset(song?.id, song)
-        history.onPlayingChanged(player.isPlaying.value)
+        history.onPlayingChanged(isPlaybackActive())
     }
 
     private fun scheduleAutomaticCache(
@@ -5073,7 +5099,7 @@ object PlayerState {
     ) {
         history.finalizeSession(
             nextSong = nextSong,
-            isPlaying = nextSong != null && player.isPlaying.value,
+            isPlaying = ::isPlaybackActive,
             reportingEnabled = externalReportingEnabled,
             minDurationMs = (Settings.shared.historyDuration * 1000).toLong(),
             pauseHistory = Settings.shared.pauseListenHistory,
@@ -5093,6 +5119,10 @@ object PlayerState {
                 pauseHistory = Settings.shared.pauseListenHistory,
             )
         }
+
+    // The local player stays paused while a Cast receiver plays.
+    private fun isPlaybackActive(): Boolean =
+        castManager.state.value.let { cast -> if (cast.isConnected) cast.isActivelyPlaying else player.isPlaying.value }
 
     private fun isSongBlocked(songId: String): Boolean = BlockedContent.isSongBlocked(songId)
 

@@ -54,6 +54,10 @@ data class CastState(
 ) {
     val isConnected: Boolean
         get() = status == CastConnectionStatus.CONNECTED && device != null
+
+    // Receivers report playing while they load or rebuffer.
+    val isActivelyPlaying: Boolean
+        get() = isPlaying && !isBuffering
 }
 
 fun castVolumePercent(volume: Float): Int {

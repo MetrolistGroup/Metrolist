@@ -102,4 +102,4 @@ The Android and desktop cast proxy checks upstream byte offsets and total size b
 
 Desktop Radio retains the initial page continuation and its recommendation mode for autoplay. Android persists explicit chip selection separately from the default selected chip, so restoring a queue keeps the chosen feed.
 
-A seek during FCast startup updates the pending position used to accept receiver reports. This also applies when replay starts after Stop or an end event.
+A seek during FCast startup updates the pending position used to accept receiver reports. This also applies when replay starts after Stop or an end event. If a v3 receiver omits the position, listening history waits for a playback report generated at or after the receiver's PlayUpdate for the loaded URL.

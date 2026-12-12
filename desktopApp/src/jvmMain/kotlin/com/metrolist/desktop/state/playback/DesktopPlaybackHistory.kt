@@ -79,7 +79,7 @@ internal class DesktopPlaybackHistory(
 
     suspend fun finalizeSession(
         nextSong: SongItem? = null,
-        isPlaying: Boolean = false,
+        isPlaying: () -> Boolean,
         reportingEnabled: Boolean,
         minDurationMs: Long,
         pauseHistory: Boolean,
@@ -93,17 +93,18 @@ internal class DesktopPlaybackHistory(
                 val song = currentSong
                 val elapsed = elapsedMs() ?: 0L
                 val tail = if (close) takeTail() else null
+                val playing = nextSong != null && isPlaying()
                 if (tailPlayedMs != null && !close && song != null && tailSong == null) {
                     tailSong = song
                     // The wall clock stops where the player reading starts, so no interval is counted twice.
                     tailClock = clock.also { it.followPlayed(tailPlayedMs) }
                     clock = ListeningHistoryClock(nowMs)
                     reset(nextSong?.id, nextSong)
-                    onPlayingChanged(isPlaying)
+                    onPlayingChanged(playing)
                     return@withLock
                 }
                 reset(nextSong?.id, nextSong)
-                onPlayingChanged(isPlaying)
+                onPlayingChanged(playing)
                 closed = close
                 Triple(song, elapsed, tail)
             }
@@ -146,7 +147,6 @@ internal class DesktopPlaybackHistory(
             throw cancelled
         } catch (error: Exception) {
             Logger.w("DeviceConnectReporting", "local-history outcome=failure type=${error::class.simpleName}")
-            throw error
         }
     }
 }

@@ -27,6 +27,7 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlin.concurrent.Volatile
 import kotlin.math.abs
@@ -42,12 +43,12 @@ internal fun isCurrentFcastPlaybackUpdate(
     expectedStartPositionMs: Long,
     actualPositionMs: Long,
     hasReportedPosition: Boolean,
+    confirmedPlay: Boolean = false,
 ): Boolean =
     !awaitingCurrentMediaUpdate ||
         (
             !hasEnded &&
-                hasReportedPosition &&
-                abs(expectedStartPositionMs - actualPositionMs) <= 5_000L &&
+                (if (hasReportedPosition) abs(expectedStartPositionMs - actualPositionMs) <= 5_000L else confirmedPlay) &&
                 (expectedDurationMs <= 0L || actualDurationMs <= 0L || abs(expectedDurationMs - actualDurationMs) <= 1_500L)
         )
 
@@ -96,6 +97,7 @@ internal class FcastSession(
     private var currentMediaUrl: String? = null
 
     private var loadedMedia: LoadedMedia? = null
+    private var currentPlayGenerationTime: Long? = null
     private var replayPositionMs = 0L
 
     @Volatile
@@ -117,6 +119,7 @@ internal class FcastSession(
             check(!closed)
             this@FcastSession.mediaGeneration = mediaGeneration
             currentMediaUrl = mediaUrl
+            currentPlayGenerationTime = null
             loadedMedia = LoadedMedia(mediaUrl, media)
             replayPositionMs = 0L
             stopRequested = false
@@ -126,6 +129,7 @@ internal class FcastSession(
                 CastSessionState(
                     connected = true,
                     isPlaying = autoplay,
+                    isBuffering = true,
                     positionMs = positionMs,
                     durationMs = media.durationMs,
                     volume = _state.value.volume,
@@ -186,6 +190,7 @@ internal class FcastSession(
                     synchronized(mediaStateLock) {
                         loadedMedia?.takeIf { stopRequested || _state.value.hasEnded }?.also {
                             awaitingCurrentMediaUpdate = true
+                            currentPlayGenerationTime = null
                             awaitingMediaStartPositionMs = replayPositionMs
                             _state.value =
                                 _state.value.copy(
@@ -317,6 +322,16 @@ internal class FcastSession(
                 if (version != null && !receiverVersion.isCompleted) receiverVersion.complete(version)
             }
 
+            OPCODE_PLAY_UPDATE -> {
+                val payload = body?.let { json.parseToJsonElement(it) as? JsonObject } ?: return
+                val url = ((payload["playData"] as? JsonObject)?.get("url") as? JsonPrimitive)?.contentOrNull
+                val generated = (payload["generationTime"] as? JsonPrimitive)?.longOrNull ?: return
+                synchronized(mediaStateLock) {
+                    if (currentPlayGenerationTime?.let { generated < it } == true) return
+                    currentPlayGenerationTime = generated.takeIf { url != null && url == currentMediaUrl }
+                }
+            }
+
             OPCODE_PLAYBACK_UPDATE -> {
                 val payload = body?.let { json.parseToJsonElement(it).jsonObject } ?: return
                 val playbackState = payload["state"]?.jsonPrimitive?.intOrNull
@@ -345,8 +360,10 @@ internal class FcastSession(
                                 positionMs,
                                 durationMs,
                             )
-                    if (hasEnded && !current.hasEnded) replayPositionMs = 0L
-                    // shortcut: FCast sends no media ID; replace this heuristic if the protocol adds one.
+                    // FCast v3 can omit position. Match the receiver's timestamp to its PlayUpdate for this URL.
+                    val playTime = currentPlayGenerationTime
+                    val updateTime = (payload["generationTime"] as? JsonPrimitive)?.longOrNull
+                    if (playTime != null && updateTime != null && updateTime < playTime) return
                     if (
                         !isCurrentFcastPlaybackUpdate(
                             awaitingCurrentMediaUpdate,
@@ -356,10 +373,12 @@ internal class FcastSession(
                             awaitingMediaStartPositionMs,
                             positionMs,
                             reportedPositionMs != null,
+                            confirmedPlay = playTime != null && updateTime != null && (isPlaying || playbackState == PLAYBACK_STATE_PAUSED),
                         )
                     ) {
                         return
                     }
+                    if (hasEnded && !current.hasEnded) replayPositionMs = 0L
                     awaitingCurrentMediaUpdate = false
                     _state.value =
                         current.copy(
@@ -398,6 +417,7 @@ internal class FcastSession(
                     _state.value =
                         current.copy(
                             isPlaying = false,
+                            isBuffering = false,
                             positionMs = current.durationMs.takeIf { it > 0L } ?: current.positionMs,
                             hasEnded = true,
                             mediaGeneration = mediaGeneration,
@@ -446,6 +466,7 @@ internal class FcastSession(
         const val HEARTBEAT_INTERVAL_MS = 10_000L
         const val PLAYBACK_STATE_IDLE = 0
         const val PLAYBACK_STATE_PLAYING = 1
+        const val PLAYBACK_STATE_PAUSED = 2
         const val OPCODE_PLAY = 1
         const val OPCODE_PAUSE = 2
         const val OPCODE_RESUME = 3
@@ -459,6 +480,7 @@ internal class FcastSession(
         const val OPCODE_PING = 12
         const val OPCODE_PONG = 13
         const val OPCODE_INITIAL = 14
+        const val OPCODE_PLAY_UPDATE = 15
         const val OPCODE_SUBSCRIBE_EVENT = 17
         const val OPCODE_EVENT = 19
     }
