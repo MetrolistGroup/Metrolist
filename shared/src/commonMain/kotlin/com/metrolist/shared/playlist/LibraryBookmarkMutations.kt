@@ -5,6 +5,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.librarySearchKey
 import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.viewmodels.currentLibraryAccountKey
+import com.metrolist.shared.viewmodels.libraryAccountKey
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.sync.Mutex
@@ -25,23 +26,42 @@ internal object LibraryBookmarkMutations {
     private val lock = SynchronizedObject()
     private val mutationMutex = Mutex()
     private var revision = 0L
-    private var choicesSession: InnerTube.SessionSnapshot? = null
-    private val choices = mutableMapOf<String, MutableMap<String, Choice>>()
+    private var choicesSnapshot: LibraryBookmarkSnapshot? = null
+    private val choices = mutableMapOf<String, Choice>()
+
+    private fun LibraryBookmarkSnapshot.samePlaylistAccount(previous: LibraryBookmarkSnapshot): Boolean {
+        if (accountKey != previous.accountKey || session.authUser != previous.session.authUser ||
+            session.dataSyncId != previous.session.dataSyncId || session.delegatedSessionId != previous.session.delegatedSessionId
+        ) {
+            return false
+        }
+        if (session.cookie == previous.session.cookie) return true
+        // The account index alone cannot identify the user after a cookie change.
+        val tube = GlobalInnerTube.instance
+        return accountKey != libraryAccountKey("", "", session.authUser) &&
+            tube.hasSapCookieAuth(previous.session) && tube.hasSapCookieAuth(session)
+    }
 
     private fun currentSnapshot(): LibraryBookmarkSnapshot {
-        val session = GlobalInnerTube.instance.sessionSnapshot()
-        if (choicesSession != session) {
-            choices.clear()
-            choicesSession = session
+        val current = LibraryBookmarkSnapshot(currentLibraryAccountKey(), revision, GlobalInnerTube.instance.sessionSnapshot())
+        val previous = choicesSnapshot
+        if (previous != null && (previous.session != current.session || previous.accountKey != current.accountKey)) {
+            if (current.samePlaylistAccount(previous)) {
+                choices.keys.retainAll { it.startsWith("playlist:") }
+            } else {
+                choices.clear()
+            }
         }
-        return LibraryBookmarkSnapshot(currentLibraryAccountKey(), revision, session)
+        choicesSnapshot = current
+        return current
     }
 
     fun capture(): LibraryBookmarkSnapshot = synchronized(lock) { currentSnapshot() }
 
     fun choice(key: String): Boolean? =
         synchronized(lock) {
-            choices[currentSnapshot().accountKey]?.get(key)?.bookmarked
+            currentSnapshot()
+            choices[key]?.bookmarked
         }
 
     fun record(
@@ -50,15 +70,18 @@ internal object LibraryBookmarkMutations {
         bookmarked: Boolean,
     ) = synchronized(lock) {
         if (currentSnapshot().accountKey == accountKey) {
-            choices.getOrPut(accountKey) { mutableMapOf() }[key] = Choice(++revision, bookmarked)
+            choices[key] = Choice(++revision, bookmarked)
         }
     }
 
     fun newerChoices(snapshot: LibraryBookmarkSnapshot): Map<String, Boolean> =
         synchronized(lock) {
             val current = currentSnapshot()
-            if (snapshot.accountKey != current.accountKey || snapshot.session != current.session) return@synchronized emptyMap()
-            choices[snapshot.accountKey].orEmpty().filterValues { it.revision > snapshot.revision }.mapValues { it.value.bookmarked }
+            if (!current.samePlaylistAccount(snapshot)) return@synchronized emptyMap()
+            choices
+                .filter { (key, choice) ->
+                    choice.revision > snapshot.revision && (snapshot.session == current.session || key.startsWith("playlist:"))
+                }.mapValues { it.value.bookmarked }
         }
 
     fun filterRemoved(
