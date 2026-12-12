@@ -91,7 +91,10 @@ private const val MULTI_SINGER_PADDING_RATIO = 0.10f
 
 private const val AUTO_SIZE_STEP_SP = 0.25f
 
-/** Word animations cannot autosize, so pick the largest step that fits like [TextAutoSize.StepBased] does. */
+/**
+ * Word animations cannot autosize, so pick the largest step that fits like [TextAutoSize.StepBased] does.
+ * Returns null when the text overflows even at [minFontSize].
+ */
 private fun fittedLyricStyle(
     text: String,
     style: TextStyle,
@@ -99,7 +102,7 @@ private fun fittedLyricStyle(
     maxLines: Int,
     widthPx: Int,
     textMeasurer: TextMeasurer,
-): TextStyle {
+): TextStyle? {
     val maxFontSize = style.fontSize
     if (widthPx <= 0 || !maxFontSize.isSp || !minFontSize.isSp || minFontSize.value >= maxFontSize.value) return style
 
@@ -116,6 +119,7 @@ private fun fittedLyricStyle(
     var low = 0
     var high = ((maxFontSize.value - minFontSize.value) / AUTO_SIZE_STEP_SP).toInt()
     if (fits(high)) return style
+    if (!fits(low)) return null
     while (low < high) {
         val mid = (low + high + 1) ushr 1
         if (fits(mid)) low = mid else high = mid - 1
@@ -460,6 +464,38 @@ fun ActiveLyricsLineContent(
                 .heightIn(min = reservedHeight),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val plainMainText: @Composable () -> Unit = {
+            val isJoining = remember(displayText) { isJoiningScript(displayText) }
+            val mainAutoSize =
+                remember(mainLineMinFontSize, mainStyle.fontSize) {
+                    mainLineMinFontSize?.let { TextAutoSize.StepBased(minFontSize = it, maxFontSize = mainStyle.fontSize) }
+                }
+            val mainOverflow = if (mainAutoSize != null) TextOverflow.Ellipsis else TextOverflow.Clip
+            if (isJoining) {
+                AlphaSafeText(
+                    text = displayText,
+                    style = mainStyle,
+                    color = color,
+                    textAlign = alignment,
+                    maxLines = maxLines,
+                    softWrap = true,
+                    overflow = mainOverflow,
+                    autoSize = mainAutoSize,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                Text(
+                    text = displayText,
+                    style = mainStyle.copy(color = color),
+                    textAlign = alignment,
+                    maxLines = maxLines,
+                    softWrap = true,
+                    overflow = mainOverflow,
+                    autoSize = mainAutoSize,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
         if (animateWords && isWordAnimationEnabled && mainWords != null) {
             val wordLyrics: @Composable (TextStyle) -> Unit = { style ->
                 WordLevelLyrics(
@@ -492,40 +528,11 @@ fun ActiveLyricsLineContent(
                         remember(displayText, mainStyle, mainLineMinFontSize, maxLines, widthPx, textMeasurer) {
                             fittedLyricStyle(displayText, mainStyle, mainLineMinFontSize, maxLines, widthPx, textMeasurer)
                         }
-                    wordLyrics(fittedStyle)
+                    if (fittedStyle != null) wordLyrics(fittedStyle) else plainMainText()
                 }
             }
         } else {
-            val isJoining = remember(displayText) { isJoiningScript(displayText) }
-            val mainAutoSize =
-                remember(mainLineMinFontSize, mainStyle.fontSize) {
-                    mainLineMinFontSize?.let { TextAutoSize.StepBased(minFontSize = it, maxFontSize = mainStyle.fontSize) }
-                }
-            val mainOverflow = if (mainAutoSize != null) TextOverflow.Ellipsis else TextOverflow.Clip
-            if (isJoining) {
-                AlphaSafeText(
-                    text = displayText,
-                    style = mainStyle,
-                    color = color,
-                    textAlign = alignment,
-                    maxLines = maxLines,
-                    softWrap = true,
-                    overflow = mainOverflow,
-                    autoSize = mainAutoSize,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                Text(
-                    text = displayText,
-                    style = mainStyle.copy(color = color),
-                    textAlign = alignment,
-                    maxLines = maxLines,
-                    softWrap = true,
-                    overflow = mainOverflow,
-                    autoSize = mainAutoSize,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            plainMainText()
         }
 
         if (!mainLineOnly && displayedSecondary != null) {
