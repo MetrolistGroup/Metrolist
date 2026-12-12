@@ -111,6 +111,7 @@ class DefaultStreamResolver(
         private val CUTOFF_PROFILES = setOf("VISIONOS_0_1__nopo", "VISIONOS_SABR__nopo")
         private const val TOKENLESS_AUDIO_TIMEOUT_MS = 8_000L
         private const val UNCENSORED_LOOKUP_TIMEOUT_MS = 10_000L
+        private const val UNCENSORED_EXTRACTION_TIMEOUT_MS = 20_000L
     }
 
     private data class CacheKey(
@@ -714,15 +715,17 @@ class DefaultStreamResolver(
         suspend fun extract(version: SongItem?) =
             resolveExtraction(videoId, hints, audioQuality, sourceSong, sessionFingerprint, excludedProfiles, version)
         if (uncensoredVersion == null) return extract(null)
-        return try {
-            extract(uncensoredVersion)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // A cached music video can become unavailable while the album track still plays.
-            YtLogger.w(TAG, "uncensored music video failed type=${e::class.simpleName ?: "unknown"}; retrying the album track")
-            extract(null)
-        }
+        // A cached music video can become unavailable or stall while the album track still plays.
+        val uncensored =
+            try {
+                withTimeoutOrNull(UNCENSORED_EXTRACTION_TIMEOUT_MS) { extract(uncensoredVersion) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                YtLogger.w(TAG, "uncensored music video failed type=${e::class.simpleName ?: "unknown"}; retrying the album track")
+                null
+            }
+        return uncensored ?: extract(null)
     }
 
     private suspend fun resolveExtraction(
