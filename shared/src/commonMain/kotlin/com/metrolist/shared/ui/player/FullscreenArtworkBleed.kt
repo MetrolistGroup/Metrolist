@@ -320,11 +320,17 @@ internal fun FullscreenBackdropContrastEffect(
                             val gradientAlpha =
                                 bottomGradientSeam?.let { seam ->
                                     when {
-                                        verticalFraction <= seam -> 0f
+                                        verticalFraction <= seam -> {
+                                            0f
+                                        }
+
                                         verticalFraction < 0.92f -> {
                                             0.18f * (verticalFraction - seam) / (0.92f - seam).coerceAtLeast(0.001f)
                                         }
-                                        else -> 0.18f + 0.20f * (verticalFraction - 0.92f) / 0.08f
+
+                                        else -> {
+                                            0.18f + 0.20f * (verticalFraction - 0.92f) / 0.08f
+                                        }
                                     }
                                 } ?: 0f
                             repeat(8) { x ->

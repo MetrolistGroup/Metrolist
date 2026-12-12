@@ -14,6 +14,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -372,13 +373,13 @@ internal fun FullscreenThumbnailBackground(
         val seam = if (canvasTall) (maxWidth * (4f / 3f) / maxHeight).coerceIn(0.3f, 0.85f) else mirrorSeam
         val seamFadeStart = if (canvasTall) (seam - (mirrorSeam - fadeStart)).coerceAtLeast(0f) else fadeStart
         val artworkFadeMask = fadeMask(seamFadeStart, seam)
+        val artworkHeight = maxHeight * seam
         val artworkSize =
             with(density) {
-                IntSize(maxWidth.roundToPx().coerceAtLeast(1), (maxHeight * seam).roundToPx().coerceAtLeast(1))
+                IntSize(maxWidth.roundToPx().coerceAtLeast(1), artworkHeight.roundToPx().coerceAtLeast(1))
             }
-        // Animated artwork keeps the cropped full-bleed layout; only static covers get the uncropped bleed.
-        val usesArtworkBleed = !hasVideo && !canvasTall
-        if (!usesArtworkBleed) {
+        val isStaticArtwork = !hasVideo && !canvasTall
+        if (!isStaticArtwork) {
             when (playerBackground) {
                 PlayerBackgroundStyle.GRADIENT,
                 PlayerBackgroundStyle.ANIMATED_GRADIENT,
@@ -413,8 +414,8 @@ internal fun FullscreenThumbnailBackground(
 
         PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
             val artworkBitmap = rememberFullscreenArtworkBitmap(currentUrl, artworkSize)
-            val isWideArtwork = artworkBitmap != null && artworkBitmap.width > artworkBitmap.height
-            if (usesArtworkBleed && !isWideArtwork) {
+            val fitWideArtwork = isStaticArtwork && artworkBitmap != null && artworkBitmap.width > artworkBitmap.height
+            if (isStaticArtwork && !fitWideArtwork) {
                 FullscreenArtworkBleed(
                     url = currentUrl,
                     artwork = artworkBitmap,
@@ -426,7 +427,7 @@ internal fun FullscreenThumbnailBackground(
                 )
                 return@PlayerBackgroundArtwork
             }
-            if (usesArtworkBleed) {
+            if (fitWideArtwork) {
                 FullscreenBackdropContrastEffect(
                     url = currentUrl,
                     artwork = artworkBitmap,
@@ -439,7 +440,7 @@ internal fun FullscreenThumbnailBackground(
                 )
             }
             val backdropBitmap = if (canvasTall) null else canvasFrame ?: artworkBitmap
-            if (backdropBitmap != null && (hasVideo || isWideArtwork)) {
+            if (backdropBitmap != null && (hasVideo || fitWideArtwork)) {
                 FullscreenBlurredBackdropCanvas(
                     artwork = backdropBitmap,
                     scrimAlpha = BLURRED_ARTWORK_SCRIM_ALPHA,
@@ -448,12 +449,30 @@ internal fun FullscreenThumbnailBackground(
 
             if (artworkBitmap != null) {
                 Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = 1f - videoVisible }) {
-                    FullscreenSharpArtworkCanvas(
-                        artwork = artworkBitmap,
-                        mirrorSeamFraction = seam,
-                        alphaMask = artworkFadeMask,
-                        fitToZone = usesArtworkBleed && isWideArtwork,
-                    )
+                    if (fitWideArtwork) {
+                        // The contrast sampler expects only the blurred backdrop behind the controls.
+                        val fitHeight =
+                            with(density) {
+                                minOf(
+                                    artworkHeight,
+                                    textBounds?.takeUnless { it.isEmpty }?.top?.toDp() ?: artworkHeight,
+                                    favoriteBounds?.takeUnless { it.isEmpty }?.top?.toDp() ?: artworkHeight,
+                                ).coerceAtLeast(0.dp)
+                            }
+                        Image(
+                            bitmap = artworkBitmap,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxWidth().height(fitHeight),
+                            contentScale = ContentScale.Fit,
+                            filterQuality = FilterQuality.High,
+                        )
+                    } else {
+                        FullscreenSharpArtworkCanvas(
+                            artwork = artworkBitmap,
+                            mirrorSeamFraction = seam,
+                            alphaMask = artworkFadeMask,
+                        )
+                    }
                 }
 
                 if (playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK) {
@@ -915,12 +934,10 @@ private fun DrawScope.drawFullscreenCrop(
         image = artwork,
         dstOffset = IntOffset(transform.offsetX.roundToInt(), transform.offsetY.roundToInt()),
         dstSize = IntSize(transform.width.roundToInt(), transform.height.roundToInt()),
-        filterQuality = FilterQuality.High,
     )
 }
 
-private fun effectiveBackdropScrimAlpha(scrimAlpha: Float): Float =
-    if (supportsNativeBlur()) scrimAlpha else max(scrimAlpha, 0.34f)
+private fun effectiveBackdropScrimAlpha(scrimAlpha: Float): Float = if (supportsNativeBlur()) scrimAlpha else max(scrimAlpha, 0.34f)
 
 @Composable
 private fun FullscreenBlurredBackdropCanvas(
@@ -979,7 +996,6 @@ private fun FullscreenSharpArtworkCanvas(
     artwork: ImageBitmap,
     mirrorSeamFraction: Float,
     alphaMask: Brush,
-    fitToZone: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier =
@@ -988,12 +1004,10 @@ private fun FullscreenSharpArtworkCanvas(
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    if (!fitToZone) {
-                        drawRect(
-                            brush = alphaMask,
-                            blendMode = BlendMode.DstIn,
-                        )
-                    }
+                    drawRect(
+                        brush = alphaMask,
+                        blendMode = BlendMode.DstIn,
+                    )
                 },
     ) {
         val density = LocalDensity.current
@@ -1011,21 +1025,7 @@ private fun FullscreenSharpArtworkCanvas(
             }
 
         Canvas(modifier = Modifier.fillMaxSize()) {
-            if (fitToZone) {
-                val scale = minOf(fullWidthPx / artwork.width, zoneHeightPx / artwork.height)
-                val dstW = (artwork.width * scale).toInt().coerceAtLeast(1)
-                val dstH = (artwork.height * scale).toInt().coerceAtLeast(1)
-                val dstX = ((fullWidthPx - dstW) / 2f).toInt()
-                val dstY = ((zoneHeightPx - dstH) / 2f).toInt()
-                drawImage(
-                    image = artwork,
-                    dstOffset = IntOffset(dstX, dstY),
-                    dstSize = IntSize(dstW, dstH),
-                    filterQuality = FilterQuality.High,
-                )
-            } else {
-                drawFullscreenCrop(artwork, artworkTransform)
-            }
+            drawFullscreenCrop(artwork, artworkTransform)
         }
     }
 }
