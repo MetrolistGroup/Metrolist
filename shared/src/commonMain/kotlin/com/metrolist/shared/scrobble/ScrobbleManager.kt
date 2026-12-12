@@ -19,6 +19,8 @@ import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.getCurrentTimeMillis
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -77,6 +79,9 @@ class ScrobbleManager internal constructor(
     @Volatile private var reportingGeneration = 0L
 
     private val submissionMutex = Mutex()
+
+    // Device Connect toggles reporting off the player's thread, so the toggle and the fading-out session take turns.
+    private val fadingOutLock = SynchronizedObject()
 
     private val retryChanges = Channel<Unit>(Channel.CONFLATED)
 
@@ -196,6 +201,13 @@ class ScrobbleManager internal constructor(
         song: SongItem?,
         playing: Boolean,
         session: DcScrobbleSession? = null,
+    ) = synchronized(fadingOutLock) { applyReportingEnabled(enabled, song, playing, session) }
+
+    private fun applyReportingEnabled(
+        enabled: Boolean,
+        song: SongItem?,
+        playing: Boolean,
+        session: DcScrobbleSession?,
     ) {
         if (!enabled ||
             !reportingEnabled
@@ -203,6 +215,8 @@ class ScrobbleManager internal constructor(
             session?.takeIf { it.songId == song?.id }?.let { imported -> song?.let { importSession(it, imported) } }
         }
         if (reportingEnabled == enabled) return
+        // A handoff transfers only the current song, so a fading-out song is settled while this device still reports.
+        if (!enabled) finishFadingOutSession()
 
         reportingEnabled = enabled
         reportingGeneration++
@@ -246,6 +260,83 @@ class ScrobbleManager internal constructor(
         isScrobbled = session.completed
         hasInheritedScrobblePending = session.pending && !isScrobbleInFlight
         lastUpdateMs = null
+    }
+
+    // The outgoing song's session while it fades out under the next song.
+    private class FadingOutScrobble(
+        val song: SongItem,
+        val startedAtTimestamp: Long,
+        var playedMs: Long,
+        // The occurrence's generation, so an enqueue still running at detachment reports back here.
+        val generation: Long,
+        var settled: Boolean,
+        var inFlight: Boolean,
+        // The fading-out player's running total of audio played, read at detachment and before submission.
+        val played: () -> Long,
+    ) {
+        private var lastPlayedMs = played()
+
+        fun drainPlayed() {
+            val totalMs = played()
+            playedMs += (totalMs - lastPlayedMs).coerceAtLeast(0L)
+            lastPlayedMs = maxOf(lastPlayedMs, totalMs)
+        }
+    }
+
+    private var fadingOut: FadingOutScrobble? = null
+
+    /**
+     * Moves [songId]'s session aside while it fades out, so its remaining audible time can still count. The
+     * session leaves the current slot, so starting the next song cannot stop and submit it a second time.
+     * [playedMs] is the fading-out player's running total of audio played; only its later increase is added.
+     */
+    fun detachFadingOutSession(
+        songId: String,
+        playedMs: () -> Long,
+    ) {
+        synchronized(fadingOutLock) {
+            val song = currentSong?.takeIf { it.id == songId } ?: return
+            finishFadingOutSession()
+            updatePlayedTime()
+            if (reportingEnabled) checkScrobble()
+            fadingOut =
+                FadingOutScrobble(
+                    song = song,
+                    startedAtTimestamp = songStartedAtTimestamp,
+                    playedMs = totalPlayedMs,
+                    generation = songGeneration,
+                    settled = isScrobbled || hasInheritedScrobblePending,
+                    inFlight = isScrobbleInFlight,
+                    played = playedMs,
+                )
+            songGeneration++
+            scrobbleJob?.cancel()
+            scrobbleJob = null
+            currentSong = null
+            lastUpdateMs = null
+        }
+    }
+
+    /** Ends the detached session and scrobbles it if its time, including the fade-out, reaches the threshold. */
+    fun finishFadingOutSession() {
+        synchronized(fadingOutLock) {
+            val tail = fadingOut ?: return
+            // Read up to this moment, so a tail cut short by a handoff or pause keeps its last unsampled interval.
+            tail.drainPlayed()
+            fadingOut = null
+            // An enqueue still running keeps its own result, as it would if the song had stopped normally.
+            if (tail.inFlight) return
+            scrobbleSessionIfThresholdReached(
+                tail.song,
+                DcScrobbleSession(
+                    songId = tail.song.id,
+                    startedAtTimestamp = tail.startedAtTimestamp,
+                    accumulatedPlayedMs = tail.playedMs,
+                    completed = tail.settled,
+                    pending = false,
+                ),
+            )
+        }
     }
 
     fun onSongStart(song: SongItem?) {
@@ -350,9 +441,17 @@ class ScrobbleManager internal constructor(
         val generation = songGeneration
         val timestamp = songStartedAtTimestamp
         launchScrobble(song, timestamp, "$timestamp:$generation:${clock()}", accounts) { completed ->
-            if (generation == songGeneration) {
-                if (completed) isScrobbled = true
-                isScrobbleInFlight = false
+            synchronized(fadingOutLock) {
+                if (generation == songGeneration) {
+                    if (completed) isScrobbled = true
+                    isScrobbleInFlight = false
+                } else {
+                    // A failed enqueue for a song now fading out stays eligible, so the tail can submit it again.
+                    fadingOut?.takeIf { it.generation == generation }?.let { tail ->
+                        if (completed) tail.settled = true
+                        tail.inFlight = false
+                    }
+                }
             }
         }
     }

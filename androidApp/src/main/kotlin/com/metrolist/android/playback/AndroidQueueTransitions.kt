@@ -176,7 +176,8 @@ internal class AndroidQueueTransitions(
                         crossfadeDurationMs = crossfadeDurationMs,
                         isPlaying = isPlaying,
                         crossfadeEnabled = Settings.shared.crossfadeEnabled,
-                        isCrossfading = isCrossfading,
+                        // A new fade waits for the previous outgoing tail so it is not cut off.
+                        isCrossfading = isCrossfading || player.fadingOutSongId.value != null,
                         repeatMode = queue.repeatMode.value,
                         isGapless = isGapless,
                         stopAfterCurrentSong = sleepTimer.isStopAfterCurrentSong,
@@ -200,6 +201,14 @@ internal class AndroidQueueTransitions(
             }.combine(queue.repeatMode) { targets, repeat -> targets to repeat }
                 .distinctUntilChanged()
                 .collect { scheduleQueuePreCache(queue.queueSessionId) }
+        }
+
+        scope.launch {
+            var previousFadingOutSongId: String? = null
+            player.fadingOutSongId.collect { songId ->
+                if (songId == null && previousFadingOutSongId != null) scheduleQueuePreCache(queue.queueSessionId)
+                previousFadingOutSongId = songId
+            }
         }
 
         scope.launch {
@@ -576,6 +585,33 @@ internal class AndroidQueueTransitions(
                 }
                 val startPositionMs = player.getRealtimePositionMs()
                 var progress = if (crossfadeCompletionGuard.hasConsumedCompletion) 1f else 0f
+                // The incoming song becomes current once it is audible; the outgoing player only fades out.
+                // Podcast SponsorBlock skips seek the current episode, which would cut the fade short, so a fade from or into
+                // an episode keeps the swap at the fade's end.
+                if (player.canFadeOutAfterPromotion &&
+                    player.currentSong.value?.isPodcast != true &&
+                    !nextSong.isPodcast &&
+                    expectedInstanceId == player.currentPlaybackInstanceId &&
+                    player.swapToPreloadedQueueNext(
+                        token,
+                        resource,
+                        preloadedQueueSongForPromotion(),
+                        transitionGain = playbackCrossfadeGains(progress).second,
+                        fadeOutEndPositionMs = endPositionMs,
+                    )
+                ) {
+                    crossfadeCompletionGuard.discardConsumedCompletion()
+                    nextTrackPreloadJob = null
+                    nextTrackPreloadToken = null
+                    nextTrackPreloadResource = null
+                    nextTrackPreloadSong = null
+                    nextTrackPreloadSourceSong = null
+                    nextTrackPreloadExpectedInstanceId = 0L
+                    nextTrackPreloadAttempt = null
+                    isCrossfading = false
+                    crossfadeJob = null
+                    return@launch
+                }
                 crossfadeController.start(
                     nextSong = nextSong,
                     outgoingSong = player.currentSong.value,
@@ -687,6 +723,7 @@ internal class AndroidQueueTransitions(
         queuePreCacheScheduler.cancel()
     }
 
+    // A song still fading out stays deferred until its tail's playback time has been counted.
     private fun activeSabrCacheIds(): Set<String> =
         activeSabrCacheTargets(
             current = player.currentPlaybackResource.value,
@@ -694,7 +731,7 @@ internal class AndroidQueueTransitions(
             playbackState = player.playbackStateFlow.value,
             preloaded = nextTrackPreloadResource,
             preloadedSongId = nextTrackPreloadToken?.queueSongId,
-        )
+        ) + listOfNotNull(player.fadingOutSongId.value)
 
     fun scheduleQueuePreCache(sessionId: Long) {
         if (cacheQueueSessionId != sessionId) {

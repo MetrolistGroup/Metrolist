@@ -27,7 +27,11 @@ internal class AndroidListeningHistory(
     private var pendingWrite: Job? = null
     private var listeningSongId: String? = null
     private var lastListeningSong: SongItem? = null
-    private val listeningClock = ListeningHistoryClock(nowMs)
+    private var listeningClock = ListeningHistoryClock(nowMs)
+
+    // The outgoing song keeps its own session while it fades out under the promoted track.
+    private var tailSong: SongItem? = null
+    private var tailClock: ListeningHistoryClock? = null
     private var listeningIsPlaying: Boolean = false
 
     private val reportingEnabledState = MutableStateFlow(true)
@@ -37,11 +41,15 @@ internal class AndroidListeningHistory(
     var enabled = true
         private set
 
+    // Device Connect toggles reporting off the main thread, so no toggle can land on a clock mid-handoff.
+    @Synchronized
     fun setEnabled(value: Boolean) {
         if (enabled == value) return
         enabled = value
         reportingEnabledState.value = value
         if (!value) {
+            tailSong = null
+            tailClock = null
             listeningSongId = null
             lastListeningSong = null
             listeningClock.reset()
@@ -63,8 +71,12 @@ internal class AndroidListeningHistory(
         scope.launch {
             observeAndroidScrobbles(player, ::onPlaybackState)
         }
+        scope.launch {
+            player.fadingOutSongId.collect(::onFadingOutSongChanged)
+        }
     }
 
+    @Synchronized
     internal fun onPlaybackState(
         song: SongItem?,
         playing: Boolean,
@@ -72,7 +84,17 @@ internal class AndroidListeningHistory(
     ) {
         if (!enabled) return
         if (newPlayback || song?.id != listeningSongId) {
-            finishSession()
+            val outgoing = lastListeningSong
+            val tailPlayedMs = outgoing?.takeIf { tailSong == null }?.let { player.fadingOutPlayedSampler(it.id) }
+            if (outgoing != null && tailPlayedMs != null) {
+                tailSong = outgoing
+                // The wall clock stops where the player reading starts, so no interval is counted twice.
+                tailClock = listeningClock.also { it.followPlayed(tailPlayedMs) }
+                listeningClock = ListeningHistoryClock(nowMs)
+                listeningIsPlaying = false
+            } else {
+                finishSession()
+            }
             lastListeningSong = song
             listeningSongId = song?.id
         }
@@ -80,8 +102,23 @@ internal class AndroidListeningHistory(
         listeningClock.update(playing, Settings.shared.pauseListenHistory)
     }
 
+    @Synchronized
     internal fun onHistoryPausedChanged(paused: Boolean) {
         listeningClock.update(enabled && listeningIsPlaying, paused)
+        tailClock?.setHistoryPaused(paused)
+    }
+
+    @Synchronized
+    private fun onFadingOutSongChanged(songId: String?) {
+        if (songId != tailSong?.id) finishTailSession()
+    }
+
+    private fun finishTailSession() {
+        val song = tailSong ?: return
+        val playTime = tailClock?.elapsedMs() ?: 0L
+        tailSong = null
+        tailClock = null
+        recordIfQualified(song, playTime)
     }
 
     private fun finishSession() {
@@ -91,6 +128,13 @@ internal class AndroidListeningHistory(
         listeningSongId = null
         listeningClock.reset()
         listeningIsPlaying = false
+        recordIfQualified(song, playTime)
+    }
+
+    private fun recordIfQualified(
+        song: SongItem?,
+        playTime: Long,
+    ) {
         if (song != null && enabled && !Settings.shared.pauseListenHistory && playTime >= Settings.shared.historyDuration * 1000L) {
             val previousWrite = pendingWrite
             pendingWrite =
@@ -101,7 +145,9 @@ internal class AndroidListeningHistory(
         }
     }
 
+    @Synchronized
     fun flush(): Job? {
+        finishTailSession()
         finishSession()
         val write = pendingWrite
         if (write == null) writerScope.cancel() else write.invokeOnCompletion { writerScope.cancel() }

@@ -33,6 +33,21 @@ interface AndroidPlaybackPlayer {
     val nextPlaybackPositionMs: Long
     val nextPlaybackDurationMs: Long
     val isNextPlaybackRendering: Boolean
+
+    /** Whether the outgoing player can keep fading out after the incoming one is promoted. */
+    val canFadeOutAfterPromotion: Boolean
+
+    /** The song still fading out under the promoted track, or null when no tail is audible. */
+    val fadingOutSongId: StateFlow<String?>
+
+    /**
+     * Reads how much audio [songId]'s fading-out player has actually played since promotion, or null when that
+     * song is not the current tail. Buffering and silence-skip seeks never advance it. Call this on the main
+     * thread; the returned reading itself is safe from any thread, so callers can read it at the exact boundary
+     * they need.
+     */
+    fun fadingOutPlayedSampler(songId: String): (() -> Long)?
+
     val bufferedPosition: StateFlow<Long>
     val duration: StateFlow<Long>
     val currentPlaybackResource: StateFlow<PlaybackResource?>
@@ -288,6 +303,7 @@ interface AndroidPlaybackPlayer {
         resource: PlaybackResource,
         song: SongItem? = null,
         transitionGain: Float = 1f,
+        fadeOutEndPositionMs: Long? = null,
     ): Boolean
 
     fun cancelNext()
