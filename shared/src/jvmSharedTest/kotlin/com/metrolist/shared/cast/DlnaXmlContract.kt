@@ -8,6 +8,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.nio.charset.Charset
 import java.util.concurrent.CopyOnWriteArrayList
@@ -17,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 abstract class DlnaXmlContract {
@@ -37,6 +39,41 @@ abstract class DlnaXmlContract {
 
     @Test
     fun sonosDescriptorUsesNonAsciiRoomName() = verifyDescriptor(Charsets.UTF_8, sonos = true)
+
+    @Test
+    fun sonosMdnsUsesOnlyTheResolvedSpeakersDescription() {
+        val addresses = listOf(InetAddress.getByName("fe80::1"), InetAddress.getByName("192.168.1.20"))
+
+        fun resolve(location: String?) = mdnsCastDevice(CastProtocol.SONOS, "Living Room", addresses, 1443, null, location)
+
+        val location = "http://192.168.1.20:1400/xml/device_description.xml"
+        assertEquals(location, resolve(null)?.endpoint)
+        assertEquals("$location?version=1", resolve("$location?version=1")?.endpoint)
+        assertNull(resolve("http://192.168.1.21:1400/xml/device_description.xml"))
+        assertNull(resolve("http://user@192.168.1.20:1400/xml/device_description.xml"))
+    }
+
+    @Test
+    fun sonosGroupUsesDiscoveredCoordinatorWhenTopologyOmitsItsLocation() =
+        runBlocking {
+            Receiver(sonos = true).use { receiver ->
+                val soundbar =
+                    CastDevice("dlna:uuid:RINCON_ARC", "Living Room", CastProtocol.SONOS, "127.0.0.1", receiver.port, receiver.location)
+                val surround = soundbar.copy(id = "dlna:uuid:RINCON_REAR", name = "Rear")
+                receiver.zoneGroupState =
+                    """
+                    <ZoneGroups>
+                      <ZoneGroup Coordinator="RINCON_ARC">
+                        <ZoneGroupMember UUID="RINCON_ARC" ZoneName="Living Room">
+                          <Satellite UUID="RINCON_REAR" ZoneName="Rear" Invisible="1"/>
+                        </ZoneGroupMember>
+                        <ZoneGroupMember UUID="RINCON_TWO" ZoneName="Kitchen"/>
+                      </ZoneGroup>
+                    </ZoneGroups>
+                    """.trimIndent()
+                assertEquals(listOf(soundbar.copy(name = "Living Room + Kitchen")), sonosGroupDevices(listOf(soundbar, surround)))
+            }
+        }
 
     @Test
     fun utf8SoapResponsesAllowSeekAndAutoplay() = verifyLoad(Charsets.UTF_8)
@@ -202,11 +239,15 @@ abstract class DlnaXmlContract {
         private val trackDuration: String = "00:03:00",
     ) : AutoCloseable {
         private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        val baseUrl = "http://127.0.0.1:${server.address.port}"
+        val port = server.address.port
+        val baseUrl = "http://127.0.0.1:$port"
         val location = "$baseUrl/descriptor"
         val actions = CopyOnWriteArrayList<String>()
         val requests = CopyOnWriteArrayList<Pair<String, String>>()
         val externalRequests = AtomicInteger()
+
+        @Volatile
+        var zoneGroupState = ""
 
         @Volatile
         var externalBody = "<!ELEMENT root ANY>"
@@ -238,12 +279,18 @@ abstract class DlnaXmlContract {
                             requests += action to request
                             val fields =
                                 when (action) {
+                                    "GetZoneGroupState" -> "<ZoneGroupState><![CDATA[$zoneGroupState]]></ZoneGroupState>"
                                     "GetVolume" -> "<CurrentVolume>25</CurrentVolume>"
                                     "GetPositionInfo" -> "<RelTime>00:00:42</RelTime><TrackDuration>$trackDuration</TrackDuration>"
                                     "GetTransportInfo" -> "<CurrentTransportState>PLAYING</CurrentTransportState>"
                                     else -> ""
                                 }
-                            val service = if (action == "GetVolume") RENDERING_CONTROL else AV_TRANSPORT
+                            val service =
+                                when (action) {
+                                    "GetZoneGroupState" -> "urn:schemas-upnp-org:service:ZoneGroupTopology:1"
+                                    "GetVolume" -> RENDERING_CONTROL
+                                    else -> AV_TRANSPORT
+                                }
                             (
                                 xmlDeclaration(charset) +
                                     "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" " +

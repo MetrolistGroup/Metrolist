@@ -21,10 +21,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.net.BindException
 import java.net.DatagramPacket
@@ -32,6 +37,7 @@ import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.MulticastSocket
 import java.net.NetworkInterface
 import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
@@ -39,6 +45,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 internal class CastOperationLock {
     private val mutex = Mutex()
@@ -110,9 +117,23 @@ class JvmCastManager(
                 try {
                     if (!settings.castEnabled || !discovering.get()) return@launch
                     val discovery = mdnsDiscovery ?: discoveryFactory().also { mdnsDiscovery = it }
+                    val sonosLocations = MutableStateFlow<Map<String, String>>(emptyMap())
                     discovery.start(
-                        { addDevice(it, generation) },
-                        { removeDevice(it, generation) },
+                        { device ->
+                            if (device.protocol == CastProtocol.SONOS) {
+                                val endpoint = device.endpoint ?: return@start
+                                sonosLocations.update { current ->
+                                    if (current.size >= MAX_DLNA_DEVICES && device.id !in current) return@update current
+                                    current + (device.id to endpoint)
+                                }
+                            } else {
+                                addDevice(device, generation)
+                            }
+                        },
+                        { id ->
+                            sonosLocations.update { it - id }
+                            removeDevice(id, generation)
+                        },
                     ) { error ->
                         PlaybackEventLog.error(
                             PlaybackEventKind.NETWORK,
@@ -122,25 +143,7 @@ class JvmCastManager(
                         )
                         if (discovering.get()) showError(error)
                     }
-                    var dlnaFailureLogged = false
-                    while (discovering.get() && settings.castEnabled) {
-                        val result = runCatching { discoverDlna(localAddresses(), generation) }
-                        if (result.isSuccess) {
-                            dlnaFailureLogged = false
-                        } else {
-                            val error = result.exceptionOrNull()
-                            if (error != null && error !is CancellationException && !dlnaFailureLogged) {
-                                dlnaFailureLogged = true
-                                PlaybackEventLog.error(
-                                    PlaybackEventKind.NETWORK,
-                                    "CastDiscovery",
-                                    "DLNA discovery failed",
-                                    error,
-                                )
-                            }
-                        }
-                        delay(DISCOVERY_INTERVAL_MS.milliseconds)
-                    }
+                    discoverRenderers(sonosLocations, generation)
                 } finally {
                     withContext(NonCancellable + Dispatchers.IO) { mdnsDiscovery?.stop() }
                 }
@@ -739,28 +742,82 @@ class JvmCastManager(
             devicesById.values.sortedWith(compareBy<CastDevice> { it.name.lowercase() }.thenBy { it.protocol.ordinal })
     }
 
-    // Logs each unreadable device once per session, since discovery repeats every few seconds.
-    private val failedDlnaLocations = ConcurrentHashMap.newKeySet<String>()
-
-    private suspend fun discoverDlna(
-        addresses: List<InetAddress>,
+    private suspend fun discoverRenderers(
+        sonosLocations: StateFlow<Map<String, String>>,
         generation: Long,
     ) {
-        val locations =
-            withContext(Dispatchers.IO) {
-                addresses
-                    .filterIsInstance<Inet4Address>()
-                    .flatMap(::searchSsdp)
-                    .distinct()
-                    .take(MAX_DLNA_DEVICES)
+        val failedLocations = ConcurrentHashMap.newKeySet<String>()
+        var lastSummary: Map<String, String>? = null
+        ssdpScans().combine(sonosLocations) { scan, sonos -> scan to sonos }.collect { (scan, sonos) ->
+            val ssdp = scan?.locations.orEmpty()
+            val devices = discoverDlna(sonos.values, ssdp, failedLocations).take(MAX_DLNA_DEVICES)
+            synchronized(devicesLock) {
+                if (!settings.castEnabled || !discovering.get() || generation != discoveryGeneration.get()) return@collect
+                if (sonos != sonosLocations.value) return@collect
+                devicesById.replaceDlnaDevices(devices)
+                publishDevices()
             }
+            val summary =
+                mapOf(
+                    "ipv4Interfaces" to (scan?.interfaces?.toString() ?: "pending"),
+                    "ssdpLocations" to ssdp.size.toString(),
+                    "sonosMdns" to sonos.size.toString(),
+                    "sonosTargets" to devices.count { it.protocol == CastProtocol.SONOS }.toString(),
+                    "dlnaTargets" to devices.count { it.protocol == CastProtocol.DLNA }.toString(),
+                )
+            if (summary != lastSummary) {
+                PlaybackEventLog.info(PlaybackEventKind.NETWORK, "[CastDiscovery] Renderer discovery", details = summary)
+                lastSummary = summary
+            }
+        }
+    }
+
+    private data class SsdpScan(
+        val interfaces: Int,
+        val locations: List<String>,
+    )
+
+    private fun ssdpScans() =
+        flow<SsdpScan?> {
+            // Publish mDNS results even while the first SSDP search is still running.
+            emit(null)
+            var failureLogged = false
+            while (discovering.get() && settings.castEnabled) {
+                val addresses = runCatching { localAddresses().filterIsInstance<Inet4Address>().distinct() }
+                val results =
+                    coroutineScope {
+                        addresses
+                            .getOrDefault(emptyList())
+                            .map { address ->
+                                async(Dispatchers.IO) { runCatching { searchSsdp(address) } }
+                            }.awaitAll()
+                    }
+                val failure = addresses.exceptionOrNull() ?: results.firstNotNullOfOrNull { it.exceptionOrNull() }
+                if (failure != null && !failureLogged) {
+                    PlaybackEventLog.error(PlaybackEventKind.NETWORK, "CastDiscovery", "SSDP discovery failed", failure)
+                }
+                failureLogged = failure != null
+                emit(SsdpScan(results.size, results.flatMap { it.getOrDefault(emptyList()) }.distinct().take(MAX_DLNA_DEVICES)))
+                delay(DISCOVERY_INTERVAL_MS.milliseconds)
+            }
+        }
+
+    private suspend fun discoverDlna(
+        sonosLocations: Collection<String>,
+        ssdpLocations: List<String>,
+        failedLocations: MutableSet<String>,
+    ): List<CastDevice> {
+        // Each source is capped separately. Failed descriptions must not cost the other source a slot.
+        val locations = (sonosLocations + ssdpLocations).distinct()
+        val requests = Semaphore(MAX_DLNA_DEVICES)
         val discovered =
             coroutineScope {
                 locations
                     .map { location ->
                         async(Dispatchers.IO) {
                             runCatching {
-                                val descriptor = fetchDlnaDescriptor(location)
+                                val descriptor = requests.withPermit { fetchDlnaDescriptor(location) }
+                                check(descriptor.isSonos || location in ssdpLocations) { "Unexpected Sonos device description" }
                                 val uri = URI(location)
                                 CastDevice(
                                     id = "dlna:${descriptor.id}",
@@ -772,7 +829,7 @@ class JvmCastManager(
                                 )
                             }.onFailure { error ->
                                 if (error is CancellationException) throw error
-                                if (failedDlnaLocations.add(location)) {
+                                if (failedLocations.add(location)) {
                                     PlaybackEventLog.error(
                                         PlaybackEventKind.NETWORK,
                                         "CastDiscovery",
@@ -784,19 +841,12 @@ class JvmCastManager(
                         }
                     }.awaitAll()
                     .filterNotNull()
+                    .distinctBy { it.id }
             }
         val sonos = discovered.filter { it.protocol == CastProtocol.SONOS }
-        val visible =
-            sonos
-                .takeIf { it.isNotEmpty() }
-                ?.let { sonosGroupDevices(it) }
-                ?.let { groups -> discovered.filterNot { it.protocol == CastProtocol.SONOS } + groups }
-                ?: discovered
-        synchronized(devicesLock) {
-            if (!settings.castEnabled || !discovering.get() || generation != discoveryGeneration.get()) return
-            devicesById.replaceDlnaDevices(visible)
-            publishDevices()
-        }
+        if (sonos.isEmpty()) return discovered
+        val groups = sonosGroupDevices(sonos) ?: return discovered
+        return discovered.filterNot { it.protocol == CastProtocol.SONOS } + groups
     }
 
     private fun searchSsdp(localAddress: Inet4Address): List<String> {
@@ -812,13 +862,16 @@ class JvmCastManager(
             }
         val target = InetSocketAddress("239.255.255.250", 1900)
         val locations = linkedSetOf<String>()
-        DatagramSocket(null).use { socket ->
-            socket.reuseAddress = true
+        MulticastSocket(null).use { socket ->
             socket.bind(InetSocketAddress(localAddress, 0))
-            socket.soTimeout = SSDP_TIMEOUT_MS
+            NetworkInterface.getByInetAddress(localAddress)?.let { socket.networkInterface = it }
             repeat(2) { requests.forEach { bytes -> socket.send(DatagramPacket(bytes, bytes.size, target)) } }
-            while (true) {
-                val buffer = ByteArray(65_507)
+            val started = TimeSource.Monotonic.markNow()
+            val buffer = ByteArray(65_507)
+            while (locations.size < MAX_DLNA_DEVICES) {
+                val remaining = SSDP_TIMEOUT_MS - started.elapsedNow().inWholeMilliseconds
+                if (remaining <= 0) break
+                socket.soTimeout = remaining.toInt()
                 val packet = DatagramPacket(buffer, buffer.size)
                 try {
                     socket.receive(packet)
@@ -884,6 +937,38 @@ fun systemCastNetworkAddresses(): List<InetAddress> =
             .flatMap { it.inetAddresses.toList() }
             .filter { isLocalNetworkAddress(it) && !it.isLoopbackAddress }
     }.getOrDefault(emptyList())
+
+fun mdnsCastDeviceId(
+    protocol: CastProtocol,
+    serviceName: String,
+): String = "${protocol.name.lowercase()}:$serviceName"
+
+fun mdnsCastDevice(
+    protocol: CastProtocol,
+    serviceName: String,
+    addresses: List<InetAddress>,
+    port: Int,
+    friendlyName: String?,
+    location: String?,
+): CastDevice? {
+    val id = mdnsCastDeviceId(protocol, serviceName)
+    val ipv4 = addresses.filterIsInstance<Inet4Address>()
+    if (protocol != CastProtocol.SONOS) {
+        val host = (ipv4.firstOrNull() ?: addresses.firstOrNull())?.hostAddress ?: return null
+        return CastDevice(id, friendlyName?.takeIf(String::isNotBlank) ?: serviceName, protocol, host, port)
+    }
+
+    // Sonos can advertise a different port for its control API and its UPnP description.
+    val hosts =
+        ipv4.filter { it.isSiteLocalAddress || it.isLinkLocalAddress }.sortedBy { it.isLinkLocalAddress }.mapNotNull { it.hostAddress }
+    val host = hosts.firstOrNull() ?: return null
+    val endpoint = location?.trim()?.takeIf(String::isNotEmpty) ?: "http://$host:1400/xml/device_description.xml"
+    val uri = runCatching { URI(endpoint) }.getOrNull() ?: return null
+    if (!uri.scheme.equals("http", true) || uri.userInfo != null || uri.host !in hosts) return null
+    val httpPort = if (uri.port == -1) 80 else uri.port
+    if (httpPort !in 1..65535) return null
+    return CastDevice(id, serviceName, protocol, uri.host, httpPort, endpoint)
+}
 
 internal fun parseSsdpLocation(response: String): String? {
     if (response

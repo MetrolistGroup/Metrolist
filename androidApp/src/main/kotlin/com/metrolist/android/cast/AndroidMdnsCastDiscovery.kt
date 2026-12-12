@@ -12,6 +12,8 @@ import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastError
 import com.metrolist.shared.cast.CastProtocol
 import com.metrolist.shared.cast.MdnsCastDiscovery
+import com.metrolist.shared.cast.mdnsCastDevice
+import com.metrolist.shared.cast.mdnsCastDeviceId
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import java.util.ArrayDeque
@@ -68,6 +70,7 @@ class AndroidMdnsCastDiscovery(
             val _ = runCatching { multicastLock?.acquire() }
             discover(FCAST_TYPE, CastProtocol.FCAST)
             discover(GOOGLE_CAST_TYPE, CastProtocol.GOOGLE_CAST)
+            discover(SONOS_TYPE, CastProtocol.SONOS)
         }
     }
 
@@ -84,7 +87,7 @@ class AndroidMdnsCastDiscovery(
                 override fun onServiceFound(service: NsdServiceInfo) {
                     handler.post {
                         if (!running || generation != discoveryGeneration || this !in listeners) return@post
-                        val token = presentServices.getOrPut(deviceId(protocol, service.serviceName)) { ++presence }
+                        val token = presentServices.getOrPut(mdnsCastDeviceId(protocol, service.serviceName)) { ++presence }
                         pendingResolutions += PendingResolution(service, protocol, token)
                         resolveNext()
                     }
@@ -93,9 +96,11 @@ class AndroidMdnsCastDiscovery(
                 override fun onServiceLost(service: NsdServiceInfo) {
                     handler.post {
                         if (!running || generation != discoveryGeneration || this !in listeners) return@post
-                        val id = deviceId(protocol, service.serviceName)
+                        val id = mdnsCastDeviceId(protocol, service.serviceName)
                         presentServices.remove(id)
-                        pendingResolutions.removeAll { (pending, pendingProtocol) -> deviceId(pendingProtocol, pending.serviceName) == id }
+                        pendingResolutions.removeAll { (pending, pendingProtocol) ->
+                            mdnsCastDeviceId(pendingProtocol, pending.serviceName) == id
+                        }
                         onDeviceLost?.invoke(id)
                     }
                 }
@@ -174,7 +179,7 @@ class AndroidMdnsCastDiscovery(
                     PlaybackEventLog.error(
                         PlaybackEventKind.NETWORK,
                         "AndroidCastDiscovery",
-                        "mDNS service resolution failed (${serviceInfo.serviceName}, code $errorCode)",
+                        "mDNS service resolution failed ($protocol, code $errorCode)",
                         IllegalStateException("mDNS service resolution failed with code $errorCode"),
                     )
                     handler.post { finishResolution(this) }
@@ -188,25 +193,25 @@ class AndroidMdnsCastDiscovery(
                     handler.post {
                         if (activeResolution !== this) return@post
                         if (!running || generation != resolutionGeneration ||
-                            presentServices[deviceId(protocol, service.serviceName)] != token
+                            presentServices[mdnsCastDeviceId(protocol, service.serviceName)] != token
                         ) {
                             finishResolution(this)
                             return@post
                         }
-                        val friendlyName =
-                            serviceInfo.attributes["fn"]
-                                ?.toString(Charsets.UTF_8)
-                                ?.takeIf(String::isNotBlank)
-                                ?: serviceInfo.serviceName
-                        onDeviceFound?.invoke(
-                            CastDevice(
-                                id = deviceId(protocol, serviceInfo.serviceName),
-                                name = friendlyName,
-                                protocol = protocol,
-                                host = requireNotNull(serviceInfo.host.hostAddress),
-                                port = serviceInfo.port,
-                            ),
-                        )
+                        val addresses =
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                                serviceInfo.hostAddresses
+                            } else {
+                                listOfNotNull(serviceInfo.host)
+                            }
+                        mdnsCastDevice(
+                            protocol,
+                            service.serviceName,
+                            addresses,
+                            serviceInfo.port,
+                            serviceInfo.attributes["fn"]?.toString(Charsets.UTF_8),
+                            serviceInfo.attributes["location"]?.toString(Charsets.UTF_8),
+                        )?.let { onDeviceFound?.invoke(it) }
                         finishResolution(this)
                     }
                 }
@@ -218,7 +223,7 @@ class AndroidMdnsCastDiscovery(
             PlaybackEventLog.error(
                 PlaybackEventKind.NETWORK,
                 "AndroidCastDiscovery",
-                "Could not start mDNS service resolution (${service.serviceName})",
+                "Could not start mDNS service resolution ($protocol)",
                 error,
             )
             finishResolution(listener)
@@ -287,12 +292,8 @@ class AndroidMdnsCastDiscovery(
         if (multicastLock?.isHeld == true) multicastLock.release()
     }
 
-    private fun deviceId(
-        protocol: CastProtocol,
-        serviceName: String,
-    ): String = "${protocol.name.lowercase()}:$serviceName"
-
     private companion object {
+        const val SONOS_TYPE = "_sonos._tcp."
         const val FCAST_TYPE = "_fcast._tcp."
         const val GOOGLE_CAST_TYPE = "_googlecast._tcp."
     }

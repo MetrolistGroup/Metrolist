@@ -415,6 +415,10 @@ With Stop music on task clear enabled, confirm Back twice at the root on Android
 
 For Android upgrades from v13, test a local playlist whose custom thumbnail still points to its own `FileProvider/cache/playlist_cover_crop_<timestamp>.jpg`. With surviving cache bytes, opening the library must copy the image into persistent playlist-cover storage, keep the original cache file, and preserve the recovered reference on a second open. Missing/unreadable files, other authorities, path traversal, remote playlists and newer custom covers must remain untouched. `LegacyPlaylistCoverRecoveryTest` covers these cases plus copy/database failure retries. This does not recover bytes already removed from the cache or make backup images portable.
 
+### Sonos discovery
+
+On Android and desktop, open Cast with a Sonos room on the same network. Check that the room appears once, including when a soundbar has paired surrounds. Repeat with SSDP replies blocked and mDNS available, then with only SSDP available. Check the `CastDiscovery` counts in the application event log. Select the room and verify audible playback, pause, seek, volume and track changes. Close and reopen the picker after regrouping speakers and check the new room names.
+
 ### Google Cast load replacement
 
 On a Google Cast receiver, replace a track while it is still buffering and confirm the replacement remains connected. A failure of the current load must still report a playback error rather than appearing to succeed. Repeat with rapid skips and normal end-of-track advancement.
