@@ -1874,9 +1874,10 @@
     <string name="cast_listen_together_active">投放前请先退出一起听。</string>
     <string name="cast_device_description_url">设备描述 URL</string>
     <string name="cast_device_description_url_hint">使用渲染器的 HTTP 设备描述 URL 及其私有 IPv4 地址。不支持主机名。</string>
-    <string name="cast_connection_failed"></string>
-    <string name="cast_permission_required"></string>
-    <string name="cast_no_media"></string>
-    <string name="cast_unsupported_stream"></string>
-    <string name="cast_playback_failed"></string>
+    <string name="cast_connection_failed">无法连接到投放设备。</string>
+    <string name="cast_permission_required">查找投放设备需要本地网络访问权限。</string>
+    <string name="cast_no_media">投放前请先选择一首歌曲。</string>
+    <string name="cast_unsupported_stream">这首歌曲没有兼容投放的流媒体。</string>
+    <string name="cast_playback_failed">投放设备无法完成该播放操作。</string>
+    <string name="cast_stream_port_unavailable">无法为投放打开本地流媒体端口。请检查此网络是否可用。</string>
 </resources>
