@@ -62,6 +62,7 @@ import com.metrolist.shared.playlist.storedPlaylistMembership
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.PlaylistChooser
@@ -141,6 +142,8 @@ internal fun MobilePlaylistActions(
     PopupContent(workflow.song.takeIf { userPlaylists != null }) { _ ->
         ModalBottomSheet(
             onDismissRequest = { workflow.dismissSong() },
+            // D-pad focus scrolling can drag the sheet down and push Add off screen.
+            gesturesEnabled = !LocalIsTv.current,
             sheetState =
                 rememberModalSheetState(
                     enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
