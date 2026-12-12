@@ -845,10 +845,14 @@ class PlaylistViewModel(
             reorderMutex.withLock {
                 try {
                     preparedMoves.forEach { it() }
+                    val remoteId = _playlistInfo.value?.id
                     if (refresh != null && refresh === editableRefreshJob && _playlistId.value == playlistId &&
-                        preparationGeneration == remoteMovePreparationGeneration
+                        preparationGeneration == remoteMovePreparationGeneration && remoteId != null
                     ) {
-                        loadPlaylist(forceRefresh = true)
+                        // Reloading cached rows here could discard the next drag before it finishes.
+                        _errorMessage.value = null
+                        editableRefreshJob = viewModelScope.launch { refreshEditablePlaylist(playlistId, remoteId) }
+                        playlistLoadJob = editableRefreshJob
                     }
                 } catch (error: CancellationException) {
                     throw error
