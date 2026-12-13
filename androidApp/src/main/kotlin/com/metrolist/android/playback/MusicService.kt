@@ -319,6 +319,7 @@ class MusicService :
                 writeStoredValue = { Settings.shared.persistentPlaybackState = it },
             )
         private var finalPlaybackPersistence: Job? = null
+        private val sessionIds = AtomicLong()
         private const val TAG = "MusicService"
         private const val MUSIC_VIDEO_TAG = "MusicVideo"
         const val ACTION_OPEN_PLAYER = "action_open_player"
@@ -1535,6 +1536,8 @@ class MusicService :
         mediaSession =
             MediaLibrarySession
                 .Builder(this, media3Player!!, AutomotiveSessionCallback())
+                // Media3 reserves IDs process-wide until the previous session releases them.
+                .setId("$TAG-${sessionIds.incrementAndGet()}")
                 .setBitmapLoader(
                     // Media3 only caches its default loader; without this every play/pause notification update decodes the artwork again.
                     CacheBitmapLoader(
@@ -3781,21 +3784,20 @@ class MusicService :
     override fun onDestroy() {
         isDestroying = true
         isRunning = false
-        if (::audioManager.isInitialized) audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
         if (!::player.isInitialized) {
             podcastWriterScope.cancel()
             serviceScope.cancel()
             super.onDestroy()
             return
         }
-        playbackBenchmark.cancel()
-        // A failure while saving state must not leak the session, or the next service fails with a duplicate session ID.
         try {
+            if (::audioManager.isInitialized) audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
+            playbackBenchmark.cancel()
             releasePlaybackState()
         } finally {
-            updateCastWakeLocks(false)
             compatSessionToken.value = null
             mediaSession?.release()
+            updateCastWakeLocks(false)
             MediaArtworkProvider.currentArtwork = null
             player.release()
             super.onDestroy()
