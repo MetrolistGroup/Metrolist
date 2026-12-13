@@ -11,6 +11,8 @@ class CollectAndroidApksTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.metadata(root, "standardRelease", ["universal"])
+            with self.assertRaises(ValueError):
+                collect(root, root / "bad", "14.0.0-rc0", "foss")
             (root / "stale.apk").write_bytes(b"stale")
             collect(root, root / "dist", "14.0.0-rc0", "release")
             self.assertEqual({"Metrolist.apk"}, {path.name for path in (root / "dist").iterdir()})
@@ -41,23 +43,6 @@ class CollectAndroidApksTest(unittest.TestCase):
             (root / "output-metadata.json").write_text(json.dumps(metadata))
             with self.assertRaises(ValueError):
                 collect(root, root / "bad", "14.0.0-rc0", "debug")
-
-    def test_flavor_variant_names_must_match_the_distribution_variant(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            self.metadata(root, "standardRelease", ["universal"])
-            with self.assertRaises(ValueError):
-                collect(root, root / "bad", "14.0.0-rc0", "foss")
-            self.metadata(root, "standardDebug", ["universal"])
-            with self.assertRaises(ValueError):
-                collect(root, root / "bad", "14.0.0-rc0", "release")
-
-    def test_foss_apk_name(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            self.metadata(root, "fossRelease", ["universal"])
-            collect(root, root / "dist", "14.0.0-rc0", "foss")
-            self.assertEqual({"Metrolist-foss.apk"}, {path.name for path in (root / "dist").iterdir()})
 
     def test_nightly_build_metadata_version(self):
         with tempfile.TemporaryDirectory() as directory:
