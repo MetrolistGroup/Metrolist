@@ -103,8 +103,11 @@ fun rememberMetrolistSettingsRegistry(
 
                     SettingsPageId.ANDROID_AUTO -> {
                         listOf(
+                            Res.string.android_auto_templates,
                             Res.string.android_auto_pinned_playlists,
                             Res.string.android_auto_pinned_playlist_mode,
+                            Res.string.android_auto_song_playback_mode,
+                            Res.string.android_auto_voice_search_name_conflict,
                             Res.string.android_auto_quick_add_playlist,
                         )
                     }
