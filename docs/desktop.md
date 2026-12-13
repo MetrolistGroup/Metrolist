@@ -48,7 +48,7 @@ On non-QWERTY layouts, mapped symbol shortcuts (backquote, minus, equals, numpad
 
 ## Miniplayer
 
-On Linux, drag the bottom-right corner to resize the standard miniplayer. Focus mode keeps its fixed size. Smaller windows hide secondary controls. With lyrics enabled, taller windows show a scrollable list. Dragging the lyrics scrolls the list and leaves the window in place.
+On Linux, drag the bottom-right corner to resize the standard miniplayer. Focus mode keeps its fixed size. Both layouts include a volume button and slider; the button mutes and restores the previous volume, and the mouse wheel over either adjusts volume. Smaller windows hide secondary controls, starting with the volume slider. With lyrics enabled, taller windows show a scrollable list. Dragging the lyrics scrolls the list and leaves the window in place.
 
 The Linux miniplayer and player top bar use the main window's X11 drag handler, which avoids Compose's JBR window-move lookup. When Java does not export its X11 peer APIs, the handler falls back to pointer-based window positioning. The player top bar uses it with both system and custom window frames. Both JVM and native packages use this handler. Linux keeps the miniplayer window opaque, because some backends stop drawing transparent undecorated windows, so both layouts use square corners there.
 
