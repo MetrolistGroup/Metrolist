@@ -42,16 +42,29 @@ class PlaybackControllerPlayerSession(
     private var nextQueueKey = 0L
     private var queuedSongs = emptyList<SongItem>()
     private var queuedEntries = emptyList<MusicQueueEntry>()
+    private var backendEntries: List<MusicQueueEntry>? = null
     private var nextSuggestionKey = -1L
     private val suggestionKeys = mutableMapOf<String, Long>()
 
     private fun PlaybackUiState.queuedEntries(): List<MusicQueueEntry> {
-        queueEntries?.let { return it }
-        if (queue != queuedSongs) {
+        val previous = backendEntries
+        val current = queueEntries
+        if (current == previous && queue == queuedSongs) return queuedEntries
+
+        // Device Connect omits occurrence keys. Keep session keys across handoffs in either direction.
+        if (previous != null && current != null) {
+            val byOccurrence = previous.indices.associate { previous[it].key to queuedEntries[it] }
+            queuedEntries =
+                current.map { entry ->
+                    val retained = byOccurrence[entry.key]?.takeIf { it.song.id == entry.song.id }
+                    MusicQueueEntry(retained?.key ?: nextQueueKey++, entry.song)
+                }
+        } else if (queue != queuedSongs) {
             val previousKeys = queuedEntries.groupBy({ it.song.id }, { it.key }).mapValues { ArrayDeque(it.value) }
-            queuedSongs = queue
             queuedEntries = queue.map { song -> MusicQueueEntry(previousKeys[song.id]?.removeFirstOrNull() ?: nextQueueKey++, song) }
         }
+        backendEntries = current
+        queuedSongs = queue
         return queuedEntries
     }
 
