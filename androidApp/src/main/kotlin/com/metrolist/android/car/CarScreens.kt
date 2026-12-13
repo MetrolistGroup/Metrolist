@@ -615,7 +615,12 @@ internal class CarQueueScreen(
         player: Player,
         item: MediaItem,
     ) {
-        if (!player.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM) || !player.isCommandAvailable(Player.COMMAND_SET_MEDIA_ITEM)) {
+        // A row removed from the queue would be rejected by the service while play() still resumed the current song.
+        val stillQueued = (0 until player.mediaItemCount).any { player.getMediaItemAt(it).mediaId == item.mediaId }
+        if (!stillQueued ||
+            !player.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM) ||
+            !player.isCommandAvailable(Player.COMMAND_SET_MEDIA_ITEM)
+        ) {
             invalidate()
             return
         }
