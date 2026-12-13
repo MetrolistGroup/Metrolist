@@ -37,6 +37,7 @@ import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.metrolist.android.App
 import com.metrolist.android.R
 import com.metrolist.android.playback.AutomotiveMediaIds
 import com.metrolist.android.playback.MediaArtworkProvider
@@ -100,6 +101,8 @@ internal class CarMediaConnection(
     fun start() {
         lifecycle.coroutineScope.launch {
             try {
+                // MusicService stops itself until startup, including a pending backup restore, has finished.
+                (carContext.applicationContext as App).startup.await()
                 connect()
             } catch (error: CancellationException) {
                 throw error
@@ -510,6 +513,8 @@ internal class CarSearchScreen(
 internal class CarQueueScreen(
     carContext: CarContext,
     private val media: CarMediaConnection,
+    // Later pages start at a fixed index; the first page follows the current song.
+    private val firstIndex: Int? = null,
 ) : Screen(carContext) {
     private var player: Player? = null
     private var failed = false
@@ -569,15 +574,28 @@ internal class CarQueueScreen(
             val current = player.currentMediaItemIndex
             val limit =
                 carContext.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
+            val count = player.mediaItemCount
             // Start at the current song, or earlier near the end of the queue, so the rows fill the host's limit.
-            val start = current.coerceAtMost(player.mediaItemCount - limit).coerceAtLeast(0)
+            val start = firstIndex ?: current.coerceAtMost(count - limit).coerceAtLeast(0)
+            // One slot stays free for the row that opens the next page.
+            val end = if (count - start <= limit) count else start + limit - 1
             // Casting can drop indexed seeking, which would otherwise resume the previous song.
             val selectable = player.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM)
-            for (index in start until minOf(player.mediaItemCount, start + limit)) {
+            for (index in start until end) {
                 val item = player.getMediaItemAt(index)
                 if (item.mediaMetadata.title.isNullOrBlank()) continue
                 val playing = if (index == current) carContext.getString(R.string.now_playing) else null
                 section.addItem(mediaRow(item, playing, if (selectable) ({ select(player, item.mediaId) }) else null))
+            }
+            if (end < count) {
+                section.addItem(
+                    Row
+                        .Builder()
+                        .setTitle(carContext.getString(R.string.more))
+                        .setBrowsable(true)
+                        .setOnClickListener { screenManager.pushWithinLimit(CarQueueScreen(carContext, media, end)) }
+                        .build(),
+                )
             }
         }
         return template.addSection(section.build()).build()
@@ -595,7 +613,7 @@ internal class CarQueueScreen(
         }
         player.seekToDefaultPosition(index)
         player.play()
-        screenManager.pop()
+        while (screenManager.top is CarQueueScreen) screenManager.pop()
         if (screenManager.top !is CarNowPlayingScreen) screenManager.pushWithinLimit(CarNowPlayingScreen(carContext, media))
     }
 }
