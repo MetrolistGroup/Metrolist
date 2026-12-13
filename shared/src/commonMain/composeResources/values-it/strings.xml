@@ -2899,4 +2899,5 @@
     <string name="device_connect_server_port_auto_active">Automatico (%1$d)</string>
     <string name="discord_activity_sharing_hint">Se gli altri non possono vedere la tua musica, controlla Privacy attività nelle impostazioni di questo account Discord.</string>
     <string name="artist_about_title">Biografia</string>
+    <string name="lyrics_provider_limusic_description">Testi della community sincronizzati con il video YouTube esatto</string>
 </resources>
