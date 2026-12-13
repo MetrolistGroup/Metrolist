@@ -52,7 +52,7 @@ class MetroProgressTransitionState {
 @Composable
 internal fun MetroProgress(
     progress: () -> Float,
-    bufferedFraction: Float,
+    bufferedFraction: () -> Float,
     color: Color,
     isDragging: Boolean,
     animate: Boolean,
@@ -161,7 +161,7 @@ internal fun MetroProgress(
 
             // Front nose of train aligns with current playback progress
             val headX = size.width * currentProgress
-            val safeBuffered = (bufferedFraction.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
+            val safeBuffered = (bufferedFraction().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
             val bufferedX = size.width * safeBuffered
 
             val playedTrackColor = color

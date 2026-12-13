@@ -99,7 +99,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun FullscreenContentLayout(
     currentTrack: SongItem?,
-    isPlaying: Boolean,
     availableHeight: Dp,
     isWide: Boolean,
     toggleWindowFullscreen: () -> Unit,
@@ -108,7 +107,7 @@ fun FullscreenContentLayout(
     closeButtonContainerColor: Color,
 ) {
     if (isWide) {
-        WidePlayerLayout(currentTrack, isPlaying, toggleWindowFullscreen)
+        WidePlayerLayout(currentTrack, toggleWindowFullscreen)
         return
     }
     BoxWithConstraints(
@@ -147,7 +146,6 @@ fun FullscreenContentLayout(
 
             PlayerCoreContent(
                 currentTrack = currentTrack,
-                isPlaying = isPlaying,
                 availableHeight = (availableHeight - 144.dp).coerceAtLeast(0.dp),
                 scale = scale,
                 toggleWindowFullscreen = toggleWindowFullscreen,
@@ -189,7 +187,6 @@ fun FullscreenContentLayout(
 @Composable
 private fun WidePlayerLayout(
     currentTrack: SongItem?,
-    isPlaying: Boolean,
     toggleWindowFullscreen: () -> Unit,
 ) {
     val lyricsOpen = UiState.showLyricsDrawer
@@ -223,7 +220,7 @@ private fun WidePlayerLayout(
                     }
                 }
                 Box(Modifier.widthIn(max = 640.dp).verticalScrollWithDrag(rememberScrollState())) {
-                    WidePlayerControls(currentTrack, isPlaying, textColor, playerMenu, dialogs, toggleWindowFullscreen)
+                    WidePlayerControls(currentTrack, textColor, playerMenu, dialogs, toggleWindowFullscreen)
                 }
                 if (lyricsOpen || progress > 0.001f) {
                     Box(Modifier.fillMaxSize().blockInput(!lyricsOpen || progress < 1f)) { LyricsSection(textSizeMultiplier = 1.3f) }
@@ -276,7 +273,6 @@ private fun WidePlayerLayout(
 @Composable
 private fun WidePlayerControls(
     currentTrack: SongItem?,
-    isPlaying: Boolean,
     textColor: Color,
     playerMenu: CursorContextMenuState,
     dialogs: PlayerDialogState,
@@ -302,7 +298,6 @@ private fun WidePlayerControls(
         if (!isListenTogetherGuest) {
             Spacer(Modifier.height(16.dp))
             PlayerTransportControls(
-                isPlaying = isPlaying,
                 buttonHeight = 64.dp,
                 modifier = Modifier.fillMaxWidth(),
             )

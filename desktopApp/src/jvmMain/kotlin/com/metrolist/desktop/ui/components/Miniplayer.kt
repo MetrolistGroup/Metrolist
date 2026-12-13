@@ -148,6 +148,7 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Cursor
 import kotlin.math.abs
@@ -1113,26 +1114,27 @@ private fun MiniplayerProgress(
     val smoothPosition = rememberPlayerProgressPosition(playerDuration, sliderWidthPx, isLive)
     // Read the initial slider value without subscribing this row to position samples.
     val sampledProgress = if (playerDuration > 0L) PlayerState.playbackPosition.value.toFloat() / playerDuration else 0f
-    var isDragging by remember { mutableStateOf(false) }
+    val isDragging = remember { mutableStateOf(false) }
     var pendingSeekTargetMs by remember { mutableStateOf<Long?>(null) }
     var dragStartPosMs by remember { mutableLongStateOf(-1L) }
-    var sliderValue by remember { mutableFloatStateOf(0f) }
+    val sliderValue = remember { mutableFloatStateOf(0f) }
     val playbackPositionDescription = stringResource(Res.string.cd_playback_position)
 
     LaunchedEffect(pendingSeekTargetMs) {
-        if (pendingSeekTargetMs != null) {
-            delay(1200.milliseconds)
-            pendingSeekTargetMs = null
-        }
-    }
-
-    LaunchedEffect(isDragging, pendingSeekTargetMs, dragStartPosMs) {
-        if (isDragging) return@LaunchedEffect
         val targetMs = pendingSeekTargetMs ?: return@LaunchedEffect
-        PlayerState.playbackPosition.collect { sample ->
-            if (sample != dragStartPosMs && abs(sample - targetMs) < 2000L) {
+        val timeout =
+            launch {
+                delay(1200.milliseconds)
                 pendingSeekTargetMs = null
             }
+        try {
+            PlayerState.playbackPosition.collect { sample ->
+                if (!isDragging.value && sample != dragStartPosMs && abs(sample - targetMs) < 2000L) {
+                    pendingSeekTargetMs = null
+                }
+            }
+        } finally {
+            timeout.cancel()
         }
     }
     val metroTransitionState = remember { MetroProgressTransitionState() }
@@ -1148,29 +1150,29 @@ private fun MiniplayerProgress(
         PlayerSlider(
             songId = currentOccurrenceId,
             metroTransitionState = metroTransitionState,
-            value = if (isDragging || pendingSeekTargetMs != null) sliderValue else sampledProgress.coerceIn(0f, 1f),
+            value = sampledProgress.coerceIn(0f, 1f),
             valueProvider = {
                 when {
-                    isDragging || pendingSeekTargetMs != null -> sliderValue
+                    isDragging.value || pendingSeekTargetMs != null -> sliderValue.floatValue
                     playerDuration > 0L -> (smoothPosition.longValue.toFloat() / playerDuration).coerceIn(0f, 1f)
                     else -> 0f
                 }
             },
             onValueChange = {
                 if (canSeek) {
-                    if (!isDragging) {
-                        isDragging = true
+                    if (!isDragging.value) {
+                        isDragging.value = true
                         dragStartPosMs = PlayerState.playbackPosition.value
                     }
                     pendingSeekTargetMs = null
-                    sliderValue = it
+                    sliderValue.floatValue = it
                 }
             },
             onValueChangeFinished = {
                 if (canSeek) {
-                    val targetMs = (sliderValue * playerDuration).toLong()
-                    PlayerState.seekTo(sliderValue)
-                    isDragging = false
+                    val targetMs = (sliderValue.floatValue * playerDuration).toLong()
+                    PlayerState.seekTo(sliderValue.floatValue)
+                    isDragging.value = false
                     pendingSeekTargetMs = targetMs
                 }
             },

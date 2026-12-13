@@ -67,7 +67,10 @@ class AudioPlayer(
     @Volatile
     private var acceptingSeeks = false
 
+    @Volatile
     private var atEnd = false
+
+    private var startPending = false
 
     @Volatile
     private var frameQueue = LinkedBlockingQueue<QueuedAudioFrame>(15)
@@ -85,7 +88,7 @@ class AudioPlayer(
         synchronized(ptsLock) {
             val anchorPts = anchorAudioPtsMs ?: return null
             val anchorPlayed = anchorPlayedMs
-            val currentPlayed = r.getPlayedPositionMs()
+            val currentPlayed = r.getFastPlayedPositionMs()
             return anchorPts + (currentPlayed - anchorPlayed).coerceAtLeast(0L)
         }
     }
@@ -458,16 +461,42 @@ class AudioPlayer(
     }
 
     fun resume() {
+        var startAsync = false
         synchronized(seekLock) {
             playbackWasRequested = true
-            if (!hasFailed && (atEnd || (getDuration() > 0L && getCurrentPosition() >= getDuration()))) {
+            if (!hasFailed && (atEnd || (getDuration() > 0L && getFastCurrentPosition() >= getDuration()))) {
                 requestSeek(0L)
             }
             if (!hasFailed && decodeThread?.isAlive != true && renderThread?.isAlive != true) {
-                play()
+                if (renderer != null) {
+                    play()
+                } else if (!startPending && !closeStarted.get()) {
+                    isPaused = false
+                    startPending = true
+                    startAsync = true
+                }
             } else {
                 renderer?.resume()
                 isPaused = false
+            }
+        }
+        if (startAsync) {
+            Thread({
+                try {
+                    synchronized(seekLock) {
+                        if (!closeStarted.get() && !hasFailed && playbackWasRequested &&
+                            decodeThread?.isAlive != true && renderThread?.isAlive != true
+                        ) {
+                            play()
+                        }
+                    }
+                } finally {
+                    synchronized(seekLock) { startPending = false }
+                }
+            }, "AudioStart-Thread").apply {
+                isDaemon = true
+                priority = Thread.NORM_PRIORITY + 2
+                start()
             }
         }
         signalStateChanged()
@@ -647,6 +676,13 @@ class AudioPlayer(
 
     val streamFailure: Throwable? get() = decoder?.streamFailure
 
+    /** Lock-free position read suitable for the UI thread, lyrics, and metadata observers. */
+    fun getFastCurrentPosition(): Long {
+        activeSeekPosition?.let { return it }
+        renderer?.let { return it.getFastPlayedPositionMs().coerceAtLeast(0L) }
+        return decoder?.getCurrentPosition()?.coerceAtLeast(0L) ?: 0L
+    }
+
     fun getCurrentPosition(): Long {
         activeSeekPosition?.let { return it }
         renderer?.let {
@@ -756,6 +792,7 @@ class AudioPlayer(
             synchronized(seekLock) {
                 pendingSeek = null
                 atEnd = false
+                startPending = false
                 seekRequestVersion++
                 activeSeekPosition = null
                 seekThread?.also { it.interrupt() }

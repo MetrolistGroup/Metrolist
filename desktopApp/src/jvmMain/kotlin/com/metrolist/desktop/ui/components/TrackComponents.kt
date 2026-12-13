@@ -304,7 +304,8 @@ fun YTListItem(
     val previewThumbnail = song?.previewThumbnailUrl ?: thumbnail
     val listThumbnailModifier = Modifier.songThumbSize(song, ListThumbnailSize)
     val artworkInset = if (isCurrentTrack) ListThumbnailSize * ((song?.previewAspectRatio ?: 1f) - 1f).coerceAtLeast(0f) / 2 else 0.dp
-    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrentTrack, PlayerState.isPlaying)
+    val isCurrentPlaying = isCurrentTrack && PlayerState.isPlaying
+    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrentTrack, isCurrentPlaying)
 
     if (item is ArtistItem && ArtistState.artistIconSource != ArtistSource.YOUTUBE) {
         LaunchedEffect(item.id, ArtistState.artistIconSource) {
@@ -323,7 +324,7 @@ fun YTListItem(
                     .alpha(if (enabled) 1f else 0.38f)
                     .clip(if (isCurrentTrack) CircleShape else RoundedCornerShape(8.dp))
                     .background(colors.container)
-                    .currentSongSemantics(isCurrentTrack, PlayerState.isPlaying)
+                    .currentSongSemantics(isCurrentTrack, isCurrentPlaying)
                     .hoverable(hoverIS)
                     .clickable(
                         interactionSource = hoverIS,

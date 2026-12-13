@@ -121,7 +121,7 @@ internal fun WavyProgress(
     gapSize: Dp,
     moving: Boolean,
     thumbRadius: Dp = 0.dp,
-    bufferedFraction: Float = 0f,
+    bufferedFraction: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
     val strokeDp = with(LocalDensity.current) { stroke.width.toDp() }
@@ -181,7 +181,8 @@ internal fun WavyProgress(
                     val trackStart = max(capWidth, headX + if (activeVisible) gap + capWidth * 2 else gap)
                     if (width - capWidth > trackStart) {
                         drawLine(trackColor, Offset(trackStart, centerY), Offset(width - capWidth, centerY), stroke.width, StrokeCap.Round)
-                        val bufferedX = if (bufferedFraction.isFinite()) bufferedFraction.coerceIn(played, 1f) * width else head
+                        val rawBuffered = bufferedFraction()
+                        val bufferedX = if (rawBuffered.isFinite()) rawBuffered.coerceIn(played, 1f) * width else head
                         if (bufferedX > head) {
                             clipRect(left = head, right = bufferedX) {
                                 drawLine(
