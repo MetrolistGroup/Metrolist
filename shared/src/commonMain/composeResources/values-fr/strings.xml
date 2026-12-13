@@ -1957,7 +1957,7 @@
     <string name="spotify_import_picker_description">Sélectionnez une playlist pour l\u0027ajouter à une destination existante, ou plusieurs pour les créer séparément.</string>
     <string name="cast_no_media">Sélectionnez un titre avant de pouvoir diffuser.</string>
     <string name="cast_unsupported_stream">Ce titre n\u0027est pas compatible avec la diffusion.</string>
-    <string name="subscribed_to_artist">Abonnement à %1$s confirmé</string>
+    <string name="subscribed_to_artist">Abonné à %1$s</string>
     <string name="small">Petites</string>
     <string name="big">Grandes</string>
     <string name="animated_artwork_cache">Cache des pochettes animées</string>
