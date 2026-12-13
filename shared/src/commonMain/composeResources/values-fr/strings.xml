@@ -1707,7 +1707,7 @@
     <string name="backup_failed">Échec de la sauvegarde : %1$s</string>
     <string name="could_not_open_file_picker">Impossible d\u0027ouvrir l\u0027explorateur de fichiers : %1$s</string>
     <string name="restore_replaces_data">Cela va remplacer vos données actuelles : comptes, identifiants, paramètres et bibliothèque. Metrolist redémarrera automatiquement.</string>
-    <string name="create_backup_countdown">Créer une sauvegarde (%1$d)</string>
+    <string name="create_backup_countdown">Sauvegarder (%1$d)</string>
     <string name="remove_server">Supprimer le serveur</string>
     <string name="lastfm_logged_in_as">Connecté en tant que %1$s</string>
     <string name="lastfm_scrobble_percentage">%1$d %2$s</string>
@@ -1924,7 +1924,7 @@
     <string name="no_match_found">Aucune correspondance</string>
     <string name="recognition_error">Échec de la reconnaissance musicale</string>
     <string name="try_again">Réessayer</string>
-    <string name="play_on_app">Écouter sur Metrolist</string>
+    <string name="play_on_app">Écouter avec Metrolist</string>
     <string name="re_listen">Recommencer</string>
     <string name="stands_with_palestine">Ce projet soutient la Palestine</string>
     <string name="cd_account_menu">Menu de l'application</string>
@@ -2300,7 +2300,7 @@
     <string name="hidden_home_items_empty">Aucun élément masqué</string>
     <string name="show_on_home">Afficher sur la page d'accueil</string>
     <string name="show_again">Réafficher</string>
-    <string name="restore_hidden_item_title">Afficher à nouveau ?</string>
+    <string name="restore_hidden_item_title">Ne plus masquer ?</string>
     <string name="restore_hidden_item_message">Afficher "%1$s" à nouveau ?</string>
     <string name="unblock_artist_title">Débloquer l'artiste ?</string>
     <string name="unblock_artist_message">Débloquer "%1$s" ?</string>
