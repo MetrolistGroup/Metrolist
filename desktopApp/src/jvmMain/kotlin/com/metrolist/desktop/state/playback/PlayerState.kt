@@ -628,7 +628,8 @@ object PlayerState {
                         stopVideo()
                     }
                     isPlaybackResolving = !playback.ready && playback.playbackError == null
-                    if (controllerPlayback?.queue != playback.queue) {
+                    val previousQueue = controllerPlayback?.queue
+                    if (previousQueue != playback.queue) {
                         queue.restore(playback.queue)
                         shuffleEnabled = playback.queue.isShuffled
                         queueChanged(persist = false)
@@ -638,10 +639,13 @@ object PlayerState {
                     syncSession.setReady(false)
                     desiredPlayback.value = playback.playing
                     val track = playback.queue.displayedItems.getOrNull(playback.queue.currentIndex)
-                    if (controllerPlayback?.queue?.displayedItems?.getOrNull(controllerPlayback?.queue?.currentIndex ?: -1) !=
-                        track
-                    ) {
+                    val previousTrack = previousQueue?.let { it.displayedItems.getOrNull(it.currentIndex) }
+                    if (previousTrack != track) {
                         updateCurrentTrack(track)
+                    } else if (previousQueue != null && previousQueue.currentIndex != playback.queue.currentIndex &&
+                        previousQueue.hasSameStructure(playback.queue)
+                    ) {
+                        refreshCurrentTrackOccurrenceId(track)
                     }
                 }
                 if (playback == null && controllerPlayback != null) {
