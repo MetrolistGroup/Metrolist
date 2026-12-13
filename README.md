@@ -40,7 +40,7 @@
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-3.png" alt="Android - Recognize music screen" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-4.png" alt="Android - Listen together screen" width="30%" />
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-5.png" alt="Android - Player screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-6.png" alt="Android - Account menu" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-6.png" alt="Android - Lyrics screen" width="30%" />
 
 </div>
 
