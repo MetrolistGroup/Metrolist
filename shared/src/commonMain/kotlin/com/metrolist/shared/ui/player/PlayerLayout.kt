@@ -1028,12 +1028,17 @@ internal fun LandscapePlayerContent(
                 }.pointerInput(autoHideChrome) {
                     if (!autoHideChrome) return@pointerInput
                     // Observe without consuming so the touch still reaches the control under it.
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            if (event.type == PointerEventType.Press) chromeTouches++
-                            chromePointerDown = event.changes.any { it.pressed }
+                    try {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                if (event.type == PointerEventType.Press) chromeTouches++
+                                chromePointerDown = event.changes.any { it.pressed }
+                            }
                         }
+                    } finally {
+                        // Backgrounding mid-drag cancels the observer without a release event.
+                        chromePointerDown = false
                     }
                 },
     ) {
@@ -1919,6 +1924,25 @@ internal fun LandscapePlayerContent(
         }
 
         if (canvasOverlay) {
+            // Declared outside the Row so it uses the unscoped AnimatedVisibility.
+            val overlaySeekBar: @Composable () -> Unit = {
+                AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
+                    // The slider and its timer row are separate children, so they need their own column.
+                    Column {
+                        PlayerProgressSlider(
+                            viewModel = viewModel,
+                            duration = duration,
+                            isPlaying = isPlaying,
+                            textBackgroundColor = Color.White,
+                            canSeek = !isListenTogetherGuest,
+                            isCasting = castState.isConnected,
+                            songId = currentSong?.id,
+                            timerTextStyle = MaterialTheme.typography.labelLarge,
+                            isLive = uiState.isLive,
+                        )
+                    }
+                }
+            }
             Column(
                 modifier =
                     Modifier
@@ -1954,24 +1978,7 @@ internal fun LandscapePlayerContent(
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) {
-                        AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
-                            // The slider and its timer row are separate children, so they need their own column.
-                            Column {
-                                PlayerProgressSlider(
-                                    viewModel = viewModel,
-                                    duration = duration,
-                                    isPlaying = isPlaying,
-                                    textBackgroundColor = Color.White,
-                                    canSeek = !isListenTogetherGuest,
-                                    isCasting = castState.isConnected,
-                                    songId = currentSong?.id,
-                                    timerTextStyle = MaterialTheme.typography.labelLarge,
-                                    isLive = uiState.isLive,
-                                )
-                            }
-                        }
-                    }
+                    Box(Modifier.weight(1f)) { overlaySeekBar() }
                     AnimatedVisibility(visible = chromeVisible, enter = fadeIn(), exit = fadeOut()) {
                         buttonGroup(Modifier.padding(start = 16.dp))
                     }
