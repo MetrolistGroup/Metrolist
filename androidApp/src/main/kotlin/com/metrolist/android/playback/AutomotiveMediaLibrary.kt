@@ -360,6 +360,8 @@ internal class AutomotiveMediaLibrary(
                 }
             }
         }
+    // Kept apart from mediaItems so a long folder's songs cannot evict the folder's title.
+    private val folderTitles = LruCache<String, String>(MAX_FOLDER_TITLES)
     private val songQueuesByMediaId = ConcurrentHashMap<String, AutomotiveSongQueue>()
     private val remoteQueueParents = ConcurrentHashMap<String, AutomotiveSongQueue>()
     private val songQueueParents = ConcurrentHashMap<String, String>()
@@ -822,7 +824,7 @@ internal class AutomotiveMediaLibrary(
     }
 
     // Names a queue started from a browsed folder after that folder, as the app does for a collection it plays.
-    suspend fun queueTitle(mediaItem: MediaItem): String? {
+    fun queueTitle(mediaItem: MediaItem): String? {
         val parent =
             AutomotiveMediaIds.shuffleParent(mediaItem.mediaId)
                 ?: AutomotiveMediaIds
@@ -830,7 +832,7 @@ internal class AutomotiveMediaLibrary(
                     ?.parentId
                     ?.takeUnless { it.startsWith("auto:search:") }
                 ?: return null
-        return item(parent)?.mediaMetadata?.title?.toString()
+        return folderTitles[parent]
     }
 
     suspend fun search(
@@ -2405,7 +2407,10 @@ internal class AutomotiveMediaLibrary(
                         },
                     ).build(),
             ).build()
-            .also { cacheMediaItem(it) }
+            .also {
+                cacheMediaItem(it)
+                folderTitles.put(mediaId, title)
+            }
 
     private companion object {
         const val SEARCH_LIMIT = 100
@@ -2413,6 +2418,7 @@ internal class AutomotiveMediaLibrary(
         const val SEARCH_CACHE_TTL_MS = 2 * 60 * 1000L
         const val MAX_REMOTE_PLAYLIST_PAGES = 100
         const val MAX_QUEUE_CONTEXT_SONGS = 2_000
+        const val MAX_FOLDER_TITLES = 500
         const val PINNED_PLAYLIST_INITIAL_SONGS = 50
     }
 }
