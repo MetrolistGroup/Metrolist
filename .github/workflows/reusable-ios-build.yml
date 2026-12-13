@@ -284,7 +284,7 @@ jobs:
           find "$dsyms" -maxdepth 1 -name '*.dSYM' | grep -q . || { echo "No dSYMs in $dsyms" >&2; exit 1; }
           "$cli" debug-files upload \
             --org metrolistgroup \
-            --project metrolist-kmp \
+            --project metrolist \
             --include-sources \
             --wait \
             "$dsyms"
