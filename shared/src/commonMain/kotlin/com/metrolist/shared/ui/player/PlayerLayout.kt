@@ -995,8 +995,9 @@ internal fun LandscapePlayerContent(
     val volume by playerConnection?.volume?.collectWhilePlayerActive() ?: remember { mutableFloatStateOf(1f) }
     val canvasOverlay = overlayControls && usesCanvasThumbnail && !uiState.isLyricsVisible && !showVideoSurface
     val lyricsBesideCover = overlayControls && lyricsExpanded
+    val chromeLayout = canvasOverlay || lyricsBesideCover
     val autoHideChrome =
-        (canvasOverlay || lyricsBesideCover) && isPlaying && LocalPlayerContentActive.current &&
+        chromeLayout && isPlaying && LocalPlayerContentActive.current &&
             !platform.isTouchExplorationEnabled()
     var chromeTouches by remember { mutableIntStateOf(0) }
     var chromePointerDown by remember { mutableStateOf(false) }
@@ -1025,8 +1026,9 @@ internal fun LandscapePlayerContent(
                 .onPreviewKeyEvent {
                     chromeTouches++
                     false
-                }.pointerInput(autoHideChrome) {
-                    if (!autoHideChrome) return@pointerInput
+                }.pointerInput(chromeLayout) {
+                    // Tracks touches while paused too, so a finger held when playback resumes still delays hiding.
+                    if (!chromeLayout) return@pointerInput
                     // Observe without consuming so the touch still reaches the control under it.
                     try {
                         awaitPointerEventScope {
