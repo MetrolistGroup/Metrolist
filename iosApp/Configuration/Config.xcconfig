@@ -13,7 +13,7 @@ SWIFT_VERSION = 5.9
 SWIFT_STRICT_CONCURRENCY = complete
 IPHONEOS_DEPLOYMENT_TARGET = 15.0
 SDKROOT = iphoneos
-// The KMP dependency graph publishes arm64 simulator binaries only.
+// The Kotlin Multiplatform dependency graph publishes arm64 simulator binaries only.
 EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64
 TARGETED_DEVICE_FAMILY = 1,2
 ENABLE_USER_SCRIPT_SANDBOXING = NO

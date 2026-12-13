@@ -11,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import com.russhwolf.settings.Settings as KmpSettings
+import com.russhwolf.settings.Settings as MultiplatformSettings
 
 class LegacySettingsMigrationTest {
     @Test
@@ -771,8 +771,8 @@ class LegacySettingsMigrationTest {
 }
 
 private class StrictTypedSettings(
-    private val delegate: KmpSettings,
-) : KmpSettings by delegate {
+    private val delegate: MultiplatformSettings,
+) : MultiplatformSettings by delegate {
     override fun getStringOrNull(key: String): String? = requireType(key) { delegate.getStringOrNull(key) }
 
     override fun getBooleanOrNull(key: String): Boolean? = requireType(key) { delegate.getBooleanOrNull(key) }

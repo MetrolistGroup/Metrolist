@@ -269,7 +269,7 @@ jobs:
           python3 scripts/collect_android_apks.py \
             "androidApp/build/outputs/apk/$APK_SUBDIR" dist "$APP_VERSION" "$BUILD_VARIANT"
           if [[ "$BUILD_VARIANT" == release ]]; then
-            cp "androidApp/build/outputs/mapping/$GRADLE_VARIANT/mapping.txt" dist/Metrolist-KMP-mapping.txt
+            cp "androidApp/build/outputs/mapping/$GRADLE_VARIANT/mapping.txt" dist/Metrolist-mapping.txt
           fi
 
       - name: Compress and sign the universal APK

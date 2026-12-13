@@ -2,7 +2,7 @@
 
 ## Catalogs
 
-All user-facing text lives in `shared/src/commonMain/composeResources/values*/strings.xml`. Add English only to `values/strings.xml`, including KMP-only keys. Translators maintain locale catalogs through [Weblate](https://translate.metrolist.cc/projects/metrolist-kmp/metrolist-kmp/). Missing translations fall back to base English at runtime.
+All user-facing text lives in `shared/src/commonMain/composeResources/values*/strings.xml`. Add English only to `values/strings.xml`, including multiplatform-only keys. Translators maintain locale catalogs through [Weblate](https://translate.metrolist.cc/). Missing translations fall back to base English at runtime.
 
 Agents and contributors edit only `values/strings.xml`. Never add, remove, rename or reorder keys in `values-*/strings.xml`, and never copy, sync or prune keys there to match the base catalog. Weblate adds new keys to locale catalogs, and its Cleanup translation files add-on drops keys removed from the base catalog; manual edits to those files conflict with its pending commits and lock the translation. The only exception is resolving a Weblate merge, where you keep Weblate's text and fix only what the validators below reject.
 

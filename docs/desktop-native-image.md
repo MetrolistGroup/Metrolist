@@ -252,7 +252,7 @@ Prepare both native inputs and the release JVM control through the lane wrapper.
 ```sh
 mkdir -p /tmp/r6-native-image
 JAVA_TOOL_OPTIONS=-Djava.awt.headless=true \
-  /mnt/work/projects/Metrolist-KMP-lanes/bin/gradlew-lane \
+  /mnt/work/projects/Metrolist-lanes/bin/gradlew-lane \
   -I scripts/desktop-native-image/prepare.init.gradle \
   -PnativeExperimentDir=/tmp/r6-native-image -Pmetrolist.sourceRevision= \
   :desktopApp:prepareNativeImageExperiment :desktopApp:createReleaseDistributable \

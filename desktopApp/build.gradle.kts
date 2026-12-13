@@ -346,7 +346,7 @@ kotlin {
                 implementation(libs.windowstaskbar)
                 implementation(libs.taskbarprogress)
                 implementation(libs.mediacontrols)
-                // KMP's dependency handler takes exclusions only with string notation.
+                // Kotlin Multiplatform's dependency handler takes exclusions only with string notation.
                 implementation(
                     libs.nucleus.window.runtime
                         .get()
