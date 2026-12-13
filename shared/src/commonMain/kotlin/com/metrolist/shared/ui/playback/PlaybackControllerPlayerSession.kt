@@ -14,6 +14,7 @@ import com.metrolist.shared.playback.QUEUE_SOURCE_RECOMMENDED
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.MusicVideoQuality
+import com.metrolist.shared.ui.sound.MetroEasterEggState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,16 +43,29 @@ class PlaybackControllerPlayerSession(
     private var nextQueueKey = 0L
     private var queuedSongs = emptyList<SongItem>()
     private var queuedEntries = emptyList<MusicQueueEntry>()
+    private var backendEntries: List<MusicQueueEntry>? = null
     private var nextSuggestionKey = -1L
     private val suggestionKeys = mutableMapOf<String, Long>()
 
     private fun PlaybackUiState.queuedEntries(): List<MusicQueueEntry> {
-        if (queue != queuedSongs) {
-            // shortcut: Reordered duplicate songs may swap keys; use backend occurrence IDs to distinguish them.
+        val previous = backendEntries
+        val current = queueEntries
+        if (current == previous && queue == queuedSongs) return queuedEntries
+
+        // Device Connect omits occurrence keys. Keep session keys across handoffs in either direction.
+        if (previous != null && current != null) {
+            val byOccurrence = previous.indices.associate { previous[it].key to queuedEntries[it] }
+            queuedEntries =
+                current.map { entry ->
+                    val retained = byOccurrence[entry.key]?.takeIf { it.song.id == entry.song.id }
+                    MusicQueueEntry(retained?.key ?: nextQueueKey++, entry.song)
+                }
+        } else if (queue != queuedSongs) {
             val previousKeys = queuedEntries.groupBy({ it.song.id }, { it.key }).mapValues { ArrayDeque(it.value) }
-            queuedSongs = queue
             queuedEntries = queue.map { song -> MusicQueueEntry(previousKeys[song.id]?.removeFirstOrNull() ?: nextQueueKey++, song) }
         }
+        backendEntries = current
+        queuedSongs = queue
         return queuedEntries
     }
 
@@ -146,10 +160,19 @@ class PlaybackControllerPlayerSession(
             stateSource.collect { state ->
                 fieldUpdates.forEach { it(state) }
                 val previous = previousQueueState
-                if (previous.queue != state.queue || previous.suggestedTracks != state.suggestedTracks ||
+                if (previous.queue != state.queue || previous.queueEntries != state.queueEntries ||
+                    previous.suggestedTracks != state.suggestedTracks ||
                     previous.currentSong?.id != state.currentSong?.id || previous.currentQueueIndex != state.currentQueueIndex
                 ) {
-                    mutableQueueState.value = MusicQueueState(state.queueEntries(), state.currentQueueIndex, state.queue.size)
+                    val entries = state.queueEntries()
+                    val currentKey = entries.getOrNull(state.currentQueueIndex)?.key
+                    val oldQueue = mutableQueueState.value
+                    if (currentKey != oldQueue.entries.getOrNull(oldQueue.currentIndex)?.key) {
+                        val backendKey = state.queueEntries?.getOrNull(state.currentQueueIndex)?.key
+                        val backward = backendKey != null && backendKey == state.backwardDestination
+                        MetroEasterEggState.markSkip(if (backward) currentKey else null)
+                    }
+                    mutableQueueState.value = MusicQueueState(entries, state.currentQueueIndex, state.queue.size)
                 }
                 previousQueueState = state
             }
@@ -283,14 +306,20 @@ class PlaybackControllerPlayerSession(
             controller.state.value
                 .queueEntries()
                 .filter { it.key < 0 }
-        queuedEntries = entryKeys.map { entries[indices.getValue(it)] }
-        queuedSongs = queuedEntries.map { it.song }
+        val reordered = entryKeys.map { entries[indices.getValue(it)] }
+        val usesGeneratedKeys = controller.state.value.queueEntries == null
+        if (usesGeneratedKeys) {
+            queuedEntries = reordered
+            queuedSongs = reordered.map { it.song }
+        }
         if (!controller.reorderQueue(order)) {
-            queuedEntries = entries
-            queuedSongs = entries.map { it.song }
+            if (usesGeneratedKeys) {
+                queuedEntries = entries
+                queuedSongs = entries.map { it.song }
+            }
             return false
         }
-        mutableQueueState.value = MusicQueueState(queuedEntries + suggestions, order.indexOf(currentIndex), queuedEntries.size)
+        mutableQueueState.value = MusicQueueState(reordered + suggestions, order.indexOf(currentIndex), reordered.size)
         return true
     }
 

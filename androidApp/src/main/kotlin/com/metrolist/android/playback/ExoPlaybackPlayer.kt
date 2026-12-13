@@ -90,6 +90,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.sound.MetroEasterEggState
 import com.metrolist.shared.utils.normalizePlaybackTempo
 import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkPlayer
 import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
@@ -1625,13 +1626,27 @@ class ExoPlaybackPlayer(
     override var startPreloadedNextAtEof: ((Long) -> Unit)? = null
 
     override fun skipToNext(resumePlayback: Boolean) {
-        if (resumePlayback && nextStarted && skipDuringCrossfade?.invoke() == true) return
+        skipToNext(resumePlayback = resumePlayback, backward = false)
+    }
+
+    private fun skipToNext(
+        resumePlayback: Boolean,
+        backward: Boolean,
+    ) {
+        val destination = if (backward) queue.state.value.let { it.entries.getOrNull(it.currentIndex + 1)?.key } else null
+        if (resumePlayback && nextStarted && skipDuringCrossfade?.invoke() == true) {
+            MetroEasterEggState.markSkip(destination)
+            return
+        }
         advanceWithPreloadedNext(
             ready =
                 resumePlayback && wantsPlayback && !nextStarted &&
                     (nextPlaylistIndex != C.INDEX_UNSET || nextPlayer?.playbackState == Player.STATE_READY),
-            consume = { consumePreloadedNext?.invoke() == true },
-            advance = { request(queue.next(), resumePlayback = resumePlayback) },
+            consume = {
+                MetroEasterEggState.markSkip(destination)
+                consumePreloadedNext?.invoke() == true
+            },
+            advance = { request(queue.next(), resumePlayback = resumePlayback, backward = backward) },
         )
     }
 
@@ -1665,7 +1680,7 @@ class ExoPlaybackPlayer(
         backward: Boolean,
     ) {
         if (resumePlayback && wantsPlayback && positionMs == 0L && index == queue.currentIndex.value + 1) {
-            skipToNext()
+            skipToNext(resumePlayback = resumePlayback, backward = backward)
         } else {
             request(queue.skipTo(index), positionMs, resumePlayback, backward)
         }
@@ -3600,6 +3615,7 @@ class ExoPlaybackPlayer(
     ) {
         song ?: return
         finishFadingOut()
+        MetroEasterEggState.markSkip(if (backward) currentQueueEntryKey() else null)
         cancelNextInternal()
         val startPositionMs = positionMs.coerceAtLeast(0L)
         requestCounter++

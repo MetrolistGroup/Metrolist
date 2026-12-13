@@ -91,6 +91,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.playbackMarquee
+import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.ui.menu.cursorContextMenu
@@ -365,6 +366,7 @@ fun PlayerTransportControls(
                 ),
             isPlaying = isPlaying,
             isLoading = PlayerState.isPlaybackLoading,
+            honkOnTogglePlay = !ListenTogetherState.isListenTogetherGuest(),
             onSkipPrevious =
                 if (PlayerState.canSkipPrevious) {
                     { PlayerState.skipPrevious() }
@@ -654,6 +656,8 @@ fun PlayerProgressSection() {
     )
 
     val canSeek = !isListenTogetherGuest && !isLive
+    val metroTransitionState = remember { MetroProgressTransitionState() }
+    val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -662,9 +666,13 @@ fun PlayerProgressSection() {
             LiveProgressBar(
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.primary,
+                songId = currentOccurrenceId,
+                metroTransitionState = metroTransitionState,
             )
         } else {
             PlayerSlider(
+                songId = currentOccurrenceId,
+                metroTransitionState = metroTransitionState,
                 value = if (isDragging || pendingSeekTargetMs != null) sliderValue else sampledProgress.coerceIn(0f, maxProgress),
                 valueProvider = {
                     when {

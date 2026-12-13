@@ -108,6 +108,7 @@ import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.PodcastPlaybackProgress
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.sound.MetroEasterEggState
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
@@ -571,6 +572,7 @@ object PlayerState {
 
     @Volatile private var deviceRadioBootstrapRetryJob: Job? = null
     private var controllerPlayback: DcLocalPlaybackState? = null
+    private var controllerTrackRevision: Long? = null
     private var controllerPlaybackProvisional = false
     private val deviceConnectPlayback =
         object : DeviceConnectPlaybackPort {
@@ -627,7 +629,10 @@ object PlayerState {
                         stopVideo()
                     }
                     isPlaybackResolving = !playback.ready && playback.playbackError == null
-                    if (controllerPlayback?.queue != playback.queue) {
+                    val previousQueue = controllerPlayback?.queue
+                    val trackRevision = deviceConnect.trackRevision
+                    val queueReplaced = previousQueue != playback.queue
+                    if (queueReplaced) {
                         queue.restore(playback.queue)
                         shuffleEnabled = playback.queue.isShuffled
                         queueChanged(persist = false)
@@ -637,13 +642,16 @@ object PlayerState {
                     syncSession.setReady(false)
                     desiredPlayback.value = playback.playing
                     val track = playback.queue.displayedItems.getOrNull(playback.queue.currentIndex)
-                    if (controllerPlayback?.queue?.displayedItems?.getOrNull(controllerPlayback?.queue?.currentIndex ?: -1) !=
-                        track
-                    ) {
+                    val previousTrack = previousQueue?.let { it.displayedItems.getOrNull(it.currentIndex) }
+                    if (previousTrack?.id != track?.id || (queueReplaced && controllerTrackRevision != trackRevision)) {
                         updateCurrentTrack(track)
+                    } else if (previousTrack != track) {
+                        updateTrackMetadata(track, startArtworkFetch = true)
                     }
+                    controllerTrackRevision = trackRevision
                 }
                 if (playback == null && controllerPlayback != null) {
+                    controllerTrackRevision = null
                     isPlaybackResolving = false
                     desiredPlayback.value = false
                 }
@@ -780,6 +788,7 @@ object PlayerState {
     ): Long {
         val generation = playbackTransitions.begin()
         if (preserveCurrent) return generation
+        MetroEasterEggState.markSkip(backwardDestination = null)
         flushPodcastProgress()
         pendingResumePosition = resumePosition
         radio.cancelPrefetch()
@@ -829,6 +838,8 @@ object PlayerState {
     internal val desiredPlayback = MutableStateFlow(false)
     private val localQueueRemovalPlaybackIntents = mutableListOf<Pair<WeakReference<QueueRemoval>, Boolean>>()
     var currentTrack: SongItem? by mutableStateOf(null)
+        private set
+    var currentTrackOccurrenceId: String? by mutableStateOf(null)
         private set
     private val artwork = DesktopAnimatedArtwork(scope)
     val animatedCoverSongId: String? get() = artwork.animatedCoverSongId
@@ -1388,9 +1399,29 @@ object PlayerState {
 
     internal val scrobbleManager = ScrobbleManager(scope)
 
+    private fun refreshCurrentTrackOccurrenceId(track: SongItem?) {
+        currentTrackOccurrenceId =
+            track?.let { song ->
+                queue.state.value
+                    .let { state -> state.entries.getOrNull(state.currentIndex) }
+                    ?.takeIf { it.song.id == song.id }
+                    ?.key
+                    ?.toString()
+                    ?: song.id
+            }
+    }
+
     internal fun updateCurrentTrack(
         newTrack: SongItem?,
         startArtworkFetch: Boolean = true,
+    ) {
+        refreshCurrentTrackOccurrenceId(newTrack)
+        updateTrackMetadata(newTrack, startArtworkFetch)
+    }
+
+    private fun updateTrackMetadata(
+        newTrack: SongItem?,
+        startArtworkFetch: Boolean,
     ) {
         val nextTrack = newTrack?.let(SongMetadataState::apply)
         if (currentTrack?.id != nextTrack?.id) {
@@ -1458,7 +1489,7 @@ object PlayerState {
         scope.launch {
             SongMetadataState.revision.collectLatest {
                 currentTrack?.let {
-                    updateCurrentTrack(SongMetadataState.apply(it), startArtworkFetch = false)
+                    updateTrackMetadata(it, startArtworkFetch = false)
                     DiscordRpcState.updateDiscordRpc()
                 }
             }
@@ -2139,7 +2170,8 @@ object PlayerState {
                     val previousSongId = history.currentSongId
                     val previousTrack = currentTrack
 
-                    updateCurrentTrack(song, startArtworkFetch = true)
+                    if (previousTrack?.id != song?.id) refreshCurrentTrackOccurrenceId(song)
+                    updateTrackMetadata(song, startArtworkFetch = true)
                     DiscordRpcState.updateDiscordRpc()
                     if (previousSongId != song?.id) markVideoUnavailable()
                     song?.let {
@@ -2159,7 +2191,7 @@ object PlayerState {
                                 if (s != null && currentTrack?.id == it.id) {
                                     enrichedCounterparts[it.id] = s
                                     if (enrichedCounterparts.size > 64) enrichedCounterparts.remove(enrichedCounterparts.keys.first())
-                                    updateCurrentTrack(
+                                    updateTrackMetadata(
                                         currentTrack?.copy(
                                             thumbnail = s.thumbnail ?: it.thumbnail,
                                             album = s.album ?: it.album,
@@ -2209,7 +2241,7 @@ object PlayerState {
                                 if (album != null && currentTrack?.id == song.id) {
                                     enrichedAlbums[song.id] = album
                                     if (enrichedAlbums.size > 64) enrichedAlbums.remove(enrichedAlbums.keys.first())
-                                    updateCurrentTrack(currentTrack?.copy(album = album), startArtworkFetch = true)
+                                    updateTrackMetadata(currentTrack?.copy(album = album), startArtworkFetch = true)
                                     DiscordRpcState.updateDiscordRpc()
                                 }
                             }
@@ -3516,7 +3548,7 @@ object PlayerState {
                         if (liveTrack !== playableTrack) {
                             queue.replaceCurrent(liveTrack)
                             withContext(Dispatchers.Main) {
-                                updateCurrentTrack(liveTrack, startArtworkFetch = false)
+                                updateTrackMetadata(liveTrack, startArtworkFetch = false)
                             }
                         }
                         if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return@launch
@@ -3812,6 +3844,7 @@ object PlayerState {
                 )
             }
             if (!isCurrentPlaybackTransition(generation)) return
+            refreshCurrentTrackOccurrenceId(song)
             if (completeDesktopPlaybackResume(
                     positionMs = pendingResumePosition?.second,
                     prepared = player.playbackReady,
@@ -4053,7 +4086,9 @@ object PlayerState {
         val previousIndex =
             queue.state.value.let { desktopPreviousQueueIndex(it.currentIndex, it.entries.lastIndex, repeatMode, isLive) }
         if (!fromListenTogether) {
-            if ((isLive || currentPos <= 3_000L) && previousIndex != null) _playbackReplacementGeneration.incrementAndGet()
+            if ((isLive || currentPos <= 3_000L) && previousIndex != null) {
+                _playbackReplacementGeneration.incrementAndGet()
+            }
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
         if (!fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
@@ -4077,6 +4112,7 @@ object PlayerState {
             scope.launch {
                 val previous = if (isLive || currentPos <= 3_000L) previousIndex?.let(queue::skipTo) else null
                 if (previous != null) {
+                    MetroEasterEggState.markSkip(queue.state.value.let { it.entries.getOrNull(it.currentIndex)?.key })
                     val resource = fetchSelectedPlaybackResourceOnIo(previous, generation)
                     if (resource != null) {
                         if (isCurrentPlaybackTransition(generation)) {

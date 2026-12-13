@@ -113,6 +113,7 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.sound.playMetroHonkIfEnabled
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -341,6 +342,7 @@ fun PlayerPrimaryControls(
     previousText: String = stringResource(Res.string.previous),
     nextText: String = stringResource(Res.string.next),
     showLoadingIndicator: Boolean = true,
+    honkOnTogglePlay: Boolean = true,
 ) {
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = remember { MutableInteractionSource() }
@@ -460,6 +462,7 @@ fun PlayerPrimaryControls(
 
             PlayerPrimaryControlButton(
                 onClick = {
+                    playMetroHonkIfEnabled(honkOnTogglePlay)
                     haptics.toggle(!isPlaying)
                     onTogglePlay()
                 },
