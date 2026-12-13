@@ -2413,7 +2413,7 @@ internal class AutomotiveMediaLibrary(
             ).build()
             .also {
                 cacheMediaItem(it)
-                // A renamed folder updates the title of a queue already started from it.
+                // Keeps a remembered title current when the folder is renamed.
                 if (folderTitles[mediaId] != null) folderTitles.put(mediaId, title)
             }
 
