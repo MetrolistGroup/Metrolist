@@ -30,24 +30,6 @@ fun PlaylistCoverImage(
     contentScale: ContentScale = ContentScale.Crop,
     previewUrl: String? = null,
 ) {
-    val placeholder = painterResource(Res.drawable.logo)
-    val coverModifier = modifier.background(MaterialTheme.colorScheme.secondaryContainer)
-    if (url.isAutoPlaylistIcon()) {
-        AutoPlaylistThumbnail(url, coverModifier)
-    } else if (!url.isNullOrBlank()) {
-        AsyncImage(
-            url = url,
-            modifier = coverModifier,
-            contentScale = contentScale,
-            error = placeholder,
-            previewUrl = previewUrl,
-        )
-    } else {
-        Image(
-            painter = placeholder,
-            contentDescription = null,
-            modifier = coverModifier,
-            contentScale = contentScale,
-        )
-    }
+    // No artwork, including locally cached playlist covers.
+    Box(modifier.background(MaterialTheme.colorScheme.secondaryContainer))
 }
