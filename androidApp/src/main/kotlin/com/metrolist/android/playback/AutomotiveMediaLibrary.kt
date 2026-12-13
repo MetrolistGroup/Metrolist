@@ -1134,7 +1134,13 @@ internal class AutomotiveMediaLibrary(
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
             val playlists = database.dao().playlistsByNameAsc().first()
-            val match = request.bestMatch(playlists.map { PlaylistItem(it.id, it.title, it.thumbnailUrl) })
+            val match =
+                request.bestMatch(
+                    playlists.flatMap { playlist ->
+                        val builtinTitle = storedBuiltinPlaylist(playlist)?.let { getString(it.title) }
+                        listOfNotNull(playlist.title, builtinTitle).distinct().map { PlaylistItem(playlist.id, it, playlist.thumbnailUrl) }
+                    },
+                )
             val local = playlists.firstOrNull { it.id == match?.id }
             if (local != null) {
                 if (!local.playlist.isLocal && local.playlist.browseId != null) {
