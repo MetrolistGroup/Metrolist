@@ -1,22 +1,13 @@
 package com.metrolist.shared.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import com.metrolist.shared.ui.icons.MetrolistIcons
-import org.jetbrains.compose.resources.painterResource
 
 const val AUTO_PLAYLIST_ICON_PREFIX = "auto_playlist_icon_"
 const val AUTO_PLAYLIST_ICON_LIKED = "auto_playlist_icon_liked"
@@ -33,70 +24,5 @@ fun AutoPlaylistThumbnail(
     modifier: Modifier = Modifier,
     shape: Shape = RectangleShape,
 ) {
-    // No album art or generated playlist artwork in Metrolist Clean.
-    BoxWithConstraints(
-        modifier = modifier.clip(shape).background(MaterialTheme.colorScheme.secondaryContainer),
-    ) {}
-}
-
-@Composable
-private fun autoPlaylistIconStyle(iconIdentifier: String?): Triple<ImageVector, Color, Color> {
-    val colorScheme = MaterialTheme.colorScheme
-    return when (iconIdentifier) {
-        AUTO_PLAYLIST_ICON_LIKED -> {
-            Triple(
-                MetrolistIcons.Outlined.FavoriteBorder,
-                colorScheme.onSecondaryContainer,
-                colorScheme.secondaryContainer,
-            )
-        }
-
-        "auto_playlist_icon_history" -> {
-            Triple(MetrolistIcons.Outlined.History, colorScheme.onSurfaceVariant, colorScheme.surfaceVariant)
-        }
-
-        "auto_playlist_icon_podcasts" -> {
-            Triple(MetrolistIcons.Outlined.Podcasts, colorScheme.onTertiaryContainer, colorScheme.tertiaryContainer)
-        }
-
-        AUTO_PLAYLIST_ICON_DOWNLOADED -> {
-            Triple(
-                MetrolistIcons.Outlined.Download,
-                colorScheme.onSecondaryContainer,
-                colorScheme.secondaryContainer,
-            )
-        }
-
-        AUTO_PLAYLIST_ICON_TOP100 -> {
-            Triple(
-                MetrolistIcons.AutoMirrored.Outlined.TrendingUp,
-                colorScheme.onPrimaryContainer,
-                colorScheme.primaryContainer,
-            )
-        }
-
-        AUTO_PLAYLIST_ICON_UPLOADED -> {
-            Triple(
-                MetrolistIcons.Outlined.Backup,
-                colorScheme.onTertiaryContainer,
-                colorScheme.tertiaryContainer,
-            )
-        }
-
-        AUTO_PLAYLIST_ICON_CACHED -> {
-            Triple(
-                MetrolistIcons.Outlined.Storage,
-                colorScheme.onSurfaceVariant,
-                colorScheme.surfaceVariant,
-            )
-        }
-
-        else -> {
-            Triple(
-                MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
-                colorScheme.onSurfaceVariant,
-                colorScheme.surfaceVariant,
-            )
-        }
-    }
+    Box(modifier.clip(shape).background(MaterialTheme.colorScheme.secondaryContainer))
 }
