@@ -24,7 +24,7 @@ class ChangelogTest(unittest.TestCase):
                 self.assertIn('## Known limitations\n', result.stdout)
                 self.assertIn('Full changelog: https://github.com/MetrolistGroup/Metrolist/commits/v14.0.0\n', result.stdout)
                 self.assertNotIn('---v', result.stdout)
-                self.assertNotIn('KMP status update', result.stdout)
+                self.assertNotIn('Multiplatform status update', result.stdout)
 
     def test_exact_version_and_entry_boundaries(self):
         with tempfile.TemporaryDirectory() as directory:
