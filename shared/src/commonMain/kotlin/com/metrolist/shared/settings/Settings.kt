@@ -275,10 +275,10 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 import kotlin.reflect.KProperty0
 import kotlin.uuid.Uuid
-import com.russhwolf.settings.Settings as KmpSettings
+import com.russhwolf.settings.Settings as MultiplatformSettings
 
 class Settings(
-    private val settings: KmpSettings,
+    private val settings: MultiplatformSettings,
 ) {
     private val settingTypes = mutableMapOf<String, SettingType>()
     private val preferenceRefreshers = mutableMapOf<String, () -> Unit>()
@@ -1546,7 +1546,7 @@ class Settings(
         const val DEFAULT_FARADAY_PLAYER_CONFIG_URL =
             "https://raw.githubusercontent.com/MetrolistGroup/faraday/master/registry/player_configs.json"
 
-        private val defaultShared by lazy { Settings(defaultKmpSettings()) }
+        private val defaultShared by lazy { Settings(defaultMultiplatformSettings()) }
         private var sharedOverride: Settings? = null
 
         val shared: Settings

@@ -77,7 +77,7 @@ class LegacyMigrationRecoveryTest {
         }
 
     @Test
-    fun currentKmpDatabaseIsNotOfferedForLegacyMigration() =
+    fun currentDatabaseIsNotOfferedForLegacyMigration() =
         runBlocking {
             val context = RuntimeEnvironment.getApplication()
             val database = getDatabaseBuilder(context).build()

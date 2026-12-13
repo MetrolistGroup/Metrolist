@@ -45,7 +45,7 @@ import java.util.prefs.Preferences
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
-import com.russhwolf.settings.Settings as KmpSettings
+import com.russhwolf.settings.Settings as MultiplatformSettings
 
 private const val APP_DIR_NAME = "metrolist"
 private const val SETTINGS_FILE_NAME = "settings.properties"
@@ -108,7 +108,7 @@ fun flushDesktopSettings() {
     desktopSettings?.flush()
 }
 
-internal actual fun defaultKmpSettings(): KmpSettings {
+internal actual fun defaultMultiplatformSettings(): MultiplatformSettings {
     val configDir =
         File(XdgUtils.getXdgConfigHome(), APP_DIR_NAME).apply {
             mkdirs()
@@ -242,7 +242,7 @@ internal class DesktopFileSettings(
     private val settingsFile: File,
     private val publicProperties: Properties,
     private var secretStore: SecretStore,
-) : KmpSettings,
+) : MultiplatformSettings,
     BatchSettings,
     FlushableSettings,
     DeferredSecretMigrationSettings {

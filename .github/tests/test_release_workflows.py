@@ -87,7 +87,7 @@ class ReleaseWorkflowsTest(unittest.TestCase):
         assets = [
             'Metrolist.apk',
             'Metrolist-izzy.apk',
-            'Metrolist-KMP-mapping.txt',
+            'Metrolist-mapping.txt',
             'metrolist-desktop-native-windows-x64-14.0.0.zip',
             'Metrolist-Desktop-Windows-arm64.zip',
             'metrolist-installer-windows-x64-14.0.0.exe',
