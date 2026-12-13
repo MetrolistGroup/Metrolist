@@ -50,7 +50,7 @@ abstract class GenerateAndroidStringsTask : DefaultTask() {
         val xmlReference = Regex("""@(string|plurals)/(\w+)""")
         val required = sortedSetOf<String>()
         sources.files.sortedBy { it.path }.forEach { source ->
-            val pattern = if (source.extension == "xml") xmlReference else kotlinReference
+            val pattern = if (source.extension == "kt") kotlinReference else xmlReference
             pattern.findAll(source.readText()).forEach { match ->
                 required += "${match.groupValues[1]}/${match.groupValues[2]}"
             }
@@ -322,7 +322,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "Metrolist"
+            manifestPlaceholders["appLabel"] = "@string/app_name"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -339,7 +339,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appLabel"] = "Metrolist KMP Debug"
+            manifestPlaceholders["appLabel"] = "@string/app_name_debug"
         }
     }
 
@@ -409,6 +409,7 @@ val generateAndroidStrings =
     tasks.register<GenerateAndroidStringsTask>("generateAndroidStrings") {
         catalogDirectory.set(rootProject.layout.projectDirectory.dir("shared/src/commonMain/composeResources"))
         sources.from(
+            project.buildFile,
             fileTree("src") {
                 include("**/*.kt", "**/*.xml")
                 exclude("test/**", "androidTest/**")

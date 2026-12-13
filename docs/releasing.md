@@ -62,7 +62,7 @@ To check reproducibility, build the same committed source in two fresh recursive
 4. Publication validates expected assets and checksums in a draft, then publishes. A rerun cannot modify a published release; it succeeds only when all expected assets already exist.
 5. Sentry finalization and intermediate-artifact cleanup run after successful publication. Failures keep artifacts for retry within their retention period.
 
-Android release builds preserve class/method names but optimize line numbers. Use the published `Metrolist-KMP-mapping.txt` with `retrace` to restore source lines. The redacted crash trace keeps its R8 map identifier.
+Android release builds preserve class/method names but optimize line numbers. Use the published `Metrolist-mapping.txt` with `retrace` to restore source lines. The redacted crash trace keeps its R8 map identifier.
 
 After publication, the workflow downloads assets and generates the `distribution-recipes` artifact. External draft PRs require separate configuration; see [distribution](distribution.md#optional-external-proposals).
 
@@ -76,6 +76,6 @@ Both architectures normally package on Apple Silicon; x64 runtime tools run unde
 
 The stable prepare job validates that entry and requires a nonempty `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, using the value in `androidApp/build.gradle.kts`. These checks run before the verification gate and all packaging jobs. Publication uses the extracted notes for new releases and refreshes existing drafts; it never falls back to generated notes or changes a published release. Tester notes keep their separate generation flow.
 
-The 14.0.0 Android store notes are in `fastlane/metadata/android/en-US/changelogs/154.txt`. Keep each store note in plain text, at most 500 characters, and derive it from the corresponding release entry. The first KMP release links to the published tag's commit history because the standalone v13.7.0 tag is not in this repository's history.
+The 14.0.0 Android store notes are in `fastlane/metadata/android/en-US/changelogs/154.txt`. Keep each store note in plain text, at most 500 characters, and derive it from the corresponding release entry. The first multiplatform release links to the published tag's commit history because the standalone v13.7.0 tag is not in this repository's history.
 
-Android store metadata lives in `fastlane/metadata/android/`, with per-version notes under `changelogs/<versionCode>.txt`. The English listing describes KMP; translated listings come from the original app. Keep source provenance. Before store distribution, provide current phone screenshots and `featureGraphic.png` in the English metadata tree. This does not authorize Google Play publication.
+Android store metadata lives in `fastlane/metadata/android/`, with per-version notes under `changelogs/<versionCode>.txt`. The English listing describes the current app. Translated listings come from the original Android app. Keep source provenance. Before store distribution, provide current phone screenshots and `featureGraphic.png` in the English metadata tree. This does not authorize Google Play publication.

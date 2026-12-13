@@ -308,7 +308,7 @@ jobs:
             "release-assets/Metrolist.apk"
             # Publish the FOSS APK with a flavor-specific asset name.
             "release-assets/Metrolist-foss.apk"
-            "release-assets/Metrolist-KMP-mapping.txt"
+            "release-assets/Metrolist-mapping.txt"
             "release-assets/Metrolist.ipa"
             "release-assets/metrolist-altstore.json"
             "release-assets/Metrolist-Desktop-windows.zip"

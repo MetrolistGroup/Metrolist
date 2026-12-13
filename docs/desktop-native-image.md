@@ -247,12 +247,12 @@ History inspection used `git log -L`, `git log -S` and blame before replacement.
 
 Use Linux x64 with the normal repository toolchain, Python 3 with Pillow and python-xlib, Weston, Xwayland, PipeWire tools, the ALSA PipeWire plugin, flock and a user systemd manager. Keep toolchains on disk. The default GraalVM is `/mnt/work/tools/graalvm-25`. Large outputs belong under `/tmp/r6-native-image`; remove failed image directories and unused profiles when space is tight.
 
-Prepare both native inputs and the release JVM control through the lane wrapper. The init script affects this invocation only.
+Prepare both native inputs and the release JVM control with the Gradle wrapper. The init script affects this invocation only.
 
 ```sh
 mkdir -p /tmp/r6-native-image
 JAVA_TOOL_OPTIONS=-Djava.awt.headless=true \
-  /mnt/work/projects/Metrolist-KMP-lanes/bin/gradlew-lane \
+  ./gradlew \
   -I scripts/desktop-native-image/prepare.init.gradle \
   -PnativeExperimentDir=/tmp/r6-native-image -Pmetrolist.sourceRevision= \
   :desktopApp:prepareNativeImageExperiment :desktopApp:createReleaseDistributable \

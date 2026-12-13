@@ -16,7 +16,7 @@ if [[ -f "$_project_dir/settings.gradle.kts" && -x "$_project_dir/gradlew" ]]; t
   source=('metrolist.desktop')
   sha256sums=('1c1b9dedc07ec7ed0efc27f524c21e35727b934791772296bff8f7a4461cbef0')
 else
-  source=("metrolist-kmp::git+https://github.com/MetrolistGroup/Metrolist.git#branch=main"
+  source=("metrolist::git+https://github.com/MetrolistGroup/Metrolist.git#branch=main"
           'metrolist.desktop')
   sha256sums=('SKIP'
               '1c1b9dedc07ec7ed0efc27f524c21e35727b934791772296bff8f7a4461cbef0')
@@ -26,7 +26,7 @@ _source_dir() {
   if [[ -f "$_project_dir/settings.gradle.kts" && -x "$_project_dir/gradlew" ]]; then
     printf '%s\n' "$_project_dir"
   else
-    printf '%s\n' "$srcdir/metrolist-kmp"
+    printf '%s\n' "$srcdir/metrolist"
   fi
 }
 

@@ -67,7 +67,7 @@ Full changelog: https://github.com/MetrolistGroup/Metrolist/commits/v14.0.1
 
 ---v14.0.0
 # First public multiplatform release
-Metrolist 14.0.0 replaces the standalone Android app with Metrolist-KMP.
+Metrolist 14.0.0 replaces the standalone Android app and adds desktop and iOS support.
 
 ## Highlights
 - Added Windows portable ZIPs and an x64 installer, macOS DMGs, and Linux AppImages, with x64 and ARM64 desktop builds (@l6t9 @nyxiereal @applxcake)
@@ -107,8 +107,8 @@ Metrolist 14.0.0 replaces the standalone Android app with Metrolist-KMP.
 Full changelog: https://github.com/MetrolistGroup/Metrolist/commits/v14.0.0
 
 ---v13.7.0
-# KMP status update
-Metrolist-KMP remains in alpha. To try it, join our Discord and donate at least $1 to support development.
+# Multiplatform status update
+The multiplatform app remains in alpha. To try it, join our Discord and donate at least $1 to support development.
 
 ## Highlights
 - Migrated networking to InnerTubeX with automatic client fallback (@nyxiereal)
@@ -121,7 +121,7 @@ Metrolist-KMP remains in alpha. To try it, join our Discord and donate at least 
 - Choose whether songs are added to the start or end of playlists (@nyxiereal)
 - Added Zemer lyrics for Jewish music (@alltechdev)
 - Added detailed, copyable playback error reports (@nyxiereal)
-- Added a unified update prompt for standalone and KMP releases (@nyxiereal)
+- Added a unified update prompt for standalone Android and multiplatform releases (@nyxiereal)
 - Added Inception AI models and improved lyric translation output (@nyxiereal)
 - Restored universal x86 and x86_64 support (@nyxiereal)
 
@@ -143,8 +143,8 @@ Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/v13.6.3...v1
 This hotfix repairs lyrics and the media controller.
 
 ---v13.6.2
-# KMP development
-We are fixing the remaining bugs in Metrolist KMP and preparing for release. It is still at least a couple of weeks away.
+# Multiplatform development
+We are fixing the remaining bugs in the multiplatform app and preparing for release. It is still at least a couple of weeks away.
 
 # Major changes
 - Fixed playback issues caused by changes that also broke official apps (@nyxiereal)
@@ -152,7 +152,7 @@ We are fixing the remaining bugs in Metrolist KMP and preparing for release. It 
 - Improved automatic player configuration updates for future YouTube changes (@mostafaalagamy @nyxiereal)
 
 ## Notable new features
-- Added handling for KMP updates and migrations (@nyxiereal)
+- Added support for updates and migration to the multiplatform app (@nyxiereal)
 
 ## Other improvements
 - Improved Android Auto voice search matching and radio queue generation (@FireLion137)
@@ -173,7 +173,7 @@ We are fixing the remaining bugs in Metrolist KMP and preparing for release. It 
 Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/v13.6.1...v13.6.2
 
 ---v13.6.1
-# KMP development
+# Multiplatform development
 We aim to release the Kotlin Multiplatform version of Metrolist within the next month. Until then, the current app remains in maintenance mode and receives bug fixes and minor improvements.
 
 # Major changes
