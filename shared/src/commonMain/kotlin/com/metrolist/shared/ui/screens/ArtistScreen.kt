@@ -478,45 +478,24 @@ private fun ArtistScreenContent(
             }
 
         val titleBottom = remember { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
-        val surface = MaterialTheme.colorScheme.surface
-        val headerTop = contentPadding.calculateTopPadding()
-        // The picture stays put while the list scrolls; the page content slides up over it.
-        ArtistHeaderImage(
-            imageUrl = if (squareHeader) artist.thumbnail ?: artist.banner else artist.banner ?: artist.thumbnail,
-            square = squareHeader,
-            headerVideoLayer = headerVideoLayer,
-            modifier =
-                Modifier.padding(top = headerTop).fillMaxWidth().height(headerImageHeight).clipToBounds().then(
-                    if (isPlaceholder && artist.banner == null && artist.thumbnail == null) {
-                        Modifier.loadingShimmer().background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        val headerImageHeightPx = with(LocalDensity.current) { headerImageHeight.toPx() }
+        // Read inside graphicsLayer only, so scrolling never recomposes the header.
+        val headerScrollOffset =
+            remember(listState, headerImageHeightPx) {
+                {
+                    if (listState.firstVisibleItemIndex == 0) {
+                        listState.firstVisibleItemScrollOffset.toFloat()
                     } else {
-                        Modifier
-                    },
-                ),
-        )
+                        headerImageHeightPx
+                    }
+                }
+            }
         DragScrollableColumn(
             state = listState,
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .drawBehind {
-                        // Items below the header gap are transparent, so paint the page behind them.
-                        val coverTop =
-                            if (listState.firstVisibleItemIndex == 0) {
-                                (headerTop + headerImageHeight).toPx() - listState.firstVisibleItemScrollOffset
-                            } else {
-                                0f
-                            }
-                        val top = coverTop.coerceAtLeast(0f)
-                        // Rounded like a sheet over the picture, flattening as it reaches the top edge.
-                        val radius = minOf(28.dp.toPx(), top)
-                        drawRoundRect(
-                            color = surface,
-                            topLeft = Offset(0f, top),
-                            size = Size(size.width, size.height - top + radius),
-                            cornerRadius = CornerRadius(radius),
-                        )
-                    }.desktopArrowScroll(listState)
+                    .desktopArrowScroll(listState)
                     .then(contentFocus)
                     .then(
                         if (isPlaceholder) {
@@ -535,6 +514,9 @@ private fun ArtistScreenContent(
                     artist = artist,
                     isPlaceholder = isPlaceholder,
                     imageHeight = headerImageHeight,
+                    squareImage = squareHeader,
+                    headerVideoLayer = headerVideoLayer,
+                    scrollOffset = headerScrollOffset,
                     isWide = isWide,
                     isMedium = isMedium,
                     actionSize = actionSize,
@@ -858,6 +840,9 @@ private fun ArtistHeader(
     artist: ArtistItem,
     isPlaceholder: Boolean,
     imageHeight: Dp,
+    squareImage: Boolean,
+    headerVideoLayer: (@Composable (Modifier) -> Unit)?,
+    scrollOffset: () -> Float,
     isWide: Boolean,
     isMedium: Boolean,
     actionSize: ArtistActionSize,
@@ -877,14 +862,45 @@ private fun ArtistHeader(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Leaves the pinned picture behind the list visible until the content scrolls over it.
-        Spacer(Modifier.fillMaxWidth().height(imageHeight))
+        val horizontalPadding = if (isWide) 32.dp else 20.dp
+        // The picture scrolls with the list at half speed and is clipped by this box, so it shrinks
+        // away as the page moves up. The title sits on top of it with no background of its own.
+        Box(
+            Modifier.fillMaxWidth().height(imageHeight).clipToBounds().then(
+                if (isPlaceholder && artist.banner == null && artist.thumbnail == null) {
+                    Modifier.loadingShimmer().background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                } else {
+                    Modifier
+                },
+            ),
+        ) {
+            ArtistHeaderImage(
+                imageUrl = if (squareImage) artist.thumbnail ?: artist.banner else artist.banner ?: artist.thumbnail,
+                square = squareImage,
+                headerVideoLayer = headerVideoLayer,
+                parallaxOffset = scrollOffset,
+                modifier = Modifier.fillMaxSize(),
+            )
+            ArtistHeaderTitle(
+                artist = artist,
+                isPlaceholder = isPlaceholder,
+                isWide = isWide,
+                isMedium = isMedium,
+                onTitleBottom = onTitleBottom,
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .widthIn(max = ContentMaxWidth)
+                        .fillMaxWidth()
+                        .padding(horizontal = horizontalPadding)
+                        .padding(bottom = 8.dp),
+            )
+        }
         Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
             ArtistHeaderDetails(
                 artist = artist,
                 isPlaceholder = isPlaceholder,
                 isWide = isWide,
-                isMedium = isMedium,
                 actionSize = actionSize,
                 isSubscribed = isSubscribed,
                 subscribeSuccessCount = subscribeSuccessCount,
@@ -895,8 +911,7 @@ private fun ArtistHeader(
                 onSubscribeClick = onSubscribeClick,
                 onUnblockClick = onUnblockClick,
                 onMenuClick = onMenuClick.takeUnless { actionSize == ArtistActionSize.Compact },
-                onTitleBottom = onTitleBottom,
-                modifier = Modifier.padding(horizontal = if (isWide) 32.dp else 20.dp, vertical = if (isWide) 24.dp else 16.dp),
+                modifier = Modifier.padding(horizontal = horizontalPadding, vertical = if (isWide) 16.dp else 8.dp),
             )
         }
         if (!isPlaceholder && !description.isNullOrBlank()) {
@@ -917,6 +932,7 @@ private fun ArtistHeaderImage(
     imageUrl: String?,
     square: Boolean,
     headerVideoLayer: (@Composable (Modifier) -> Unit)?,
+    parallaxOffset: () -> Float,
     modifier: Modifier,
 ) {
     val resolvedImageUrl = remember(imageUrl) { imageUrl?.let(::highResolutionArtworkUrl) }
@@ -933,29 +949,32 @@ private fun ArtistHeaderImage(
     val imageAlignment = if (square) Alignment.Center else BiasAlignment(0f, -0.65f)
     val surface = MaterialTheme.colorScheme.surface
     Box(modifier) {
-        BlurredArtworkBackground(
-            url = currentUrl,
-            modifier = Modifier.fillMaxSize(),
-            blurRadiusPx = with(LocalDensity.current) { 48.dp.toPx() },
-            verticalBias = -0.65f,
-        )
-        Box(
-            modifier =
-                Modifier
-                    .align(Alignment.Center)
-                    .widthIn(max = ContentMaxWidth)
-                    .fillMaxHeight()
-                    .then(if (square) Modifier else Modifier.bannerEdgeMask()),
-        ) {
-            AsyncImage(
+        // Only the picture layers trail the list; the gradients below stay glued to the box edge.
+        Box(Modifier.fillMaxSize().graphicsLayer { translationY = parallaxOffset() * 0.5f }) {
+            BlurredArtworkBackground(
                 url = currentUrl,
-                previewUrl = previousUrl,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-                alignment = imageAlignment,
+                blurRadiusPx = with(LocalDensity.current) { 48.dp.toPx() },
+                verticalBias = -0.65f,
             )
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .widthIn(max = ContentMaxWidth)
+                        .fillMaxHeight()
+                        .then(if (square) Modifier else Modifier.bannerEdgeMask()),
+            ) {
+                AsyncImage(
+                    url = currentUrl,
+                    previewUrl = previousUrl,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                    alignment = imageAlignment,
+                )
+            }
+            headerVideoLayer?.invoke(Modifier.matchParentSize())
         }
-        headerVideoLayer?.invoke(Modifier.matchParentSize())
         if (!square) {
             Box(
                 Modifier
@@ -975,12 +994,12 @@ private fun ArtistHeaderImage(
                 .fillMaxSize()
                 .background(
                     if (square) {
-                        // Only the lower edge blends into the page so the whole picture stays visible.
+                        // The lower part fades into the page so the title reads on top of the picture.
                         Brush.verticalGradient(
                             0f to Color.Black.copy(alpha = 0.25f),
                             0.18f to Color.Transparent,
-                            0.78f to Color.Transparent,
-                            0.92f to surface.copy(alpha = 0.7f),
+                            0.55f to Color.Transparent,
+                            0.8f to surface.copy(alpha = 0.8f),
                             1f to surface,
                         )
                     } else {
@@ -1015,21 +1034,11 @@ private fun Modifier.bannerEdgeMask(): Modifier =
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ArtistHeaderDetails(
+private fun ArtistHeaderTitle(
     artist: ArtistItem,
     isPlaceholder: Boolean,
     isWide: Boolean,
     isMedium: Boolean,
-    actionSize: ArtistActionSize,
-    isSubscribed: Boolean,
-    subscribeSuccessCount: Int,
-    showSubscribe: Boolean,
-    onPlayAllClick: () -> Unit,
-    onShuffleClick: () -> Unit,
-    onMixClick: () -> Unit,
-    onSubscribeClick: () -> Unit,
-    onUnblockClick: () -> Unit,
-    onMenuClick: (() -> Unit)?,
     onTitleBottom: (Float) -> Unit,
     modifier: Modifier,
 ) {
@@ -1076,7 +1085,28 @@ private fun ArtistHeaderDetails(
                 Text(monthlyAudience, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ArtistHeaderDetails(
+    artist: ArtistItem,
+    isPlaceholder: Boolean,
+    isWide: Boolean,
+    actionSize: ArtistActionSize,
+    isSubscribed: Boolean,
+    subscribeSuccessCount: Int,
+    showSubscribe: Boolean,
+    onPlayAllClick: () -> Unit,
+    onShuffleClick: () -> Unit,
+    onMixClick: () -> Unit,
+    onSubscribeClick: () -> Unit,
+    onUnblockClick: () -> Unit,
+    onMenuClick: (() -> Unit)?,
+    modifier: Modifier,
+) {
+    Column(modifier) {
         ArtistActionRow(
             isPlaceholder = isPlaceholder,
             size = actionSize,
