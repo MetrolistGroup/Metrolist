@@ -2411,7 +2411,11 @@ internal class AutomotiveMediaLibrary(
                         },
                     ).build(),
             ).build()
-            .also { cacheMediaItem(it) }
+            .also {
+                cacheMediaItem(it)
+                // A renamed folder updates the title of a queue already started from it.
+                if (folderTitles[mediaId] != null) folderTitles.put(mediaId, title)
+            }
 
     private companion object {
         const val SEARCH_LIMIT = 100
