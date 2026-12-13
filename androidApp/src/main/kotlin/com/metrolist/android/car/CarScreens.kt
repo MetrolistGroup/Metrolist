@@ -585,7 +585,7 @@ internal class CarQueueScreen(
                 val item = player.getMediaItemAt(index)
                 if (item.mediaMetadata.title.isNullOrBlank()) continue
                 val playing = if (index == current) carContext.getString(R.string.now_playing) else null
-                section.addItem(mediaRow(item, playing, if (selectable) ({ select(player, item.mediaId) }) else null))
+                section.addItem(mediaRow(item, playing, if (selectable) ({ select(player, item) }) else null))
             }
             if (end < count) {
                 section.addItem(
@@ -601,17 +601,16 @@ internal class CarQueueScreen(
         return template.addSection(section.build()).build()
     }
 
-    // Media IDs carry the queue entry key, so a queue edited after the rows were sent cannot select another song.
+    // MusicService resolves the queue entry key in the media ID, so a queue edited after the rows were sent cannot select another song.
     private fun select(
         player: Player,
-        mediaId: String,
+        item: MediaItem,
     ) {
-        val index = (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == mediaId }
-        if (index == null || !player.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM)) {
+        if (!player.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM) || !player.isCommandAvailable(Player.COMMAND_SET_MEDIA_ITEM)) {
             invalidate()
             return
         }
-        player.seekToDefaultPosition(index)
+        player.setMediaItem(item)
         player.play()
         while (screenManager.top is CarQueueScreen) screenManager.pop()
         if (screenManager.top !is CarNowPlayingScreen) screenManager.pushWithinLimit(CarNowPlayingScreen(carContext, media))
