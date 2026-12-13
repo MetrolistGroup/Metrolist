@@ -1,0 +1,24 @@
+name: Build Metrolist Clean
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "shared/src/commonMain/**"
+      - "androidApp/build.gradle.kts"
+      - ".github/workflows/clean-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build image-free debug APK
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: read
+    with:
+      variant: debug
+      upload-artifact: true
+      artifact-name: metrolist-clean-debug
+      require-signing: false
