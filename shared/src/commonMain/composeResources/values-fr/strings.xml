@@ -184,7 +184,7 @@
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Résolution actuelle</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Cache vidéo</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Vider le cache vidéo</string>
-    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Supprime les résolutions vidéo enregistrées pour chaque clip</string>
+    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Supprime les résolutions vidéo sélectionnées pour chaque clip vidéo</string>
     <string name="image_cache">Cache d'images</string>
     <string name="song_cache">Cache des titres</string>
     <string name="unlimited">Illimité</string>
@@ -849,9 +849,9 @@
     <string name="cast_connection_failed">Impossible de se connecter à l'appareil.</string>
     <string name="close">Fermer</string>
     <string name="menu_close_window">Fermer la fenêtre</string>
-    <string name="close_fullscreen_player">Quitter le lecteur plein écran</string>
+    <string name="close_fullscreen_player">Quitter le mode plein écran</string>
     <string name="close_search">Quitter la recherche</string>
-    <string name="close_video_fullscreen">Quitter la vidéo plein écran</string>
+    <string name="close_video_fullscreen">Quitter le mode plein écran</string>
     <string name="close_miniplayer">Fermer le mini-lecteur</string>
     <string name="shortcut_dismiss_dialogs">Fermer les boîtes de dialogue ou quitter le mode plein écran</string>
     <string name="login_window_closed_unfinished">La fenêtre de connexion a été fermée trop tôt.</string>
@@ -1283,7 +1283,7 @@
     <string name="no_device_connected">Aucun appareil connecté</string>
     <string name="no_device_found">Aucun appareil trouvé</string>
     <string name="no_compatible_devices">Aucun appareil compatible avec Metrolist, Google Cast, FCast ou DLNA n’a été trouvé.</string>
-    <string name="show_player_cast_button">Afficher le bouton de diffusion</string>
+    <string name="show_player_cast_button">Bouton de diffusion</string>
     <string name="show_player_video_button">Sélecteur audio/vidéo</string>
     <string name="onboarding_language_lyrics_description">Choisissez la langue de l’application et la façon d’afficher les paroles.</string>
     <string name="onboarding_playback_description">Choisissez si vous souhaitez écouter de la musique sur des téléviseurs et des enceintes.</string>
@@ -1488,7 +1488,7 @@
     <string name="more_lyrics_options">Options supplémentaires de paroles</string>
     <string name="no_playable_items">Aucun élément jouable trouvé</string>
     <string name="removed_dislike">Le titre n'est plus masqué</string>
-    <string name="shuffle_playlist">Lire la playlist en aléatoire</string>
+    <string name="shuffle_playlist">Lecture aléatoire</string>
     <string name="song_updated">Titre mis à jour</string>
     <string name="unable_to_update_podcast">Impossible d'actualiser le podcast</string>
     <string name="unavailable">Indisponible</string>
@@ -1504,7 +1504,7 @@
     <string name="disliked_song">Titre masqué</string>
     <string name="dislike_song">Je n'aime pas</string>
     <string name="remove_dislike">Ne plus masquer</string>
-    <string name="dislike_this_song_on_youtube_music">Ignorer ce titre sur YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Masquer ce titre sur YouTube Music</string>
     <string name="menu_love_song">Ajouter aux favoris</string>
     <string name="menu_unlove_song">Retirer des favoris</string>
     <string name="liked_songs_title">Favoris</string>
@@ -1565,7 +1565,7 @@
     <string name="menu_fullscreen_player">Lecteur plein écran</string>
     <string name="menu_library">Bibliothèque</string>
     <string name="library">Bibliothèque</string>
-    <string name="menu_enter_full_screen">Activer le mode plein écran</string>
+    <string name="menu_enter_full_screen">Mode plein écran</string>
     <string name="menu_exit_full_screen">Quitter le mode plein écran</string>
     <string name="menu_minimize">Réduire</string>
     <string name="menu_zoom">Agrandir</string>
@@ -1668,7 +1668,7 @@
     <string name="shortcut_volume_step">Augmenter / diminuer le volume par paliers</string>
     <string name="shortcut_mute_unmute">Couper / réactiver le son</string>
     <string name="shortcut_toggle_video">Afficher la vidéo</string>
-    <string name="shortcut_toggle_fullscreen_video">Afficher en plein écran</string>
+    <string name="shortcut_toggle_fullscreen_video">Mode plein écran</string>
     <string name="shortcut_toggle_captions">Afficher les paroles / sous-titres</string>
     <string name="shortcut_open_search">Ouvrir la recherche</string>
     <string name="shortcut_toggle_lyrics">Afficher les paroles</string>
@@ -1937,7 +1937,7 @@
     <string name="settings_floating_search">Barre de recherche flottante</string>
     <string name="settings_floating_search_description">Ouvre la barre de recherche dans une fenêtre contextuelle</string>
     <string name="settings_artist_banner_source">Source de la bannière d'artiste</string>
-    <string name="retry_cleanup">Échec de suppression</string>
+    <string name="retry_cleanup">Réessayez la suppression</string>
     <string name="complete_sign_in">Terminer</string>
     <string name="clear_collection_confirm">Effacer %1$s ?</string>
     <string name="confirm_clear_collection">Tous les fichiers audio téléchargés de cette collection seront supprimés.</string>
@@ -1983,7 +1983,7 @@
     <string name="delete_upload">Supprimer l'importation</string>
     <string name="delete_upload_question">Supprimer cette importation de YouTube Music ?</string>
     <string name="like_all">Tout ajouter aux favoris</string>
-    <string name="dislike_all">Ne pas aimer tout</string>
+    <string name="dislike_all">Tout masquer</string>
     <string name="downloads_empty">Aucun téléchargement en cours</string>
     <string name="downloads_empty_hint">Les titres en cours de téléchargement apparaîtront ici.</string>
     <string name="edit_playlist_cover">Modifier la pochette</string>
@@ -2115,7 +2115,7 @@
     <string name="settings_reset_to_default">Rétablir les valeurs par défaut</string>
     <string name="remove_all_downloads">Supprimer les téléchargements</string>
     <string name="player_canvas_desc">Affiche les Canvas animés Spotify ou YouTube dans le lecteur. Consomme plus d'espace de stockage et de données mobiles.</string>
-    <string name="disable_animated_artwork_on_mobile_data">Désactiver les pochettes</string>
+    <string name="disable_animated_artwork_on_mobile_data">Pochettes statiques avec les données mobiles</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Affiche les pochettes statiques avec les données mobiles, même si les pochettes animées sont dans le cache</string>
     <string name="hide_recent_searches">Masquer des recherches récentes</string>
     <string name="credits_multiplatform_developer">Développeur multiplateforme</string>
@@ -2188,7 +2188,7 @@
     <string name="settings_artist_banner_summary">Choisissez des bannières YouTube, Apple Music, Last.fm ou personnalisées</string>
     <string name="settings_auto_playlist_summary">Sélectionnez les playlists automatiques à afficher dans la bibliothèque</string>
     <string name="settings_palette_style_summary">Choisissez la combinaison de couleurs utilisée pour le thème</string>
-    <string name="settings_library_density_summary">Nombre de colonnes de la grille de la bibliothèque</string>
+    <string name="settings_library_density_summary">Nombre de colonnes de la bibliothèque</string>
     <string name="settings_interface_density_summary">Taille du texte, des icônes et des boutons dans toute l'application</string>
     <string name="settings_initial_tab_summary">Choisissez l'onglet qui s'ouvre au démarrage de l'application</string>
     <string name="settings_bottom_navigation_summary">Gardez la navigation en bas sur les écrans larges</string>
@@ -2222,7 +2222,7 @@
     <string name="settings_check_releases_summary">Recherchez une version plus récente de Metrolist sur GitHub</string>
     <string name="settings_share_apk_summary">Partagez le fichier APK de l'application installée</string>
     <string name="settings_system_font_summary">Utilisez la police fournie par votre système d'exploitation</string>
-    <string name="settings_thumbnail_shape_summary">Choisissez la forme des images dans le lecteur agrandi</string>
+    <string name="settings_thumbnail_shape_summary">Choisissez le format d'affichage des pochettes dans le lecteur</string>
     <string name="settings_audio_quality_summary">Une qualité supérieure consomme plus de données et d'espace de stockage</string>
     <string name="settings_resume_prompt_summary">Demandez confirmation avant de reprendre la file enregistrée au démarrage de l'application</string>
     <string name="settings_player_layout_summary">Modifiez la disposition des images et des commandes de lecture</string>
@@ -2252,7 +2252,7 @@
     <string name="recap_playlists">Récaps</string>
     <string name="settings_default">Par défaut</string>
     <string name="apply">Appliquer</string>
-    <string name="max_delay">Délai maximum : %1$d</string>
+    <string name="max_delay">Délai maximum : %1$d s</string>
     <string name="blocked_users">Utilisateurs bloqués</string>
     <string name="server">Serveur</string>
     <string name="auto_approve_suggestions">Approuver automatiquement les suggestions de titres</string>
@@ -2599,7 +2599,7 @@
     <string name="search_episodes">Rechercher des épisodes</string>
     <string name="duration_three_units">%1$s, %2$s, %3$s</string>
     <string name="recently_played">Écoutés récemment</string>
-    <string name="search_online_short">En ligne</string>
+    <string name="search_online_short">Navigateur</string>
     <string name="matugen_colors_description">Utilise la palette de couleur générée par Matugen dans ~/.config/metrolist/matugen.properties</string>
     <string name="add_to_library">Ajouter à la bibliothèque</string>
     <string name="automatic_backup_daily">Quotidienne</string>
@@ -2726,11 +2726,23 @@
     <string name="wrapped_soundtrack">Bande-son</string>
     <string name="wrapped_artist_mix">Votre mix d'artistes</string>
     <string name="login_webview2_unavailable">La fenêtre de connexion ne peut pas s'ouvrir, car Microsoft Edge WebView2 est absent ou bloqué sur cet ordinateur. Connectez-vous à l'aide d'un jeton.</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac"></string>
-    <string name="switch_to_video">Passer à la vidéo</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Un clic droit sur l'icône de la barre d'état affiche ou réduit l'application</string>
+    <string name="switch_to_video">Afficher la vidéo</string>
     <string name="classic_recommendations">Recommandations classiques</string>
     <string name="lyrics_active_line_above_artwork">Paroles au-dessus de la pochette</string>
-    <string name="lyrics_active_line_above_artwork_desc">Afficher la ligne de paroles active au-dessus de la pochette de l'album au lieu de la placer en dessous</string>
-    <string name="android_auto_song_playback_mode">Lecture des chansons de la recherche</string>
-    <string name="android_auto_song_playback_mode_desc">Sélectionner ce qui est lu lors d'un clic sur une chanson dans les résultats de recherche</string>
+    <string name="lyrics_active_line_above_artwork_desc">Affiche la ligne de paroles active au-dessus de la pochette d'album plutôt qu'en dessous</string>
+    <string name="android_auto_song_playback_mode">Lecture des titres dans la recherche</string>
+    <string name="android_auto_song_playback_mode_desc">Sélectionnez ce qui est lu lors de la sélection d'un titre depuis les résultats de recherche</string>
+    <string name="classic_recommendations_desc">La Sélection rapide se base sur votre historique d'écoute. Votre bibliothèque YouTube personnelle est lue dans l'ordre ensuite, comme sur Metrolist 13.</string>
+    <string name="classic_recommendations_desc_desktop">Lit votre bibliothèque YouTube personnelle dans l'ordre ensuite, comme sur Metrolist 13</string>
+    <string name="appearance_swipe_song_gesture_queue_description">Balayez un titre vers le côté pour le retirer de la file d'attente même quand elle est verrouillée</string>
+    <string name="automatic_backup_location">Les sauvegardes sont stockées sur l'appareil. Elles peuvent être différées par les OS mobiles. Sur ordinateur les sauvegardes ont lieu quand Metrolist est ouvert.</string>
+    <string name="legacy_recovery_export_desc">Sauvegarde la bibliothèque qui n'a pas pu être importée depuis Metrolist 13. Restaurez cette sauvegarde pour réessayer l'importation.</string>
+    <string name="fetched_lyrics">Paroles récupérées</string>
+    <string name="clear_fetched_lyrics">Supprimer les paroles récupérées</string>
+    <string name="clear_fetched_lyrics_confirm">Supprimer toutes les paroles récupérées par les fournisseurs ? Elles seront récupérées à nouveau à la prochaine lecture des titres.</string>
+    <string name="song_share_link_description">song.link ouvre une page contenant les liens vers d'autres services de streaming. Les liens avec un timecode ou les épisodes de podcasts sont toujours partagés avec YouTube Music.</string>
+    <string name="resume_on_bluetooth_connect">Reprendre la lecture à la connexion Bluetooth</string>
+    <string name="wrapped_home_card_dismissed">Votre Wrapped %1$s apparaît dans les Statistiques jusqu'au 31 décembre.</string>
+    <string name="car_lights_title"></string>
 </resources>
