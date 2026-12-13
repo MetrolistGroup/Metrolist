@@ -40,8 +40,8 @@ Completed cached translations survive detector-policy changes when source, targe
 
 ```bash
 ./gradlew --max-workers=2 :shared:desktopTest :shared:testAndroidHostTest
-./gradlew --max-workers=2 :androidApp:assembleDebug :desktopApp:build
-./gradlew --max-workers=2 :androidApp:dependencyInsight --configuration debugRuntimeClasspath --dependency glyphmind
+./gradlew --max-workers=2 :androidApp:assembleStandardDebug :desktopApp:build
+./gradlew --max-workers=2 :androidApp:dependencyInsight --configuration standardDebugRuntimeClasspath --dependency glyphmind
 ```
 
 Run shared iOS compilation and simulator tests on macOS because Metrolist's other native interop dependencies require Apple SDKs. Glyphmind itself publishes all Apple klibs on Linux. Its repository owns the tokenizer oracle, romanizer regression tests, pack installation failure tests and held-out model check.

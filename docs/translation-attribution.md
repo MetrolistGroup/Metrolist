@@ -20,7 +20,5 @@ Each imported resource file carries a source revision and a link back to this no
 Do not remove those headers or this attribution when updating or redistributing the
 translations.
 
-Kotlin Multiplatform-specific translations are project contributions, not part of the upstream import. All translations live in
-`shared/src/commonMain/composeResources/values-*/strings.xml` and are maintained through the
-[Metrolist translations Weblate project](https://translate.metrolist.cc/).
+The import credits cover only the original Android strings. Metrolist contributors translated the strings added since then.
 See [strings.md](strings.md) for the catalog workflow.

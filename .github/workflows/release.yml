@@ -101,27 +101,25 @@ jobs:
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
 
-  android-izzy:
-    name: Android (IzzyOnDroid)
+  android-foss:
+    name: Android (FOSS)
     needs: prepare
     uses: ./.github/workflows/reusable-android-build.yml
     permissions:
       contents: read
     with:
       run-verification: false
-      variant: izzy
+      variant: foss
       upload-artifact: true
-      artifact-name: release-android-izzy
+      artifact-name: release-android-foss
       require-signing: true
-    # No Sentry or Lyprio secrets: the IzzyOnDroid APK must not carry them.
+    # No Sentry, Lyprio or Last.fm secrets: FOSS uses reproducible values from lastfm.properties.
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
 
   # x64 desktop packages are native images; ARM64 and macOS keep the JVM runtime.
   windows-native:
@@ -256,7 +254,7 @@ jobs:
     needs:
       - prepare
       - android
-      - android-izzy
+      - android-foss
       - windows-native
       - windows
       - windows-manager
@@ -302,16 +300,14 @@ jobs:
           mv \
             release-assets/Metrolist-Desktop-Windows-arm64.zip \
             "release-assets/metrolist-desktop-windows-arm64-${APP_VERSION}.zip"
-          # Legacy v13 GMS builds only update from this asset name; the app has one variant.
-          cp release-assets/Metrolist.apk release-assets/Metrolist-with-Google-Cast.apk
           if [[ -f release-assets/Metrolist.ipa ]]; then
             python3 scripts/generate_altstore_source.py \
               "$GITHUB_REPOSITORY" "$APP_VERSION" release-assets/Metrolist.ipa release-assets/metrolist-altstore.json
           fi
           expected=(
             "release-assets/Metrolist.apk"
-            "release-assets/Metrolist-with-Google-Cast.apk"
-            "release-assets/Metrolist-izzy.apk"
+            # Publish the FOSS APK with a flavor-specific asset name.
+            "release-assets/Metrolist-foss.apk"
             "release-assets/Metrolist-mapping.txt"
             "release-assets/Metrolist.ipa"
             "release-assets/metrolist-altstore.json"
@@ -586,7 +582,7 @@ jobs:
     needs:
       - prepare
       - android
-      - android-izzy
+      - android-foss
       - windows-native
       - windows
       - windows-manager

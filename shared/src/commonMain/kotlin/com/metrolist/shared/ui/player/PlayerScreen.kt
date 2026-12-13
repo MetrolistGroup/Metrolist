@@ -1210,7 +1210,12 @@ fun PlayerScreen(
             }
         }
 
-    val compactLyrics = useTwoPanesOnLargePortrait && uiState.isLyricsVisible
+    // Phone windows are too small for the two-pane layout, so their lyrics keep the regular controls and spacing.
+    val compactLyrics =
+        useTwoPanesOnLargePortrait && uiState.isLyricsVisible &&
+            with(LocalDensity.current) {
+                playerLayoutMode(windowSize.width.toDp(), windowSize.height.toDp(), useTwoPanesOnLargePortrait = true)
+            } == PlayerLayoutMode.LANDSCAPE
     PlayerControlColors(
         LocalPlayerAppColorScheme provides playerAppColorScheme,
         LocalPlayerAdaptiveBackdrop provides usesAdaptiveControls,
@@ -1499,7 +1504,10 @@ fun PlayerScreen(
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
                 label = "MetadataColor",
             )
-            SideEffect { backdropIsDark.value = metadataColor.luminance() >= 0.5f }
+            // This scope never reads the animated colour while composing, so a SideEffect would keep the previous contrast.
+            LaunchedEffect(backdropIsDark) {
+                snapshotFlow { metadataColor.luminance() >= 0.5f }.collect { backdropIsDark.value = it }
+            }
             val favoriteColor by animateColorAsState(
                 targetValue = currentArtworkContrast?.favoriteColor ?: textBackgroundColor,
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),

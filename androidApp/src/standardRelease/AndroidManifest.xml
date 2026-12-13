@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Release-only crash-reporting metadata. It lives in the standardRelease variant source set because
+     the foss flavor ships without Sentry and must not inherit these entries. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <meta-data
