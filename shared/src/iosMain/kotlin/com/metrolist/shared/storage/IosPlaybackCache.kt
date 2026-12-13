@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -275,10 +276,18 @@ internal class IosPlaybackCapture(
     // so the next use starts a new remux instead of waiting on the cancelled one forever.
     private var remuxJob: Deferred<Result<ByteArray>>? = null
 
-    private fun remuxed(): Deferred<Result<ByteArray>>? {
+    private suspend fun remuxed(): Deferred<Result<ByteArray>>? {
         if (!remuxOpus) return null
+        val caller = currentCoroutineContext()[Job]
         return synchronized(requestsLock) {
-            remuxJob?.takeUnless { it.isCancelled } ?: newRemux().also { remuxJob = it }
+            remuxJob?.takeUnless { it.isCancelled }
+                // A request outliving its owner must not start a remux: the source is paused after release,
+                // and the resulting failure would be kept instead of restarting on the next reuse.
+                ?: if (users > 0 && caller?.isActive != false) {
+                    newRemux().also { remuxJob = it }
+                } else {
+                    throw CancellationException("Playback capture was released")
+                }
         }
     }
 
