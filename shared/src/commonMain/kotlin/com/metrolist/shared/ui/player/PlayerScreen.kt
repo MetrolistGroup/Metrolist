@@ -1210,7 +1210,12 @@ fun PlayerScreen(
             }
         }
 
-    val compactLyrics = useTwoPanesOnLargePortrait && uiState.isLyricsVisible
+    // Phone windows are too small for the two-pane layout, so their lyrics keep the regular controls and spacing.
+    val compactLyrics =
+        useTwoPanesOnLargePortrait && uiState.isLyricsVisible &&
+            with(LocalDensity.current) {
+                playerLayoutMode(windowSize.width.toDp(), windowSize.height.toDp(), useTwoPanesOnLargePortrait = true)
+            } == PlayerLayoutMode.LANDSCAPE
     PlayerControlColors(
         LocalPlayerAppColorScheme provides playerAppColorScheme,
         LocalPlayerAdaptiveBackdrop provides usesAdaptiveControls,
