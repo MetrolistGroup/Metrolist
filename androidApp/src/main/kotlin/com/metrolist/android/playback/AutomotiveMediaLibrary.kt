@@ -576,6 +576,17 @@ internal class AutomotiveMediaLibrary(
         if (parentId == AutomotiveMediaIds.ROOT) {
             return AutomotivePaging.page(rootChildren(rootBrowsableOnly, rootChildLimit), page, pageSize)
         }
+        // Pins keep the stored playlist ID. Synced playlists browse through their YouTube folder, as in Library, so queues keep paging.
+        AutomotiveMediaIds.localPlaylistId(parentId)?.let { playlistId ->
+            val libraryId =
+                database
+                    .dao()
+                    .playlist(playlistId)
+                    .first()
+                    ?.playlist
+                    ?.let(::automotiveStoredPlaylistMediaId)
+            if (libraryId != null && libraryId != parentId) return children(libraryId, page, pageSize)
+        }
 
         AutomotiveMediaIds.youtubePlaylistId(parentId)?.let { playlistId ->
             return remotePlaylistChildren(playlistId, page, pageSize).also { items ->
