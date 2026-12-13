@@ -2256,7 +2256,7 @@ internal class IosPlaybackController(
                 ?: if (repeatMode.value == RepeatMode.ALL) queue.lastOrNull() else null
         val prevIndex = if (index >= 0) index else queue.lastIndex
         prevSong?.let {
-            requestPlayback(it, queue, prevIndex, startPlaying = startPlaying, backward = true)
+            requestPlayback(it, queue, prevIndex, startPlaying = startPlaying, backward = prevIndex != activeIndex)
         }
     }
 
