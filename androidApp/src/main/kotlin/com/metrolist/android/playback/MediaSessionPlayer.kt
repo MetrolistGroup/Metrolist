@@ -631,7 +631,11 @@ class MediaSessionPlayer(
         onExplicitPause()
     }
 
-    override fun stop() {
+    // Media3's stop keeps the playlist and position. Bluetooth devices and system media controls send it
+    // after a pause, so it must not unload the current song.
+    override fun stop() = pause()
+
+    fun clearCurrentSong() {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.CLEAR))) return
         if (remotePlaybackState?.value?.isConnected == true) onRemoteStop() else musicPlayer.stop()
