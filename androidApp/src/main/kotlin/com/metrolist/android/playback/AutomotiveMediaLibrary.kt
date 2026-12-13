@@ -18,6 +18,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.daos.matchesNormalizedMetadata
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
+import com.metrolist.shared.db.entities.Playlist
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.refreshHistoryPlaylist
@@ -25,6 +26,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
@@ -68,6 +70,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Base64
@@ -668,14 +671,7 @@ internal class AutomotiveMediaLibrary(
                         .dao()
                         .playlistsByNameAsc()
                         .first()
-                        .map { playlist ->
-                            folder(
-                                mediaId = automotiveStoredPlaylistMediaId(playlist.playlist),
-                                title = playlist.title,
-                                mediaType = MediaMetadata.MEDIA_TYPE_PLAYLIST,
-                                artwork = libraryArtwork(playlist.id, playlist.thumbnailUrl, playlist.playlist.customThumbnailUrl),
-                            )
-                        }
+                        .mapNotNull { playlist -> storedPlaylistFolder(playlist) }
                 }
 
                 AutomotiveMediaIds.YOUTUBE_PLAYLISTS -> {
@@ -727,15 +723,24 @@ internal class AutomotiveMediaLibrary(
             .dao()
             .playlistsByNameAsc()
             .first()
-            .filter { !it.playlist.isLocal && !it.playlist.browseId.isNullOrBlank() }
-            .map { playlist ->
-                folder(
-                    mediaId = automotiveStoredPlaylistMediaId(playlist.playlist),
-                    title = playlist.title,
-                    mediaType = MediaMetadata.MEDIA_TYPE_PLAYLIST,
-                    artwork = libraryArtwork(playlist.id, playlist.thumbnailUrl, playlist.playlist.customThumbnailUrl),
-                )
-            }
+            .filter { !it.playlist.isLocal && !it.playlist.browseId.isNullOrBlank() && storedBuiltinPlaylist(it) == null }
+            .mapNotNull { playlist -> storedPlaylistFolder(playlist) }
+    }
+
+    private fun storedBuiltinPlaylist(playlist: Playlist): BuiltinPlaylist? =
+        BuiltinPlaylist.fromId(playlist.playlist.browseId ?: playlist.id)
+
+    // Built-in playlists are stored under the name YouTube or the app gave them when they were saved.
+    // Liked and downloaded songs have their own root folders and stay out of the list, as in the app library.
+    private suspend fun storedPlaylistFolder(playlist: Playlist): MediaItem? {
+        val builtin = storedBuiltinPlaylist(playlist)
+        if (builtin == BuiltinPlaylist.LIKED || builtin == BuiltinPlaylist.DOWNLOADED) return null
+        return folder(
+            mediaId = automotiveStoredPlaylistMediaId(playlist.playlist),
+            title = builtin?.let { getString(it.title) } ?: playlist.title,
+            mediaType = MediaMetadata.MEDIA_TYPE_PLAYLIST,
+            artwork = libraryArtwork(playlist.id, playlist.thumbnailUrl, playlist.playlist.customThumbnailUrl),
+        )
     }
 
     private val libraryPager =
