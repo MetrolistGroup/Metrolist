@@ -2729,4 +2729,5 @@
     <string name="app_icon_haze_dark">Brume Sombre</string>
     <string name="widget_expressive_player">Lecteur expressif</string>
     <string name="wrapped_soundtrack">Bande-son</string>
+    <string name="wrapped_artist_mix">Votre mix d'artistes</string>
 </resources>
