@@ -10,6 +10,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.session.MediaConstants
 import com.metrolist.android.R
 import com.metrolist.android.constants.MediaSessionConstants
+import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.viewmodels.loadOrderedCachedSongs
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.YouTubeRepository
@@ -2233,7 +2234,8 @@ internal class AutomotiveMediaLibrary(
     private fun pinnedPlaylistTitle(playlist: AutomotivePinnedPlaylist): String {
         if (playlist.source != AutomotivePlaylistSource.AUTO) return playlist.title
         val autoPlaylist = AutomotiveAutoPlaylist.fromId(playlist.id) ?: return playlist.title
-        return context.getString(
+        // Before Android 13 the service context does not carry the app language.
+        return AppLocale.wrap(context).getString(
             when (autoPlaylist) {
                 AutomotiveAutoPlaylist.LIKED -> R.string.liked_songs
                 AutomotiveAutoPlaylist.DOWNLOADED -> R.string.downloaded_songs
