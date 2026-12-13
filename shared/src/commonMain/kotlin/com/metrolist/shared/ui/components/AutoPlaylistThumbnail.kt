@@ -33,26 +33,10 @@ fun AutoPlaylistThumbnail(
     modifier: Modifier = Modifier,
     shape: Shape = RectangleShape,
 ) {
-    libraryCover(iconIdentifier)?.let { cover ->
-        Image(painterResource(cover), null, modifier.clip(shape), contentScale = ContentScale.Crop)
-        return
-    }
-    val (icon, iconTint, iconBackground) = autoPlaylistIconStyle(iconIdentifier)
+    // No album art or generated playlist artwork in Metrolist Clean.
     BoxWithConstraints(
-        modifier =
-            modifier
-                .clip(shape)
-                .background(iconBackground),
-        contentAlignment = Alignment.Center,
-    ) {
-        val iconSize = minOf(maxWidth, maxHeight) * 0.4f
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = iconTint,
-            modifier = Modifier.size(iconSize),
-        )
-    }
+        modifier = modifier.clip(shape).background(MaterialTheme.colorScheme.secondaryContainer),
+    ) {}
 }
 
 @Composable
