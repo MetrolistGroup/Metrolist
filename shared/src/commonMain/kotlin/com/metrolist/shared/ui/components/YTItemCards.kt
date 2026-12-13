@@ -264,7 +264,7 @@ fun SongListItem(
     enabled: Boolean = !song.isUnavailable,
 ) {
     val effectiveSong = SongMetadataState.displayed(song)
-    val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
+    val hasArtwork = false // Metrolist Clean uses text-only song rows.
     val colors = animateCurrentSongColors(isCurrent)
     val contentColor = colors.content
     val subtitleColor = colors.subtitle
@@ -530,124 +530,7 @@ fun YTGridItem(
                 ).padding(inset)
                 .padding(contentPadding),
     ) {
-        Box(
-            modifier =
-                (if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(artworkSize))
-                    .aspectRatio(artworkAspectRatio ?: 1f)
-                    .then(artworkModifier),
-            contentAlignment = Alignment.Center,
-        ) {
-            val aspectRatio = if (squareArtwork) 1f else artworkAspectRatio ?: (item as? SongItem)?.previewAspectRatio ?: 1f
-            val imageModifier =
-                if (fillWidth) {
-                    Modifier.fillMaxWidth().aspectRatio(aspectRatio)
-                } else {
-                    Modifier.width(artworkSize).aspectRatio(aspectRatio)
-                }
-
-            Box(
-                modifier =
-                    (pageArtwork?.modifier(artworkCornerRadius, carouselItemDrawInfo) ?: Modifier)
-                        .then(imageModifier)
-                        .clipToBounds()
-                        .then(
-                            if (pageArtwork == null && (item !is ArtistItem || carouselItemDrawInfo == null)) {
-                                Modifier.clip(shape)
-                            } else {
-                                Modifier
-                            },
-                        ).background(MaterialTheme.colorScheme.secondaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (item is PlaylistItem) {
-                    PlaylistCoverImage(item, Modifier.fillMaxSize())
-                } else if (item.thumbnail != null) {
-                    AsyncImage(
-                        url = if (squareArtwork) item.thumbnail else item.displayThumbnailUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                } else {
-                    Icon(
-                        imageVector =
-                            when (item) {
-                                is ArtistItem -> {
-                                    MetrolistIcons.Outlined.AccountCircle
-                                }
-
-                                is PlaylistItem -> {
-                                    MetrolistIcons.Outlined.LibraryMusic
-                                }
-
-                                is BrowseItem -> {
-                                    when {
-                                        item.id.startsWith("FEmusic_new_releases") -> MetrolistIcons.Outlined.NewReleases
-                                        item.id.startsWith("FEmusic_charts") -> MetrolistIcons.Outlined.BarChart4Bars
-                                        item.id.startsWith("FEmusic_moods_and_genres") -> MetrolistIcons.Outlined.Palette
-                                        else -> MetrolistIcons.Outlined.MusicNote
-                                    }
-                                }
-
-                                else -> {
-                                    MetrolistIcons.Outlined.MusicNote
-                                }
-                            },
-                        contentDescription = null,
-                        modifier = Modifier.size(imageSize / 2),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
-                if (item is SongItem || item is EpisodeItem) {
-                    SongThumbnailPlayOverlay(
-                        isActive = isCurrent,
-                        isPlaying = isPlaying,
-                        shape = shape,
-                    )
-                }
-                val duration =
-                    when (item) {
-                        is SongItem -> item.duration
-                        is EpisodeItem -> item.duration
-                        else -> null
-                    }
-                if (showDurationBadge && duration != null && duration > 0) {
-                    Surface(
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.inverseSurface,
-                    ) {
-                        Text(
-                            text = formatDuration(duration * 1000),
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.inverseOnSurface,
-                        )
-                    }
-                }
-                if (item is AlbumItem && onAlbumPlay != null) {
-                    AlbumPlayButton(
-                        visible = !isCurrent,
-                        onClick = onAlbumPlay,
-                    )
-                }
-            }
-            if (item is EpisodeItem) {
-                EpisodePlayedIndicator(
-                    item.id,
-                    item.duration,
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f))
-                        .padding(4.dp),
-                    serverProgressPercent = item.playbackProgressPercent,
-                )
-            }
-        }
-
         Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
-            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = displayedSong?.title ?: item.displayTitle,
@@ -1198,48 +1081,7 @@ fun Artwork(
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
 ) {
-    val artworkShape = animatedCurrentSongArtworkShape(isCurrent, shape)
-    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
-    Box(modifier) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { rotationZ = artworkRotation }
-                    .clip(artworkShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { rotationZ = -artworkRotation },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (cover != null) {
-                    Image(
-                        painterResource(cover),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                } else if (localArtwork != null) {
-                    LocalPlaylistArtwork(localArtwork, Modifier.fillMaxSize(), fallbackUrl = thumbnail)
-                } else if (isPlaylistArtwork) {
-                    PlaylistCoverImage(thumbnail, Modifier.fillMaxSize())
-                } else if (thumbnail != null) {
-                    AsyncImage(thumbnail, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                } else if (icon != null) {
-                    Icon(
-                        icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(iconSize).then(iconModifier),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
-            }
-        }
+    Box(modifier.background(MaterialTheme.colorScheme.secondaryContainer)) {
         overlay?.invoke(this)
     }
 }
