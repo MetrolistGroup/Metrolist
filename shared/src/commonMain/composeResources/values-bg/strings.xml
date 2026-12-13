@@ -604,12 +604,12 @@
     <string name="track"></string>
     <string name="tray_unknown_title"></string>
     <string name="token_login_show_token"></string>
-    <string name="discord_error_token_exchange_failed"></string>
+    <string name="discord_error_token_exchange_failed">Обмяната на токена се провали. Опитайте отново.</string>
     <string name="song_artwork_colors"></string>
     <string name="new_playlist"></string>
     <string name="menu_cut"></string>
     <string name="title"></string>
-    <string name="discord_error_timeout"></string>
+    <string name="discord_error_timeout">Времето за удостоверяване изтече. Опитайте отново.</string>
     <string name="liked_songs_empty"></string>
     <string name="menu_show_in_youtube_music"></string>
     <string name="lyrics_provider_user"></string>
@@ -802,7 +802,7 @@
     <string name="create_backup"></string>
     <string name="updates_notification_text"></string>
     <string name="see_all"></string>
-    <string name="discord_button2_text_default"></string>
+    <string name="discord_button2_text_default">Посетете Metrolist</string>
     <string name="linear">Линеен</string>
     <string name="queue_select_hint"></string>
     <string name="backup_restore_export_desc"></string>
@@ -1475,7 +1475,7 @@
     <string name="language_chinese"></string>
     <string name="ai_provider_group_custom"></string>
     <string name="menu_repeat"></string>
-    <string name="discord_button1_text_default"></string>
+    <string name="discord_button1_text_default">Слушайте в YouTube Music</string>
     <string name="appearance_swipe_song_gesture_playlists_description"></string>
     <string name="updates_changelog_preview"></string>
     <string name="app_font_downloads"></string>
@@ -1582,7 +1582,7 @@
     <string name="downloading_count"></string>
     <string name="completed_downloads">Приключени изтегляния</string>
     <string name="favorites"></string>
-    <string name="listen_together_server_label"></string>
+    <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integration_off">Изключено</string>
     <string name="background"></string>
     <string name="sleep_timer_end_of_song"></string>
@@ -1824,7 +1824,7 @@
     <string name="copy_debug_info"></string>
     <string name="discord_login_webview_unwritable"></string>
     <string name="foreign_import_failed"></string>
-    <string name="device_connect_peer_details"></string>
+    <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="login">Вход</string>
     <string name="lyrics_youtube_captions">YouTube Субтитри</string>
     <string name="podcast_actions"></string>
@@ -2074,7 +2074,7 @@
     <string name="hide_video_songs_desc"></string>
     <string name="tempo_pitch_input_range"></string>
     <string name="downloaded_songs_subtitle"></string>
-    <string name="discord_integration_description"></string>
+    <string name="discord_integration_description">Покажете музиката, която слушате, в профила ви в Discord</string>
     <string name="rename_playlist_dialog_title"></string>
     <string name="collapsed"></string>
     <string name="account_logout_webview_failed"></string>
@@ -2143,7 +2143,7 @@
     <string name="appearance_player_style_description"></string>
     <string name="profile"></string>
     <string name="lyrics_share_save_image"></string>
-    <string name="discord_button1_url">Линк на бутон 2</string>
+    <string name="discord_button1_url">Линк на бутон 1</string>
     <string name="device_connect_title"></string>
     <string name="statistics_no_data"></string>
     <string name="appearance_floating_top_bar_description"></string>
