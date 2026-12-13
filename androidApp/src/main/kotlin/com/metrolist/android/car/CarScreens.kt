@@ -2,6 +2,7 @@ package com.metrolist.android.car
 
 import android.content.ComponentName
 import android.os.Bundle
+import android.support.v4.media.session.MediaSessionCompat
 import androidx.annotation.DrawableRes
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -82,19 +83,27 @@ internal class CarMediaConnection(
         // The host loads artwork URIs from MediaArtworkProvider, which only serves connected media clients.
         hostPackage?.let { MediaArtworkProvider.allowedPackages += it }
         lifecycle.coroutineScope.launch {
-            MusicService.compatSessionToken.filterNotNull().collect { token ->
-                carContext.getCarService(MediaPlaybackManager::class.java).registerMediaPlaybackToken(token)
-                tokenRegistered.value = true
-            }
+            MusicService.compatSessionToken.filterNotNull().collect(::registerToken)
         }
         lifecycle.addObserver(
             object : DefaultLifecycleObserver {
+                // The host drops a registration it receives before it is reachable, such as on a cold start, so a reused
+                // session registers again whenever it is shown.
+                override fun onStart(owner: LifecycleOwner) {
+                    MusicService.compatSessionToken.value?.let(::registerToken)
+                }
+
                 override fun onDestroy(owner: LifecycleOwner) {
                     browser?.let(MediaBrowser::releaseFuture)
                     hostPackage?.let { MediaArtworkProvider.allowedPackages -= it }
                 }
             },
         )
+    }
+
+    private fun registerToken(token: MediaSessionCompat.Token) {
+        carContext.getCarService(MediaPlaybackManager::class.java).registerMediaPlaybackToken(token)
+        tokenRegistered.value = true
     }
 
     // Starting MusicService also publishes the session token the host needs for the media card.
