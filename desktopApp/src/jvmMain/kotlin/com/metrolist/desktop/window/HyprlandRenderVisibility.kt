@@ -253,16 +253,33 @@ internal suspend fun pinHyprlandMiniplayer(
             val floating = client["floating"]?.jsonPrimitive?.booleanOrNull ?: return@withContext
             val window = "address:$address"
 
-            fun dispatch(
-                action: String,
-                legacy: String,
-            ): Boolean {
+            fun enable(action: String): Boolean {
                 val command = "dispatch hl.dsp.window.$action({window=\"$window\", action=\"enable\"})"
-                if (readHyprlandResponse(socket, command).trim() == "ok") return true
-                return readHyprlandResponse(socket, "dispatch $legacy $window").trim() == "ok"
+                return readHyprlandResponse(socket, command).trim() == "ok"
             }
 
-            if (floating || dispatch("float", "setfloating")) dispatch("pin", "pin")
+            if (!floating && !enable("float") && readHyprlandResponse(socket, "dispatch setfloating $window").trim() != "ok") {
+                return@withContext
+            }
+            if (enable("pin")) return@withContext
+
+            fun stillUnpinned(): Boolean {
+                val current = findHyprlandClient(readHyprlandResponse(socket, "j/clients"), pid, title) ?: return false
+                return current["address"]?.jsonPrimitive?.contentOrNull == address &&
+                    current["mapped"]?.jsonPrimitive?.booleanOrNull == true &&
+                    current["floating"]?.jsonPrimitive?.booleanOrNull == true &&
+                    current["pinned"]?.jsonPrimitive?.booleanOrNull == false
+            }
+
+            // Legacy pin toggles the state. Recheck the window and correct one intervening toggle.
+            if (stillUnpinned()) {
+                repeat(2) {
+                    ensureActive()
+                    if (readHyprlandResponse(socket, "dispatch pin $window").trim() != "ok" || !stillUnpinned()) {
+                        return@withContext
+                    }
+                }
+            }
             return@withContext
         }
     } catch (cancelled: CancellationException) {
