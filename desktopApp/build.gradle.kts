@@ -32,6 +32,8 @@ val isAndroidOnlyBuild =
             names.all { name ->
                 name.startsWith(":androidApp:") ||
                     name.startsWith("androidApp:") ||
+                    name.removePrefix(":") == "shared:testAndroidHostTest" ||
+                    name == "testAndroidHostTest" ||
                     name.substringAfterLast(':').let { it.contains("Foss") || it.contains("Standard") }
             }
     }
@@ -800,6 +802,7 @@ compose.desktop {
                     .get()
                     .metadata.installationPath.asFile.absolutePath
             ).also { home ->
+                if (isAndroidOnlyBuild) return@also
                 val release = Properties().apply { file("$home/release").inputStream().use(::load) }
                 val javaVersion = Runtime.Version.parse(release.getProperty("JAVA_VERSION").trim('"'))
                 require(javaVersion.feature() == 25 && javaVersion >= Runtime.Version.parse("25.0.5.1")) {

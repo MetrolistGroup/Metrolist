@@ -635,6 +635,19 @@ if (lastFmPropertiesFile.exists()) {
 val committedLastFmKey = lastFmProperties.getProperty("LASTFM_API_KEY").orEmpty().trim()
 val committedLastFmSecret = lastFmProperties.getProperty("LASTFM_SECRET").orEmpty().trim()
 
+// Shared BuildConfig is generated once. Gradle expands abbreviations and aggregate tasks
+// before this callback, so mixed builds use the reproducible values for every target.
+val buildsFoss = objects.property<Boolean>()
+gradle.taskGraph.whenReady {
+    val foss = hasTask(":androidApp:compileFossReleaseKotlin")
+    if (foss) {
+        require(committedLastFmKey.isNotEmpty() && committedLastFmSecret.isNotEmpty()) {
+            "lastfm.properties must define LASTFM_API_KEY and LASTFM_SECRET for the FOSS build"
+        }
+    }
+    buildsFoss.set(foss)
+}
+
 val generateBuildConfig =
     tasks.register("generateBuildConfig") {
         val outputDir =
@@ -663,31 +676,6 @@ val generateBuildConfig =
                 .orElse(committedLastFmSecret)
                 .get()
                 .trim()
-        // BuildConfig is generated once per invocation, so the Lyprio credentials and Last.fm overrides
-        // cannot follow the flavor: they are kept only when every requested task that can produce an APK
-        // names the standard flavor. Unqualified names such as assembleRelease run in every project and
-        // build the foss APK too; unrelated platform builds do not produce an APK and keep the credentials.
-        val apkTaskPrefixes = listOf("assemble", "bundle", "package", "install", "build")
-        val apkTasks =
-            gradle.startParameter.taskNames
-                .filter { taskPath ->
-                    val name = taskPath.substringAfterLast(':')
-                    val isAndroidAppTask =
-                        taskPath.startsWith(":androidApp:") ||
-                            taskPath.startsWith("androidApp:") ||
-                            name.contains("standard", ignoreCase = true) ||
-                            name.contains("foss", ignoreCase = true)
-                    // Desktop packaging tasks are also named package*, so only qualified package tasks count.
-                    val selectsEveryProject = ':' !in taskPath.removePrefix(":") && !name.startsWith("package", ignoreCase = true)
-                    (isAndroidAppTask || selectsEveryProject) && apkTaskPrefixes.any { name.startsWith(it, ignoreCase = true) }
-                }.map { it.substringAfterLast(':') }
-        val isFossTask = apkTasks.any { !it.contains("standard", ignoreCase = true) }
-        if (isFossTask) {
-            require(committedLastFmKey.isNotEmpty() && committedLastFmSecret.isNotEmpty()) {
-                "lastfm.properties must define LASTFM_API_KEY and LASTFM_SECRET for the FOSS build"
-            }
-        }
-        val shipsLyprio = !isFossTask
         val isReleaseTask =
             gradle.startParameter.taskNames.any { name ->
                 name.contains("Foss", ignoreCase = true) ||
@@ -744,10 +732,10 @@ val generateBuildConfig =
                 "LYPRIO_HMAC_KEY must be a base64-encoded 32-byte key"
             }
         }
-        inputs.property("lastFmKey", if (isFossTask) committedLastFmKey else lastFmKey)
-        inputs.property("lastFmSecret", if (isFossTask) committedLastFmSecret else lastFmSecret)
-        inputs.property("lyprioBaseUrl", if (shipsLyprio) lyprioBaseUrl else "")
-        inputs.property("lyprioHmacKey", if (shipsLyprio) lyprioHmacKey else "")
+        inputs.property("lastFmKey", buildsFoss.map { if (it) committedLastFmKey else lastFmKey })
+        inputs.property("lastFmSecret", buildsFoss.map { if (it) committedLastFmSecret else lastFmSecret })
+        inputs.property("lyprioBaseUrl", buildsFoss.map { if (it) "" else lyprioBaseUrl })
+        inputs.property("lyprioHmacKey", buildsFoss.map { if (it) "" else lyprioHmacKey })
         val sourceRevision =
             providers
                 .gradleProperty("metrolist.sourceRevision")
@@ -760,7 +748,7 @@ val generateBuildConfig =
         inputs.property("sourceRevision", sourceRevision)
         inputs.property("bundledLanguageTags", bundledLanguageTags.joinToString(","))
 
-        inputs.property("debug", debugValue)
+        inputs.property("debug", buildsFoss.map { metrolistDebugProp ?: xcodeDebug ?: (!it && !isReleaseTask) })
 
         outputs.dir(outputDir)
         outputs.cacheIf { false }
@@ -997,10 +985,11 @@ tasks.withType<KotlinNativeSimulatorTest>().configureEach {
 
 tasks.withType<Test>().configureEach {
     jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
+    val androidHostTest = name == "testAndroidHostTest"
     javaLauncher.set(
         javaToolchainService.launcherFor {
             languageVersion.set(JavaLanguageVersion.of(25))
-            vendor.set(jdkVendor)
+            if (!androidHostTest) vendor.set(jdkVendor)
         },
     )
     inputs.property("runLiveLyricsTests", runLiveLyricsTests)
