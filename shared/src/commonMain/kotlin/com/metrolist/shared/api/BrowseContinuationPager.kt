@@ -74,8 +74,9 @@ internal class BrowseContinuationPager<T>(
                     ?: contents.musicShelfContinuation
                     ?: contents.gridContinuation
             if (shelf != null) {
-                shelfItems(shelf).forEach { itemParser(it.jsonObject)?.let(pageItems::add) }
-                next = shelf.nextContinuationToken()
+                val shelfItems = shelfItems(shelf)
+                shelfItems.forEach { itemParser(it.jsonObject)?.let(pageItems::add) }
+                next = shelf.nextContinuationToken() ?: shelfItems.findContinuationToken()
             } else {
                 next = contents.sectionListContinuation?.findContinuationToken()
             }
