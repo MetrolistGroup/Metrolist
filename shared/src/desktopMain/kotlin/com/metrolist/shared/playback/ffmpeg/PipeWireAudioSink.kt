@@ -154,9 +154,21 @@ internal class PipeWireAudioSink(
     private var activeSinceNs = 0L
     private var drainStartedAtActiveNs = 0L
 
+    private class TimeSnapshot(
+        val nowNs: Long,
+        val delay: Long,
+        val numerator: Long,
+        val denominator: Long,
+        val queued: Long,
+        val buffered: Long,
+        val submitted: Long,
+    )
+
     @Volatile private var submittedFrames = 0L
 
     @Volatile private var playedFrames = 0L
+
+    @Volatile private var timeSnapshot: TimeSnapshot? = null
 
     @Volatile private var draining = false
 
@@ -285,6 +297,7 @@ internal class PipeWireAudioSink(
             if (isOpen) {
                 checkResult(api.pw_stream_set_active(stream!!, 1))
                 updateActive(true)
+                updatePosition()
                 if (draining && !drainComplete && !drainSent && synchronized(queueLock) { queuedBytes == 0 }) sendDrain()
             }
             wakeWriter()
@@ -294,6 +307,7 @@ internal class PipeWireAudioSink(
         withLoop {
             if (isOpen) {
                 updatePosition()
+                timeSnapshot = null
                 checkResult(api.pw_stream_set_active(stream!!, 0))
                 // PipeWire cancels an outstanding drain when a stream becomes inactive.
                 drainSent = false
@@ -305,6 +319,7 @@ internal class PipeWireAudioSink(
         withLoop {
             if (isOpen) {
                 updatePosition()
+                timeSnapshot = null
                 checkResult(api.pw_stream_set_active(stream!!, 0))
                 checkResult(api.pw_stream_flush(stream!!, 0))
                 synchronized(queueLock) {
@@ -316,7 +331,10 @@ internal class PipeWireAudioSink(
                     drainComplete = false
                     queueLock.notifyAll()
                 }
-                if (active) checkResult(api.pw_stream_set_active(stream!!, 1))
+                if (active) {
+                    checkResult(api.pw_stream_set_active(stream!!, 1))
+                    updatePosition()
+                }
             }
         }
 
@@ -359,9 +377,15 @@ internal class PipeWireAudioSink(
                     }
                 synchronized(queueLock) {
                     if (!isOpen) return
-                    if (active && queuedBytes > 0 && !drainSent && (draining || queuedBytes >= minimumPcmBytes)) {
+                    val hasFeedWork = active && queuedBytes > 0 && !drainSent && (draining || queuedBytes >= minimumPcmBytes)
+                    val snap = timeSnapshot
+                    val nativePending = snap != null && (snap.queued > 0L || snap.buffered > 0L)
+                    if (hasFeedWork) {
                         val remaining = deadline - System.nanoTime()
                         if (remaining > 0) TimeUnit.NANOSECONDS.timedWait(queueLock, remaining)
+                    } else if (active && nativePending) {
+                        // Keep PipeWire timing snapshots fresh while native buffers drain after the Java ring empties.
+                        TimeUnit.NANOSECONDS.timedWait(queueLock, TimeUnit.MILLISECONDS.toNanos(20))
                     } else {
                         queueLock.wait()
                     }
@@ -380,30 +404,50 @@ internal class PipeWireAudioSink(
         if (!isOpen || !active) return sampledAtNs + maximum
         time.clear()
         if (api.pw_stream_get_time_n(currentStream, time, NativeLong(time.size())) < 0) return sampledAtNs + maximum
+        recordTimeFromBuffer()
         // A deadline preserves the half-queue scheduling margin if the runtime pauses before waiting.
         val interval = (time.getLong(32).coerceAtLeast(0L) * 1e9 / format.sampleRate / 2).toLong().coerceIn(1L, maximum)
         return sampledAtNs + interval
     }
 
-    override val longFramePosition: Long get() =
-        withLoop {
-            if (isOpen && active) updatePosition()
-            playedFrames
+    override val longFramePosition: Long
+        get() {
+            val base = playedFrames
+            if (!isOpen || !active) return base
+            val snapshot = timeSnapshot ?: return base
+            return maxOf(base, computePlayedFrames(snapshot))
         }
 
     private fun updatePosition() {
         time.clear()
         if (api.pw_stream_get_time_n(stream!!, time, NativeLong(time.size())) < 0) return
+        recordTimeFromBuffer()
+    }
+
+    private fun recordTimeFromBuffer() {
         val numerator = time.getInt(8).toLong() and 0xffff_ffffL
         val denominator = time.getInt(12).toLong() and 0xffff_ffffL
         if (denominator == 0L) return
-        val elapsedNs = (System.nanoTime() - time.getLong(0)).coerceAtLeast(0L)
-        val delayFrames =
-            (time.getLong(24) * numerator.toDouble() * format.sampleRate / denominator - elapsedNs * format.sampleRate / 1e9)
-                .coerceAtLeast(0.0)
-                .toLong()
-        val pending = time.getLong(32).coerceAtLeast(0L) + time.getLong(40).coerceAtLeast(0L) + delayFrames
-        playedFrames = maxOf(playedFrames, submittedFrames - pending)
+        val snapshot =
+            TimeSnapshot(
+                nowNs = time.getLong(0),
+                delay = time.getLong(24),
+                numerator = numerator,
+                denominator = denominator,
+                queued = time.getLong(32).coerceAtLeast(0L),
+                buffered = time.getLong(40).coerceAtLeast(0L),
+                submitted = submittedFrames,
+            )
+        playedFrames = maxOf(playedFrames, computePlayedFrames(snapshot))
+        timeSnapshot = snapshot
+    }
+
+    private fun computePlayedFrames(snapshot: TimeSnapshot): Long {
+        val elapsedNs = (System.nanoTime() - snapshot.nowNs).coerceAtLeast(0L)
+        val rawDelayFrames = snapshot.delay * snapshot.numerator.toDouble() * format.sampleRate / snapshot.denominator
+        val delayFrames = (rawDelayFrames - elapsedNs * format.sampleRate / 1e9).coerceAtLeast(0.0).toLong()
+        val pending = snapshot.queued + snapshot.buffered + delayFrames
+        return (snapshot.submitted - pending).coerceAtMost(snapshot.submitted)
     }
 
     // Largest number of frames PipeWire has requested for one buffer: a whole period
@@ -415,6 +459,7 @@ internal class PipeWireAudioSink(
             if (!isOpen || !active || drainSent) return 0
             time.clear()
             if (api.pw_stream_get_time_n(currentStream, time, NativeLong(time.size())) < 0) return 0
+            recordTimeFromBuffer()
             var remainingFrames = (bufferSize / frameSize - time.getLong(32).coerceAtLeast(0L)).coerceAtLeast(0L)
             var requestedFrames = 0L
             while (remainingFrames > 0L && synchronized(queueLock) { queuedBytes > 0 }) {
@@ -500,6 +545,7 @@ internal class PipeWireAudioSink(
         synchronized(queueLock) {
             if (!draining || !drainSent) return
             playedFrames = submittedFrames
+            timeSnapshot = null
             drainComplete = true
             queueLock.notifyAll()
         }
@@ -534,6 +580,7 @@ internal class PipeWireAudioSink(
             if (closed) return@synchronized
             withLoop {
                 closed = true
+                timeSnapshot = null
                 updateActive(false)
                 stream?.let { api.pw_stream_destroy(it) }
                 stream = null

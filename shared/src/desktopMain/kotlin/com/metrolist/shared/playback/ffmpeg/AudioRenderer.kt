@@ -12,6 +12,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import java.util.ArrayDeque
+import java.util.concurrent.Executors
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.SourceDataLine
@@ -22,6 +23,14 @@ private data class RenderedAudioChunk(
     val data: ByteArray,
     val playbackSpeed: Float,
 )
+
+private val audioLineControlExecutor =
+    Executors.newCachedThreadPool { task ->
+        Thread(task, "AudioLineControl-Worker").apply {
+            isDaemon = true
+            priority = Thread.NORM_PRIORITY + 2
+        }
+    }
 
 class AudioRenderer internal constructor(
     private val sampleRate: Int,
@@ -52,6 +61,8 @@ class AudioRenderer internal constructor(
     )
 
     private val audioFormat = AudioFormat(sampleRate.toFloat(), 16, channelCount, true, false)
+
+    @Volatile
     private var line: AudioSink
     private var preferredDevice: String? =
         when (initialDevice) {
@@ -65,9 +76,14 @@ class AudioRenderer internal constructor(
     private var volume = 1.0f
 
     // Gain reaches written PCM through a 10 ms one-pole ramp, so stepped volume and crossfade updates do not click.
+    @Volatile
     private var appliedVolume = 1.0f
     private val volumeSmoothing = 1f - exp(-1.0 / (0.01 * sampleRate)).toFloat()
+
+    @Volatile
     private var endingFade = false
+
+    @Volatile
     private var fadeEndFrame = Long.MAX_VALUE
 
     @Volatile
@@ -78,6 +94,21 @@ class AudioRenderer internal constructor(
 
     @Volatile
     private var hasWrittenAudio = false
+
+    @Volatile
+    private var desiredLineActive = true
+    private var deviceSwitchPending = false
+
+    private class ClockSnapshot(
+        val positionMs: Long,
+        val sampledAtNs: Long,
+        val speed: Float,
+        val playing: Boolean,
+        val maxPositionMs: Long,
+    )
+
+    @Volatile
+    private var clockSnapshot = ClockSnapshot(0L, System.nanoTime(), 1f, false, 0L)
 
     private var playbackSpeed = 1f
     private var playbackPitch = 1f
@@ -119,10 +150,15 @@ class AudioRenderer internal constructor(
 
     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     private val safeLock = Object()
+    private val lineControlLock = Any()
+    private val lineSyncStateLock = Any()
+    private var lineSyncRunning = false
+    private var lineSyncPending = false
 
     init {
-        line = createOutputLine(start = true)
+        line = createOutputLine(start = true, device = preferredDevice)
         isPlaying = true
+        desiredLineActive = true
     }
 
     fun writePcmData(
@@ -130,11 +166,13 @@ class AudioRenderer internal constructor(
         isCurrent: () -> Boolean = { true },
     ) {
         if (data == null || data.isEmpty()) return
+        if (!closed && isCurrent() && !line.isOpen) {
+            reopenOutputLine(forceReopen = false)
+        }
         val (output, generation) =
             synchronized(safeLock) {
                 if (closed) return
                 if (!isCurrent()) return
-                reopenOutputLineIfClosed()
                 val current = configuration()
                 equalizer.update(current.profile)
                 val boostDb = current.preampDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB)
@@ -186,7 +224,7 @@ class AudioRenderer internal constructor(
     ): Boolean {
         var offset = 0
         while (offset < data.size) {
-            val result =
+            val activeLine =
                 synchronized(safeLock) {
                     while (!closed && generation == outputGeneration && !isPlaying) {
                         try {
@@ -197,81 +235,149 @@ class AudioRenderer internal constructor(
                         }
                     }
                     if (closed || generation != outputGeneration || !isCurrent()) return false
-                    reopenOutputLineIfClosed()
-                    if (replayOutputChunkIndex < replayOutputChunks.size) {
-                        val replayedBytes = writePendingReplayOutput()
-                        if (replayedBytes == 0) {
-                            (line as? PipeWireAudioSink)?.let {
-                                return@synchronized OutputWriteResult(inputBytesWritten = 0, waitingSink = it)
-                            }
-                            try {
-                                safeLock.wait(10L)
-                            } catch (_: InterruptedException) {
-                                Thread.currentThread().interrupt()
-                                return false
+                    line
+                }
+            if (!activeLine.isOpen) {
+                reopenOutputLine(forceReopen = false)
+                continue
+            }
+            if (isPlaying && !activeLine.isActive) {
+                ensureLineStarted(activeLine)
+            }
+            val hasReplay = synchronized(safeLock) { replayOutputChunkIndex < replayOutputChunks.size }
+            if (hasReplay) {
+                val replayed = writePendingReplayOutput(activeLine, generation, isCurrent)
+                if (replayed == 0) {
+                    if (activeLine is PipeWireAudioSink) {
+                        activeLine.awaitWritable { !closed && generation == outputGeneration && isPlaying && isCurrent() }
+                    } else {
+                        synchronized(safeLock) {
+                            if (!closed && generation == outputGeneration && isPlaying && isCurrent()) {
+                                try {
+                                    safeLock.wait(10L)
+                                } catch (_: InterruptedException) {
+                                    Thread.currentThread().interrupt()
+                                    return false
+                                }
                             }
                         }
-                        return@synchronized OutputWriteResult(inputBytesWritten = 0)
                     }
+                }
+                continue
+            }
+            if (activeLine is PipeWireAudioSink) {
+                val result =
+                    synchronized(safeLock) {
+                        if (closed || generation != outputGeneration || !isCurrent()) return false
+                        if (line !== activeLine || !activeLine.isOpen) return@synchronized OutputWriteResult(inputBytesWritten = 0)
+                        val availableBytes =
+                            try {
+                                activeLine.available()
+                            } catch (error: Exception) {
+                                if (!activeLine.isOpen) return@synchronized OutputWriteResult(inputBytesWritten = 0)
+                                throw error
+                            }
+                        val writableBytes =
+                            minOf(data.size - offset, availableBytes) / audioFormat.frameSize * audioFormat.frameSize
+                        if (writableBytes == 0) {
+                            OutputWriteResult(inputBytesWritten = 0, waitingSink = activeLine)
+                        } else {
+                            if (outputSpeed != positionSpeed) {
+                                positionClock.changeSpeed(writtenFrameCount, outputSpeed)
+                                positionSpeed = outputSpeed
+                            }
+                            // Scale only the span the line accepts now; waits and partial writes must not rescale the chunk.
+                            val boost = normalizationGain
+                            val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
+                            val outputData = if (scaled) applyVolume(data, offset, writableBytes, boost) else data
+                            try {
+                                activeLine.write(outputData, if (scaled) 0 else offset, writableBytes)
+                            } catch (error: Exception) {
+                                if (!activeLine.isOpen) return@synchronized OutputWriteResult(inputBytesWritten = 0)
+                                throw error
+                            }.let { writtenBytes ->
+                                if (writtenBytes > 0) {
+                                    rememberWrittenOutput(data, offset, writtenBytes)
+                                    writtenFrameCount += writtenBytes / audioFormat.frameSize
+                                    discardPlayedOutputLocked(activeLine.longFramePosition)
+                                    hasWrittenAudio = true
+                                    expectingOutput = true
+                                    lastWriteAtNs = System.nanoTime()
+                                    publishClockSnapshotLocked(positionClock.position(lastValidOutputFrame))
+                                }
+                                OutputWriteResult(inputBytesWritten = writtenBytes)
+                            }
+                        }
+                    }
+                if (result.inputBytesWritten > 0) {
+                    offset += result.inputBytesWritten
+                }
+                result.waitingSink?.awaitWritable { !closed && generation == outputGeneration && isPlaying && isCurrent() }
+            } else {
+                var waitMs = 0L
+                var writtenBytes = 0
+                var hwFrame: Long? = null
+                synchronized(lineControlLock) {
+                    if (closed || generation != outputGeneration || !isCurrent() || line !== activeLine) return@synchronized
+                    if (!activeLine.isOpen) return@synchronized
                     val availableBytes =
                         try {
-                            line.available()
+                            activeLine.available()
                         } catch (error: Exception) {
-                            if (!line.isOpen) {
-                                reopenOutputLineIfClosed()
-                                return@synchronized OutputWriteResult(inputBytesWritten = 0)
-                            }
+                            if (!activeLine.isOpen) return@synchronized
                             throw error
                         }
                     val writableBytes =
                         minOf(data.size - offset, availableBytes) / audioFormat.frameSize * audioFormat.frameSize
                     if (writableBytes == 0) {
-                        (line as? PipeWireAudioSink)?.let {
-                            return@synchronized OutputWriteResult(inputBytesWritten = 0, waitingSink = it)
-                        }
-                        val bufferedFrames = (line.bufferSize - availableBytes).coerceAtLeast(0) / audioFormat.frameSize
-                        val waitMs = (bufferedFrames * 500L / sampleRate).coerceIn(1L, 20L)
-                        try {
-                            safeLock.wait(waitMs)
-                        } catch (_: InterruptedException) {
-                            Thread.currentThread().interrupt()
-                            return false
-                        }
-                        OutputWriteResult(inputBytesWritten = 0)
+                        val bufferedFrames = (activeLine.bufferSize - availableBytes).coerceAtLeast(0) / audioFormat.frameSize
+                        waitMs = (bufferedFrames * 500L / sampleRate).coerceIn(1L, 20L)
                     } else {
-                        if (outputSpeed != positionSpeed) {
-                            positionClock.changeSpeed(writtenFrameCount, outputSpeed)
-                            positionSpeed = outputSpeed
-                        }
-                        // Scale only the span the line accepts now; waits and partial writes must not rescale the chunk.
                         val boost = normalizationGain
                         val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
                         val outputData = if (scaled) applyVolume(data, offset, writableBytes, boost) else data
-                        try {
-                            line.write(outputData, if (scaled) 0 else offset, writableBytes)
-                        } catch (error: Exception) {
-                            if (!line.isOpen) {
-                                reopenOutputLineIfClosed()
-                                return@synchronized OutputWriteResult(inputBytesWritten = 0)
+                        writtenBytes =
+                            try {
+                                activeLine.write(outputData, if (scaled) 0 else offset, writableBytes)
+                            } catch (error: Exception) {
+                                if (!activeLine.isOpen) return@synchronized
+                                throw error
                             }
-                            throw error
-                        }.let { writtenBytes ->
-                            if (writtenBytes > 0) {
-                                rememberWrittenOutput(data, offset, writtenBytes)
-                                writtenFrameCount += writtenBytes / audioFormat.frameSize
-                                discardPlayedOutput()
-                                hasWrittenAudio = true
-                                expectingOutput = true
-                                lastWriteAtNs = System.nanoTime()
-                            }
-                            OutputWriteResult(inputBytesWritten = writtenBytes)
+                        if (writtenBytes > 0 && activeLine.isOpen) {
+                            hwFrame = runCatching { activeLine.longFramePosition }.getOrNull()
                         }
                     }
                 }
-            if (result.inputBytesWritten > 0) {
-                offset += result.inputBytesWritten
+                if (writtenBytes > 0) {
+                    synchronized(safeLock) {
+                        if (!closed && generation == outputGeneration && line === activeLine) {
+                            if (outputSpeed != positionSpeed) {
+                                positionClock.changeSpeed(writtenFrameCount, outputSpeed)
+                                positionSpeed = outputSpeed
+                            }
+                            rememberWrittenOutput(data, offset, writtenBytes)
+                            writtenFrameCount += writtenBytes / audioFormat.frameSize
+                            discardPlayedOutputLocked(hwFrame)
+                            hasWrittenAudio = true
+                            expectingOutput = true
+                            lastWriteAtNs = System.nanoTime()
+                            publishClockSnapshotLocked(positionClock.position(lastValidOutputFrame))
+                        }
+                    }
+                    offset += writtenBytes
+                } else if (waitMs > 0L) {
+                    synchronized(safeLock) {
+                        if (!closed && generation == outputGeneration && isPlaying && isCurrent()) {
+                            try {
+                                safeLock.wait(waitMs)
+                            } catch (_: InterruptedException) {
+                                Thread.currentThread().interrupt()
+                                return false
+                            }
+                        }
+                    }
+                }
             }
-            result.waitingSink?.awaitWritable { !closed && generation == outputGeneration && isPlaying && isCurrent() }
         }
         return true
     }
@@ -282,12 +388,17 @@ class AudioRenderer internal constructor(
     )
 
     private fun recordOutputUnderrun(generation: Long) {
+        val currentLine = line
+        if (!currentLine.isOpen) return
+        val bufferBytes = currentLine.bufferSize
+        val availableBytes = runCatching { currentLine.available() }.getOrDefault(0)
+        if (bufferBytes <= 0 || availableBytes < bufferBytes) return
+        val hwFrame = runCatching { currentLine.longFramePosition }.getOrNull()
         val details =
             synchronized(safeLock) {
-                if (generation != outputGeneration || !line.isOpen || !isPlaying || !expectingOutput) return
-                val bufferBytes = line.bufferSize
-                if (bufferBytes <= 0 || line.available() < bufferBytes) return
-                if (line is PipeWireAudioSink && currentOutputFrame() < writtenFrameCount) return
+                if (generation != outputGeneration || line !== currentLine || !currentLine.isOpen || !isPlaying || !expectingOutput) return
+                val currentFrame = updateOutputFrameLocked(hwFrame)
+                if (currentLine is PipeWireAudioSink && currentFrame < writtenFrameCount) return
                 expectingOutput = false
                 underrunCount++
                 val now = System.nanoTime()
@@ -299,9 +410,9 @@ class AudioRenderer internal constructor(
                     "audioBufferBytes" to bufferBytes.toString(),
                     "audioBufferMs" to (bufferBytes * 1_000L / audioFormat.frameSize / sampleRate).toString(),
                     "lastAudioWriteMs" to ((now - lastWriteAtNs) / 1_000_000L).toString(),
-                    "lineActive" to line.isActive.toString(),
-                    "lineRunning" to line.isRunning.toString(),
-                    "lineFramePosition" to currentOutputFrame().toString(),
+                    "lineActive" to currentLine.isActive.toString(),
+                    "lineRunning" to currentLine.isRunning.toString(),
+                    "lineFramePosition" to currentFrame.toString(),
                     "writtenFrames" to writtenFrameCount.toString(),
                     "sampleRate" to sampleRate.toString(),
                     "channels" to channelCount.toString(),
@@ -311,7 +422,10 @@ class AudioRenderer internal constructor(
         PlaybackEventLog.warn(PlaybackEventKind.PLAYER, "Desktop audio output buffer emptied between writes.", details = details)
     }
 
-    private fun createOutputLine(start: Boolean): AudioSink =
+    private fun createOutputLine(
+        start: Boolean,
+        device: String?,
+    ): AudioSink =
         (
             lineFactory?.let { factory ->
                 JavaSoundSink(
@@ -319,7 +433,7 @@ class AudioRenderer internal constructor(
                         if (!isOpen) open(audioFormat, lineBufferSize)
                     },
                 )
-            } ?: LinuxAudioOutput.open(audioFormat, lineBufferSize, preferredDevice)
+            } ?: LinuxAudioOutput.open(audioFormat, lineBufferSize, device)
         ).apply {
             try {
                 if (start) start()
@@ -329,24 +443,66 @@ class AudioRenderer internal constructor(
             }
         }
 
-    private fun reopenOutputLineIfClosed() {
-        if (closed || line.isOpen) return
-        val playedFrame = currentOutputFrame().coerceIn(0L, writtenFrameCount)
-        discardPlayedOutput()
-        (line as? PipeWireAudioSink)?.failure?.let(LinuxAudioOutput::fallBack)
-        val _ = runCatching { line.close() }
-        val replacement = createOutputLine(start = isPlaying)
-        line = replacement
-        lineFrameOffset = playedFrame - replacement.longFramePosition
-        lastValidOutputFrame = playedFrame
-        replayOutputChunks =
-            pendingOutputChunks.mapIndexed { index, chunk ->
-                if (index == 0 && pendingOutputChunkOffset > 0) chunk.copyOfRange(pendingOutputChunkOffset, chunk.size) else chunk.copyOf()
+    private fun reopenOutputLine(forceReopen: Boolean) {
+        val (oldLine, targetDevice, shouldStart) =
+            synchronized(safeLock) {
+                if (closed) return
+                if (!forceReopen && line.isOpen) return
+                if (forceReopen) deviceSwitchPending = false
+                Triple(line, preferredDevice, isPlaying || desiredLineActive)
             }
-        replayOutputChunkIndex = 0
-        replayOutputChunkOffset = 0
-        replayOutputFrame = playedFrame
-        expectingOutput = pendingOutputChunks.isNotEmpty()
+        var replacement: AudioSink? = null
+        var replacementFrame = 0L
+        var oldFrame: Long? = null
+        synchronized(lineControlLock) {
+            if (closed || line !== oldLine) return
+            if (!forceReopen && oldLine.isOpen) return
+            oldFrame = if (oldLine.isOpen) runCatching { oldLine.longFramePosition }.getOrNull() else null
+            (oldLine as? PipeWireAudioSink)?.failure?.let(LinuxAudioOutput::fallBack)
+            val _ = runCatching { oldLine.close() }
+            val created = createOutputLine(start = shouldStart, device = targetDevice)
+            replacement = created
+            replacementFrame = runCatching { created.longFramePosition }.getOrDefault(0L)
+        }
+        val created = replacement ?: return
+        var discardReplacement = false
+        var syncNeeded = false
+        synchronized(safeLock) {
+            if (closed || line !== oldLine) {
+                discardReplacement = true
+            } else {
+                val playedFrame = updateOutputFrameLocked(oldFrame).coerceIn(0L, writtenFrameCount)
+                discardPlayedOutputLocked(oldFrame)
+                line = created
+                lineFrameOffset = playedFrame - replacementFrame
+                lastValidOutputFrame = playedFrame
+                replayOutputChunks =
+                    pendingOutputChunks.mapIndexed { index, chunk ->
+                        if (index == 0 &&
+                            pendingOutputChunkOffset > 0
+                        ) {
+                            chunk.copyOfRange(pendingOutputChunkOffset, chunk.size)
+                        } else {
+                            chunk.copyOf()
+                        }
+                    }
+                replayOutputChunkIndex = 0
+                replayOutputChunkOffset = 0
+                replayOutputFrame = playedFrame
+                expectingOutput = pendingOutputChunks.isNotEmpty()
+                val targetActive = isPlaying || desiredLineActive
+                desiredLineActive = targetActive
+                syncNeeded = targetActive != shouldStart
+                publishClockSnapshotLocked(positionClock.position(lastValidOutputFrame))
+            }
+        }
+        if (discardReplacement) {
+            synchronized(lineControlLock) {
+                val _ = runCatching { created.close() }
+            }
+        } else if (syncNeeded) {
+            scheduleLineSync()
+        }
     }
 
     private fun rememberWrittenOutput(
@@ -361,13 +517,14 @@ class AudioRenderer internal constructor(
         pendingOutputChunks.addLast(data.copyOfRange(offset, offset + length))
     }
 
-    private fun discardPlayedOutput() {
+    private fun discardPlayedOutputLocked(hwFrame: Long? = null) {
+        val currentFrame = updateOutputFrameLocked(hwFrame)
         if (pendingOutputChunks.isEmpty()) {
             pendingOutputBaseFrame = writtenFrameCount
             pendingOutputChunkOffset = 0
             return
         }
-        val playedFrames = (currentOutputFrame().coerceAtMost(writtenFrameCount) - pendingOutputBaseFrame).coerceAtLeast(0L)
+        val playedFrames = (currentFrame.coerceAtMost(writtenFrameCount) - pendingOutputBaseFrame).coerceAtLeast(0L)
         var bytesToDiscard = (playedFrames * audioFormat.frameSize).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         while (bytesToDiscard > 0 && pendingOutputChunks.isNotEmpty()) {
             val first = pendingOutputChunks.first()
@@ -388,52 +545,214 @@ class AudioRenderer internal constructor(
         }
     }
 
-    private fun writePendingReplayOutput(): Int {
-        val chunk = replayOutputChunks.getOrNull(replayOutputChunkIndex) ?: return 0
-        val availableBytes =
-            try {
-                line.available()
-            } catch (error: Exception) {
-                if (!line.isOpen) {
-                    reopenOutputLineIfClosed()
-                    return 0
+    private fun writePendingReplayOutput(
+        activeLine: AudioSink,
+        generation: Long,
+        isCurrent: () -> Boolean,
+    ): Int {
+        if (activeLine is PipeWireAudioSink) {
+            return synchronized(safeLock) {
+                if (closed || generation != outputGeneration || !isCurrent() || line !== activeLine || !activeLine.isOpen) return 0
+                val chunk = replayOutputChunks.getOrNull(replayOutputChunkIndex) ?: return 0
+                val chunkOffset = replayOutputChunkOffset
+                val baseFrame = replayOutputFrame
+                val availableBytes =
+                    try {
+                        activeLine.available()
+                    } catch (error: Exception) {
+                        if (!activeLine.isOpen) return 0
+                        throw error
+                    }
+                val writableBytes = minOf(chunk.size - chunkOffset, availableBytes) / audioFormat.frameSize * audioFormat.frameSize
+                if (writableBytes <= 0) return 0
+                val boost = normalizationGain
+                val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
+                val outputData = if (scaled) applyVolume(chunk, chunkOffset, writableBytes, boost, baseFrame) else chunk
+                val writtenBytes =
+                    try {
+                        activeLine.write(outputData, if (scaled) 0 else chunkOffset, writableBytes)
+                    } catch (error: Exception) {
+                        if (!activeLine.isOpen) return 0
+                        throw error
+                    }
+                if (writtenBytes > 0) {
+                    replayOutputFrame += writtenBytes / audioFormat.frameSize
+                    replayOutputChunkOffset += writtenBytes
+                    if (replayOutputChunkOffset >= chunk.size) {
+                        replayOutputChunkIndex++
+                        replayOutputChunkOffset = 0
+                    }
+                    discardPlayedOutputLocked(activeLine.longFramePosition)
+                    expectingOutput = replayOutputChunkIndex < replayOutputChunks.size || pendingOutputChunks.isNotEmpty()
+                    lastWriteAtNs = System.nanoTime()
+                    publishClockSnapshotLocked(positionClock.position(lastValidOutputFrame))
                 }
-                throw error
+                writtenBytes
             }
-        val writableBytes = minOf(chunk.size - replayOutputChunkOffset, availableBytes) / audioFormat.frameSize * audioFormat.frameSize
-        if (writableBytes <= 0) return 0
-        val boost = normalizationGain
-        val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
-        val outputData = if (scaled) applyVolume(chunk, replayOutputChunkOffset, writableBytes, boost, replayOutputFrame) else chunk
-        val writtenBytes =
-            try {
-                line.write(outputData, if (scaled) 0 else replayOutputChunkOffset, writableBytes)
-            } catch (error: Exception) {
-                if (!line.isOpen) {
-                    reopenOutputLineIfClosed()
-                    return 0
+        }
+        val (chunk, chunkOffset, baseFrame) =
+            synchronized(safeLock) {
+                if (closed || generation != outputGeneration || !isCurrent() || line !== activeLine) return 0
+                val next = replayOutputChunks.getOrNull(replayOutputChunkIndex) ?: return 0
+                Triple(next, replayOutputChunkOffset, replayOutputFrame)
+            }
+        var writtenBytes = 0
+        var hwFrame: Long? = null
+        synchronized(lineControlLock) {
+            if (closed || generation != outputGeneration || !isCurrent() || line !== activeLine || !activeLine.isOpen) return 0
+            val availableBytes =
+                try {
+                    activeLine.available()
+                } catch (error: Exception) {
+                    if (!activeLine.isOpen) return 0
+                    throw error
                 }
-                throw error
+            val writableBytes = minOf(chunk.size - chunkOffset, availableBytes) / audioFormat.frameSize * audioFormat.frameSize
+            if (writableBytes <= 0) return 0
+            val boost = normalizationGain
+            val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
+            val outputData = if (scaled) applyVolume(chunk, chunkOffset, writableBytes, boost, baseFrame) else chunk
+            writtenBytes =
+                try {
+                    activeLine.write(outputData, if (scaled) 0 else chunkOffset, writableBytes)
+                } catch (error: Exception) {
+                    if (!activeLine.isOpen) return 0
+                    throw error
+                }
+            if (writtenBytes > 0 && activeLine.isOpen) {
+                hwFrame = runCatching { activeLine.longFramePosition }.getOrNull()
             }
+        }
         if (writtenBytes > 0) {
-            replayOutputFrame += writtenBytes / audioFormat.frameSize
-            replayOutputChunkOffset += writtenBytes
-            if (replayOutputChunkOffset >= chunk.size) {
-                replayOutputChunkIndex++
-                replayOutputChunkOffset = 0
+            synchronized(safeLock) {
+                if (!closed && generation == outputGeneration && line === activeLine) {
+                    replayOutputFrame += writtenBytes / audioFormat.frameSize
+                    replayOutputChunkOffset += writtenBytes
+                    if (replayOutputChunkOffset >= chunk.size) {
+                        replayOutputChunkIndex++
+                        replayOutputChunkOffset = 0
+                    }
+                    discardPlayedOutputLocked(hwFrame)
+                    expectingOutput = replayOutputChunkIndex < replayOutputChunks.size || pendingOutputChunks.isNotEmpty()
+                    lastWriteAtNs = System.nanoTime()
+                    publishClockSnapshotLocked(positionClock.position(lastValidOutputFrame))
+                }
             }
-            discardPlayedOutput()
-            expectingOutput = replayOutputChunkIndex < replayOutputChunks.size || pendingOutputChunks.isNotEmpty()
-            lastWriteAtNs = System.nanoTime()
         }
         return writtenBytes
     }
 
-    private fun currentOutputFrame(): Long {
-        if (line.isOpen) {
-            lastValidOutputFrame = maxOf(lastValidOutputFrame, lineFrameOffset + line.longFramePosition)
+    private fun updateOutputFrameLocked(hwFrame: Long?): Long {
+        if (hwFrame != null) {
+            lastValidOutputFrame = maxOf(lastValidOutputFrame, lineFrameOffset + hwFrame)
         }
         return lastValidOutputFrame
+    }
+
+    private fun publishClockSnapshotLocked(positionMs: Long) {
+        val queuedFrames = (writtenFrameCount - lastValidOutputFrame).coerceAtLeast(0L)
+        val queuedMs = (queuedFrames * 1_000.0 * positionSpeed / sampleRate).toLong()
+        clockSnapshot =
+            ClockSnapshot(
+                positionMs = positionMs,
+                sampledAtNs = System.nanoTime(),
+                speed = positionSpeed,
+                playing = isPlaying && hasWrittenAudio && !closed,
+                maxPositionMs = positionMs + queuedMs,
+            )
+    }
+
+    private fun sampleHardwareFrame(currentLine: AudioSink): Long? =
+        if (currentLine.isOpen) runCatching { currentLine.longFramePosition }.getOrNull() else null
+
+    private fun refreshClockFromHardware(currentLine: AudioSink) {
+        val hwFrame = sampleHardwareFrame(currentLine)
+        synchronized(safeLock) {
+            if (closed || line !== currentLine) return
+            val frame = updateOutputFrameLocked(hwFrame)
+            val pos = runCatching { positionClock.position(frame) }.getOrDefault(clockSnapshot.positionMs)
+            publishClockSnapshotLocked(pos)
+        }
+    }
+
+    private fun ensureLineStarted(currentLine: AudioSink) {
+        synchronized(lineControlLock) {
+            if (!closed && isPlaying && line === currentLine && currentLine.isOpen && !currentLine.isActive) {
+                try {
+                    currentLine.start()
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
+
+    private fun scheduleLineSync() {
+        val start =
+            synchronized(lineSyncStateLock) {
+                lineSyncPending = true
+                if (lineSyncRunning) {
+                    false
+                } else {
+                    lineSyncRunning = true
+                    true
+                }
+            }
+        if (start) {
+            audioLineControlExecutor.execute(::drainLineSync)
+        }
+    }
+
+    private fun drainLineSync() {
+        var ownsWorker = true
+        try {
+            while (true) {
+                synchronized(lineSyncStateLock) {
+                    if (!lineSyncPending || closed) {
+                        lineSyncRunning = false
+                        if (closed) lineSyncPending = false
+                        ownsWorker = false
+                        return
+                    }
+                    lineSyncPending = false
+                }
+                val needsReopen =
+                    synchronized(safeLock) {
+                        if (closed) false else deviceSwitchPending
+                    }
+                if (needsReopen) {
+                    try {
+                        reopenOutputLine(forceReopen = true)
+                    } catch (_: Exception) {
+                    }
+                }
+                if (closed) continue
+                val currentLine = line
+                synchronized(lineControlLock) {
+                    if (!closed && line === currentLine && currentLine.isOpen) {
+                        val targetActive = desiredLineActive
+                        if (targetActive && !currentLine.isActive) {
+                            try {
+                                currentLine.start()
+                            } catch (_: Exception) {
+                            }
+                        } else if (!targetActive && currentLine.isActive) {
+                            try {
+                                currentLine.stop()
+                            } catch (_: Exception) {
+                            }
+                        }
+                    }
+                }
+                refreshClockFromHardware(currentLine)
+            }
+        } finally {
+            if (ownsWorker) {
+                synchronized(lineSyncStateLock) {
+                    lineSyncRunning = false
+                    if (closed) lineSyncPending = false
+                }
+            }
+        }
     }
 
     private var equalizerSamples = ShortArray(0)
@@ -513,11 +832,13 @@ class AudioRenderer internal constructor(
     }
 
     fun resetPosition(mediaMs: Long) {
+        val currentLine = line
+        val hwFrame = sampleHardwareFrame(currentLine)
         synchronized(safeLock) {
             outputGeneration++
             expectingOutput = false
             safeLock.notifyAll()
-            val lineFrame = currentOutputFrame()
+            val lineFrame = if (line === currentLine) updateOutputFrameLocked(hwFrame) else lastValidOutputFrame
             writtenFrameCount = lineFrame
             pendingOutputChunks.clear()
             pendingOutputChunkOffset = 0
@@ -529,74 +850,100 @@ class AudioRenderer internal constructor(
             positionClock.reset(mediaMs, lineFrame, playbackSpeed)
             silenceSkipper.reset()
             hasWrittenAudio = false
+            publishClockSnapshotLocked(mediaMs.coerceAtLeast(0L))
         }
     }
 
-    fun getPlayedPositionMs(): Long =
-        synchronized(safeLock) {
-            runCatching { positionClock.position(currentOutputFrame()) }.getOrDefault(positionClock.position(0L))
+    /** Lock-free last hardware-measured position without wall-clock extrapolation. */
+    fun getMeasuredPlayedPositionMs(): Long = clockSnapshot.positionMs
+
+    /** Lock-free position estimate interpolated from the latest hardware frame sample. */
+    fun getFastPlayedPositionMs(): Long {
+        val snapshot = clockSnapshot
+        if (!snapshot.playing) return snapshot.positionMs
+        val elapsedMs = ((System.nanoTime() - snapshot.sampledAtNs).coerceAtLeast(0L) * snapshot.speed / 1_000_000.0).toLong()
+        return (snapshot.positionMs + elapsedMs).coerceIn(snapshot.positionMs, maxOf(snapshot.positionMs, snapshot.maxPositionMs))
+    }
+
+    fun getPlayedPositionMs(): Long {
+        val currentLine = line
+        val hwFrame = sampleHardwareFrame(currentLine)
+        return synchronized(safeLock) {
+            val frame = if (line === currentLine) updateOutputFrameLocked(hwFrame) else lastValidOutputFrame
+            val pos = runCatching { positionClock.position(frame) }.getOrDefault(positionClock.position(0L))
+            publishClockSnapshotLocked(pos)
+            pos
         }
+    }
 
     fun pause() {
-        synchronized(safeLock) {
-            isPlaying = false
-            expectingOutput = false
-            safeLock.notifyAll()
-            if (line.isOpen && line.isActive) {
-                try {
-                    line.stop()
-                } catch (_: Exception) {
-                }
+        val shouldSync =
+            synchronized(safeLock) {
+                isPlaying = false
+                desiredLineActive = false
+                expectingOutput = false
+                val currentPos =
+                    runCatching { positionClock.position(lastValidOutputFrame) }.getOrDefault(clockSnapshot.positionMs)
+                publishClockSnapshotLocked(currentPos)
+                safeLock.notifyAll()
+                !closed
             }
-        }
+        if (shouldSync) scheduleLineSync()
     }
 
     // A PipeWire stream plays two graph cycles of silence after it starts, so a player about to take over
     // output starts its idle stream early. Paused output that still holds audio stays stopped.
     fun warmOutput() {
-        synchronized(safeLock) {
-            if (closed || isPlaying || line !is PipeWireAudioSink || !line.isOpen || line.isActive) return
-            if (line.available() < line.bufferSize || currentOutputFrame() < writtenFrameCount) return
-            try {
-                line.start()
-            } catch (_: Exception) {
+        val currentLine = line as? PipeWireAudioSink ?: return
+        if (!currentLine.isOpen || currentLine.isActive || currentLine.available() < currentLine.bufferSize) return
+        val hwFrame = currentLine.longFramePosition
+        val shouldSync =
+            synchronized(safeLock) {
+                if (closed || isPlaying || line !== currentLine) return
+                if (updateOutputFrameLocked(hwFrame) < writtenFrameCount) return
+                desiredLineActive = true
+                true
             }
-        }
+        if (shouldSync) scheduleLineSync()
     }
 
     fun resume() {
-        synchronized(safeLock) {
-            if (closed) return
-            isPlaying = true
-            if (line.isOpen && !line.isActive) {
-                try {
-                    line.start()
-                } catch (_: Exception) {
-                }
+        val shouldSync =
+            synchronized(safeLock) {
+                if (closed) return
+                isPlaying = true
+                desiredLineActive = true
+                publishClockSnapshotLocked(clockSnapshot.positionMs)
+                safeLock.notifyAll()
+                true
             }
-            safeLock.notifyAll()
-        }
+        if (shouldSync) scheduleLineSync()
     }
 
     fun flush() {
-        synchronized(safeLock) {
-            outputGeneration++
-            expectingOutput = false
-            safeLock.notifyAll()
-            pendingOutputChunks.clear()
-            pendingOutputChunkOffset = 0
-            pendingOutputBaseFrame = writtenFrameCount
-            replayOutputChunks = emptyList()
-            replayOutputChunkIndex = 0
-            replayOutputChunkOffset = 0
-            tempoProcessor?.close()
-            tempoProcessor = null
-            equalizer.reset()
-            silenceSkipper.reset()
-            if (line.isOpen) {
-                line.flush()
+        val currentLine =
+            synchronized(safeLock) {
+                outputGeneration++
+                expectingOutput = false
+                safeLock.notifyAll()
+                pendingOutputChunks.clear()
+                pendingOutputChunkOffset = 0
+                pendingOutputBaseFrame = writtenFrameCount
+                replayOutputChunks = emptyList()
+                replayOutputChunkIndex = 0
+                replayOutputChunkOffset = 0
+                tempoProcessor?.close()
+                tempoProcessor = null
+                equalizer.reset()
+                silenceSkipper.reset()
+                line
+            }
+        synchronized(lineControlLock) {
+            if (!closed && line === currentLine && currentLine.isOpen) {
+                currentLine.flush()
             }
         }
+        refreshClockFromHardware(currentLine)
     }
 
     fun setPlaybackPitch(pitch: Float) {
@@ -646,16 +993,29 @@ class AudioRenderer internal constructor(
     ): Boolean {
         var drainingSink: PipeWireAudioSink? = null
         while (true) {
-            val replayPending =
+            val activeLine =
                 synchronized(safeLock) {
                     if (closed || generation != outputGeneration || !shouldContinue()) return false
                     while (!isPlaying && !closed && generation == outputGeneration && shouldContinue()) safeLock.wait()
                     if (closed || generation != outputGeneration || !shouldContinue()) return false
-                    reopenOutputLineIfClosed()
-                    if (replayOutputChunkIndex < replayOutputChunks.size) {
+                    line
+                }
+            if (!activeLine.isOpen) {
+                reopenOutputLine(forceReopen = false)
+                continue
+            }
+            if (isPlaying && !activeLine.isActive) {
+                ensureLineStarted(activeLine)
+            }
+            val replayPending =
+                synchronized(safeLock) {
+                    if (closed || generation != outputGeneration || !shouldContinue()) return false
+                    if (line !== activeLine) {
+                        true
+                    } else if (replayOutputChunkIndex < replayOutputChunks.size) {
                         true
                     } else {
-                        (line as? PipeWireAudioSink)?.also {
+                        (activeLine as? PipeWireAudioSink)?.also {
                             positionClock.finishSilence(writtenFrameCount, silenceSkipper.outputFrames)
                             it.beginDrain()
                             drainingSink = it
@@ -664,13 +1024,16 @@ class AudioRenderer internal constructor(
                     }
                 }
             if (!replayPending) break
-            val written = synchronized(safeLock) { writePendingReplayOutput() }
+            val written = writePendingReplayOutput(activeLine, generation, shouldContinue)
             if (written == 0) {
-                val sink = synchronized(safeLock) { line as? PipeWireAudioSink }
-                if (sink != null) {
-                    sink.awaitWritable { !closed && generation == outputGeneration && isPlaying && shouldContinue() }
+                if (activeLine is PipeWireAudioSink) {
+                    activeLine.awaitWritable { !closed && generation == outputGeneration && isPlaying && shouldContinue() }
                 } else {
-                    synchronized(safeLock) { safeLock.wait(10L) }
+                    synchronized(safeLock) {
+                        if (!closed && generation == outputGeneration && isPlaying && shouldContinue()) {
+                            safeLock.wait(10L)
+                        }
+                    }
                 }
             }
         }
@@ -683,21 +1046,31 @@ class AudioRenderer internal constructor(
                     if (pipeWireDrain.failure !== error) throw error
                     false
                 }
+            if (!closed && generation == outputGeneration && shouldContinue() && line === pipeWireDrain && !pipeWireDrain.isOpen) {
+                reopenOutputLine(forceReopen = false)
+            }
             val replaced =
                 synchronized(safeLock) {
                     if (closed || generation != outputGeneration || !shouldContinue()) return false
-                    if (line === pipeWireDrain && !pipeWireDrain.isOpen) reopenOutputLineIfClosed()
                     line !== pipeWireDrain
                 }
             return if (replaced) drainOutput(generation, shouldContinue) else drained
         }
+        if (!closed && generation == outputGeneration && shouldContinue() && !line.isOpen) {
+            reopenOutputLine(forceReopen = false)
+        }
+        val drainLine = line
+        val bufferedBytes =
+            if (drainLine.isOpen) {
+                runCatching { (drainLine.bufferSize.toLong() - drainLine.available()).coerceAtLeast(0L) }.getOrDefault(0L)
+            } else {
+                0L
+            }
         val drainTimeoutMs =
             synchronized(safeLock) {
                 if (closed || generation != outputGeneration || !shouldContinue()) return false
-                reopenOutputLineIfClosed()
                 expectingOutput = false
                 positionClock.finishSilence(writtenFrameCount, silenceSkipper.outputFrames)
-                val bufferedBytes = (line.bufferSize.toLong() - line.available()).coerceAtLeast(0L)
                 val bytesPerSecond = sampleRate.toLong() * audioFormat.frameSize
                 (bufferedBytes * 1_000L + bytesPerSecond - 1L) / bytesPerSecond + 250L
             }
@@ -712,7 +1085,8 @@ class AudioRenderer internal constructor(
                 }
             },
             hasPendingAudio = {
-                synchronized(safeLock) { line.isOpen && line.available() < line.bufferSize }
+                val currentLine = line
+                currentLine.isOpen && runCatching { currentLine.available() < currentLine.bufferSize }.getOrDefault(false)
             },
         )
     }
@@ -734,20 +1108,29 @@ class AudioRenderer internal constructor(
     fun getVolume(): Float = this.volume
 
     /** Audio already accepted by the output but not yet played, which still carries the gain it was written with. */
-    fun queuedOutputMs(): Long =
-        synchronized(safeLock) {
-            if (closed || !line.isOpen) return 0L
-            (writtenFrameCount - currentOutputFrame()).coerceAtLeast(0L) * 1_000L / sampleRate
+    fun queuedOutputMs(): Long {
+        val currentLine = line
+        if (closed || !currentLine.isOpen) return 0L
+        val hwFrame = sampleHardwareFrame(currentLine)
+        return synchronized(safeLock) {
+            if (closed || line !== currentLine || !currentLine.isOpen) return 0L
+            (writtenFrameCount - updateOutputFrameLocked(hwFrame)).coerceAtLeast(0L) * 1_000L / sampleRate
         }
+    }
 
     fun isPlaying(): Boolean = isPlaying && hasWrittenAudio
 
     /** Count queued audio as the device consumes it, up to the first silent frame of a completed fade. */
-    fun renderedOutputMs(): Long =
-        synchronized(safeLock) {
+    fun renderedOutputMs(): Long {
+        val currentLine = line
+        if (closed) return 0L
+        val hwFrame = sampleHardwareFrame(currentLine)
+        return synchronized(safeLock) {
             if (closed) return 0L
-            minOf(currentOutputFrame(), fadeEndFrame) * 1_000L / sampleRate
+            val frame = if (line === currentLine) updateOutputFrameLocked(hwFrame) else lastValidOutputFrame
+            minOf(frame, fadeEndFrame) * 1_000L / sampleRate
         }
+    }
 
     fun getAudioSessionId(): Int = 0
 
@@ -759,36 +1142,45 @@ class AudioRenderer internal constructor(
                 is Number -> device.toString()
                 else -> return
             }
-        synchronized(safeLock) {
-            if (closed || preferredDevice == target) return
-            preferredDevice = target
-            if (line is PipeWireAudioSink) {
-                discardPlayedOutput()
-                line.close()
-                reopenOutputLineIfClosed()
+        val shouldSwitch =
+            synchronized(safeLock) {
+                if (closed || preferredDevice == target) return
+                preferredDevice = target
+                if (line is PipeWireAudioSink) {
+                    deviceSwitchPending = true
+                    true
+                } else {
+                    false
+                }
             }
-        }
+        if (shouldSwitch) scheduleLineSync()
     }
 
     fun close() {
-        synchronized(safeLock) {
-            if (closed) return
-            closed = true
-            outputGeneration++
-            safeLock.notifyAll()
-            pendingOutputChunks.clear()
-            pendingOutputChunkOffset = 0
-            isPlaying = false
-            hasWrittenAudio = false
-            tempoProcessor?.close()
-            tempoProcessor = null
+        val currentLine =
+            synchronized(safeLock) {
+                if (closed) return
+                closed = true
+                outputGeneration++
+                safeLock.notifyAll()
+                pendingOutputChunks.clear()
+                pendingOutputChunkOffset = 0
+                isPlaying = false
+                desiredLineActive = false
+                hasWrittenAudio = false
+                tempoProcessor?.close()
+                tempoProcessor = null
+                publishClockSnapshotLocked(clockSnapshot.positionMs)
+                line
+            }
+        synchronized(lineControlLock) {
             try {
-                if (line.isOpen) {
-                    line.flush()
-                    line.stop()
+                if (currentLine.isOpen) {
+                    currentLine.flush()
+                    currentLine.stop()
                 }
             } finally {
-                line.close()
+                currentLine.close()
             }
         }
     }

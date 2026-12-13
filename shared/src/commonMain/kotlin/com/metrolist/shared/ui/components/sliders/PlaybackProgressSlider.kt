@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -69,30 +70,30 @@ fun PlaybackProgressSlider(
     style: SliderStyle = Settings.shared.sliderStyle,
     colors: SliderColors = SliderDefaults.colors(),
     bufferedFraction: Float = 0f,
+    bufferedFractionProvider: () -> Float = { bufferedFraction },
     animate: Boolean = true,
     trackThicknessDp: Float = Settings.shared.sliderTrackThicknessDp,
-    valueProvider: () -> Float = { value },
+    valueProvider: (() -> Float)? = null,
     songId: String? = null,
     metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
+    val latestValue by rememberUpdatedState(value)
     val latestValueProvider by rememberUpdatedState(valueProvider)
-    val sliderState =
-        rememberSliderState(
-            value =
-                value
-                    .takeIf {
-                        it.isFinite()
-                    }?.coerceIn(0f, 1f) ?: 0f,
-        )
+    val initialValue =
+        remember {
+            Snapshot.withoutReadObservation {
+                (valueProvider?.invoke() ?: value)
+                    .takeIf { it.isFinite() }
+                    ?.coerceIn(0f, 1f) ?: 0f
+            }
+        }
+    val sliderState = rememberSliderState(value = initialValue)
     LaunchedEffect(sliderState) {
-        snapshotFlow { latestValueProvider() }.collect { position ->
+        snapshotFlow { latestValueProvider?.invoke() ?: latestValue }.collect { position ->
             sliderState.value = position.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         }
-    }
-    LaunchedEffect(value) {
-        sliderState.value = value.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
     }
 
     val focused by interactionSource.collectIsFocusedAsState()
@@ -100,7 +101,7 @@ fun PlaybackProgressSlider(
     val focusColor = MaterialTheme.colorScheme.primary
     if (style == SliderStyle.DEFAULT_BUFFERED) {
         // The Default slider stays stock, so the buffered part only shows on this separate style.
-        val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFraction, colors, enabled) }
+        val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFractionProvider, colors, enabled) }
         val stockModifier =
             modifier
                 .retainPlaybackKeyFocus()
@@ -204,7 +205,7 @@ fun PlaybackProgressSlider(
                 SliderStyle.METRO -> {
                     MetroProgress(
                         progress = { state.value },
-                        bufferedFraction = bufferedFraction,
+                        bufferedFraction = bufferedFractionProvider,
                         color = activeColor,
                         isDragging = dragging,
                         animate = motionEnabled,
@@ -216,7 +217,7 @@ fun PlaybackProgressSlider(
                 SliderStyle.SQUIGGLY -> {
                     SquigglyProgress(
                         progress = { state.value },
-                        bufferedFraction = bufferedFraction,
+                        bufferedFraction = bufferedFractionProvider,
                         color = activeColor,
                         isPlaying = isPlaying,
                         isDragging = dragging,
@@ -244,7 +245,7 @@ fun PlaybackProgressSlider(
                     ) {
                         WavyProgress(
                             progress = { state.value },
-                            bufferedFraction = bufferedFraction,
+                            bufferedFraction = bufferedFractionProvider,
                             amplitude = amplitude,
                             color = activeColor,
                             trackColor = inactiveColor,
@@ -270,7 +271,7 @@ fun PlaybackProgressSlider(
                 else -> {
                     Canvas(Modifier.fillMaxWidth().height(trackThickness)) {
                         val playedX = size.width * state.value
-                        val rawBuffered = bufferedFraction.takeIf { it.isFinite() } ?: state.value
+                        val rawBuffered = bufferedFractionProvider().takeIf { it.isFinite() } ?: state.value
                         val bufferedX = size.width * rawBuffered.coerceIn(state.value, 1f)
                         val strokeWidth = trackThickness.toPx()
                         scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
@@ -298,7 +299,7 @@ fun PlaybackProgressSlider(
 @Composable
 private fun BufferedStockTrack(
     state: SliderState,
-    bufferedFraction: Float,
+    bufferedFraction: () -> Float,
     colors: SliderColors,
     enabled: Boolean,
 ) {
@@ -309,7 +310,7 @@ private fun BufferedStockTrack(
             Modifier.drawWithContent {
                 drawContent()
                 val played = state.value.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
-                val buffered = bufferedFraction.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+                val buffered = bufferedFraction().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
                 val start = size.width * played + StockThumbClearance.toPx()
                 val end = size.width * buffered
                 if (end <= start) return@drawWithContent

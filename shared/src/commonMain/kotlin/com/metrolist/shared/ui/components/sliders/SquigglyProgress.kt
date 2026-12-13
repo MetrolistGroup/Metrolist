@@ -61,7 +61,7 @@ private val StandardDecelerate = CubicBezierEasing(0f, 0f, 0f, 1f)
 @Composable
 internal fun SquigglyProgress(
     progress: () -> Float,
-    bufferedFraction: Float,
+    bufferedFraction: () -> Float,
     color: Color,
     isPlaying: Boolean,
     isDragging: Boolean,
@@ -99,7 +99,7 @@ internal fun SquigglyProgress(
         val transitionLength = 1.5f * wavelength
         val played = progress().coerceIn(0f, 1f)
         val playedX = inset + trackWidth * played
-        val bufferedX = inset + trackWidth * (bufferedFraction.takeIf { it.isFinite() } ?: played).coerceIn(played, 1f)
+        val bufferedX = inset + trackWidth * (bufferedFraction().takeIf { it.isFinite() } ?: played).coerceIn(played, 1f)
         val waveStart = -phaseFraction * wavelength - wavelength / 2f
         val waveEnd = if (transitionEnabled) size.width - inset else playedX
         val inactiveColor = color.copy(alpha = color.alpha * (77f / 255f))

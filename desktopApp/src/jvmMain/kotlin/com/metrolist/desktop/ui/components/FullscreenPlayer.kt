@@ -131,7 +131,6 @@ fun FullscreenPlayerView(
 ) {
     val playerBackgroundStyle = Settings.shared.playerBackgroundStyle
     val currentTrack = PlayerState.currentTrack
-    val isPlaying = PlayerState.isPlaying
     val fullscreenFocusRequester = remember { FocusRequester() }
     LaunchedEffect(PlayerState.isExpanded) {
         if (PlayerState.isExpanded) fullscreenFocusRequester.requestFocus()
@@ -181,47 +180,10 @@ fun FullscreenPlayerView(
                 ),
     ) {
         if (!fullscreenArtwork) {
-            when (playerBackgroundStyle) {
-                PlayerBackgroundStyle.GRADIENT,
-                PlayerBackgroundStyle.ANIMATED_GRADIENT,
-                -> {
-                    PlayerGradientBackground(
-                        getGradientColors(seedColor),
-                        animate = playerBackgroundStyle == PlayerBackgroundStyle.ANIMATED_GRADIENT,
-                        active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
-                    )
-                }
-
-                PlayerBackgroundStyle.BLURRED_ARTWORK -> {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        AsyncImage(
-                            url = PlayerState.currentArtworkUrl ?: "",
-                            artworkPreview = PlayerState.artworkPreview,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                            saturation = 1.25f,
-                            blur =
-                                ArtworkBlurStyle(
-                                    radius = 64.dp,
-                                    backgroundColor = Color.Black,
-                                    scale = 1.6f,
-                                    edgeTreatment = BlurredEdgeTreatment.Unbounded,
-                                    scrimColor = Color.Black.copy(alpha = 0.5f),
-                                ),
-                        )
-                    }
-                }
-
-                PlayerBackgroundStyle.LIQUID -> {
-                    LiquidBackground(
-                        artworkUrl = PlayerState.currentArtworkUrl,
-                        animate = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
-                    )
-                }
-
-                PlayerBackgroundStyle.SOLID -> {
-                }
-            }
+            FullscreenBackdropLayer(
+                playerBackgroundStyle = playerBackgroundStyle,
+                seedColor = seedColor,
+            )
         }
         if (!isSolid && !fullscreenArtwork) {
             val hasArtwork =
@@ -286,32 +248,20 @@ fun FullscreenPlayerView(
                     mutableStateOf<Color?>(null)
                 }
                 var hasAnimatedFrame by remember(animatedCoverUrl, fullscreenArtwork, isWide) { mutableStateOf(false) }
-                val artworkAnimating = isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled
 
                 if (fullscreenArtwork && artworkUrl != null) {
                     Box(Modifier.matchParentSize().onGloballyPositioned { artworkCoordinates = it }) {
-                        PlayerFullscreenArtworkBackground(
-                            thumbnailUrl = artworkUrl,
-                            playerBackground = playerBackgroundStyle,
-                            backgroundColor = baseBackgroundColor,
-                            gradientColors = getGradientColors(seedColor),
-                            isLandscape = isWide,
-                            active = artworkAnimating,
-                            textBounds = metadataBounds,
+                        FullscreenArtworkBackdrop(
+                            artworkUrl = artworkUrl,
+                            animatedCoverUrl = animatedCoverUrl,
+                            playerBackgroundStyle = playerBackgroundStyle,
+                            baseBackgroundColor = baseBackgroundColor,
+                            seedColor = seedColor,
+                            isWide = isWide,
+                            metadataBounds = metadataBounds,
+                            hasAnimatedFrame = hasAnimatedFrame,
+                            onHasAnimatedFrameChanged = { hasAnimatedFrame = it },
                             onTextColorChanged = { url, color -> if (url == artworkUrl) metadataColor = color },
-                            canvasKey = animatedCoverUrl?.let { artworkUrl to it },
-                            canvasReady = hasAnimatedFrame,
-                            canvasContent =
-                                animatedCoverUrl?.let { url ->
-                                    @Composable { modifier ->
-                                        AnimatedCover(
-                                            url = url,
-                                            modifier = modifier,
-                                            active = artworkAnimating,
-                                            onFrameAvailabilityChanged = { hasAnimatedFrame = it },
-                                        )
-                                    }
-                                },
                         )
                         if (isWide || animatedCoverUrl != null) {
                             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -360,7 +310,6 @@ fun FullscreenPlayerView(
                         ) {
                             FullscreenContentLayout(
                                 currentTrack = currentTrack,
-                                isPlaying = isPlaying,
                                 availableHeight = maxHeight,
                                 isWide = isWide,
                                 toggleWindowFullscreen = toggleFullscreen,
@@ -489,4 +438,97 @@ fun FullscreenPlayerView(
             )
         }
     }
+}
+
+@Composable
+private fun FullscreenBackdropLayer(
+    playerBackgroundStyle: PlayerBackgroundStyle,
+    seedColor: Color,
+) {
+    when (playerBackgroundStyle) {
+        PlayerBackgroundStyle.GRADIENT -> {
+            PlayerGradientBackground(
+                getGradientColors(seedColor),
+                animate = false,
+                active = false,
+            )
+        }
+
+        PlayerBackgroundStyle.ANIMATED_GRADIENT -> {
+            PlayerGradientBackground(
+                getGradientColors(seedColor),
+                animate = true,
+                active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
+            )
+        }
+
+        PlayerBackgroundStyle.BLURRED_ARTWORK -> {
+            Box(modifier = Modifier.fillMaxSize()) {
+                AsyncImage(
+                    url = PlayerState.currentArtworkUrl ?: "",
+                    artworkPreview = PlayerState.artworkPreview,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                    saturation = 1.25f,
+                    blur =
+                        ArtworkBlurStyle(
+                            radius = 64.dp,
+                            backgroundColor = Color.Black,
+                            scale = 1.6f,
+                            edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                            scrimColor = Color.Black.copy(alpha = 0.5f),
+                        ),
+                )
+            }
+        }
+
+        PlayerBackgroundStyle.LIQUID -> {
+            LiquidBackground(
+                artworkUrl = PlayerState.currentArtworkUrl,
+                animate = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
+            )
+        }
+
+        PlayerBackgroundStyle.SOLID -> {
+        }
+    }
+}
+
+@Composable
+private fun FullscreenArtworkBackdrop(
+    artworkUrl: String,
+    animatedCoverUrl: String?,
+    playerBackgroundStyle: PlayerBackgroundStyle,
+    baseBackgroundColor: Color,
+    seedColor: Color,
+    isWide: Boolean,
+    metadataBounds: Rect?,
+    hasAnimatedFrame: Boolean,
+    onHasAnimatedFrameChanged: (Boolean) -> Unit,
+    onTextColorChanged: (String, Color?) -> Unit,
+) {
+    val artworkAnimating = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled
+    PlayerFullscreenArtworkBackground(
+        thumbnailUrl = artworkUrl,
+        playerBackground = playerBackgroundStyle,
+        backgroundColor = baseBackgroundColor,
+        gradientColors = getGradientColors(seedColor),
+        isLandscape = isWide,
+        active = artworkAnimating,
+        textBounds = metadataBounds,
+        onTextColorChanged = onTextColorChanged,
+        canvasKey = animatedCoverUrl?.let { artworkUrl to it },
+        canvasReady = hasAnimatedFrame,
+        canvasContent =
+            animatedCoverUrl?.let { url ->
+                @Composable { modifier ->
+                    AnimatedCover(
+                        url = url,
+                        modifier = modifier,
+                        active = artworkAnimating,
+                        onFrameAvailabilityChanged = onHasAnimatedFrameChanged,
+                    )
+                }
+            },
+    )
 }
