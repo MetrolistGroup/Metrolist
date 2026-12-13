@@ -821,6 +821,7 @@ fun PlayerScreen(
     onLyricsVisibleChange: (Boolean) -> Unit = {},
     isScreenVisible: Boolean = true,
     supportsLandscapeLyricsExpansion: Boolean = false,
+    supportsLandscapeOverlayControls: Boolean = false,
     useTwoPanesOnLargePortrait: Boolean = false,
 ) {
     val isPlayerContentVisible by remember(bottomSheetState) {
@@ -1349,6 +1350,7 @@ fun PlayerScreen(
             val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
             val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
             val canExpandLandscapeLyrics = supportsLandscapeLyricsExpansion && !landscapeQueueVisible
+            val landscapeOverlayControls = supportsLandscapeOverlayControls && !isTv && playerType == PlayerType.MODERN
             val landscapeLyricsExpanded =
                 controlsBesideArtwork && canExpandLandscapeLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
             LaunchedEffect(useLandscapeLayout, canExpandLandscapeLyrics, uiState.isLyricsExpanded) {
@@ -1708,7 +1710,11 @@ fun PlayerScreen(
                                             onError = { layer -> viewModel.retryMusicVideoCanvas(layer.songId, layer.url) },
                                             modifier = Modifier.fillMaxSize(),
                                         )
-                                        if (usesCanvasThumbnail && controlsBesideArtwork) {
+                                        // Overlay controls sit along the bottom edge, so they use the vertical scrim instead.
+                                        val canvasControlsBeside =
+                                            controlsBesideArtwork &&
+                                                (uiState.isLyricsVisible || !landscapeOverlayControls)
+                                        if (usesCanvasThumbnail && canvasControlsBeside) {
                                             Box(Modifier.fillMaxSize().landscapeControlsScrim(Color.Black, { 0.2f }, 0.65f))
                                         } else if (usesCanvasThumbnail) {
                                             Box(
@@ -1878,6 +1884,7 @@ fun PlayerScreen(
                                     usesFullscreenThumbnail = showFullscreenThumbnailBackground,
                                     usesCanvasThumbnail = usesCanvasThumbnail,
                                     onClose = onClose.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
+                                    overlayControls = landscapeOverlayControls,
                                 )
                             }
                         } else {
@@ -3217,7 +3224,9 @@ fun PlayerScreen(
                     }
 
                     val hasVisibleControlsLoadingIndicator =
-                        controlsVisible && !landscapeLyricsExpanded && !canvasMinimalUi && !isListenTogetherGuest
+                        // Landscape ignores the portrait minimal canvas mode, and overlay controls keep their transport in fullscreen lyrics.
+                        controlsVisible && !isListenTogetherGuest && (!canvasMinimalUi || useLandscapeLayout) &&
+                            (!landscapeLyricsExpanded || landscapeOverlayControls)
                     if (
                         contentActive &&
                         shouldShowPlayerLoadingScreen(
