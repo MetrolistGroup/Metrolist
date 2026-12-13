@@ -169,7 +169,7 @@ internal fun PlayerProgressSlider(
     val occurrenceId by viewModel.currentTrackOccurrenceId.collectWhilePlayerActive(positionActive)
     key(songId, isLive) {
         PlaybackProgressSlider(
-            songId = occurrenceId ?: songId,
+            songId = occurrenceId,
             metroTransitionState = metroTransitionState,
             modifier =
                 Modifier

@@ -200,12 +200,11 @@ class PlayerViewModel(
     val playbackSpeed: StateFlow<Float> = playerConnection.playbackSpeedFlow
     val currentTrackOccurrenceId: StateFlow<String?> =
         combine(playerConnection.queueState, playerConnection.currentSong) { queueState, song ->
-            val currentEntry = queueState.entries.getOrNull(queueState.currentIndex)
-            when {
-                song == null -> null
-                currentEntry?.song?.id == song.id -> currentEntry.key.toString()
-                else -> song.id
-            }
+            queueState.entries
+                .getOrNull(queueState.currentIndex)
+                ?.takeIf { it.song.id == song?.id }
+                ?.key
+                ?.toString()
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val isPlaybackLoading: StateFlow<Boolean> = playerConnection.isPlaybackLoading
     val wantsPlaybackState: StateFlow<Boolean> = playerConnection.wantsPlaybackState

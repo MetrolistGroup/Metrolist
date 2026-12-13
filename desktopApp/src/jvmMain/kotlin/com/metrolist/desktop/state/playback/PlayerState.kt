@@ -572,6 +572,7 @@ object PlayerState {
 
     @Volatile private var deviceRadioBootstrapRetryJob: Job? = null
     private var controllerPlayback: DcLocalPlaybackState? = null
+    private var controllerTrackRevision: Long? = null
     private var controllerPlaybackProvisional = false
     private val deviceConnectPlayback =
         object : DeviceConnectPlaybackPort {
@@ -629,7 +630,9 @@ object PlayerState {
                     }
                     isPlaybackResolving = !playback.ready && playback.playbackError == null
                     val previousQueue = controllerPlayback?.queue
-                    if (previousQueue != playback.queue) {
+                    val trackRevision = deviceConnect.trackRevision
+                    val queueReplaced = previousQueue != playback.queue
+                    if (queueReplaced) {
                         queue.restore(playback.queue)
                         shuffleEnabled = playback.queue.isShuffled
                         queueChanged(persist = false)
@@ -640,15 +643,15 @@ object PlayerState {
                     desiredPlayback.value = playback.playing
                     val track = playback.queue.displayedItems.getOrNull(playback.queue.currentIndex)
                     val previousTrack = previousQueue?.let { it.displayedItems.getOrNull(it.currentIndex) }
-                    if (previousTrack != track) {
+                    if (previousTrack?.id != track?.id || (queueReplaced && controllerTrackRevision != trackRevision)) {
                         updateCurrentTrack(track)
-                    } else if (previousQueue != null && previousQueue.currentIndex != playback.queue.currentIndex &&
-                        previousQueue.hasSameStructure(playback.queue)
-                    ) {
-                        refreshCurrentTrackOccurrenceId(track)
+                    } else if (previousTrack != track) {
+                        updateTrackMetadata(track, startArtworkFetch = true)
                     }
+                    controllerTrackRevision = trackRevision
                 }
                 if (playback == null && controllerPlayback != null) {
+                    controllerTrackRevision = null
                     isPlaybackResolving = false
                     desiredPlayback.value = false
                 }

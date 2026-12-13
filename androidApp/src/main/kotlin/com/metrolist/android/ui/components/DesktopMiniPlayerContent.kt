@@ -213,7 +213,6 @@ private fun DesktopMiniPlayerProgress(
             ?.takeIf { it.song.id == songId }
             ?.key
             ?.toString()
-            ?: songId
     var draggedFraction by remember(songId) { mutableStateOf<Float?>(null) }
     var pendingSeek by rememberPendingSeekPosition(
         songId = songId,

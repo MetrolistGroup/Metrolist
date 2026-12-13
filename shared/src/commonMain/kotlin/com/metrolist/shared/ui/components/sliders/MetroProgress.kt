@@ -81,9 +81,11 @@ internal fun MetroProgress(
     }
 
     LaunchedEffect(songId) {
+        // The queue key can arrive after the song during restoration or a track change.
+        songId ?: return@LaunchedEffect
         val prev = transitionState.previousSongId
         transitionState.previousSongId = songId
-        if (prev != null && songId != null && prev != songId) {
+        if (prev != null && prev != songId) {
             val skip = MetroEasterEggState.latestSkip
             val backward = skip !== transitionState.lastSeenSkip && skip.backwardDestination == songId
             transitionState.lastSeenSkip = skip
