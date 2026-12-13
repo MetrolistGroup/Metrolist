@@ -72,6 +72,7 @@ class AudioPlayer(
 
     private var startPending = false
     private var startGeneration = 0L
+    private var pendingRendererPositionMs: Long? = null
 
     @Volatile
     private var frameQueue = LinkedBlockingQueue<QueuedAudioFrame>(15)
@@ -250,12 +251,23 @@ class AudioPlayer(
             renderer?.let { return@synchronized it }
             try {
                 val created = createRenderer(decoder)
-                created.resetPosition(decoder.getCurrentPosition())
-                if (closeStarted.get() || this.decoder !== decoder) {
+                val published =
+                    synchronized(seekLock) {
+                        if (closeStarted.get() || this.decoder !== decoder) {
+                            false
+                        } else {
+                            pendingRendererPositionMs?.let { pos ->
+                                created.resetPosition(pos)
+                                pendingRendererPositionMs = null
+                            }
+                            renderer = created
+                            true
+                        }
+                    }
+                if (!published) {
                     val _ = runCatching { created.close() }
                     return@synchronized null
                 }
-                renderer = created
                 created
             } catch (error: Exception) {
                 if (!closeStarted.get()) {
@@ -284,9 +296,6 @@ class AudioPlayer(
         if (closeStarted.get() || hasFailed || !playbackWasRequested || isPaused || decoder !== d) {
             r.pause()
             return
-        }
-        if (!isSeeking) {
-            r.resetPosition(d.getCurrentPosition())
         }
 
         isRunning = true
@@ -544,9 +553,6 @@ class AudioPlayer(
                                 startWorkers(targetDecoder, r)
                             }
                         } else if (renderer === r && (closeStarted.get() || hasFailed || !playbackWasRequested || isPaused)) {
-                            if (!isSeeking && decoder === targetDecoder) {
-                                r.resetPosition(targetDecoder.getCurrentPosition())
-                            }
                             r.pause()
                         }
                     }
@@ -599,6 +605,7 @@ class AudioPlayer(
                 seekFailure = null
                 d.updatePlaybackSeekTarget(boundedPosition)
                 activeSeekPosition = boundedPosition
+                pendingRendererPositionMs = null
                 pendingSeek = boundedPosition to requestVersion
                 if (seekThread?.isAlive != true) {
                     isSeeking = true
@@ -632,7 +639,14 @@ class AudioPlayer(
                                     synchronized(seekLock) {
                                         if (seekRequestVersion == requestVersion && decoder === d) {
                                             d.finishPlaybackSeek()
-                                            renderer?.resetPosition(d.getCurrentPosition())
+                                            val seekedPos = d.getCurrentPosition()
+                                            val currentRenderer = renderer
+                                            if (currentRenderer != null) {
+                                                currentRenderer.resetPosition(seekedPos)
+                                                pendingRendererPositionMs = null
+                                            } else {
+                                                pendingRendererPositionMs = seekedPos
+                                            }
                                             completedSeekVersion = requestVersion
                                             activeSeekPosition = null
                                             synchronized(ptsLock) {
@@ -862,6 +876,7 @@ class AudioPlayer(
                 startGeneration++
                 seekRequestVersion++
                 activeSeekPosition = null
+                pendingRendererPositionMs = null
                 seekThread?.also { it.interrupt() }
             }
         val activeDecoder = decodeThread?.also { it.interrupt() }
