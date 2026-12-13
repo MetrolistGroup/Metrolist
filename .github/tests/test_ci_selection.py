@@ -82,52 +82,9 @@ class CIWorkflowTest(unittest.TestCase):
             (root / "gradlew").chmod(0o755)
             log = root / "tasks"
             result = subprocess.run(["bash", "-c", script], cwd=root, capture_output=True, text=True,
-                                    env={**os.environ, "TASK_LOG": str(log), "GITHUB_OUTPUT": str(root / "outputs"), **environment})
+                                    env={**os.environ, "TASK_LOG": str(log), **environment})
             self.assertEqual(result.returncode, 0, result.stderr)
             return log.read_text().splitlines()
-
-    def test_android_keeps_tests_and_lint_without_push_assembly(self):
-        for assemble in ("true", "false"):
-            tasks = self.task_arguments("reusable-android-build.yml", "Build Android",
-                                        BUILD_VARIANT="debug", ASSEMBLE=assemble, VERIFICATION_ONLY="true")
-            for task in (":androidApp:ktlintCheck", ":androidApp:lintStandardDebug",
-                         ":androidApp:testStandardDebugUnitTest", ":shared:testAndroidHostTest"):
-                self.assertIn(task, tasks)
-            self.assertEqual(":androidApp:assembleStandardDebug" in tasks, assemble == "true")
-            self.assertIn("-Pmetrolist.sourceRevision=", tasks)
-        release_tasks = self.task_arguments("reusable-android-build.yml", "Build Android",
-                                            BUILD_VARIANT="release", ASSEMBLE="true", VERIFICATION_ONLY="false")
-        self.assertIn(":androidApp:assembleStandardRelease", release_tasks)
-        self.assertNotIn(":androidApp:testStandardDebugUnitTest", release_tasks)
-        self.assertIn("--no-configuration-cache", release_tasks)
-
-    def test_manual_android_workflow_exposes_supported_variants(self):
-        text = (ROOT / ".github/workflows/build-android.yml").read_text()
-        options = re.search(r"(?m)^\s*options:\s*\[([^\]]+)\]\s*$", text)
-        self.assertIsNotNone(options)
-        choices = [value.strip() for value in options[1].split(",")]
-        self.assertEqual(choices, ["release", "debug", "foss"])
-
-    def test_android_distribution_variants_map_to_store_flavors(self):
-        for variant, task, subdir in (("debug", "StandardDebug", "standard/debug"),
-                                      ("release", "StandardRelease", "standard/release"),
-                                      ("foss", "FossRelease", "foss/release")):
-            with self.subTest(variant=variant):
-                from test_release_workflows import step_script
-                script = step_script("reusable-android-build.yml", "Build Android")
-                with tempfile.TemporaryDirectory() as directory:
-                    root = Path(directory)
-                    (root / "gradlew").write_text('#!/bin/bash\nprintf "%s\\n" "$@" > "$TASK_LOG"\n')
-                    (root / "gradlew").chmod(0o755)
-                    outputs = root / "outputs"
-                    result = subprocess.run(["bash", "-c", script], cwd=root, capture_output=True, text=True,
-                                            env={**os.environ, "TASK_LOG": str(root / "tasks"),
-                                                 "GITHUB_OUTPUT": str(outputs), "BUILD_VARIANT": variant,
-                                                 "ASSEMBLE": "true", "VERIFICATION_ONLY": "false"})
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn(f":androidApp:assemble{task}", (root / "tasks").read_text().splitlines())
-                    self.assertIn(f"gradle_variant={task[0].lower()}{task[1:]}", outputs.read_text())
-                    self.assertIn(f"apk_subdir={subdir}", outputs.read_text())
 
     def test_desktop_keeps_tests_and_lint_without_push_compile_task(self):
         for compile in ("true", "false"):

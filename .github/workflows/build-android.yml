@@ -33,5 +33,5 @@ jobs:
       LASTFM_API_KEY: ${{ inputs.variant != 'foss' && secrets.LASTFM_API_KEY || '' }}
       LASTFM_SECRET: ${{ inputs.variant != 'foss' && secrets.LASTFM_SECRET || '' }}
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-      LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
-      LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+      LYPRIO_BASE_URL: ${{ inputs.variant != 'foss' && secrets.LYPRIO_BASE_URL || '' }}
+      LYPRIO_HMAC_KEY: ${{ inputs.variant != 'foss' && secrets.LYPRIO_HMAC_KEY || '' }}
