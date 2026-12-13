@@ -2,6 +2,11 @@ package com.metrolist.android.car
 
 import android.content.ComponentName
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.support.v4.media.session.MediaControllerCompat
+import android.support.v4.media.session.MediaSessionCompat
+import androidx.annotation.DrawableRes
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.ScreenManager
@@ -9,12 +14,15 @@ import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.media.MediaPlaybackManager
 import androidx.car.app.media.model.MediaPlaybackTemplate
 import androidx.car.app.model.Action
+import androidx.car.app.model.CarColor
 import androidx.car.app.model.CarIcon
 import androidx.car.app.model.GridItem
 import androidx.car.app.model.GridSection
 import androidx.car.app.model.Header
+import androidx.car.app.model.ItemList
 import androidx.car.app.model.Row
 import androidx.car.app.model.RowSection
+import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.Section
 import androidx.car.app.model.SectionedItemTemplate
 import androidx.car.app.model.Template
@@ -25,6 +33,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaBrowser
 import androidx.media3.session.MediaConstants
@@ -37,10 +46,12 @@ import com.metrolist.android.playback.AutomotiveMediaIds
 import com.metrolist.android.playback.MediaArtworkProvider
 import com.metrolist.android.playback.MusicService
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.await
@@ -52,6 +63,7 @@ import timber.log.Timber
 // so sectioned screens (including Now playing's loading state) stay within four.
 private const val MAX_SCREEN_DEPTH = 4
 private const val CONNECT_TIMEOUT_MS = 15_000L
+private const val SESSION_READY_TIMEOUT_MS = 5_000L
 
 // Root folders whose first page is also shown as a grid on the car home screen.
 private val INLINE_ROOT_FOLDERS = listOf(AutomotiveMediaIds.PINNED_PLAYLISTS, AutomotiveMediaIds.HOME)
@@ -64,7 +76,7 @@ internal fun ScreenManager.pushWithinLimit(screen: Screen) {
 // Browses and plays through MusicService's media library so queues, filters and settings match the media browser.
 internal class CarMediaConnection(
     private val carContext: CarContext,
-    lifecycle: Lifecycle,
+    private val lifecycle: Lifecycle,
 ) {
     private var browser: ListenableFuture<MediaBrowser>? = null
     private val hostPackage = carContext.hostInfo?.packageName
@@ -76,8 +88,8 @@ internal class CarMediaConnection(
         // The host loads artwork URIs from MediaArtworkProvider, which only serves connected media clients.
         hostPackage?.let { MediaArtworkProvider.allowedPackages += it }
         lifecycle.coroutineScope.launch {
-            MusicService.compatSessionToken.filterNotNull().collect { token ->
-                carContext.getCarService(MediaPlaybackManager::class.java).registerMediaPlaybackToken(token)
+            MusicService.compatSessionToken.filterNotNull().collectLatest { token ->
+                carContext.getCarService(MediaPlaybackManager::class.java).registerMediaPlaybackToken(withExtraBinder(token))
                 tokenRegistered.value = true
             }
         }
@@ -89,6 +101,41 @@ internal class CarMediaConnection(
                 }
             },
         )
+    }
+
+    // The media browser hands Android Auto a token that carries Media3's extra binder. A token without it leaves the
+    // host's controller waiting for the binder, and the host keeps reconnecting without loading playback.
+    private suspend fun withExtraBinder(token: MediaSessionCompat.Token): MediaSessionCompat.Token {
+        val controller = MediaControllerCompat(carContext, token)
+        val ready = CompletableDeferred<Unit>()
+        val callback =
+            object : MediaControllerCompat.Callback() {
+                override fun onSessionReady() {
+                    ready.complete(Unit)
+                }
+            }
+        controller.registerCallback(callback, Handler(Looper.getMainLooper()))
+        try {
+            if (withTimeoutOrNull(SESSION_READY_TIMEOUT_MS) { ready.await() } == null) {
+                Timber.w("Car templates registered the media session token without its extra binder")
+            }
+        } finally {
+            controller.unregisterCallback(callback)
+        }
+        return controller.sessionToken
+    }
+
+    // Starting MusicService also publishes the session token the host needs for the media card.
+    fun start() {
+        lifecycle.coroutineScope.launch {
+            try {
+                connect()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Timber.w(error, "Car templates could not connect to playback")
+            }
+        }
     }
 
     // MusicService refuses bindings until startup finishes, so a failed or stalled connection is retried on the next request.
@@ -137,6 +184,20 @@ internal class CarMediaConnection(
             }
         val result = browser.getChildren(parentId, page, pageSize, params).await()
         check(result.resultCode == LibraryResult.RESULT_SUCCESS) { "Children of $parentId failed: ${result.resultCode}" }
+        return result.value.orEmpty()
+    }
+
+    suspend fun player(): Player = browser()
+
+    suspend fun search(
+        query: String,
+        pageSize: Int,
+    ): List<MediaItem> {
+        val browser = browser()
+        val search = browser.search(query, null).await()
+        check(search.resultCode == LibraryResult.RESULT_SUCCESS) { "Search failed: ${search.resultCode}" }
+        val result = browser.getSearchResult(query, 0, pageSize, null).await()
+        check(result.resultCode == LibraryResult.RESULT_SUCCESS) { "Search results failed: ${result.resultCode}" }
         return result.value.orEmpty()
     }
 
@@ -216,7 +277,13 @@ internal class CarBrowseScreen(
                 .Builder()
                 .setStartHeaderAction(if (parentId == AutomotiveMediaIds.ROOT && page == 0) Action.APP_ICON else Action.BACK)
                 .setTitle(title)
-                .build()
+                .addEndHeaderAction(
+                    Action
+                        .Builder()
+                        .setIcon(carIcon(carContext, R.drawable.shortcut_search))
+                        .setOnClickListener { screenManager.pushWithinLimit(CarSearchScreen(carContext, media)) }
+                        .build(),
+                ).build()
         val template =
             SectionedItemTemplate
                 .Builder()
@@ -258,7 +325,7 @@ internal class CarBrowseScreen(
         more: Boolean,
     ): List<Section<*>> {
         val (browsable, playable) = items.partition { it.mediaMetadata.isBrowsable == true }
-        val rows = playable.map(::row) + listOfNotNull(if (more) moreRow() else null)
+        val rows = playable.map { item -> mediaRow(item) { openMediaItem(media, item) } } + listOfNotNull(if (more) moreRow() else null)
         return buildList {
             if (browsable.isNotEmpty()) add(GridSection.Builder().setItems(browsable.map(::gridItem)).build())
             if (rows.isNotEmpty() || browsable.isEmpty()) {
@@ -284,59 +351,76 @@ internal class CarBrowseScreen(
 
     private fun limit(type: Int): Int = carContext.getCarService(ConstraintManager::class.java).getContentLimit(type)
 
-    // Template rows reject items without a title.
-    private fun List<MediaItem>.titled() = filterNot { it.mediaMetadata.title.isNullOrBlank() }
-
     private fun gridItem(item: MediaItem): GridItem {
         val metadata = item.mediaMetadata
         val builder =
             GridItem
                 .Builder()
                 .setTitle(title(item))
-                .setOnClickListener { open(item) }
+                .setOnClickListener { openMediaItem(media, item) }
         metadata.subtitle?.takeIf { it.isNotBlank() }?.let(builder::setText)
         // Grid items must have an image, and some folders such as History have no artwork.
         builder.setImage(artwork(item) ?: CarIcon.APP_ICON)
         return builder.build()
     }
+}
 
-    private fun row(item: MediaItem): Row {
-        val metadata = item.mediaMetadata
-        val builder =
-            Row
-                .Builder()
-                .setTitle(title(item))
-                .setBrowsable(metadata.isBrowsable == true)
-                .setOnClickListener { open(item) }
-        (metadata.subtitle ?: metadata.artist)?.takeIf { it.isNotBlank() }?.let(builder::addText)
-        artwork(item)?.let { builder.setImage(it, Row.IMAGE_TYPE_LARGE) }
-        return builder.build()
+// Template rows reject items without a title.
+private fun List<MediaItem>.titled() = filterNot { it.mediaMetadata.title.isNullOrBlank() }
+
+private fun title(item: MediaItem): CharSequence = requireNotNull(item.mediaMetadata.title)
+
+// Car hosts only accept content URIs for remote images.
+private fun artwork(item: MediaItem): CarIcon? =
+    item.mediaMetadata.artworkUri
+        ?.takeIf { it.scheme == "content" }
+        ?.let { CarIcon.Builder(IconCompat.createWithContentUri(it)).build() }
+
+private fun carIcon(
+    carContext: CarContext,
+    @DrawableRes icon: Int,
+): CarIcon =
+    CarIcon
+        .Builder(IconCompat.createWithResource(carContext, icon))
+        .setTint(CarColor.DEFAULT)
+        .build()
+
+private fun mediaRow(
+    item: MediaItem,
+    secondaryText: CharSequence? = null,
+    onClick: () -> Unit,
+): Row {
+    val metadata = item.mediaMetadata
+    val builder =
+        Row
+            .Builder()
+            .setTitle(title(item))
+            .setBrowsable(metadata.isBrowsable == true)
+            .setOnClickListener { onClick() }
+    (metadata.subtitle ?: metadata.artist)?.takeIf { it.isNotBlank() }?.let(builder::addText)
+    secondaryText?.let(builder::addText)
+    artwork(item)?.let { builder.setImage(it, Row.IMAGE_TYPE_LARGE) }
+    return builder.build()
+}
+
+private fun Screen.openMediaItem(
+    media: CarMediaConnection,
+    item: MediaItem,
+) {
+    if (item.mediaMetadata.isBrowsable == true) {
+        screenManager.pushWithinLimit(CarBrowseScreen(carContext, media, item.mediaId, title(item)))
+        return
     }
-
-    private fun title(item: MediaItem): CharSequence = requireNotNull(item.mediaMetadata.title)
-
-    // Car hosts only accept content URIs for remote images.
-    private fun artwork(item: MediaItem): CarIcon? =
-        item.mediaMetadata.artworkUri
-            ?.takeIf { it.scheme == "content" }
-            ?.let { CarIcon.Builder(IconCompat.createWithContentUri(it)).build() }
-
-    private fun open(item: MediaItem) {
-        if (item.mediaMetadata.isBrowsable == true) {
-            screenManager.pushWithinLimit(CarBrowseScreen(carContext, media, item.mediaId, title(item)))
-            return
+    lifecycleScope.launch {
+        try {
+            media.play(item)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Timber.w(error, "Car templates could not play %s", item.mediaId)
         }
-        lifecycleScope.launch {
-            try {
-                media.play(item)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Timber.w(error, "Car templates could not play %s", item.mediaId)
-            }
-        }
-        screenManager.pushWithinLimit(CarNowPlayingScreen(carContext, media))
     }
+    screenManager.pushWithinLimit(CarNowPlayingScreen(carContext, media))
 }
 
 internal class CarNowPlayingScreen(
@@ -368,7 +452,13 @@ internal class CarNowPlayingScreen(
                 .Builder()
                 .setStartHeaderAction(Action.BACK)
                 .setTitle(carContext.getString(R.string.now_playing))
-                .build()
+                .addEndHeaderAction(
+                    Action
+                        .Builder()
+                        .setIcon(carIcon(carContext, R.drawable.ic_car_queue))
+                        .setOnClickListener { screenManager.pushWithinLimit(CarQueueScreen(carContext, media)) }
+                        .build(),
+                ).build()
         if (failed) {
             return SectionedItemTemplate
                 .Builder()
@@ -384,5 +474,142 @@ internal class CarNowPlayingScreen(
                 .build()
         }
         return MediaPlaybackTemplate.Builder().setHeader(header).build()
+    }
+}
+
+internal class CarSearchScreen(
+    carContext: CarContext,
+    private val media: CarMediaConnection,
+) : Screen(carContext) {
+    private var query = ""
+    private var results: List<MediaItem>? = null
+    private var loading = false
+    private var failed = false
+    private var searchJob: Job? = null
+    private val pageSize =
+        carContext.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
+
+    private val callback =
+        object : SearchTemplate.SearchCallback {
+            override fun onSearchSubmitted(searchText: String) = search(searchText.trim())
+        }
+
+    private fun search(text: String) {
+        if (text.isEmpty()) return
+        query = text
+        loading = true
+        failed = false
+        invalidate()
+        searchJob?.cancel()
+        searchJob =
+            lifecycleScope.launch {
+                results =
+                    try {
+                        media.search(text, pageSize).titled()
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        Timber.w(error, "Car templates could not search")
+                        failed = true
+                        emptyList()
+                    }
+                loading = false
+                invalidate()
+            }
+    }
+
+    override fun onGetTemplate(): Template {
+        val template =
+            SearchTemplate
+                .Builder(callback)
+                .setHeaderAction(Action.BACK)
+                .setSearchHint(carContext.getString(R.string.search_library))
+                .setInitialSearchText(query)
+                .setShowKeyboardByDefault(query.isEmpty())
+        if (loading) return template.setLoading(true).build()
+        val list = ItemList.Builder()
+        results?.let { items ->
+            items.forEach { item -> list.addItem(mediaRow(item) { openMediaItem(media, item) }) }
+            list.setNoItemsMessage(carContext.getString(if (failed) R.string.error_unknown else R.string.search_no_results))
+        }
+        return template.setItemList(list.build()).build()
+    }
+}
+
+internal class CarQueueScreen(
+    carContext: CarContext,
+    private val media: CarMediaConnection,
+) : Screen(carContext) {
+    private var player: Player? = null
+    private var failed = false
+    private val listener =
+        object : Player.Listener {
+            override fun onEvents(
+                player: Player,
+                events: Player.Events,
+            ) {
+                if (events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION)) invalidate()
+            }
+        }
+
+    init {
+        lifecycleScope.launch {
+            try {
+                player = media.player().also { it.addListener(listener) }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Timber.w(error, "Car templates could not load the queue")
+                failed = true
+            }
+            invalidate()
+        }
+        lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onDestroy(owner: LifecycleOwner) {
+                    player?.removeListener(listener)
+                }
+            },
+        )
+    }
+
+    override fun onGetTemplate(): Template {
+        val header =
+            Header
+                .Builder()
+                .setStartHeaderAction(Action.BACK)
+                .setTitle(carContext.getString(R.string.queue))
+                .build()
+        val template = SectionedItemTemplate.Builder().setHeader(header)
+        val player = player
+        if (player == null && !failed) return template.setLoading(true).build()
+        val section =
+            RowSection
+                .Builder()
+                .setNoItemsMessage(carContext.getString(if (failed) R.string.error_unknown else R.string.nothing_to_show))
+        if (player != null) {
+            val current = player.currentMediaItemIndex
+            val limit =
+                carContext.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
+            // Start at the current song, or earlier near the end of the queue, so the rows fill the host's limit.
+            val start = current.coerceAtMost(player.mediaItemCount - limit).coerceAtLeast(0)
+            for (index in start until minOf(player.mediaItemCount, start + limit)) {
+                val item = player.getMediaItemAt(index)
+                if (item.mediaMetadata.title.isNullOrBlank()) continue
+                val playing = if (index == current) carContext.getString(R.string.now_playing) else null
+                section.addItem(mediaRow(item, playing) { select(player, index) })
+            }
+        }
+        return template.addSection(section.build()).build()
+    }
+
+    private fun select(
+        player: Player,
+        index: Int,
+    ) {
+        player.seekToDefaultPosition(index)
+        player.play()
+        screenManager.pop()
+        if (screenManager.top !is CarNowPlayingScreen) screenManager.pushWithinLimit(CarNowPlayingScreen(carContext, media))
     }
 }

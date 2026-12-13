@@ -9,6 +9,8 @@ import androidx.car.app.Screen
 import androidx.car.app.ScreenManager
 import androidx.car.app.Session
 import androidx.car.app.validation.HostValidator
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import com.metrolist.android.BuildConfig
 import com.metrolist.android.R
 import com.metrolist.android.playback.AutomotiveMediaIds
@@ -31,8 +33,18 @@ class MetrolistCarAppService : CarAppService() {
 private class MetrolistCarSession : Session() {
     private lateinit var media: CarMediaConnection
 
+    init {
+        // The host can create the session for the media card without showing a screen, so playback connects at creation.
+        lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onCreate(owner: LifecycleOwner) {
+                    media = CarMediaConnection(carContext, lifecycle).also(CarMediaConnection::start)
+                }
+            },
+        )
+    }
+
     override fun onCreateScreen(intent: Intent): Screen {
-        media = CarMediaConnection(carContext, lifecycle)
         val home = CarBrowseScreen(carContext, media, AutomotiveMediaIds.ROOT, carContext.getString(R.string.app_name))
         if (intent.action != ACTION_SHOW_MEDIA_PLAYBACK) return home
         carContext.getCarService(ScreenManager::class.java).push(home)
