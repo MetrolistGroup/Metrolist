@@ -20,13 +20,16 @@ internal actual fun playMetroHonk() {
                 val format = AudioFormat(MetroSoundSynthesizer.SAMPLE_RATE.toFloat(), 16, 1, true, false)
                 val audioStream = AudioInputStream(ByteArrayInputStream(pcm), format, (pcm.size / 2).toLong())
                 val clip = AudioSystem.getClip()
-                clip.addLineListener { event ->
-                    if (event.type == LineEvent.Type.STOP) {
-                        clip.close()
+                try {
+                    clip.addLineListener { event ->
+                        if (event.type == LineEvent.Type.STOP) clip.close()
                     }
+                    audioStream.use { clip.open(it) }
+                    clip.start()
+                } catch (failure: Throwable) {
+                    clip.close()
+                    throw failure
                 }
-                audioStream.use { clip.open(it) }
-                clip.start()
             }
     }
 }

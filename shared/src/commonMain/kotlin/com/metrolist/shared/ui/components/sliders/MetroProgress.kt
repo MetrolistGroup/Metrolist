@@ -35,14 +35,13 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.metro_train
 import com.metrolist.shared.ui.sound.MetroEasterEggState
-import com.metrolist.shared.ui.sound.MetroSkipDirection
 import org.jetbrains.compose.resources.imageResource
 
 @Stable
 class MetroProgressTransitionState {
     internal var previousSongId: String? = null
     internal var currentTrackSongId: String? = null
-    internal var lastSeenSkipSequence: Long = MetroEasterEggState.currentSequence()
+    internal var lastSeenSkip = MetroEasterEggState.latestSkip
     internal var lastSongProgress: Float = 0f
     internal var isTransitioning by mutableStateOf(false)
     internal val headFraction = Animatable(0f)
@@ -85,12 +84,13 @@ internal fun MetroProgress(
         val prev = transitionState.previousSongId
         transitionState.previousSongId = songId
         if (prev != null && songId != null && prev != songId) {
-            val (direction, seenSequence) = MetroEasterEggState.skipDirectionFor(transitionState.lastSeenSkipSequence)
-            transitionState.lastSeenSkipSequence = seenSequence
+            val skip = MetroEasterEggState.latestSkip
+            val backward = skip !== transitionState.lastSeenSkip && skip.backwardDestination == songId
+            transitionState.lastSeenSkip = skip
             if (animate && !isDragging) {
                 transitionState.isTransitioning = true
                 try {
-                    if (direction == MetroSkipDirection.BACKWARD) {
+                    if (backward) {
                         // Going back to a previous track: fade out cleanly in place without shooting forward or moonwalking.
                         transitionState.headFraction.snapTo(transitionState.lastSongProgress.coerceIn(0f, 1f))
                         transitionState.alpha.snapTo(1f)

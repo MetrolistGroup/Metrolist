@@ -27,6 +27,7 @@ data class PlaybackUiState(
     val durationMs: Long = 0,
     val queue: List<SongItem> = emptyList(),
     val queueEntries: List<MusicQueueEntry>? = null,
+    val backwardDestination: Long? = null,
     val currentQueueIndex: Int = -1,
     val isShuffled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.OFF,

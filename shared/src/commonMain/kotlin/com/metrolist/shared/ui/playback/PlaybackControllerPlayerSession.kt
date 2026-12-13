@@ -14,6 +14,7 @@ import com.metrolist.shared.playback.QUEUE_SOURCE_RECOMMENDED
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.MusicVideoQuality
+import com.metrolist.shared.ui.sound.MetroEasterEggState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -163,7 +164,15 @@ class PlaybackControllerPlayerSession(
                     previous.suggestedTracks != state.suggestedTracks ||
                     previous.currentSong?.id != state.currentSong?.id || previous.currentQueueIndex != state.currentQueueIndex
                 ) {
-                    mutableQueueState.value = MusicQueueState(state.queueEntries(), state.currentQueueIndex, state.queue.size)
+                    val entries = state.queueEntries()
+                    val currentKey = entries.getOrNull(state.currentQueueIndex)?.key
+                    val oldQueue = mutableQueueState.value
+                    if (currentKey != oldQueue.entries.getOrNull(oldQueue.currentIndex)?.key) {
+                        val backendKey = state.queueEntries?.getOrNull(state.currentQueueIndex)?.key
+                        val backward = backendKey != null && backendKey == state.backwardDestination
+                        MetroEasterEggState.markSkip(if (backward) currentKey else null)
+                    }
+                    mutableQueueState.value = MusicQueueState(entries, state.currentQueueIndex, state.queue.size)
                 }
                 previousQueueState = state
             }

@@ -61,7 +61,6 @@ import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackError
 import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.ui.playback.isQualifiedLocalPlay
-import com.metrolist.shared.ui.sound.MetroEasterEggState
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.normalizePlaybackTempo
 import com.metrolist.shared.youtube.extraction.models.toContentHints
@@ -724,6 +723,7 @@ internal class IosPlaybackController(
             )
         }
     private val pendingPlayback = MutableStateFlow<PendingPlayback?>(null)
+    private var backwardDestination: Long? = null
     private val activeSong: SongItem?
         get() =
             controllerPlayback.value?.let { it.queue.displayedItems.getOrNull(it.queue.currentIndex) }
@@ -777,6 +777,7 @@ internal class IosPlaybackController(
                 queue = pending?.queue ?: base.queue,
                 queueEntries = if (pending != null) pending.queueSnapshot.entriesOrNull() else base.queueEntries,
                 currentQueueIndex = pending?.index ?: base.currentQueueIndex,
+                backwardDestination = backwardDestination,
                 isLoading = pending?.isLoading == true || (pending == null && base.isLoading),
                 error = error,
             )
@@ -874,6 +875,7 @@ internal class IosPlaybackController(
                     queue = remote.queue.displayedItems,
                     queueEntries = remote.queue.entriesOrNull(),
                     currentQueueIndex = remote.queue.currentIndex,
+                    backwardDestination = null,
                     queueTitle = remote.title,
                     isPlaying = remote.playing,
                     durationMs = remote.durationMs,
@@ -3066,9 +3068,10 @@ internal class IosPlaybackController(
             failedResource?.videoId == song.id && failedResource === failedCaptureResource &&
                 player.audioCaptureFailure?.category?.let(PlaybackRecoveryPolicy::requiresFreshUrl) == true
         player.suspendForQueueTransition(song.id)
-        MetroEasterEggState.markSkip(backward)
+        val snapshot = pendingQueue.snapshot()
+        backwardDestination = if (backward) snapshot.displayedEntryKeys?.getOrNull(snapshot.currentIndex) else null
         pendingPlayback.value =
-            PendingPlayback(generation, song, pendingQueue.snapshot(), initialPosition, startPlaying = startPlaying)
+            PendingPlayback(generation, song, snapshot, initialPosition, startPlaying = startPlaying)
         isShuffled.value = pendingQueue.isShuffled
         playbackError.value = null
         resolveJob =
@@ -3296,7 +3299,7 @@ internal class IosPlaybackController(
         player.cancelCrossfadeTransition()
         if (player.currentPlaybackResource.value != null) player.stop()
         val generation = ++requestGeneration
-        MetroEasterEggState.markSkip(backward)
+        backwardDestination = if (backward) queue.displayedEntryKeys?.getOrNull(queue.currentIndex) else null
         pendingPlayback.value =
             PendingPlayback(generation, song, queue, positionMs ?: 0L, startPlaying = autoplay, resumePositionPending = positionMs == null)
         playbackError.value = null

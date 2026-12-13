@@ -5,25 +5,18 @@
 
 package com.metrolist.shared.ui.sound
 
-enum class MetroSkipDirection {
-    FORWARD,
-    BACKWARD,
-}
+import kotlin.concurrent.Volatile
 
 object MetroEasterEggState {
-    private var skipSequence: Long = 0L
-    private var lastSkipDirection: MetroSkipDirection = MetroSkipDirection.FORWARD
+    class Skip(
+        val backwardDestination: String?,
+    )
 
-    fun currentSequence(): Long = skipSequence
+    @Volatile
+    var latestSkip = Skip(null)
+        private set
 
-    fun markSkip(backward: Boolean) {
-        skipSequence++
-        lastSkipDirection = if (backward) MetroSkipDirection.BACKWARD else MetroSkipDirection.FORWARD
-    }
-
-    fun skipDirectionFor(lastSeenSequence: Long): Pair<MetroSkipDirection, Long> {
-        val currentSeq = skipSequence
-        if (currentSeq == lastSeenSequence) return MetroSkipDirection.FORWARD to currentSeq
-        return lastSkipDirection to currentSeq
+    fun markSkip(backwardDestination: Long?) {
+        latestSkip = Skip(backwardDestination?.toString())
     }
 }
