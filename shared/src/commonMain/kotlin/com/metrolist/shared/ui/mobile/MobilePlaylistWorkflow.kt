@@ -139,8 +139,11 @@ internal class MobilePlaylistWorkflow(
 
     // A playlist deleted or hidden while the sheet is open can no longer be a removal target.
     fun keepAvailablePlaylists(ids: Set<String>) {
+        val discarded = removableIds - ids
         removable = removable.filter { it.id in ids }
         deselectedIds = deselectedIds intersect ids
+        failedIds = failedIds - discarded
+        failed = failedIds.isNotEmpty()
         containing = containing.filter { it.id in ids }
     }
 
@@ -244,14 +247,15 @@ internal class MobilePlaylistWorkflow(
         val song = batch.singleOrNull() ?: return
         val remove = remove ?: return
         for (playlist in removals) {
-            if (playlist.id in failedIds) continue
+            if (playlist.id in failedIds || playlist.id !in deselectedIds) continue
             currentCoroutineContext().ensureActive()
             if (remove(playlist, song).isSuccess) {
                 // The deferred snapshot predates the removal.
                 containing = containing.filterNot { it.id == playlist.id }
                 removable = removable.filterNot { it.id == playlist.id }
                 deselectedIds = deselectedIds - playlist.id
-            } else {
+            } else if (playlist.id in deselectedIds) {
+                // A target that left the chooser during its removal has no row to retry, so it keeps no error.
                 failedIds = failedIds + playlist.id
                 failed = true
             }
