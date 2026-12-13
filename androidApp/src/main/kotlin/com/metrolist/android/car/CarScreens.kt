@@ -2,10 +2,6 @@ package com.metrolist.android.car
 
 import android.content.ComponentName
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.support.v4.media.session.MediaControllerCompat
-import android.support.v4.media.session.MediaSessionCompat
 import androidx.annotation.DrawableRes
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -46,12 +42,10 @@ import com.metrolist.android.playback.AutomotiveMediaIds
 import com.metrolist.android.playback.MediaArtworkProvider
 import com.metrolist.android.playback.MusicService
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.await
@@ -63,7 +57,6 @@ import timber.log.Timber
 // so sectioned screens (including Now playing's loading state) stay within four.
 private const val MAX_SCREEN_DEPTH = 4
 private const val CONNECT_TIMEOUT_MS = 15_000L
-private const val SESSION_READY_TIMEOUT_MS = 5_000L
 
 // Root folders whose first page is also shown as a grid on the car home screen.
 private val INLINE_ROOT_FOLDERS = listOf(AutomotiveMediaIds.PINNED_PLAYLISTS, AutomotiveMediaIds.HOME)
@@ -88,8 +81,8 @@ internal class CarMediaConnection(
         // The host loads artwork URIs from MediaArtworkProvider, which only serves connected media clients.
         hostPackage?.let { MediaArtworkProvider.allowedPackages += it }
         lifecycle.coroutineScope.launch {
-            MusicService.compatSessionToken.filterNotNull().collectLatest { token ->
-                carContext.getCarService(MediaPlaybackManager::class.java).registerMediaPlaybackToken(withExtraBinder(token))
+            MusicService.compatSessionToken.filterNotNull().collect { token ->
+                carContext.getCarService(MediaPlaybackManager::class.java).registerMediaPlaybackToken(token)
                 tokenRegistered.value = true
             }
         }
@@ -101,28 +94,6 @@ internal class CarMediaConnection(
                 }
             },
         )
-    }
-
-    // The media browser hands Android Auto a token that carries Media3's extra binder. A token without it leaves the
-    // host's controller waiting for the binder, and the host keeps reconnecting without loading playback.
-    private suspend fun withExtraBinder(token: MediaSessionCompat.Token): MediaSessionCompat.Token {
-        val controller = MediaControllerCompat(carContext, token)
-        val ready = CompletableDeferred<Unit>()
-        val callback =
-            object : MediaControllerCompat.Callback() {
-                override fun onSessionReady() {
-                    ready.complete(Unit)
-                }
-            }
-        controller.registerCallback(callback, Handler(Looper.getMainLooper()))
-        try {
-            if (withTimeoutOrNull(SESSION_READY_TIMEOUT_MS) { ready.await() } == null) {
-                Timber.w("Car templates registered the media session token without its extra binder")
-            }
-        } finally {
-            controller.unregisterCallback(callback)
-        }
-        return controller.sessionToken
     }
 
     // Starting MusicService also publishes the session token the host needs for the media card.
@@ -388,7 +359,7 @@ private fun carIcon(
 private fun mediaRow(
     item: MediaItem,
     secondaryText: CharSequence? = null,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ): Row {
     val metadata = item.mediaMetadata
     val builder =
@@ -396,9 +367,9 @@ private fun mediaRow(
             .Builder()
             .setTitle(title(item))
             .setBrowsable(metadata.isBrowsable == true)
-            .setOnClickListener { onClick() }
     (metadata.subtitle ?: metadata.artist)?.takeIf { it.isNotBlank() }?.let(builder::addText)
     secondaryText?.let(builder::addText)
+    onClick?.let { click -> builder.setOnClickListener { click() } }
     artwork(item)?.let { builder.setImage(it, Row.IMAGE_TYPE_LARGE) }
     return builder.build()
 }
@@ -523,7 +494,7 @@ internal class CarSearchScreen(
             SearchTemplate
                 .Builder(callback)
                 .setHeaderAction(Action.BACK)
-                .setSearchHint(carContext.getString(R.string.search_library))
+                .setSearchHint(carContext.getString(R.string.search_music))
                 .setInitialSearchText(query)
                 .setShowKeyboardByDefault(query.isEmpty())
         if (loading) return template.setLoading(true).build()
@@ -548,7 +519,14 @@ internal class CarQueueScreen(
                 player: Player,
                 events: Player.Events,
             ) {
-                if (events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION)) invalidate()
+                if (events.containsAny(
+                        Player.EVENT_TIMELINE_CHANGED,
+                        Player.EVENT_MEDIA_ITEM_TRANSITION,
+                        Player.EVENT_AVAILABLE_COMMANDS_CHANGED,
+                    )
+                ) {
+                    invalidate()
+                }
             }
         }
 
@@ -593,20 +571,28 @@ internal class CarQueueScreen(
                 carContext.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
             // Start at the current song, or earlier near the end of the queue, so the rows fill the host's limit.
             val start = current.coerceAtMost(player.mediaItemCount - limit).coerceAtLeast(0)
+            // Casting can drop indexed seeking, which would otherwise resume the previous song.
+            val selectable = player.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM)
             for (index in start until minOf(player.mediaItemCount, start + limit)) {
                 val item = player.getMediaItemAt(index)
                 if (item.mediaMetadata.title.isNullOrBlank()) continue
                 val playing = if (index == current) carContext.getString(R.string.now_playing) else null
-                section.addItem(mediaRow(item, playing) { select(player, index) })
+                section.addItem(mediaRow(item, playing, if (selectable) ({ select(player, item.mediaId) }) else null))
             }
         }
         return template.addSection(section.build()).build()
     }
 
+    // Media IDs carry the queue entry key, so a queue edited after the rows were sent cannot select another song.
     private fun select(
         player: Player,
-        index: Int,
+        mediaId: String,
     ) {
+        val index = (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == mediaId }
+        if (index == null || !player.isCommandAvailable(Player.COMMAND_SEEK_TO_MEDIA_ITEM)) {
+            invalidate()
+            return
+        }
         player.seekToDefaultPosition(index)
         player.play()
         screenManager.pop()
