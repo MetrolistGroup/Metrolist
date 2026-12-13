@@ -370,16 +370,24 @@ internal class PipeWireAudioSink(
         try {
             while (isOpen) {
                 var minimumPcmBytes = 0
+                var nativePending = false
                 val deadline =
                     withLoop {
                         minimumPcmBytes = submitQueuedAudio()
-                        refillDeadlineNs()
+                        refillDeadlineNs().also {
+                            val snap = timeSnapshot
+                            nativePending = snap != null && (snap.queued > 0L || snap.buffered > 0L)
+                        }
                     }
                 synchronized(queueLock) {
                     if (!isOpen) return
-                    if (active && queuedBytes > 0 && !drainSent && (draining || queuedBytes >= minimumPcmBytes)) {
+                    val hasFeedWork = active && queuedBytes > 0 && !drainSent && (draining || queuedBytes >= minimumPcmBytes)
+                    if (hasFeedWork) {
                         val remaining = deadline - System.nanoTime()
                         if (remaining > 0) TimeUnit.NANOSECONDS.timedWait(queueLock, remaining)
+                    } else if (active && nativePending) {
+                        // Keep PipeWire timing snapshots fresh while native buffers drain after the Java ring empties.
+                        TimeUnit.NANOSECONDS.timedWait(queueLock, TimeUnit.MILLISECONDS.toNanos(20))
                     } else {
                         queueLock.wait()
                     }

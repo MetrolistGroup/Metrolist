@@ -449,7 +449,7 @@ class AudioRenderer internal constructor(
                 if (closed) return
                 if (!forceReopen && line.isOpen) return
                 if (forceReopen) deviceSwitchPending = false
-                Triple(line, preferredDevice, isPlaying)
+                Triple(line, preferredDevice, isPlaying || desiredLineActive)
             }
         var replacement: AudioSink? = null
         var replacementFrame = 0L
@@ -490,8 +490,9 @@ class AudioRenderer internal constructor(
                 replayOutputChunkOffset = 0
                 replayOutputFrame = playedFrame
                 expectingOutput = pendingOutputChunks.isNotEmpty()
-                desiredLineActive = isPlaying
-                syncNeeded = isPlaying != shouldStart
+                val targetActive = isPlaying || desiredLineActive
+                desiredLineActive = targetActive
+                syncNeeded = targetActive != shouldStart
                 publishClockSnapshotLocked(positionClock.position(lastValidOutputFrame))
             }
         }
@@ -853,6 +854,9 @@ class AudioRenderer internal constructor(
         }
     }
 
+    /** Lock-free last hardware-measured position without wall-clock extrapolation. */
+    fun getMeasuredPlayedPositionMs(): Long = clockSnapshot.positionMs
+
     /** Lock-free position estimate interpolated from the latest hardware frame sample. */
     fun getFastPlayedPositionMs(): Long {
         val snapshot = clockSnapshot
@@ -880,7 +884,7 @@ class AudioRenderer internal constructor(
                 expectingOutput = false
                 val currentPos =
                     runCatching { positionClock.position(lastValidOutputFrame) }.getOrDefault(clockSnapshot.positionMs)
-                publishClockSnapshotLocked(maxOf(currentPos, getFastPlayedPositionMs()))
+                publishClockSnapshotLocked(currentPos)
                 safeLock.notifyAll()
                 !closed
             }

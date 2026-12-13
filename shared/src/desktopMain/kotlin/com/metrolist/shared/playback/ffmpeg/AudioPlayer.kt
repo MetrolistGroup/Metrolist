@@ -487,7 +487,8 @@ class AudioPlayer(
         var asyncStart: Pair<AudioDecoder, Long>? = null
         synchronized(seekLock) {
             playbackWasRequested = true
-            if (!hasFailed && (atEnd || (getDuration() > 0L && getFastCurrentPosition() >= getDuration()))) {
+            val dur = getDuration()
+            if (!hasFailed && (atEnd || (dur > 0L && getFastCurrentPosition() >= dur && getCurrentPosition() >= dur))) {
                 requestSeek(0L)
             }
             if (!hasFailed && decodeThread?.isAlive != true && renderThread?.isAlive != true) {
@@ -527,15 +528,16 @@ class AudioPlayer(
                     val r = ensureRenderer(targetDecoder) ?: return@Thread
                     synchronized(seekLock) {
                         if (startGeneration == gen) startPending = false
-                        if (
+                        val shouldPlay =
                             !closeStarted.get() && !hasFailed &&
-                            startGeneration == gen &&
-                            decoder === targetDecoder &&
-                            playbackWasRequested && !isPaused &&
-                            decodeThread?.isAlive != true && renderThread?.isAlive != true
-                        ) {
-                            startWorkers(targetDecoder, r)
-                        } else {
+                                startGeneration == gen &&
+                                decoder === targetDecoder &&
+                                playbackWasRequested && !isPaused
+                        if (shouldPlay) {
+                            if (decodeThread?.isAlive != true && renderThread?.isAlive != true) {
+                                startWorkers(targetDecoder, r)
+                            }
+                        } else if (renderer === r && (closeStarted.get() || hasFailed || !playbackWasRequested || isPaused)) {
                             r.pause()
                         }
                     }
@@ -553,9 +555,7 @@ class AudioPlayer(
         signalStateChanged()
     }
 
-    fun seekTo(position: Long) {
-        requestSeek(position)
-    }
+    fun seekTo(position: Long): Boolean = requestSeek(position) >= 0L
 
     fun seekToAwait(
         position: Long,
@@ -731,6 +731,13 @@ class AudioPlayer(
     fun getFastCurrentPosition(): Long {
         activeSeekPosition?.let { return it }
         renderer?.let { return it.getFastPlayedPositionMs().coerceAtLeast(0L) }
+        return decoder?.getCurrentPosition()?.coerceAtLeast(0L) ?: 0L
+    }
+
+    /** Lock-free last hardware-measured position without wall-clock extrapolation, for reporting boundaries. */
+    internal fun getMeasuredCurrentPosition(): Long {
+        activeSeekPosition?.let { return it }
+        renderer?.let { return it.getMeasuredPlayedPositionMs().coerceAtLeast(0L) }
         return decoder?.getCurrentPosition()?.coerceAtLeast(0L) ?: 0L
     }
 
