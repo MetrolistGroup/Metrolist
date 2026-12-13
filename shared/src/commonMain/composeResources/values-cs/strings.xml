@@ -2350,7 +2350,7 @@
     <string name="device_connect_account_unresolved">Identita účtu není k dispozici. Přihlaste se znovu na obou zařízeních a vyberte stejný YouTube kanál.</string>
     <string name="play_oldest_first">Přehrát od nejstarší</string>
     <string name="lyrics_romanization_show_original">Zobrazit originál</string>
-    <string name="lyrics_romanization_show_original_description">Zobrazí původní řádek pod přepisem</string>
+    <string name="lyrics_romanization_show_original_description">Zobrazit původní text pod jeho výslovností v latince</string>
     <string name="move_to_bottom">Přesunout na konec</string>
     <string name="move_to_top">Přesunout na začátek</string>
     <string name="playback_error_message">Chyba přehrávání: %1$s</string>
@@ -2606,7 +2606,7 @@
     <string name="lyrics_romanization_larger_text">Větší písmo: přepis do latinky nebo text skladby</string>
     <string name="lyrics_romanization_larger_text_description">Zvolte, zda se při současném zobrazení zobrazí větším písmem text skladby, nebo jeho přepis do latinky.</string>
     <string name="lyrics_romanization_show_romanization">Zobrazit přepis do latinky</string>
-    <string name="lyrics_romanization_show_romanization_description">Zobrazí přepis do latinky pod textem skladby</string>
+    <string name="lyrics_romanization_show_romanization_description">Zobrazit výslovnost textu v latince pod původním textem</string>
     <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
     <string name="lyrics_color_follow_theme">Podle motivu</string>
     <string name="listen_together_server_maintainer">Správce</string>
@@ -2943,4 +2943,11 @@
     <string name="cast_listen_together_active">Před odesíláním opusťte Listen Together.</string>
     <string name="cast_device_description_url">URL popisu zařízení</string>
     <string name="cast_device_description_url_hint">Použijte adresu URL popisu zařízení (HTTP) daného přehrávače s jeho privátní adresou IPv4. Názvy hostitelů nejsou podporovány.</string>
+    <string name="discord_activity_sharing_hint">Pokud ostatní nevidí vaši hudbu, zkontrolujte položku Sdílet moji aktivitu v nastavení Discordu na tomto účtu.</string>
+    <string name="lyrics_provider_limusic_description">Komunitní texty synchronizované s přesným YouTube videem</string>
+    <string name="device_connect_server_port_label">Opravený port serveru</string>
+    <string name="device_connect_server_port_hint">Zadejte 1024 až 65535 nebo 0 pro automatický.</string>
+    <string name="device_connect_server_port_auto">Automatický (náhodně)</string>
+    <string name="device_connect_server_port_auto_active">Automatický (%1$d)</string>
+    <string name="artist_about_title">O umělci</string>
 </resources>
