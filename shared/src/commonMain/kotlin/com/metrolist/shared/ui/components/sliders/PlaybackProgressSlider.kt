@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -80,13 +81,15 @@ fun PlaybackProgressSlider(
 
     val latestValue by rememberUpdatedState(value)
     val latestValueProvider by rememberUpdatedState(valueProvider)
-    val sliderState =
-        rememberSliderState(
-            value =
+    val initialValue =
+        remember {
+            Snapshot.withoutReadObservation {
                 (valueProvider?.invoke() ?: value)
                     .takeIf { it.isFinite() }
-                    ?.coerceIn(0f, 1f) ?: 0f,
-        )
+                    ?.coerceIn(0f, 1f) ?: 0f
+            }
+        }
+    val sliderState = rememberSliderState(value = initialValue)
     LaunchedEffect(sliderState) {
         snapshotFlow { latestValueProvider?.invoke() ?: latestValue }.collect { position ->
             sliderState.value = position.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f

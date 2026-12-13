@@ -652,10 +652,16 @@ class MusicPlayer(
                 }
                 stalledPlayer?.let { playbackPlayer ->
                     synchronized(playerLock) {
-                        if (audioPlayer !== playbackPlayer || currentPlaybackInstanceId != stalledPlaybackInstanceId ||
+                        if (
+                            sampleSnapshot.controlGeneration != controlStateGeneration ||
+                            audioPlayer !== playbackPlayer ||
+                            currentPlaybackInstanceId != stalledPlaybackInstanceId ||
                             activeDirectRenewals[playbackPlayer] != null
                         ) {
                             progressWatchdog.rearm(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()))
+                            if (sampleSnapshot.controlGeneration != controlStateGeneration) {
+                                staleSample = true
+                            }
                             return@synchronized
                         }
                         val resource = currentPlaybackResource.value
@@ -1383,26 +1389,22 @@ class MusicPlayer(
             profileId = currentPlaybackResource.value?.profileId,
         )
         finishFadingOut()
-        val (playbackPlayer, playbackInstanceId) =
-            synchronized(playerLock) {
-                audioPlayer to currentPlaybackInstanceId
-            }
-        val fromPositionMs = playbackPlayer.getMeasuredCurrentPosition()
-        if (!playbackPlayer.seekTo(position)) return
         val normalizedPosition = position.coerceAtLeast(0L)
         synchronized(playerLock) {
-            if (currentPlaybackInstanceId == playbackInstanceId) {
-                controlStateGeneration++
-                recoveryReportingFloor = null
-                playbackReporter.onSeek(
-                    playbackInstanceId = playbackInstanceId,
-                    fromPositionMs = fromPositionMs,
-                    toPositionMs = normalizedPosition,
-                    continuePlaying = playbackPlayer.wantsPlayback,
-                )
-                if (controllerClock == null) {
-                    _currentPosition.value = normalizedPosition
-                }
+            val playbackPlayer = audioPlayer
+            val playbackInstanceId = currentPlaybackInstanceId
+            val fromPositionMs = playbackPlayer.getMeasuredCurrentPosition()
+            if (!playbackPlayer.seekTo(position)) return
+            controlStateGeneration++
+            recoveryReportingFloor = null
+            playbackReporter.onSeek(
+                playbackInstanceId = playbackInstanceId,
+                fromPositionMs = fromPositionMs,
+                toPositionMs = normalizedPosition,
+                continuePlaying = playbackPlayer.wantsPlayback,
+            )
+            if (controllerClock == null) {
+                _currentPosition.value = normalizedPosition
             }
         }
     }

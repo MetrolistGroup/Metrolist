@@ -250,6 +250,7 @@ class AudioPlayer(
             renderer?.let { return@synchronized it }
             try {
                 val created = createRenderer(decoder)
+                created.resetPosition(decoder.getCurrentPosition())
                 if (closeStarted.get() || this.decoder !== decoder) {
                     val _ = runCatching { created.close() }
                     return@synchronized null
@@ -281,6 +282,9 @@ class AudioPlayer(
         if (closeStarted.get() || hasFailed || !playbackWasRequested || isPaused || decoder !== d) {
             r.pause()
             return
+        }
+        if (!isSeeking) {
+            r.resetPosition(d.getCurrentPosition())
         }
 
         isRunning = true
@@ -538,6 +542,9 @@ class AudioPlayer(
                                 startWorkers(targetDecoder, r)
                             }
                         } else if (renderer === r && (closeStarted.get() || hasFailed || !playbackWasRequested || isPaused)) {
+                            if (!isSeeking && decoder === targetDecoder) {
+                                r.resetPosition(targetDecoder.getCurrentPosition())
+                            }
                             r.pause()
                         }
                     }
@@ -578,7 +585,6 @@ class AudioPlayer(
     private fun requestSeek(position: Long): Long {
         val d = decoder ?: return -1L
         val boundedPosition = position.coerceAtLeast(0L)
-        val r = renderer
         val playbackQueue = frameQueue
         val dur = getDuration()
         var requestVersion = -1L
@@ -616,15 +622,15 @@ class AudioPlayer(
                                     val (target, requestVersion) = request
                                     if (decoder !== d) return@Thread
                                     playbackQueue.clear()
-                                    r?.flush()
+                                    renderer?.flush()
                                     d.seekTo(target, managePlaybackPosition = false)
                                     if (decoder !== d) return@Thread
                                     playbackQueue.clear()
-                                    r?.flush()
+                                    renderer?.flush()
                                     synchronized(seekLock) {
                                         if (seekRequestVersion == requestVersion && decoder === d) {
                                             d.finishPlaybackSeek()
-                                            r?.resetPosition(d.getCurrentPosition())
+                                            renderer?.resetPosition(d.getCurrentPosition())
                                             completedSeekVersion = requestVersion
                                             activeSeekPosition = null
                                             synchronized(ptsLock) {
