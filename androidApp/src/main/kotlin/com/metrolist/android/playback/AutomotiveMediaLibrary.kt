@@ -360,8 +360,10 @@ internal class AutomotiveMediaLibrary(
                 }
             }
         }
+
     // Kept apart from mediaItems so a long folder's songs cannot evict the folder's title.
     private val folderTitles = LruCache<String, String>(MAX_FOLDER_TITLES)
+
     private val songQueuesByMediaId = ConcurrentHashMap<String, AutomotiveSongQueue>()
     private val remoteQueueParents = ConcurrentHashMap<String, AutomotiveSongQueue>()
     private val songQueueParents = ConcurrentHashMap<String, String>()
