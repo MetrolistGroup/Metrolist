@@ -1888,7 +1888,7 @@ class MusicPlayer(
                         reporter = previousReporter,
                         instanceId = stoppedPlayback?.first ?: 0L,
                         resource = previousResource,
-                        startPositionMs = outgoing.getMeasuredCurrentPosition(),
+                        startPositionMs = outgoing.getCurrentPosition(),
                         fadeDurationMs = fadeOutDurationMs,
                     )
                 fadingOut = tail

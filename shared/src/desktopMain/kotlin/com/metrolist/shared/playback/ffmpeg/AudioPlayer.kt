@@ -258,8 +258,10 @@ class AudioPlayer(
                 renderer = created
                 created
             } catch (error: Exception) {
-                lastPrepareFailure = error
-                reportPlaybackFailure(error, AudioPlayerFailureSource.RENDERER)
+                if (!closeStarted.get()) {
+                    lastPrepareFailure = error
+                    reportPlaybackFailure(error, AudioPlayerFailureSource.RENDERER)
+                }
                 null
             }
         }
