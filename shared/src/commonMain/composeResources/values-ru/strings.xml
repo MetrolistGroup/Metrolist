@@ -2183,10 +2183,10 @@
     <string name="scrobble_create_account">Создать аккаунт</string>
     <string name="listen_together_description">Слушайте музыку с друзьями в реальном времени. Создайте свою комнату или присоединитесь к существующей по коду</string>
     <string name="listen_together_host_card_title">Создать комнату</string>
-    <string name="listen_together_host_card_desc">Начните сессию и поделитесь кодом. Друзья услышат то, что у вас играет, в реальном времени.</string>
+    <string name="listen_together_host_card_desc">Начните сессию и поделитесь кодом. Друзья в реальном времени услышат то, что у вас играет.</string>
     <string name="listen_together_join_tab">Присоединиться</string>
     <string name="listen_together_enter_code_title">Введите код комнаты</string>
-    <string name="listen_together_enter_code_hint">Попросите у своего друга код из 8 символов.</string>
+    <string name="listen_together_enter_code_hint">Попросите у друга код из 8 символов.</string>
     <string name="listen_together_room">Комната</string>
     <string name="listen_together_now_playing">Играет для всех</string>
     <string name="player_type_classic">Классический</string>
@@ -2649,9 +2649,9 @@
     <string name="lyrics_romanization_larger_text">Крупнее: романизация или текст песни</string>
     <string name="lyrics_romanization_larger_text_description">Выберите, что отображать крупнее при одновременном показе текста песни и романизации.</string>
     <string name="lyrics_romanization_show_original">Показывать оригинал</string>
-    <string name="lyrics_romanization_show_original_description">Отображать строку оригинала ниже</string>
+    <string name="lyrics_romanization_show_original_description">Отображать оригинальный текст песни под его произношением латинскими буквами</string>
     <string name="lyrics_romanization_show_romanization">Показывать романизацию</string>
-    <string name="lyrics_romanization_show_romanization_description">Отображать романизацию под текстом песни</string>
+    <string name="lyrics_romanization_show_romanization_description">Отображать произношение текста песни латинскими буквами под оригиналом</string>
     <string name="sync_playlist">Синхронизировать плейлист</string>
     <string name="cast_stream_port_unavailable">Не удалось открыть локальный порт для потоковой трансляции. Убедитесь, что эта сеть доступна.</string>
     <string name="cast_stream_unreachable">Колонка не запросила аудиопоток. Убедитесь, что брандмауэр разрешает входящие потоковые подключения от колонки и оба устройства находятся в одной сети.</string>
@@ -2951,4 +2951,7 @@
     <string name="device_connect_server_port_hint">Введите от 1024 до 65535 или 0 для автовыбора.</string>
     <string name="device_connect_server_port_auto">Авто (случайный)</string>
     <string name="device_connect_server_port_auto_active">Авто (%1$d)</string>
+    <string name="discord_activity_sharing_hint">Если другие не видят вашу музыку, проверьте параметр «Публиковать активность» в настройках этого аккаунта в Discord.</string>
+    <string name="lyrics_provider_limusic_description">Тексты песен от сообщества, синхронизированные с конкретным видео на YouTube</string>
+    <string name="artist_about_title">Об исполнителе</string>
 </resources>
