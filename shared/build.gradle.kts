@@ -348,9 +348,9 @@ kotlin {
         }
     }
 
+    // Android compilation accepts any JDK 25: F-Droid builds with Debian's OpenJDK.
     jvmToolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
-        vendor.set(jdkVendor)
     }
     applyDefaultHierarchyTemplate()
 
@@ -627,6 +627,27 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { localProperties.load(it) }
 }
 
+val lastFmPropertiesFile = rootProject.file("lastfm.properties")
+val lastFmProperties = Properties()
+if (lastFmPropertiesFile.exists()) {
+    lastFmPropertiesFile.inputStream().use { lastFmProperties.load(it) }
+}
+val committedLastFmKey = lastFmProperties.getProperty("LASTFM_API_KEY").orEmpty().trim()
+val committedLastFmSecret = lastFmProperties.getProperty("LASTFM_SECRET").orEmpty().trim()
+
+// Shared BuildConfig is generated once. Gradle expands abbreviations and aggregate tasks
+// before this callback, so mixed builds use the reproducible values for every target.
+val buildsFoss = objects.property<Boolean>()
+gradle.taskGraph.whenReady {
+    val foss = hasTask(":androidApp:compileFossReleaseKotlin")
+    if (foss) {
+        require(committedLastFmKey.isNotEmpty() && committedLastFmSecret.isNotEmpty()) {
+            "lastfm.properties must define LASTFM_API_KEY and LASTFM_SECRET for the FOSS build"
+        }
+    }
+    buildsFoss.set(foss)
+}
+
 val generateBuildConfig =
     tasks.register("generateBuildConfig") {
         val outputDir =
@@ -635,7 +656,7 @@ val generateBuildConfig =
                 .get()
                 .asFile
 
-        inputs.files(localPropertiesFile)
+        inputs.files(localPropertiesFile, lastFmPropertiesFile)
 
         val lastFmKey =
             providers
@@ -643,7 +664,7 @@ val generateBuildConfig =
                 .filter { it.isNotEmpty() }
                 .orElse(providers.environmentVariable("LASTFM_API_KEY").filter { it.isNotEmpty() })
                 .orElse(providers.provider { localProperties.getProperty("LASTFM_API_KEY").orEmpty() }.filter { it.isNotEmpty() })
-                .orElse(providers.provider { "" })
+                .orElse(committedLastFmKey)
                 .get()
                 .trim()
         val lastFmSecret =
@@ -652,13 +673,12 @@ val generateBuildConfig =
                 .filter { it.isNotEmpty() }
                 .orElse(providers.environmentVariable("LASTFM_SECRET").filter { it.isNotEmpty() })
                 .orElse(providers.provider { localProperties.getProperty("LASTFM_SECRET").orEmpty() }.filter { it.isNotEmpty() })
-                .orElse(providers.provider { "" })
+                .orElse(committedLastFmSecret)
                 .get()
                 .trim()
-        val isIzzyTask = gradle.startParameter.taskNames.any { it.contains("Izzy", ignoreCase = true) }
         val isReleaseTask =
             gradle.startParameter.taskNames.any { name ->
-                name.contains("Izzy", ignoreCase = true) ||
+                name.contains("Foss", ignoreCase = true) ||
                     name.contains("Release", ignoreCase = true) ||
                     name.contains("Benchmark", ignoreCase = true) ||
                     (name.contains("package", ignoreCase = true) && !name.contains("Debug", ignoreCase = true)) ||
@@ -712,11 +732,10 @@ val generateBuildConfig =
                 "LYPRIO_HMAC_KEY must be a base64-encoded 32-byte key"
             }
         }
-        inputs.property("lastFmKey", lastFmKey)
-        inputs.property("lastFmSecret", lastFmSecret)
-        // shortcut: BuildConfig is per invocation, so an Izzy build leaves Lyprio out of every APK it assembles; build Izzy alone.
-        inputs.property("lyprioBaseUrl", if (isIzzyTask) "" else lyprioBaseUrl)
-        inputs.property("lyprioHmacKey", if (isIzzyTask) "" else lyprioHmacKey)
+        inputs.property("lastFmKey", buildsFoss.map { if (it) committedLastFmKey else lastFmKey })
+        inputs.property("lastFmSecret", buildsFoss.map { if (it) committedLastFmSecret else lastFmSecret })
+        inputs.property("lyprioBaseUrl", buildsFoss.map { if (it) "" else lyprioBaseUrl })
+        inputs.property("lyprioHmacKey", buildsFoss.map { if (it) "" else lyprioHmacKey })
         val sourceRevision =
             providers
                 .gradleProperty("metrolist.sourceRevision")
@@ -729,7 +748,7 @@ val generateBuildConfig =
         inputs.property("sourceRevision", sourceRevision)
         inputs.property("bundledLanguageTags", bundledLanguageTags.joinToString(","))
 
-        inputs.property("debug", debugValue)
+        inputs.property("debug", buildsFoss.map { metrolistDebugProp ?: xcodeDebug ?: (!it && !isReleaseTask) })
 
         outputs.dir(outputDir)
         outputs.cacheIf { false }
@@ -966,10 +985,11 @@ tasks.withType<KotlinNativeSimulatorTest>().configureEach {
 
 tasks.withType<Test>().configureEach {
     jvmArgs("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
+    val androidHostTest = name == "testAndroidHostTest"
     javaLauncher.set(
         javaToolchainService.launcherFor {
             languageVersion.set(JavaLanguageVersion.of(25))
-            vendor.set(jdkVendor)
+            if (!androidHostTest) vendor.set(jdkVendor)
         },
     )
     inputs.property("runLiveLyricsTests", runLiveLyricsTests)

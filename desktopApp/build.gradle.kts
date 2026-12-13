@@ -24,12 +24,32 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
+// Compose resolves its packaging JDK before Gradle expands task selectors. Recognize
+// Android aggregates and camel-case abbreviations such as assembleRelease and aFR.
+fun isAndroidRequest(path: String): Boolean {
+    val task = path.removePrefix(":")
+    if (task.startsWith("androidApp:") || task == "shared:testAndroidHostTest") return true
+    if (':' in task) return false
+    if (task == "testAndroidHostTest" || task.contains("Foss") || task.contains("Standard")) return true
+
+    val words = task.split(Regex("(?=[A-Z])"))
+    if (words.size !in 2..3 || words.first().isEmpty()) return false
+    if (!"assemble".startsWith(words.first()) && !"bundle".startsWith(words.first())) return false
+    if (words.size == 3 && !"Foss".startsWith(words[1]) && !"Standard".startsWith(words[1])) return false
+    return listOf("Release", "Debug", "Benchmark").any { it.startsWith(words.last()) }
+}
+
+val isAndroidOnlyBuild =
+    gradle.startParameter.taskNames.filterNot { it.substringAfterLast(':') == "clean" }.let { names ->
+        names.isNotEmpty() && names.all(::isAndroidRequest)
+    }
+
 // Adoptium publishes no Windows ARM64 JDK 25; Microsoft's OpenJDK build is the one available there.
 val jdkVendor =
-    if (System.getProperty("os.name").startsWith("Windows") && System.getProperty("os.arch") == "aarch64") {
-        JvmVendorSpec.MICROSOFT
-    } else {
-        JvmVendorSpec.ADOPTIUM
+    when {
+        isAndroidOnlyBuild -> null
+        System.getProperty("os.name").startsWith("Windows") && System.getProperty("os.arch") == "aarch64" -> JvmVendorSpec.MICROSOFT
+        else -> JvmVendorSpec.ADOPTIUM
     }
 
 val currentOperatingSystem =
@@ -254,7 +274,7 @@ val arm64WebViewJar =
 kotlin {
     jvmToolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
-        vendor.set(jdkVendor)
+        jdkVendor?.let(vendor::set)
     }
     jvm {
         compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
@@ -788,6 +808,7 @@ compose.desktop {
                     .get()
                     .metadata.installationPath.asFile.absolutePath
             ).also { home ->
+                if (isAndroidOnlyBuild) return@also
                 val release = Properties().apply { file("$home/release").inputStream().use(::load) }
                 val javaVersion = Runtime.Version.parse(release.getProperty("JAVA_VERSION").trim('"'))
                 require(javaVersion.feature() == 25 && javaVersion >= Runtime.Version.parse("25.0.5.1")) {

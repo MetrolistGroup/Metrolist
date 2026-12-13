@@ -10,15 +10,17 @@ class CollectAndroidApksTest(unittest.TestCase):
     def test_collects_universal_apk_and_rejects_splits(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            self.metadata(root, "release", ["universal"])
+            self.metadata(root, "standardRelease", ["universal"])
+            with self.assertRaises(ValueError):
+                collect(root, root / "bad", "14.0.0-rc0", "foss")
             (root / "stale.apk").write_bytes(b"stale")
             collect(root, root / "dist", "14.0.0-rc0", "release")
             self.assertEqual({"Metrolist.apk"}, {path.name for path in (root / "dist").iterdir()})
             self.assertEqual(b"universal", (root / "dist/Metrolist.apk").read_bytes())
-            self.metadata(root, "release", ["universal", "arm64-v8a"])
+            self.metadata(root, "standardRelease", ["universal", "arm64-v8a"])
             with self.assertRaises(ValueError):
                 collect(root, root / "split", "14.0.0-rc0", "release")
-            self.metadata(root, "release", ["arm64-v8a"])
+            self.metadata(root, "standardRelease", ["arm64-v8a"])
             with self.assertRaises(ValueError):
                 collect(root, root / "split", "14.0.0-rc0", "release")
             self.assertFalse((root / "split").exists())
@@ -26,7 +28,7 @@ class CollectAndroidApksTest(unittest.TestCase):
     def test_debug_and_invalid_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            metadata = self.metadata(root, "debug", ["universal"])
+            metadata = self.metadata(root, "standardDebug", ["universal"])
             collect(root, root / "dist", "14.0.0-rc0", "debug")
             self.assertTrue((root / "dist/metrolist-android-14.0.0-rc0-debug.apk").is_file())
             with self.assertRaises(ValueError):
@@ -42,17 +44,10 @@ class CollectAndroidApksTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 collect(root, root / "bad", "14.0.0-rc0", "debug")
 
-    def test_izzy_apk_name(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            self.metadata(root, "izzy", ["universal"])
-            collect(root, root / "dist", "14.0.0-rc0", "izzy")
-            self.assertEqual({"Metrolist-izzy.apk"}, {path.name for path in (root / "dist").iterdir()})
-
     def test_nightly_build_metadata_version(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            metadata = self.metadata(root, "release", ["universal"])
+            metadata = self.metadata(root, "standardRelease", ["universal"])
             metadata["elements"][0]["versionName"] = "14.0.0+abcdef0"
             (root / "output-metadata.json").write_text(json.dumps(metadata))
             collect(root, root / "dist", "14.0.0+abcdef0", "release")
