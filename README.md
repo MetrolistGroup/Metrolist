@@ -35,12 +35,12 @@
 
 <h1><a id="screenshots"></a>Android screenshots</h1>
 
-<img src="fastlane/metadata/android/en-US/images/Screenshots/1.png" alt="Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/2.png" alt="Library screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/3.png" alt="Recognize music screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/4.png" alt="Listen together screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/5.png" alt="Player screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/6.png" alt="Account menu" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-1.png" alt="Android - Home screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-2.png" alt="Android - Library screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-3.png" alt="Android - Recognize music screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-4.png" alt="Android - Listen together screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-5.png" alt="Android - Player screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-6.png" alt="Android - Account menu" width="30%" />
 
 </div>
 
@@ -58,12 +58,12 @@
 
 <h1><a id="screenshots"></a>iOS screenshots</h1>
 
-<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-1.png" alt="Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-2.png" alt="Library screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-3.png" alt="Listen together screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-4.png" alt="Player screen screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-5.png" alt="Artist screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/ios-6.png" alt="Account menu" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-1.png" alt="iOS - Home screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-2.png" alt="iOS - Library screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-3.png" alt="iOS - Listen together screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-4.png" alt="iOS - Player screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-5.png" alt="iOS - Artist screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-6.png" alt="iOS - Account menu" width="30%" />
 
 </div>
 
