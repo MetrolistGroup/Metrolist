@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
 
 package com.metrolist.desktop.ui.components
 
@@ -47,8 +47,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderColors
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +70,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
@@ -74,7 +79,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -115,11 +122,14 @@ import com.metrolist.shared.generated.resources.enter_focus_mode
 import com.metrolist.shared.generated.resources.exit_focus_mode
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.miniplayer
+import com.metrolist.shared.generated.resources.mute
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.no_track_playing
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
+import com.metrolist.shared.generated.resources.unmute
+import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.PlayerBackgroundStyle
@@ -484,10 +494,18 @@ private fun StandardMiniplayer(
                             }
                         }
 
-                        if (!isListenTogetherGuest) {
-                            Spacer(Modifier.height(if (adaptive && !showMetadata) 16.dp else 8.dp))
+                        Spacer(Modifier.height(if (adaptive && !showMetadata) 16.dp else 8.dp))
 
-                            PlaybackControls(colorScheme)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (!isListenTogetherGuest) {
+                                PlaybackControls(colorScheme)
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            MiniplayerVolume(
+                                iconTint = colorScheme.onSurfaceVariant,
+                                sliderColors = SliderDefaults.colors(),
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
@@ -857,6 +875,19 @@ private fun FocusModeMiniplayer(
                                 }
                             }
                         }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        MiniplayerVolume(
+                            iconTint = Color.White,
+                            sliderColors =
+                                SliderDefaults.colors(
+                                    thumbColor = Color.White,
+                                    activeTrackColor = Color.White,
+                                    inactiveTrackColor = Color.White.copy(alpha = 0.3f),
+                                ),
+                            modifier = Modifier.width(200.dp),
+                        )
                     }
 
                     MiniplayerProgress(
@@ -984,6 +1015,87 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
                 ),
             modifier = Modifier.fillMaxHeight().weight(nextButtonWeight),
         ) { Icon(MetrolistIcons.Rounded.SkipNext, stringResource(Res.string.next), modifier = Modifier.size(20.dp)) }
+    }
+}
+
+@Composable
+private fun MiniplayerVolume(
+    iconTint: Color,
+    sliderColors: SliderColors,
+    modifier: Modifier = Modifier,
+) {
+    val volume = PlayerState.volume
+    val volumeLabel = stringResource(Res.string.volume)
+    val sliderInteraction = remember { MutableInteractionSource() }
+    val sliderState = rememberSliderState(value = volume)
+    sliderState.value = volume
+    BoxWithConstraints(
+        modifier.onPointerEvent(PointerEventType.Scroll) { event ->
+            val delta =
+                event.changes
+                    .firstOrNull()
+                    ?.scrollDelta
+                    ?.y ?: 0f
+            PlayerState.setVolumeLevel(PlayerState.volume - delta * 0.05f)
+            event.changes.forEach { it.consume() }
+        },
+    ) {
+        // Narrow Linux windows can leave no room beside the playback controls.
+        if (maxWidth < 32.dp) return@BoxWithConstraints
+        val showSlider = maxWidth >= 80.dp
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = {
+                    if (volume > 0f) {
+                        PlayerState.previousVolume = volume
+                        PlayerState.setVolumeLevel(0f)
+                    } else {
+                        PlayerState.setVolumeLevel(PlayerState.previousVolume)
+                    }
+                },
+                modifier = Modifier.size(32.dp),
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    when {
+                        volume > 0.66f -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                        volume > 0f -> MetrolistIcons.AutoMirrored.Filled.VolumeDown
+                        else -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                    },
+                    stringResource(if (volume > 0f) Res.string.mute else Res.string.unmute),
+                    modifier = Modifier.size(18.dp),
+                    tint = iconTint,
+                )
+            }
+            if (showSlider) {
+                Slider(
+                    state = sliderState,
+                    onValueChange = PlayerState::setVolumeLevel,
+                    colors = sliderColors,
+                    interactionSource = sliderInteraction,
+                    thumb = {
+                        SliderDefaults.Thumb(
+                            interactionSource = sliderInteraction,
+                            colors = sliderColors,
+                            thumbSize = DpSize(4.dp, 20.dp),
+                        )
+                    },
+                    track = {
+                        SliderDefaults.Track(
+                            sliderState = it,
+                            modifier = Modifier.height(6.dp),
+                            colors = sliderColors,
+                            drawStopIndicator = null,
+                        )
+                    },
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .height(32.dp)
+                            .semantics { contentDescription = volumeLabel },
+                )
+            }
+        }
     }
 }
 
