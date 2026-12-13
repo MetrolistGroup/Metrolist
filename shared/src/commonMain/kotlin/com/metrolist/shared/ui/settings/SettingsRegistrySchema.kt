@@ -111,6 +111,7 @@ data class SharedSettingsHost(
     val externalPages: Set<SettingsPageId> = emptySet(),
     val initialPage: SettingsPageId? = null,
     val singlePane: Boolean = false,
+    val supportsHyprlandMiniplayerPin: Boolean = false,
     val onPageChanged: (SettingsPageId?) -> Unit = {},
     val onOpenPage: (SettingsPageId) -> Unit = {},
     val onSettingChanged: (SettingsChangeEffect, Boolean?) -> Unit = { _, _ -> },

@@ -59,6 +59,7 @@ import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.DesktopFontManager
 import com.metrolist.desktop.utils.SentryManager
 import com.metrolist.desktop.utils.pickDesktopFile
+import com.metrolist.desktop.window.hyprlandCommandSocket
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_font_active
 import com.metrolist.shared.generated.resources.app_font_checking
@@ -394,6 +395,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                 host =
                     SharedSettingsHost(
                         platform = SettingsPlatform.DESKTOP,
+                        supportsHyprlandMiniplayerPin = hyprlandCommandSocket() != null,
                         onSwitchYouTubeChannel = if (AuthState.isSignedIn) ({ UiState.showSwitchChannel = true }) else null,
                         lyricsPreview = { modifier ->
                             val song = PlayerState.currentTrack

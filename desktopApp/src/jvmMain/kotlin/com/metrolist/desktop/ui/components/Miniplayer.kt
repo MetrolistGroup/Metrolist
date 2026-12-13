@@ -114,6 +114,8 @@ import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.WindowVisibility
 import com.metrolist.desktop.window.WindowsMiniPlayerWindowFrame
 import com.metrolist.desktop.window.asComposeFrameWindowScope
+import com.metrolist.desktop.window.hyprlandCommandSocket
+import com.metrolist.desktop.window.pinHyprlandMiniplayer
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cd_playback_position
@@ -161,6 +163,15 @@ private val miniplayerLyricsHeight = 240.dp
 fun MiniplayerWindow() {
     if (!PlayerState.showMiniplayer) return
 
+    val miniplayerTitle = stringResource(Res.string.miniplayer)
+    val pinOnOpen = remember { Settings.shared.pinMiniplayerOnHyprland }
+    val hyprlandSocket = remember { hyprlandCommandSocket() }
+    if (pinOnOpen && hyprlandSocket != null) {
+        LaunchedEffect(hyprlandSocket, miniplayerTitle) {
+            pinHyprlandMiniplayer(hyprlandSocket, miniplayerTitle)
+        }
+    }
+
     val isFocusMode = PlayerState.miniplayerFocusMode
     val showLyricsOnPlayer = Settings.shared.showLyricsOnPlayer
     val windowSize =
@@ -204,7 +215,7 @@ fun MiniplayerWindow() {
 
     DesktopWindow(
         onCloseRequest = { PlayerState.showMiniplayer = false },
-        title = stringResource(Res.string.miniplayer),
+        title = miniplayerTitle,
         resizable = false,
         visible = true,
         undecorated = !OsUtil.isWindows,

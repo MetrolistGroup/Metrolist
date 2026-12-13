@@ -360,6 +360,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.showTaskbarProgress,
                 ) { settings.showTaskbarProgress = it }
             }
+            if (host.supportsHyprlandMiniplayerPin) {
+                group("desktopMiniplayer", stringResource(Res.string.miniplayer)) {
+                    switch(
+                        id = "pinMiniplayerOnHyprland",
+                        title = stringResource(Res.string.pin_miniplayer_on_hyprland),
+                        description = stringResource(Res.string.pin_miniplayer_on_hyprland_description),
+                        checked = settings.pinMiniplayerOnHyprland,
+                    ) { settings.pinMiniplayerOnHyprland = it }
+                }
+            }
         }
         if (host.platform != SettingsPlatform.DESKTOP) {
             group("playerAppearance", stringResource(Res.string.appearance_player)) {
