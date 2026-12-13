@@ -1038,16 +1038,19 @@ private fun SuffixedSubtitle(
     ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val full = measurables[1].measure(loose.copy(maxWidth = Constraints.Infinity))
-        // Lookahead and the final measure pass can select different suffixes, so both must be measured.
         val compact = measurables[2].measure(loose)
         val artistWidth = measurables[0].maxIntrinsicWidth(constraints.maxHeight)
-        val suffix = if (artistWidth.toLong() + full.width <= constraints.maxWidth) full else compact
+        val fullFits = artistWidth.toLong() + full.width <= constraints.maxWidth
+        val suffix = if (fullFits) full else compact
         val artist = measurables[0].measure(loose.copy(maxWidth = (constraints.maxWidth - suffix.width).coerceAtLeast(0)))
         val width = constraints.constrainWidth(artist.width + suffix.width)
         val height = constraints.constrainHeight(maxOf(artist.height, suffix.height))
+        // The final width can select either suffix, so give both a lookahead position.
+        val placeBoth = isLookingAhead
         layout(width, height) {
             artist.placeRelative(0, (height - artist.height) / 2)
-            suffix.placeRelative(artist.width, (height - suffix.height) / 2)
+            if (placeBoth || fullFits) full.placeRelative(artist.width, (height - full.height) / 2)
+            if (placeBoth || !fullFits) compact.placeRelative(artist.width, (height - compact.height) / 2)
         }
     }
 }
