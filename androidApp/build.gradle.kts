@@ -249,7 +249,7 @@ sentry {
     if (!includeCrashReporting) ignoredBuildTypes.add("release")
     tracingInstrumentation.enabled.set(false)
     org.set("metrolistgroup")
-    projectName.set("metrolist")
+    projectName.set("metrolist-kmp")
     authToken.set(sentryAuthToken)
 }
 

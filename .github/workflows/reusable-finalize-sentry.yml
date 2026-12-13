@@ -32,7 +32,7 @@ jobs:
           import sys
           from urllib.parse import quote
           print(quote(sys.argv[1], safe=""))
-          print(json.dumps({"version": sys.argv[1], "projects": ["metrolist"], "refs": [{"repository": sys.argv[3], "commit": sys.argv[4]}]}, separators=(",", ":")))
+          print(json.dumps({"version": sys.argv[1], "projects": ["metrolist-kmp"], "refs": [{"repository": sys.argv[3], "commit": sys.argv[4]}]}, separators=(",", ":")))
           print(json.dumps({"dateReleased": sys.argv[2]}, separators=(",", ":")))
           PY
             )
