@@ -95,6 +95,7 @@ class AudioRenderer internal constructor(
     @Volatile
     private var hasWrittenAudio = false
 
+    @Volatile
     private var desiredLineActive = true
     private var deviceSwitchPending = false
 
@@ -548,6 +549,46 @@ class AudioRenderer internal constructor(
         generation: Long,
         isCurrent: () -> Boolean,
     ): Int {
+        if (activeLine is PipeWireAudioSink) {
+            return synchronized(safeLock) {
+                if (closed || generation != outputGeneration || !isCurrent() || line !== activeLine || !activeLine.isOpen) return 0
+                val chunk = replayOutputChunks.getOrNull(replayOutputChunkIndex) ?: return 0
+                val chunkOffset = replayOutputChunkOffset
+                val baseFrame = replayOutputFrame
+                val availableBytes =
+                    try {
+                        activeLine.available()
+                    } catch (error: Exception) {
+                        if (!activeLine.isOpen) return 0
+                        throw error
+                    }
+                val writableBytes = minOf(chunk.size - chunkOffset, availableBytes) / audioFormat.frameSize * audioFormat.frameSize
+                if (writableBytes <= 0) return 0
+                val boost = normalizationGain
+                val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
+                val outputData = if (scaled) applyVolume(chunk, chunkOffset, writableBytes, boost, baseFrame) else chunk
+                val writtenBytes =
+                    try {
+                        activeLine.write(outputData, if (scaled) 0 else chunkOffset, writableBytes)
+                    } catch (error: Exception) {
+                        if (!activeLine.isOpen) return 0
+                        throw error
+                    }
+                if (writtenBytes > 0) {
+                    replayOutputFrame += writtenBytes / audioFormat.frameSize
+                    replayOutputChunkOffset += writtenBytes
+                    if (replayOutputChunkOffset >= chunk.size) {
+                        replayOutputChunkIndex++
+                        replayOutputChunkOffset = 0
+                    }
+                    discardPlayedOutputLocked(activeLine.longFramePosition)
+                    expectingOutput = replayOutputChunkIndex < replayOutputChunks.size || pendingOutputChunks.isNotEmpty()
+                    lastWriteAtNs = System.nanoTime()
+                    publishClockSnapshotLocked(positionClock.position(lastValidOutputFrame))
+                }
+                writtenBytes
+            }
+        }
         val (chunk, chunkOffset, baseFrame) =
             synchronized(safeLock) {
                 if (closed || generation != outputGeneration || !isCurrent() || line !== activeLine) return 0
@@ -556,7 +597,8 @@ class AudioRenderer internal constructor(
             }
         var writtenBytes = 0
         var hwFrame: Long? = null
-        if (activeLine is PipeWireAudioSink) {
+        synchronized(lineControlLock) {
+            if (closed || generation != outputGeneration || !isCurrent() || line !== activeLine || !activeLine.isOpen) return 0
             val availableBytes =
                 try {
                     activeLine.available()
@@ -576,32 +618,8 @@ class AudioRenderer internal constructor(
                     if (!activeLine.isOpen) return 0
                     throw error
                 }
-            if (writtenBytes > 0) hwFrame = activeLine.longFramePosition
-        } else {
-            synchronized(lineControlLock) {
-                if (closed || generation != outputGeneration || !isCurrent() || line !== activeLine || !activeLine.isOpen) return 0
-                val availableBytes =
-                    try {
-                        activeLine.available()
-                    } catch (error: Exception) {
-                        if (!activeLine.isOpen) return 0
-                        throw error
-                    }
-                val writableBytes = minOf(chunk.size - chunkOffset, availableBytes) / audioFormat.frameSize * audioFormat.frameSize
-                if (writableBytes <= 0) return 0
-                val boost = normalizationGain
-                val scaled = appliedVolume != 1f || volume != 1f || boost > 1f
-                val outputData = if (scaled) applyVolume(chunk, chunkOffset, writableBytes, boost, baseFrame) else chunk
-                writtenBytes =
-                    try {
-                        activeLine.write(outputData, if (scaled) 0 else chunkOffset, writableBytes)
-                    } catch (error: Exception) {
-                        if (!activeLine.isOpen) return 0
-                        throw error
-                    }
-                if (writtenBytes > 0 && activeLine.isOpen) {
-                    hwFrame = runCatching { activeLine.longFramePosition }.getOrNull()
-                }
+            if (writtenBytes > 0 && activeLine.isOpen) {
+                hwFrame = runCatching { activeLine.longFramePosition }.getOrNull()
             }
         }
         if (writtenBytes > 0) {
@@ -684,19 +702,21 @@ class AudioRenderer internal constructor(
     }
 
     private fun drainLineSync() {
+        var ownsWorker = true
         try {
             while (true) {
                 synchronized(lineSyncStateLock) {
-                    if (!lineSyncPending) {
+                    if (!lineSyncPending || closed) {
                         lineSyncRunning = false
+                        if (closed) lineSyncPending = false
+                        ownsWorker = false
                         return
                     }
                     lineSyncPending = false
                 }
                 val needsReopen =
                     synchronized(safeLock) {
-                        if (closed) return
-                        deviceSwitchPending
+                        if (closed) false else deviceSwitchPending
                     }
                 if (needsReopen) {
                     try {
@@ -704,13 +724,11 @@ class AudioRenderer internal constructor(
                     } catch (_: Exception) {
                     }
                 }
-                val (targetActive, currentLine) =
-                    synchronized(safeLock) {
-                        if (closed) return
-                        desiredLineActive to line
-                    }
+                if (closed) continue
+                val currentLine = line
                 synchronized(lineControlLock) {
                     if (!closed && line === currentLine && currentLine.isOpen) {
+                        val targetActive = desiredLineActive
                         if (targetActive && !currentLine.isActive) {
                             try {
                                 currentLine.start()
@@ -727,9 +745,11 @@ class AudioRenderer internal constructor(
                 refreshClockFromHardware(currentLine)
             }
         } finally {
-            synchronized(lineSyncStateLock) {
-                lineSyncRunning = false
-                if (closed) lineSyncPending = false
+            if (ownsWorker) {
+                synchronized(lineSyncStateLock) {
+                    lineSyncRunning = false
+                    if (closed) lineSyncPending = false
+                }
             }
         }
     }

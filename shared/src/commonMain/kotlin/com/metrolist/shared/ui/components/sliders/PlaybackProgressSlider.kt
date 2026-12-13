@@ -72,28 +72,25 @@ fun PlaybackProgressSlider(
     bufferedFractionProvider: () -> Float = { bufferedFraction },
     animate: Boolean = true,
     trackThicknessDp: Float = Settings.shared.sliderTrackThicknessDp,
-    valueProvider: () -> Float = { value },
+    valueProvider: (() -> Float)? = null,
     songId: String? = null,
     metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
+    val latestValue by rememberUpdatedState(value)
     val latestValueProvider by rememberUpdatedState(valueProvider)
     val sliderState =
         rememberSliderState(
             value =
-                value
-                    .takeIf {
-                        it.isFinite()
-                    }?.coerceIn(0f, 1f) ?: 0f,
+                (valueProvider?.invoke() ?: value)
+                    .takeIf { it.isFinite() }
+                    ?.coerceIn(0f, 1f) ?: 0f,
         )
     LaunchedEffect(sliderState) {
-        snapshotFlow { latestValueProvider() }.collect { position ->
+        snapshotFlow { latestValueProvider?.invoke() ?: latestValue }.collect { position ->
             sliderState.value = position.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         }
-    }
-    LaunchedEffect(value) {
-        sliderState.value = value.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
     }
 
     val focused by interactionSource.collectIsFocusedAsState()

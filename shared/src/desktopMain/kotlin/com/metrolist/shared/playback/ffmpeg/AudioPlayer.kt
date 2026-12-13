@@ -71,6 +71,7 @@ class AudioPlayer(
     private var atEnd = false
 
     private var startPending = false
+    private var startGeneration = 0L
 
     @Volatile
     private var frameQueue = LinkedBlockingQueue<QueuedAudioFrame>(15)
@@ -245,9 +246,16 @@ class AudioPlayer(
 
     private fun ensureRenderer(decoder: AudioDecoder): AudioRenderer? =
         synchronized(preparationLock) {
+            if (closeStarted.get() || this.decoder !== decoder) return@synchronized null
             renderer?.let { return@synchronized it }
             try {
-                createRenderer(decoder).also { renderer = it }
+                val created = createRenderer(decoder)
+                if (closeStarted.get() || this.decoder !== decoder) {
+                    val _ = runCatching { created.close() }
+                    return@synchronized null
+                }
+                renderer = created
+                created
             } catch (error: Exception) {
                 lastPrepareFailure = error
                 reportPlaybackFailure(error, AudioPlayerFailureSource.RENDERER)
@@ -260,11 +268,26 @@ class AudioPlayer(
 
         val d = decoder ?: return
         val r = ensureRenderer(d) ?: return
-
-        isRunning = true
         isPaused = false
         playbackWasRequested = true
+        startWorkers(d, r)
+    }
+
+    private fun startWorkers(
+        d: AudioDecoder,
+        r: AudioRenderer,
+    ) {
+        if (decodeThread?.isAlive == true || renderThread?.isAlive == true) return
+        if (closeStarted.get() || hasFailed || !playbackWasRequested || isPaused || decoder !== d) {
+            r.pause()
+            return
+        }
+
+        isRunning = true
         r.resume()
+        if (closeStarted.get() || !playbackWasRequested || isPaused) {
+            r.pause()
+        }
         signalStateChanged()
         val playbackQueue = frameQueue
 
@@ -461,37 +484,65 @@ class AudioPlayer(
     }
 
     fun resume() {
-        var startAsync = false
+        var asyncStart: Pair<AudioDecoder, Long>? = null
         synchronized(seekLock) {
             playbackWasRequested = true
             if (!hasFailed && (atEnd || (getDuration() > 0L && getFastCurrentPosition() >= getDuration()))) {
                 requestSeek(0L)
             }
             if (!hasFailed && decodeThread?.isAlive != true && renderThread?.isAlive != true) {
-                if (renderer != null) {
-                    play()
-                } else if (!startPending && !closeStarted.get()) {
+                val existingRenderer = renderer
+                val currentDecoder = decoder
+                if (existingRenderer != null && currentDecoder != null) {
                     isPaused = false
-                    startPending = true
-                    startAsync = true
+                    startWorkers(currentDecoder, existingRenderer)
+                } else if (currentDecoder != null && !closeStarted.get()) {
+                    isPaused = false
+                    if (!startPending) {
+                        startPending = true
+                        asyncStart = currentDecoder to ++startGeneration
+                    }
                 }
             } else {
                 renderer?.resume()
                 isPaused = false
             }
         }
-        if (startAsync) {
+        asyncStart?.let { (targetDecoder, gen) ->
             Thread({
                 try {
+                    val shouldOpen =
+                        synchronized(seekLock) {
+                            val active =
+                                !closeStarted.get() && !hasFailed &&
+                                    startGeneration == gen &&
+                                    decoder === targetDecoder &&
+                                    playbackWasRequested && !isPaused &&
+                                    decodeThread?.isAlive != true && renderThread?.isAlive != true
+                            if (!active && startGeneration == gen) startPending = false
+                            active
+                        }
+                    if (!shouldOpen) return@Thread
+                    // Open audio output outside seekLock so seeks and pauses never block on device initialization.
+                    val r = ensureRenderer(targetDecoder) ?: return@Thread
                     synchronized(seekLock) {
-                        if (!closeStarted.get() && !hasFailed && playbackWasRequested &&
+                        if (startGeneration == gen) startPending = false
+                        if (
+                            !closeStarted.get() && !hasFailed &&
+                            startGeneration == gen &&
+                            decoder === targetDecoder &&
+                            playbackWasRequested && !isPaused &&
                             decodeThread?.isAlive != true && renderThread?.isAlive != true
                         ) {
-                            play()
+                            startWorkers(targetDecoder, r)
+                        } else {
+                            r.pause()
                         }
                     }
                 } finally {
-                    synchronized(seekLock) { startPending = false }
+                    synchronized(seekLock) {
+                        if (startGeneration == gen) startPending = false
+                    }
                 }
             }, "AudioStart-Thread").apply {
                 isDaemon = true
@@ -793,6 +844,7 @@ class AudioPlayer(
                 pendingSeek = null
                 atEnd = false
                 startPending = false
+                startGeneration++
                 seekRequestVersion++
                 activeSeekPosition = null
                 seekThread?.also { it.interrupt() }
