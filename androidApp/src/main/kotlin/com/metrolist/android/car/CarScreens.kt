@@ -1,6 +1,7 @@
 package com.metrolist.android.car
 
 import android.content.ComponentName
+import android.net.Uri
 import android.os.Bundle
 import android.support.v4.media.session.MediaSessionCompat
 import androidx.annotation.DrawableRes
@@ -43,6 +44,7 @@ import com.metrolist.android.R
 import com.metrolist.android.playback.AutomotiveMediaIds
 import com.metrolist.android.playback.MediaArtworkProvider
 import com.metrolist.android.playback.MusicService
+import com.metrolist.android.playback.squareMediaArtworkUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -343,7 +345,9 @@ internal class CarBrowseScreen(
                 .setOnClickListener { openMediaItem(media, item) }
         metadata.subtitle?.takeIf { it.isNotBlank() }?.let(builder::setText)
         // Grid items must have an image, and some folders such as History have no artwork.
-        builder.setImage(artwork(item) ?: CarIcon.APP_ICON)
+        // Unlike list rows, grid cells do not crop, so ask for a square image.
+        val image = item.mediaMetadata.artworkUri?.let { squareMediaArtworkUri(carContext.packageName, it) }
+        builder.setImage(artwork(image) ?: CarIcon.APP_ICON)
         return builder.build()
     }
 }
@@ -354,8 +358,8 @@ private fun List<MediaItem>.titled() = filterNot { it.mediaMetadata.title.isNull
 private fun title(item: MediaItem): CharSequence = requireNotNull(item.mediaMetadata.title)
 
 // Car hosts only accept content URIs for remote images.
-private fun artwork(item: MediaItem): CarIcon? =
-    item.mediaMetadata.artworkUri
+private fun artwork(uri: Uri?): CarIcon? =
+    uri
         ?.takeIf { it.scheme == "content" }
         ?.let { CarIcon.Builder(IconCompat.createWithContentUri(it)).build() }
 
@@ -382,7 +386,7 @@ private fun mediaRow(
     (metadata.subtitle ?: metadata.artist)?.takeIf { it.isNotBlank() }?.let(builder::addText)
     secondaryText?.let(builder::addText)
     onClick?.let { click -> builder.setOnClickListener { click() } }
-    artwork(item)?.let { builder.setImage(it, Row.IMAGE_TYPE_LARGE) }
+    artwork(metadata.artworkUri)?.let { builder.setImage(it, Row.IMAGE_TYPE_LARGE) }
     return builder.build()
 }
 

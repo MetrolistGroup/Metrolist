@@ -40,6 +40,7 @@ import java.util.concurrent.ConcurrentHashMap
 private const val CURRENT_ARTWORK_TARGET_PX = 512
 private const val CURRENT_ARTWORK_UPGRADE_TIMEOUT_MS = 4_000L
 private const val CURRENT_ARTWORK_RETRY_INTERVAL_MS = 30_000L
+private const val SQUARE_ARTWORK_PARAMETER = "square"
 
 internal fun mediaArtworkUri(
     context: Context,
@@ -59,6 +60,19 @@ internal fun mediaArtworkUri(
     return artworkContentUri(packageName, canonicalArtworkUrl(url), url)
 }
 
+/** Asks the provider for a center square crop of [uri]. URIs of other providers are returned unchanged. */
+internal fun squareMediaArtworkUri(
+    packageName: String,
+    uri: Uri,
+): Uri =
+    if (uri.authority == artworkAuthority(packageName)) {
+        uri.buildUpon().appendQueryParameter(SQUARE_ARTWORK_PARAMETER, "true").build()
+    } else {
+        uri
+    }
+
+private fun artworkAuthority(packageName: String) = "$packageName.media-artwork"
+
 private fun artworkContentUri(
     packageName: String,
     key: String,
@@ -68,7 +82,7 @@ private fun artworkContentUri(
     return Uri
         .Builder()
         .scheme("content")
-        .authority("$packageName.media-artwork")
+        .authority(artworkAuthority(packageName))
         .appendPath("artwork")
         .appendQueryParameter("key", key)
         .build()
@@ -173,6 +187,8 @@ class MediaArtworkProvider : ContentProvider() {
                         }
                     }
                 }
+            }.let { artwork ->
+                if (uri.getBooleanQueryParameter(SQUARE_ARTWORK_PARAMETER, false)) artwork.squareArtwork(appContext) else artwork
             }
         } catch (error: Exception) {
             throw FileNotFoundException().apply { initCause(error) }
@@ -293,6 +309,40 @@ private fun Image.openArtworkBitmap(context: Context): ParcelFileDescriptor {
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     } finally {
         file.delete()
+    }
+}
+
+// Car grid cells fit the whole image, so a wide video or artist image would show as a thin strip.
+private fun ParcelFileDescriptor.squareArtwork(context: Context): ParcelFileDescriptor {
+    try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFileDescriptor(fileDescriptor, null, bounds)
+        val width = bounds.outWidth
+        val height = bounds.outHeight
+        if (width <= 0 || height <= 0 || width == height) return this
+        var sampleSize = 1
+        while (minOf(width, height) / (sampleSize * 2) >= CURRENT_ARTWORK_TARGET_PX) sampleSize *= 2
+        val decoded =
+            BitmapFactory.decodeFileDescriptor(fileDescriptor, null, BitmapFactory.Options().apply { inSampleSize = sampleSize })
+                ?: return this
+        val side = minOf(decoded.width, decoded.height)
+        val square = Bitmap.createBitmap(decoded, (decoded.width - side) / 2, (decoded.height - side) / 2, side, side)
+        val file = File.createTempFile("media-artwork-", ".png", context.cacheDir)
+        try {
+            file.outputStream().use { output ->
+                if (!square.compress(Bitmap.CompressFormat.PNG, 100, output)) return this
+            }
+            val cropped = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            val _ = runCatching { close() }
+            return cropped
+        } finally {
+            file.delete()
+            if (square !== decoded) square.recycle()
+            decoded.recycle()
+        }
+    } catch (_: Exception) {
+        // An uncropped cover is still better than no cover.
+        return this
     }
 }
 
