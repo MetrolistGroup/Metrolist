@@ -257,7 +257,7 @@ internal suspend fun pinHyprlandMiniplayer(
                 action: String,
                 legacy: String,
             ): Boolean {
-                val command = "dispatch hl.dsp.window.$action({window=\"$window\", action=\"set\"})"
+                val command = "dispatch hl.dsp.window.$action({window=\"$window\", action=\"enable\"})"
                 if (readHyprlandResponse(socket, command).trim() == "ok") return true
                 return readHyprlandResponse(socket, "dispatch $legacy $window").trim() == "ok"
             }
