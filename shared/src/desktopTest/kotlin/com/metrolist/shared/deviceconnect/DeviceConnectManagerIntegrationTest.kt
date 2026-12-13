@@ -39,7 +39,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
-import com.russhwolf.settings.Settings as KmpSettings
+import com.russhwolf.settings.Settings as MultiplatformSettings
 
 class DeviceConnectManagerIntegrationTest {
     @Test
@@ -1999,8 +1999,8 @@ private class ProbeChannel : DeviceChannel {
 }
 
 private class FailingPairSettings(
-    private val delegate: KmpSettings = MapSettings(),
-) : KmpSettings by delegate {
+    private val delegate: MultiplatformSettings = MapSettings(),
+) : MultiplatformSettings by delegate {
     override fun putString(
         key: String,
         value: String,
@@ -2011,8 +2011,8 @@ private class FailingPairSettings(
 }
 
 private class ObservingPairSettings(
-    private val delegate: KmpSettings = MapSettings(),
-) : KmpSettings by delegate {
+    private val delegate: MultiplatformSettings = MapSettings(),
+) : MultiplatformSettings by delegate {
     @Volatile var onPairWrite: ((String) -> Unit)? = null
 
     override fun putString(

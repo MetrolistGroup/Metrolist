@@ -41,7 +41,7 @@ class LegacyInstallMigration(
                     db.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use { cursor ->
                         if (cursor.moveToFirst()) cursor.getString(0) else null
                     }
-                !isKmpIdentity(identity)
+                !isSupportedDatabaseIdentityHash(identity)
             }
         }.getOrDefault(true)
     }
@@ -214,7 +214,7 @@ class LegacyInstallMigration(
         private const val MARKER_STAGING = "staging"
         private const val MARKER_ARCHIVED = "archived"
         private const val MARKER_INSTALLED = "installed"
-        private val KMP_IDENTITY_HASHES =
+        private val SUPPORTED_DATABASE_IDENTITY_HASHES =
             setOf(
                 "ab917eed5930e2e178a42ef5b3d591f2",
                 "1bb9fdc7307b0d971f558159b1b4babd",
@@ -252,7 +252,7 @@ class LegacyInstallMigration(
                 "2fb42a9dafa38f3e9e8a462999be68db",
             )
 
-        internal fun isKmpIdentity(identity: String?): Boolean = identity in KMP_IDENTITY_HASHES
+        internal fun isSupportedDatabaseIdentityHash(identity: String?): Boolean = identity in SUPPORTED_DATABASE_IDENTITY_HASHES
 
         /** The newest v13 database kept by "Continue with an empty library", or null when none is left. */
         fun latestRecoveryCopy(context: Context): File? =

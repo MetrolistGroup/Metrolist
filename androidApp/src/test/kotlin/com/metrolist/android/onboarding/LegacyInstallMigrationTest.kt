@@ -6,7 +6,7 @@ import org.junit.Test
 
 class LegacyInstallMigrationTest {
     @Test
-    fun recognizesEverySupportedKmpIdentity() {
+    fun recognizesEverySupportedDatabaseIdentityHash() {
         listOf(
             "ab917eed5930e2e178a42ef5b3d591f2",
             "1bb9fdc7307b0d971f558159b1b4babd",
@@ -22,7 +22,7 @@ class LegacyInstallMigrationTest {
             "6d6fbb8ee43f3a034805108cff296cb0",
             "c22dd17615df8590dbde079d295d435b",
             "aaf3870d956fad2ee273a66334655711",
-        ).forEach { assertTrue(LegacyInstallMigration.isKmpIdentity(it)) }
-        assertFalse(LegacyInstallMigration.isKmpIdentity("legacy-v13"))
+        ).forEach { assertTrue(LegacyInstallMigration.isSupportedDatabaseIdentityHash(it)) }
+        assertFalse(LegacyInstallMigration.isSupportedDatabaseIdentityHash("legacy-v13"))
     }
 }

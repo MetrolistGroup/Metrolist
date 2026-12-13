@@ -19,7 +19,7 @@ import io.sentry.Sentry
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
 
-internal fun androidSentryRelease(version: String): String = "com.metrolist.music.kmp@$version"
+internal fun androidSentryRelease(version: String): String = "com.metrolist.music@$version"
 
 object SentryManager {
     private lateinit var application: Application

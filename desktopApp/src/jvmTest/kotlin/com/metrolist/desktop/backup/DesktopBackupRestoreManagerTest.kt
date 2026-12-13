@@ -44,7 +44,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import com.russhwolf.settings.Settings as KmpSettings
+import com.russhwolf.settings.Settings as MultiplatformSettings
 
 class DesktopBackupRestoreManagerTest {
     private lateinit var root: File
@@ -791,7 +791,7 @@ class DesktopBackupRestoreManagerTest {
         var failImport = true
         val settings =
             Settings(
-                object : KmpSettings by backing {
+                object : MultiplatformSettings by backing {
                     override fun putBoolean(
                         key: String,
                         value: Boolean,
