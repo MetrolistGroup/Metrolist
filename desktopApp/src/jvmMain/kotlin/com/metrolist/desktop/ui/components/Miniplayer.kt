@@ -1042,6 +1042,7 @@ private fun MiniplayerVolume(
     ) {
         // Narrow Linux windows can leave no room beside the playback controls.
         if (maxWidth < 32.dp) return@BoxWithConstraints
+        val showSlider = maxWidth >= 80.dp
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(
                 onClick = {
@@ -1066,8 +1067,7 @@ private fun MiniplayerVolume(
                     tint = iconTint,
                 )
             }
-            // Below this width the slider cannot be dragged precisely; the button and wheel still work.
-            if (maxWidth >= 80.dp) {
+            if (showSlider) {
                 Slider(
                     state = sliderState,
                     onValueChange = PlayerState::setVolumeLevel,
