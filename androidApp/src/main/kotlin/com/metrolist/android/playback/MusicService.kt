@@ -4375,7 +4375,9 @@ class MusicService :
                         } else {
                             startPositionMs
                         },
-                    queueTitle = pinnedQueue?.title,
+                    queueTitle =
+                        pinnedQueue?.title
+                            ?: requestedItem?.takeIf { songQueue != null }?.let { automotiveLibrary.queueTitle(it) },
                     shuffleModeEnabled = pinnedQueue?.shuffle ?: songQueue?.shuffle?.takeIf { it },
                     playlistPage = pinnedQueue?.playlistPage ?: songQueue?.playlistPage,
                     songPlaybackMode = songQueue?.songPlaybackMode,

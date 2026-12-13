@@ -821,6 +821,18 @@ internal class AutomotiveMediaLibrary(
         return resolveSong(mediaId)?.let(::song)
     }
 
+    // Names a queue started from a browsed folder after that folder, as the app does for a collection it plays.
+    suspend fun queueTitle(mediaItem: MediaItem): String? {
+        val parent =
+            AutomotiveMediaIds.shuffleParent(mediaItem.mediaId)
+                ?: AutomotiveMediaIds
+                    .browseSong(mediaItem.mediaId)
+                    ?.parentId
+                    ?.takeUnless { it.startsWith("auto:search:") }
+                ?: return null
+        return item(parent)?.mediaMetadata?.title?.toString()
+    }
+
     suspend fun search(
         query: String,
         page: Int,
