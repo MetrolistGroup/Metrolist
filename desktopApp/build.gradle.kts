@@ -24,18 +24,24 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-// Every build configures this project, and its packaging settings resolve the desktop JDK eagerly, so Android-only
-// builds drop the vendor pin and F-Droid can build with Debian's OpenJDK.
+// Compose resolves its packaging JDK before Gradle expands task selectors. Recognize
+// Android aggregates and camel-case abbreviations such as assembleRelease and aFR.
+fun isAndroidRequest(path: String): Boolean {
+    val task = path.removePrefix(":")
+    if (task.startsWith("androidApp:") || task == "shared:testAndroidHostTest") return true
+    if (':' in task) return false
+    if (task == "testAndroidHostTest" || task.contains("Foss") || task.contains("Standard")) return true
+
+    val words = task.split(Regex("(?=[A-Z])"))
+    if (words.size !in 2..3 || words.first().isEmpty()) return false
+    if (!"assemble".startsWith(words.first()) && !"bundle".startsWith(words.first())) return false
+    if (words.size == 3 && !"Foss".startsWith(words[1]) && !"Standard".startsWith(words[1])) return false
+    return listOf("Release", "Debug", "Benchmark").any { it.startsWith(words.last()) }
+}
+
 val isAndroidOnlyBuild =
     gradle.startParameter.taskNames.filterNot { it.substringAfterLast(':') == "clean" }.let { names ->
-        names.isNotEmpty() &&
-            names.all { name ->
-                name.startsWith(":androidApp:") ||
-                    name.startsWith("androidApp:") ||
-                    name.removePrefix(":") == "shared:testAndroidHostTest" ||
-                    name == "testAndroidHostTest" ||
-                    name.substringAfterLast(':').let { it.contains("Foss") || it.contains("Standard") }
-            }
+        names.isNotEmpty() && names.all(::isAndroidRequest)
     }
 
 // Adoptium publishes no Windows ARM64 JDK 25; Microsoft's OpenJDK build is the one available there.
