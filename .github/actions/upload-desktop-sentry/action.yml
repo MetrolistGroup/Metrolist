@@ -107,7 +107,7 @@ runs:
           "$source_root"
         "$SENTRY_CLI" debug-files upload \
           --org metrolistgroup \
-          --project metrolist \
+          --project metrolist-kmp \
           --auth-token "$SENTRY_AUTH_TOKEN" \
           --type jvm \
           --wait \
