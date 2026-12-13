@@ -578,6 +578,8 @@ internal class AutomotiveMediaLibrary(
     ): List<MediaItem> {
         invalidateChangedLikeQueues()
         if (page < 0 || pageSize <= 0) return emptyList()
+        // Only opened folders are kept, so listing hundreds of folders cannot evict the one being played.
+        mediaItems[parentId]?.mediaMetadata?.title?.let { folderTitles.put(parentId, it.toString()) }
         if (parentId == AutomotiveMediaIds.SONGS) {
             return librarySongChildren(page, pageSize)
         }
@@ -2409,10 +2411,7 @@ internal class AutomotiveMediaLibrary(
                         },
                     ).build(),
             ).build()
-            .also {
-                cacheMediaItem(it)
-                folderTitles.put(mediaId, title)
-            }
+            .also { cacheMediaItem(it) }
 
     private companion object {
         const val SEARCH_LIMIT = 100
