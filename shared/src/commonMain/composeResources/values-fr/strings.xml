@@ -381,7 +381,7 @@
     <string name="import_error_local_files_require_local_playlist">Les fichiers audio locaux ne peuvent être importés que dans une playlist locale.</string>
     <string name="import_error_file_read_failed">Impossible de lire le fichier de playlist. Sélectionnez-le à nouveau et autorisez l’accès au fichier.</string>
     <string name="appearance_enable_haptic_feedback">Retour haptique</string>
-    <string name="artwork_sources">Source des pochettes animées</string>
+    <string name="artwork_sources">Sources des canvas et pochettes animées</string>
     <string name="immersive_player">Lecteur immersif</string>
     <string name="immersive_player_description">Masque les barres système lorsque le lecteur est étendu</string>
     <string name="song_gestures">Gestes</string>
@@ -605,7 +605,7 @@
     <string name="updates_retry">Réessayer</string>
     <string name="updates_available_title">La version %1$s de Metrolist est disponible</string>
     <string name="updates_available_message">Appuyez sur Mettre à jour pour la télécharger et l'installer.</string>
-    <string name="updates_changelog_preview">Quoi de neuf ?</string>
+    <string name="updates_changelog_preview">Nouveautés</string>
     <string name="updates_pending_parenthetical">(mise à jour disponible)</string>
     <string name="update_pending">Mise à jour disponible</string>
     <string name="updates_action">Mettre à jour</string>
@@ -1141,7 +1141,7 @@
     <string name="save_episode">Sauvegarder l'épisode</string>
     <string name="search_recognized_songs">Rechercher dans l'historique</string>
     <string name="search_songs">Rechercher des titres</string>
-    <string name="see_all">Voir tout</string>
+    <string name="see_all">Tout voir</string>
     <string name="select_track_by_artist">Sélectionner %1$s de %2$s</string>
     <string name="share_album">Partager l'album</string>
     <string name="share_artist">Partager l'artiste</string>
@@ -1507,7 +1507,7 @@
     <string name="discord_activity_competing">Participe</string>
     <string name="disliked_song">Titre masqué</string>
     <string name="dislike_song">Je n'aime pas</string>
-    <string name="remove_dislike">Ne plus ignorer</string>
+    <string name="remove_dislike">Ne plus masquer</string>
     <string name="dislike_this_song_on_youtube_music">Ignorer ce titre sur YouTube Music</string>
     <string name="menu_love_song">Ajouter aux favoris</string>
     <string name="menu_unlove_song">Retirer des favoris</string>
@@ -1642,19 +1642,19 @@
     <string name="queued">Dans la file d'attente</string>
     <string name="stop_downloading">Annuler</string>
     <string name="drag_to_reorder_x">Faites glisser pour réorganiser %1$s</string>
-    <string name="refresh_home">Actualiser l'Accueil</string>
+    <string name="refresh_home">Actualiser la page d'accueil</string>
     <string name="search_ellipsis">Recherche…</string>
     <string name="exit_expanded_mode">Quitter le mode étendu</string>
     <string name="search_for_music">Rechercher un titre…</string>
     <string name="miniplayer">Mini-lecteur</string>
-    <string name="no_track_playing">Aucune lecture en cours</string>
+    <string name="no_track_playing">Aucune lecture</string>
     <string name="enter_focus_mode">Activer le mode de concentration</string>
     <string name="exit_focus_mode">Quitter le mode de concentration</string>
     <string name="more_options_for">Plus d\u0027options pour %1$s</string>
     <string name="keyboard_shortcuts_sheet">Liste des raccourcis clavier</string>
     <string name="keyboard_shortcuts">Raccourcis clavier</string>
     <string name="press_x_or_esc_to_dismiss">Appuyez sur %1$s + ` ou Échap pour quitter</string>
-    <string name="search_shortcuts">Rechercher un raccourci…</string>
+    <string name="search_shortcuts">Recherche dans les raccourcis…</string>
     <string name="no_shortcuts_matching">Aucun raccourci correspondant à %1$s</string>
     <string name="or">ou</string>
     <string name="no_lyrics_for_this_track">Pas de paroles pour ce titre</string>
@@ -2473,7 +2473,7 @@
     <string name="no_bio_hint">Cet·te artiste n'a pas encore de biographie, contribuez en en ajoutant une à son profil Last.fm.</string>
     <string name="artist_photo_position">%1$d sur %2$d</string>
     <string name="artist_photo_view_on_lastfm">Voir sur Last.fm</string>
-    <string name="artist_photo_open_original">Ouvrir l'originale</string>
+    <string name="artist_photo_open_original">Voir l'originale</string>
     <string name="artist_photo_content_description">Photo de %1$s</string>
     <string name="artist_photo_uploaded">Publiée le %1$s</string>
     <string name="artist_photo_view_author">Voir le profil Last.fm de l'auteur</string>
@@ -2728,4 +2728,5 @@
     <string name="theme_palette_dynamic">Dynamique</string>
     <string name="app_icon_haze_dark">Brume Sombre</string>
     <string name="widget_expressive_player">Lecteur expressif</string>
+    <string name="wrapped_soundtrack">Bande-son</string>
 </resources>
