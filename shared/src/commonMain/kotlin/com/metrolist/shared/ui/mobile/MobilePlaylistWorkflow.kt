@@ -142,8 +142,11 @@ internal class MobilePlaylistWorkflow(
         val discarded = removableIds - ids
         removable = removable.filter { it.id in ids }
         deselectedIds = deselectedIds intersect ids
-        failedIds = failedIds - discarded
-        failed = failedIds.isNotEmpty()
+        // Only a discarded failure is cleared; a playlist creation error stays until retry or dismissal.
+        if (failedIds.any { it in discarded }) {
+            failedIds = failedIds - discarded
+            failed = failedIds.isNotEmpty()
+        }
         containing = containing.filter { it.id in ids }
     }
 
