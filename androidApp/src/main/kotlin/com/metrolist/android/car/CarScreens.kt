@@ -584,8 +584,9 @@ internal class CarQueueScreen(
             val limit =
                 carContext.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
             val count = player.mediaItemCount
-            // Start at the current song, or earlier near the end of the queue, so the rows fill the host's limit.
-            val start = firstIndex ?: current.coerceAtMost(count - limit).coerceAtLeast(0)
+            // Start at the page offset or the current song, moved earlier near the end of the queue (including one that
+            // shrank after this page opened) so the rows fill the host's limit.
+            val start = (firstIndex ?: current).coerceAtMost(count - limit).coerceAtLeast(0)
             // One slot stays free for the row that opens the next page.
             val end = if (count - start <= limit) count else start + limit - 1
             // Casting can drop indexed seeking, which would otherwise resume the previous song.
