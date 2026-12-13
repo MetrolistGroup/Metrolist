@@ -156,6 +156,7 @@ internal fun WavyProgress(
 
             onDrawBehind {
                 val width = size.width
+                if (width < stroke.width) return@onDrawBehind
                 val centerY = size.height / 2f
                 val wavelengthPx = wavelength.toPx()
                 val capWidth = stroke.width / 2f
