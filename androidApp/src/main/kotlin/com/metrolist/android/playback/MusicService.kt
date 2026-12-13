@@ -3850,8 +3850,11 @@ class MusicService :
                 serviceScope.launch { stopPlaybackService(::dismissalMayEndService) }
                 return true
             }
-            // Media3 turns a dismissal into stop(), which only pauses; dismissing still closes the player.
-            if (dismissed) (media3Player as? MediaSessionPlayer)?.clearCurrentSong()
+            if (dismissed) {
+                // Media3 would follow with stop(), which only pauses; consume it so a cast receiver gets a single stop.
+                (media3Player as? MediaSessionPlayer)?.clearCurrentSong()
+                return true
+            }
             return super.onMediaButtonEvent(session, controllerInfo, intent)
         }
 
