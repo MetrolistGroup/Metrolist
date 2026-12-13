@@ -16,14 +16,9 @@ object MetroEasterEggState {
 
     fun currentSequence(): Long = skipSequence
 
-    fun markBackwardSkip() {
+    fun markSkip(backward: Boolean) {
         skipSequence++
-        lastSkipDirection = MetroSkipDirection.BACKWARD
-    }
-
-    fun markForwardSkip() {
-        skipSequence++
-        lastSkipDirection = MetroSkipDirection.FORWARD
+        lastSkipDirection = if (backward) MetroSkipDirection.BACKWARD else MetroSkipDirection.FORWARD
     }
 
     fun skipDirectionFor(lastSeenSequence: Long): Pair<MetroSkipDirection, Long> {

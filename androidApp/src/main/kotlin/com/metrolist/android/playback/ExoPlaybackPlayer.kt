@@ -1634,7 +1634,7 @@ class ExoPlaybackPlayer(
         backward: Boolean,
     ) {
         if (resumePlayback && nextStarted && skipDuringCrossfade?.invoke() == true) {
-            if (backward) MetroEasterEggState.markBackwardSkip() else MetroEasterEggState.markForwardSkip()
+            MetroEasterEggState.markSkip(backward)
             return
         }
         advanceWithPreloadedNext(
@@ -1642,11 +1642,8 @@ class ExoPlaybackPlayer(
                 resumePlayback && wantsPlayback && !nextStarted &&
                     (nextPlaylistIndex != C.INDEX_UNSET || nextPlayer?.playbackState == Player.STATE_READY),
             consume = {
-                val consumed = consumePreloadedNext?.invoke() == true
-                if (consumed) {
-                    if (backward) MetroEasterEggState.markBackwardSkip() else MetroEasterEggState.markForwardSkip()
-                }
-                consumed
+                MetroEasterEggState.markSkip(backward)
+                consumePreloadedNext?.invoke() == true
             },
             advance = { request(queue.next(), resumePlayback = resumePlayback, backward = backward) },
         )
@@ -3617,7 +3614,7 @@ class ExoPlaybackPlayer(
     ) {
         song ?: return
         finishFadingOut()
-        if (backward) MetroEasterEggState.markBackwardSkip() else MetroEasterEggState.markForwardSkip()
+        MetroEasterEggState.markSkip(backward)
         cancelNextInternal()
         val startPositionMs = positionMs.coerceAtLeast(0L)
         requestCounter++

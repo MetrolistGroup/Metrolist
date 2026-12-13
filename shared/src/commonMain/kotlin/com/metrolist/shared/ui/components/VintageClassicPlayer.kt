@@ -65,6 +65,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.sound.playMetroHonkIfEnabled
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -163,6 +164,7 @@ fun VintageClassicControls(
                         if (playPauseFocusRequester != null) Modifier.focusRequester(playPauseFocusRequester) else Modifier,
                     ).semantics { contentDescription = playPauseDescription }
                     .clickable(role = Role.Button, onClick = {
+                        playMetroHonkIfEnabled()
                         haptics.toggle(!isPlaying)
                         onTogglePlay()
                     }),

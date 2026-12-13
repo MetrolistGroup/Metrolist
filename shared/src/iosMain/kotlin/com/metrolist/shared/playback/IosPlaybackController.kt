@@ -679,13 +679,13 @@ internal class IosPlaybackController(
     ) {
         val queue: List<SongItem>
             get() = queueSnapshot.displayedItems
-        val queueEntries: List<MusicQueueEntry>?
-            get() {
-                val keys = queueSnapshot.displayedEntryKeys?.takeIf { it.size == queueSnapshot.displayedItems.size } ?: return null
-                return queueSnapshot.displayedItems.mapIndexed { idx, song -> MusicQueueEntry(keys[idx], song) }
-            }
         val index: Int
             get() = queueSnapshot.currentIndex
+    }
+
+    private fun MusicQueueSnapshot.entriesOrNull(): List<MusicQueueEntry>? {
+        val keys = displayedEntryKeys?.takeIf { it.size == displayedItems.size } ?: return null
+        return displayedItems.mapIndexed { index, song -> MusicQueueEntry(keys[index], song) }
     }
 
     private val baseState =
@@ -702,6 +702,7 @@ internal class IosPlaybackController(
                 durationMs = duration,
                 queue = queueState.entries.map { it.song },
                 queueEntries = queueState.entries,
+                currentQueueIndex = queueState.currentIndex,
                 isAudioProcessingAvailable = canUseIosAudioProcessingTap(resource, resource?.url.orEmpty()),
                 playbackResource = resource,
             )
@@ -768,14 +769,14 @@ internal class IosPlaybackController(
     private var videoSurfaceHeaders: Map<String, String>? = null
 
     private val coreState =
-        combine(baseState, player.currentMediaItemIndex, pendingPlayback, playbackError) { base, index, pending, error ->
+        combine(baseState, pendingPlayback, playbackError) { base, pending, error ->
             base.copy(
                 currentSong = pending?.song ?: base.currentSong,
                 isPlaying = base.isPlaying && pending == null,
                 durationMs = if (pending != null) (pending.song.duration?.times(1000L) ?: 0L) else base.durationMs,
                 queue = pending?.queue ?: base.queue,
-                queueEntries = if (pending != null) pending.queueEntries else base.queueEntries,
-                currentQueueIndex = pending?.index ?: index,
+                queueEntries = if (pending != null) pending.queueSnapshot.entriesOrNull() else base.queueEntries,
+                currentQueueIndex = pending?.index ?: base.currentQueueIndex,
                 isLoading = pending?.isLoading == true || (pending == null && base.isLoading),
                 error = error,
             )
@@ -871,6 +872,7 @@ internal class IosPlaybackController(
                 local.copy(
                     currentSong = remote.queue.displayedItems.getOrNull(remote.queue.currentIndex),
                     queue = remote.queue.displayedItems,
+                    queueEntries = remote.queue.entriesOrNull(),
                     currentQueueIndex = remote.queue.currentIndex,
                     queueTitle = remote.title,
                     isPlaying = remote.playing,
@@ -3036,7 +3038,7 @@ internal class IosPlaybackController(
         val song = pendingQueue.currentItem() ?: return null
         if (castOwnsPlayback && !inListenTogether) {
             val device = castManager.state.value.device ?: return null
-            requestCastPlayback(device, pendingQueue.snapshot(), startPositionMs, startPlaying)
+            requestCastPlayback(device, pendingQueue.snapshot(), startPositionMs, startPlaying, backward)
             return song
         }
 
@@ -3064,6 +3066,7 @@ internal class IosPlaybackController(
             failedResource?.videoId == song.id && failedResource === failedCaptureResource &&
                 player.audioCaptureFailure?.category?.let(PlaybackRecoveryPolicy::requiresFreshUrl) == true
         player.suspendForQueueTransition(song.id)
+        MetroEasterEggState.markSkip(backward)
         pendingPlayback.value =
             PendingPlayback(generation, song, pendingQueue.snapshot(), initialPosition, startPlaying = startPlaying)
         isShuffled.value = pendingQueue.isShuffled
@@ -3145,7 +3148,6 @@ internal class IosPlaybackController(
                         pendingPlayback.value = pendingPlayback.value?.copy(startPositionMs = position)
                     }
                     var pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
-                    if (backward) MetroEasterEggState.markBackwardSkip() else MetroEasterEggState.markForwardSkip()
                     player.play(song, resource, startPlaying = pending.startPlaying, startPositionMs = pending.startPositionMs)
                     while (player.loadError.value != null) {
                         val failure = player.audioCaptureFailure?.takeIf { it.resource === resource } ?: break
@@ -3277,6 +3279,7 @@ internal class IosPlaybackController(
         queue: MusicQueueSnapshot,
         positionMs: Long?,
         autoplay: Boolean,
+        backward: Boolean = false,
     ) {
         val song = queue.displayedItems.getOrNull(queue.currentIndex) ?: return
         val progress = flushPodcastProgress()
@@ -3293,6 +3296,7 @@ internal class IosPlaybackController(
         player.cancelCrossfadeTransition()
         if (player.currentPlaybackResource.value != null) player.stop()
         val generation = ++requestGeneration
+        MetroEasterEggState.markSkip(backward)
         pendingPlayback.value =
             PendingPlayback(generation, song, queue, positionMs ?: 0L, startPlaying = autoplay, resumePositionPending = positionMs == null)
         playbackError.value = null

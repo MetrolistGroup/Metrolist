@@ -781,7 +781,7 @@ object PlayerState {
     ): Long {
         val generation = playbackTransitions.begin()
         if (preserveCurrent) return generation
-        MetroEasterEggState.markForwardSkip()
+        MetroEasterEggState.markSkip(backward = false)
         flushPodcastProgress()
         pendingResumePosition = resumePosition
         radio.cancelPrefetch()
@@ -1299,7 +1299,6 @@ object PlayerState {
         song: SongItem,
         generation: Long,
         canCommit: () -> Boolean = { true },
-        backward: Boolean = false,
     ): PlaybackResource? {
         var failure: Throwable? = null
         val resolved = AtomicReference<PlaybackResource?>(null)
@@ -1327,7 +1326,6 @@ object PlayerState {
         if (resource == null) {
             withContext(Dispatchers.Main) {
                 if (isCurrentPlaybackTransition(generation) && canCommit()) {
-                    if (backward) MetroEasterEggState.markBackwardSkip()
                     player.beginPendingPlayback(song)
                     updateCurrentTrack(song, startArtworkFetch = true)
                     reportPlayerError(
@@ -1345,13 +1343,12 @@ object PlayerState {
         song: SongItem,
         generation: Long,
         canCommit: () -> Boolean = { true },
-        backward: Boolean = false,
     ): PlaybackResource? {
         val resolved = AtomicReference<PlaybackResource?>(null)
         var delivered = false
         return try {
             withContext(Dispatchers.IO) {
-                fetchSelectedPlaybackResource(song, generation, canCommit, backward)?.also(resolved::set)
+                fetchSelectedPlaybackResource(song, generation, canCommit)?.also(resolved::set)
             }.also { delivered = true }
         } finally {
             if (!delivered) resolved.get()?.discardCastTemporaryFile()
@@ -3745,7 +3742,6 @@ object PlayerState {
         positionMs: Long = 0L,
         resource: PlaybackResource? = null,
         canCommit: () -> Boolean = { true },
-        backward: Boolean = false,
         onLoaded: suspend () -> Unit = {},
     ): Boolean {
         return when (
@@ -3763,7 +3759,6 @@ object PlayerState {
 
             DesktopCastTrackResult.LOADED -> {
                 if (!isCurrentPlaybackTransition(generation) || !canCommit()) return true
-                if (backward) MetroEasterEggState.markBackwardSkip()
                 player.beginPendingPlayback(song)
                 updateCurrentTrack(song, startArtworkFetch = true)
                 markVideoUnavailable()
@@ -3781,7 +3776,6 @@ object PlayerState {
         resource: PlaybackResource,
         generation: Long,
         startPlaying: Boolean,
-        backward: Boolean = false,
     ) {
         var handedOff = false
         try {
@@ -3797,7 +3791,6 @@ object PlayerState {
                     startPlaying,
                     position ?: 0L,
                     resource,
-                    backward = backward,
                     onLoaded = { if (previousSongId == song.id) finalizeHistory(nextSong = song) },
                 )
             ) {
@@ -3812,7 +3805,6 @@ object PlayerState {
                         }
                     if (fetched == null) {
                         if (isCurrentPlaybackTransition(generation)) {
-                            if (backward) MetroEasterEggState.markBackwardSkip()
                             player.beginPendingPlayback(song)
                             updateCurrentTrack(song, startArtworkFetch = true)
                             reportPlayerError(
@@ -3829,7 +3821,6 @@ object PlayerState {
                     resource
                 }
             if (!isCurrentPlaybackTransition(generation)) return
-            if (backward) MetroEasterEggState.markBackwardSkip()
             withContext(Dispatchers.IO) {
                 player.play(
                     song,
@@ -3870,7 +3861,6 @@ object PlayerState {
         fromRemoteControl: Boolean = false,
         fromFailure: Boolean = false,
     ) {
-        MetroEasterEggState.markForwardSkip()
         if (!fromEOF && !fromFailure && !fromListenTogether) {
             _playbackReplacementGeneration.incrementAndGet()
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
@@ -4107,10 +4097,11 @@ object PlayerState {
             scope.launch {
                 val previous = if (isLive || currentPos <= 3_000L) previousIndex?.let(queue::skipTo) else null
                 if (previous != null) {
-                    val resource = fetchSelectedPlaybackResourceOnIo(previous, generation, backward = true)
+                    MetroEasterEggState.markSkip(backward = true)
+                    val resource = fetchSelectedPlaybackResourceOnIo(previous, generation)
                     if (resource != null) {
                         if (isCurrentPlaybackTransition(generation)) {
-                            playQueueTrack(previous, resource, generation, startPlaying, backward = true)
+                            playQueueTrack(previous, resource, generation, startPlaying)
                         } else {
                             resource.discardCastTemporaryFile()
                         }

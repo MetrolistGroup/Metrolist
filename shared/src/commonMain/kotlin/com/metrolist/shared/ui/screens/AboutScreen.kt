@@ -154,7 +154,7 @@ fun AboutScreen(
             Settings.shared.sliderStyle = if (enableMetro) SliderStyle.METRO else SliderStyle.DEFAULT
             Settings.shared.metroEasterEggUnlocked = true
             selectedContributor = null
-            playMetroHonk()
+            if (enableMetro) playMetroHonk()
             coroutineScope.launch {
                 snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarHostState.showSnackbar(if (enableMetro) metroEnabledMessage else metroDisabledMessage)

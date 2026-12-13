@@ -5,8 +5,6 @@
 
 package com.metrolist.shared.ui.sound
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 
@@ -17,6 +15,3 @@ internal fun playMetroHonkIfEnabled(enabled: Boolean = true) {
         playMetroHonk()
     }
 }
-
-@Composable
-internal fun rememberMetroHonk(): () -> Unit = remember { { playMetroHonk() } }

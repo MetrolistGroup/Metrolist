@@ -46,12 +46,7 @@ class PlaybackControllerPlayerSession(
     private val suggestionKeys = mutableMapOf<String, Long>()
 
     private fun PlaybackUiState.queuedEntries(): List<MusicQueueEntry> {
-        val backendEntries = queueEntries
-        if (backendEntries != null) {
-            queuedSongs = queue
-            queuedEntries = backendEntries
-            return backendEntries
-        }
+        queueEntries?.let { return it }
         if (queue != queuedSongs) {
             val previousKeys = queuedEntries.groupBy({ it.song.id }, { it.key }).mapValues { ArrayDeque(it.value) }
             queuedSongs = queue
@@ -289,14 +284,20 @@ class PlaybackControllerPlayerSession(
             controller.state.value
                 .queueEntries()
                 .filter { it.key < 0 }
-        queuedEntries = entryKeys.map { entries[indices.getValue(it)] }
-        queuedSongs = queuedEntries.map { it.song }
+        val reordered = entryKeys.map { entries[indices.getValue(it)] }
+        val usesGeneratedKeys = controller.state.value.queueEntries == null
+        if (usesGeneratedKeys) {
+            queuedEntries = reordered
+            queuedSongs = reordered.map { it.song }
+        }
         if (!controller.reorderQueue(order)) {
-            queuedEntries = entries
-            queuedSongs = entries.map { it.song }
+            if (usesGeneratedKeys) {
+                queuedEntries = entries
+                queuedSongs = entries.map { it.song }
+            }
             return false
         }
-        mutableQueueState.value = MusicQueueState(queuedEntries + suggestions, order.indexOf(currentIndex), queuedEntries.size)
+        mutableQueueState.value = MusicQueueState(reordered + suggestions, order.indexOf(currentIndex), reordered.size)
         return true
     }
 
