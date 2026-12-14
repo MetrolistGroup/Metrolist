@@ -949,7 +949,7 @@ fun AutoPlaylistScreen(
                         ),
                     currentSongId = currentSong?.id,
                     currentQueueItemId = currentSong?.originalQueueItemId,
-                    currentSongOccurrenceKey = currentSong?.playlistOccurrenceIdentity(),
+                    currentSongOccurrenceKey = if (isLikedCollection) null else currentSong?.playlistOccurrenceIdentity(),
                     isPlaying = isPlaying,
                     onArtistClick = onArtistClick,
                     reorderMode = reorderMode,
