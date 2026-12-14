@@ -12,11 +12,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -34,6 +37,7 @@ class AndroidTokenProvider(
     private val mutex = Mutex()
     private val mintScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val pendingMints = mutableMapOf<MintKey, Deferred<PoTokenResult?>>()
+    private var activePrewarm: Job? = null
     private val resultCache = ConcurrentHashMap<String, CachedResult>()
     private val remote by lazy { RemotePoTokenMinter(context) }
     private var minterVisitorData: String? = null
@@ -47,22 +51,35 @@ class AndroidTokenProvider(
         cookie: String? = null,
     ) {
         withContext(Dispatchers.Main.immediate) {
-            try {
-                if (visitorData.isNullOrBlank()) {
-                    remote.prewarm()
-                } else {
-                    mutex.withLock {
-                        if (minterVisitorData != null && (minterVisitorData != visitorData || minterCookie != cookie)) resetMinter()
-                        remote.prewarm(visitorData, cookie)
-                        minterVisitorData = visitorData
-                        minterCookie = cookie
+            if (minterVisitorData != null || pendingMints.isNotEmpty() || activePrewarm?.isActive == true) return@withContext
+            val job =
+                mintScope.launch {
+                    try {
+                        if (visitorData.isNullOrBlank()) {
+                            remote.prewarm()
+                        } else {
+                            mutex.withLock {
+                                if (minterVisitorData != null || pendingMints.isNotEmpty()) return@withLock
+                                remote.prewarm(visitorData, cookie)
+                                minterVisitorData = visitorData
+                                minterCookie = cookie
+                            }
+                        }
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        YtLogger.d(TAG, "PoToken prewarm failed type=${error::class.simpleName}")
                     }
                 }
+            activePrewarm = job
+            job.invokeOnCompletion {
+                if (activePrewarm === job) activePrewarm = null
+            }
+            try {
+                job.join()
             } catch (error: CancellationException) {
+                job.cancel()
                 throw error
-            } catch (error: Exception) {
-                remote.close()
-                YtLogger.d(TAG, "PoToken prewarm failed type=${error::class.simpleName}")
             }
         }
     }
@@ -90,6 +107,7 @@ class AndroidTokenProvider(
         val key = MintKey(videoId, visitorData, cookie)
         while (true) {
             cachedResult(videoId, visitorData, cookie)?.let { return it }
+            activePrewarm?.takeIf { it.isActive }?.cancelAndJoin()
             val request =
                 pendingMints[key] ?: mintScope
                     .async(start = CoroutineStart.LAZY) {
@@ -164,6 +182,7 @@ class AndroidTokenProvider(
 
     override suspend fun close() {
         withContext(NonCancellable + Dispatchers.Main.immediate) {
+            activePrewarm?.cancelAndJoin()
             pendingMints.values.toList().forEach { it.cancel() }
             pendingMints.clear()
             mutex.withLock {
