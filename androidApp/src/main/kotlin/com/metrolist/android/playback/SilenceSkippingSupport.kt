@@ -346,6 +346,7 @@ internal class SilenceDetectorAudioProcessor : BaseAudioProcessor() {
     override fun onReset() {
         pendingInput = AudioProcessor.EMPTY_BUFFER
         pendingOutput = AudioProcessor.EMPTY_BUFFER
+        passthrough.reset()
         detector = null
         resetTracking()
     }

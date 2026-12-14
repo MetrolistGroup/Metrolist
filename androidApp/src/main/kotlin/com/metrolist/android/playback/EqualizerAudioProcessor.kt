@@ -115,6 +115,7 @@ internal class EqualizerAudioProcessor(
     override fun onReset() {
         pendingInput = AudioProcessor.EMPTY_BUFFER
         pendingOutput = AudioProcessor.EMPTY_BUFFER
+        passthrough.reset()
         equalizer = null
         configuredFormat = AudioProcessor.AudioFormat.NOT_SET
         gainReductionDb = 0f

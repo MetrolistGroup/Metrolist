@@ -22,8 +22,9 @@ internal class TimestampAudioOutput(
     private var currentRouteId = routeId()
     private var lastPositionUs = 0L
 
-    // AudioTrack.getPlaybackParams allocates through JNI; Media3 polls the position hundreds of times per second.
-    private var speed = output.playbackParameters.speed
+    // AudioTrack.getPlaybackParams allocates through JNI; read it lazily during playback and invalidate on changes.
+    private var speed: Float? = null
+    private var speedReadFailed = false
 
     override fun getPositionUs(): Long {
         val fallbackUs = super.getPositionUs()
@@ -33,7 +34,17 @@ internal class TimestampAudioOutput(
             currentRouteId = route
             clock.reset()
         }
-        val positionUs = clock.positionUs(writtenBytes / bytesPerFrame, speed, sampleTimestamp = !stopped) ?: fallbackUs
+        val currentSpeed =
+            speed ?: if (speedReadFailed) {
+                null
+            } else {
+                readPlaybackSpeed().also {
+                    if (it != null) speed = it else speedReadFailed = true
+                }
+            }
+        val positionUs =
+            currentSpeed?.let { clock.positionUs(writtenBytes / bytesPerFrame, it, sampleTimestamp = !stopped) }
+                ?: fallbackUs
         lastPositionUs = maxOf(lastPositionUs, positionUs)
         return lastPositionUs
     }
@@ -52,6 +63,7 @@ internal class TimestampAudioOutput(
     override fun play() {
         clock.reset()
         pausedPositionUs = null
+        if (speed == null) speedReadFailed = false
         super.play()
         playing = true
     }
@@ -74,14 +86,23 @@ internal class TimestampAudioOutput(
         stopped = false
         pausedPositionUs = null
         lastPositionUs = 0L
+        if (speed == null) speedReadFailed = false
         clock.reset(resetFrames = true)
     }
 
     override fun setPlaybackParameters(playbackParams: PlaybackParameters) {
         super.setPlaybackParameters(playbackParams)
-        speed = playbackParameters.speed
+        speed = null
+        speedReadFailed = false
         clock.reset()
     }
+
+    private fun readPlaybackSpeed(): Float? =
+        try {
+            playbackParameters.speed
+        } catch (_: RuntimeException) {
+            null
+        }
 }
 
 internal class AudioTimestampClock(

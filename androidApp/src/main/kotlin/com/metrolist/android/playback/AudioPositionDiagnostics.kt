@@ -75,13 +75,24 @@ internal class AudioPositionDiagnostics {
                 val platformOutput = super.getAudioOutput(config)
                 val track = (platformOutput as? AudioTrackAudioOutput)?.audioTrack ?: return platformOutput
                 audioTrack = track
-                // routedDevice walks the audio port list; refresh it only from routing callbacks, not on every position poll.
-                val routeId = AtomicReference(track.routedDevice?.id)
                 val diagnosticOutput =
                     onOutputEvent?.let { DiagnosticAudioOutput(platformOutput, config, it, onOutputSignal = onOutputSignal) }
                         ?: platformOutput
-                val output =
+                // routedDevice walks the audio port list; refresh it only from routing callbacks, not on every position poll.
+                val routeId =
                     if (Util.isEncodingLinearPcm(config.encoding) && !config.isOffload && !config.isTunneling) {
+                        AtomicReference(
+                            try {
+                                track.routedDevice?.id
+                            } catch (_: RuntimeException) {
+                                null
+                            },
+                        )
+                    } else {
+                        null
+                    }
+                val output =
+                    if (routeId != null) {
                         TimestampAudioOutput(
                             diagnosticOutput,
                             Util.getPcmFrameSize(config.encoding, track.channelCount),
@@ -100,7 +111,7 @@ internal class AudioPositionDiagnostics {
                             if (!released) {
                                 try {
                                     val device = track.routedDevice
-                                    routeId.set(device?.id)
+                                    routeId?.set(device?.id)
                                     onOutputSignal(device.outputSignal())
                                 } catch (_: RuntimeException) {
                                     // A vendor routing getter must not interrupt playback.

@@ -19,4 +19,9 @@ internal class PassthroughView {
         }
         return view
     }
+
+    fun reset() {
+        source = null
+        view = AudioProcessor.EMPTY_BUFFER
+    }
 }
