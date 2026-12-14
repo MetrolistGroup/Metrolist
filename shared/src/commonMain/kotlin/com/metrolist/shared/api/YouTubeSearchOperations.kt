@@ -458,7 +458,10 @@ internal class YouTubeSearchOperations(
         check(response.status.isSuccess()) { "Search history removal failed with HTTP ${response.status.value}" }
     }
 
-    suspend fun clearSearchHistory(initialFeedbackTokens: List<String>) {
+    suspend fun clearSearchHistory(
+        initialFeedbackTokens: List<String>,
+        onProgress: (Int) -> Unit,
+    ) {
         val session = innerTube.sessionSnapshot()
         if (!innerTube.hasSapCookieAuth(session)) return
         val requestTube = innerTube.createIsolatedSession(true)
@@ -491,7 +494,7 @@ internal class YouTubeSearchOperations(
                             .mapNotNull(YouTubeSearchHistoryEntry::feedbackToken)
                     if (tokens.isEmpty()) return
                 }
-                val pending = tokens.filterNot(removedTokens::contains)
+                val pending = tokens.filter { it.isNotBlank() && it !in removedTokens }
                 if (pending.isEmpty()) {
                     if (++staleReads >= MAX_STALE_SEARCH_HISTORY_READS) error("Search history removal made no progress")
                 } else {
@@ -499,6 +502,7 @@ internal class YouTubeSearchOperations(
                     requestOperations.removeSearchHistoryItems(pending)
                     ensureSession()
                     removedTokens += pending
+                    onProgress(removedTokens.size)
                     staleReads = 0
                 }
                 tokens = emptyList()
