@@ -573,7 +573,7 @@ class SongDownloadManager(
             .addAction(
                 R.drawable.ic_notification_close,
                 context.getString(R.string.download_cancel_all),
-                actionPendingIntent(ACTION_CANCEL_ALL),
+                cancelAllPendingIntent(),
             ).build()
     }
 
@@ -635,6 +635,15 @@ class SongDownloadManager(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
+    // Opens the downloads queue with the same confirmation dialog as its Cancel all button.
+    private fun cancelAllPendingIntent(): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            1,
+            Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_DOWNLOADS_CANCEL_ALL),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
     private fun actionPendingIntent(action: String): PendingIntent =
         PendingIntent.getBroadcast(
             context,
@@ -659,7 +668,6 @@ class SongDownloadManager(
         const val COMPLETION_CHANNEL_ID = "downloads_completed"
         const val ACTION_PAUSE_ALL = "com.metrolist.android.action.DOWNLOAD_PAUSE_ALL"
         const val ACTION_RESUME_ALL = "com.metrolist.android.action.DOWNLOAD_RESUME_ALL"
-        const val ACTION_CANCEL_ALL = "com.metrolist.android.action.DOWNLOAD_CANCEL_ALL"
         const val NOTIFICATION_ID = 19_999
         private const val COMPLETION_NOTIFICATION_ID = 20_000
         internal const val PAUSED_NOTIFICATION_ID = 20_001

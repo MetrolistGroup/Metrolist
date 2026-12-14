@@ -79,11 +79,21 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 @Composable
-fun DownloadsScreen(onNavigateBack: () -> Unit) {
+fun DownloadsScreen(
+    onNavigateBack: () -> Unit,
+    requestCancelAllConfirmation: Boolean = false,
+    onCancelAllConfirmationShown: () -> Unit = {},
+) {
     val manager: SongDownloadManager = koinInject()
     val requests by manager.requests.collectAsStateWithLifecycle()
     val visible = remember(requests) { requests.pendingDownloads() }
     var showCancelAllDialog by remember { mutableStateOf(false) }
+    LaunchedEffect(requestCancelAllConfirmation) {
+        if (requestCancelAllConfirmation) {
+            showCancelAllDialog = true
+            onCancelAllConfirmationShown()
+        }
+    }
     SettingsSubScreen(
         title = stringResource(Res.string.downloads),
         onNavigateBack = onNavigateBack,
