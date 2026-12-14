@@ -95,6 +95,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.ui.components.visibleRecommendations
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
@@ -116,11 +117,9 @@ fun FloatingSearchOverlay(
     val density = LocalDensity.current
     val queryState = rememberTextFieldState()
     val query = queryState.text.toString()
-    var selectedIndex by remember { mutableIntStateOf(-1) }
     LaunchedEffect(queryState) {
         snapshotFlow { queryState.text.toString() }.drop(1).collect {
             SearchState.onQueryChange(it)
-            selectedIndex = -1
         }
     }
 
@@ -163,9 +162,8 @@ fun FloatingSearchOverlay(
             (history + remote).take(8)
         }
     val recommendedItems =
-        remember(presentation, remoteSuggestions) {
-            if (presentation == SearchPresentation.SUGGESTIONS) remoteSuggestions?.recommendedItems.orEmpty() else emptyList()
-        }
+        if (presentation == SearchPresentation.SUGGESTIONS) remoteSuggestions?.visibleRecommendations().orEmpty() else emptyList()
+    var selectedIndex by remember(query, querySuggestions, recommendedItems) { mutableIntStateOf(-1) }
     val totalItems = querySuggestions.size + recommendedItems.size
     val scrollState = rememberScrollState()
 
