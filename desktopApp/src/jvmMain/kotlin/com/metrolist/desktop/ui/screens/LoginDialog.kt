@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.rememberDialogState
+import com.metrolist.desktop.auth.WebView2UnavailableException
 import com.metrolist.desktop.auth.readWindowsLoginHelperOutput
 import com.metrolist.desktop.ui.DesktopDensityProvider
 import com.metrolist.desktop.ui.components.WebViewAvailabilityLoading
@@ -74,6 +75,7 @@ import com.metrolist.shared.generated.resources.login_failed_with_error
 import com.metrolist.shared.generated.resources.login_helper_failed
 import com.metrolist.shared.generated.resources.login_helper_not_found
 import com.metrolist.shared.generated.resources.login_successful_syncing
+import com.metrolist.shared.generated.resources.login_webview2_unavailable
 import com.metrolist.shared.generated.resources.login_window_closed_or_failed
 import com.metrolist.shared.generated.resources.login_window_closed_unfinished
 import com.metrolist.shared.generated.resources.ready_to_start_login
@@ -82,6 +84,7 @@ import com.metrolist.shared.generated.resources.sign_in_youtube_music
 import com.metrolist.shared.generated.resources.signin_cleanup_failed
 import com.metrolist.shared.generated.resources.start_login_process
 import com.metrolist.shared.generated.resources.switch_youtube_channel
+import com.metrolist.shared.generated.resources.token_login
 import com.metrolist.shared.generated.resources.webview_cleanup_failed
 import com.metrolist.shared.generated.resources.windows_login_helper
 import com.metrolist.shared.generated.resources.youtube_login_webview_unwritable
@@ -135,6 +138,8 @@ private sealed interface WindowsLoginStatus {
 
     data object ClosedOrFailed : WindowsLoginStatus
 
+    data object WebView2Unavailable : WindowsLoginStatus
+
     data class Failed(
         val error: String,
     ) : WindowsLoginStatus
@@ -144,6 +149,7 @@ private sealed interface WindowsLoginStatus {
 fun LoginDialog(
     onDismissRequest: () -> Unit,
     onAuthDataExtracted: (cookie: String, visitorData: String, dataSyncId: String, authUser: String) -> Unit,
+    onUseTokenLogin: () -> Unit,
     isSwitchingChannel: Boolean = false,
 ) {
     var loginCompleted by remember { mutableStateOf(false) }
@@ -227,6 +233,7 @@ fun LoginDialog(
                                 onAuthDataExtracted(cookie, visitorData, dataSyncId, authUser)
                             },
                             onDismissRequest = requestDismiss,
+                            onUseTokenLogin = onUseTokenLogin,
                         )
                     } else if (OsUtil.isWindows) {
                         WindowsAccountContent(
@@ -236,6 +243,7 @@ fun LoginDialog(
                                 onAuthDataExtracted(cookie, visitorData, dataSyncId, authUser)
                             },
                             onDismissRequest = requestDismiss,
+                            onUseTokenLogin = onUseTokenLogin,
                         )
                     } else if (webKitAvailable == null) {
                         WebViewAvailabilityLoading()
@@ -272,6 +280,7 @@ private fun WindowsAccountContent(
     isSwitchingChannel: Boolean,
     onAuthDataExtracted: (cookie: String, visitorData: String, dataSyncId: String, authUser: String) -> Unit,
     onDismissRequest: () -> Unit,
+    onUseTokenLogin: () -> Unit,
 ) {
     val authManager = remember { AuthManager() }
     var authData by remember {
@@ -346,6 +355,7 @@ private fun WindowsAccountContent(
                     onDismissRequest()
                 }
             },
+            onUseTokenLogin = onUseTokenLogin,
             loginUrl = loginUrl,
         )
         return
@@ -485,6 +495,7 @@ private fun WindowsAccountContent(
 private fun WindowsHelperContent(
     onAuthDataExtracted: (cookie: String, visitorData: String, dataSyncId: String, authUser: String) -> Unit,
     onDismissRequest: () -> Unit,
+    onUseTokenLogin: () -> Unit,
     loginUrl: String? = null,
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -542,6 +553,8 @@ private fun WindowsHelperContent(
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: WebView2UnavailableException) {
+                status = WindowsLoginStatus.WebView2Unavailable
             } catch (e: Exception) {
                 status = WindowsLoginStatus.Failed(e.message ?: e::class.simpleName.orEmpty())
             } finally {
@@ -562,6 +575,7 @@ private fun WindowsHelperContent(
             is WindowsLoginStatus.Success -> stringResource(Res.string.login_successful_syncing)
             is WindowsLoginStatus.ClosedUnfinished -> stringResource(Res.string.login_window_closed_unfinished)
             is WindowsLoginStatus.ClosedOrFailed -> stringResource(Res.string.login_window_closed_or_failed)
+            is WindowsLoginStatus.WebView2Unavailable -> stringResource(Res.string.login_webview2_unavailable)
             is WindowsLoginStatus.Failed -> stringResource(Res.string.login_helper_failed, currentStatus.error)
         }
 
@@ -575,7 +589,11 @@ private fun WindowsHelperContent(
         Text(statusText, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(32.dp))
 
-        if (!isRunning) {
+        if (status == WindowsLoginStatus.WebView2Unavailable) {
+            Button(onClick = onUseTokenLogin, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.token_login))
+            }
+        } else if (!isRunning) {
             Button(onClick = { val _ = launchHelper() }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(Res.string.start_login_process))
             }

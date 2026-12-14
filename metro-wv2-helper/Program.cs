@@ -57,6 +57,9 @@ namespace MetroWv2Helper
         private bool _extracting;
         private string? _userDataFolder;
 
+        // Metrolist reads this exit code to point the user to Token login.
+        private const int WebView2UnavailableExitCode = 3;
+
         public LoginForm(string? outputPath, string provider, string? loginUrl)
         {
             _outputPath = outputPath;
@@ -81,10 +84,20 @@ namespace MetroWv2Helper
                 TryDeleteDirectory(Path.Combine(localAppData, "Metrolist", "login-helper"));
                 _userDataFolder = Path.Combine(Path.GetTempPath(), "Metrolist-login-" + Guid.NewGuid().ToString("N"));
 
-                var env = await CoreWebView2Environment.CreateAsync(null, _userDataFolder);
-                var controllerOptions = env.CreateCoreWebView2ControllerOptions();
-                controllerOptions.IsInPrivateModeEnabled = true;
-                await _webView.EnsureCoreWebView2Async(env, controllerOptions);
+                try
+                {
+                    var env = await CoreWebView2Environment.CreateAsync(null, _userDataFolder);
+                    var controllerOptions = env.CreateCoreWebView2ControllerOptions();
+                    controllerOptions.IsInPrivateModeEnabled = true;
+                    await _webView.EnsureCoreWebView2Async(env, controllerOptions);
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine("WebView2 is unavailable: " + ex.Message);
+                    Environment.ExitCode = WebView2UnavailableExitCode;
+                    Close();
+                    return;
+                }
 
                 _webView.CoreWebView2.SourceChanged += OnSourceChanged;
                 _extractionTimer.Tick += async (_, _) => await ExtractForCurrentSourceAsync();
