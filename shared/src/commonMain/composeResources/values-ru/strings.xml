@@ -2954,4 +2954,11 @@
     <string name="lyrics_provider_limusic_description">Тексты песен от сообщества, синхронизированные с конкретным видео на YouTube</string>
     <string name="artist_about_title">Об исполнителе</string>
     <string name="clearing_search_history_progress">Очистка истории поиска… Отправлено на удаление в YouTube Music: %1$d</string>
+    <string name="metro_easter_egg_enabled">🚇 Добро пожаловать в метро! Не прислоняться.</string>
+    <string name="metro_easter_egg_disabled">Режим «Метро» отключён</string>
+    <string name="metro_easter_egg_title">Режим «Метро»</string>
+    <string name="metro_easter_egg_description">Прокатитесь на поезде MP14 по шкале воспроизведения. Иллюстрация поезда: @ipsumhh (x.com/ipsumhh).</string>
+    <string name="android_auto_show_tracks">Показывать треки</string>
+    <string name="token_login_guide">1. На устройстве, на котором вы вошли в аккаунт, откройте меню аккаунта Metrolist и выберите пункт «%1$s». Включите параметр «%2$s» и скопируйте токен целиком.\n2. На этом устройстве включите параметр «%2$s», замените весь текст своим токеном и нажмите «%3$s».\n\nЕсли проверка не пройдёт, проверьте подключение к сети и убедитесь, что скопировали весь токен. Если вы по-прежнему не вошли в аккаунт, выберите «%4$s» в меню аккаунта.\n\nЛюбой, у кого есть ваш токен, может получить доступ к вашему аккаунту.</string>
+    <string name="pin_miniplayer_on_hyprland">Отображать мини-плеер на всех рабочих пространствах</string>
 </resources>
