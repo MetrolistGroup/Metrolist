@@ -489,41 +489,40 @@ internal class AutomotiveMediaLibrary(
             val drivingTitle = context.getString(R.string.android_auto_driving_playlists)
             Settings.shared.getAutomotivePinnedPlaylists().map { pinnedPlaylist(it).withGroupTitle(drivingTitle) } +
             BlockedContent.filterItems(homeItems).mapNotNull { item ->
-                val mediaItem =
-                when (item) {
-                    is SongItem -> {
-                        song(item)
-                    }
-
-                    is AlbumItem -> {
-                        folder(
-                            AutomotiveMediaIds.album(item.id),
-                            item.title,
-                            MediaMetadata.MEDIA_TYPE_ALBUM,
-                            item.thumbnail,
-                            item.artists.joinToString { it.displayName },
-                        )
-                    }
-
-                    is ArtistItem -> {
-                        folder(AutomotiveMediaIds.artist(item.id), item.title, MediaMetadata.MEDIA_TYPE_ARTIST, item.thumbnail)
-                    }
-
-                    is PlaylistItem -> {
-                        folder(
-                            AutomotiveMediaIds.youtubePlaylist(item.id),
-                            item.title,
-                            MediaMetadata.MEDIA_TYPE_PLAYLIST,
-                            libraryArtwork(item.id, item.thumbnail, item.customThumbnail),
-                            item.author,
-                        )
-                    }
-
-                    else -> {
-                        null
-                    }
-                }
+                val mediaItem = if (item is SongItem) song(item) else browseItem(item)
                 mediaItem?.withGroupTitle(homeGroupTitles[item.id])
+            }
+        }
+
+    // Albums, artists and playlists open as folders in Android Auto, from Home and from search.
+    private fun browseItem(item: YTItem): MediaItem? =
+        when (item) {
+            is AlbumItem -> {
+                folder(
+                    AutomotiveMediaIds.album(item.id),
+                    item.title,
+                    MediaMetadata.MEDIA_TYPE_ALBUM,
+                    item.thumbnail,
+                    item.artists.joinToString { it.displayName },
+                )
+            }
+
+            is ArtistItem -> {
+                folder(AutomotiveMediaIds.artist(item.id), item.title, MediaMetadata.MEDIA_TYPE_ARTIST, item.thumbnail)
+            }
+
+            is PlaylistItem -> {
+                folder(
+                    AutomotiveMediaIds.youtubePlaylist(item.id),
+                    item.title,
+                    MediaMetadata.MEDIA_TYPE_PLAYLIST,
+                    libraryArtwork(item.id, item.thumbnail, item.customThumbnail),
+                    item.author,
+                )
+            }
+
+            else -> {
+                null
             }
         }
 
@@ -905,7 +904,47 @@ internal class AutomotiveMediaLibrary(
         query: String,
         page: Int,
         pageSize: Int,
-    ): List<MediaItem> = AutomotivePaging.page(cacheSongQueue(searchSongs(query).map(::song), "auto:search:$query"), page, pageSize)
+    ): List<MediaItem> = AutomotivePaging.page(searchResults(query), page, pageSize)
+
+    /**
+     * Spotify-style search for the car: matching artists, albums and playlists, each under its YouTube Music
+     * section title, followed by the playable songs. Cached briefly because Android Auto asks for the count
+     * and then for the pages.
+     */
+    suspend fun searchResults(query: String): List<MediaItem> {
+        val key = query.trim().lowercase()
+        synchronized(collectionSearchCache) {
+            collectionSearchCache[key]?.takeIf { nowMs() - it.first < SEARCH_CACHE_TTL_MS }?.let { return it.second }
+        }
+        val collections =
+            if (!isNetworkConnected()) {
+                emptyList()
+            } else {
+                try {
+                    repository
+                        .getSearchSummary(query)
+                        .summaries
+                        .flatMap { summary -> BlockedContent.filterItems(summary.items).map { it to summary.title } }
+                        .mapNotNull { (item, title) -> browseItem(item)?.withGroupTitle(title) }
+                        .distinctBy { it.mediaId }
+                        .take(MAX_SEARCH_COLLECTIONS)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    emptyList()
+                }
+            }
+        val songsTitle = context.getString(R.string.songs)
+        val songs = cacheSongQueue(searchSongs(query).map(::song), "auto:search:$query").map { it.withGroupTitle(songsTitle) }
+        val results = collections + songs
+        synchronized(collectionSearchCache) {
+            if (collectionSearchCache.size >= MAX_CACHED_SEARCHES) collectionSearchCache.clear()
+            collectionSearchCache[key] = nowMs() to results
+        }
+        return results
+    }
+
+    private val collectionSearchCache = HashMap<String, Pair<Long, List<MediaItem>>>()
 
     suspend fun searchSongs(
         query: String,
@@ -2481,6 +2520,7 @@ internal class AutomotiveMediaLibrary(
 
     private companion object {
         const val SEARCH_LIMIT = 100
+        const val MAX_SEARCH_COLLECTIONS = 12
         const val MAX_CACHED_SEARCHES = 32
         const val SEARCH_CACHE_TTL_MS = 2 * 60 * 1000L
 
