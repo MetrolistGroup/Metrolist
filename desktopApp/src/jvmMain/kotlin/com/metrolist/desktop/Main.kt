@@ -207,6 +207,7 @@ import com.metrolist.shared.generated.resources.technical_information
 import com.metrolist.shared.generated.resources.window_title_now_playing
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
+import com.metrolist.shared.network.WindowsTrustStore
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AppLayout
@@ -1159,6 +1160,7 @@ private fun runDesktopApp(args: Array<String>) {
             "update=${javaVersion.update()} patch=${javaVersion.patch()}",
     )
     AppLogger.info("Main", "App Version: ${BuildConfig.APP_VERSION}")
+    WindowsTrustStore.installAsDefault()
     if (settings.enableLogging && System.getProperty("skiko.hardwareInfo.enabled") == null) {
         System.setProperty("skiko.hardwareInfo.enabled", "true")
     }

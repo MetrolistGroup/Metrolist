@@ -42,6 +42,7 @@ import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServer
 import com.metrolist.shared.listentogether.toSongItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.WindowsTrustStore
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.XdgUtils
@@ -95,6 +96,9 @@ object ListenTogetherState {
     private val httpClientDelegate =
         lazy {
             HttpClient(CIO) {
+                engine {
+                    WindowsTrustStore.trustManager?.let { manager -> https { trustManager = manager } }
+                }
                 install(HttpFailureLog)
                 install(WebSockets) {
                     maxFrameSize = MAX_FRAME_SIZE_BYTES

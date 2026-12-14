@@ -20,6 +20,8 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLContext
+import javax.net.ssl.X509TrustManager
 
 actual val sharedHttpTransportHandlesFailures = true
 
@@ -29,7 +31,12 @@ val sharedOkHttpClient: OkHttpClient by lazy {
     OkHttpClient
         .Builder()
         .connectionPool(ConnectionPool(10, 5, TimeUnit.MINUTES))
-        .eventListenerFactory {
+        .apply {
+            platformTrustManager()?.let { trustManager ->
+                val context = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trustManager), null) }
+                sslSocketFactory(context.socketFactory, trustManager)
+            }
+        }.eventListenerFactory {
             object : EventListener() {
                 override fun callFailed(
                     call: Call,
@@ -56,6 +63,9 @@ internal fun shouldLogHttpCallFailure(
         (error is InterruptedIOException && error.message == "timeout")
 
 internal expect fun apiOkHttpClient(): OkHttpClient
+
+/** Trust for HTTPS clients when the platform's certificate store adds roots the JDK lacks; null keeps the JDK default. */
+internal expect fun platformTrustManager(): X509TrustManager?
 
 /** Share the Ktor engine; closing a client-owned engine would shut down the shared OkHttp dispatcher. */
 val sharedHttpEngine: HttpClientEngine by lazy {
