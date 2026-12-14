@@ -97,6 +97,8 @@ object DiscordRpcManager {
     private var profileJob: Job? = null
 
     @Volatile private var refreshRetryJob: Job? = null
+
+    @Volatile private var refreshReconnectJob: Job? = null
     private val refreshBackoff = DiscordReconnectBackoff()
 
     private val _accessTokenFlow = MutableStateFlow<String?>(null)
@@ -635,10 +637,10 @@ object DiscordRpcManager {
         reconnect()
     }
 
-    private fun reconnect(rejectedToken: String? = null) {
-        if (!connectionAllowed()) return
+    private fun reconnect(rejectedToken: String? = null): Job? {
+        if (!connectionAllowed()) return null
         val generation = accountGeneration.current()
-        scope.launch {
+        return scope.launch {
             reconnectMutex.withLock {
                 if (!connectionAllowed() || !accountGeneration.isCurrent(generation)) return@withLock
                 val token = accessToken ?: return@withLock
@@ -705,7 +707,8 @@ object DiscordRpcManager {
             // A dropped or rejected gateway may wait in backoff or stay closed; refresh starts a fresh session now.
             if (!connectionAllowed()) return RefreshResult.NotReady
             if (activity != null) setActivity(activity, songId, isPlaying, isLoading = isLoading)
-            reconnect()
+            // Repeated taps share one attempt instead of tearing down the connection the last tap opened.
+            if (refreshReconnectJob?.isActive != true) refreshReconnectJob = reconnect()
             return RefreshResult.Queued
         }
         if (activity == null) {
