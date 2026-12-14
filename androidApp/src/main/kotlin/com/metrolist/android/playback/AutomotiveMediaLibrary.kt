@@ -360,6 +360,10 @@ internal class AutomotiveMediaLibrary(
                 }
             }
         }
+
+    // Kept apart from mediaItems so a long folder's songs cannot evict the folder's title.
+    private val folderTitles = LruCache<String, String>(MAX_FOLDER_TITLES)
+
     private val songQueuesByMediaId = ConcurrentHashMap<String, AutomotiveSongQueue>()
     private val remoteQueueParents = ConcurrentHashMap<String, AutomotiveSongQueue>()
     private val songQueueParents = ConcurrentHashMap<String, String>()
@@ -407,6 +411,7 @@ internal class AutomotiveMediaLibrary(
             songQueueParents.clear()
             likedQueueContexts.clear()
             mediaItems.evictAll()
+            folderTitles.evictAll()
             invalidateSearchResults()
         }
         val source = likedQueueSource()
@@ -574,6 +579,11 @@ internal class AutomotiveMediaLibrary(
     ): List<MediaItem> {
         invalidateChangedLikeQueues()
         if (page < 0 || pageSize <= 0) return emptyList()
+        // A large library can evict a folder before the browser opens it. Recover its title
+        // while browsing so playback and Shuffle never need to fetch it.
+        val identity = cachedIdentity
+        val title = mediaItems[parentId]?.mediaMetadata?.title?.toString() ?: folderTitles[parentId] ?: storedFolderTitle(parentId)
+        if (title != null && identity == currentHomeIdentity()) folderTitles.put(parentId, title)
         if (parentId == AutomotiveMediaIds.SONGS) {
             return librarySongChildren(page, pageSize)
         }
@@ -713,7 +723,28 @@ internal class AutomotiveMediaLibrary(
             } else {
                 contextualItems
             }
-        return AutomotivePaging.page(children, page, pageSize)
+        return AutomotivePaging.page(children, page, pageSize).also { visible ->
+            if (children.size > MAX_QUEUE_CONTEXT_SONGS && visible.size <= MAX_QUEUE_CONTEXT_SONGS && identity == currentHomeIdentity()) {
+                visible.forEach { if (it.mediaMetadata.isBrowsable == true) cacheMediaItem(it) }
+            }
+        }
+    }
+
+    private suspend fun storedFolderTitle(parentId: String): String? {
+        AutomotiveMediaIds.albumId(parentId)?.let {
+            return database
+                .dao()
+                .album(it)
+                .first()
+                ?.title
+        }
+        AutomotiveMediaIds.artistId(parentId)?.let { id ->
+            return database.dao().getArtistById(id)?.let { ArtistNameAliases.resolve(id, it.name) }
+        }
+        val id = AutomotiveMediaIds.localPlaylistId(parentId) ?: AutomotiveMediaIds.youtubePlaylistId(parentId) ?: return null
+        val playlist = database.dao().findPlaylistEntity(id) ?: return null
+        if (automotiveStoredPlaylistMediaId(playlist) != parentId) return null
+        return BuiltinPlaylist.fromId(playlist.browseId ?: playlist.id)?.let { getString(it.title) } ?: playlist.name
     }
 
     private suspend fun youtubePlaylistFolders(): List<MediaItem> {
@@ -819,6 +850,18 @@ internal class AutomotiveMediaLibrary(
             children(parent, 0, Int.MAX_VALUE).firstOrNull { it.mediaId == mediaId }?.let { return it }
         }
         return resolveSong(mediaId)?.let(::song)
+    }
+
+    // Names a queue started from a browsed folder after that folder, as the app does for a collection it plays.
+    fun queueTitle(mediaItem: MediaItem): String? {
+        val parent =
+            AutomotiveMediaIds.shuffleParent(mediaItem.mediaId)
+                ?: AutomotiveMediaIds
+                    .browseSong(mediaItem.mediaId)
+                    ?.parentId
+                    ?.takeUnless { it.startsWith("auto:search:") }
+                ?: return null
+        return folderTitles[parent]
     }
 
     suspend fun search(
@@ -2393,7 +2436,11 @@ internal class AutomotiveMediaLibrary(
                         },
                     ).build(),
             ).build()
-            .also { cacheMediaItem(it) }
+            .also {
+                cacheMediaItem(it)
+                // Keeps a remembered title current when the folder is renamed.
+                if (folderTitles[mediaId] != null) folderTitles.put(mediaId, title)
+            }
 
     private companion object {
         const val SEARCH_LIMIT = 100
@@ -2401,6 +2448,7 @@ internal class AutomotiveMediaLibrary(
         const val SEARCH_CACHE_TTL_MS = 2 * 60 * 1000L
         const val MAX_REMOTE_PLAYLIST_PAGES = 100
         const val MAX_QUEUE_CONTEXT_SONGS = 2_000
+        const val MAX_FOLDER_TITLES = 500
         const val PINNED_PLAYLIST_INITIAL_SONGS = 50
     }
 }

@@ -352,6 +352,7 @@ class MediaSessionPlayer(
     private val onExplicitPause: () -> Unit = {},
     private val artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
     private val mediaItemResolver: (MediaItem) -> SongItem? = { null },
+    private val queueTitle: StateFlow<String?> = MutableStateFlow(null),
     currentArtworkUri: (String?) -> Uri? = artworkUri,
     currentArtworkAuthority: String? = null,
     private val automotivePlaybackRequestGate: AutomotivePlaybackRequestGate? = null,
@@ -545,6 +546,16 @@ class MediaSessionPlayer(
         scope.launch {
             musicPlayer.queueState.collectLatest {
                 publishTimeline(Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED)
+            }
+        }
+        scope.launch {
+            queueTitle.collectLatest {
+                val metadata = getPlaylistMetadata()
+                val events = Player.Events(FlagSet.Builder().add(Player.EVENT_PLAYLIST_METADATA_CHANGED).build())
+                listeners.forEach { listener ->
+                    listener.onPlaylistMetadataChanged(metadata)
+                    listener.onEvents(this@MediaSessionPlayer, events)
+                }
             }
         }
         scope.launch {
@@ -854,7 +865,9 @@ class MediaSessionPlayer(
                 ),
             )?.build() ?: MediaMetadata.EMPTY
 
-    override fun getPlaylistMetadata(): MediaMetadata = MediaMetadata.EMPTY
+    // Media3 publishes the playlist title as the legacy session's queue title, shown above Android Auto's queue.
+    override fun getPlaylistMetadata(): MediaMetadata =
+        queueTitle.value?.let { MediaMetadata.Builder().setTitle(it).build() } ?: MediaMetadata.EMPTY
 
     override fun setPlaylistMetadata(mediaMetadata: MediaMetadata) { }
 
