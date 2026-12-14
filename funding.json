@@ -21,17 +21,12 @@
       "repositoryUrl": {
         "url": "https://github.com/MetrolistGroup/Metrolist"
       },
-      "licenses": ["spdx:GPL-3.0-or-later"],
+      "licenses": ["spdx:GPL-3.0-only"],
       "tags": ["music", "music-player", "android", "ios", "desktop", "kotlin"]
     }
   ],
   "funding": {
     "channels": [
-      {
-        "guid": "github-mostafaalagamy",
-        "type": "payment-provider",
-        "address": "https://github.com/sponsors/mostafaalagamy"
-      },
       {
         "guid": "github-nyxiereal",
         "type": "payment-provider",
@@ -62,7 +57,6 @@
         "currency": "USD",
         "frequency": "one-time",
         "channels": [
-          "github-mostafaalagamy",
           "github-nyxiereal",
           "github-adrielggmotion",
           "github-l6t9",
@@ -77,7 +71,6 @@
         "currency": "USD",
         "frequency": "monthly",
         "channels": [
-          "github-mostafaalagamy",
           "github-nyxiereal",
           "github-adrielggmotion",
           "github-l6t9"
