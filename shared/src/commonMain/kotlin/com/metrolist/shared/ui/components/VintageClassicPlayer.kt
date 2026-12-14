@@ -101,8 +101,13 @@ fun VintageClassicControls(
     playPauseFocusRequester: FocusRequester? = null,
     favoriteContentColor: Color? = null,
     favoriteModifier: Modifier = Modifier,
+    // When set, the row follows Spotify: shuffle, previous, play, next, repeat; the heart moves beside the title.
+    onToggleShuffle: (() -> Unit)? = null,
+    isShuffleOn: Boolean = false,
+    shuffleDescription: String = "",
 ) {
     val haptics = rememberMetrolistHaptics()
+    val spotifyLayout = onToggleShuffle != null
     val playPauseRoundness by animateDpAsState(
         // Ganda Som keeps a round play button in both states, like Spotify.
         targetValue = buttonSize / 2,
@@ -119,6 +124,22 @@ fun VintageClassicControls(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth(),
     ) {
+        if (spotifyLayout) {
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                IconButton(
+                    onClick = { onToggleShuffle?.invoke() },
+                    colors = iconColors,
+                    modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape).alpha(if (isShuffleOn) 1f else 0.5f),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.Shuffle,
+                        contentDescription = shuffleDescription,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            }
+        } else {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             IconButton(
                 onClick = onToggleRepeat,
@@ -132,6 +153,7 @@ fun VintageClassicControls(
                     modifier = Modifier.size(24.dp),
                 )
             }
+        }
         }
 
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -204,6 +226,22 @@ fun VintageClassicControls(
             }
         }
 
+        if (spotifyLayout) {
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            IconButton(
+                onClick = onToggleRepeat,
+                colors = iconColors,
+                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape).alpha(if (repeatMode == 0) 0.5f else 1f),
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
+                    contentDescription = text.repeat,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+        } else {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             IconButton(
                 onClick = onToggleLike,
@@ -220,6 +258,7 @@ fun VintageClassicControls(
                     modifier = Modifier.size(24.dp),
                 )
             }
+        }
         }
     }
 }
